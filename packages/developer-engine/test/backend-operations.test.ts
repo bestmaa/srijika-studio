@@ -41,7 +41,7 @@ it('runs selected, scoped operations and a handwritten cancellation over HTTP an
     const api = await createBackendHttpApp(root, model, {
       authenticate: (req) =>
         req.headers.get('authorization') === 'Bearer test-session' ? 'river' : null,
-      admin: { allow: (actor) => actor === 'river' },
+      admin: { allow: (actor) => actor === 'river', graphApps: () => [] },
       policies: {
         own: (call) =>
           call.actor === 'river'
@@ -87,6 +87,12 @@ it('runs selected, scoped operations and a handwritten cancellation over HTTP an
       expect(body).toContain('cancel');
       expect(body).not.toContain('internal');
       expect(body).not.toContain('customer');
+      const operatorGraphUrl = new URL('/api/_admin/graph', base);
+      expect((await fetch(operatorGraphUrl)).status).toBe(403);
+      const operatorGraph = await (await fetch(operatorGraphUrl, { headers })).text();
+      expect(operatorGraph).toContain('orders/field/status');
+      for (const hidden of ['internal', 'customer', 'policy/', 'src/features', 'migrations/'])
+        expect(operatorGraph).not.toContain(hidden);
       capabilityUrl.searchParams.set('id', '00000000-0000-0000-0000-000000000000');
       const absent = await (await fetch(capabilityUrl, { headers })).text();
       expect(absent).not.toContain('cancel');

@@ -1,3 +1,4 @@
+import type { GatewayCall } from './gateway-contract.js';
 import type { SqlConnection } from './database.js';
 import type { BackendResource } from './model.js';
 import { identifier, table } from './postgres-plan.js';
@@ -114,6 +115,7 @@ export async function executeOperation(
   call: Call,
   scope: Scope,
   bindings: RuntimeBindings,
+  gateway: GatewayCall,
 ) {
   const q = queryParts(resource, scope, call);
   const target = table(resource.id);
@@ -186,7 +188,7 @@ export async function executeOperation(
     data: project(
       resource,
       scope,
-      await action({ db, row, input: asRow(call.input ?? {}), actor: call.actor }),
+      await action({ db, row, gateway, input: asRow(call.input ?? {}), actor: call.actor }),
     ),
   };
 }

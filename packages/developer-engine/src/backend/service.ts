@@ -1,3 +1,4 @@
+import { createGateways } from './gateways.js';
 import { databaseDriver, openLocalDatabase, type SqlConnection } from './database.js';
 import type { BackendModel } from './model.js';
 import { OperationError, type Call, type RuntimeBindings } from './operation-types.js';
@@ -76,9 +77,13 @@ export async function createBackendService(
       )
         throw new Error('Missing action: ' + resource.id + '.' + name);
     }
+  const gateways = await createGateways(root, model, bindings.gateways);
   const db = await databaseSessions(root);
   return {
-    close: db.close,
+    close: async () => {
+      await gateways.close();
+      await db.close();
+    },
     async withinRecordScope(this: void, call: Call, scope: Scope) {
       const resource = resources.get(call.resource);
       if (!resource || !call.id) return false;
@@ -106,7 +111,15 @@ export async function createBackendService(
       return db.run(async (conn) => {
         await conn.query('BEGIN');
         try {
-          const result = await executeOperation(conn, resource, call, scope, bindings);
+          const result = await executeOperation(
+            conn,
+            resource,
+            call,
+            scope,
+            bindings,
+            (name, input) =>
+              gateways.call(resource.id + '.' + call.operation, name, input, call.signal),
+          );
           await conn.query('COMMIT');
           return result;
         } catch (error) {

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "test/consumer-cancellation",
+      "kind": "test",
+      "label": "Concurrent external cancellation",
+      "file": "tests/consumer.test.mjs",
+      "line": 2
+    }
+  ],
+  "edges": [
+    {
+      "from": "test/consumer-cancellation",
+      "to": "orders/operation/cancel",
+      "reason": "Confirms concurrent calls apply one cancellation",
+      "file": "tests/consumer.test.mjs",
+      "line": 2
+    },
+    {
+      "from": "orders/operation/cancel",
+      "to": "orders/field/status",
+      "reason": "Checks whether the record was already cancelled",
+      "file": "apps/api/src/features/orders/operations/cancel/cancel.mjs",
+      "line": 2
+    }
+  ]
+}

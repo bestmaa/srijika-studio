@@ -96,8 +96,18 @@ try {
   });
   const page = await staff.newPage();
   await page.goto(web + mount);
+  await page.getByRole('link', { name: 'Connections' }).click();
+  await page.getByRole('link', { name: 'orders.note (field)', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'orders.note' })).toBeVisible();
+  await expect(page.getByRole('list').getByRole('link', { name: 'admin · orders' })).toBeVisible();
+  if (process.env.SRIJIKA_GRAPH_SCREENSHOT)
+    await page.screenshot({ path: process.env.SRIJIKA_GRAPH_SCREENSHOT, fullPage: true });
+  await page.getByRole('link', { name: 'Administration', exact: true }).click();
   await page.getByRole('link', { name: 'orders', exact: true }).focus();
   await page.keyboard.press('Enter');
+  await page.getByRole('textbox', { name: 'Filter by note' }).fill(initialNote);
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp('filter'));
   await page.getByRole('textbox', { name: 'note', exact: true }).fill(initialNote);
   await page.getByRole('button', { name: 'create', exact: true }).click();
   await expect(page.getByRole('cell', { name: initialNote })).toBeVisible();
@@ -112,6 +122,18 @@ try {
     extraHTTPHeaders: { authorization: 'Bearer ' + reader },
   });
   const read = await narrow.newPage();
+  const deniedGraph = await fetch(api + '/api/_admin/graph', {
+    headers: { authorization: 'Bearer ' + reader },
+  });
+  assert.equal(deniedGraph.status, 403);
+  const publicGraph = await (
+    await fetch(api + '/api/_admin/graph', { headers: { authorization: 'Bearer ' + editor } })
+  ).text();
+  assert.ok(
+    !publicGraph.includes('src/features') &&
+      !publicGraph.includes('policy/') &&
+      !publicGraph.includes('srijika.server.mjs'),
+  );
   await read.goto(detail);
   await expect(read.getByText(finalNote, { exact: true })).toBeVisible();
   assert.equal(await read.getByRole('button', { name: 'Save changes' }).count(), 0);

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "gateways": {
+    "shipping": {
+      "mode": "native",
+      "operations": ["orders.cancel"],
+      "input": { "grams": "integer" },
+      "output": { "cents": "integer", "sequence": "integer" },
+      "timeoutMs": 1000,
+      "concurrency": 2
+    }
+  }
+}

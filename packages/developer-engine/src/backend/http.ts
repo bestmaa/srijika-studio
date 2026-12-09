@@ -1,4 +1,6 @@
 import { Hono } from 'hono';
+import { loadBackendImpact } from './workspace-impact.js';
+import { operatorGraph } from './operator-graph.js';
 import { adminCapabilities } from './admin.js';
 import { bodyLimit } from 'hono/body-limit';
 import { pathToFileURL } from 'node:url';
@@ -40,10 +42,42 @@ export async function createBackendHttpApp(
         (resource && !model.resources.some((r) => r.id === resource))
       )
         return c.json({ error: 'Unknown record or resource.' }, 404);
-      return c.json(
-        await adminCapabilities(model, bindings, actor, service.withinRecordScope, resource, id),
-      );
+      return c.json({
+        ...(await adminCapabilities(
+          model,
+          bindings,
+          actor,
+          service.withinRecordScope,
+          resource,
+          id,
+        )),
+        canExplore: Boolean(bindings.admin!.graphApps && (await bindings.admin!.graphApps(actor))),
+      });
     });
+  if (bindings.admin?.graphApps) {
+    let snapshot: ReturnType<typeof loadBackendImpact> | undefined;
+    let until = 0;
+    app.get('/api/_admin/graph', async (c) => {
+      c.header('cache-control', 'private, no-store');
+      const actor = await bindings.authenticate(c.req.raw);
+      if (actor == null || !(await bindings.admin!.allow(actor)))
+        return c.json({ error: 'Access denied.' }, 403);
+      const apps = await bindings.admin!.graphApps!(actor);
+      if (!apps) return c.json({ error: 'Access denied.' }, 403);
+      if (!snapshot || Date.now() >= until) {
+        snapshot = loadBackendImpact(root);
+        until = Date.now() + 2000;
+      }
+      const { graph } = await snapshot;
+      const { resources } = await adminCapabilities(
+        model,
+        bindings,
+        actor,
+        service.withinRecordScope,
+      );
+      return c.json(operatorGraph(graph, resources, apps));
+    });
+  }
   for (const resource of model.resources)
     for (const [name, op] of Object.entries(resource.operations)) {
       app.on(op.method, op.path, async (c) => {
@@ -65,6 +99,7 @@ export async function createBackendHttpApp(
           actor,
           ...(id && { id }),
           input,
+          signal: c.req.raw.signal,
           query: new URL(c.req.url).searchParams,
         });
         if (name === 'delete') return c.body(null, 204);

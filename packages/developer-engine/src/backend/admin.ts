@@ -1,7 +1,15 @@
 import type { BackendModel } from './model.js';
 import type { Call, RuntimeBindings, Scope } from './operation-types.js';
-import { publicContract } from './public-contract.js';
+import { publicContract, type PublicField } from './public-contract.js';
 
+interface AdminField extends PublicField {
+  read: boolean;
+  write: boolean;
+}
+interface AdminOperation {
+  fields: Record<string, AdminField>;
+}
+export type AdminResources = Record<string, { operations: Record<string, AdminOperation> }>;
 export async function adminCapabilities(
   model: BackendModel,
   bindings: RuntimeBindings,
@@ -11,10 +19,13 @@ export async function adminCapabilities(
   id?: string,
 ) {
   const contract = publicContract(model);
-  const resources: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+  const resources: AdminResources = Object.create(null) as AdminResources;
   for (const [resource, spec] of Object.entries(contract.resources)) {
     if (resourceId && resource !== resourceId) continue;
-    const operations: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+    const operations: Record<string, AdminOperation> = Object.create(null) as Record<
+      string,
+      AdminOperation
+    >;
     for (const [operation, op] of Object.entries(spec.operations)) {
       const call: Call = {
         resource,
@@ -42,7 +53,7 @@ export async function adminCapabilities(
                 [
                   name,
                   { ...field, read, write, filter: read && field.filter, sort: read && field.sort },
-                ],
+                ] as const,
               ]
             : [];
         }),

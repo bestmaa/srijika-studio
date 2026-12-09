@@ -1,3 +1,4 @@
+import type { GatewayCall, GatewayBinding } from './gateway-contract.js';
 import type { SqlConnection } from './database.js';
 import type { BackendResource } from './model.js';
 
@@ -14,22 +15,28 @@ export interface Call {
   id?: string;
   input?: unknown;
   query?: URLSearchParams;
+  signal?: AbortSignal;
 }
 export interface ActionContext {
+  gateway: GatewayCall;
   actor: unknown;
   input: Row;
   row: Row;
   db: Pick<SqlConnection, 'query'>;
 }
 export interface RuntimeBindings {
-  admin?: { allow: (actor: unknown) => boolean | Promise<boolean> };
+  gateways?: Record<string, GatewayBinding>;
+  admin?: {
+    graphApps?: (actor: unknown) => readonly string[] | false | Promise<readonly string[] | false>;
+    allow: (actor: unknown) => boolean | Promise<boolean>;
+  };
   authenticate: (request: Request) => unknown;
   policies: Record<string, (call: Readonly<Call>) => Promise<Scope | false> | Scope | false>;
   actions?: Record<string, (context: ActionContext) => Promise<Row>>;
 }
 export class OperationError extends Error {
   constructor(
-    readonly status: 400 | 403 | 404 | 409,
+    readonly status: 400 | 403 | 404 | 409 | 502 | 503 | 504,
     message: string,
   ) {
     super(message);
