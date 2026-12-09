@@ -239,3 +239,10 @@ export {
   breakingChanges,
   type PublicContract,
 } from './backend/public-contract.js';
+
+export {
+  createServiceWorkspace,
+  addServiceDashboard,
+  serviceWorkspaceAt,
+  checkServiceWorkspace,
+} from './backend/workspace.js';

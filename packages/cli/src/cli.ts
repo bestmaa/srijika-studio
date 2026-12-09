@@ -18,6 +18,10 @@ import {
   findSrijikaProjectRoot,
   formatSrijikaCommand,
   formatSrijikaUiDiagnostic,
+  createServiceWorkspace,
+  addServiceDashboard,
+  serviceWorkspaceAt,
+  checkServiceWorkspace,
   inspectBackend,
   exportBackend,
   serveBackend,
@@ -83,6 +87,8 @@ export const SRIJIKA_CLI_VERSION = '0.7.1';
 const HELP = `Srijika CLI ${SRIJIKA_CLI_VERSION}
 
 Usage:
+  srijika backend workspace create <directory> [--apps admin,storefront,seller] [--database pglite|postgres]
+  srijika backend workspace add <directory> --app <name>
   srijika backend export [directory] [--previous contract.json]
   srijika backend serve [directory] [--port 3000]
   srijika backend init [directory] [--database pglite|postgres]
@@ -483,6 +489,26 @@ async function runTests(parsed: ParsedArguments): Promise<number> {
     : 0;
 }
 
+async function selectDatabase(parsed: ParsedArguments): Promise<'pglite' | 'postgres'> {
+  let driver = stringOption(parsed, 'database');
+  if (!driver && stdin.isTTY) {
+    const prompt = createInterface({ input: stdin, output: stdout });
+    try {
+      driver =
+        (
+          await prompt.question(
+            'Database: local PGlite or PostgreSQL server? [pglite/postgres] (pglite): ',
+          )
+        ).trim() || 'pglite';
+    } finally {
+      prompt.close();
+    }
+  }
+  driver ??= 'pglite';
+  if (driver !== 'pglite' && driver !== 'postgres') throw new Error('Choose pglite or postgres.');
+  return driver;
+}
+
 async function runWorkspace(parsed: ParsedArguments): Promise<number> {
   const [operation, subOperation, positionalRoot, ...extra] = parsed.positionals;
   const json = booleanOption(parsed, 'json');
@@ -519,6 +545,21 @@ async function runWorkspace(parsed: ParsedArguments): Promise<number> {
     }
     const root = subOperation ?? process.cwd();
     const projectId = stringOption(parsed, 'project-id');
+    const service = await serviceWorkspaceAt(root);
+    if (service) {
+      const selected = service.workspace.apps.filter((app) => !projectId || app.id === projectId);
+      if (!selected.length) throw new Error('Unknown app in service workspace.');
+      const diagnostics =
+        operation === 'check' ? (await checkServiceWorkspace(root)).diagnostics : [];
+      if (json)
+        console.log(JSON.stringify({ root: service.root, apps: selected, diagnostics }, null, 2));
+      else {
+        for (const app of selected)
+          console.log(app.id + ' ' + app.root + ' ' + app.host + app.mount);
+        for (const d of diagnostics) console.error(d.file + ':' + d.line + ' ' + d.message);
+      }
+      return diagnostics.length ? 1 : 0;
+    }
     const result =
       operation === 'inspect'
         ? await inspectSrijikaWorkspace(root)
@@ -1198,6 +1239,22 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
   }
   switch (command) {
     case 'backend': {
+      if (parsed.positionals[0] === 'workspace') {
+        const [, operation, target, ...extra] = parsed.positionals;
+        if (!target || extra.length) throw new Error('Provide one workspace path.');
+        if (operation === 'create') {
+          assertKnownOptions(parsed, ['apps', 'database', 'json']);
+          const names = stringOption(parsed, 'apps')?.split(',') ?? [];
+          const result = await createServiceWorkspace(target, await selectDatabase(parsed), names);
+          console.log(JSON.stringify(result, null, 2));
+        } else if (operation === 'add') {
+          assertKnownOptions(parsed, ['app', 'json']);
+          const id = stringOption(parsed, 'app');
+          if (!id) throw new Error('Provide --app <name>.');
+          console.log(JSON.stringify(await addServiceDashboard(target, id), null, 2));
+        } else throw new Error('Expected backend workspace create or add.');
+        return 0;
+      }
       if (parsed.positionals[0] === 'export') {
         assertKnownOptions(parsed, ['previous', 'json']);
         if (parsed.positionals.length > 2) throw new Error('Expected one API directory.');
@@ -1225,23 +1282,7 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
           console.log(JSON.stringify(await promoteLocalDatabase(root)));
           return 0;
         }
-        let driver = stringOption(parsed, 'database');
-        if (!driver && stdin.isTTY) {
-          const prompt = createInterface({ input: stdin, output: stdout });
-          try {
-            driver =
-              (
-                await prompt.question(
-                  'Database: local PGlite or PostgreSQL server? [pglite/postgres] (pglite): ',
-                )
-              ).trim() || 'pglite';
-          } finally {
-            prompt.close();
-          }
-        }
-        driver ??= 'pglite';
-        if (driver !== 'pglite' && driver !== 'postgres')
-          throw new Error('Choose pglite or postgres.');
+        const driver = await selectDatabase(parsed);
         console.log(JSON.stringify(await initializeBackend(root, driver)));
         return 0;
       }
