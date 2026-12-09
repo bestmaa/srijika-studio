@@ -29,6 +29,9 @@ describe('Srijika Next App Router test adapter generation', () => {
     ]);
     const plan = buildSrijikaNextTestAdapterPlan(contract);
 
+    expect(
+      plan.files.some(({ relativePath }) => relativePath.endsWith('/owners/contract.unit.test.ts')),
+    ).toBe(true);
     expect(plan.version).toBe(SRIJIKA_NEXT_TEST_ADAPTER_VERSION);
     expect(plan.framework).toBe('next-app-router');
     expect(plan.files.map(({ relativePath }) => relativePath)).toContain(
@@ -75,6 +78,22 @@ describe('Srijika Next App Router test adapter generation', () => {
     ).toEqual([]);
   });
 
+  it.each(['tsconfig.json', 'jsconfig.json'] as const)(
+    'uses the project aliases from %s',
+    (projectConfig) => {
+      const plan = buildSrijikaNextTestAdapterPlan(buildSrijikaTestContract([]), { projectConfig });
+      const config = plan.files.find(({ relativePath }) =>
+        relativePath.endsWith('tsconfig.srijika.json'),
+      )!;
+      expect(JSON.parse(config.source.slice(config.source.indexOf('\n') + 1))).toMatchObject({
+        extends: '../../../' + projectConfig,
+      });
+      expect(
+        plan.files.find(({ relativePath }) => relativePath.endsWith('next.config.mjs'))?.source,
+      ).toContain("tsconfigPath: 'tsconfig.srijika.json'");
+    },
+  );
+
   it('keeps the Next fixture boundary create-only and validates its isolated port', () => {
     const contract = buildSrijikaTestContract([]);
     const plan = buildSrijikaNextTestAdapterPlan(contract, { packageManager: 'npm', port: 4_333 });
@@ -82,6 +101,9 @@ describe('Srijika Next App Router test adapter generation', () => {
       plan.files.find(({ relativePath }) => relativePath.endsWith('owner-fixtures.ts')),
     ).toMatchObject({ mode: 'create-only' });
     expect(plan.scripts['test:srijika:next']).toContain('npm run');
+    expect(
+      plan.files.find(({ relativePath }) => relativePath.endsWith('playwright.config.ts'))?.source,
+    ).toContain('npm exec -- next dev tests/srijika-next/harness --hostname 127.0.0.1 --port ');
     expect(
       plan.files.find(({ relativePath }) => relativePath.endsWith('playwright.config.ts'))?.source,
     ).toContain('?? 4333');

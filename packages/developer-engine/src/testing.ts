@@ -309,6 +309,30 @@ function projectRelativePath(root: string, value: string): string {
   return fromRoot;
 }
 
+async function contractScanRoots(fs: SrijikaProjectFileSystem, project: SrijikaProjectMetadata) {
+  const roots = [''];
+  const declared = project.adoption?.managedRoots ?? [
+    project.architecture?.featuresRoot,
+    project.architecture?.sharedRoot,
+  ];
+  for (const root of declared) {
+    if (!root) continue;
+    const segments = root.split('/');
+    if (!segments.some((segment) => SRIJIKA_IGNORED_PROJECT_DIRECTORIES.has(segment))) continue;
+    // The main scan skips build/output directories. Enter only explicitly
+    // managed roots below them, respecting the same nested project boundary.
+    let nestedProject = false;
+    for (let length = 1; length <= segments.length; length++) {
+      if (await fs.isRegularFile(segments.slice(0, length).join('/') + '/srijika.config.json')) {
+        nestedProject = true;
+        break;
+      }
+    }
+    if (!nestedProject) roots.push(root);
+  }
+  return roots;
+}
+
 async function inspectSrijikaTestContractWithSources(
   request: InspectSrijikaTestContractRequest = {},
 ): Promise<
@@ -320,7 +344,7 @@ async function inspectSrijikaTestContractWithSources(
   const root = await findSrijikaProjectRoot(request.project ?? process.cwd());
   const project = await inspectSrijikaProject(root);
   const fileSystem = await SrijikaProjectFileSystem.open(root);
-  const files = await fileSystem.walkFiles([''], {
+  const files = await fileSystem.walkFiles(await contractScanRoots(fileSystem, project), {
     maximumFiles: MAX_TEST_CONTRACT_FILES,
     maximumEntries: MAX_TEST_CONTRACT_ENTRIES,
     maximumDirectories: MAX_TEST_CONTRACT_DIRECTORIES,
@@ -411,7 +435,14 @@ export async function planSrijikaNextTests(
     contract: inspected.contract,
     ...(inspected.affected ? { affected: inspected.affected } : {}),
     adapter: buildSrijikaNextTestAdapterPlan(inspected.contract, {
+      ...(Object.hasOwn(inspected.sources, 'tsconfig.json')
+        ? { projectConfig: 'tsconfig.json' as const }
+        : Object.hasOwn(inspected.sources, 'jsconfig.json')
+          ? { projectConfig: 'jsconfig.json' as const }
+          : {}),
       packageManager: request.packageManager ?? inspected.project.packageManager,
+      sources: inspected.sources,
+      ...(inspected.project.aliases && { aliases: inspected.project.aliases }),
       ...(request.port === undefined ? {} : { port: request.port }),
     }),
   };
@@ -610,8 +641,8 @@ export async function verifySrijikaOwnerTests(
   let typecheckPassed = false;
   const reportFreshnessMillis = Date.now() - 1_000;
   let snapshotCount = await visualSnapshotCount(project.root, framework);
-  const vitestRequired = synchronization.adapter.artifacts.some(
-    ({ relativePath }) => !relativePath.endsWith('.spec.ts'),
+  const vitestRequired = synchronization.adapter.files.some(
+    ({ relativePath }) => relativePath.endsWith('.test.ts') || relativePath.endsWith('.test.tsx'),
   );
   const playwrightRequired = synchronization.adapter.artifacts.some(({ relativePath }) =>
     relativePath.endsWith('.spec.ts'),
