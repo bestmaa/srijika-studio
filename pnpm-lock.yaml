@@ -86,8 +86,8 @@ importers:
         specifier: 4.9.0
         version: 4.9.0
       jsdom:
-        specifier: 30.0.1
-        version: 30.0.1
+        specifier: 29.1.1
+        version: 29.1.1
       prettier:
         specifier: 3.9.6
         version: 3.9.6
@@ -105,7 +105,7 @@ importers:
         version: 8.65.0(eslint@10.8.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       vitest:
         specifier: 4.1.10
-        version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@30.0.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
+        version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@29.1.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
 
   apps/payload-next-reference:
     dependencies:
@@ -157,7 +157,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: 4.1.10
-        version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@30.0.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.25.12)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
+        version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@29.1.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.25.12)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
 
   apps/portal:
     dependencies:
@@ -286,7 +286,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: 4.1.10
-        version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@30.0.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
+        version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@29.1.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
 
   packages/architecture-rules:
     dependencies:
@@ -296,7 +296,7 @@ importers:
     devDependencies:
       vitest:
         specifier: 4.1.10
-        version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@30.0.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
+        version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@29.1.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
 
   packages/automation-protocol:
     dependencies:
@@ -337,7 +337,7 @@ importers:
         version: 0.28.2
       vitest:
         specifier: 4.1.10
-        version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@30.0.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
+        version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@29.1.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
     optionalDependencies:
       playwright:
         specifier: 1.62.1
@@ -417,7 +417,7 @@ importers:
         version: 26.1.2
       vitest:
         specifier: 4.1.10
-        version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@30.0.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
+        version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@29.1.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
     optionalDependencies:
       playwright:
         specifier: 1.62.1
@@ -485,7 +485,7 @@ importers:
         version: 0.28.2
       vitest:
         specifier: 4.1.10
-        version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@30.0.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
+        version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@29.1.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
 
   packages/project-scaffold:
     dependencies:
@@ -501,7 +501,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: 4.1.10
-        version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@30.0.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
+        version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@29.1.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
 
   packages/react-codegen:
     dependencies:
@@ -558,7 +558,7 @@ importers:
     devDependencies:
       vitest:
         specifier: 4.1.10
-        version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@30.0.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
+        version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@29.1.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
 
 packages:
 
@@ -569,13 +569,20 @@ packages:
     resolution: {integrity: sha512-60vepv88RwcJtSHrD6MjIL6Ta3SOYbgfnkHb+ppAVK+o9mXprRtulx7VlRl3lN3bbvysAfCS7WMVfhUYemB0IQ==}
     engines: {node: '>= 16'}
 
-  '@asamuzakjp/css-color@6.0.5':
-    resolution: {integrity: sha512-mbhpPMmnw/kwW19aRNmSUl1QzLbdGo1SCuE49BT98MNwqF6zaHb3o2owssFc/PEO/4t2UjqtCNwocuDtJornzA==}
-    engines: {node: ^22.13.0 || >=24.0.0}
+  '@asamuzakjp/css-color@5.1.11':
+    resolution: {integrity: sha512-KVw6qIiCTUQhByfTd78h2yD1/00waTmm9uy/R7Ck/ctUyAPj+AEDLkQIdJW0T8+qGgj3j5bpNKK7Q3G+LedJWg==}
+    engines: {node: ^20.19.0 || ^22.12.0 || >=24.0.0}
 
-  '@asamuzakjp/dom-selector@8.3.0':
-    resolution: {integrity: sha512-UJLfKXBhrc8i1vH2eJXuYQMwlsLKWFw3O+CPqXSuVEiikeAim3UgrfWX0k4tA/X8cRFM8iZ7OaqBokFGbYusdg==}
-    engines: {node: ^22.13.0 || >=24.0.0}
+  '@asamuzakjp/dom-selector@7.1.1':
+    resolution: {integrity: sha512-67RZDnYRc8H/8MLDgQCDE//zoqVFwajkepHZgmXrbwybzXOEwOWGPYGmALYl9J2DOLfFPPs6kKCqmbzV895hTQ==}
+    engines: {node: ^20.19.0 || ^22.12.0 || >=24.0.0}
+
+  '@asamuzakjp/generational-cache@1.0.1':
+    resolution: {integrity: sha512-wajfB8KqzMCN2KGNFdLkReeHncd0AslUSrvHVvvYWuU8ghncRJoA50kT3zP9MVL0+9g4/67H+cdvBskj9THPzg==}
+    engines: {node: ^20.19.0 || ^22.12.0 || >=24.0.0}
+
+  '@asamuzakjp/nwsapi@2.3.9':
+    resolution: {integrity: sha512-n8GuYSrI9bF7FFZ/SjhwevlHc8xaVlb/7HmHelnc/PZXBD2ZR49NnN9sMMuDdEGPeeRQ5d0hqlSlEpgCX3Wl0Q==}
 
   '@astrojs/check@0.9.10':
     resolution: {integrity: sha512-zgx/UQMozdjOa3bOxjgeCFdtpE3c9rRX6xHwa+2QXvy8z8Akifu2AtubHyv/zzC2znO8dl8fFWL4K+Ba9kS8HQ==}
@@ -4765,11 +4772,11 @@ packages:
     resolution: {integrity: sha512-SFNOvSJ+Dgf/9An904Yx+CgSlIPCkIpao4qo51lpee25TIRejdH3rhR4EZMGoNx3/TP3O+wzWuiTFl4sqbltzA==}
     hasBin: true
 
-  jsdom@30.0.1:
-    resolution: {integrity: sha512-52v7mUVUfNQVYYqE1lcdaymWL0njO7lTLUog6ZvW2U5KsbiLk/GnZlVJ+qx0xfNJZ6Gn+KSpPNE52vurbxZwrA==}
-    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
+  jsdom@29.1.1:
+    resolution: {integrity: sha512-ECi4Fi2f7BdJtUKTflYRTiaMxIB0O6zfR1fX0GXpUrf6flp8QIYn1UT20YQqdSOfk2dfkCwS8LAFoJDEppNK5Q==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=24.0.0}
     peerDependencies:
-      canvas: ^3.2.3
+      canvas: ^3.0.0
     peerDependenciesMeta:
       canvas:
         optional: true
@@ -4939,10 +4946,6 @@ packages:
   loose-envify@1.4.0:
     resolution: {integrity: sha512-lyuxPGr/Wfhrlem2CL/UcnUc1zcqKAImBDzukY7Y5F/yQiNdko6+fRLevlw1HgMySw7f611UIY408EtxRSoK3Q==}
     hasBin: true
-
-  lru-cache@11.5.2:
-    resolution: {integrity: sha512-4pfM1Ff0x50o0tQwb5ucw/RzNyD0/YJME6IVcStalZuMWxdt3sR3huStTtxz4PUmvZfRguvDejasvQ2kifR11g==}
-    engines: {node: 20 || >=22}
 
   lru-cache@11.5.4:
     resolution: {integrity: sha512-B8nJCTi8JuSaDBg0tBdnImV6j5O2CXaqKfdj24ZTCFbyivN8KZ2Z+RL3aHjwJAfLutD9cNnObG4SIgW4gMufiw==}
@@ -6668,10 +6671,6 @@ packages:
     resolution: {integrity: sha512-1to4zXBxmXHV3IiSSEInrreIlu02vUOvrhxJJH5vcxYTBDAx51cqZiKdyTxlecdKNSjj8EcxGBxNf6Vg+945gw==}
     engines: {node: ^20.19.0 || ^22.12.0 || >=24.0.0}
 
-  whatwg-url@17.1.0:
-    resolution: {integrity: sha512-3GeworPmc2ZfEEHP7lEbUfBX/L75wdEsi0rLNhXcXxnoN5jyq0SL5gCy06SGW2cyTIZdTvWIDQNQoza++vKeaw==}
-    engines: {node: ^22.14.0 || >=24.0.0}
-
   which@2.0.2:
     resolution: {integrity: sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==}
     engines: {node: '>= 8'}
@@ -6819,20 +6818,25 @@ snapshots:
       '@types/json-schema': 7.0.15
       js-yaml: 4.3.2
 
-  '@asamuzakjp/css-color@6.0.5':
+  '@asamuzakjp/css-color@5.1.11':
     dependencies:
+      '@asamuzakjp/generational-cache': 1.0.1
       '@csstools/css-calc': 3.3.0(@csstools/css-parser-algorithms@4.0.0(@csstools/css-tokenizer@4.0.0))(@csstools/css-tokenizer@4.0.0)
       '@csstools/css-color-parser': 4.1.10(@csstools/css-parser-algorithms@4.0.0(@csstools/css-tokenizer@4.0.0))(@csstools/css-tokenizer@4.0.0)
       '@csstools/css-parser-algorithms': 4.0.0(@csstools/css-tokenizer@4.0.0)
       '@csstools/css-tokenizer': 4.0.0
-      lru-cache: 11.5.2
 
-  '@asamuzakjp/dom-selector@8.3.0':
+  '@asamuzakjp/dom-selector@7.1.1':
     dependencies:
+      '@asamuzakjp/generational-cache': 1.0.1
+      '@asamuzakjp/nwsapi': 2.3.9
       bidi-js: 1.0.3
       css-tree: 3.2.1
       is-potential-custom-element-name: 1.0.1
-      lru-cache: 11.5.2
+
+  '@asamuzakjp/generational-cache@1.0.1': {}
+
+  '@asamuzakjp/nwsapi@2.3.9': {}
 
   '@astrojs/check@0.9.10(prettier@3.9.6)(typescript@6.0.3)':
     dependencies:
@@ -7878,7 +7882,7 @@ snapshots:
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
-      '@jridgewell/sourcemap-codec': 1.5.5
+      '@jridgewell/sourcemap-codec': 1.6.0
       '@jridgewell/trace-mapping': 0.3.31
 
   '@jridgewell/remapping@2.3.5':
@@ -8331,7 +8335,7 @@ snapshots:
       detect-libc: 2.1.2
       is-glob: 4.0.3
       node-addon-api: 7.1.1
-      picomatch: 4.0.5
+      picomatch: 4.0.7
     optionalDependencies:
       '@parcel/watcher-android-arm64': 2.6.0
       '@parcel/watcher-darwin-arm64': 2.6.0
@@ -9811,7 +9815,7 @@ snapshots:
       obug: 2.1.4
       std-env: 4.2.0
       tinyrainbow: 3.1.1
-      vitest: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@30.0.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
+      vitest: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@29.1.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
 
   '@vitest/expect@4.1.10':
     dependencies:
@@ -10751,9 +10755,9 @@ snapshots:
     dependencies:
       fast-string-width: 3.0.2
 
-  fdir@6.5.0(picomatch@4.0.5):
+  fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
-      picomatch: 4.0.5
+      picomatch: 4.0.7
 
   file-entry-cache@8.0.0:
     dependencies:
@@ -11263,10 +11267,10 @@ snapshots:
     dependencies:
       argparse: 2.0.1
 
-  jsdom@30.0.1:
+  jsdom@29.1.1:
     dependencies:
-      '@asamuzakjp/css-color': 6.0.5
-      '@asamuzakjp/dom-selector': 8.3.0
+      '@asamuzakjp/css-color': 5.1.11
+      '@asamuzakjp/dom-selector': 7.1.1
       '@bramus/specificity': 2.4.2
       '@csstools/css-syntax-patches-for-csstree': 1.1.7(css-tree@3.2.1)
       '@exodus/bytes': 1.15.1
@@ -11275,16 +11279,16 @@ snapshots:
       decimal.js: 10.6.0
       html-encoding-sniffer: 6.0.0
       is-potential-custom-element-name: 1.0.1
-      lru-cache: 11.5.2
+      lru-cache: 11.5.4
       parse5: 8.0.1
       saxes: 6.0.0
       symbol-tree: 3.2.4
       tough-cookie: 6.0.2
-      undici: 8.12.2
+      undici: 7.30.1
       w3c-xmlserializer: 5.0.0
       webidl-conversions: 8.0.1
       whatwg-mimetype: 5.0.0
-      whatwg-url: 17.1.0
+      whatwg-url: 16.0.1
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - '@noble/hashes'
@@ -11410,8 +11414,6 @@ snapshots:
   loose-envify@1.4.0:
     dependencies:
       js-tokens: 4.0.0
-
-  lru-cache@11.5.2: {}
 
   lru-cache@11.5.4: {}
 
@@ -13144,8 +13146,8 @@ snapshots:
 
   tinyglobby@0.2.17:
     dependencies:
-      fdir: 6.5.0(picomatch@4.0.5)
-      picomatch: 4.0.5
+      fdir: 6.5.0(picomatch@4.0.7)
+      picomatch: 4.0.7
 
   tinyps@0.5.2: {}
 
@@ -13394,7 +13396,7 @@ snapshots:
   vite@8.2.4(@types/node@26.1.2)(esbuild@0.25.12)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
-      picomatch: 4.0.5
+      picomatch: 4.0.7
       postcss: 8.5.34
       rolldown: 1.2.19
       tinyglobby: 0.2.17
@@ -13409,7 +13411,7 @@ snapshots:
   vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
-      picomatch: 4.0.5
+      picomatch: 4.0.7
       postcss: 8.5.34
       rolldown: 1.2.19
       tinyglobby: 0.2.17
@@ -13441,7 +13443,7 @@ snapshots:
     optionalDependencies:
       vite: 8.4.1(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1)
 
-  vitest@4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@30.0.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.25.12)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1)):
+  vitest@4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@29.1.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.25.12)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.10
       '@vitest/mocker': 4.1.10(vite@8.2.4(@types/node@26.1.2)(esbuild@0.25.12)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
@@ -13467,11 +13469,11 @@ snapshots:
       '@types/node': 26.1.2
       '@vitest/coverage-v8': 4.1.10(vitest@4.1.10)
       happy-dom: 21.0.4
-      jsdom: 30.0.1
+      jsdom: 29.1.1
     transitivePeerDependencies:
       - msw
 
-  vitest@4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@30.0.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1)):
+  vitest@4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@21.0.4)(jsdom@29.1.1)(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.10
       '@vitest/mocker': 4.1.10(vite@8.2.4(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.1))
@@ -13497,7 +13499,7 @@ snapshots:
       '@types/node': 26.1.2
       '@vitest/coverage-v8': 4.1.10(vitest@4.1.10)
       happy-dom: 21.0.4
-      jsdom: 30.0.1
+      jsdom: 29.1.1
     transitivePeerDependencies:
       - msw
 
@@ -13620,14 +13622,6 @@ snapshots:
   whatwg-mimetype@5.0.0: {}
 
   whatwg-url@16.0.1:
-    dependencies:
-      '@exodus/bytes': 1.15.1
-      tr46: 6.0.0
-      webidl-conversions: 8.0.1
-    transitivePeerDependencies:
-      - '@noble/hashes'
-
-  whatwg-url@17.1.0:
     dependencies:
       '@exodus/bytes': 1.15.1
       tr46: 6.0.0
