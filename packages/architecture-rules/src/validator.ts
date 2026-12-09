@@ -803,7 +803,7 @@ function passiveTypesReferenceViolations(statement: ts.Statement): readonly ts.N
   return violations;
 }
 
-function collectImportReferences(sourceFile: ts.SourceFile): readonly ImportReference[] {
+export function collectImportReferences(sourceFile: ts.SourceFile): readonly ImportReference[] {
   const imports: ImportReference[] = [];
   const visit = (node: ts.Node): void => {
     if (

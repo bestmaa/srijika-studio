@@ -30,7 +30,7 @@ function shape(v: unknown): v is Shape {
       ([k, type]) =>
         name.test(k) &&
         !['constructor', 'prototype'].includes(k) &&
-        ['text', 'integer', 'boolean'].includes(String(type)),
+        (type === 'text' || type === 'integer' || type === 'boolean'),
     )
   );
 }
@@ -73,7 +73,7 @@ export async function readGateways(root: string, model: BackendModel) {
     if (
       !name.test(id) ||
       !record(g) ||
-      !['native', 'http'].includes(String(g['mode'])) ||
+      (g['mode'] !== 'native' && g['mode'] !== 'http') ||
       !shape(g['input']) ||
       !shape(g['output'])
     )
@@ -115,7 +115,7 @@ export async function readGateways(root: string, model: BackendModel) {
     )
       throw new Error('Invalid external dependency manifest path.');
     result.set(id, {
-      mode: g['mode'] as 'http' | 'native',
+      mode: g['mode'],
       input: g['input'],
       output: g['output'],
       operations: operations as string[],

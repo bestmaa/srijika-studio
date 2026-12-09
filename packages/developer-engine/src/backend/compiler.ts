@@ -1,5 +1,5 @@
 import { readGateways, gatewayFile, externalDependencies } from './gateway-contract.js';
-import { posix } from 'node:path';
+import { checkBackendImports, checkSharedCycles, type SharedDependencies } from './ownership.js';
 import ts from 'typescript';
 import { meaningfulSourceLines } from '@srijika/architecture-rules';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
@@ -7,35 +7,11 @@ import { DeclarationError, location } from './declaration.js';
 import type { BackendCompileResult, BackendDiagnostic, BackendModel } from './model.js';
 import { readResource } from './resource.js';
 
-function privateOwner(path: string): string | undefined {
-  return path.match(/^(src\/features\/[^/]+(?:\/operations\/[^/]+)?)(?:\/|$)/u)?.[1];
-}
-
-function checkImport(
-  source: ts.SourceFile,
-  spec: ts.StringLiteralLike,
-  diagnostics: BackendDiagnostic[],
-) {
-  if (!spec.text.startsWith('.')) return;
-  const target = posix.normalize(posix.join(posix.dirname(source.fileName), spec.text));
-  const from = privateOwner(source.fileName);
-  const to = privateOwner(target);
-  if (
-    (to && from !== to && !from?.startsWith(to + '/') && !to.startsWith((from ?? '') + '/')) ||
-    !target.startsWith('src/')
-  ) {
-    diagnostics.push({
-      ...location(spec),
-      code: 'backend/import',
-      message: 'Import crosses a private owner or source root.',
-    });
-  }
-}
-
 export function compileBackend(
   sources: readonly { path: string; source: string }[],
 ): BackendCompileResult {
   const files = new Map<string, ts.SourceFile>();
+  const shared: SharedDependencies = new Map();
   const diagnostics: BackendDiagnostic[] = [];
   const model: BackendModel = {
     version: 1,
@@ -82,16 +58,9 @@ export function compileBackend(
         message: 'Extract a private part or field group. This file exceeds 28 meaningful lines.',
       });
     }
-    for (const statement of source.statements) {
-      if (
-        (ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement)) &&
-        statement.moduleSpecifier &&
-        ts.isStringLiteral(statement.moduleSpecifier)
-      ) {
-        checkImport(source, statement.moduleSpecifier, diagnostics);
-      }
-    }
+    checkBackendImports(source, diagnostics, shared);
   }
+  checkSharedCycles(shared, diagnostics);
   for (const [path, source] of files) {
     if (!path.endsWith('.resource.ts')) continue;
     try {
