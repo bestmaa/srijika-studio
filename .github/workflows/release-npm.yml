@@ -73,8 +73,13 @@ jobs:
       - name: Install Chromium for migration verification
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Typecheck workspace
+      - name: Typecheck workspace including the documentation portal
+        if: matrix.node == '24'
         run: pnpm typecheck
+
+      - name: Typecheck packages on the minimum CLI runtime
+        if: matrix.node == '22.13.0'
+        run: pnpm -r --filter '!@srijika/portal' --if-present typecheck && pnpm exec tsc -p tsconfig.playwright.json
 
       - name: Run regression suite
         run: pnpm test
