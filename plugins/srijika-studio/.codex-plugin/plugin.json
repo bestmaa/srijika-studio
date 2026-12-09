@@ -1,6 +1,6 @@
 {
   "name": "srijika-studio",
-  "version": "0.3.2+codex.20260816193024",
+  "version": "0.8.0",
   "description": "Build, migrate, scaffold, inspect, validate, and run CLI-first Srijika React projects from Codex, with optional Studio visual tools.",
   "author": {
     "name": "Srijika Studio"
@@ -22,6 +22,7 @@
       "Resume reviewed migrations with source-to-target traceability",
       "Build and edit React UI",
       "Scaffold and validate code-first projects",
+      "Inspect backend connections and plan and apply resource changes",
       "Create strict cross-feature shared owners",
       "Enforce behavior-free UI and passive Types",
       "Validate deterministic aliases and project imports",

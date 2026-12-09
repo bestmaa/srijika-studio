@@ -60,6 +60,17 @@ Vitest/Playwright owner-test commands are unavailable for Native projects; edit
 Native owners directly and run `pnpm verify`. The desktop-to-phone Inspector
 bridge and advanced Native compiler components remain later milestones.
 
+## PostgreSQL and local PGlite backends
+
+Open a generated service workspace or its API folder. On opening the project and
+after saving, creating or deleting backend sources, the Problems panel shows the
+backend compiler's file and line for ownership, schema and 28-line diagnostics.
+The compiler reads the saved files for both database modes.
+
+Run **Srijika: Explore Backend Connections** to trace a field to its consumers
+or open its source. Run **Srijika: Edit Backend Operation** to enable or disable
+an operation and review the source change before applying it.
+
 ## Install in VS Code
 
 Install **Srijika Language Support** from the

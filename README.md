@@ -7,14 +7,12 @@ Srijika Studio is a code-first React application studio. Restricted, typed sourc
 
 ## Build an API and optional dashboards
 
-Start from a checkout containing the backend CLI. PGlite lets a developer create a persistent local database without provisioning a server. Select PostgreSQL at setup to work with a shared database. Both drivers use the same resource declarations, SQL migrations and API.
+Use the published CLI with Node.js 22.23.4 or newer. PGlite lets a developer create a persistent local database without provisioning a server. Select PostgreSQL at setup to work with a shared database. Both drivers use the same resource declarations, SQL migrations and API.
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm cli:build
-pnpm srijika backend workspace create shop --database pglite --apps admin,seller
-pnpm srijika backend migrate plan shop/apps/api
-pnpm srijika backend migrate apply shop/apps/api
+npx @srijika/cli backend workspace create shop --database pglite --apps admin,seller
+npx @srijika/cli backend migrate plan shop/apps/api
+npx @srijika/cli backend migrate apply shop/apps/api
 ```
 
 Omit `--apps` to generate an API-only project. Set the starter's distinct reader and editor tokens before serving the API. To use PostgreSQL from the beginning, choose `--database postgres` and supply `DATABASE_URL`. To move a populated local project later, stop writers and run `backend promote shop/apps/api` against a clean PostgreSQL destination. [Database setup and transfer](docs/BACKEND_DATABASE_SETUP.md)

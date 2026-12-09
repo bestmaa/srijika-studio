@@ -2,6 +2,20 @@
 
 The Srijika CLI is the fast, scriptable adapter for the same Feature → Slot → Part contract used by Studio and the VS Code extension.
 
+## Create an API
+
+```sh
+npx @srijika/cli backend workspace create shop --database pglite --apps admin,seller
+npx @srijika/cli backend check shop/apps/api
+npx @srijika/cli backend migrate plan shop/apps/api
+npx @srijika/cli backend migrate apply shop/apps/api
+```
+
+Use `--database postgres` with `DATABASE_URL` for a PostgreSQL server.
+Omit `--apps` for an API-only workspace.
+
+## Create a frontend
+
 ```bash
 npm create srijika@latest
 # Project name: my-app

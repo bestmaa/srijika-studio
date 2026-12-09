@@ -44,6 +44,7 @@ import {
   type SrijikaOwnershipCreationPlan,
 } from './ownership-creation';
 import { upgradedSrijikaPortableValidator } from './portable-validator-sync';
+import { registerBackendDiagnostics } from './backend-diagnostics';
 import { editBackendOperation } from './backend-edit';
 import { openBackendImpact } from './backend-impact-view';
 import { SrijikaProjectArchitecturePanel } from './project-architecture-panel';
@@ -1707,6 +1708,7 @@ export function activate(context: vscode.ExtensionContext): void {
   context.subscriptions.push(
     collection,
     architectureCollection,
+    registerBackendDiagnostics(output),
     nativeController,
     output,
     structureProvider,

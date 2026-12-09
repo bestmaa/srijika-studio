@@ -8,7 +8,7 @@ import { printNativeCheck } from './project.js';
 import { startNativePreview } from './runtime.js';
 import { writeNativeProject } from './scaffold.js';
 
-export const SRIJIKA_NATIVE_VERSION = '0.7.1';
+export const SRIJIKA_NATIVE_VERSION = '0.8.0';
 
 const HELP = `Srijika Native ${SRIJIKA_NATIVE_VERSION}
 
