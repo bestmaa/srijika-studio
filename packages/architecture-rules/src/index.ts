@@ -93,3 +93,4 @@ export type {
   SrijikaPayloadNextSourceFile,
   SrijikaPayloadServerModuleKind,
 } from './payload-next';
+export { meaningfulSourceLines } from './source-lines';

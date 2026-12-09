@@ -1,0 +1,22 @@
+# Check a backend resource
+
+Run `pnpm cli:build`, then `pnpm srijika backend check /path/to/api --json` from this repository. The directory must contain `src/features`. The command reads TypeScript sources, returns the versioned model on success and exits with status 1 on diagnostics. It reads declarations as syntax. It has no database or runtime dependency.
+
+Save this example at `src/features/orders/orders.resource.ts`.
+
+```ts
+export default {
+  id: 'orders',
+  fields: {
+    id: { type: 'uuid', primary: true },
+    note: { type: 'text', writable: true, filter: true },
+  },
+  operations: { read: { policy: 'staff' }, list: { policy: 'staff' } },
+} as const;
+```
+
+Field types are `uuid`, `text`, `integer`, `boolean` and `timestamp`. Use boolean flags for `primary`, `required`, `unique`, `private`, `writable`, `filter` and `sort`. A relation uses `references: 'customers.id'` and must point to a primary or unique field of the same type. The server owns the primary UUID field `id`. Built-in operations are list, read, create, update and delete. Other operation names resolve to an owner-local `operations/<name>/<name>.action.ts` and receive a POST route. Each operation declares its policy.
+
+Keep handwritten sources under 29 meaningful lines. For a large schema, default-import a literal field group from `./fields/<name>.fields` and spread it inside `fields`. Keys must be unique after composition. Relative imports are checked against feature and operation ownership. Put generated client code outside the server source root. The command only reads files, so checking leaves handwritten actions intact.
+
+Diagnostics include a stable code, project-relative file, 1-based line and column, and a half-open UTF-16 offset range. `backend/syntax` identifies malformed TypeScript, `backend/declaration` a malformed resource or missing action, `backend/path` a duplicate source path, `backend/import` an ownership crossing, `backend/relation` an unresolved or incompatible target and `backend/line-limit` the first excess line.

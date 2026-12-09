@@ -18,6 +18,7 @@ import {
   findSrijikaProjectRoot,
   formatSrijikaCommand,
   formatSrijikaUiDiagnostic,
+  inspectBackend,
   inspectSrijikaProject,
   inspectSrijikaWorkspace,
   initializeSrijikaWorkspace,
@@ -76,6 +77,7 @@ export const SRIJIKA_CLI_VERSION = '0.7.1';
 const HELP = `Srijika CLI ${SRIJIKA_CLI_VERSION}
 
 Usage:
+  srijika backend check [directory] [--json]
   srijika create [directory] [--name package-name] [--display-name "App Name"]
                  [--react-query] [--no-install] [--no-vscode] [--no-extension] [--no-studio]
   srijika init [directory] [--name package-name] [--display-name "App Name"] [--react-query] [--install]
@@ -1184,6 +1186,31 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
     return 0;
   }
   switch (command) {
+    case 'backend': {
+      assertKnownOptions(parsed, ['json']);
+      const [operation, root = process.cwd()] = parsed.positionals;
+      if (operation !== 'check' || parsed.positionals.length > 2) {
+        throw new Error('Expected backend check [directory] [--json].');
+      }
+      const result = await inspectBackend(root);
+      if (booleanOption(parsed, 'json')) console.log(JSON.stringify(result, null, 2));
+      else if (result.model) console.log('Backend resources: ' + result.model.resources.length);
+      else
+        for (const diagnostic of result.diagnostics) {
+          console.error(
+            diagnostic.file +
+              ':' +
+              diagnostic.line +
+              ':' +
+              diagnostic.column +
+              ' ' +
+              diagnostic.code +
+              ' ' +
+              diagnostic.message,
+          );
+        }
+      return result.model ? 0 : 1;
+    }
     case 'create':
       return runCreate(parsed);
     case 'init':

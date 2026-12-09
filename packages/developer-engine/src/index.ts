@@ -218,3 +218,11 @@ export type {
   SrijikaRuntimePreference,
   SrijikaToolAvailability,
 } from './types.js';
+export { compileBackend, inspectBackend } from './backend/compiler.js';
+export type {
+  BackendCompileResult,
+  BackendModel,
+  BackendResource,
+  BackendField,
+  BackendOperation,
+} from './backend/model.js';
