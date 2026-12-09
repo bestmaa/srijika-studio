@@ -58,7 +58,7 @@ The old palette/drag/drop/Inspector mutation surfaces remain in the repository w
 
 ## Quick start in WSL
 
-The repository is tested with Node.js 22.22.1 (the declared minimum is 22.13), pnpm 11.18.0, TypeScript 6.0.3, and Rust 1.97.1.
+Use Node.js 22.23.4 or newer for the full workspace and documentation portal. The published CLI supports Node.js 22.13.0 or newer. The workspace uses pnpm 11.18.0, TypeScript 6.0.3, and Rust 1.97.1.
 
 ```bash
 cd /path/to/srijika-studio

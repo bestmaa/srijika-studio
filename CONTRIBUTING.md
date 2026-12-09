@@ -30,8 +30,8 @@ Examples: `fix/graph-zoom`, `feat/focused-subgraphs`, and
 
 ## Development setup
 
-Srijika Studio currently requires Node.js 22.13 or newer, pnpm 11.18.0, and the
-Rust toolchain pinned by `rust-toolchain.toml`.
+For the full development workspace, use Node.js 22.23.4 or newer, pnpm 11.18.0,
+and the Rust toolchain pinned by `rust-toolchain.toml`.
 
 ```bash
 git clone https://github.com/bestmaa/srijika-studio.git
