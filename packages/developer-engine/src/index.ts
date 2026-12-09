@@ -246,3 +246,12 @@ export {
   serviceWorkspaceAt,
   checkServiceWorkspace,
 } from './backend/workspace.js';
+export {
+  BackendImpactIndex,
+  traceImpact,
+  type BackendImpactGraph,
+  type ImpactNode,
+  type ImpactPart,
+  type ImpactEdge,
+} from './backend/impact.js';
+export { loadBackendImpact } from './backend/workspace-impact.js';
