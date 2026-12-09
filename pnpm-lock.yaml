@@ -111,7 +111,7 @@ importers:
     dependencies:
       '@payloadcms/db-postgres':
         specifier: 3.90.0
-        version: 3.90.0(payload@3.90.0(graphql@16.12.0)(supports-color@7.2.0)(typescript@6.0.3))(supports-color@7.2.0)
+        version: 3.90.0(@electric-sql/pglite@0.6.2)(payload@3.90.0(graphql@16.12.0)(supports-color@7.2.0)(typescript@6.0.3))(supports-color@7.2.0)
       '@payloadcms/next':
         specifier: 3.90.0
         version: 3.90.0(@types/react@19.2.18)(graphql@16.12.0)(monaco-editor@0.56.0)(next@16.4.5(@babel/core@7.29.7(supports-color@7.2.0))(@playwright/test@1.62.1)(@types/node@26.1.2)(babel-plugin-macros@3.1.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(sass@1.105.1))(payload@3.90.0(graphql@16.12.0)(supports-color@7.2.0)(typescript@6.0.3))(react-dom@19.2.8(react@19.2.8))(react@19.2.8)(supports-color@7.2.0)(typescript@6.0.3)
@@ -583,14 +583,6 @@ importers:
 
 packages:
 
-  '@electric-sql/pglite-tools@0.5.2':
-    resolution: {integrity: sha512-zFyDlR7Tp6gJLz2X0ccZTKi1bCJQKmhRFXJgcy9CARCAzDyNJYQkRBfTHBmZX0Iqc6uZf2FBrNUzBmGYHNQyBQ==}
-    peerDependencies:
-      '@electric-sql/pglite': 0.6.2
-
-  '@electric-sql/pglite@0.6.2':
-    resolution: {integrity: sha512-YsK+TkngVxQ203VMfHSJYiIYMkHsLVVSRvzxead0DC9EiMePMNUZ701kloy1iPdsUtLXo+UPorguqfC5UKTn2Q==}
-
   '@adobe/css-tools@4.5.0':
     resolution: {integrity: sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q==}
 
@@ -1045,6 +1037,14 @@ packages:
 
   '@drizzle-team/brocli@0.10.2':
     resolution: {integrity: sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w==}
+
+  '@electric-sql/pglite-tools@0.5.2':
+    resolution: {integrity: sha512-zFyDlR7Tp6gJLz2X0ccZTKi1bCJQKmhRFXJgcy9CARCAzDyNJYQkRBfTHBmZX0Iqc6uZf2FBrNUzBmGYHNQyBQ==}
+    peerDependencies:
+      '@electric-sql/pglite': 0.6.2
+
+  '@electric-sql/pglite@0.6.2':
+    resolution: {integrity: sha512-YsK+TkngVxQ203VMfHSJYiIYMkHsLVVSRvzxead0DC9EiMePMNUZ701kloy1iPdsUtLXo+UPorguqfC5UKTn2Q==}
 
   '@emmetio/abbreviation@2.3.3':
     resolution: {integrity: sha512-mgv58UrU3rh4YgbE/TzgLQwJ3pFsHHhCLqY20aJq+9comytTXUDNGG/SMtSeMJdkpxgXSXunBGLD8Boka3JyVA==}
@@ -6839,12 +6839,6 @@ packages:
 
 snapshots:
 
-  '@electric-sql/pglite-tools@0.5.2(@electric-sql/pglite@0.6.2)':
-    dependencies:
-      '@electric-sql/pglite': 0.6.2
-
-  '@electric-sql/pglite@0.6.2': {}
-
   '@adobe/css-tools@4.5.0': {}
 
   '@apidevtools/json-schema-ref-parser@11.9.3':
@@ -7383,6 +7377,12 @@ snapshots:
       tslib: 2.8.1
 
   '@drizzle-team/brocli@0.10.2': {}
+
+  '@electric-sql/pglite-tools@0.5.2(@electric-sql/pglite@0.6.2)':
+    dependencies:
+      '@electric-sql/pglite': 0.6.2
+
+  '@electric-sql/pglite@0.6.2': {}
 
   '@emmetio/abbreviation@2.3.3':
     dependencies:
@@ -8386,13 +8386,13 @@ snapshots:
       '@parcel/watcher-win32-x64': 2.6.0
     optional: true
 
-  '@payloadcms/db-postgres@3.90.0(payload@3.90.0(graphql@16.12.0)(supports-color@7.2.0)(typescript@6.0.3))(supports-color@7.2.0)':
+  '@payloadcms/db-postgres@3.90.0(@electric-sql/pglite@0.6.2)(payload@3.90.0(graphql@16.12.0)(supports-color@7.2.0)(typescript@6.0.3))(supports-color@7.2.0)':
     dependencies:
-      '@payloadcms/drizzle': 3.90.0(@types/pg@8.20.0)(payload@3.90.0(graphql@16.12.0)(supports-color@7.2.0)(typescript@6.0.3))(pg@8.20.0)
+      '@payloadcms/drizzle': 3.90.0(@electric-sql/pglite@0.6.2)(@types/pg@8.20.0)(payload@3.90.0(graphql@16.12.0)(supports-color@7.2.0)(typescript@6.0.3))(pg@8.20.0)
       '@types/pg': 8.20.0
       console-table-printer: 2.12.1
       drizzle-kit: 0.31.7(supports-color@7.2.0)
-      drizzle-orm: 0.45.2(@types/pg@8.20.0)(pg@8.20.0)
+      drizzle-orm: 0.45.2(@electric-sql/pglite@0.6.2)(@types/pg@8.20.0)(pg@8.20.0)
       payload: 3.90.0(graphql@16.12.0)(supports-color@7.2.0)(typescript@6.0.3)
       pg: 8.20.0
       prompts: 2.4.2
@@ -8429,11 +8429,11 @@ snapshots:
       - sqlite3
       - supports-color
 
-  '@payloadcms/drizzle@3.90.0(@types/pg@8.20.0)(payload@3.90.0(graphql@16.12.0)(supports-color@7.2.0)(typescript@6.0.3))(pg@8.20.0)':
+  '@payloadcms/drizzle@3.90.0(@electric-sql/pglite@0.6.2)(@types/pg@8.20.0)(payload@3.90.0(graphql@16.12.0)(supports-color@7.2.0)(typescript@6.0.3))(pg@8.20.0)':
     dependencies:
       console-table-printer: 2.12.1
       dequal: 2.0.3
-      drizzle-orm: 0.45.2(@types/pg@8.20.0)(pg@8.20.0)
+      drizzle-orm: 0.45.2(@electric-sql/pglite@0.6.2)(@types/pg@8.20.0)(pg@8.20.0)
       payload: 3.90.0(graphql@16.12.0)(supports-color@7.2.0)(typescript@6.0.3)
       prompts: 2.4.2
       to-snake-case: 1.0.0
@@ -10451,8 +10451,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  drizzle-orm@0.45.2(@types/pg@8.20.0)(pg@8.20.0):
+  drizzle-orm@0.45.2(@electric-sql/pglite@0.6.2)(@types/pg@8.20.0)(pg@8.20.0):
     optionalDependencies:
+      '@electric-sql/pglite': 0.6.2
       '@types/pg': 8.20.0
       pg: 8.20.0
 
