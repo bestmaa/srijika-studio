@@ -1,7 +1,13 @@
 import { rename, writeFile, unlink } from 'node:fs/promises';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
-import { configFile, databaseDriver, openLocalDatabase, openServerDatabase } from './database.js';
+import {
+  configFile,
+  databaseDriver,
+  openLocalDatabase,
+  openServerDatabase,
+  type SqlConnection,
+} from './database.js';
 import { readMigrations } from './migrations.js';
 
 interface HistoryRow extends Record<string, unknown> {
@@ -15,11 +21,30 @@ function countSql(name: string) {
   return 'SELECT count(*)::text AS count FROM srijika_data."' + name.replaceAll('"', '""') + '"';
 }
 
-export async function promoteLocalDatabase(
-  root: string,
-  url = process.env['MIGRATION_DATABASE_URL'] || process.env['DATABASE_URL'],
-) {
-  if (!url) throw new Error('Set a PostgreSQL destination URL before transferring local data.');
+async function verifyRuntimeTarget(migration: SqlConnection, runtimeUrl: string) {
+  // Transaction advisory locks are local to a database, including behind pooled connection URLs.
+  const key = randomBytes(8).readBigInt64BE().toString();
+  await migration.query('SELECT pg_advisory_xact_lock($1::bigint)', [key]);
+  const runtime = await openServerDatabase(runtimeUrl);
+  try {
+    const { rows } = await runtime.query<{ acquired: boolean }>(
+      'SELECT pg_try_advisory_xact_lock($1::bigint) AS acquired',
+      [key],
+    );
+    if (rows[0]?.acquired !== false)
+      throw new Error(
+        'The destination and runtime URLs must connect to the same PostgreSQL database.',
+      );
+  } finally {
+    await runtime.close();
+  }
+}
+
+export async function promoteLocalDatabase(root: string, destinationUrl?: string) {
+  const runtimeUrl = process.env['DATABASE_URL'] || destinationUrl;
+  if (!runtimeUrl)
+    throw new Error('Set DATABASE_URL for the runtime before transferring local data.');
+  const url = destinationUrl || process.env['MIGRATION_DATABASE_URL'] || runtimeUrl;
   if ((await databaseDriver(root)) !== 'pglite')
     throw new Error('Select a local PGlite project to transfer.');
   const fs = await SrijikaProjectFileSystem.open(root);
@@ -49,6 +74,7 @@ export async function promoteLocalDatabase(
     try {
       await remote.query('BEGIN');
       await remote.query("SELECT pg_advisory_xact_lock(hashtext('srijika.backend.migrations'))");
+      if (runtimeUrl !== url) await verifyRuntimeTarget(remote, runtimeUrl);
       const occupied = await remote.query(
         "SELECT 1 FROM pg_namespace WHERE nspname IN ('srijika_data','srijika_meta')",
       );
