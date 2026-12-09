@@ -309,6 +309,12 @@ importers:
 
   packages/cli:
     dependencies:
+      '@hono/node-server':
+        specifier: 2.1.6
+        version: 2.1.6(hono@4.13.16)
+      'hono':
+        specifier: 4.13.16
+        version: 4.13.16
       '@electric-sql/pglite':
         specifier: 0.6.2
         version: 0.6.2
@@ -401,6 +407,12 @@ importers:
 
   packages/developer-engine:
     dependencies:
+      '@hono/node-server':
+        specifier: 2.1.6
+        version: 2.1.6(hono@4.13.16)
+      'hono':
+        specifier: 4.13.16
+        version: 4.13.16
       '@electric-sql/pglite':
         specifier: 0.6.2
         version: 0.6.2
@@ -575,6 +587,16 @@ importers:
         version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@20.11.13)(jsdom@30.0.1)(vite@8.2.0(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.0))
 
 packages:
+
+  '@hono/node-server@2.1.6':
+    resolution: {integrity: sha512-p/KH9MnfNcsm3sR6x4lNgm5j+QN4Et8srKredl9DZfXiyZ1UQ3aQ2YVpFLbqktYN5JI+DB+VZFKM2PqE5hLKjQ==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      hono: 4.13.16
+
+  hono@4.13.16:
+    resolution: {integrity: sha512-AOLOEhvrV+iH92xXCnFr/5+3KjPKcI3xP63XJtX5spAnkznPdHijlIsUTpi7/9EhWqrTCekw5c5zh1K+YsVw7A==}
+    engines: {node: '>=16.9.0'}
 
   '@electric-sql/pglite-tools@0.5.2':
     resolution: {integrity: sha512-zFyDlR7Tp6gJLz2X0ccZTKi1bCJQKmhRFXJgcy9CARCAzDyNJYQkRBfTHBmZX0Iqc6uZf2FBrNUzBmGYHNQyBQ==}
@@ -6534,6 +6556,12 @@ packages:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
 
 snapshots:
+
+  '@hono/node-server@2.1.6(hono@4.13.16)':
+    dependencies:
+      hono: 4.13.16
+
+  hono@4.13.16: {}
 
   '@electric-sql/pglite-tools@0.5.2(@electric-sql/pglite@0.6.2)':
     dependencies:
