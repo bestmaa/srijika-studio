@@ -58,7 +58,9 @@
     "onCommand:srijika.showTestEvidence",
     "onCommand:srijika.verifyOwnerTests",
     "onView:srijika.structure",
-    "onView:srijika.migration"
+    "onView:srijika.migration",
+    "onCommand:srijika.openBackendImpact",
+    "onCommand:srijika.editBackendOperation"
   ],
   "contributes": {
     "commands": [
@@ -151,6 +153,16 @@
         "title": "Srijika: Verify All Owner Tests",
         "category": "Srijika",
         "icon": "$(run-all)"
+      },
+      {
+        "command": "srijika.openBackendImpact",
+        "title": "Srijika: Explore Backend Connections",
+        "category": "Srijika"
+      },
+      {
+        "command": "srijika.editBackendOperation",
+        "title": "Srijika: Edit Backend Operation",
+        "category": "Srijika"
       }
     ],
     "viewsContainers": {

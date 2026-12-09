@@ -18,6 +18,7 @@ export {
   SRIJIKA_STRUCTURE_CREATION_MATRIX,
 } from './creation';
 export {
+  collectImportReferences,
   classifySrijikaArchitectureCapability,
   classifySrijikaArchitecturePath,
   validateSrijikaArchitecture,
@@ -93,3 +94,4 @@ export type {
   SrijikaPayloadNextSourceFile,
   SrijikaPayloadServerModuleKind,
 } from './payload-next';
+export { meaningfulSourceLines } from './source-lines';

@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+mod backend;
 mod bridge;
 
 use std::process::{Command, Stdio};
@@ -927,6 +928,7 @@ pub fn run() {
             scaffold_code_project_structure,
             run_react_migration,
             run_owner_tests,
+            backend::edit_backend_operation,
             open_code_project,
             load_tsx_source,
             save_tsx_source,

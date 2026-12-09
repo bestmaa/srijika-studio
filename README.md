@@ -5,6 +5,29 @@
 
 Srijika Studio is a code-first React application studio. Restricted, typed source ending in the resolved UI suffix (canonical default `.ui.tsx`) is the single persisted UI source of truth; the hierarchy, contract Inspector, diagnostics console, and live React preview are derived projections. `UiDocument` remains the validated renderer IR, but Studio never saves it back over developer-owned TSX.
 
+## Build an API and optional dashboards
+
+Start from a checkout containing the backend CLI. PGlite lets a developer create a persistent local database without provisioning a server. Select PostgreSQL at setup to work with a shared database. Both drivers use the same resource declarations, SQL migrations and API.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm cli:build
+pnpm srijika backend workspace create shop --database pglite --apps admin,seller
+pnpm srijika backend migrate plan shop/apps/api
+pnpm srijika backend migrate apply shop/apps/api
+```
+
+Omit `--apps` to generate an API-only project. Set the starter's distinct reader and editor tokens before serving the API. To use PostgreSQL from the beginning, choose `--database postgres` and supply `DATABASE_URL`. To move a populated local project later, stop writers and run `backend promote shop/apps/api` against a clean PostgreSQL destination. [Database setup and transfer](docs/BACKEND_DATABASE_SETUP.md)
+
+| What you want to build                                                      | Guide                                                                                                                    |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Declare a resource, select CRUD operations and write business logic         | [Compiler](docs/BACKEND_COMPILER.md) · [Operations](docs/BACKEND_OPERATIONS.md) · [Migrations](docs/BACKEND_POSTGRES.md) |
+| Deploy an API for an external frontend or separate dashboard apps           | [Public schema and client](docs/BACKEND_PUBLIC_API.md) · [Workspace setup](docs/BACKEND_WORKSPACE.md)                    |
+| Expose a role-aware admin on selected hosts                                 | [Admin setup and permissions](docs/BACKEND_ADMIN.md)                                                                     |
+| Trace a change, review a diff and apply it from Studio, VS Code, CLI or MCP | [Impact graph](docs/BACKEND_IMPACT_GRAPH.md) · [Authoring tools](docs/BACKEND_AUTHORING.md)                              |
+| Call a service or native program from a resource action                     | [Gateway protocol](docs/BACKEND_GATEWAYS.md)                                                                             |
+| Run the complete Orders example and measurements                            | [PostgreSQL reference workflow](docs/BACKEND_ORDERS_REFERENCE.md)                                                        |
+
 ## Code-first milestone
 
 The repository currently implements:
@@ -35,7 +58,7 @@ The old palette/drag/drop/Inspector mutation surfaces remain in the repository w
 
 ## Quick start in WSL
 
-The repository is tested with Node.js 22.22.1 (the declared minimum is 22.13), pnpm 11.18.0, TypeScript 6.0.3, and Rust 1.97.1.
+Use Node.js 22.23.4 or newer for the full workspace and documentation portal. The published CLI supports Node.js 22.13.0 or newer. The workspace uses pnpm 11.18.0, TypeScript 6.0.3, and Rust 1.97.1.
 
 ```bash
 cd /path/to/srijika-studio
@@ -140,7 +163,7 @@ Full-workspace Rust checks include the Tauri shell and therefore require the nat
 
 ## Documentation
 
-- [Proposed backend feature and workspace structure](docs/BACKEND_ARCHITECTURE.md)
+- [Backend feature and workspace structure](docs/BACKEND_ARCHITECTURE.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Generated admin and dashboard design](docs/GENERATED_ADMIN_DESIGN.md)
 - [CLI and fast runtime](docs/CLI_AND_FAST_RUNTIME.md)
