@@ -47,7 +47,7 @@ const versions = Object.freeze({
   reactTypes: '19.2.18',
   tanstackReactQuery: '5.101.4',
   typescript: '6.0.3',
-  vite: '8.2.0',
+  vite: '8.2.4',
   zustand: '5.0.14',
 });
 

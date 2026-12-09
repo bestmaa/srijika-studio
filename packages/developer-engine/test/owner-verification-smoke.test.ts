@@ -56,7 +56,7 @@ export function HomeConnector() {
               '@types/react': '19.2.18',
               '@types/react-dom': '19.2.4',
               typescript: '6.0.3',
-              vite: '8.2.0',
+              vite: '8.2.4',
             },
             srijika: { sourceOfTruth: 'tsx' },
           },

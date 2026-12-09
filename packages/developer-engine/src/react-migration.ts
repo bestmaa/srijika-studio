@@ -34,6 +34,7 @@ import {
 
 import { checkSrijikaArchitecture } from './architecture.js';
 import { inspectSrijikaProject } from './project.js';
+import { migrationHarnessDependencies } from './react-migration-test-dependencies.js';
 import type { ReactMigrationBrowserParityManifest } from './react-migration-browser-parity.js';
 import {
   SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
@@ -2983,21 +2984,8 @@ export async function synchronizeReactMigrationTestHarness(
     );
   }
   scripts['test'] = 'vitest run';
-  const devDependencies =
-    packageRecord['devDependencies'] !== null &&
-    typeof packageRecord['devDependencies'] === 'object' &&
-    !Array.isArray(packageRecord['devDependencies'])
-      ? { ...(packageRecord['devDependencies'] as Record<string, unknown>) }
-      : {};
-  const existingVitest = devDependencies['vitest'];
-  if (existingVitest !== undefined && existingVitest !== '4.1.10') {
-    throw new Error(
-      'Target already pins a different Vitest version; review it before installing the migration harness.',
-    );
-  }
-  devDependencies['vitest'] = '4.1.10';
   const nextPackage = `${JSON.stringify(
-    { ...packageRecord, scripts, devDependencies },
+    { ...packageRecord, scripts, ...migrationHarnessDependencies(packageRecord) },
     null,
     2,
   )}\n`;

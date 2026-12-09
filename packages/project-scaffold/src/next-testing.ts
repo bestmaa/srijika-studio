@@ -289,7 +289,7 @@ export function buildSrijikaNextTestAdapterPlan(
     devDependencies: [
       { name: '@axe-core/playwright', version: '4.12.1', reason: 'Owner WCAG evidence.' },
       { name: '@playwright/test', version: '1.62.1', reason: 'Real App Router evidence.' },
-      { name: 'vitest', version: '4.1.10', reason: 'Framework-neutral runtime unit tests.' },
+      { name: 'vitest', version: '4.1.12', reason: 'Framework-neutral runtime unit tests.' },
     ],
     evidence: {
       vitestJson: 'test-results/srijika-next/vitest.json',

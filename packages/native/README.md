@@ -117,10 +117,38 @@ modules and APK/AAB builds require a later development/cloud-build profile.
 
 ## Toolchain and verification
 
-The scaffold pins Expo SDK 57 (`expo@57.0.28`), `react-native@0.86.3` and
-`react@19.2.3`, matching Expo's blank TypeScript template. It ships a complete
-pnpm lockfile and pins TypeScript, React types and the Expo tunnel dependency.
+The scaffold pins Expo SDK 57 (`expo@57.0.34`), `react-native@0.86.3` and
+`react@19.2.3`. It ships a complete pnpm lockfile and pins TypeScript, React
+types and the Expo tunnel dependency.
 An installed Expo Go version must support the scaffold's SDK.
+
+### Update an existing SDK 57 app
+
+Set `dependencies.expo` to `57.0.34` in the app's `package.json`. Merge these
+entries into its existing `pnpm-workspace.yaml`.
+
+```yaml
+overrides:
+  '@expo/ngrok>uuid': 11.1.1
+  '@expo/fingerprint>minimatch': 11.0.11
+```
+
+These two packages use the CommonJS UUID v4 and glob-matching APIs,
+respectively. The overrides select patched implementations for those consumers.
+From the app directory, update the affected transitive dependencies and verify
+the resulting lockfile.
+
+```bash
+pnpm install --no-frozen-lockfile
+pnpm update --depth Infinity cross-spawn node-forge terser ws
+pnpm install --frozen-lockfile
+pnpm audit
+pnpm verify
+```
+
+Commit the updated manifests and lockfile with the application.
+
+### Verify the Native package
 
 ```bash
 pnpm --filter @srijika/native test
