@@ -1537,8 +1537,8 @@ var require_dataType = __commonJS({
       return types;
     }
     exports.getSchemaTypes = getSchemaTypes;
-    function getJSONTypes(ts15) {
-      const types = Array.isArray(ts15) ? ts15 : ts15 ? [ts15] : [];
+    function getJSONTypes(ts16) {
+      const types = Array.isArray(ts16) ? ts16 : ts16 ? [ts16] : [];
       if (types.every(rules_1.isJSONType))
         return types;
       throw new Error("type must be JSONType or JSONType[]: " + types.join(","));
@@ -2580,18 +2580,18 @@ var require_validate = __commonJS({
       });
       narrowSchemaTypes(it, types);
     }
-    function checkMultipleTypes(it, ts15) {
-      if (ts15.length > 1 && !(ts15.length === 2 && ts15.includes("null"))) {
+    function checkMultipleTypes(it, ts16) {
+      if (ts16.length > 1 && !(ts16.length === 2 && ts16.includes("null"))) {
         strictTypesError(it, "use allowUnionTypes to allow union type keyword");
       }
     }
-    function checkKeywordTypes(it, ts15) {
+    function checkKeywordTypes(it, ts16) {
       const rules = it.self.RULES.all;
       for (const keyword in rules) {
         const rule = rules[keyword];
         if (typeof rule == "object" && (0, applicability_1.shouldUseRule)(it.schema, rule)) {
           const { type } = rule.definition;
-          if (type.length && !type.some((t) => hasApplicableType(ts15, t))) {
+          if (type.length && !type.some((t) => hasApplicableType(ts16, t))) {
             strictTypesError(it, `missing type "${type.join(",")}" for keyword "${keyword}"`);
           }
         }
@@ -2600,18 +2600,18 @@ var require_validate = __commonJS({
     function hasApplicableType(schTs, kwdT) {
       return schTs.includes(kwdT) || kwdT === "number" && schTs.includes("integer");
     }
-    function includesType(ts15, t) {
-      return ts15.includes(t) || t === "integer" && ts15.includes("number");
+    function includesType(ts16, t) {
+      return ts16.includes(t) || t === "integer" && ts16.includes("number");
     }
     function narrowSchemaTypes(it, withTypes) {
-      const ts15 = [];
+      const ts16 = [];
       for (const t of it.dataTypes) {
         if (includesType(withTypes, t))
-          ts15.push(t);
+          ts16.push(t);
         else if (withTypes.includes("integer") && t === "number")
-          ts15.push("integer");
+          ts16.push("integer");
       }
-      it.dataTypes = ts15;
+      it.dataTypes = ts16;
     }
     function strictTypesError(it, msg) {
       const schemaPath = it.schemaEnv.baseId + it.errSchemaPath;
@@ -14838,7 +14838,7 @@ var require_source_map_support = __commonJS({
 // node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js
 var require_typescript = __commonJS({
   "node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js"(exports, module) {
-    var ts15 = {};
+    var ts16 = {};
     ((module2) => {
       "use strict";
       var __defProp2 = Object.defineProperty;
@@ -226357,9 +226357,9 @@ Additional information: BADCLIENT: Bad error code, ${badCode} not found in range
         };
       }
     })({ get exports() {
-      return ts15;
+      return ts16;
     }, set exports(v) {
-      ts15 = v;
+      ts16 = v;
       if (typeof module !== "undefined" && module.exports) {
         module.exports = v;
       }
@@ -230902,7 +230902,7 @@ var init_portable = __esm({
     "use strict";
     init_config();
     portableMain = async function portableMain2(runtime, projectRoot, rawConfig) {
-      const { fs, fsConstants, path, ts: ts15 } = runtime;
+      const { fs, fsConstants, path, ts: ts16 } = runtime;
       const MAX_CONFIG_BYTES = 64 * 1024;
       const MAX_TSCONFIG_BYTES3 = 1024 * 1024;
       const MAX_SOURCE_BYTES4 = 4 * 1024 * 1024;
@@ -231395,10 +231395,10 @@ var init_portable = __esm({
         return result;
       }
       function parseTypeScriptAliases(source) {
-        const parsed = ts15.parseConfigFileTextToJson("tsconfig.json", source);
+        const parsed = ts16.parseConfigFileTextToJson("tsconfig.json", source);
         if (parsed.error) {
           throw new Error(
-            `tsconfig.json is not valid JSONC: ${ts15.flattenDiagnosticMessageText(parsed.error.messageText, " ")}`
+            `tsconfig.json is not valid JSONC: ${ts16.flattenDiagnosticMessageText(parsed.error.messageText, " ")}`
           );
         }
         const root = record3(parsed.config);
@@ -231601,12 +231601,12 @@ var init_portable = __esm({
       }
       function scriptKindForFile2(fileName) {
         const normalized2 = fileName.toLowerCase();
-        if (normalized2.endsWith(".tsx")) return ts15.ScriptKind.TSX;
-        if (normalized2.endsWith(".jsx")) return ts15.ScriptKind.JSX;
+        if (normalized2.endsWith(".tsx")) return ts16.ScriptKind.TSX;
+        if (normalized2.endsWith(".jsx")) return ts16.ScriptKind.JSX;
         if (normalized2.endsWith(".js") || normalized2.endsWith(".mjs") || normalized2.endsWith(".cjs")) {
-          return ts15.ScriptKind.JS;
+          return ts16.ScriptKind.JS;
         }
-        return ts15.ScriptKind.TS;
+        return ts16.ScriptKind.TS;
       }
       function clean(value) {
         return value.replaceAll("\\", "/").replace(/\/{2,}/g, "/");
@@ -231878,7 +231878,7 @@ var init_portable = __esm({
       const uiFileMeaningfulLineLimit = 300;
       const uiContractMemberLimit = 16;
       function isCommentLikeNode3(node2) {
-        return node2.kind >= ts15.SyntaxKind.FirstJSDocNode && node2.kind <= ts15.SyntaxKind.LastJSDocNode;
+        return node2.kind >= ts16.SyntaxKind.FirstJSDocNode && node2.kind <= ts16.SyntaxKind.LastJSDocNode;
       }
       function countMeaningfulLines3(sourceFile4, root) {
         const lines = /* @__PURE__ */ new Set();
@@ -231889,7 +231889,7 @@ var init_portable = __esm({
             for (const child of children) visit2(child);
             return;
           }
-          if (node2.kind === ts15.SyntaxKind.EndOfFileToken) return;
+          if (node2.kind === ts16.SyntaxKind.EndOfFileToken) return;
           const start = node2.getStart(sourceFile4);
           const end = node2.getEnd();
           if (end <= start) return;
@@ -231911,7 +231911,7 @@ var init_portable = __esm({
       function exportedOwnerUiFunction2(sourceFile4, owner) {
         const expectedName = `${pascalName3(owner)}UI`;
         return sourceFile4.statements.find(
-          (statement) => ts15.isFunctionDeclaration(statement) && statement.name?.text === expectedName && statement.modifiers?.some((modifier) => modifier.kind === ts15.SyntaxKind.ExportKeyword) === true
+          (statement) => ts16.isFunctionDeclaration(statement) && statement.name?.text === expectedName && statement.modifiers?.some((modifier) => modifier.kind === ts16.SyntaxKind.ExportKeyword) === true
         ) ?? null;
       }
       function resolve14(origin, specifier) {
@@ -232000,10 +232000,10 @@ var init_portable = __esm({
         layouts.set(key, layout);
       }
       function layoutSpan(file) {
-        const sourceFile4 = ts15.createSourceFile(
+        const sourceFile4 = ts16.createSourceFile(
           file.fileName,
           file.source,
-          ts15.ScriptTarget.Latest,
+          ts16.ScriptTarget.Latest,
           true,
           scriptKindForFile2(file.fileName)
         );
@@ -232079,42 +232079,42 @@ var init_portable = __esm({
         }
       }
       function isTypeOnlyModuleReference2(node2) {
-        if (ts15.isImportDeclaration(node2)) {
+        if (ts16.isImportDeclaration(node2)) {
           const clause = node2.importClause;
           if (!clause) return false;
           if (clause.isTypeOnly) return true;
-          return !clause.name && !!clause.namedBindings && ts15.isNamedImports(clause.namedBindings) && clause.namedBindings.elements.length > 0 && clause.namedBindings.elements.every((element) => element.isTypeOnly);
+          return !clause.name && !!clause.namedBindings && ts16.isNamedImports(clause.namedBindings) && clause.namedBindings.elements.length > 0 && clause.namedBindings.elements.every((element) => element.isTypeOnly);
         }
-        if (ts15.isExportDeclaration(node2)) {
+        if (ts16.isExportDeclaration(node2)) {
           if (node2.isTypeOnly) return true;
-          return !!node2.exportClause && ts15.isNamedExports(node2.exportClause) && node2.exportClause.elements.length > 0 && node2.exportClause.elements.every((element) => element.isTypeOnly);
+          return !!node2.exportClause && ts16.isNamedExports(node2.exportClause) && node2.exportClause.elements.length > 0 && node2.exportClause.elements.every((element) => element.isTypeOnly);
         }
-        if (ts15.isImportEqualsDeclaration(node2)) return node2.isTypeOnly;
+        if (ts16.isImportEqualsDeclaration(node2)) return node2.isTypeOnly;
         return false;
       }
       function isPassiveTypesStatement2(statement) {
-        if (ts15.isInterfaceDeclaration(statement) || ts15.isTypeAliasDeclaration(statement)) return true;
-        if (ts15.isImportDeclaration(statement)) return isTypeOnlyModuleReference2(statement);
-        if (ts15.isExportDeclaration(statement)) {
-          if (!statement.moduleSpecifier && statement.exportClause && ts15.isNamedExports(statement.exportClause)) {
+        if (ts16.isInterfaceDeclaration(statement) || ts16.isTypeAliasDeclaration(statement)) return true;
+        if (ts16.isImportDeclaration(statement)) return isTypeOnlyModuleReference2(statement);
+        if (ts16.isExportDeclaration(statement)) {
+          if (!statement.moduleSpecifier && statement.exportClause && ts16.isNamedExports(statement.exportClause)) {
             return statement.exportClause.elements.length === 0 || isTypeOnlyModuleReference2(statement);
           }
           return isTypeOnlyModuleReference2(statement);
         }
-        return ts15.isEmptyStatement(statement);
+        return ts16.isEmptyStatement(statement);
       }
       function passiveTypesReferenceViolations2(statement) {
         const violations = [];
         function inspect(node2) {
-          if (ts15.isTypeQueryNode(node2)) {
+          if (ts16.isTypeQueryNode(node2)) {
             violations.push(node2.exprName);
             return;
           }
-          if (ts15.isComputedPropertyName(node2)) {
+          if (ts16.isComputedPropertyName(node2)) {
             violations.push(node2.expression);
             return;
           }
-          ts15.forEachChild(node2, inspect);
+          ts16.forEachChild(node2, inspect);
         }
         inspect(statement);
         return violations;
@@ -232154,11 +232154,11 @@ var init_portable = __esm({
       }
       function isJsxTagReference2(node2) {
         let current = node2;
-        while (ts15.isPropertyAccessExpression(current.parent) && current.parent.expression === current) {
+        while (ts16.isPropertyAccessExpression(current.parent) && current.parent.expression === current) {
           current = current.parent;
         }
         const parent = current.parent;
-        return (ts15.isJsxOpeningElement(parent) || ts15.isJsxClosingElement(parent) || ts15.isJsxSelfClosingElement(parent)) && parent.tagName === current;
+        return (ts16.isJsxOpeningElement(parent) || ts16.isJsxClosingElement(parent) || ts16.isJsxSelfClosingElement(parent)) && parent.tagName === current;
       }
       function forbiddenUiModule2(targetFileName) {
         const normalized2 = clean(targetFileName);
@@ -232183,12 +232183,12 @@ var init_portable = __esm({
       function isPresentationalExternalImport2(sourceFile4, moduleNode) {
         if (isPresentationalAssetSpecifier2(moduleNode.text)) return true;
         const declaration = moduleNode.parent;
-        if (!ts15.isImportDeclaration(declaration) || !declaration.importClause) return false;
+        if (!ts16.isImportDeclaration(declaration) || !declaration.importClause) return false;
         const clause = declaration.importClause;
         const bindings = [];
         if (clause.name) bindings.push(clause.name);
         if (clause.namedBindings) {
-          if (ts15.isNamespaceImport(clause.namedBindings)) bindings.push(clause.namedBindings.name);
+          if (ts16.isNamespaceImport(clause.namedBindings)) bindings.push(clause.namedBindings.name);
           else {
             for (const element of clause.namedBindings.elements) {
               if (!element.isTypeOnly) bindings.push(element.name);
@@ -232199,11 +232199,11 @@ var init_portable = __esm({
         for (const binding of bindings) {
           let inspect2 = function(node2) {
             if (!rendererOnly || node2 === declaration) return;
-            if (ts15.isIdentifier(node2) && node2.text === binding.text) {
+            if (ts16.isIdentifier(node2) && node2.text === binding.text) {
               references += 1;
               if (!isJsxTagReference2(node2)) rendererOnly = false;
             }
-            ts15.forEachChild(node2, inspect2);
+            ts16.forEachChild(node2, inspect2);
           };
           var inspect = inspect2;
           let references = 0;
@@ -232219,13 +232219,13 @@ var init_portable = __esm({
         }
         if (moduleNode.text !== "react") return false;
         const declaration = moduleNode.parent;
-        if (!ts15.isImportDeclaration(declaration)) return false;
+        if (!ts16.isImportDeclaration(declaration)) return false;
         const clause = declaration.importClause;
         if (!clause) return true;
         const bindings = [];
         if (clause.name) bindings.push(clause.name);
         if (clause.namedBindings) {
-          if (ts15.isNamespaceImport(clause.namedBindings)) bindings.push(clause.namedBindings.name);
+          if (ts16.isNamespaceImport(clause.namedBindings)) bindings.push(clause.namedBindings.name);
           else {
             for (const element of clause.namedBindings.elements) {
               if (!element.isTypeOnly) bindings.push(element.name);
@@ -232235,13 +232235,13 @@ var init_portable = __esm({
         for (const binding of bindings) {
           let inspect2 = function(node2) {
             if (!safe || node2 === declaration) return;
-            if (ts15.isIdentifier(node2) && node2.text === binding.text) {
+            if (ts16.isIdentifier(node2) && node2.text === binding.text) {
               if (isJsxTagReference2(node2)) return;
               let access2 = node2;
-              while (ts15.isPropertyAccessExpression(access2.parent) && access2.parent.expression === access2) {
+              while (ts16.isPropertyAccessExpression(access2.parent) && access2.parent.expression === access2) {
                 access2 = access2.parent;
               }
-              if (ts15.isCallExpression(access2.parent) && access2.parent.expression === access2) {
+              if (ts16.isCallExpression(access2.parent) && access2.parent.expression === access2) {
                 const name = propertyAccessPath2(access2)?.at(-1);
                 if (name && (name === "use" || /^use[A-Z0-9]/.test(name) || name === "createElement" || name === "cloneElement")) {
                   return;
@@ -232249,7 +232249,7 @@ var init_portable = __esm({
               }
               safe = false;
             }
-            ts15.forEachChild(node2, inspect2);
+            ts16.forEachChild(node2, inspect2);
           };
           var inspect = inspect2;
           let safe = true;
@@ -232269,12 +232269,12 @@ var init_portable = __esm({
         };
       }
       function propertyAccessPath2(expression) {
-        if (ts15.isIdentifier(expression)) return [expression.text];
-        if (ts15.isPropertyAccessExpression(expression)) {
+        if (ts16.isIdentifier(expression)) return [expression.text];
+        if (ts16.isPropertyAccessExpression(expression)) {
           const parent = propertyAccessPath2(expression.expression);
           return parent ? [...parent, expression.name.text] : null;
         }
-        if (ts15.isElementAccessExpression(expression) && expression.argumentExpression && (ts15.isStringLiteralLike(expression.argumentExpression) || ts15.isNumericLiteral(expression.argumentExpression))) {
+        if (ts16.isElementAccessExpression(expression) && expression.argumentExpression && (ts16.isStringLiteralLike(expression.argumentExpression) || ts16.isNumericLiteral(expression.argumentExpression))) {
           const parent = propertyAccessPath2(expression.expression);
           return parent ? [...parent, expression.argumentExpression.text] : null;
         }
@@ -232282,8 +232282,8 @@ var init_portable = __esm({
       }
       function isTypePosition2(node2) {
         let current = node2;
-        while (current && !ts15.isStatement(current)) {
-          if (ts15.isTypeNode(current)) return true;
+        while (current && !ts16.isStatement(current)) {
+          if (ts16.isTypeNode(current)) return true;
           current = current.parent;
         }
         return false;
@@ -232291,21 +232291,21 @@ var init_portable = __esm({
       function isStandaloneRuntimeIdentifier2(node2) {
         const parent = node2.parent;
         if (isTypePosition2(node2)) return false;
-        if (ts15.isPropertyAccessExpression(parent) && parent.name === node2 || ts15.isPropertyAssignment(parent) && parent.name === node2 || ts15.isBindingElement(parent) && (parent.name === node2 || parent.propertyName === node2) || ts15.isVariableDeclaration(parent) && parent.name === node2 || ts15.isParameter(parent) && parent.name === node2 || ts15.isFunctionDeclaration(parent) && parent.name === node2 || ts15.isFunctionExpression(parent) && parent.name === node2 || ts15.isClassDeclaration(parent) && parent.name === node2 || ts15.isClassExpression(parent) && parent.name === node2 || ts15.isInterfaceDeclaration(parent) && parent.name === node2 || ts15.isTypeAliasDeclaration(parent) && parent.name === node2 || ts15.isTypeParameterDeclaration(parent) && parent.name === node2 || ts15.isPropertySignature(parent) && parent.name === node2 || ts15.isMethodSignature(parent) && parent.name === node2 || ts15.isImportClause(parent) && parent.name === node2 || ts15.isJsxAttribute(parent) && parent.name === node2 || ts15.isMethodDeclaration(parent) && parent.name === node2 || ts15.isPropertyDeclaration(parent) && parent.name === node2 || ts15.isGetAccessorDeclaration(parent) && parent.name === node2 || ts15.isSetAccessorDeclaration(parent) && parent.name === node2 || ts15.isImportEqualsDeclaration(parent) && parent.name === node2 || ts15.isModuleDeclaration(parent) && parent.name === node2 || ts15.isEnumMember(parent) && parent.name === node2 || ts15.isImportSpecifier(parent) || ts15.isExportSpecifier(parent) || ts15.isNamespaceImport(parent) || isJsxTagReference2(node2)) {
+        if (ts16.isPropertyAccessExpression(parent) && parent.name === node2 || ts16.isPropertyAssignment(parent) && parent.name === node2 || ts16.isBindingElement(parent) && (parent.name === node2 || parent.propertyName === node2) || ts16.isVariableDeclaration(parent) && parent.name === node2 || ts16.isParameter(parent) && parent.name === node2 || ts16.isFunctionDeclaration(parent) && parent.name === node2 || ts16.isFunctionExpression(parent) && parent.name === node2 || ts16.isClassDeclaration(parent) && parent.name === node2 || ts16.isClassExpression(parent) && parent.name === node2 || ts16.isInterfaceDeclaration(parent) && parent.name === node2 || ts16.isTypeAliasDeclaration(parent) && parent.name === node2 || ts16.isTypeParameterDeclaration(parent) && parent.name === node2 || ts16.isPropertySignature(parent) && parent.name === node2 || ts16.isMethodSignature(parent) && parent.name === node2 || ts16.isImportClause(parent) && parent.name === node2 || ts16.isJsxAttribute(parent) && parent.name === node2 || ts16.isMethodDeclaration(parent) && parent.name === node2 || ts16.isPropertyDeclaration(parent) && parent.name === node2 || ts16.isGetAccessorDeclaration(parent) && parent.name === node2 || ts16.isSetAccessorDeclaration(parent) && parent.name === node2 || ts16.isImportEqualsDeclaration(parent) && parent.name === node2 || ts16.isModuleDeclaration(parent) && parent.name === node2 || ts16.isEnumMember(parent) && parent.name === node2 || ts16.isImportSpecifier(parent) || ts16.isExportSpecifier(parent) || ts16.isNamespaceImport(parent) || isJsxTagReference2(node2)) {
           return false;
         }
         return true;
       }
       function outermostPropertyAccess2(expression) {
         let current = expression;
-        while ((ts15.isPropertyAccessExpression(current.parent) || ts15.isElementAccessExpression(current.parent)) && current.parent.expression === current) {
+        while ((ts16.isPropertyAccessExpression(current.parent) || ts16.isElementAccessExpression(current.parent)) && current.parent.expression === current) {
           current = current.parent;
         }
         return current;
       }
       function isCoveredByRuntimePropertyAccess2(identifier2, runtimeNames) {
         let current = identifier2;
-        while ((ts15.isPropertyAccessExpression(current.parent) || ts15.isElementAccessExpression(current.parent)) && current.parent.expression === current) {
+        while ((ts16.isPropertyAccessExpression(current.parent) || ts16.isElementAccessExpression(current.parent)) && current.parent.expression === current) {
           current = current.parent;
           const terminalName = propertyAccessPath2(current)?.at(-1);
           if (terminalName !== void 0 && runtimeNames.has(terminalName)) return true;
@@ -232318,7 +232318,7 @@ var init_portable = __esm({
       }
       function isDirectInvocationTarget2(identifier2) {
         const parent = identifier2.parent;
-        return (ts15.isCallExpression(parent) || ts15.isNewExpression(parent)) && parent.expression === identifier2;
+        return (ts16.isCallExpression(parent) || ts16.isNewExpression(parent)) && parent.expression === identifier2;
       }
       for (const file of files) {
         let reportUiRuntimeReference2 = function(node2, name) {
@@ -232350,9 +232350,9 @@ var init_portable = __esm({
             "SRIJIKA-ARCH-LOGIC-RUNTIME-CONCERN"
           );
         }, visit2 = function(node2) {
-          if (ts15.isCallExpression(node2) && (node2.expression.kind === ts15.SyntaxKind.ImportKeyword || ts15.isIdentifier(node2.expression) && node2.expression.text === "require")) {
+          if (ts16.isCallExpression(node2) && (node2.expression.kind === ts16.SyntaxKind.ImportKeyword || ts16.isIdentifier(node2.expression) && node2.expression.text === "require")) {
             const argument = node2.arguments[0];
-            if (!argument || !ts15.isStringLiteralLike(argument)) {
+            if (!argument || !ts16.isStringLiteralLike(argument)) {
               report(
                 "SRIJIKA4119",
                 file.fileName,
@@ -232366,16 +232366,16 @@ var init_portable = __esm({
           }
           let moduleNode = null;
           let moduleTypeOnly = false;
-          if ((ts15.isImportDeclaration(node2) || ts15.isExportDeclaration(node2)) && node2.moduleSpecifier && ts15.isStringLiteralLike(node2.moduleSpecifier)) {
+          if ((ts16.isImportDeclaration(node2) || ts16.isExportDeclaration(node2)) && node2.moduleSpecifier && ts16.isStringLiteralLike(node2.moduleSpecifier)) {
             moduleNode = node2.moduleSpecifier;
             moduleTypeOnly = isTypeOnlyModuleReference2(node2);
-          } else if (ts15.isImportEqualsDeclaration(node2) && ts15.isExternalModuleReference(node2.moduleReference) && node2.moduleReference.expression && ts15.isStringLiteralLike(node2.moduleReference.expression)) {
+          } else if (ts16.isImportEqualsDeclaration(node2) && ts16.isExternalModuleReference(node2.moduleReference) && node2.moduleReference.expression && ts16.isStringLiteralLike(node2.moduleReference.expression)) {
             moduleNode = node2.moduleReference.expression;
             moduleTypeOnly = isTypeOnlyModuleReference2(node2);
-          } else if (ts15.isImportTypeNode(node2) && ts15.isLiteralTypeNode(node2.argument) && ts15.isStringLiteralLike(node2.argument.literal)) {
+          } else if (ts16.isImportTypeNode(node2) && ts16.isLiteralTypeNode(node2.argument) && ts16.isStringLiteralLike(node2.argument.literal)) {
             moduleNode = node2.argument.literal;
             moduleTypeOnly = true;
-          } else if (ts15.isCallExpression(node2) && node2.arguments.length > 0 && node2.arguments[0] !== void 0 && ts15.isStringLiteralLike(node2.arguments[0]) && (node2.expression.kind === ts15.SyntaxKind.ImportKeyword || ts15.isIdentifier(node2.expression) && node2.expression.text === "require")) {
+          } else if (ts16.isCallExpression(node2) && node2.arguments.length > 0 && node2.arguments[0] !== void 0 && ts16.isStringLiteralLike(node2.arguments[0]) && (node2.expression.kind === ts16.SyntaxKind.ImportKeyword || ts16.isIdentifier(node2.expression) && node2.expression.text === "require")) {
             moduleNode = node2.arguments[0];
           }
           if (moduleNode) {
@@ -232383,7 +232383,7 @@ var init_portable = __esm({
             const uiRuntimeImport = isUi && !moduleTypeOnly;
             const sharedUiRuntimeImport = origin.kind === "shared-ui" && !moduleTypeOnly;
             if (isPresentationalAssetSpecifier2(moduleNode.text)) {
-              ts15.forEachChild(node2, visit2);
+              ts16.forEachChild(node2, visit2);
               return;
             }
             const targetName = resolve14(file.fileName, moduleNode.text);
@@ -232398,7 +232398,7 @@ var init_portable = __esm({
                 "error",
                 "SRIJIKA-ARCH-UNRESOLVED-PROJECT-ALIAS"
               );
-              ts15.forEachChild(node2, visit2);
+              ts16.forEachChild(node2, visit2);
               return;
             }
             const projectLocalImport = moduleNode.text.startsWith(".") || moduleNode.text.startsWith("src/");
@@ -232412,7 +232412,7 @@ var init_portable = __esm({
                 "error",
                 "SRIJIKA-ARCH-UNRESOLVED-PROJECT-IMPORT"
               );
-              ts15.forEachChild(node2, visit2);
+              ts16.forEachChild(node2, visit2);
               return;
             }
             if (!targetName) {
@@ -232680,10 +232680,10 @@ ${targetSource}`);
               }
             }
           }
-          if (isUi && ts15.isCallExpression(node2)) {
+          if (isUi && ts16.isCallExpression(node2)) {
             const accessPath = propertyAccessPath2(node2.expression);
             const name = accessPath?.at(-1);
-            const importedIdentifier = ts15.isIdentifier(node2.expression) && importedHookNames.has(node2.expression.text);
+            const importedIdentifier = ts16.isIdentifier(node2.expression) && importedHookNames.has(node2.expression.text);
             if (name && (name === "use" || /^use[A-Z0-9]/.test(name)) && !importedIdentifier) {
               report(
                 "SRIJIKA4101",
@@ -232694,53 +232694,53 @@ ${targetSource}`);
               );
             }
           }
-          if (isLogic && ts15.isCallExpression(node2)) {
+          if (isLogic && ts16.isCallExpression(node2)) {
             const accessPath = propertyAccessPath2(node2.expression);
             const name = accessPath?.at(-1);
             if (name && (name === "use" || /^use[A-Z0-9]/.test(name) || queryLifecycleNames.has(name) || logicTransportNames.has(name))) {
               reportLogicRuntimeReference2(node2.expression, accessPath?.join(".") ?? name);
             }
-          } else if (isLogic && ts15.isNewExpression(node2)) {
+          } else if (isLogic && ts16.isNewExpression(node2)) {
             const accessPath = propertyAccessPath2(node2.expression);
             const name = accessPath?.at(-1);
             if (name && (queryRuntimeConstructors.has(name) || logicTransportNames.has(name))) {
               reportLogicRuntimeReference2(node2.expression, accessPath?.join(".") ?? name);
             }
           }
-          if (isUi && ts15.isIdentifier(node2) && browserRuntimeNames.has(node2.text)) {
+          if (isUi && ts16.isIdentifier(node2) && browserRuntimeNames.has(node2.text)) {
             if (isStandaloneRuntimeIdentifier2(node2)) reportUiRuntimeReference2(node2, node2.text);
-          } else if (isUi && ts15.isIdentifier(node2) && browserGlobals2.has(node2.text)) {
+          } else if (isUi && ts16.isIdentifier(node2) && browserGlobals2.has(node2.text)) {
             if (isStandaloneRuntimeIdentifier2(node2) && !isCoveredByRuntimePropertyAccess2(node2, browserRuntimeNames)) {
               reportUiRuntimeReference2(node2, node2.text);
             }
-          } else if (isUi && !isTypePosition2(node2) && (ts15.isPropertyAccessExpression(node2) || ts15.isElementAccessExpression(node2))) {
+          } else if (isUi && !isTypePosition2(node2) && (ts16.isPropertyAccessExpression(node2) || ts16.isElementAccessExpression(node2))) {
             const accessPath = propertyAccessPath2(node2);
             const name = accessPath?.at(-1);
             if (accessPath && name && browserRuntimeNames.has(name) && browserGlobals2.has(accessPath[0] ?? "")) {
               reportUiRuntimeReference2(node2, name);
             }
           }
-          if (isLogic && ts15.isIdentifier(node2) && logicTransportNames.has(node2.text)) {
+          if (isLogic && ts16.isIdentifier(node2) && logicTransportNames.has(node2.text)) {
             if (isStandaloneRuntimeIdentifier2(node2) && !isDirectInvocationTarget2(node2)) {
               reportLogicRuntimeReference2(node2, node2.text);
             }
-          } else if (isLogic && ts15.isIdentifier(node2) && logicBrowserGlobals.has(node2.text)) {
+          } else if (isLogic && ts16.isIdentifier(node2) && logicBrowserGlobals.has(node2.text)) {
             if (isStandaloneRuntimeIdentifier2(node2) && !isCoveredByStaticPropertyAccess2(node2)) {
               reportLogicRuntimeReference2(node2, node2.text);
             }
-          } else if (isLogic && !isTypePosition2(node2) && (ts15.isPropertyAccessExpression(node2) || ts15.isElementAccessExpression(node2))) {
+          } else if (isLogic && !isTypePosition2(node2) && (ts16.isPropertyAccessExpression(node2) || ts16.isElementAccessExpression(node2))) {
             const accessPath = propertyAccessPath2(node2);
             if (accessPath && logicBrowserGlobals.has(accessPath[0] ?? "")) {
               reportLogicRuntimeReference2(node2, accessPath.join("."));
             }
           }
-          ts15.forEachChild(node2, visit2);
+          ts16.forEachChild(node2, visit2);
         };
         var reportUiRuntimeReference = reportUiRuntimeReference2, reportLogicRuntimeReference = reportLogicRuntimeReference2, visit = visit2;
-        const sourceFile4 = ts15.createSourceFile(
+        const sourceFile4 = ts16.createSourceFile(
           file.fileName,
           file.source,
-          ts15.ScriptTarget.Latest,
+          ts16.ScriptTarget.Latest,
           true,
           scriptKindForFile2(file.fileName)
         );
@@ -232815,9 +232815,9 @@ ${targetSource}`);
         }
         if (isUi) {
           for (const statement of sourceFile4.statements) {
-            if (!ts15.isImportDeclaration(statement) || !statement.importClause) continue;
+            if (!ts16.isImportDeclaration(statement) || !statement.importClause) continue;
             const clause = statement.importClause;
-            const modulePath = ts15.isStringLiteralLike(statement.moduleSpecifier) ? statement.moduleSpecifier.text : "";
+            const modulePath = ts16.isStringLiteralLike(statement.moduleSpecifier) ? statement.moduleSpecifier.text : "";
             const architectureHookTarget = forbiddenUiModule2(modulePath) !== null && resolve14(file.fileName, modulePath) !== null;
             if (clause.name && (clause.name.text === "use" || /^use[A-Z0-9]/.test(clause.name.text))) {
               importedHookNames.add(clause.name.text);
@@ -232831,7 +232831,7 @@ ${targetSource}`);
                 );
               }
             }
-            if (!clause.namedBindings || !ts15.isNamedImports(clause.namedBindings)) continue;
+            if (!clause.namedBindings || !ts16.isNamedImports(clause.namedBindings)) continue;
             for (const element of clause.namedBindings.elements) {
               const importedName = element.propertyName?.text ?? element.name.text;
               if (importedName !== "use" && !/^use[A-Z0-9]/.test(importedName)) continue;
@@ -233050,9 +233050,9 @@ ${targetSource}`);
             const fileLines = countMeaningfulLines3(sourceFile4, sourceFile4);
             const functionLines = countMeaningfulLines3(sourceFile4, component);
             const parameterType = component.parameters[0]?.type;
-            const contractName = parameterType && ts15.isTypeReferenceNode(parameterType) && ts15.isIdentifier(parameterType.typeName) ? parameterType.typeName.text : null;
+            const contractName = parameterType && ts16.isTypeReferenceNode(parameterType) && ts16.isIdentifier(parameterType.typeName) ? parameterType.typeName.text : null;
             const contract = contractName ? sourceFile4.statements.find(
-              (statement) => ts15.isInterfaceDeclaration(statement) && statement.name.text === contractName
+              (statement) => ts16.isInterfaceDeclaration(statement) && statement.name.text === contractName
             ) : void 0;
             const contractMembers = contract?.members.length ?? 0;
             const breaches = [];
@@ -233201,10 +233201,10 @@ ${targetSource}`);
         const connectorSignals = recommendationSignals2(sourceFor2(connectorFileName));
         const storeSignals = recommendationSignals2(sourceFor2(storeFileName));
         const warningSpanFor = (fileName) => {
-          const sourceFile4 = ts15.createSourceFile(
+          const sourceFile4 = ts16.createSourceFile(
             fileName,
             sourceFor2(fileName),
-            ts15.ScriptTarget.Latest,
+            ts16.ScriptTarget.Latest,
             true,
             scriptKindForFile2(fileName)
           );
@@ -238406,6 +238406,81 @@ var init_test_package_writer = __esm({
   }
 });
 
+// packages/project-scaffold/src/next-owner-signatures.ts
+function nextOwnerSignatures(entries, sources, aliases) {
+  const emptyName = "/__srijika_empty_fixture.d.ts";
+  const files = new Map(Object.entries(sources).map(([name, source]) => ["/" + name, source]));
+  files.set(emptyName, "type EmptyFixture = {};");
+  const options = {
+    noLib: true,
+    types: [],
+    strict: true,
+    allowJs: true,
+    jsx: import_typescript8.default.JsxEmit.Preserve,
+    module: import_typescript8.default.ModuleKind.ESNext,
+    moduleResolution: import_typescript8.default.ModuleResolutionKind.Bundler,
+    paths: Object.fromEntries(
+      Object.entries(aliases).map(([name, target]) => [
+        name.endsWith("/") ? name + "*" : name,
+        ["/" + target + (name.endsWith("/") ? "/*" : "")]
+      ])
+    )
+  };
+  const host = {
+    ...import_typescript8.default.createCompilerHost(options),
+    getCurrentDirectory: () => "/",
+    getCanonicalFileName: (name) => name,
+    directoryExists: () => true,
+    getDirectories: () => [],
+    realpath: (name) => name,
+    fileExists: (name) => files.has(name),
+    readFile: (name) => files.get(name),
+    getSourceFile(name, target) {
+      const text = files.get(name);
+      return text === void 0 ? void 0 : import_typescript8.default.createSourceFile(name, text, target, true);
+    }
+  };
+  const program = import_typescript8.default.createProgram(
+    [emptyName, ...entries.map((name) => "/" + name)],
+    options,
+    host
+  );
+  const checker = program.getTypeChecker();
+  const empty = checker.getTypeAtLocation(program.getSourceFile(emptyName).statements[0]);
+  return (entry, symbolName) => {
+    const source = program.getSourceFile("/" + entry);
+    const module = source && checker.getSymbolAtLocation(source);
+    const symbol = module && checker.getExportsOfModule(module).find((item) => item.name === symbolName);
+    const target = symbol && (symbol.flags & import_typescript8.default.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol);
+    const owner = target?.valueDeclaration;
+    const signatures = owner && checker.getTypeOfSymbolAtLocation(target, owner).getCallSignatures();
+    const client = [source, owner?.getSourceFile()].some((file) => {
+      for (const stmt of file?.statements ?? []) {
+        if (!import_typescript8.default.isExpressionStatement(stmt) || !import_typescript8.default.isStringLiteral(stmt.expression)) break;
+        if (stmt.expression.text === "use client") return true;
+      }
+      return false;
+    });
+    const canRenderEmpty = signatures?.some((signature) => {
+      const argument = signature.parameters[0];
+      if (!argument) return true;
+      const decl = argument.valueDeclaration;
+      if (decl && import_typescript8.default.isParameter(decl) && (decl.questionToken || decl.initializer)) return true;
+      if (!owner) return false;
+      const props = checker.getTypeOfSymbolAtLocation(argument, owner);
+      return !(props.flags & import_typescript8.default.TypeFlags.Any) && checker.isTypeAssignableTo(empty, props);
+    });
+    return { client, fixtureRequired: !canRenderEmpty };
+  };
+}
+var import_typescript8;
+var init_next_owner_signatures = __esm({
+  "packages/project-scaffold/src/next-owner-signatures.ts"() {
+    "use strict";
+    import_typescript8 = __toESM(require_typescript(), 1);
+  }
+});
+
 // packages/project-scaffold/src/next-testing.ts
 function ownerSlug2(ownerId) {
   return ownerId.replace(/[:/]+/gu, "--").replace(/[^A-Za-z0-9-]+/gu, "-").replace(/^-+|-+$/gu, "").toLowerCase();
@@ -238431,24 +238506,47 @@ function visualEntry2(owner) {
 function visualSymbol2(owner) {
   return `${owner.name}${owner.capabilities.includes("connector") ? "Connector" : "UI"}`;
 }
-function nextHarnessPage(owners) {
-  const imports = owners.map((owner, index) => {
-    const entry = visualEntry2(owner);
-    return `import { ${visualSymbol2(owner)} as Owner${index} } from '${relativeModuleSpecifier3("tests/srijika-next/harness/app/page.tsx", entry.fileName)}';`;
-  }).join("\n");
-  const entries = owners.map(
-    (owner, index) => `  '${owner.id}': Owner${index} as ComponentType<Record<string, unknown>>,`
-  ).join("\n");
+function fixtureTypes(owners) {
+  const members2 = owners.map((owner) => {
+    const file = visualEntry2(owner).fileName;
+    const path = relativeModuleSpecifier3(testRoot + "/owner-fixture-types.generated.ts", file);
+    return `  '${owner.id}'?: ComponentProps<typeof import('${path}').${visualSymbol2(owner)}> & object;`;
+  });
   return `${SRIJIKA_GENERATED_TEST_HEADER}
-import type { ComponentType } from 'react';
+${owners.length ? "import type { ComponentProps } from 'react';" : ""}
+export type OwnerFixtures = Readonly<{
+${members2.join("\n")}
+}>;
+`;
+}
+function previewRegistry(owners, file) {
+  const imports = owners.map(({ owner }, index) => {
+    const path = relativeModuleSpecifier3(file, visualEntry2(owner).fileName);
+    return `import { ${visualSymbol2(owner)} as Owner${index} } from '${path}';`;
+  });
+  const entries = owners.map(
+    ({ owner, fixtureRequired }, index) => `  '${owner.id}': (props) => renderOwner('${owner.id}', Owner${index} as unknown as PreviewComponent, ${fixtureRequired}, props),`
+  );
+  return `import type { ReactNode } from 'react';
+${owners.length ? "import { renderOwner, type PreviewComponent } from './owner-preview';" : ""}
+${imports.join("\n")}
 
-${imports}
-import { ownerFixtures } from '../../owner-fixtures';
-
-const owners: Readonly<Record<string, ComponentType<Record<string, unknown>>>> = {
-${entries}
+const owners: Readonly<Record<string, (props: object | undefined) => ReactNode>> = {
+${entries.join("\n")}
 };
-
+`;
+}
+function nextHarnessPage(owners) {
+  const path = testRoot + "/harness/app/page.tsx";
+  return `${SRIJIKA_GENERATED_TEST_HEADER}
+import ClientOwners from './client-owners';
+import { ownerFixtures } from '../../owner-fixtures';
+import { fixtureFor } from './owner-preview';
+const clientIds = new Set<string>(${JSON.stringify(owners.filter((item) => item.client).map((item) => item.owner.id))});
+${previewRegistry(
+    owners.filter((item) => !item.client),
+    path
+  )}
 export const dynamic = 'force-dynamic';
 
 export default async function SrijikaOwnerHarnessPage({
@@ -238457,13 +238555,27 @@ export default async function SrijikaOwnerHarnessPage({
   searchParams: Promise<{ owner?: string }>;
 }) {
   const ownerId = (await searchParams).owner ?? '';
-  const Owner = owners[ownerId];
-  if (!Owner) return <main data-srijika-test-owner={ownerId}>Unknown Srijika owner</main>;
-  return (
-    <main data-srijika-test-owner={ownerId}>
-      <Owner {...(ownerFixtures[ownerId] ?? {})} />
-    </main>
-  );
+  if (Object.prototype.hasOwnProperty.call(owners, ownerId)) return owners[ownerId]!(fixtureFor(ownerFixtures, ownerId));
+  if (clientIds.has(ownerId)) return <ClientOwners ownerId={ownerId} fallback={fixtureFor(ownerFixtures, ownerId)} />;
+  return <main>Unknown Srijika owner</main>;
+}
+`;
+}
+function clientOwners(owners) {
+  const path = testRoot + "/harness/app/client-owners.tsx";
+  return `${SRIJIKA_GENERATED_TEST_HEADER}
+'use client';
+import { clientFixtures } from '../../owner-client-fixtures';
+import { fixtureFor } from './owner-preview';
+${previewRegistry(
+    owners.filter((item) => item.client),
+    path
+  )}
+export default function ClientOwners({ ownerId, fallback }: { ownerId: string; fallback: object | undefined }) {
+  if (Object.prototype.hasOwnProperty.call(owners, ownerId)) {
+    return owners[ownerId]!(fixtureFor(clientFixtures, ownerId) ?? fallback);
+  }
+  return <main>Unknown Srijika owner</main>;
 }
 `;
 }
@@ -238479,6 +238591,8 @@ async function openOwner(page: Page) {
   await page.goto(ownerUrl);
   const boundary = page.locator('[data-srijika-test-owner="${owner.id}"]').first();
   await expect(boundary).toBeVisible();
+  test.skip(await boundary.getAttribute('data-srijika-missing-fixture') !== null,
+    'Add fixture props for ${owner.id} in tests/srijika-next/owner-fixtures.ts or owner-client-fixtures.ts.');
   expect(errors).toEqual([]);
   return boundary;
 }
@@ -238518,11 +238632,26 @@ ${assertions}
 }
 function buildSrijikaNextTestAdapterPlan(contract, options = {}) {
   const packageManager = options.packageManager ?? "pnpm";
+  const execNext = {
+    npm: "npm exec -- next",
+    pnpm: "pnpm exec next",
+    yarn: "yarn run next",
+    bun: "bun x next"
+  }[packageManager];
   const port = options.port ?? 4175;
   if (!Number.isSafeInteger(port) || port < 1024 || port > 65535) {
     throw new Error("The Srijika Next test port must be an integer from 1024 through 65535.");
   }
   const visualOwners = contract.owners.filter((owner) => owner.capabilities.includes("ui"));
+  const signature = options.sources && nextOwnerSignatures(
+    visualOwners.map((owner) => visualEntry2(owner).fileName),
+    options.sources,
+    options.aliases ?? {}
+  );
+  const previews = visualOwners.map((owner) => ({
+    owner,
+    ...signature ? signature(visualEntry2(owner).fileName, visualSymbol2(owner)) : { client: false, fixtureRequired: null }
+  }));
   const files = [
     {
       relativePath: "tests/srijika-next/contract.generated.json",
@@ -238532,8 +238661,28 @@ function buildSrijikaNextTestAdapterPlan(contract, options = {}) {
     },
     {
       relativePath: "tests/srijika-next/owner-fixtures.ts",
-      source: "export const ownerFixtures: Readonly<Record<string, Record<string, unknown>>> = {};\n",
+      source: "import type { OwnerFixtures } from './owner-fixture-types.generated';\nexport const ownerFixtures: OwnerFixtures = {};\n",
       mode: "create-only"
+    },
+    {
+      relativePath: "tests/srijika-next/owner-client-fixtures.ts",
+      source: "import type { OwnerFixtures } from './owner-fixture-types.generated';\nexport const clientFixtures: OwnerFixtures = {};\n",
+      mode: "create-only"
+    },
+    {
+      relativePath: "tests/srijika-next/owner-fixture-types.generated.ts",
+      source: fixtureTypes(visualOwners),
+      mode: "generated"
+    },
+    {
+      relativePath: "tests/srijika-next/harness/app/owner-preview.tsx",
+      source: ownerPreview,
+      mode: "generated"
+    },
+    {
+      relativePath: "tests/srijika-next/harness/app/client-owners.tsx",
+      source: clientOwners(previews),
+      mode: "generated"
     },
     {
       relativePath: "tests/srijika-next/harness/app/layout.tsx",
@@ -238545,7 +238694,7 @@ export default function Layout({ children }: { children: ReactNode }) { return <
     },
     {
       relativePath: "tests/srijika-next/harness/app/page.tsx",
-      source: nextHarnessPage(visualOwners),
+      source: nextHarnessPage(previews),
       mode: "generated"
     },
     {
@@ -238554,7 +238703,7 @@ export default function Layout({ children }: { children: ReactNode }) { return <
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const directory = path.dirname(fileURLToPath(import.meta.url));
-export default { turbopack: { root: path.resolve(directory, '../../..') } };
+export default { ${options.projectConfig ? "typescript: { tsconfigPath: 'tsconfig.srijika.json' }, " : ""}turbopack: { root: path.resolve(directory, '../../..') } };
 `,
       mode: "generated"
     },
@@ -238572,11 +238721,49 @@ export default defineConfig({ test: { environment: 'node', include: ['tests/srij
 import { defineConfig, devices } from '@playwright/test';
 const port = Number(process.env['SRIJIKA_NEXT_TEST_PORT'] ?? ${port});
 const projectRoot = process.cwd();
-export default defineConfig({ testDir: './owners', testMatch: '**/*.spec.ts', outputDir: '../../test-results/srijika-next/browser-artifacts', reporter: [['list'], ['json', { outputFile: '../../test-results/srijika-next/playwright.json' }]], fullyParallel: true, use: { baseURL: \`http://127.0.0.1:\${port}\`, trace: 'retain-on-failure', screenshot: 'only-on-failure' }, projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } }], webServer: { cwd: projectRoot, command: '${packageManager} exec next dev tests/srijika-next/harness --hostname 127.0.0.1 --port ' + port, url: \`http://127.0.0.1:\${port}\`, reuseExistingServer: !process.env['CI'], timeout: 120_000 } });
+export default defineConfig({ testDir: './owners', testMatch: '**/*.spec.ts', outputDir: '../../test-results/srijika-next/browser-artifacts', reporter: [['list'], ['json', { outputFile: '../../test-results/srijika-next/playwright.json' }]], fullyParallel: true, use: { baseURL: \`http://127.0.0.1:\${port}\`, trace: 'retain-on-failure', screenshot: 'only-on-failure' }, projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } }], webServer: { cwd: projectRoot, command: '${execNext} dev tests/srijika-next/harness --hostname 127.0.0.1 --port ' + port, url: \`http://127.0.0.1:\${port}\`, reuseExistingServer: !process.env['CI'], timeout: 120_000 } });
 `,
       mode: "generated"
     }
   ];
+  if (options.projectConfig) {
+    const config2 = {
+      extends: "../../../" + options.projectConfig,
+      compilerOptions: {
+        noEmit: true,
+        jsx: "react-jsx",
+        incremental: true,
+        plugins: [{ name: "next" }]
+      },
+      include: ["next-env.d.ts", ".next/types/**/*.ts", ".next/dev/types/**/*.ts", "app/**/*.tsx"],
+      exclude: ["node_modules"]
+    };
+    files.push({
+      relativePath: "tests/srijika-next/harness/tsconfig.srijika.json",
+      source: SRIJIKA_GENERATED_TEST_HEADER + "\n" + JSON.stringify(config2, null, 2) + "\n",
+      mode: "generated"
+    });
+  }
+  files.push({
+    relativePath: "tests/srijika-next/owners/contract.unit.test.ts",
+    source: `${SRIJIKA_GENERATED_TEST_HEADER}
+import { readFileSync, statSync } from 'node:fs';
+import { expect, it } from 'vitest';
+
+interface Owner { id: string; files: { fileName: string }[] }
+const { owners } = JSON.parse(readFileSync(new URL('../contract.generated.json', import.meta.url), 'utf8')) as { owners: Owner[] };
+
+it('maps each owner to its project source files', () => {
+  expect(owners.map(({ id }) => id)).toEqual(${JSON.stringify(contract.owners.map(({ id }) => id))});
+  expect(new Set(owners.map(({ id }) => id)).size).toBe(owners.length);
+  for (const owner of owners) {
+    expect(owner.files.length, owner.id).toBeGreaterThan(0);
+    for (const { fileName } of owner.files) expect(statSync(fileName).isFile(), fileName).toBe(true);
+  }
+});
+`,
+    mode: "generated"
+  });
   const artifacts = [];
   for (const owner of contract.owners) {
     const slug = ownerSlug2(owner.id);
@@ -238630,7 +238817,12 @@ export default defineConfig({ testDir: './owners', testMatch: '**/*.spec.ts', ou
     },
     devDependencies: [
       { name: "@axe-core/playwright", version: "4.12.1", reason: "Owner WCAG evidence." },
-      { name: "@playwright/test", version: "1.62.1", reason: "Real App Router evidence." },
+      { name: "@playwright/test", version: playwrightVersion, reason: "Real App Router evidence." },
+      {
+        name: "playwright-core",
+        version: playwrightVersion,
+        reason: "Match the Axe and Playwright page types."
+      },
       { name: "vitest", version: "4.1.10", reason: "Framework-neutral runtime unit tests." }
     ],
     evidence: {
@@ -238639,12 +238831,31 @@ export default defineConfig({ testDir: './owners', testMatch: '**/*.spec.ts', ou
     }
   };
 }
-var SRIJIKA_NEXT_TEST_ADAPTER_VERSION;
+var SRIJIKA_NEXT_TEST_ADAPTER_VERSION, testRoot, playwrightVersion, ownerPreview;
 var init_next_testing = __esm({
   "packages/project-scaffold/src/next-testing.ts"() {
     "use strict";
     init_testing2();
+    init_next_owner_signatures();
     SRIJIKA_NEXT_TEST_ADAPTER_VERSION = "srijika-next-tests-v1";
+    testRoot = "tests/srijika-next";
+    playwrightVersion = "1.62.1";
+    ownerPreview = `${SRIJIKA_GENERATED_TEST_HEADER}
+import type { ComponentType } from 'react';
+export type PreviewComponent = ComponentType<Record<string, unknown>>;
+export function fixtureFor(fixtures: Readonly<Partial<Record<string, object>>>, id: string) {
+  return Object.prototype.hasOwnProperty.call(fixtures, id) ? fixtures[id] : undefined;
+}
+
+export function renderOwner(id: string, Owner: PreviewComponent, required: boolean | null, props: object | undefined) {
+  if (!props && (required ?? (Owner.length > 0))) {
+    return <main data-srijika-test-owner={id} data-srijika-missing-fixture>
+      Add fixture props for {id} in tests/srijika-next/owner-fixtures.ts or owner-client-fixtures.ts.
+    </main>;
+  }
+  return <main data-srijika-test-owner={id}><Owner {...(props ?? {})} /></main>;
+}
+`;
   }
 });
 
@@ -238863,7 +239074,7 @@ var init_intrinsics = __esm({
 
 // packages/tsx-compiler/src/policy.ts
 function isCommentLikeNode2(node2) {
-  return node2.kind >= ts8.SyntaxKind.FirstJSDocNode && node2.kind <= ts8.SyntaxKind.LastJSDocNode;
+  return node2.kind >= ts9.SyntaxKind.FirstJSDocNode && node2.kind <= ts9.SyntaxKind.LastJSDocNode;
 }
 function countMeaningfulLines2(sourceFile4, root) {
   const lines = /* @__PURE__ */ new Set();
@@ -238874,7 +239085,7 @@ function countMeaningfulLines2(sourceFile4, root) {
       for (const child of children) visit(child);
       return;
     }
-    if (node2.kind === ts8.SyntaxKind.EndOfFileToken) return;
+    if (node2.kind === ts9.SyntaxKind.EndOfFileToken) return;
     const start = node2.getStart(sourceFile4);
     const end = node2.getEnd();
     if (end <= start) return;
@@ -238891,11 +239102,11 @@ function countMeaningfulLines2(sourceFile4, root) {
   visit(root);
   return lines.size;
 }
-var ts8, SRIJIKA_UI_COMPLEXITY_POLICY;
+var ts9, SRIJIKA_UI_COMPLEXITY_POLICY;
 var init_policy2 = __esm({
   "packages/tsx-compiler/src/policy.ts"() {
     "use strict";
-    ts8 = __toESM(require_typescript(), 1);
+    ts9 = __toESM(require_typescript(), 1);
     SRIJIKA_UI_COMPLEXITY_POLICY = Object.freeze({
       maxComponentMeaningfulLines: 200,
       maxFileMeaningfulLines: 300,
@@ -238942,32 +239153,32 @@ function mergeShapes(shapes) {
   return first;
 }
 function isNullishType(node2) {
-  return node2.kind === ts9.SyntaxKind.UndefinedKeyword || ts9.isLiteralTypeNode(node2) && node2.literal.kind === ts9.SyntaxKind.NullKeyword;
+  return node2.kind === ts10.SyntaxKind.UndefinedKeyword || ts10.isLiteralTypeNode(node2) && node2.literal.kind === ts10.SyntaxKind.NullKeyword;
 }
 function hasModifier(node2, kind) {
-  return ts9.canHaveModifiers(node2) && (ts9.getModifiers(node2)?.some((modifier) => modifier.kind === kind) ?? false);
+  return ts10.canHaveModifiers(node2) && (ts10.getModifiers(node2)?.some((modifier) => modifier.kind === kind) ?? false);
 }
 function isTypeOnlyImportDeclaration(statement) {
   const clause = statement.importClause;
   if (!clause) return false;
   if (clause.isTypeOnly) return true;
-  return !clause.name && !!clause.namedBindings && ts9.isNamedImports(clause.namedBindings) && clause.namedBindings.elements.every((element) => element.isTypeOnly);
+  return !clause.name && !!clause.namedBindings && ts10.isNamedImports(clause.namedBindings) && clause.namedBindings.elements.every((element) => element.isTypeOnly);
 }
 function isPassiveTypeModuleStatement(statement) {
-  if (ts9.isImportDeclaration(statement)) return isTypeOnlyImportDeclaration(statement);
-  if (ts9.isInterfaceDeclaration(statement) || ts9.isTypeAliasDeclaration(statement)) return true;
-  if (ts9.isExportDeclaration(statement)) {
+  if (ts10.isImportDeclaration(statement)) return isTypeOnlyImportDeclaration(statement);
+  if (ts10.isInterfaceDeclaration(statement) || ts10.isTypeAliasDeclaration(statement)) return true;
+  if (ts10.isExportDeclaration(statement)) {
     if (statement.isTypeOnly) return true;
-    return !statement.moduleSpecifier && !!statement.exportClause && ts9.isNamedExports(statement.exportClause) && statement.exportClause.elements.length === 0;
+    return !statement.moduleSpecifier && !!statement.exportClause && ts10.isNamedExports(statement.exportClause) && statement.exportClause.elements.length === 0;
   }
-  return ts9.isEmptyStatement(statement);
+  return ts10.isEmptyStatement(statement);
 }
 function containsTypeQuery(node2) {
-  if (ts9.isTypeQueryNode(node2)) return true;
+  if (ts10.isTypeQueryNode(node2)) return true;
   return node2.getChildren().some(containsTypeQuery);
 }
 function propertyName(node2) {
-  if (ts9.isIdentifier(node2) || ts9.isStringLiteral(node2) || ts9.isNumericLiteral(node2)) {
+  if (ts10.isIdentifier(node2) || ts10.isStringLiteral(node2) || ts10.isNumericLiteral(node2)) {
     return node2.text;
   }
   return null;
@@ -239078,30 +239289,30 @@ function normalizeJsxText(value) {
 }
 function unwrapExpression(expression) {
   let current = expression;
-  while (ts9.isParenthesizedExpression(current) || ts9.isAsExpression(current) || ts9.isTypeAssertionExpression(current) || ts9.isNonNullExpression(current) || ts9.isSatisfiesExpression(current)) {
+  while (ts10.isParenthesizedExpression(current) || ts10.isAsExpression(current) || ts10.isTypeAssertionExpression(current) || ts10.isNonNullExpression(current) || ts10.isSatisfiesExpression(current)) {
     current = current.expression;
   }
   return current;
 }
 function isJsxRenderable(node2) {
-  return ts9.isJsxElement(node2) || ts9.isJsxSelfClosingElement(node2) || ts9.isJsxFragment(node2);
+  return ts10.isJsxElement(node2) || ts10.isJsxSelfClosingElement(node2) || ts10.isJsxFragment(node2);
 }
 function compileSrijikaTsx(fileName, source, options = {}) {
   return new SrijikaTsxCompiler(fileName, source, options).compile();
 }
 function srijikaTypeOnlyModuleSpecifiers(source) {
-  const sourceFile4 = ts9.createSourceFile(
+  const sourceFile4 = ts10.createSourceFile(
     "Srijika.ui.tsx",
     source,
-    ts9.ScriptTarget.Latest,
+    ts10.ScriptTarget.Latest,
     true,
-    ts9.ScriptKind.TSX
+    ts10.ScriptKind.TSX
   );
   return Object.freeze(
     [
       ...new Set(
         sourceFile4.statements.flatMap((statement) => {
-          if (!ts9.isImportDeclaration(statement) || !ts9.isStringLiteral(statement.moduleSpecifier) || !/^\.\.?\//.test(statement.moduleSpecifier.text) || !statement.importClause?.namedBindings || !ts9.isNamedImports(statement.importClause.namedBindings) || !(statement.importClause.isTypeOnly || statement.importClause.namedBindings.elements.some((element) => element.isTypeOnly))) {
+          if (!ts10.isImportDeclaration(statement) || !ts10.isStringLiteral(statement.moduleSpecifier) || !/^\.\.?\//.test(statement.moduleSpecifier.text) || !statement.importClause?.namedBindings || !ts10.isNamedImports(statement.importClause.namedBindings) || !(statement.importClause.isTypeOnly || statement.importClause.namedBindings.elements.some((element) => element.isTypeOnly))) {
             return [];
           }
           return [statement.moduleSpecifier.text];
@@ -239110,14 +239321,14 @@ function srijikaTypeOnlyModuleSpecifiers(source) {
     ].sort((left, right) => left.localeCompare(right))
   );
 }
-var ts9, tagDefinitions, SRIJIKA_INTRINSIC_TAGS, intrinsicTags, forbiddenPathSegments, binaryOperators, SrijikaTsxCompiler;
+var ts10, tagDefinitions, SRIJIKA_INTRINSIC_TAGS, intrinsicTags, forbiddenPathSegments, binaryOperators, SrijikaTsxCompiler;
 var init_compiler = __esm({
   "packages/tsx-compiler/src/compiler.ts"() {
     "use strict";
     init_src();
     init_src2();
     init_src3();
-    ts9 = __toESM(require_typescript(), 1);
+    ts10 = __toESM(require_typescript(), 1);
     init_intrinsics();
     init_policy2();
     tagDefinitions = {
@@ -239151,21 +239362,21 @@ var init_compiler = __esm({
     intrinsicTags = SRIJIKA_INTRINSIC_TAGS.join(", ");
     forbiddenPathSegments = /* @__PURE__ */ new Set(["__proto__", "prototype", "constructor"]);
     binaryOperators = /* @__PURE__ */ new Map([
-      [ts9.SyntaxKind.EqualsEqualsToken, "equals"],
-      [ts9.SyntaxKind.EqualsEqualsEqualsToken, "equals"],
-      [ts9.SyntaxKind.ExclamationEqualsToken, "notEquals"],
-      [ts9.SyntaxKind.ExclamationEqualsEqualsToken, "notEquals"],
-      [ts9.SyntaxKind.GreaterThanToken, "greaterThan"],
-      [ts9.SyntaxKind.GreaterThanEqualsToken, "greaterThanOrEqual"],
-      [ts9.SyntaxKind.LessThanToken, "lessThan"],
-      [ts9.SyntaxKind.LessThanEqualsToken, "lessThanOrEqual"],
-      [ts9.SyntaxKind.AmpersandAmpersandToken, "and"],
-      [ts9.SyntaxKind.BarBarToken, "or"],
-      [ts9.SyntaxKind.QuestionQuestionToken, "coalesce"],
-      [ts9.SyntaxKind.PlusToken, "add"],
-      [ts9.SyntaxKind.MinusToken, "subtract"],
-      [ts9.SyntaxKind.AsteriskToken, "multiply"],
-      [ts9.SyntaxKind.SlashToken, "divide"]
+      [ts10.SyntaxKind.EqualsEqualsToken, "equals"],
+      [ts10.SyntaxKind.EqualsEqualsEqualsToken, "equals"],
+      [ts10.SyntaxKind.ExclamationEqualsToken, "notEquals"],
+      [ts10.SyntaxKind.ExclamationEqualsEqualsToken, "notEquals"],
+      [ts10.SyntaxKind.GreaterThanToken, "greaterThan"],
+      [ts10.SyntaxKind.GreaterThanEqualsToken, "greaterThanOrEqual"],
+      [ts10.SyntaxKind.LessThanToken, "lessThan"],
+      [ts10.SyntaxKind.LessThanEqualsToken, "lessThanOrEqual"],
+      [ts10.SyntaxKind.AmpersandAmpersandToken, "and"],
+      [ts10.SyntaxKind.BarBarToken, "or"],
+      [ts10.SyntaxKind.QuestionQuestionToken, "coalesce"],
+      [ts10.SyntaxKind.PlusToken, "add"],
+      [ts10.SyntaxKind.MinusToken, "subtract"],
+      [ts10.SyntaxKind.AsteriskToken, "multiply"],
+      [ts10.SyntaxKind.SlashToken, "divide"]
     ]);
     SrijikaTsxCompiler = class {
       #sourceFile;
@@ -239189,12 +239400,12 @@ var init_compiler = __esm({
       #externalDiagnosticAnchor = null;
       #needsPropsInterface = false;
       constructor(fileName, source, options) {
-        this.#sourceFile = ts9.createSourceFile(
+        this.#sourceFile = ts10.createSourceFile(
           fileName,
           source,
-          ts9.ScriptTarget.Latest,
+          ts10.ScriptTarget.Latest,
           true,
-          ts9.ScriptKind.TSX
+          ts10.ScriptKind.TSX
         );
         this.#options = options;
         this.#frameworkRegistry = createFrameworkComponentRegistry(options.projectComponents);
@@ -239203,12 +239414,12 @@ var init_compiler = __esm({
           this.#resolvedTypeModules.set(module.specifier, {
             fileName: module.fileName,
             ...module.hash ? { hash: module.hash } : {},
-            sourceFile: ts9.createSourceFile(
+            sourceFile: ts10.createSourceFile(
               module.fileName,
               module.source,
-              ts9.ScriptTarget.Latest,
+              ts10.ScriptTarget.Latest,
               true,
-              ts9.ScriptKind.TS
+              ts10.ScriptKind.TS
             )
           });
         }
@@ -239220,7 +239431,7 @@ var init_compiler = __esm({
           const end = start + (diagnostic2.length ?? 1);
           this.#addDiagnostic(
             "SRIJIKA0001",
-            ts9.flattenDiagnosticMessageText(diagnostic2.messageText, "\n"),
+            ts10.flattenDiagnosticMessageText(diagnostic2.messageText, "\n"),
             start,
             end
           );
@@ -239229,7 +239440,7 @@ var init_compiler = __esm({
         this.#readFrameworkImports();
         this.#validateFileComplexity();
         const components = this.#sourceFile.statements.filter(
-          (statement) => ts9.isFunctionDeclaration(statement) && hasModifier(statement, ts9.SyntaxKind.ExportKeyword)
+          (statement) => ts10.isFunctionDeclaration(statement) && hasModifier(statement, ts10.SyntaxKind.ExportKeyword)
         );
         if (components.length === 0) {
           this.#addDiagnostic(
@@ -239287,7 +239498,7 @@ var init_compiler = __esm({
       }
       #readFrameworkImports() {
         for (const statement of this.#sourceFile.statements) {
-          if (ts9.isExpressionStatement(statement) && ts9.isStringLiteral(statement.expression)) {
+          if (ts10.isExpressionStatement(statement) && ts10.isStringLiteral(statement.expression)) {
             this.#directives.push(statement.expression.text);
             continue;
           }
@@ -239297,7 +239508,7 @@ var init_compiler = __esm({
           this.#frameworkRegistry.components().map((component) => component.moduleSpecifier)
         );
         for (const statement of this.#sourceFile.statements) {
-          if (!ts9.isImportDeclaration(statement) || !ts9.isStringLiteral(statement.moduleSpecifier)) {
+          if (!ts10.isImportDeclaration(statement) || !ts10.isStringLiteral(statement.moduleSpecifier)) {
             continue;
           }
           const moduleSpecifier = statement.moduleSpecifier.text;
@@ -239305,7 +239516,7 @@ var init_compiler = __esm({
           const nextModule = moduleSpecifier === "next" || moduleSpecifier.startsWith("next/");
           const clause = statement.importClause;
           const serverModule = classifySrijikaPayloadServerModule(moduleSpecifier);
-          const hasRuntimeBinding = !clause || !clause.isTypeOnly && (Boolean(clause.name) || clause.namedBindings !== void 0 && (ts9.isNamespaceImport(clause.namedBindings) || clause.namedBindings.elements.some((element) => !element.isTypeOnly)));
+          const hasRuntimeBinding = !clause || !clause.isTypeOnly && (Boolean(clause.name) || clause.namedBindings !== void 0 && (ts10.isNamespaceImport(clause.namedBindings) || clause.namedBindings.elements.some((element) => !element.isTypeOnly)));
           if (serverModule && hasRuntimeBinding) {
             const concern = serverModule === "payload" ? "Payload Local API" : "database access";
             this.#addDiagnostic(
@@ -239335,14 +239546,14 @@ var init_compiler = __esm({
             );
           }
           const bindings = clause.namedBindings;
-          if (bindings && ts9.isNamespaceImport(bindings) && (registeredModule || nextModule)) {
+          if (bindings && ts10.isNamespaceImport(bindings) && (registeredModule || nextModule)) {
             this.#addDiagnostic(
               "SRIJIKA5001",
               `Namespace import from ${moduleSpecifier} is not supported. Use an explicitly registered component export.`,
               bindings
             );
           }
-          if (bindings && ts9.isNamedImports(bindings)) {
+          if (bindings && ts10.isNamedImports(bindings)) {
             for (const element of bindings.elements) {
               if (element.isTypeOnly) continue;
               const exportName = element.propertyName?.text ?? element.name.text;
@@ -239358,11 +239569,11 @@ var init_compiler = __esm({
           }
         }
         const visitDynamicImport = (node2) => {
-          if (ts9.isCallExpression(node2) && node2.arguments.length === 1) {
+          if (ts10.isCallExpression(node2) && node2.arguments.length === 1) {
             const argument = node2.arguments[0];
-            const dynamicImport = node2.expression.kind === ts9.SyntaxKind.ImportKeyword;
-            const requireCall = ts9.isIdentifier(node2.expression) && node2.expression.text === "require";
-            if ((dynamicImport || requireCall) && argument && ts9.isStringLiteralLike(argument) && (registeredModules.has(argument.text) || argument.text === "next" || argument.text.startsWith("next/"))) {
+            const dynamicImport = node2.expression.kind === ts10.SyntaxKind.ImportKeyword;
+            const requireCall = ts10.isIdentifier(node2.expression) && node2.expression.text === "require";
+            if ((dynamicImport || requireCall) && argument && ts10.isStringLiteralLike(argument) && (registeredModules.has(argument.text) || argument.text === "next" || argument.text.startsWith("next/"))) {
               this.#addDiagnostic(
                 "SRIJIKA5002",
                 `Dynamic ${dynamicImport ? "import" : "require"} of ${argument.text} cannot be proven safe. Use a static registered import.`,
@@ -239370,7 +239581,7 @@ var init_compiler = __esm({
               );
             }
           }
-          ts9.forEachChild(node2, visitDynamicImport);
+          ts10.forEachChild(node2, visitDynamicImport);
         };
         visitDynamicImport(this.#sourceFile);
       }
@@ -239526,7 +239737,7 @@ var init_compiler = __esm({
         const parameter = component.parameters[0];
         if (!parameter) return;
         this.#propsParameter = parameter;
-        if (!ts9.isIdentifier(parameter.name)) {
+        if (!ts10.isIdentifier(parameter.name)) {
           this.#addDiagnostic(
             "SRIJIKA1003",
             "Destructured props are not supported. Use one named props parameter.",
@@ -239539,7 +239750,7 @@ var init_compiler = __esm({
           this.#needsPropsInterface = true;
           return;
         }
-        if (!ts9.isTypeReferenceNode(parameter.type) || !ts9.isIdentifier(parameter.type.typeName)) {
+        if (!ts10.isTypeReferenceNode(parameter.type) || !ts10.isIdentifier(parameter.type.typeName)) {
           this.#needsPropsInterface = true;
           this.#addDiagnostic(
             "SRIJIKA1003",
@@ -239550,7 +239761,7 @@ var init_compiler = __esm({
         }
         const interfaceName = parameter.type.typeName.text;
         let declaration = this.#sourceFile.statements.find(
-          (statement) => ts9.isInterfaceDeclaration(statement) && statement.name.text === interfaceName
+          (statement) => ts10.isInterfaceDeclaration(statement) && statement.name.text === interfaceName
         );
         if (!declaration) {
           const imported = this.#resolveImportedPropsInterface(interfaceName, parameter.type);
@@ -239576,7 +239787,7 @@ var init_compiler = __esm({
             declaration.heritageClauses[0] ?? declaration
           );
         }
-        const topLevelMembers = declaration.members.filter(ts9.isPropertySignature);
+        const topLevelMembers = declaration.members.filter(ts10.isPropertySignature);
         if (topLevelMembers.length > SRIJIKA_UI_COMPLEXITY_POLICY.maxTopLevelContractMembers) {
           this.#addDiagnostic(
             "SRIJIKA3003",
@@ -239585,7 +239796,7 @@ var init_compiler = __esm({
           );
         }
         for (const member of declaration.members) {
-          if (!ts9.isPropertySignature(member) || !member.name) {
+          if (!ts10.isPropertySignature(member) || !member.name) {
             this.#addDiagnostic(
               "SRIJIKA1005",
               "Only property declarations are allowed in a Srijika props interface.",
@@ -239630,7 +239841,7 @@ var init_compiler = __esm({
       #resolveImportedPropsInterface(localName, anchor2) {
         const matches = [];
         for (const statement of this.#sourceFile.statements) {
-          if (!ts9.isImportDeclaration(statement) || !ts9.isStringLiteral(statement.moduleSpecifier) || !statement.importClause?.namedBindings || !ts9.isNamedImports(statement.importClause.namedBindings)) {
+          if (!ts10.isImportDeclaration(statement) || !ts10.isStringLiteral(statement.moduleSpecifier) || !statement.importClause?.namedBindings || !ts10.isNamedImports(statement.importClause.namedBindings)) {
             continue;
           }
           for (const element of statement.importClause.namedBindings.elements) {
@@ -239688,7 +239899,7 @@ var init_compiler = __esm({
           return null;
         }
         const declarations = module.sourceFile.statements.filter(
-          (statement) => ts9.isInterfaceDeclaration(statement) && statement.name.text === imported.importedName && hasModifier(statement, ts9.SyntaxKind.ExportKeyword)
+          (statement) => ts10.isInterfaceDeclaration(statement) && statement.name.text === imported.importedName && hasModifier(statement, ts10.SyntaxKind.ExportKeyword)
         );
         if (declarations.length !== 1) {
           this.#addDiagnostic(
@@ -239711,8 +239922,8 @@ var init_compiler = __esm({
       }
       #eventSignature(node2) {
         let type = node2;
-        while (ts9.isParenthesizedTypeNode(type)) type = type.type;
-        if (!ts9.isFunctionTypeNode(type)) return null;
+        while (ts10.isParenthesizedTypeNode(type)) type = type.type;
+        if (!ts10.isFunctionTypeNode(type)) return null;
         if (type.parameters.length > 1) {
           this.#addDiagnostic(
             "SRIJIKA1005",
@@ -239720,12 +239931,12 @@ var init_compiler = __esm({
             type.parameters[1] ?? type
           );
         }
-        if (type.type.kind !== ts9.SyntaxKind.VoidKeyword) {
+        if (type.type.kind !== ts10.SyntaxKind.VoidKeyword) {
           this.#addDiagnostic("SRIJIKA1005", "A Srijika event callback must return void.", type.type);
         }
         const parameter = type.parameters[0];
         if (!parameter) return { payload: null };
-        if (!ts9.isIdentifier(parameter.name) || !parameter.type) {
+        if (!ts10.isIdentifier(parameter.name) || !parameter.type) {
           this.#addDiagnostic(
             "SRIJIKA1005",
             "A normalized event payload needs a named parameter with an explicit type.",
@@ -239742,15 +239953,15 @@ var init_compiler = __esm({
       }
       #parseType(node2, resolving = /* @__PURE__ */ new Set()) {
         switch (node2.kind) {
-          case ts9.SyntaxKind.StringKeyword:
+          case ts10.SyntaxKind.StringKeyword:
             return { kind: "string" };
-          case ts9.SyntaxKind.NumberKeyword:
+          case ts10.SyntaxKind.NumberKeyword:
             return { kind: "number" };
-          case ts9.SyntaxKind.BooleanKeyword:
+          case ts10.SyntaxKind.BooleanKeyword:
             return { kind: "boolean" };
-          case ts9.SyntaxKind.UnknownKeyword:
+          case ts10.SyntaxKind.UnknownKeyword:
             return { kind: "unknown" };
-          case ts9.SyntaxKind.AnyKeyword:
+          case ts10.SyntaxKind.AnyKeyword:
             this.#addDiagnostic(
               "SRIJIKA1005",
               "`any` disables contract safety. Prefer `unknown` and narrow it before use.",
@@ -239761,18 +239972,18 @@ var init_compiler = __esm({
           default:
             break;
         }
-        if (ts9.isParenthesizedTypeNode(node2)) return this.#parseType(node2.type, resolving);
-        if (ts9.isTypeOperatorNode(node2)) return this.#parseType(node2.type, resolving);
-        if (ts9.isArrayTypeNode(node2)) {
+        if (ts10.isParenthesizedTypeNode(node2)) return this.#parseType(node2.type, resolving);
+        if (ts10.isTypeOperatorNode(node2)) return this.#parseType(node2.type, resolving);
+        if (ts10.isArrayTypeNode(node2)) {
           return { kind: "array", item: this.#parseType(node2.elementType, resolving) };
         }
-        if (ts9.isTupleTypeNode(node2)) {
+        if (ts10.isTupleTypeNode(node2)) {
           return {
             kind: "array",
             item: mergeShapes(
               node2.elements.map((element) => {
-                if (ts9.isNamedTupleMember(element)) return this.#parseType(element.type, resolving);
-                if (ts9.isOptionalTypeNode(element) || ts9.isRestTypeNode(element)) {
+                if (ts10.isNamedTupleMember(element)) return this.#parseType(element.type, resolving);
+                if (ts10.isOptionalTypeNode(element) || ts10.isRestTypeNode(element)) {
                   return this.#parseType(element.type, resolving);
                 }
                 return this.#parseType(element, resolving);
@@ -239780,7 +239991,7 @@ var init_compiler = __esm({
             )
           };
         }
-        if (ts9.isTypeReferenceNode(node2)) {
+        if (ts10.isTypeReferenceNode(node2)) {
           const sourceFile4 = node2.getSourceFile();
           const name = node2.typeName.getText(sourceFile4);
           if ((name === "Array" || name === "ReadonlyArray") && node2.typeArguments?.length === 1) {
@@ -239791,10 +240002,10 @@ var init_compiler = __esm({
           }
           if (resolving.has(name)) return { kind: "unknown" };
           const interfaceDeclaration = sourceFile4.statements.find(
-            (statement) => ts9.isInterfaceDeclaration(statement) && statement.name.text === name
+            (statement) => ts10.isInterfaceDeclaration(statement) && statement.name.text === name
           );
           const typeAliasDeclaration = sourceFile4.statements.find(
-            (statement) => ts9.isTypeAliasDeclaration(statement) && statement.name.text === name
+            (statement) => ts10.isTypeAliasDeclaration(statement) && statement.name.text === name
           );
           if (interfaceDeclaration || typeAliasDeclaration) {
             const nextResolving = new Set(resolving).add(name);
@@ -239805,27 +240016,27 @@ var init_compiler = __esm({
           }
           return { kind: "unknown" };
         }
-        if (ts9.isTypeLiteralNode(node2)) {
+        if (ts10.isTypeLiteralNode(node2)) {
           return this.#parseObjectMembers(node2.members, resolving);
         }
-        if (ts9.isUnionTypeNode(node2)) {
+        if (ts10.isUnionTypeNode(node2)) {
           const nonNullish = node2.types.filter((type) => !isNullishType(type));
           return mergeShapes(
             nonNullish.map(
-              (type) => ts9.isLiteralTypeNode(type) ? this.#literalTypeShape(type.literal) : this.#parseType(type, resolving)
+              (type) => ts10.isLiteralTypeNode(type) ? this.#literalTypeShape(type.literal) : this.#parseType(type, resolving)
             )
           );
         }
-        if (ts9.isIntersectionTypeNode(node2)) {
+        if (ts10.isIntersectionTypeNode(node2)) {
           return mergeShapes(node2.types.map((type) => this.#parseType(type, resolving)));
         }
-        if (ts9.isLiteralTypeNode(node2)) return this.#literalTypeShape(node2.literal);
+        if (ts10.isLiteralTypeNode(node2)) return this.#literalTypeShape(node2.literal);
         return { kind: "unknown" };
       }
       #parseObjectMembers(members2, resolving) {
         const fields = {};
         for (const member of members2) {
-          if (!ts9.isPropertySignature(member) || !member.name) {
+          if (!ts10.isPropertySignature(member) || !member.name) {
             this.#addDiagnostic(
               "SRIJIKA1005",
               "Nested Srijika object types may contain only properties.",
@@ -239864,25 +240075,25 @@ var init_compiler = __esm({
         return { kind: "object", fields, additionalProperties: false };
       }
       #literalTypeShape(literalNode) {
-        if (ts9.isStringLiteral(literalNode)) return { kind: "string" };
-        if (ts9.isNumericLiteral(literalNode)) return { kind: "number" };
-        if (literalNode.kind === ts9.SyntaxKind.TrueKeyword || literalNode.kind === ts9.SyntaxKind.FalseKeyword) {
+        if (ts10.isStringLiteral(literalNode)) return { kind: "string" };
+        if (ts10.isNumericLiteral(literalNode)) return { kind: "number" };
+        if (literalNode.kind === ts10.SyntaxKind.TrueKeyword || literalNode.kind === ts10.SyntaxKind.FalseKeyword) {
           return { kind: "boolean" };
         }
         return { kind: "unknown" };
       }
       #isReactNodeType(node2) {
-        if (!ts9.isTypeReferenceNode(node2)) return false;
+        if (!ts10.isTypeReferenceNode(node2)) return false;
         const typeName = node2.typeName.getText(node2.getSourceFile());
         return typeName === "ReactNode" || typeName === "React.ReactNode";
       }
       #findReturn(component) {
         const body = component.body;
         if (!body) return null;
-        const returns = body.statements.filter(ts9.isReturnStatement);
+        const returns = body.statements.filter(ts10.isReturnStatement);
         for (const statement of body.statements) {
-          if (ts9.isReturnStatement(statement)) continue;
-          if (ts9.isExpressionStatement(statement) && ts9.isStringLiteral(statement.expression)) {
+          if (ts10.isReturnStatement(statement)) continue;
+          if (ts10.isExpressionStatement(statement) && ts10.isStringLiteral(statement.expression)) {
             continue;
           }
           this.#addDiagnostic(
@@ -239902,7 +240113,7 @@ var init_compiler = __esm({
         return returns[0];
       }
       #compileRenderable(renderable, requestedId) {
-        if (ts9.isJsxFragment(renderable)) {
+        if (ts10.isJsxFragment(renderable)) {
           const id2 = stableNodeId(requestedId);
           const children2 = this.#compileChildren(renderable.children, id2);
           this.#recordNode(
@@ -239916,7 +240127,7 @@ var init_compiler = __esm({
           );
           return [id2];
         }
-        const opening = ts9.isJsxElement(renderable) ? renderable.openingElement : renderable;
+        const opening = ts10.isJsxElement(renderable) ? renderable.openingElement : renderable;
         const tag = opening.tagName.getText(this.#sourceFile);
         const definition = tagDefinitions[tag];
         const frameworkBinding = this.#frameworkImports.get(tag);
@@ -239932,7 +240143,7 @@ var init_compiler = __esm({
           return [];
         }
         const id = stableNodeId(requestedId);
-        const children = ts9.isJsxElement(renderable) ? renderable.children : [];
+        const children = ts10.isJsxElement(renderable) ? renderable.children : [];
         const node2 = this.#createElement(id, tag, definition, children);
         this.#compileAttributes(node2, tag, definition, opening.attributes);
         this.#recordNode(node2, renderable);
@@ -239940,8 +240151,8 @@ var init_compiler = __esm({
       }
       #compileFrameworkRenderable(renderable, requestedId, binding) {
         const id = stableNodeId(requestedId);
-        const opening = ts9.isJsxElement(renderable) ? renderable.openingElement : renderable;
-        const sourceChildren = ts9.isJsxElement(renderable) ? renderable.children : [];
+        const opening = ts10.isJsxElement(renderable) ? renderable.openingElement : renderable;
+        const sourceChildren = ts10.isJsxElement(renderable) ? renderable.children : [];
         let node2;
         switch (binding.manifest.preview.kind) {
           case "container": {
@@ -239971,7 +240182,7 @@ var init_compiler = __esm({
             break;
         }
         const meaningfulChildren = sourceChildren.some(
-          (child) => !ts9.isJsxText(child) || normalizeJsxText(child.text).length > 0
+          (child) => !ts10.isJsxText(child) || normalizeJsxText(child.text).length > 0
         );
         if (binding.manifest.children === "required" && !meaningfulChildren) {
           this.#addDiagnostic(
@@ -239996,7 +240207,7 @@ var init_compiler = __esm({
         const seen = /* @__PURE__ */ new Set();
         const instanceProps = {};
         for (const attribute of attributes.properties) {
-          if (ts9.isJsxSpreadAttribute(attribute)) {
+          if (ts10.isJsxSpreadAttribute(attribute)) {
             this.#addDiagnostic(
               "SRIJIKA5002",
               `Spread props on ${manifest.displayName} are not statically provable. Pass registered props explicitly.`,
@@ -240136,7 +240347,7 @@ var init_compiler = __esm({
         let outputIndex = 0;
         for (const child of children) {
           const childBase = `${parentId}_${outputIndex}`;
-          if (ts9.isJsxText(child)) {
+          if (ts10.isJsxText(child)) {
             const value = normalizeJsxText(child.text);
             if (!value) continue;
             const id = stableNodeId(`${childBase}_text`);
@@ -240145,7 +240356,7 @@ var init_compiler = __esm({
             outputIndex += 1;
             continue;
           }
-          if (ts9.isJsxExpression(child)) {
+          if (ts10.isJsxExpression(child)) {
             if (!child.expression) continue;
             const ids2 = this.#compileStructuralExpression(child.expression, childBase);
             result.push(...ids2);
@@ -240181,7 +240392,7 @@ var init_compiler = __esm({
             return [id2];
           }
         }
-        if (ts9.isBinaryExpression(value) && value.operatorToken.kind === ts9.SyntaxKind.AmpersandAmpersandToken) {
+        if (ts10.isBinaryExpression(value) && value.operatorToken.kind === ts10.SyntaxKind.AmpersandAmpersandToken) {
           const id2 = stableNodeId(`${requestedId}_if`);
           const condition = this.#compileExpression(value.left, "boolean");
           const whenTrue = this.#compileBranch(value.right, `${id2}_true`);
@@ -240198,7 +240409,7 @@ var init_compiler = __esm({
           );
           return [id2];
         }
-        if (ts9.isConditionalExpression(value)) {
+        if (ts10.isConditionalExpression(value)) {
           const id2 = stableNodeId(`${requestedId}_if`);
           const condition = this.#compileExpression(value.condition, "boolean");
           const whenTrue = this.#compileBranch(value.whenTrue, `${id2}_true`);
@@ -240216,7 +240427,7 @@ var init_compiler = __esm({
           );
           return [id2];
         }
-        if (value.kind === ts9.SyntaxKind.NullKeyword || value.kind === ts9.SyntaxKind.FalseKeyword || ts9.isIdentifier(value) && value.text === "undefined") {
+        if (value.kind === ts10.SyntaxKind.NullKeyword || value.kind === ts10.SyntaxKind.FalseKeyword || ts10.isIdentifier(value) && value.text === "undefined") {
           return [];
         }
         const id = stableNodeId(`${requestedId}_expression`);
@@ -240234,7 +240445,7 @@ var init_compiler = __esm({
       #compileBranch(expression, requestedId) {
         const value = unwrapExpression(expression);
         if (isJsxRenderable(value)) return this.#compileRenderable(value, requestedId);
-        if (value.kind === ts9.SyntaxKind.NullKeyword || value.kind === ts9.SyntaxKind.FalseKeyword || ts9.isIdentifier(value) && value.text === "undefined") {
+        if (value.kind === ts10.SyntaxKind.NullKeyword || value.kind === ts10.SyntaxKind.FalseKeyword || ts10.isIdentifier(value) && value.text === "undefined") {
           return [];
         }
         const id = stableNodeId(`${requestedId}_expression`);
@@ -240252,12 +240463,12 @@ var init_compiler = __esm({
       #compileLeafContent(children, expected) {
         const parts = [];
         for (const child of children) {
-          if (ts9.isJsxText(child)) {
+          if (ts10.isJsxText(child)) {
             const value = normalizeJsxText(child.text);
             if (value) parts.push(value);
             continue;
           }
-          if (ts9.isJsxExpression(child)) {
+          if (ts10.isJsxExpression(child)) {
             if (child.expression) parts.push(this.#compileExpression(child.expression, expected));
             continue;
           }
@@ -240286,7 +240497,7 @@ var init_compiler = __esm({
       #compileAttributes(node2, tag, definition, attributes) {
         const instanceProps = {};
         for (const attribute of attributes.properties) {
-          if (ts9.isJsxSpreadAttribute(attribute)) {
+          if (ts10.isJsxSpreadAttribute(attribute)) {
             this.#addDiagnostic(
               "SRIJIKA2002",
               "JSX spread attributes are not allowed in Srijika UI files.",
@@ -240371,7 +240582,7 @@ var init_compiler = __esm({
       #safeInstanceAttributeType(tag, name, attribute) {
         if (/^(?:aria|data)-[a-z][a-z0-9_.:-]*$/.test(name)) {
           if (!attribute.initializer) return "boolean";
-          if (ts9.isJsxExpression(attribute.initializer) && attribute.initializer.expression && (attribute.initializer.expression.kind === ts9.SyntaxKind.TrueKeyword || attribute.initializer.expression.kind === ts9.SyntaxKind.FalseKeyword)) {
+          if (ts10.isJsxExpression(attribute.initializer) && attribute.initializer.expression && (attribute.initializer.expression.kind === ts10.SyntaxKind.TrueKeyword || attribute.initializer.expression.kind === ts10.SyntaxKind.FalseKeyword)) {
             return "boolean";
           }
           return "string";
@@ -240393,7 +240604,7 @@ var init_compiler = __esm({
           }
           return literal2(true);
         }
-        if (ts9.isStringLiteral(initializer3)) {
+        if (ts10.isStringLiteral(initializer3)) {
           if (expected === "event") {
             this.#addDiagnostic(
               "SRIJIKA2003",
@@ -240404,7 +240615,7 @@ var init_compiler = __esm({
           }
           return literal2(initializer3.text);
         }
-        if (!ts9.isJsxExpression(initializer3)) {
+        if (!ts10.isJsxExpression(initializer3)) {
           this.#addDiagnostic(
             "SRIJIKA2003",
             "A JSX element cannot be used directly as an attribute value.",
@@ -240439,18 +240650,18 @@ var init_compiler = __esm({
       #isNormalizedInputValueBridge(attribute, expression) {
         const name = attribute.name.getText(this.#sourceFile);
         if (name !== "onChange" && name !== "onInput") return false;
-        if (!ts9.isArrowFunction(expression) || expression.parameters.length !== 1) return false;
+        if (!ts10.isArrowFunction(expression) || expression.parameters.length !== 1) return false;
         const parameter = expression.parameters[0];
-        if (!parameter || !ts9.isIdentifier(parameter.name) || !ts9.isCallExpression(expression.body))
+        if (!parameter || !ts10.isIdentifier(parameter.name) || !ts10.isCallExpression(expression.body))
           return false;
         if (expression.body.arguments.length !== 1) return false;
         const callback = this.#referencePath(unwrapExpression(expression.body.expression));
         if (!callback || callback.length !== 1) return false;
         const argument = unwrapExpression(expression.body.arguments[0]);
-        if (!ts9.isPropertyAccessExpression(argument) || argument.name.text !== "value") return false;
-        if (!ts9.isPropertyAccessExpression(argument.expression) || argument.expression.name.text !== "target")
+        if (!ts10.isPropertyAccessExpression(argument) || argument.name.text !== "value") return false;
+        if (!ts10.isPropertyAccessExpression(argument.expression) || argument.expression.name.text !== "target")
           return false;
-        return ts9.isIdentifier(argument.expression.expression) && argument.expression.expression.text === parameter.name.text;
+        return ts10.isIdentifier(argument.expression.expression) && argument.expression.expression.text === parameter.name.text;
       }
       #eventAttributeQuickFixes(attribute) {
         const attributeName = attribute.name.getText(this.#sourceFile);
@@ -240515,23 +240726,23 @@ var init_compiler = __esm({
         if (referencePath) {
           return this.#referenceExpression(referencePath, expected, value);
         }
-        if (ts9.isStringLiteral(value) || ts9.isNoSubstitutionTemplateLiteral(value)) {
+        if (ts10.isStringLiteral(value) || ts10.isNoSubstitutionTemplateLiteral(value)) {
           return literal2(value.text);
         }
-        if (ts9.isNumericLiteral(value)) return literal2(Number(value.text));
-        if (value.kind === ts9.SyntaxKind.TrueKeyword) return literal2(true);
-        if (value.kind === ts9.SyntaxKind.FalseKeyword) return literal2(false);
-        if (value.kind === ts9.SyntaxKind.NullKeyword) return literal2(null);
-        if (ts9.isIdentifier(value) && value.text === "undefined") return literal2(null);
-        if (ts9.isPrefixUnaryExpression(value)) {
-          if (value.operator === ts9.SyntaxKind.ExclamationToken) {
+        if (ts10.isNumericLiteral(value)) return literal2(Number(value.text));
+        if (value.kind === ts10.SyntaxKind.TrueKeyword) return literal2(true);
+        if (value.kind === ts10.SyntaxKind.FalseKeyword) return literal2(false);
+        if (value.kind === ts10.SyntaxKind.NullKeyword) return literal2(null);
+        if (ts10.isIdentifier(value) && value.text === "undefined") return literal2(null);
+        if (ts10.isPrefixUnaryExpression(value)) {
+          if (value.operator === ts10.SyntaxKind.ExclamationToken) {
             return {
               kind: "unary",
               operator: "not",
               operand: this.#compileExpression(value.operand, "boolean")
             };
           }
-          if (value.operator === ts9.SyntaxKind.MinusToken) {
+          if (value.operator === ts10.SyntaxKind.MinusToken) {
             return {
               kind: "unary",
               operator: "negate",
@@ -240539,7 +240750,7 @@ var init_compiler = __esm({
             };
           }
         }
-        if (ts9.isBinaryExpression(value)) {
+        if (ts10.isBinaryExpression(value)) {
           const operator = binaryOperators.get(value.operatorToken.kind);
           if (operator) {
             const booleanOperator = operator === "and" || operator === "or";
@@ -240558,7 +240769,7 @@ var init_compiler = __esm({
             };
           }
         }
-        if (ts9.isConditionalExpression(value)) {
+        if (ts10.isConditionalExpression(value)) {
           return {
             kind: "conditional",
             condition: this.#compileExpression(value.condition, "boolean"),
@@ -240566,7 +240777,7 @@ var init_compiler = __esm({
             whenFalse: this.#compileExpression(value.whenFalse, expected)
           };
         }
-        if (ts9.isTemplateExpression(value)) {
+        if (ts10.isTemplateExpression(value)) {
           const parts = [value.head.text];
           for (const span of value.templateSpans) {
             parts.push(this.#compileExpression(span.expression));
@@ -240585,30 +240796,30 @@ var init_compiler = __esm({
       }
       #literalExpression(expression) {
         const value = unwrapExpression(expression);
-        if (ts9.isStringLiteral(value) || ts9.isNoSubstitutionTemplateLiteral(value)) {
+        if (ts10.isStringLiteral(value) || ts10.isNoSubstitutionTemplateLiteral(value)) {
           return { ok: true, value: value.text };
         }
-        if (ts9.isNumericLiteral(value)) return { ok: true, value: Number(value.text) };
-        if (value.kind === ts9.SyntaxKind.TrueKeyword) return { ok: true, value: true };
-        if (value.kind === ts9.SyntaxKind.FalseKeyword) return { ok: true, value: false };
-        if (value.kind === ts9.SyntaxKind.NullKeyword) return { ok: true, value: null };
-        if (ts9.isPrefixUnaryExpression(value) && value.operator === ts9.SyntaxKind.MinusToken && ts9.isNumericLiteral(value.operand)) {
+        if (ts10.isNumericLiteral(value)) return { ok: true, value: Number(value.text) };
+        if (value.kind === ts10.SyntaxKind.TrueKeyword) return { ok: true, value: true };
+        if (value.kind === ts10.SyntaxKind.FalseKeyword) return { ok: true, value: false };
+        if (value.kind === ts10.SyntaxKind.NullKeyword) return { ok: true, value: null };
+        if (ts10.isPrefixUnaryExpression(value) && value.operator === ts10.SyntaxKind.MinusToken && ts10.isNumericLiteral(value.operand)) {
           return { ok: true, value: -Number(value.operand.text) };
         }
-        if (ts9.isArrayLiteralExpression(value)) {
+        if (ts10.isArrayLiteralExpression(value)) {
           const entries = [];
           for (const element of value.elements) {
-            if (ts9.isSpreadElement(element)) return { ok: false };
+            if (ts10.isSpreadElement(element)) return { ok: false };
             const entry = this.#literalExpression(element);
             if (!entry.ok) return { ok: false };
             entries.push(entry.value);
           }
           return { ok: true, value: entries };
         }
-        if (ts9.isObjectLiteralExpression(value)) {
+        if (ts10.isObjectLiteralExpression(value)) {
           const entries = {};
           for (const property of value.properties) {
-            if (!ts9.isPropertyAssignment(property)) return { ok: false };
+            if (!ts10.isPropertyAssignment(property)) return { ok: false };
             const name = propertyName(property.name);
             if (!name || forbiddenPathSegments.has(name)) return { ok: false };
             const entry = this.#literalExpression(property.initializer);
@@ -240623,11 +240834,11 @@ var init_compiler = __esm({
         if (!this.#propsName) return null;
         const path = [];
         let current = expression;
-        while (ts9.isPropertyAccessExpression(current)) {
+        while (ts10.isPropertyAccessExpression(current)) {
           path.unshift(current.name.text);
           current = current.expression;
         }
-        if (!ts9.isIdentifier(current) || current.text !== this.#propsName || path.length === 0) {
+        if (!ts10.isIdentifier(current) || current.text !== this.#propsName || path.length === 0) {
           return null;
         }
         return path;
@@ -240781,12 +240992,12 @@ ${indentation}${first}: ${suggestedType === "event" ? "() => void" : renderShape
         let container = root;
         for (const segment of path) {
           const member = container.members.find(
-            (candidate) => ts9.isPropertySignature(candidate) && candidate.name !== void 0 && propertyName(candidate.name) === segment
+            (candidate) => ts10.isPropertySignature(candidate) && candidate.name !== void 0 && propertyName(candidate.name) === segment
           );
           if (!member?.type) return null;
           let type = member.type;
-          while (ts9.isParenthesizedTypeNode(type)) type = type.type;
-          if (!ts9.isTypeLiteralNode(type)) return null;
+          while (ts10.isParenthesizedTypeNode(type)) type = type.type;
+          if (!ts10.isTypeLiteralNode(type)) return null;
           container = type;
         }
         return container;
@@ -240828,7 +241039,7 @@ ${lines.join("\n")}
 }
 
 `;
-        const edits = ts9.isIdentifier(this.#propsParameter.name) ? [
+        const edits = ts10.isIdentifier(this.#propsParameter.name) ? [
           {
             start: this.#component.getStart(this.#sourceFile),
             end: this.#component.getStart(this.#sourceFile),
@@ -240901,8 +241112,8 @@ ${lines.join("\n")}
         return type;
       }
       #renderableName(renderable) {
-        if (ts9.isJsxFragment(renderable)) return "fragment";
-        const opening = ts9.isJsxElement(renderable) ? renderable.openingElement : renderable;
+        if (ts10.isJsxFragment(renderable)) return "fragment";
+        const opening = ts10.isJsxElement(renderable) ? renderable.openingElement : renderable;
         return opening.tagName.getText(this.#sourceFile).toLowerCase();
       }
       #recordNode(node2, source) {
@@ -240943,13 +241154,13 @@ ${lines.join("\n")}
 // packages/tsx-compiler/src/next-boundary.ts
 function isIdentifierReference(node2) {
   const parent = node2.parent;
-  if (ts10.isPropertyAccessExpression(parent) && parent.name === node2) return false;
-  if (ts10.isPropertyAssignment(parent) && parent.name === node2) return false;
-  if (ts10.isMethodDeclaration(parent) && parent.name === node2) return false;
-  if (ts10.isPropertyDeclaration(parent) && parent.name === node2) return false;
-  if (ts10.isVariableDeclaration(parent) && parent.name === node2) return false;
-  if (ts10.isParameter(parent) && parent.name === node2) return false;
-  if ((ts10.isFunctionDeclaration(parent) || ts10.isFunctionExpression(parent) || ts10.isClassDeclaration(parent) || ts10.isClassExpression(parent) || ts10.isInterfaceDeclaration(parent) || ts10.isTypeAliasDeclaration(parent)) && parent.name === node2) {
+  if (ts11.isPropertyAccessExpression(parent) && parent.name === node2) return false;
+  if (ts11.isPropertyAssignment(parent) && parent.name === node2) return false;
+  if (ts11.isMethodDeclaration(parent) && parent.name === node2) return false;
+  if (ts11.isPropertyDeclaration(parent) && parent.name === node2) return false;
+  if (ts11.isVariableDeclaration(parent) && parent.name === node2) return false;
+  if (ts11.isParameter(parent) && parent.name === node2) return false;
+  if ((ts11.isFunctionDeclaration(parent) || ts11.isFunctionExpression(parent) || ts11.isClassDeclaration(parent) || ts11.isClassExpression(parent) || ts11.isInterfaceDeclaration(parent) || ts11.isTypeAliasDeclaration(parent)) && parent.name === node2) {
     return false;
   }
   return true;
@@ -240984,17 +241195,17 @@ function serializableContract(entry) {
   return visit(entry.valueShape);
 }
 function staticallyNonSerializable(expression) {
-  if (ts10.isArrowFunction(expression) || ts10.isFunctionExpression(expression)) return true;
-  if (ts10.isNewExpression(expression) || ts10.isClassExpression(expression)) return true;
-  if (ts10.isBigIntLiteral(expression)) return true;
-  if (ts10.isObjectLiteralExpression(expression)) {
+  if (ts11.isArrowFunction(expression) || ts11.isFunctionExpression(expression)) return true;
+  if (ts11.isNewExpression(expression) || ts11.isClassExpression(expression)) return true;
+  if (ts11.isBigIntLiteral(expression)) return true;
+  if (ts11.isObjectLiteralExpression(expression)) {
     return expression.properties.some(
-      (property) => !ts10.isPropertyAssignment(property) || staticallyNonSerializable(property.initializer)
+      (property) => !ts11.isPropertyAssignment(property) || staticallyNonSerializable(property.initializer)
     );
   }
-  if (ts10.isArrayLiteralExpression(expression)) {
+  if (ts11.isArrayLiteralExpression(expression)) {
     return expression.elements.some(
-      (element) => ts10.isSpreadElement(element) || staticallyNonSerializable(element)
+      (element) => ts11.isSpreadElement(element) || staticallyNonSerializable(element)
     );
   }
   return false;
@@ -241003,12 +241214,12 @@ function resolvedComponentKey(specifier, exportName) {
   return `${specifier}\0${exportName}`;
 }
 function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
-  const sourceFile4 = ts10.createSourceFile(
+  const sourceFile4 = ts11.createSourceFile(
     fileName,
     source,
-    ts10.ScriptTarget.Latest,
+    ts11.ScriptTarget.Latest,
     true,
-    fileName.toLowerCase().endsWith("x") ? ts10.ScriptKind.TSX : ts10.ScriptKind.TS
+    fileName.toLowerCase().endsWith("x") ? ts11.ScriptKind.TSX : ts11.ScriptKind.TS
   );
   const diagnostics = [];
   const add = (code, message, node2) => {
@@ -241024,11 +241235,11 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
   for (const diagnostic2 of syntaxDiagnostics) {
     const start = diagnostic2.start ?? 0;
     const anchor2 = sourceFile4.getChildAt(Math.min(start, Math.max(0, sourceFile4.end - 1)));
-    add("SRIJIKA0001", ts10.flattenDiagnosticMessageText(diagnostic2.messageText, "\n"), anchor2);
+    add("SRIJIKA0001", ts11.flattenDiagnosticMessageText(diagnostic2.messageText, "\n"), anchor2);
   }
   const directives = [];
   for (const statement of sourceFile4.statements) {
-    if (ts10.isExpressionStatement(statement) && ts10.isStringLiteral(statement.expression)) {
+    if (ts11.isExpressionStatement(statement) && ts11.isStringLiteral(statement.expression)) {
       directives.push(statement.expression.text);
       continue;
     }
@@ -241045,13 +241256,13 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
   );
   const uiBindings = /* @__PURE__ */ new Map();
   for (const statement of sourceFile4.statements) {
-    if (!ts10.isImportDeclaration(statement) || !ts10.isStringLiteral(statement.moduleSpecifier)) {
+    if (!ts11.isImportDeclaration(statement) || !ts11.isStringLiteral(statement.moduleSpecifier)) {
       continue;
     }
     const moduleSpecifier = statement.moduleSpecifier.text;
     const clause = statement.importClause;
     if (!clause || clause.isTypeOnly) continue;
-    const hasRuntimeBinding = Boolean(clause.name) || clause.namedBindings !== void 0 && (ts10.isNamespaceImport(clause.namedBindings) || clause.namedBindings.elements.some((element) => !element.isTypeOnly));
+    const hasRuntimeBinding = Boolean(clause.name) || clause.namedBindings !== void 0 && (ts11.isNamespaceImport(clause.namedBindings) || clause.namedBindings.elements.some((element) => !element.isTypeOnly));
     const serverModule = classifySrijikaPayloadServerModule(moduleSpecifier);
     if (boundary === "client" && serverModule && hasRuntimeBinding) {
       const concern = serverModule === "payload" ? "Payload Local API" : "database access";
@@ -241068,7 +241279,7 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
       const resolved = uiByKey.get(resolvedComponentKey(moduleSpecifier, "default"));
       if (resolved) uiBindings.set(clause.name.text, resolved);
     }
-    if (clause.namedBindings && ts10.isNamedImports(clause.namedBindings)) {
+    if (clause.namedBindings && ts11.isNamedImports(clause.namedBindings)) {
       for (const element of clause.namedBindings.elements) {
         if (element.isTypeOnly) continue;
         const importedName = element.propertyName?.text ?? element.name.text;
@@ -241079,21 +241290,21 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
         if (resolved) uiBindings.set(element.name.text, resolved);
       }
     }
-    if (moduleSpecifier === "react" && clause.namedBindings && ts10.isNamespaceImport(clause.namedBindings)) {
+    if (moduleSpecifier === "react" && clause.namedBindings && ts11.isNamespaceImport(clause.namedBindings)) {
       reactNamespaceBindings.add(clause.namedBindings.name.text);
     }
   }
   const visit = (node2) => {
     if (boundary === "server") {
-      if (ts10.isCallExpression(node2)) {
-        if (ts10.isIdentifier(node2.expression) && hookBindings.has(node2.expression.text)) {
+      if (ts11.isCallExpression(node2)) {
+        if (ts11.isIdentifier(node2.expression) && hookBindings.has(node2.expression.text)) {
           add(
             "SRIJIKA5004",
             `${node2.expression.text} is client behavior in a Server Component. Add "use client" at the boundary or move the behavior to a Connector/Hook.`,
             node2.expression
           );
         }
-        if (ts10.isPropertyAccessExpression(node2.expression) && ts10.isIdentifier(node2.expression.expression) && reactNamespaceBindings.has(node2.expression.expression.text) && reactClientHooks.has(node2.expression.name.text)) {
+        if (ts11.isPropertyAccessExpression(node2.expression) && ts11.isIdentifier(node2.expression.expression) && reactNamespaceBindings.has(node2.expression.expression.text) && reactClientHooks.has(node2.expression.name.text)) {
           add(
             "SRIJIKA5004",
             `${node2.expression.getText(sourceFile4)} is client behavior in a Server Component. Add "use client" at the boundary or move it to a Connector/Hook.`,
@@ -241101,14 +241312,14 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
           );
         }
       }
-      if (ts10.isIdentifier(node2) && browserGlobals.has(node2.text) && isIdentifierReference(node2)) {
+      if (ts11.isIdentifier(node2) && browserGlobals.has(node2.text) && isIdentifierReference(node2)) {
         add(
           "SRIJIKA5004",
           `${node2.text} is a browser API in a Server Component. Move it behind a client Connector/Hook.`,
           node2
         );
       }
-      if (ts10.isJsxAttribute(node2) && /^on[A-Z]/.test(node2.name.getText(sourceFile4))) {
+      if (ts11.isJsxAttribute(node2) && /^on[A-Z]/.test(node2.name.getText(sourceFile4))) {
         add(
           "SRIJIKA5004",
           `${node2.name.getText(sourceFile4)} is client behavior in a Server Component. Move the interactive subtree behind a "use client" boundary.`,
@@ -241116,9 +241327,9 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
         );
       }
     }
-    if (ts10.isCallExpression(node2) && node2.arguments.length === 1) {
+    if (ts11.isCallExpression(node2) && node2.arguments.length === 1) {
       const argument = node2.arguments[0];
-      if (argument && ts10.isStringLiteralLike(argument) && (node2.expression.kind === ts10.SyntaxKind.ImportKeyword || ts10.isIdentifier(node2.expression) && node2.expression.text === "require") && (argument.text === "next/link" || argument.text === "next/image")) {
+      if (argument && ts11.isStringLiteralLike(argument) && (node2.expression.kind === ts11.SyntaxKind.ImportKeyword || ts11.isIdentifier(node2.expression) && node2.expression.text === "require") && (argument.text === "next/link" || argument.text === "next/image")) {
         add(
           "SRIJIKA5002",
           `Dynamic loading of ${argument.text} is unsupported. Use the registered static primitive import.`,
@@ -241126,13 +241337,13 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
         );
       }
     }
-    if (boundary === "server" && (ts10.isJsxElement(node2) || ts10.isJsxSelfClosingElement(node2))) {
-      const opening = ts10.isJsxElement(node2) ? node2.openingElement : node2;
+    if (boundary === "server" && (ts11.isJsxElement(node2) || ts11.isJsxSelfClosingElement(node2))) {
+      const opening = ts11.isJsxElement(node2) ? node2.openingElement : node2;
       const resolved = uiBindings.get(opening.tagName.getText(sourceFile4));
       if (resolved) {
         const contract = new Map(resolved.contract.map((entry) => [entry.name, entry]));
         for (const attribute of opening.attributes.properties) {
-          if (ts10.isJsxSpreadAttribute(attribute)) {
+          if (ts11.isJsxSpreadAttribute(attribute)) {
             add(
               "SRIJIKA5005",
               `Spread props into ${resolved.componentName} cannot prove a serializable Server Component boundary. Pass typed props explicitly.`,
@@ -241151,7 +241362,7 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
             continue;
           }
           const initializer3 = attribute.initializer;
-          if (initializer3 && ts10.isJsxExpression(initializer3) && initializer3.expression && staticallyNonSerializable(initializer3.expression)) {
+          if (initializer3 && ts11.isJsxExpression(initializer3) && initializer3.expression && staticallyNonSerializable(initializer3.expression)) {
             add(
               "SRIJIKA5005",
               `Prop ${name} passed into ${resolved.componentName} contains a non-serializable value.`,
@@ -241161,7 +241372,7 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
         }
       }
     }
-    ts10.forEachChild(node2, visit);
+    ts11.forEachChild(node2, visit);
   };
   visit(sourceFile4);
   const unique = /* @__PURE__ */ new Map();
@@ -241184,11 +241395,11 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
     )
   });
 }
-var ts10, reactClientHooks, nextClientHooks, browserGlobals;
+var ts11, reactClientHooks, nextClientHooks, browserGlobals;
 var init_next_boundary = __esm({
   "packages/tsx-compiler/src/next-boundary.ts"() {
     "use strict";
-    ts10 = __toESM(require_typescript(), 1);
+    ts11 = __toESM(require_typescript(), 1);
     init_src3();
     reactClientHooks = /* @__PURE__ */ new Set([
       "useActionState",
@@ -241229,11 +241440,11 @@ var init_next_boundary = __esm({
 });
 
 // packages/tsx-compiler/src/writer.ts
-var ts11;
+var ts12;
 var init_writer2 = __esm({
   "packages/tsx-compiler/src/writer.ts"() {
     "use strict";
-    ts11 = __toESM(require_typescript(), 1);
+    ts12 = __toESM(require_typescript(), 1);
     init_src();
     init_intrinsics();
     init_policy2();
@@ -241321,16 +241532,16 @@ function compactRoots(roots) {
   );
 }
 function resolvedRouteUiComponents(routePath, source, compiledByPath, aliases = {}) {
-  const sourceFile4 = import_typescript8.default.createSourceFile(
+  const sourceFile4 = import_typescript9.default.createSourceFile(
     routePath,
     source,
-    import_typescript8.default.ScriptTarget.Latest,
+    import_typescript9.default.ScriptTarget.Latest,
     true,
-    import_typescript8.default.ScriptKind.TSX
+    import_typescript9.default.ScriptKind.TSX
   );
   const output = [];
   for (const statement of sourceFile4.statements) {
-    if (!import_typescript8.default.isImportDeclaration(statement) || !import_typescript8.default.isStringLiteral(statement.moduleSpecifier) || !statement.importClause || statement.importClause.isTypeOnly) {
+    if (!import_typescript9.default.isImportDeclaration(statement) || !import_typescript9.default.isStringLiteral(statement.moduleSpecifier) || !statement.importClause || statement.importClause.isTypeOnly) {
       continue;
     }
     const specifier = statement.moduleSpecifier.text;
@@ -241362,7 +241573,7 @@ function resolvedRouteUiComponents(routePath, source, compiledByPath, aliases = 
       });
     }
     const bindings = statement.importClause.namedBindings;
-    if (bindings && import_typescript8.default.isNamedImports(bindings)) {
+    if (bindings && import_typescript9.default.isNamedImports(bindings)) {
       for (const element of bindings.elements) {
         if (element.isTypeOnly) continue;
         const exportName = element.propertyName?.text ?? element.name.text;
@@ -241497,11 +241708,11 @@ async function checkSrijikaUiDiagnostics(projectRoot) {
 function formatSrijikaUiDiagnostic(diagnostic2) {
   return diagnosticSummary(diagnostic2);
 }
-var import_typescript8, MAX_UI_FILES, MAX_SCAN_ENTRIES2, MAX_SCAN_DIRECTORIES2, MAX_SCAN_DEPTH2, MAX_UI_BYTES, MAX_TOTAL_UI_BYTES;
+var import_typescript9, MAX_UI_FILES, MAX_SCAN_ENTRIES2, MAX_SCAN_DIRECTORIES2, MAX_SCAN_DEPTH2, MAX_UI_BYTES, MAX_TOTAL_UI_BYTES;
 var init_ui_diagnostics = __esm({
   "packages/developer-engine/src/ui-diagnostics.ts"() {
     "use strict";
-    import_typescript8 = __toESM(require_typescript(), 1);
+    import_typescript9 = __toESM(require_typescript(), 1);
     init_src3();
     init_src5();
     init_project();
@@ -242715,20 +242926,20 @@ function packageNameForSpecifier(specifier) {
 }
 function importedSpecifiers(source) {
   const matches = /* @__PURE__ */ new Set();
-  const sourceFile4 = import_typescript10.default.createSourceFile(
+  const sourceFile4 = import_typescript11.default.createSourceFile(
     "migration-source.tsx",
     source,
-    import_typescript10.default.ScriptTarget.Latest,
+    import_typescript11.default.ScriptTarget.Latest,
     true,
-    import_typescript10.default.ScriptKind.TSX
+    import_typescript11.default.ScriptKind.TSX
   );
   const visit = (node2) => {
-    if ((import_typescript10.default.isImportDeclaration(node2) || import_typescript10.default.isExportDeclaration(node2)) && node2.moduleSpecifier && import_typescript10.default.isStringLiteral(node2.moduleSpecifier)) {
+    if ((import_typescript11.default.isImportDeclaration(node2) || import_typescript11.default.isExportDeclaration(node2)) && node2.moduleSpecifier && import_typescript11.default.isStringLiteral(node2.moduleSpecifier)) {
       matches.add(node2.moduleSpecifier.text);
-    } else if (import_typescript10.default.isCallExpression(node2) && node2.arguments.length === 1 && import_typescript10.default.isStringLiteral(node2.arguments[0]) && (node2.expression.kind === import_typescript10.default.SyntaxKind.ImportKeyword || import_typescript10.default.isIdentifier(node2.expression) && node2.expression.text === "require")) {
+    } else if (import_typescript11.default.isCallExpression(node2) && node2.arguments.length === 1 && import_typescript11.default.isStringLiteral(node2.arguments[0]) && (node2.expression.kind === import_typescript11.default.SyntaxKind.ImportKeyword || import_typescript11.default.isIdentifier(node2.expression) && node2.expression.text === "require")) {
       matches.add(node2.arguments[0].text);
     }
-    import_typescript10.default.forEachChild(node2, visit);
+    import_typescript11.default.forEachChild(node2, visit);
   };
   visit(sourceFile4);
   return Object.freeze([...matches].sort((left, right) => left.localeCompare(right)));
@@ -242781,7 +242992,7 @@ function sourceAliasesFromConfigs(configs) {
   for (const [configPath, source] of [...configs].sort(
     ([left], [right]) => left.localeCompare(right)
   )) {
-    const parsed = import_typescript10.default.parseConfigFileTextToJson(configPath, source);
+    const parsed = import_typescript11.default.parseConfigFileTextToJson(configPath, source);
     if (parsed.error || !parsed.config || typeof parsed.config !== "object") continue;
     const options = parsed.config.compilerOptions;
     if (!options || typeof options !== "object" || Array.isArray(options)) continue;
@@ -244122,15 +244333,15 @@ async function getReactMigrationStatus(targetDirectory) {
 }
 function exportedNames(sourcePath, source) {
   if (!sourceExtension.test(sourcePath)) return Object.freeze([]);
-  const file = import_typescript10.default.createSourceFile(sourcePath, source, import_typescript10.default.ScriptTarget.Latest, false);
+  const file = import_typescript11.default.createSourceFile(sourcePath, source, import_typescript11.default.ScriptTarget.Latest, false);
   const names = [];
   for (const statement of file.statements) {
-    const exported = import_typescript10.default.canHaveModifiers(statement) ? import_typescript10.default.getModifiers(statement)?.some((modifier) => modifier.kind === import_typescript10.default.SyntaxKind.ExportKeyword) : false;
+    const exported = import_typescript11.default.canHaveModifiers(statement) ? import_typescript11.default.getModifiers(statement)?.some((modifier) => modifier.kind === import_typescript11.default.SyntaxKind.ExportKeyword) : false;
     if (!exported) continue;
     const named = statement;
-    if (named.name && import_typescript10.default.isIdentifier(named.name)) {
+    if (named.name && import_typescript11.default.isIdentifier(named.name)) {
       names.push(named.name.text);
-    } else if (import_typescript10.default.isExportDeclaration(statement) && statement.exportClause && import_typescript10.default.isNamedExports(statement.exportClause)) {
+    } else if (import_typescript11.default.isExportDeclaration(statement) && statement.exportClause && import_typescript11.default.isNamedExports(statement.exportClause)) {
       names.push(...statement.exportClause.elements.map((element) => element.name.text));
     }
   }
@@ -246232,11 +246443,11 @@ async function finalizeReactMigration(request) {
   await writeSession(next);
   return next;
 }
-var import_typescript10, SESSION_VERSION, SESSION_PATH, EVIDENCE_KEY_PATH, MAX_FILES, MAX_ENTRIES, MAX_DIRECTORIES, MAX_DEPTH, MAX_FILE_BYTES, MAX_TOTAL_BYTES, MAX_PACKAGE_BYTES2, MAX_ADAPTER_MODULES, sha2562, pathKey2, sourceExtension, styleExtension, assetExtension, runtimeDataAssetExtension, configurationFilePattern, NEXT_ROUTE_FILE_PATTERN, NEXT_MIDDLEWARE_PATTERN, NEXT_RUNTIME_CONFIG_PATTERN, ADAPTER_PACKAGES, targetLockfilePaths, packageFieldForDependencyScope;
+var import_typescript11, SESSION_VERSION, SESSION_PATH, EVIDENCE_KEY_PATH, MAX_FILES, MAX_ENTRIES, MAX_DIRECTORIES, MAX_DEPTH, MAX_FILE_BYTES, MAX_TOTAL_BYTES, MAX_PACKAGE_BYTES2, MAX_ADAPTER_MODULES, sha2562, pathKey2, sourceExtension, styleExtension, assetExtension, runtimeDataAssetExtension, configurationFilePattern, NEXT_ROUTE_FILE_PATTERN, NEXT_MIDDLEWARE_PATTERN, NEXT_RUNTIME_CONFIG_PATTERN, ADAPTER_PACKAGES, targetLockfilePaths, packageFieldForDependencyScope;
 var init_react_migration = __esm({
   "packages/developer-engine/src/react-migration.ts"() {
     "use strict";
-    import_typescript10 = __toESM(require_typescript(), 1);
+    import_typescript11 = __toESM(require_typescript(), 1);
     init_src3();
     init_portable();
     init_src4();
@@ -263087,7 +263298,7 @@ init_project();
 // packages/developer-engine/src/next-adoption.ts
 init_src3();
 init_src4();
-var import_typescript9 = __toESM(require_typescript(), 1);
+var import_typescript10 = __toESM(require_typescript(), 1);
 init_architecture();
 init_project_filesystem();
 init_ui_diagnostics();
@@ -263265,7 +263476,7 @@ function packageExecArgs(manager, binary, args) {
 }
 function planSrijikaTestVerificationCommands(project, framework) {
   const executable = packageManagerExecutable(project.packageManager);
-  const testRoot = framework === "vite" ? "tests/srijika" : "tests/srijika-next";
+  const testRoot2 = framework === "vite" ? "tests/srijika" : "tests/srijika-next";
   return Object.freeze([
     {
       gate: "install",
@@ -263290,7 +263501,7 @@ function planSrijikaTestVerificationCommands(project, framework) {
         packageExecArgs(project.packageManager, "vitest", [
           "run",
           "--config",
-          `${testRoot}/vitest.config.ts`
+          `${testRoot2}/vitest.config.ts`
         ])
       ),
       cwd: project.root,
@@ -263312,7 +263523,7 @@ function planSrijikaTestVerificationCommands(project, framework) {
         packageExecArgs(project.packageManager, "playwright", [
           "test",
           "--config",
-          `${testRoot}/playwright.config.ts`,
+          `${testRoot2}/playwright.config.ts`,
           "--update-snapshots=missing"
         ])
       ),
@@ -263385,11 +263596,32 @@ function projectRelativePath(root, value) {
   }
   return fromRoot;
 }
+async function contractScanRoots(fs, project) {
+  const roots = [""];
+  const declared = project.adoption?.managedRoots ?? [
+    project.architecture?.featuresRoot,
+    project.architecture?.sharedRoot
+  ];
+  for (const root of declared) {
+    if (!root) continue;
+    const segments = root.split("/");
+    if (!segments.some((segment) => SRIJIKA_IGNORED_PROJECT_DIRECTORIES.has(segment))) continue;
+    let nestedProject = false;
+    for (let length2 = 1; length2 <= segments.length; length2++) {
+      if (await fs.isRegularFile(segments.slice(0, length2).join("/") + "/srijika.config.json")) {
+        nestedProject = true;
+        break;
+      }
+    }
+    if (!nestedProject) roots.push(root);
+  }
+  return roots;
+}
 async function inspectSrijikaTestContractWithSources(request = {}) {
   const root = await findSrijikaProjectRoot(request.project ?? process.cwd());
   const project = await inspectSrijikaProject(root);
   const fileSystem = await SrijikaProjectFileSystem.open(root);
-  const files = await fileSystem.walkFiles([""], {
+  const files = await fileSystem.walkFiles(await contractScanRoots(fileSystem, project), {
     maximumFiles: MAX_TEST_CONTRACT_FILES,
     maximumEntries: MAX_TEST_CONTRACT_ENTRIES,
     maximumDirectories: MAX_TEST_CONTRACT_DIRECTORIES,
@@ -263460,7 +263692,10 @@ async function planSrijikaNextTests(request = {}) {
     contract: inspected.contract,
     ...inspected.affected ? { affected: inspected.affected } : {},
     adapter: buildSrijikaNextTestAdapterPlan(inspected.contract, {
+      ...Object.hasOwn(inspected.sources, "tsconfig.json") ? { projectConfig: "tsconfig.json" } : Object.hasOwn(inspected.sources, "jsconfig.json") ? { projectConfig: "jsconfig.json" } : {},
       packageManager: request.packageManager ?? inspected.project.packageManager,
+      sources: inspected.sources,
+      ...inspected.project.aliases && { aliases: inspected.project.aliases },
       ...request.port === void 0 ? {} : { port: request.port }
     })
   };
@@ -263588,8 +263823,8 @@ async function verifySrijikaOwnerTests(request = {}) {
   let typecheckPassed = false;
   const reportFreshnessMillis = Date.now() - 1e3;
   let snapshotCount = await visualSnapshotCount(project.root, framework);
-  const vitestRequired = synchronization.adapter.artifacts.some(
-    ({ relativePath }) => !relativePath.endsWith(".spec.ts")
+  const vitestRequired = synchronization.adapter.files.some(
+    ({ relativePath }) => relativePath.endsWith(".test.ts") || relativePath.endsWith(".test.tsx")
   );
   const playwrightRequired = synchronization.adapter.artifacts.some(
     ({ relativePath }) => relativePath.endsWith(".spec.ts")
