@@ -99,6 +99,7 @@ export async function createBackendHttpApp(
           actor,
           ...(id && { id }),
           input,
+          signal: c.req.raw.signal,
           query: new URL(c.req.url).searchParams,
         });
         if (name === 'delete') return c.body(null, 204);

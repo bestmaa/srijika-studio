@@ -1,3 +1,4 @@
+import { readGateways, gatewayFile, externalDependencies } from './gateway-contract.js';
 import { posix } from 'node:path';
 import ts from 'typescript';
 import { meaningfulSourceLines } from '@srijika/architecture-rules';
@@ -142,5 +143,26 @@ export async function inspectBackend(root: string): Promise<BackendCompileResult
     if (total > 16 * 1024 * 1024) throw new Error('Backend sources exceed the 16 MiB scan limit.');
     sources.push({ path: file.relativePath, source: content.source });
   }
-  return compileBackend(sources);
+  const result = compileBackend(sources);
+  if (result.model)
+    try {
+      for (const g of (await readGateways(fs.root, result.model)).values())
+        if (g.manifest) await externalDependencies(fs, g.manifest);
+    } catch (error) {
+      return {
+        model: null,
+        diagnostics: [
+          {
+            file: gatewayFile,
+            start: 0,
+            end: 0,
+            line: 1,
+            column: 1,
+            code: 'backend/gateway',
+            message: error instanceof Error ? error.message : 'Invalid gateway contract.',
+          },
+        ],
+      };
+    }
+  return result;
 }

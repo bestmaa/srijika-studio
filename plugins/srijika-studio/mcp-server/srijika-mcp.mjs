@@ -33,8 +33,8 @@ var __commonJS = (cb, mod) => function __require2() {
   }
 };
 var __export = (target, all) => {
-  for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
+  for (var name2 in all)
+    __defProp(target, name2, { get: all[name2], enumerable: true });
 };
 var __copyProps = (to, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
@@ -215,9 +215,9 @@ var require_scope = __commonJS({
     exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = void 0;
     var code_1 = require_code();
     var ValueError = class extends Error {
-      constructor(name) {
-        super(`CodeGen: "code" for ${name} not defined`);
-        this.value = name.value;
+      constructor(name2) {
+        super(`CodeGen: "code" for ${name2} not defined`);
+        this.value = name2.value;
       }
     };
     var UsedValueState;
@@ -284,8 +284,8 @@ var require_scope = __commonJS({
         var _a3;
         if (value.ref === void 0)
           throw new Error("CodeGen: ref must be passed in value");
-        const name = this.toName(nameOrPrefix);
-        const { prefix } = name;
+        const name2 = this.toName(nameOrPrefix);
+        const { prefix } = name2;
         const valueKey = (_a3 = value.key) !== null && _a3 !== void 0 ? _a3 : value.ref;
         let vs = this._values[prefix];
         if (vs) {
@@ -295,12 +295,12 @@ var require_scope = __commonJS({
         } else {
           vs = this._values[prefix] = /* @__PURE__ */ new Map();
         }
-        vs.set(valueKey, name);
+        vs.set(valueKey, name2);
         const s = this._scope[prefix] || (this._scope[prefix] = []);
         const itemIndex = s.length;
         s[itemIndex] = value.ref;
-        name.setValue(value, { property: prefix, itemIndex });
-        return name;
+        name2.setValue(value, { property: prefix, itemIndex });
+        return name2;
       }
       getValue(prefix, keyOrRef) {
         const vs = this._values[prefix];
@@ -309,17 +309,17 @@ var require_scope = __commonJS({
         return vs.get(keyOrRef);
       }
       scopeRefs(scopeName, values = this._values) {
-        return this._reduceValues(values, (name) => {
-          if (name.scopePath === void 0)
-            throw new Error(`CodeGen: name "${name}" has no value`);
-          return (0, code_1._)`${scopeName}${name.scopePath}`;
+        return this._reduceValues(values, (name2) => {
+          if (name2.scopePath === void 0)
+            throw new Error(`CodeGen: name "${name2}" has no value`);
+          return (0, code_1._)`${scopeName}${name2.scopePath}`;
         });
       }
       scopeCode(values = this._values, usedValues, getCode) {
-        return this._reduceValues(values, (name) => {
-          if (name.value === void 0)
-            throw new Error(`CodeGen: name "${name}" has no value`);
-          return name.value.code;
+        return this._reduceValues(values, (name2) => {
+          if (name2.value === void 0)
+            throw new Error(`CodeGen: name "${name2}" has no value`);
+          return name2.value.code;
         }, usedValues, getCode);
       }
       _reduceValues(values, valueCode, usedValues = {}, getCode) {
@@ -329,20 +329,20 @@ var require_scope = __commonJS({
           if (!vs)
             continue;
           const nameSet = usedValues[prefix] = usedValues[prefix] || /* @__PURE__ */ new Map();
-          vs.forEach((name) => {
-            if (nameSet.has(name))
+          vs.forEach((name2) => {
+            if (nameSet.has(name2))
               return;
-            nameSet.set(name, UsedValueState.Started);
-            let c = valueCode(name);
+            nameSet.set(name2, UsedValueState.Started);
+            let c = valueCode(name2);
             if (c) {
               const def = this.opts.es5 ? exports.varKinds.var : exports.varKinds.const;
-              code = (0, code_1._)`${code}${def} ${name} = ${c};${this.opts._n}`;
-            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name)) {
+              code = (0, code_1._)`${code}${def} ${name2} = ${c};${this.opts._n}`;
+            } else if (c = getCode === null || getCode === void 0 ? void 0 : getCode(name2)) {
               code = (0, code_1._)`${code}${c}${this.opts._n}`;
             } else {
-              throw new ValueError(name);
+              throw new ValueError(name2);
             }
-            nameSet.set(name, UsedValueState.Completed);
+            nameSet.set(name2, UsedValueState.Completed);
           });
         }
         return code;
@@ -419,10 +419,10 @@ var require_codegen = __commonJS({
       }
     };
     var Def = class extends Node3 {
-      constructor(varKind, name, rhs) {
+      constructor(varKind, name2, rhs) {
         super();
         this.varKind = varKind;
-        this.name = name;
+        this.name = name2;
         this.rhs = rhs;
       }
       render({ es5, _n }) {
@@ -642,17 +642,17 @@ var require_codegen = __commonJS({
       }
     };
     var ForRange = class extends For {
-      constructor(varKind, name, from, to) {
+      constructor(varKind, name2, from, to) {
         super();
         this.varKind = varKind;
-        this.name = name;
+        this.name = name2;
         this.from = from;
         this.to = to;
       }
       render(opts) {
         const varKind = opts.es5 ? scope_1.varKinds.var : this.varKind;
-        const { name, from, to } = this;
-        return `for(${varKind} ${name}=${from}; ${name}<${to}; ${name}++)` + super.render(opts);
+        const { name: name2, from, to } = this;
+        return `for(${varKind} ${name2}=${from}; ${name2}<${to}; ${name2}++)` + super.render(opts);
       }
       get names() {
         const names = addExprNames(super.names, this.from);
@@ -660,11 +660,11 @@ var require_codegen = __commonJS({
       }
     };
     var ForIter = class extends For {
-      constructor(loop, varKind, name, iterable) {
+      constructor(loop, varKind, name2, iterable) {
         super();
         this.loop = loop;
         this.varKind = varKind;
-        this.name = name;
+        this.name = name2;
         this.iterable = iterable;
       }
       render(opts) {
@@ -681,9 +681,9 @@ var require_codegen = __commonJS({
       }
     };
     var Func = class extends BlockNode {
-      constructor(name, args, async) {
+      constructor(name2, args, async) {
         super();
-        this.name = name;
+        this.name = name2;
         this.args = args;
         this.async = async;
       }
@@ -770,10 +770,10 @@ var require_codegen = __commonJS({
       }
       // reserves unique name in the external scope and assigns value to it
       scopeValue(prefixOrName, value) {
-        const name = this._extScope.value(prefixOrName, value);
-        const vs = this._values[name.prefix] || (this._values[name.prefix] = /* @__PURE__ */ new Set());
-        vs.add(name);
-        return name;
+        const name2 = this._extScope.value(prefixOrName, value);
+        const vs = this._values[name2.prefix] || (this._values[name2.prefix] = /* @__PURE__ */ new Set());
+        vs.add(name2);
+        return name2;
       }
       getScopeValue(prefix, keyOrRef) {
         return this._extScope.getValue(prefix, keyOrRef);
@@ -787,11 +787,11 @@ var require_codegen = __commonJS({
         return this._extScope.scopeCode(this._values);
       }
       _def(varKind, nameOrPrefix, rhs, constant) {
-        const name = this._scope.toName(nameOrPrefix);
+        const name2 = this._scope.toName(nameOrPrefix);
         if (rhs !== void 0 && constant)
-          this._constants[name.str] = rhs;
-        this._leafNode(new Def(varKind, name, rhs));
-        return name;
+          this._constants[name2.str] = rhs;
+        this._leafNode(new Def(varKind, name2, rhs));
+        return name2;
       }
       // `const` declaration (`var` in es5 mode)
       const(nameOrPrefix, rhs, _constant) {
@@ -872,20 +872,20 @@ var require_codegen = __commonJS({
       }
       // `for` statement for a range of values
       forRange(nameOrPrefix, from, to, forBody, varKind = this.opts.es5 ? scope_1.varKinds.var : scope_1.varKinds.let) {
-        const name = this._scope.toName(nameOrPrefix);
-        return this._for(new ForRange(varKind, name, from, to), () => forBody(name));
+        const name2 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForRange(varKind, name2, from, to), () => forBody(name2));
       }
       // `for-of` statement (in es5 mode replace with a normal for loop)
       forOf(nameOrPrefix, iterable, forBody, varKind = scope_1.varKinds.const) {
-        const name = this._scope.toName(nameOrPrefix);
+        const name2 = this._scope.toName(nameOrPrefix);
         if (this.opts.es5) {
           const arr = iterable instanceof code_1.Name ? iterable : this.var("_arr", iterable);
           return this.forRange("_i", 0, (0, code_1._)`${arr}.length`, (i) => {
-            this.var(name, (0, code_1._)`${arr}[${i}]`);
-            forBody(name);
+            this.var(name2, (0, code_1._)`${arr}[${i}]`);
+            forBody(name2);
           });
         }
-        return this._for(new ForIter("of", varKind, name, iterable), () => forBody(name));
+        return this._for(new ForIter("of", varKind, name2, iterable), () => forBody(name2));
       }
       // `for-in` statement.
       // With option `ownProperties` replaced with a `for-of` loop for object keys
@@ -893,8 +893,8 @@ var require_codegen = __commonJS({
         if (this.opts.ownProperties) {
           return this.forOf(nameOrPrefix, (0, code_1._)`Object.keys(${obj})`, forBody);
         }
-        const name = this._scope.toName(nameOrPrefix);
-        return this._for(new ForIter("in", varKind, name, obj), () => forBody(name));
+        const name2 = this._scope.toName(nameOrPrefix);
+        return this._for(new ForIter("in", varKind, name2, obj), () => forBody(name2));
       }
       // end `for` loop
       endFor() {
@@ -959,8 +959,8 @@ var require_codegen = __commonJS({
         return this;
       }
       // `function` heading (or definition if funcBody is passed)
-      func(name, args = code_1.nil, async, funcBody) {
-        this._blockNode(new Func(name, args, async));
+      func(name2, args = code_1.nil, async, funcBody) {
+        this._blockNode(new Func(name2, args, async));
         if (funcBody)
           this.code(funcBody).endFunc();
         return this;
@@ -3642,10 +3642,10 @@ var require_schemes = __commonJS({
         "urn:uuid"
       ]
     );
-    function isValidSchemeName(name) {
+    function isValidSchemeName(name2) {
       return supportedSchemeNames.indexOf(
         /** @type {*} */
-        name
+        name2
       ) !== -1;
     }
     function wsIsSecure(wsComponent) {
@@ -4636,10 +4636,10 @@ var require_core = __commonJS({
         return this;
       }
       // Add format
-      addFormat(name, format) {
+      addFormat(name2, format) {
         if (typeof format == "string")
           format = new RegExp(format);
-        this.formats[name] = format;
+        this.formats[name2] = format;
         return this;
       }
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
@@ -4756,10 +4756,10 @@ var require_core = __commonJS({
           this.addSchema(optsSchemas[key], key);
     }
     function addInitialFormats() {
-      for (const name in this.opts.formats) {
-        const format = this.opts.formats[name];
+      for (const name2 in this.opts.formats) {
+        const format = this.opts.formats[name2];
         if (format)
-          this.addFormat(name, format);
+          this.addFormat(name2, format);
       }
     }
     function addInitialKeywords(defs) {
@@ -7199,11 +7199,11 @@ var require_dist = __commonJS({
         (0, limit_1.default)(ajv);
       return ajv;
     };
-    formatsPlugin.get = (name, mode = "full") => {
+    formatsPlugin.get = (name2, mode = "full") => {
       const formats = mode === "fast" ? formats_1.fastFormats : formats_1.fullFormats;
-      const f = formats[name];
+      const f = formats[name2];
       if (!f)
-        throw new Error(`Unknown format "${name}"`);
+        throw new Error(`Unknown format "${name2}"`);
       return f;
     };
     function addFormats(ajv, list, fs, exportName) {
@@ -10182,8 +10182,8 @@ function FromNumberKey(_, type, options) {
 function Record(key, type, options = {}) {
   return IsUnion(key) ? FromUnionKey(key.anyOf, type, options) : IsTemplateLiteral(key) ? FromTemplateLiteralKey(key, type, options) : IsLiteral(key) ? FromLiteralKey(key.const, type, options) : IsBoolean2(key) ? FromBooleanKey(key, type, options) : IsInteger(key) ? FromIntegerKey(key, type, options) : IsNumber3(key) ? FromNumberKey(key, type, options) : IsRegExp2(key) ? FromRegExpKey(key, type, options) : IsString2(key) ? FromStringKey(key, type, options) : IsAny(key) ? FromAnyKey(key, type, options) : IsNever(key) ? FromNeverKey(key, type, options) : Never(options);
 }
-function RecordPattern(record3) {
-  return globalThis.Object.getOwnPropertyNames(record3.patternProperties)[0];
+function RecordPattern(record4) {
+  return globalThis.Object.getOwnPropertyNames(record4.patternProperties)[0];
 }
 function RecordKey2(type) {
   const pattern = RecordPattern(type);
@@ -12083,11 +12083,11 @@ var init_schemas = __esm({
 });
 
 // packages/contracts/src/factories.ts
-function createElementNode(id, componentId, name, overrides = {}) {
+function createElementNode(id, componentId, name2, overrides = {}) {
   return {
     kind: "element",
     id,
-    name,
+    name: name2,
     componentId,
     componentVersion: 1,
     props: {},
@@ -12309,9 +12309,9 @@ function assertManifest(manifest) {
     throw new Error(`Framework component ${manifest.id} supports at most ${MAX_PROPS} props.`);
   }
   const previewProps = allowedPreviewProps(manifest);
-  for (const [name, prop] of props) {
-    if (!identifierPattern.test(name) && name !== "aria-label") {
-      throw new Error(`Framework component ${manifest.id} has invalid prop ${name}.`);
+  for (const [name2, prop] of props) {
+    if (!identifierPattern.test(name2) && name2 !== "aria-label") {
+      throw new Error(`Framework component ${manifest.id} has invalid prop ${name2}.`);
     }
     if (prop.previewProp && !identifierPattern.test(prop.previewProp) && prop.previewProp !== "aria-label") {
       throw new Error(
@@ -13085,9 +13085,9 @@ var require_source_map_generator = __commonJS({
       var generated = util2.getArg(aArgs, "generated");
       var original = util2.getArg(aArgs, "original", null);
       var source = util2.getArg(aArgs, "source", null);
-      var name = util2.getArg(aArgs, "name", null);
+      var name2 = util2.getArg(aArgs, "name", null);
       if (!this._skipValidation) {
-        this._validateMapping(generated, original, source, name);
+        this._validateMapping(generated, original, source, name2);
       }
       if (source != null) {
         source = String(source);
@@ -13095,10 +13095,10 @@ var require_source_map_generator = __commonJS({
           this._sources.add(source);
         }
       }
-      if (name != null) {
-        name = String(name);
-        if (!this._names.has(name)) {
-          this._names.add(name);
+      if (name2 != null) {
+        name2 = String(name2);
+        if (!this._names.has(name2)) {
+          this._names.add(name2);
         }
       }
       this._mappings.add({
@@ -13107,7 +13107,7 @@ var require_source_map_generator = __commonJS({
         originalLine: original != null && original.line,
         originalColumn: original != null && original.column,
         source,
-        name
+        name: name2
       });
     };
     SourceMapGenerator.prototype.setSourceContent = function SourceMapGenerator_setSourceContent(aSourceFile, aSourceContent) {
@@ -13168,9 +13168,9 @@ var require_source_map_generator = __commonJS({
         if (source != null && !newSources.has(source)) {
           newSources.add(source);
         }
-        var name = mapping.name;
-        if (name != null && !newNames.has(name)) {
-          newNames.add(name);
+        var name2 = mapping.name;
+        if (name2 != null && !newNames.has(name2)) {
+          newNames.add(name2);
         }
       }, this);
       this._sources = newSources;
@@ -13730,15 +13730,15 @@ var require_source_map_consumer = __commonJS({
             source = this._sources.at(source);
             source = util2.computeSourceURL(this.sourceRoot, source, this._sourceMapURL);
           }
-          var name = util2.getArg(mapping, "name", null);
-          if (name !== null) {
-            name = this._names.at(name);
+          var name2 = util2.getArg(mapping, "name", null);
+          if (name2 !== null) {
+            name2 = this._names.at(name2);
           }
           return {
             source,
             line: util2.getArg(mapping, "originalLine", null),
             column: util2.getArg(mapping, "originalColumn", null),
-            name
+            name: name2
           };
         }
       }
@@ -13959,11 +13959,11 @@ var require_source_map_consumer = __commonJS({
           source = util2.computeSourceURL(section.consumer.sourceRoot, source, this._sourceMapURL);
           this._sources.add(source);
           source = this._sources.indexOf(source);
-          var name = null;
+          var name2 = null;
           if (mapping.name) {
-            name = section.consumer._names.at(mapping.name);
-            this._names.add(name);
-            name = this._names.indexOf(name);
+            name2 = section.consumer._names.at(mapping.name);
+            this._names.add(name2);
+            name2 = this._names.indexOf(name2);
           }
           var adjustedMapping = {
             source,
@@ -13971,7 +13971,7 @@ var require_source_map_consumer = __commonJS({
             generatedColumn: mapping.generatedColumn + (section.generatedOffset.generatedLine === mapping.generatedLine ? section.generatedOffset.generatedColumn - 1 : 0),
             originalLine: mapping.originalLine,
             originalColumn: mapping.originalColumn,
-            name
+            name: name2
           };
           this.__generatedMappings.push(adjustedMapping);
           if (typeof adjustedMapping.originalLine === "number") {
@@ -14578,10 +14578,10 @@ var require_source_map_support = __commonJS({
     }
     function cloneCallSite(frame) {
       var object3 = {};
-      Object.getOwnPropertyNames(Object.getPrototypeOf(frame)).forEach(function(name) {
-        object3[name] = /^(?:is|get)/.test(name) ? function() {
-          return frame[name].call(frame);
-        } : frame[name];
+      Object.getOwnPropertyNames(Object.getPrototypeOf(frame)).forEach(function(name2) {
+        object3[name2] = /^(?:is|get)/.test(name2) ? function() {
+          return frame[name2].call(frame);
+        } : frame[name2];
       });
       object3.toString = CallSiteToString;
       return object3;
@@ -14647,9 +14647,9 @@ var require_source_map_support = __commonJS({
         fileContentsCache = {};
         sourceMapCache = {};
       }
-      var name = error2.name || "Error";
+      var name2 = error2.name || "Error";
       var message = error2.message || "";
-      var errorString = name + ": " + message;
+      var errorString = name2 + ": " + message;
       var state = { nextPosition: null, curPosition: null };
       var processedStack = [];
       for (var i = stack.length - 1; i >= 0; i--) {
@@ -14790,8 +14790,8 @@ var require_typescript = __commonJS({
       var __getOwnPropNames2 = Object.getOwnPropertyNames;
       var __hasOwnProp2 = Object.prototype.hasOwnProperty;
       var __export2 = (target, all) => {
-        for (var name in all)
-          __defProp2(target, name, { get: all[name], enumerable: true });
+        for (var name2 in all)
+          __defProp2(target, name2, { get: all[name2], enumerable: true });
       };
       var __copyProps2 = (to, from, except, desc) => {
         if (from && typeof from === "object" || typeof from === "function") {
@@ -17811,8 +17811,8 @@ var require_typescript = __commonJS({
         const result = [];
         do {
           const names = Object.getOwnPropertyNames(obj);
-          for (const name of names) {
-            pushIfUnique(result, name);
+          for (const name2 of names) {
+            pushIfUnique(result, name2);
           }
         } while (obj = Object.getPrototypeOf(obj));
         return result;
@@ -18262,20 +18262,20 @@ var require_typescript = __commonJS({
       function compareBooleans(a, b) {
         return compareValues(a ? 1 : 0, b ? 1 : 0);
       }
-      function getSpellingSuggestion(name, candidates, getName) {
-        const maximumLengthDifference = Math.max(2, Math.floor(name.length * 0.34));
-        let bestDistance = Math.floor(name.length * 0.4) + 1;
+      function getSpellingSuggestion(name2, candidates, getName) {
+        const maximumLengthDifference = Math.max(2, Math.floor(name2.length * 0.34));
+        let bestDistance = Math.floor(name2.length * 0.4) + 1;
         let bestCandidate;
         for (const candidate of candidates) {
           const candidateName = getName(candidate);
-          if (candidateName !== void 0 && Math.abs(candidateName.length - name.length) <= maximumLengthDifference) {
-            if (candidateName === name) {
+          if (candidateName !== void 0 && Math.abs(candidateName.length - name2.length) <= maximumLengthDifference) {
+            if (candidateName === name2) {
               continue;
             }
-            if (candidateName.length < 3 && candidateName.toLowerCase() !== name.toLowerCase()) {
+            if (candidateName.length < 3 && candidateName.toLowerCase() !== name2.toLowerCase()) {
               continue;
             }
-            const distance = levenshteinWithMax(name, candidateName, bestDistance - 0.1);
+            const distance = levenshteinWithMax(name2, candidateName, bestDistance - 0.1);
             if (distance === void 0) {
               continue;
             }
@@ -18611,10 +18611,10 @@ var require_typescript = __commonJS({
           return currentAssertionLevel >= level;
         }
         Debug2.shouldAssert = shouldAssert;
-        function shouldAssertFunction(level, name) {
+        function shouldAssertFunction(level, name2) {
           if (!shouldAssert(level)) {
-            assertionCache[name] = { level, assertion: Debug2[name] };
-            Debug2[name] = noop;
+            assertionCache[name2] = { level, assertion: Debug2[name2] };
+            Debug2[name2] = noop;
             return false;
           }
           return true;
@@ -18820,10 +18820,10 @@ Node ${formatSyntaxKind(node.kind)} was unexpected.`,
             return existing;
           }
           const result = [];
-          for (const name in enumObject) {
-            const value = enumObject[name];
+          for (const name2 in enumObject) {
+            const value = enumObject[name2];
             if (typeof value === "number") {
-              result.push([value, name]);
+              result.push([value, name2]);
             }
           }
           const sorted2 = toSorted(result, (x, y) => compareValues(x[0], y[0]));
@@ -19973,20 +19973,20 @@ ${lanes.join("\n")}
       function forEachMark(cb) {
         marks.forEach((_time, markName) => cb(markName));
       }
-      function clearMeasures(name) {
-        if (name !== void 0) durations.delete(name);
+      function clearMeasures(name2) {
+        if (name2 !== void 0) durations.delete(name2);
         else durations.clear();
-        performanceImpl == null ? void 0 : performanceImpl.clearMeasures(name);
+        performanceImpl == null ? void 0 : performanceImpl.clearMeasures(name2);
       }
-      function clearMarks(name) {
-        if (name !== void 0) {
-          counts.delete(name);
-          marks.delete(name);
+      function clearMarks(name2) {
+        if (name2 !== void 0) {
+          counts.delete(name2);
+          marks.delete(name2);
         } else {
           counts.clear();
           marks.clear();
         }
-        performanceImpl == null ? void 0 : performanceImpl.clearMarks(name);
+        performanceImpl == null ? void 0 : performanceImpl.clearMarks(name2);
       }
       function isEnabled() {
         return enabled;
@@ -20090,16 +20090,16 @@ ${lanes.join("\n")}
           Phase2["Emit"] = "emit";
           Phase2["Session"] = "session";
         })(Phase = tracingEnabled2.Phase || (tracingEnabled2.Phase = {}));
-        function instant(phase, name, args) {
-          writeEvent("I", phase, name, args, `"s":"g"`);
+        function instant(phase, name2, args) {
+          writeEvent("I", phase, name2, args, `"s":"g"`);
         }
         tracingEnabled2.instant = instant;
         const eventStack = [];
-        function push(phase, name, args, separateBeginAndEnd = false) {
+        function push(phase, name2, args, separateBeginAndEnd = false) {
           if (separateBeginAndEnd) {
-            writeEvent("B", phase, name, args);
+            writeEvent("B", phase, name2, args);
           }
-          eventStack.push({ phase, name, args, time: 1e3 * timestamp(), separateBeginAndEnd });
+          eventStack.push({ phase, name: name2, args, time: 1e3 * timestamp(), separateBeginAndEnd });
         }
         tracingEnabled2.push = push;
         function pop(results) {
@@ -20118,27 +20118,27 @@ ${lanes.join("\n")}
         tracingEnabled2.popAll = popAll;
         const sampleInterval = 1e3 * 10;
         function writeStackEvent(index, endTime, results) {
-          const { phase, name, args, time: time3, separateBeginAndEnd } = eventStack[index];
+          const { phase, name: name2, args, time: time3, separateBeginAndEnd } = eventStack[index];
           if (separateBeginAndEnd) {
             Debug.assert(!results, "`results` are not supported for events with `separateBeginAndEnd`");
             writeEvent(
               "E",
               phase,
-              name,
+              name2,
               args,
               /*extras*/
               void 0,
               endTime
             );
           } else if (sampleInterval - time3 % sampleInterval <= endTime - time3) {
-            writeEvent("X", phase, name, { ...args, results }, `"dur":${endTime - time3}`, time3);
+            writeEvent("X", phase, name2, { ...args, results }, `"dur":${endTime - time3}`, time3);
           }
         }
-        function writeEvent(eventType, phase, name, args, extras, time3 = 1e3 * timestamp()) {
+        function writeEvent(eventType, phase, name2, args, extras, time3 = 1e3 * timestamp()) {
           if (mode === "server" && phase === "checkTypes") return;
           mark("beginTracing");
           fs.writeSync(traceFd, `,
-{"pid":1,"tid":1,"ph":"${eventType}","cat":"${phase}","ts":${time3},"name":"${name}"`);
+{"pid":1,"tid":1,"ph":"${eventType}","cat":"${phase}","ts":${time3},"name":"${name2}"`);
           if (extras) fs.writeSync(traceFd, `,${extras}`);
           if (args) fs.writeSync(traceFd, `,"args":${JSON.stringify(args)}`);
           fs.writeSync(traceFd, `}`);
@@ -21603,8 +21603,8 @@ ${lanes.join("\n")}
         return DiagnosticCategory2;
       })(DiagnosticCategory || {});
       function diagnosticCategoryName(d, lowerCase = true) {
-        const name = DiagnosticCategory[d.category];
-        return lowerCase ? name.toLowerCase() : name;
+        const name2 = DiagnosticCategory[d.category];
+        return lowerCase ? name2.toLowerCase() : name2;
       }
       var ModuleResolutionKind = /* @__PURE__ */ ((ModuleResolutionKind3) => {
         ModuleResolutionKind3[ModuleResolutionKind3["Classic"] = 1] = "Classic";
@@ -22662,9 +22662,9 @@ ${lanes.join("\n")}
           pollScheduled = host.setTimeout(pollQueue, 2e3, "pollQueue");
         }
       }
-      function createSingleWatcherPerName(cache, useCaseSensitiveFileNames2, name, callback, createWatcher) {
+      function createSingleWatcherPerName(cache, useCaseSensitiveFileNames2, name2, callback, createWatcher) {
         const toCanonicalFileName = createGetCanonicalFileName(useCaseSensitiveFileNames2);
-        const path = toCanonicalFileName(name);
+        const path = toCanonicalFileName(name2);
         const existing = cache.get(path);
         if (existing) {
           existing.callbacks.push(callback);
@@ -23413,8 +23413,8 @@ ${lanes.join("\n")}
             },
             getCurrentDirectory,
             getDirectories,
-            getEnvironmentVariable(name) {
-              return process.env[name] || "";
+            getEnvironmentVariable(name2) {
+              return process.env[name2] || "";
             },
             readDirectory,
             getModifiedTime: getModifiedTime3,
@@ -23651,8 +23651,8 @@ ${lanes.join("\n")}
                 }
                 let stat2;
                 if (typeof dirent === "string" || dirent.isSymbolicLink()) {
-                  const name = combinePaths(path, entry);
-                  stat2 = statSync(name);
+                  const name2 = combinePaths(path, entry);
+                  stat2 = statSync(name2);
                   if (!stat2) {
                     continue;
                   }
@@ -23871,9 +23871,9 @@ ${lanes.join("\n")}
         const rootLength = getRootLength(path);
         if (rootLength === path.length) return "";
         path = removeTrailingDirectorySeparator(path);
-        const name = path.slice(Math.max(getRootLength(path), path.lastIndexOf(directorySeparator) + 1));
-        const extension = extensions !== void 0 && ignoreCase !== void 0 ? getAnyExtensionFromPath(name, extensions, ignoreCase) : void 0;
-        return extension ? name.slice(0, name.length - extension.length) : name;
+        const name2 = path.slice(Math.max(getRootLength(path), path.lastIndexOf(directorySeparator) + 1));
+        const extension = extensions !== void 0 && ignoreCase !== void 0 ? getAnyExtensionFromPath(name2, extensions, ignoreCase) : void 0;
+        return extension ? name2.slice(0, name2.length - extension.length) : name2;
       }
       function tryGetExtensionFromPath(path, extension, stringEqualityComparer) {
         if (!startsWith(extension, ".")) extension = "." + extension;
@@ -26738,8 +26738,8 @@ ${lanes.join("\n")}
       }
       function makeReverseMap(source) {
         const result = [];
-        source.forEach((value, name) => {
-          result[value] = name;
+        source.forEach((value, name2) => {
+          result[value] = name2;
         });
         return result;
       }
@@ -27209,13 +27209,13 @@ ${lanes.join("\n")}
         return isWordCharacter(ch) || ch === 36 || // "-" and ":" are valid in JSX Identifiers
         (identifierVariant === 1 ? ch === 45 || ch === 58 : false) || ch > 127 && isUnicodeIdentifierPart(ch, languageVersion);
       }
-      function isIdentifierText(name, languageVersion, identifierVariant) {
-        let ch = codePointAt(name, 0);
+      function isIdentifierText(name2, languageVersion, identifierVariant) {
+        let ch = codePointAt(name2, 0);
         if (!isIdentifierStart(ch, languageVersion)) {
           return false;
         }
-        for (let i = charSize(ch); i < name.length; i += charSize(ch)) {
-          if (!isIdentifierPart(ch = codePointAt(name, i), languageVersion, identifierVariant)) {
+        for (let i = charSize(ch); i < name2.length; i += charSize(ch)) {
+          if (!isIdentifierPart(ch = codePointAt(name2, i), languageVersion, identifierVariant)) {
             return false;
           }
         }
@@ -30220,14 +30220,14 @@ ${lanes.join("\n")}
         }
       }
       function getDeclarationIdentifier(node) {
-        const name = getNameOfDeclaration(node);
-        return name && isIdentifier4(name) ? name : void 0;
+        const name2 = getNameOfDeclaration(node);
+        return name2 && isIdentifier4(name2) ? name2 : void 0;
       }
-      function nodeHasName(statement, name) {
-        if (isNamedDeclaration(statement) && isIdentifier4(statement.name) && idText(statement.name) === idText(name)) {
+      function nodeHasName(statement, name2) {
+        if (isNamedDeclaration(statement) && isIdentifier4(statement.name) && idText(statement.name) === idText(name2)) {
           return true;
         }
-        if (isVariableStatement(statement) && some(statement.declarationList.declarations, (d) => nodeHasName(d, name))) {
+        if (isVariableStatement(statement) && some(statement.declarationList.declarations, (d) => nodeHasName(d, name2))) {
           return true;
         }
         return false;
@@ -30244,9 +30244,9 @@ ${lanes.join("\n")}
             return declaration;
           case 349:
           case 342: {
-            const { name } = declaration;
-            if (name.kind === 167) {
-              return name.right;
+            const { name: name2 } = declaration;
+            if (name2.kind === 167) {
+              return name2.right;
             }
             break;
           }
@@ -30319,8 +30319,8 @@ ${lanes.join("\n")}
       function getJSDocParameterTagsWorker(param, noCache) {
         if (param.name) {
           if (isIdentifier4(param.name)) {
-            const name = param.name.escapedText;
-            return getJSDocTagsWorker(param.parent, noCache).filter((tag) => isJSDocParameterTag(tag) && isIdentifier4(tag.name) && tag.name.escapedText === name);
+            const name2 = param.name.escapedText;
+            return getJSDocTagsWorker(param.parent, noCache).filter((tag) => isJSDocParameterTag(tag) && isIdentifier4(tag.name) && tag.name.escapedText === name2);
           } else {
             const i = param.parent.parameters.indexOf(param);
             Debug.assert(i > -1, "Parameters should always be in their parents' parameter list");
@@ -30347,8 +30347,8 @@ ${lanes.join("\n")}
         );
       }
       function getJSDocTypeParameterTagsWorker(param, noCache) {
-        const name = param.name.escapedText;
-        return getJSDocTagsWorker(param.parent, noCache).filter((tag) => isJSDocTemplateTag(tag) && tag.typeParameters.some((tp) => tp.name.escapedText === name));
+        const name2 = param.name.escapedText;
+        return getJSDocTagsWorker(param.parent, noCache).filter((tag) => isJSDocTemplateTag(tag) && tag.typeParameters.some((tp) => tp.name.escapedText === name2));
       }
       function getJSDocTypeParameterTags(param) {
         return getJSDocTypeParameterTagsWorker(
@@ -30521,9 +30521,9 @@ ${lanes.join("\n")}
       }
       function formatJSDocLink(link2) {
         const kind = link2.kind === 325 ? "link" : link2.kind === 326 ? "linkcode" : "linkplain";
-        const name = link2.name ? entityNameToString(link2.name) : "";
+        const name2 = link2.name ? entityNameToString(link2.name) : "";
         const space = link2.name && (link2.text === "" || link2.text.startsWith("://")) ? "" : " ";
-        return `{@${kind} ${name}${space}${link2.text}}`;
+        return `{@${kind} ${name2}${space}${link2.text}}`;
       }
       function getEffectiveTypeParameterDeclarations(node) {
         if (isJSDocSignature(node)) {
@@ -31643,8 +31643,8 @@ ${lanes.join("\n")}
       function packageIdIsEqual(a, b) {
         return a === b || !!a && !!b && a.name === b.name && a.subModuleName === b.subModuleName && a.version === b.version && a.peerDependencies === b.peerDependencies;
       }
-      function packageIdToPackageName({ name, subModuleName }) {
-        return subModuleName ? `${name}/${subModuleName}` : name;
+      function packageIdToPackageName({ name: name2, subModuleName }) {
+        return subModuleName ? `${name2}/${subModuleName}` : name2;
       }
       function packageIdToString(packageId) {
         return `${packageIdToPackageName(packageId)}@${packageId.version}${packageId.peerDependencies ?? ""}`;
@@ -31727,8 +31727,8 @@ ${lanes.join("\n")}
           return pos;
         }
       }
-      function isFileLevelUniqueName(sourceFile4, name, hasGlobalName) {
-        return !(hasGlobalName && hasGlobalName(name)) && !sourceFile4.identifiers.has(name);
+      function isFileLevelUniqueName(sourceFile4, name2, hasGlobalName) {
+        return !(hasGlobalName && hasGlobalName(name2)) && !sourceFile4.identifiers.has(name2);
       }
       function nodeIsMissing(node) {
         if (node === void 0) {
@@ -32775,59 +32775,59 @@ ${lanes.join("\n")}
           container = getEnclosingBlockScopeContainer(container);
         }
       }
-      function declarationNameToString(name) {
-        return !name || getFullWidth(name) === 0 ? "(Missing)" : getTextOfNode(name);
+      function declarationNameToString(name2) {
+        return !name2 || getFullWidth(name2) === 0 ? "(Missing)" : getTextOfNode(name2);
       }
       function getNameFromIndexInfo(info) {
         return info.declaration ? declarationNameToString(info.declaration.parameters[0].name) : void 0;
       }
-      function isComputedNonLiteralName(name) {
-        return name.kind === 168 && !isStringOrNumericLiteralLike(name.expression);
+      function isComputedNonLiteralName(name2) {
+        return name2.kind === 168 && !isStringOrNumericLiteralLike(name2.expression);
       }
-      function tryGetTextOfPropertyName(name) {
+      function tryGetTextOfPropertyName(name2) {
         var _a3;
-        switch (name.kind) {
+        switch (name2.kind) {
           case 80:
           case 81:
-            return ((_a3 = name.emitNode) == null ? void 0 : _a3.autoGenerate) ? void 0 : name.escapedText;
+            return ((_a3 = name2.emitNode) == null ? void 0 : _a3.autoGenerate) ? void 0 : name2.escapedText;
           case 11:
           case 9:
           case 10:
           case 15:
-            return escapeLeadingUnderscores(name.text);
+            return escapeLeadingUnderscores(name2.text);
           case 168:
-            if (isStringOrNumericLiteralLike(name.expression)) return escapeLeadingUnderscores(name.expression.text);
+            if (isStringOrNumericLiteralLike(name2.expression)) return escapeLeadingUnderscores(name2.expression.text);
             return void 0;
           case 296:
-            return getEscapedTextOfJsxNamespacedName(name);
+            return getEscapedTextOfJsxNamespacedName(name2);
           default:
-            return Debug.assertNever(name);
+            return Debug.assertNever(name2);
         }
       }
-      function getTextOfPropertyName(name) {
-        return Debug.checkDefined(tryGetTextOfPropertyName(name));
+      function getTextOfPropertyName(name2) {
+        return Debug.checkDefined(tryGetTextOfPropertyName(name2));
       }
-      function entityNameToString(name) {
-        switch (name.kind) {
+      function entityNameToString(name2) {
+        switch (name2.kind) {
           case 110:
             return "this";
           case 81:
           case 80:
-            return getFullWidth(name) === 0 ? idText(name) : getTextOfNode(name);
+            return getFullWidth(name2) === 0 ? idText(name2) : getTextOfNode(name2);
           case 167:
-            return entityNameToString(name.left) + "." + entityNameToString(name.right);
+            return entityNameToString(name2.left) + "." + entityNameToString(name2.right);
           case 212:
-            if (isIdentifier4(name.name) || isPrivateIdentifier(name.name)) {
-              return entityNameToString(name.expression) + "." + entityNameToString(name.name);
+            if (isIdentifier4(name2.name) || isPrivateIdentifier(name2.name)) {
+              return entityNameToString(name2.expression) + "." + entityNameToString(name2.name);
             } else {
-              return Debug.assertNever(name.name);
+              return Debug.assertNever(name2.name);
             }
           case 312:
-            return entityNameToString(name.left) + "#" + entityNameToString(name.right);
+            return entityNameToString(name2.left) + "#" + entityNameToString(name2.right);
           case 296:
-            return entityNameToString(name.namespace) + ":" + entityNameToString(name.name);
+            return entityNameToString(name2.namespace) + ":" + entityNameToString(name2.name);
           default:
-            return Debug.assertNever(name);
+            return Debug.assertNever(name2);
         }
       }
       function createDiagnosticForNode(node, message, ...args) {
@@ -33935,15 +33935,15 @@ ${lanes.join("\n")}
           return initializer3;
         }
       }
-      function getDefaultedExpandoInitializer(name, initializer3, isPrototypeAssignment) {
+      function getDefaultedExpandoInitializer(name2, initializer3, isPrototypeAssignment) {
         const e = isBinaryExpression2(initializer3) && (initializer3.operatorToken.kind === 57 || initializer3.operatorToken.kind === 61) && getExpandoInitializer(initializer3.right, isPrototypeAssignment);
-        if (e && isSameEntityName(name, initializer3.left)) {
+        if (e && isSameEntityName(name2, initializer3.left)) {
           return e;
         }
       }
       function isDefaultedExpandoInitializer(node) {
-        const name = isVariableDeclaration2(node.parent) ? node.parent.name : isBinaryExpression2(node.parent) && node.parent.operatorToken.kind === 64 ? node.parent.left : void 0;
-        return name && getExpandoInitializer(node.right, isPrototypeAccess(name)) && isEntityNameExpression(name) && isSameEntityName(name, node.left);
+        const name2 = isVariableDeclaration2(node.parent) ? node.parent.name : isBinaryExpression2(node.parent) && node.parent.operatorToken.kind === 64 ? node.parent.left : void 0;
+        return name2 && getExpandoInitializer(node.right, isPrototypeAccess(name2)) && isEntityNameExpression(name2) && isSameEntityName(name2, node.left);
       }
       function getNameOfExpando(node) {
         if (isBinaryExpression2(node.parent)) {
@@ -33955,15 +33955,15 @@ ${lanes.join("\n")}
           return node.parent.name;
         }
       }
-      function isSameEntityName(name, initializer3) {
-        if (isPropertyNameLiteral(name) && isPropertyNameLiteral(initializer3)) {
-          return getTextOfIdentifierOrLiteral(name) === getTextOfIdentifierOrLiteral(initializer3);
+      function isSameEntityName(name2, initializer3) {
+        if (isPropertyNameLiteral(name2) && isPropertyNameLiteral(initializer3)) {
+          return getTextOfIdentifierOrLiteral(name2) === getTextOfIdentifierOrLiteral(initializer3);
         }
-        if (isMemberName(name) && isLiteralLikeAccess(initializer3) && (initializer3.expression.kind === 110 || isIdentifier4(initializer3.expression) && (initializer3.expression.escapedText === "window" || initializer3.expression.escapedText === "self" || initializer3.expression.escapedText === "global"))) {
-          return isSameEntityName(name, getNameOrArgument(initializer3));
+        if (isMemberName(name2) && isLiteralLikeAccess(initializer3) && (initializer3.expression.kind === 110 || isIdentifier4(initializer3.expression) && (initializer3.expression.escapedText === "window" || initializer3.expression.escapedText === "self" || initializer3.expression.escapedText === "global"))) {
+          return isSameEntityName(name2, getNameOrArgument(initializer3));
         }
-        if (isLiteralLikeAccess(name) && isLiteralLikeAccess(initializer3)) {
-          return getElementOrPropertyAccessName(name) === getElementOrPropertyAccessName(initializer3) && isSameEntityName(name.expression, initializer3.expression);
+        if (isLiteralLikeAccess(name2) && isLiteralLikeAccess(initializer3)) {
+          return getElementOrPropertyAccessName(name2) === getElementOrPropertyAccessName(initializer3) && isSameEntityName(name2.expression, initializer3.expression);
         }
         return false;
       }
@@ -34066,13 +34066,13 @@ ${lanes.join("\n")}
         return node;
       }
       function getElementOrPropertyAccessName(node) {
-        const name = getElementOrPropertyAccessArgumentExpressionOrName(node);
-        if (name) {
-          if (isIdentifier4(name)) {
-            return name.escapedText;
+        const name2 = getElementOrPropertyAccessArgumentExpressionOrName(node);
+        if (name2) {
+          if (isIdentifier4(name2)) {
+            return name2.escapedText;
           }
-          if (isStringLiteralLike3(name) || isNumericLiteral3(name)) {
-            return escapeLeadingUnderscores(name.text);
+          if (isStringLiteralLike3(name2) || isNumericLiteral3(name2)) {
+            return escapeLeadingUnderscores(name2.text);
           }
         }
         return void 0;
@@ -34268,8 +34268,8 @@ ${lanes.join("\n")}
       }
       function isJSDocConstructSignature(node) {
         const param = isJSDocFunctionType(node) ? firstOrUndefined(node.parameters) : void 0;
-        const name = tryCast(param && param.name, isIdentifier4);
-        return !!name && name.escapedText === "new";
+        const name2 = tryCast(param && param.name, isIdentifier4);
+        return !!name2 && name2.escapedText === "new";
       }
       function isJSDocTypeAlias(node) {
         return node.kind === 347 || node.kind === 339 || node.kind === 341;
@@ -34449,12 +34449,12 @@ ${lanes.join("\n")}
         if (!isIdentifier4(node.name)) {
           return void 0;
         }
-        const name = node.name.escapedText;
+        const name2 = node.name.escapedText;
         const decl = getHostSignatureFromJSDoc(node);
         if (!decl) {
           return void 0;
         }
-        const parameter = find(decl.parameters, (p) => p.name.kind === 80 && p.name.escapedText === name);
+        const parameter = find(decl.parameters, (p) => p.name.kind === 80 && p.name.escapedText === name2);
         return parameter && parameter.symbol;
       }
       function getEffectiveContainerForJSDocTemplateTag(node) {
@@ -34496,9 +34496,9 @@ ${lanes.join("\n")}
         return findAncestor(node.parent, isJSDoc);
       }
       function getTypeParameterFromJsDoc(node) {
-        const name = node.name.escapedText;
+        const name2 = node.name.escapedText;
         const { typeParameters } = node.parent.parent.parent;
-        return typeParameters && find(typeParameters, (p) => p.name.escapedText === name);
+        return typeParameters && find(typeParameters, (p) => p.name.escapedText === name2);
       }
       function hasTypeArguments(node) {
         return !!node.typeArguments;
@@ -34660,12 +34660,12 @@ ${lanes.join("\n")}
         }
         return false;
       }
-      function isDeclarationName(name) {
-        return !isSourceFile(name) && !isBindingPattern(name) && isDeclaration(name.parent) && name.parent.name === name;
+      function isDeclarationName(name2) {
+        return !isSourceFile(name2) && !isBindingPattern(name2) && isDeclaration(name2.parent) && name2.parent.name === name2;
       }
-      function getDeclarationFromName(name) {
-        const parent2 = name.parent;
-        switch (name.kind) {
+      function getDeclarationFromName(name2) {
+        const parent2 = name2.parent;
+        switch (name2.kind) {
           case 11:
           case 15:
           case 9:
@@ -34673,16 +34673,16 @@ ${lanes.join("\n")}
           // falls through
           case 80:
             if (isDeclaration(parent2)) {
-              return parent2.name === name ? parent2 : void 0;
+              return parent2.name === name2 ? parent2 : void 0;
             } else if (isQualifiedName(parent2)) {
               const tag = parent2.parent;
               return isJSDocParameterTag(tag) && tag.name === parent2 ? tag : void 0;
             } else {
               const binExp = parent2.parent;
-              return isBinaryExpression2(binExp) && getAssignmentDeclarationKind(binExp) !== 0 && (binExp.left.symbol || binExp.symbol) && getNameOfDeclaration(binExp) === name ? binExp : void 0;
+              return isBinaryExpression2(binExp) && getAssignmentDeclarationKind(binExp) !== 0 && (binExp.left.symbol || binExp.symbol) && getNameOfDeclaration(binExp) === name2 ? binExp : void 0;
             }
           case 81:
-            return isDeclaration(parent2) && parent2.name === name ? parent2 : void 0;
+            return isDeclaration(parent2) && parent2.name === name2 ? parent2 : void 0;
           default:
             return void 0;
         }
@@ -34822,8 +34822,8 @@ ${lanes.join("\n")}
       function isNonContextualKeyword(token) {
         return isKeyword(token) && !isContextualKeyword(token);
       }
-      function isStringANonContextualKeyword(name) {
-        const token = stringToToken(name);
+      function isStringANonContextualKeyword(name2) {
+        const token = stringToToken(name2);
         return token !== void 0 && isNonContextualKeyword(token);
       }
       function isIdentifierANonContextualKeyword(node) {
@@ -34890,28 +34890,28 @@ ${lanes.join("\n")}
         return isPrefixUnaryExpression2(node) && (node.operator === 40 || node.operator === 41) && isNumericLiteral3(node.operand);
       }
       function hasDynamicName(declaration) {
-        const name = getNameOfDeclaration(declaration);
-        return !!name && isDynamicName(name);
+        const name2 = getNameOfDeclaration(declaration);
+        return !!name2 && isDynamicName(name2);
       }
-      function isDynamicName(name) {
-        if (!(name.kind === 168 || name.kind === 213)) {
+      function isDynamicName(name2) {
+        if (!(name2.kind === 168 || name2.kind === 213)) {
           return false;
         }
-        const expr = isElementAccessExpression(name) ? skipParentheses(name.argumentExpression) : name.expression;
+        const expr = isElementAccessExpression(name2) ? skipParentheses(name2.argumentExpression) : name2.expression;
         return !isStringOrNumericLiteralLike(expr) && !isSignedNumericLiteral(expr);
       }
-      function getPropertyNameForPropertyNameNode(name) {
-        switch (name.kind) {
+      function getPropertyNameForPropertyNameNode(name2) {
+        switch (name2.kind) {
           case 80:
           case 81:
-            return name.escapedText;
+            return name2.escapedText;
           case 11:
           case 15:
           case 9:
           case 10:
-            return escapeLeadingUnderscores(name.text);
+            return escapeLeadingUnderscores(name2.text);
           case 168:
-            const nameExpression = name.expression;
+            const nameExpression = name2.expression;
             if (isStringOrNumericLiteralLike(nameExpression)) {
               return escapeLeadingUnderscores(nameExpression.text);
             } else if (isSignedNumericLiteral(nameExpression)) {
@@ -34922,9 +34922,9 @@ ${lanes.join("\n")}
             }
             return void 0;
           case 296:
-            return getEscapedTextOfJsxNamespacedName(name);
+            return getEscapedTextOfJsxNamespacedName(name2);
           default:
-            return Debug.assertNever(name);
+            return Debug.assertNever(name2);
         }
       }
       function isPropertyNameLiteral(node) {
@@ -35421,19 +35421,19 @@ ${lanes.join("\n")}
         const escapedCharsRegExp = quoteChar === 39 ? jsxSingleQuoteEscapedCharsRegExp : jsxDoubleQuoteEscapedCharsRegExp;
         return s.replace(escapedCharsRegExp, getJsxAttributeStringReplacement);
       }
-      function stripQuotes(name) {
-        const length22 = name.length;
-        if (length22 >= 2 && name.charCodeAt(0) === name.charCodeAt(length22 - 1) && isQuoteOrBacktick(name.charCodeAt(0))) {
-          return name.substring(1, length22 - 1);
+      function stripQuotes(name2) {
+        const length22 = name2.length;
+        if (length22 >= 2 && name2.charCodeAt(0) === name2.charCodeAt(length22 - 1) && isQuoteOrBacktick(name2.charCodeAt(0))) {
+          return name2.substring(1, length22 - 1);
         }
-        return name;
+        return name2;
       }
       function isQuoteOrBacktick(charCode) {
         return charCode === 39 || charCode === 34 || charCode === 96;
       }
-      function isIntrinsicJsxName(name) {
-        const ch = name.charCodeAt(0);
-        return ch >= 97 && ch <= 122 || name.includes("-");
+      function isIntrinsicJsxName(name2) {
+        const ch = name2.charCodeAt(0);
+        return ch >= 97 && ch <= 122 || name2.includes("-");
       }
       var indentStrings = ["", "    "];
       function getIndentString(level) {
@@ -36859,9 +36859,9 @@ ${lanes.join("\n")}
         }
         return expr;
       }
-      function forEachNameInAccessChainWalkingLeft(name, action) {
-        if (isAccessExpression(name.parent) && isRightSideOfAccessExpression(name)) {
-          return walkAccessExpression(name.parent);
+      function forEachNameInAccessChainWalkingLeft(name2, action) {
+        if (isAccessExpression(name2.parent) && isRightSideOfAccessExpression(name2)) {
+          return walkAccessExpression(name2.parent);
         }
         function walkAccessExpression(access2) {
           if (access2.kind === 212) {
@@ -36920,9 +36920,9 @@ ${lanes.join("\n")}
           return node;
         }
       }
-      function Symbol4(flags2, name) {
+      function Symbol4(flags2, name2) {
         this.flags = flags2;
-        this.escapedName = name;
+        this.escapedName = name2;
         this.declarations = void 0;
         this.valueDeclaration = void 0;
         this.id = 0;
@@ -37879,16 +37879,16 @@ ${lanes.join("\n")}
           visited.set(canonicalPath, true);
           const { files, directories } = getFileSystemEntries(path2);
           for (const current of toSorted(files, compareStringsCaseSensitive)) {
-            const name = combinePaths(path2, current);
+            const name2 = combinePaths(path2, current);
             const absoluteName = combinePaths(absolutePath, current);
-            if (extensions && !fileExtensionIsOneOf(name, extensions)) continue;
+            if (extensions && !fileExtensionIsOneOf(name2, extensions)) continue;
             if (excludeRegex && excludeRegex.test(absoluteName)) continue;
             if (!includeFileRegexes) {
-              results[0].push(name);
+              results[0].push(name2);
             } else {
               const includeIndex = findIndex(includeFileRegexes, (re) => re.test(absoluteName));
               if (includeIndex !== -1) {
-                results[includeIndex].push(name);
+                results[includeIndex].push(name2);
               }
             }
           }
@@ -37899,10 +37899,10 @@ ${lanes.join("\n")}
             }
           }
           for (const current of toSorted(directories, compareStringsCaseSensitive)) {
-            const name = combinePaths(path2, current);
+            const name2 = combinePaths(path2, current);
             const absoluteName = combinePaths(absolutePath, current);
             if ((!includeDirectoryRegex || includeDirectoryRegex.test(absoluteName)) && (!excludeRegex || !excludeRegex.test(absoluteName))) {
-              visitDirectory(name, absoluteName, depth2);
+              visitDirectory(name2, absoluteName, depth2);
             }
           }
         }
@@ -38650,8 +38650,8 @@ ${lanes.join("\n")}
         }
         return false;
       }
-      function isInfinityOrNaNString(name) {
-        return name === "Infinity" || name === "-Infinity" || name === "NaN";
+      function isInfinityOrNaNString(name2) {
+        return name2 === "Infinity" || name2 === "-Infinity" || name2 === "NaN";
       }
       function isCatchClauseVariableDeclaration(node) {
         return node.kind === 261 && node.parent.kind === 300;
@@ -38662,12 +38662,12 @@ ${lanes.join("\n")}
       function escapeSnippetText(text) {
         return text.replace(/\$/g, () => "\\$");
       }
-      function isNumericLiteralName(name) {
-        return (+name).toString() === name;
+      function isNumericLiteralName(name2) {
+        return (+name2).toString() === name2;
       }
-      function createPropertyNameNodeForIdentifierOrLiteral(name, target, singleQuote, stringNamed, isMethod) {
-        const isMethodNamedNew = isMethod && name === "new";
-        return !isMethodNamedNew && isIdentifierText(name, target) ? factory.createIdentifier(name) : !stringNamed && !isMethodNamedNew && isNumericLiteralName(name) && +name >= 0 ? factory.createNumericLiteral(+name) : factory.createStringLiteral(name, !!singleQuote);
+      function createPropertyNameNodeForIdentifierOrLiteral(name2, target, singleQuote, stringNamed, isMethod) {
+        const isMethodNamedNew = isMethod && name2 === "new";
+        return !isMethodNamedNew && isIdentifierText(name2, target) ? factory.createIdentifier(name2) : !stringNamed && !isMethodNamedNew && isNumericLiteralName(name2) && +name2 >= 0 ? factory.createNumericLiteral(+name2) : factory.createStringLiteral(name2, !!singleQuote);
       }
       function isThisTypeParameter(type) {
         return !!(type.flags & 524288 && type.isThisType);
@@ -38750,12 +38750,12 @@ ${lanes.join("\n")}
         const { isBracketed, typeExpression } = node;
         return isBracketed || !!typeExpression && typeExpression.type.kind === 317;
       }
-      function canUsePropertyAccess(name, languageVersion) {
-        if (name.length === 0) {
+      function canUsePropertyAccess(name2, languageVersion) {
+        if (name2.length === 0) {
           return false;
         }
-        const firstChar = name.charCodeAt(0);
-        return firstChar === 35 ? name.length > 1 && isIdentifierStart(name.charCodeAt(1), languageVersion) : isIdentifierStart(firstChar, languageVersion);
+        const firstChar = name2.charCodeAt(0);
+        return firstChar === 35 ? name2.length > 1 && isIdentifierStart(name2.charCodeAt(1), languageVersion) : isIdentifierStart(firstChar, languageVersion);
       }
       function hasTabstop(node) {
         var _a3;
@@ -39104,10 +39104,10 @@ ${lanes.join("\n")}
           let associatedDeclarationForContainingInitializerOrBindingName;
           let withinDeferredContext = false;
           let grandparent;
-          const name = isString(nameArg) ? nameArg : nameArg.escapedText;
+          const name2 = isString(nameArg) ? nameArg : nameArg.escapedText;
           loop:
             while (location3) {
-              if (name === "const" && isConstAssertion(location3)) {
+              if (name2 === "const" && isConstAssertion(location3)) {
                 return void 0;
               }
               if (isModuleOrEnumDeclaration(location3) && lastLocation && location3.name === lastLocation) {
@@ -39115,7 +39115,7 @@ ${lanes.join("\n")}
                 location3 = location3.parent;
               }
               if (canHaveLocals(location3) && location3.locals && !isGlobalSourceFile(location3)) {
-                if (result = lookup(location3.locals, name, meaning)) {
+                if (result = lookup(location3.locals, name2, meaning)) {
                   let useResult = true;
                   if (isFunctionLike(location3) && lastLocation && lastLocation !== location3.body) {
                     if (meaning & result.flags & 788968 && lastLocation.kind !== 321) {
@@ -39153,12 +39153,12 @@ ${lanes.join("\n")}
                       /* Default */
                     )) {
                       const localSymbol = getLocalSymbolForExportDefault(result);
-                      if (localSymbol && result.flags & meaning && localSymbol.escapedName === name) {
+                      if (localSymbol && result.flags & meaning && localSymbol.escapedName === name2) {
                         break loop;
                       }
                       result = void 0;
                     }
-                    const moduleExport = moduleExports.get(name);
+                    const moduleExport = moduleExports.get(name2);
                     if (moduleExport && moduleExport.flags === 2097152 && (getDeclarationOfKind(
                       moduleExport,
                       282
@@ -39171,9 +39171,9 @@ ${lanes.join("\n")}
                       break;
                     }
                   }
-                  if (name !== "default" && (result = lookup(
+                  if (name2 !== "default" && (result = lookup(
                     moduleExports,
-                    name,
+                    name2,
                     meaning & 2623475
                     /* ModuleMember */
                   ))) {
@@ -39187,7 +39187,7 @@ ${lanes.join("\n")}
                 case 267:
                   if (result = lookup(
                     ((_c = getSymbolOfDeclaration(location3)) == null ? void 0 : _c.exports) || emptySymbols,
-                    name,
+                    name2,
                     meaning & 8
                     /* EnumMember */
                   )) {
@@ -39195,9 +39195,9 @@ ${lanes.join("\n")}
                       error22(
                         originalLocation,
                         Diagnostics.Cannot_access_0_from_another_file_without_qualification_when_1_is_enabled_Use_2_instead,
-                        unescapeLeadingUnderscores(name),
+                        unescapeLeadingUnderscores(name2),
                         isolatedModulesLikeFlagName,
-                        `${unescapeLeadingUnderscores(getSymbolOfDeclaration(location3).escapedName)}.${unescapeLeadingUnderscores(name)}`
+                        `${unescapeLeadingUnderscores(getSymbolOfDeclaration(location3).escapedName)}.${unescapeLeadingUnderscores(name2)}`
                       );
                     }
                     break loop;
@@ -39209,7 +39209,7 @@ ${lanes.join("\n")}
                     if (ctor && ctor.locals) {
                       if (lookup(
                         ctor.locals,
-                        name,
+                        name2,
                         meaning & 111551
                         /* Value */
                       )) {
@@ -39224,7 +39224,7 @@ ${lanes.join("\n")}
                 case 265:
                   if (result = lookup(
                     getSymbolOfDeclaration(location3).members || emptySymbols,
-                    name,
+                    name2,
                     meaning & 788968
                     /* Type */
                   )) {
@@ -39242,7 +39242,7 @@ ${lanes.join("\n")}
                   }
                   if (isClassExpression2(location3) && meaning & 32) {
                     const className = location3.name;
-                    if (className && name === className.escapedText) {
+                    if (className && name2 === className.escapedText) {
                       result = location3.symbol;
                       break loop;
                     }
@@ -39253,7 +39253,7 @@ ${lanes.join("\n")}
                     const container = location3.parent.parent;
                     if (isClassLike(container) && (result = lookup(
                       getSymbolOfDeclaration(container).members,
-                      name,
+                      name2,
                       meaning & 788968
                       /* Type */
                     ))) {
@@ -39277,7 +39277,7 @@ ${lanes.join("\n")}
                   if (isClassLike(grandparent) || grandparent.kind === 265) {
                     if (result = lookup(
                       getSymbolOfDeclaration(grandparent).members,
-                      name,
+                      name2,
                       meaning & 788968
                       /* Type */
                     )) {
@@ -39298,19 +39298,19 @@ ${lanes.join("\n")}
                 case 178:
                 case 179:
                 case 263:
-                  if (meaning & 3 && name === "arguments") {
+                  if (meaning & 3 && name2 === "arguments") {
                     result = argumentsSymbol;
                     break loop;
                   }
                   break;
                 case 219:
-                  if (meaning & 3 && name === "arguments") {
+                  if (meaning & 3 && name2 === "arguments") {
                     result = argumentsSymbol;
                     break loop;
                   }
                   if (meaning & 16) {
                     const functionName = location3.name;
-                    if (functionName && name === functionName.escapedText) {
+                    if (functionName && name2 === functionName.escapedText) {
                       result = location3.symbol;
                       break loop;
                     }
@@ -39350,7 +39350,7 @@ ${lanes.join("\n")}
                 case 196:
                   if (meaning & 262144) {
                     const parameterName = location3.typeParameter.name;
-                    if (parameterName && name === parameterName.escapedText) {
+                    if (parameterName && name2 === parameterName.escapedText) {
                       result = location3.typeParameter.symbol;
                       break loop;
                     }
@@ -39374,12 +39374,12 @@ ${lanes.join("\n")}
           if (!result) {
             if (lastLocation) {
               Debug.assertNode(lastLocation, isSourceFile);
-              if (lastLocation.commonJsModuleIndicator && name === "exports" && meaning & lastLocation.symbol.flags) {
+              if (lastLocation.commonJsModuleIndicator && name2 === "exports" && meaning & lastLocation.symbol.flags) {
                 return lastLocation.symbol;
               }
             }
             if (!excludeGlobals) {
-              result = lookup(globals, name, meaning);
+              result = lookup(globals, name2, meaning);
             }
           }
           if (!result) {
@@ -39394,7 +39394,7 @@ ${lanes.join("\n")}
             }
           }
           if (nameNotFoundMessage) {
-            if (propertyWithInvalidInitializer && onPropertyWithInvalidInitializer(originalLocation, name, propertyWithInvalidInitializer, result)) {
+            if (propertyWithInvalidInitializer && onPropertyWithInvalidInitializer(originalLocation, name2, propertyWithInvalidInitializer, result)) {
               return void 0;
             }
             if (!result) {
@@ -39618,7 +39618,7 @@ ${lanes.join("\n")}
       ]);
       var nodeCoreModules = /* @__PURE__ */ new Set([
         ...unprefixedNodeCoreModulesList,
-        ...unprefixedNodeCoreModulesList.map((name) => `node:${name}`),
+        ...unprefixedNodeCoreModulesList.map((name2) => `node:${name2}`),
         ...exclusivelyPrefixedNodeCoreModules
       ]);
       function forEachDynamicImportOrRequireCall(file, includeTypeSpaceImports, requireStringLiteralLikeArgument, cb) {
@@ -39710,17 +39710,17 @@ ${lanes.join("\n")}
           );
         }
       }
-      function getOptionsSyntaxByArrayElementValue(optionsObject, name, value) {
-        return optionsObject && getPropertyArrayElementValue(optionsObject, name, value);
+      function getOptionsSyntaxByArrayElementValue(optionsObject, name2, value) {
+        return optionsObject && getPropertyArrayElementValue(optionsObject, name2, value);
       }
       function getPropertyArrayElementValue(objectLiteral, propKey, elementValue) {
         return forEachPropertyAssignment(objectLiteral, propKey, (property) => isArrayLiteralExpression3(property.initializer) ? find(property.initializer.elements, (element) => isStringLiteral4(element) && element.text === elementValue) : void 0);
       }
-      function getOptionsSyntaxByValue(optionsObject, name, value) {
-        return forEachOptionsSyntaxByName(optionsObject, name, (property) => isStringLiteral4(property.initializer) && property.initializer.text === value ? property.initializer : void 0);
+      function getOptionsSyntaxByValue(optionsObject, name2, value) {
+        return forEachOptionsSyntaxByName(optionsObject, name2, (property) => isStringLiteral4(property.initializer) && property.initializer.text === value ? property.initializer : void 0);
       }
-      function forEachOptionsSyntaxByName(optionsObject, name, callback) {
-        return forEachPropertyAssignment(optionsObject, name, callback);
+      function forEachOptionsSyntaxByName(optionsObject, name2, callback) {
+        return forEachPropertyAssignment(optionsObject, name2, callback);
       }
       function getSynthesizedDeepClone(node, includeTrivia = true) {
         const clone22 = node && getSynthesizedDeepCloneWorker(node);
@@ -40563,14 +40563,14 @@ ${lanes.join("\n")}
           updateArrayLiteralExpression,
           createObjectLiteralExpression,
           updateObjectLiteralExpression,
-          createPropertyAccessExpression: flags2 & 4 ? (expression, name) => setEmitFlags(
-            createPropertyAccessExpression(expression, name),
+          createPropertyAccessExpression: flags2 & 4 ? (expression, name2) => setEmitFlags(
+            createPropertyAccessExpression(expression, name2),
             262144
             /* NoIndentation */
           ) : createPropertyAccessExpression,
           updatePropertyAccessExpression,
-          createPropertyAccessChain: flags2 & 4 ? (expression, questionDotToken, name) => setEmitFlags(
-            createPropertyAccessChain(expression, questionDotToken, name),
+          createPropertyAccessChain: flags2 & 4 ? (expression, questionDotToken, name2) => setEmitFlags(
+            createPropertyAccessChain(expression, questionDotToken, name2),
             262144
             /* NoIndentation */
           ) : createPropertyAccessChain,
@@ -41483,11 +41483,11 @@ ${lanes.join("\n")}
         function createTempVariable(recordTempVariable, reservedInNestedScopes, prefix, suffix) {
           let flags22 = 1;
           if (reservedInNestedScopes) flags22 |= 8;
-          const name = createBaseGeneratedIdentifier("", flags22, prefix, suffix);
+          const name2 = createBaseGeneratedIdentifier("", flags22, prefix, suffix);
           if (recordTempVariable) {
-            recordTempVariable(name);
+            recordTempVariable(name2);
           }
-          return name;
+          return name2;
         }
         function createLoopVariable(reservedInNestedScopes) {
           let flags22 = 2;
@@ -41517,9 +41517,9 @@ ${lanes.join("\n")}
             idText
           ) : `generated@${getNodeId(node)}`;
           if (prefix || suffix) flags22 |= 16;
-          const name = createBaseGeneratedIdentifier(text, 4 | flags22, prefix, suffix);
-          name.original = node;
-          return name;
+          const name2 = createBaseGeneratedIdentifier(text, 4 | flags22, prefix, suffix);
+          name2.original = node;
+          return name2;
         }
         function createBasePrivateIdentifier(escapedText) {
           const node = baseFactory2.createBasePrivateIdentifierNode(
@@ -41560,9 +41560,9 @@ ${lanes.join("\n")}
             idText
           ) : `#generated@${getNodeId(node)}`;
           const flags22 = prefix || suffix ? 16 : 0;
-          const name = createBaseGeneratedPrivateIdentifier(text, 4 | flags22, prefix, suffix);
-          name.original = node;
-          return name;
+          const name2 = createBaseGeneratedPrivateIdentifier(text, 4 | flags22, prefix, suffix);
+          name2.original = node;
+          return name2;
         }
         function createBaseToken(kind) {
           return baseFactory2.createBaseTokenNode(kind);
@@ -41747,13 +41747,13 @@ ${lanes.join("\n")}
         function updateComputedPropertyName(node, expression) {
           return node.expression !== expression ? update(createComputedPropertyName(expression), node) : node;
         }
-        function createTypeParameterDeclaration(modifiers, name, constraint, defaultType) {
+        function createTypeParameterDeclaration(modifiers, name2, constraint, defaultType) {
           const node = createBaseDeclaration(
             169
             /* TypeParameter */
           );
           node.modifiers = asNodeArray(modifiers);
-          node.name = asName(name);
+          node.name = asName(name2);
           node.constraint = constraint;
           node.default = defaultType;
           node.transformFlags = 1;
@@ -41761,17 +41761,17 @@ ${lanes.join("\n")}
           node.jsDoc = void 0;
           return node;
         }
-        function updateTypeParameterDeclaration(node, modifiers, name, constraint, defaultType) {
-          return node.modifiers !== modifiers || node.name !== name || node.constraint !== constraint || node.default !== defaultType ? update(createTypeParameterDeclaration(modifiers, name, constraint, defaultType), node) : node;
+        function updateTypeParameterDeclaration(node, modifiers, name2, constraint, defaultType) {
+          return node.modifiers !== modifiers || node.name !== name2 || node.constraint !== constraint || node.default !== defaultType ? update(createTypeParameterDeclaration(modifiers, name2, constraint, defaultType), node) : node;
         }
-        function createParameterDeclaration(modifiers, dotDotDotToken, name, questionToken, type, initializer3) {
+        function createParameterDeclaration(modifiers, dotDotDotToken, name2, questionToken, type, initializer3) {
           const node = createBaseDeclaration(
             170
             /* Parameter */
           );
           node.modifiers = asNodeArray(modifiers);
           node.dotDotDotToken = dotDotDotToken;
-          node.name = asName(name);
+          node.name = asName(name2);
           node.questionToken = questionToken;
           node.type = type;
           node.initializer = asInitializer(initializer3);
@@ -41783,8 +41783,8 @@ ${lanes.join("\n")}
           node.jsDoc = void 0;
           return node;
         }
-        function updateParameterDeclaration(node, modifiers, dotDotDotToken, name, questionToken, type, initializer3) {
-          return node.modifiers !== modifiers || node.dotDotDotToken !== dotDotDotToken || node.name !== name || node.questionToken !== questionToken || node.type !== type || node.initializer !== initializer3 ? update(createParameterDeclaration(modifiers, dotDotDotToken, name, questionToken, type, initializer3), node) : node;
+        function updateParameterDeclaration(node, modifiers, dotDotDotToken, name2, questionToken, type, initializer3) {
+          return node.modifiers !== modifiers || node.dotDotDotToken !== dotDotDotToken || node.name !== name2 || node.questionToken !== questionToken || node.type !== type || node.initializer !== initializer3 ? update(createParameterDeclaration(modifiers, dotDotDotToken, name2, questionToken, type, initializer3), node) : node;
         }
         function createDecorator(expression) {
           const node = createBaseNode(
@@ -41802,13 +41802,13 @@ ${lanes.join("\n")}
         function updateDecorator(node, expression) {
           return node.expression !== expression ? update(createDecorator(expression), node) : node;
         }
-        function createPropertySignature(modifiers, name, questionToken, type) {
+        function createPropertySignature(modifiers, name2, questionToken, type) {
           const node = createBaseDeclaration(
             172
             /* PropertySignature */
           );
           node.modifiers = asNodeArray(modifiers);
-          node.name = asName(name);
+          node.name = asName(name2);
           node.type = type;
           node.questionToken = questionToken;
           node.transformFlags = 1;
@@ -41816,8 +41816,8 @@ ${lanes.join("\n")}
           node.jsDoc = void 0;
           return node;
         }
-        function updatePropertySignature(node, modifiers, name, questionToken, type) {
-          return node.modifiers !== modifiers || node.name !== name || node.questionToken !== questionToken || node.type !== type ? finishUpdatePropertySignature(createPropertySignature(modifiers, name, questionToken, type), node) : node;
+        function updatePropertySignature(node, modifiers, name2, questionToken, type) {
+          return node.modifiers !== modifiers || node.name !== name2 || node.questionToken !== questionToken || node.type !== type ? finishUpdatePropertySignature(createPropertySignature(modifiers, name2, questionToken, type), node) : node;
         }
         function finishUpdatePropertySignature(updated, original) {
           if (updated !== original) {
@@ -41825,13 +41825,13 @@ ${lanes.join("\n")}
           }
           return update(updated, original);
         }
-        function createPropertyDeclaration(modifiers, name, questionOrExclamationToken, type, initializer3) {
+        function createPropertyDeclaration(modifiers, name2, questionOrExclamationToken, type, initializer3) {
           const node = createBaseDeclaration(
             173
             /* PropertyDeclaration */
           );
           node.modifiers = asNodeArray(modifiers);
-          node.name = asName(name);
+          node.name = asName(name2);
           node.questionToken = questionOrExclamationToken && isQuestionToken(questionOrExclamationToken) ? questionOrExclamationToken : void 0;
           node.exclamationToken = questionOrExclamationToken && isExclamationToken(questionOrExclamationToken) ? questionOrExclamationToken : void 0;
           node.type = type;
@@ -41841,16 +41841,16 @@ ${lanes.join("\n")}
           node.jsDoc = void 0;
           return node;
         }
-        function updatePropertyDeclaration2(node, modifiers, name, questionOrExclamationToken, type, initializer3) {
-          return node.modifiers !== modifiers || node.name !== name || node.questionToken !== (questionOrExclamationToken !== void 0 && isQuestionToken(questionOrExclamationToken) ? questionOrExclamationToken : void 0) || node.exclamationToken !== (questionOrExclamationToken !== void 0 && isExclamationToken(questionOrExclamationToken) ? questionOrExclamationToken : void 0) || node.type !== type || node.initializer !== initializer3 ? update(createPropertyDeclaration(modifiers, name, questionOrExclamationToken, type, initializer3), node) : node;
+        function updatePropertyDeclaration2(node, modifiers, name2, questionOrExclamationToken, type, initializer3) {
+          return node.modifiers !== modifiers || node.name !== name2 || node.questionToken !== (questionOrExclamationToken !== void 0 && isQuestionToken(questionOrExclamationToken) ? questionOrExclamationToken : void 0) || node.exclamationToken !== (questionOrExclamationToken !== void 0 && isExclamationToken(questionOrExclamationToken) ? questionOrExclamationToken : void 0) || node.type !== type || node.initializer !== initializer3 ? update(createPropertyDeclaration(modifiers, name2, questionOrExclamationToken, type, initializer3), node) : node;
         }
-        function createMethodSignature(modifiers, name, questionToken, typeParameters, parameters, type) {
+        function createMethodSignature(modifiers, name2, questionToken, typeParameters, parameters, type) {
           const node = createBaseDeclaration(
             174
             /* MethodSignature */
           );
           node.modifiers = asNodeArray(modifiers);
-          node.name = asName(name);
+          node.name = asName(name2);
           node.questionToken = questionToken;
           node.typeParameters = asNodeArray(typeParameters);
           node.parameters = asNodeArray(parameters);
@@ -41862,17 +41862,17 @@ ${lanes.join("\n")}
           node.typeArguments = void 0;
           return node;
         }
-        function updateMethodSignature(node, modifiers, name, questionToken, typeParameters, parameters, type) {
-          return node.modifiers !== modifiers || node.name !== name || node.questionToken !== questionToken || node.typeParameters !== typeParameters || node.parameters !== parameters || node.type !== type ? finishUpdateBaseSignatureDeclaration(createMethodSignature(modifiers, name, questionToken, typeParameters, parameters, type), node) : node;
+        function updateMethodSignature(node, modifiers, name2, questionToken, typeParameters, parameters, type) {
+          return node.modifiers !== modifiers || node.name !== name2 || node.questionToken !== questionToken || node.typeParameters !== typeParameters || node.parameters !== parameters || node.type !== type ? finishUpdateBaseSignatureDeclaration(createMethodSignature(modifiers, name2, questionToken, typeParameters, parameters, type), node) : node;
         }
-        function createMethodDeclaration(modifiers, asteriskToken, name, questionToken, typeParameters, parameters, type, body) {
+        function createMethodDeclaration(modifiers, asteriskToken, name2, questionToken, typeParameters, parameters, type, body) {
           const node = createBaseDeclaration(
             175
             /* MethodDeclaration */
           );
           node.modifiers = asNodeArray(modifiers);
           node.asteriskToken = asteriskToken;
-          node.name = asName(name);
+          node.name = asName(name2);
           node.questionToken = questionToken;
           node.exclamationToken = void 0;
           node.typeParameters = asNodeArray(typeParameters);
@@ -41896,8 +41896,8 @@ ${lanes.join("\n")}
           node.returnFlowNode = void 0;
           return node;
         }
-        function updateMethodDeclaration(node, modifiers, asteriskToken, name, questionToken, typeParameters, parameters, type, body) {
-          return node.modifiers !== modifiers || node.asteriskToken !== asteriskToken || node.name !== name || node.questionToken !== questionToken || node.typeParameters !== typeParameters || node.parameters !== parameters || node.type !== type || node.body !== body ? finishUpdateMethodDeclaration(createMethodDeclaration(modifiers, asteriskToken, name, questionToken, typeParameters, parameters, type, body), node) : node;
+        function updateMethodDeclaration(node, modifiers, asteriskToken, name2, questionToken, typeParameters, parameters, type, body) {
+          return node.modifiers !== modifiers || node.asteriskToken !== asteriskToken || node.name !== name2 || node.questionToken !== questionToken || node.typeParameters !== typeParameters || node.parameters !== parameters || node.type !== type || node.body !== body ? finishUpdateMethodDeclaration(createMethodDeclaration(modifiers, asteriskToken, name2, questionToken, typeParameters, parameters, type, body), node) : node;
         }
         function finishUpdateMethodDeclaration(updated, original) {
           if (updated !== original) {
@@ -41962,13 +41962,13 @@ ${lanes.join("\n")}
           }
           return finishUpdateBaseSignatureDeclaration(updated, original);
         }
-        function createGetAccessorDeclaration(modifiers, name, parameters, type, body) {
+        function createGetAccessorDeclaration(modifiers, name2, parameters, type, body) {
           const node = createBaseDeclaration(
             178
             /* GetAccessor */
           );
           node.modifiers = asNodeArray(modifiers);
-          node.name = asName(name);
+          node.name = asName(name2);
           node.parameters = createNodeArray(parameters);
           node.type = type;
           node.body = body;
@@ -41987,8 +41987,8 @@ ${lanes.join("\n")}
           node.returnFlowNode = void 0;
           return node;
         }
-        function updateGetAccessorDeclaration(node, modifiers, name, parameters, type, body) {
-          return node.modifiers !== modifiers || node.name !== name || node.parameters !== parameters || node.type !== type || node.body !== body ? finishUpdateGetAccessorDeclaration(createGetAccessorDeclaration(modifiers, name, parameters, type, body), node) : node;
+        function updateGetAccessorDeclaration(node, modifiers, name2, parameters, type, body) {
+          return node.modifiers !== modifiers || node.name !== name2 || node.parameters !== parameters || node.type !== type || node.body !== body ? finishUpdateGetAccessorDeclaration(createGetAccessorDeclaration(modifiers, name2, parameters, type, body), node) : node;
         }
         function finishUpdateGetAccessorDeclaration(updated, original) {
           if (updated !== original) {
@@ -41996,13 +41996,13 @@ ${lanes.join("\n")}
           }
           return finishUpdateBaseSignatureDeclaration(updated, original);
         }
-        function createSetAccessorDeclaration(modifiers, name, parameters, body) {
+        function createSetAccessorDeclaration(modifiers, name2, parameters, body) {
           const node = createBaseDeclaration(
             179
             /* SetAccessor */
           );
           node.modifiers = asNodeArray(modifiers);
-          node.name = asName(name);
+          node.name = asName(name2);
           node.parameters = createNodeArray(parameters);
           node.body = body;
           if (!node.body) {
@@ -42021,8 +42021,8 @@ ${lanes.join("\n")}
           node.returnFlowNode = void 0;
           return node;
         }
-        function updateSetAccessorDeclaration(node, modifiers, name, parameters, body) {
-          return node.modifiers !== modifiers || node.name !== name || node.parameters !== parameters || node.body !== body ? finishUpdateSetAccessorDeclaration(createSetAccessorDeclaration(modifiers, name, parameters, body), node) : node;
+        function updateSetAccessorDeclaration(node, modifiers, name2, parameters, body) {
+          return node.modifiers !== modifiers || node.name !== name2 || node.parameters !== parameters || node.body !== body ? finishUpdateSetAccessorDeclaration(createSetAccessorDeclaration(modifiers, name2, parameters, body), node) : node;
         }
         function finishUpdateSetAccessorDeclaration(updated, original) {
           if (updated !== original) {
@@ -42239,21 +42239,21 @@ ${lanes.join("\n")}
         function updateTupleTypeNode(node, elements) {
           return node.elements !== elements ? update(createTupleTypeNode(elements), node) : node;
         }
-        function createNamedTupleMember(dotDotDotToken, name, questionToken, type) {
+        function createNamedTupleMember(dotDotDotToken, name2, questionToken, type) {
           const node = createBaseDeclaration(
             203
             /* NamedTupleMember */
           );
           node.dotDotDotToken = dotDotDotToken;
-          node.name = name;
+          node.name = name2;
           node.questionToken = questionToken;
           node.type = type;
           node.transformFlags = 1;
           node.jsDoc = void 0;
           return node;
         }
-        function updateNamedTupleMember(node, dotDotDotToken, name, questionToken, type) {
-          return node.dotDotDotToken !== dotDotDotToken || node.name !== name || node.questionToken !== questionToken || node.type !== type ? update(createNamedTupleMember(dotDotDotToken, name, questionToken, type), node) : node;
+        function updateNamedTupleMember(node, dotDotDotToken, name2, questionToken, type) {
+          return node.dotDotDotToken !== dotDotDotToken || node.name !== name2 || node.questionToken !== questionToken || node.type !== type ? update(createNamedTupleMember(dotDotDotToken, name2, questionToken, type), node) : node;
         }
         function createOptionalTypeNode(type) {
           const node = createBaseNode(
@@ -42465,21 +42465,21 @@ ${lanes.join("\n")}
         function updateArrayBindingPattern(node, elements) {
           return node.elements !== elements ? update(createArrayBindingPattern(elements), node) : node;
         }
-        function createBindingElement(dotDotDotToken, propertyName2, name, initializer3) {
+        function createBindingElement(dotDotDotToken, propertyName2, name2, initializer3) {
           const node = createBaseDeclaration(
             209
             /* BindingElement */
           );
           node.dotDotDotToken = dotDotDotToken;
           node.propertyName = asName(propertyName2);
-          node.name = asName(name);
+          node.name = asName(name2);
           node.initializer = asInitializer(initializer3);
           node.transformFlags |= propagateChildFlags(node.dotDotDotToken) | propagateNameFlags(node.propertyName) | propagateNameFlags(node.name) | propagateChildFlags(node.initializer) | (node.dotDotDotToken ? 32768 : 0) | 1024;
           node.flowNode = void 0;
           return node;
         }
-        function updateBindingElement(node, dotDotDotToken, propertyName2, name, initializer3) {
-          return node.propertyName !== propertyName2 || node.dotDotDotToken !== dotDotDotToken || node.name !== name || node.initializer !== initializer3 ? update(createBindingElement(dotDotDotToken, propertyName2, name, initializer3), node) : node;
+        function updateBindingElement(node, dotDotDotToken, propertyName2, name2, initializer3) {
+          return node.propertyName !== propertyName2 || node.dotDotDotToken !== dotDotDotToken || node.name !== name2 || node.initializer !== initializer3 ? update(createBindingElement(dotDotDotToken, propertyName2, name2, initializer3), node) : node;
         }
         function createArrayLiteralExpression(elements, multiLine) {
           const node = createBaseNode(
@@ -42510,20 +42510,20 @@ ${lanes.join("\n")}
         function updateObjectLiteralExpression(node, properties) {
           return node.properties !== properties ? update(createObjectLiteralExpression(properties, node.multiLine), node) : node;
         }
-        function createBasePropertyAccessExpression(expression, questionDotToken, name) {
+        function createBasePropertyAccessExpression(expression, questionDotToken, name2) {
           const node = createBaseDeclaration(
             212
             /* PropertyAccessExpression */
           );
           node.expression = expression;
           node.questionDotToken = questionDotToken;
-          node.name = name;
+          node.name = name2;
           node.transformFlags = propagateChildFlags(node.expression) | propagateChildFlags(node.questionDotToken) | (isIdentifier4(node.name) ? propagateIdentifierNameFlags(node.name) : propagateChildFlags(node.name) | 536870912);
           node.jsDoc = void 0;
           node.flowNode = void 0;
           return node;
         }
-        function createPropertyAccessExpression(expression, name) {
+        function createPropertyAccessExpression(expression, name2) {
           const node = createBasePropertyAccessExpression(
             parenthesizerRules().parenthesizeLeftSideOfAccess(
               expression,
@@ -42532,20 +42532,20 @@ ${lanes.join("\n")}
             ),
             /*questionDotToken*/
             void 0,
-            asName(name)
+            asName(name2)
           );
           if (isSuperKeyword(expression)) {
             node.transformFlags |= 256 | 128;
           }
           return node;
         }
-        function updatePropertyAccessExpression(node, expression, name) {
+        function updatePropertyAccessExpression(node, expression, name2) {
           if (isPropertyAccessChain(node)) {
-            return updatePropertyAccessChain(node, expression, node.questionDotToken, cast(name, isIdentifier4));
+            return updatePropertyAccessChain(node, expression, node.questionDotToken, cast(name2, isIdentifier4));
           }
-          return node.expression !== expression || node.name !== name ? update(createPropertyAccessExpression(expression, name), node) : node;
+          return node.expression !== expression || node.name !== name2 ? update(createPropertyAccessExpression(expression, name2), node) : node;
         }
-        function createPropertyAccessChain(expression, questionDotToken, name) {
+        function createPropertyAccessChain(expression, questionDotToken, name2) {
           const node = createBasePropertyAccessExpression(
             parenthesizerRules().parenthesizeLeftSideOfAccess(
               expression,
@@ -42553,15 +42553,15 @@ ${lanes.join("\n")}
               true
             ),
             questionDotToken,
-            asName(name)
+            asName(name2)
           );
           node.flags |= 64;
           node.transformFlags |= 32;
           return node;
         }
-        function updatePropertyAccessChain(node, expression, questionDotToken, name) {
+        function updatePropertyAccessChain(node, expression, questionDotToken, name2) {
           Debug.assert(!!(node.flags & 64), "Cannot update a PropertyAccessExpression using updatePropertyAccessChain. Use updatePropertyAccess instead.");
-          return node.expression !== expression || node.questionDotToken !== questionDotToken || node.name !== name ? update(createPropertyAccessChain(expression, questionDotToken, name), node) : node;
+          return node.expression !== expression || node.questionDotToken !== questionDotToken || node.name !== name2 ? update(createPropertyAccessChain(expression, questionDotToken, name2), node) : node;
         }
         function createBaseElementAccessExpression(expression, questionDotToken, argumentExpression) {
           const node = createBaseDeclaration(
@@ -42743,14 +42743,14 @@ ${lanes.join("\n")}
         function updateParenthesizedExpression(node, expression) {
           return node.expression !== expression ? update(createParenthesizedExpression(expression), node) : node;
         }
-        function createFunctionExpression(modifiers, asteriskToken, name, typeParameters, parameters, type, body) {
+        function createFunctionExpression(modifiers, asteriskToken, name2, typeParameters, parameters, type, body) {
           const node = createBaseDeclaration(
             219
             /* FunctionExpression */
           );
           node.modifiers = asNodeArray(modifiers);
           node.asteriskToken = asteriskToken;
-          node.name = asName(name);
+          node.name = asName(name2);
           node.typeParameters = asNodeArray(typeParameters);
           node.parameters = createNodeArray(parameters);
           node.type = type;
@@ -42768,8 +42768,8 @@ ${lanes.join("\n")}
           node.returnFlowNode = void 0;
           return node;
         }
-        function updateFunctionExpression(node, modifiers, asteriskToken, name, typeParameters, parameters, type, body) {
-          return node.name !== name || node.modifiers !== modifiers || node.asteriskToken !== asteriskToken || node.typeParameters !== typeParameters || node.parameters !== parameters || node.type !== type || node.body !== body ? finishUpdateBaseSignatureDeclaration(createFunctionExpression(modifiers, asteriskToken, name, typeParameters, parameters, type, body), node) : node;
+        function updateFunctionExpression(node, modifiers, asteriskToken, name2, typeParameters, parameters, type, body) {
+          return node.name !== name2 || node.modifiers !== modifiers || node.asteriskToken !== asteriskToken || node.typeParameters !== typeParameters || node.parameters !== parameters || node.type !== type || node.body !== body ? finishUpdateBaseSignatureDeclaration(createFunctionExpression(modifiers, asteriskToken, name2, typeParameters, parameters, type, body), node) : node;
         }
         function createArrowFunction(modifiers, typeParameters, parameters, type, equalsGreaterThanToken, body) {
           const node = createBaseDeclaration(
@@ -43042,13 +43042,13 @@ ${lanes.join("\n")}
         function updateSpreadElement(node, expression) {
           return node.expression !== expression ? update(createSpreadElement(expression), node) : node;
         }
-        function createClassExpression(modifiers, name, typeParameters, heritageClauses, members) {
+        function createClassExpression(modifiers, name2, typeParameters, heritageClauses, members) {
           const node = createBaseDeclaration(
             232
             /* ClassExpression */
           );
           node.modifiers = asNodeArray(modifiers);
-          node.name = asName(name);
+          node.name = asName(name2);
           node.typeParameters = asNodeArray(typeParameters);
           node.heritageClauses = asNodeArray(heritageClauses);
           node.members = createNodeArray(members);
@@ -43056,8 +43056,8 @@ ${lanes.join("\n")}
           node.jsDoc = void 0;
           return node;
         }
-        function updateClassExpression(node, modifiers, name, typeParameters, heritageClauses, members) {
-          return node.modifiers !== modifiers || node.name !== name || node.typeParameters !== typeParameters || node.heritageClauses !== heritageClauses || node.members !== members ? update(createClassExpression(modifiers, name, typeParameters, heritageClauses, members), node) : node;
+        function updateClassExpression(node, modifiers, name2, typeParameters, heritageClauses, members) {
+          return node.modifiers !== modifiers || node.name !== name2 || node.typeParameters !== typeParameters || node.heritageClauses !== heritageClauses || node.members !== members ? update(createClassExpression(modifiers, name2, typeParameters, heritageClauses, members), node) : node;
         }
         function createOmittedExpression() {
           return createBaseNode(
@@ -43145,13 +43145,13 @@ ${lanes.join("\n")}
           Debug.assert(!!(node.flags & 64), "Cannot update a NonNullExpression using updateNonNullChain. Use updateNonNullExpression instead.");
           return node.expression !== expression ? update(createNonNullChain(expression), node) : node;
         }
-        function createMetaProperty(keywordToken, name) {
+        function createMetaProperty(keywordToken, name2) {
           const node = createBaseNode(
             237
             /* MetaProperty */
           );
           node.keywordToken = keywordToken;
-          node.name = name;
+          node.name = name2;
           node.transformFlags |= propagateChildFlags(node.name);
           switch (keywordToken) {
             case 105:
@@ -43166,8 +43166,8 @@ ${lanes.join("\n")}
           node.flowNode = void 0;
           return node;
         }
-        function updateMetaProperty(node, name) {
-          return node.name !== name ? update(createMetaProperty(node.keywordToken, name), node) : node;
+        function updateMetaProperty(node, name2) {
+          return node.name !== name2 ? update(createMetaProperty(node.keywordToken, name2), node) : node;
         }
         function createTemplateSpan(expression, literal4) {
           const node = createBaseNode(
@@ -43476,12 +43476,12 @@ ${lanes.join("\n")}
           node.flowNode = void 0;
           return node;
         }
-        function createVariableDeclaration(name, exclamationToken, type, initializer3) {
+        function createVariableDeclaration(name2, exclamationToken, type, initializer3) {
           const node = createBaseDeclaration(
             261
             /* VariableDeclaration */
           );
-          node.name = asName(name);
+          node.name = asName(name2);
           node.exclamationToken = exclamationToken;
           node.type = type;
           node.initializer = asInitializer(initializer3);
@@ -43489,8 +43489,8 @@ ${lanes.join("\n")}
           node.jsDoc = void 0;
           return node;
         }
-        function updateVariableDeclaration(node, name, exclamationToken, type, initializer3) {
-          return node.name !== name || node.type !== type || node.exclamationToken !== exclamationToken || node.initializer !== initializer3 ? update(createVariableDeclaration(name, exclamationToken, type, initializer3), node) : node;
+        function updateVariableDeclaration(node, name2, exclamationToken, type, initializer3) {
+          return node.name !== name2 || node.type !== type || node.exclamationToken !== exclamationToken || node.initializer !== initializer3 ? update(createVariableDeclaration(name2, exclamationToken, type, initializer3), node) : node;
         }
         function createVariableDeclarationList(declarations, flags22 = 0) {
           const node = createBaseNode(
@@ -43511,14 +43511,14 @@ ${lanes.join("\n")}
         function updateVariableDeclarationList(node, declarations) {
           return node.declarations !== declarations ? update(createVariableDeclarationList(declarations, node.flags), node) : node;
         }
-        function createFunctionDeclaration(modifiers, asteriskToken, name, typeParameters, parameters, type, body) {
+        function createFunctionDeclaration(modifiers, asteriskToken, name2, typeParameters, parameters, type, body) {
           const node = createBaseDeclaration(
             263
             /* FunctionDeclaration */
           );
           node.modifiers = asNodeArray(modifiers);
           node.asteriskToken = asteriskToken;
-          node.name = asName(name);
+          node.name = asName(name2);
           node.typeParameters = asNodeArray(typeParameters);
           node.parameters = createNodeArray(parameters);
           node.type = type;
@@ -43539,8 +43539,8 @@ ${lanes.join("\n")}
           node.returnFlowNode = void 0;
           return node;
         }
-        function updateFunctionDeclaration(node, modifiers, asteriskToken, name, typeParameters, parameters, type, body) {
-          return node.modifiers !== modifiers || node.asteriskToken !== asteriskToken || node.name !== name || node.typeParameters !== typeParameters || node.parameters !== parameters || node.type !== type || node.body !== body ? finishUpdateFunctionDeclaration(createFunctionDeclaration(modifiers, asteriskToken, name, typeParameters, parameters, type, body), node) : node;
+        function updateFunctionDeclaration(node, modifiers, asteriskToken, name2, typeParameters, parameters, type, body) {
+          return node.modifiers !== modifiers || node.asteriskToken !== asteriskToken || node.name !== name2 || node.typeParameters !== typeParameters || node.parameters !== parameters || node.type !== type || node.body !== body ? finishUpdateFunctionDeclaration(createFunctionDeclaration(modifiers, asteriskToken, name2, typeParameters, parameters, type, body), node) : node;
         }
         function finishUpdateFunctionDeclaration(updated, original) {
           if (updated !== original) {
@@ -43550,13 +43550,13 @@ ${lanes.join("\n")}
           }
           return finishUpdateBaseSignatureDeclaration(updated, original);
         }
-        function createClassDeclaration(modifiers, name, typeParameters, heritageClauses, members) {
+        function createClassDeclaration(modifiers, name2, typeParameters, heritageClauses, members) {
           const node = createBaseDeclaration(
             264
             /* ClassDeclaration */
           );
           node.modifiers = asNodeArray(modifiers);
-          node.name = asName(name);
+          node.name = asName(name2);
           node.typeParameters = asNodeArray(typeParameters);
           node.heritageClauses = asNodeArray(heritageClauses);
           node.members = createNodeArray(members);
@@ -43571,16 +43571,16 @@ ${lanes.join("\n")}
           node.jsDoc = void 0;
           return node;
         }
-        function updateClassDeclaration(node, modifiers, name, typeParameters, heritageClauses, members) {
-          return node.modifiers !== modifiers || node.name !== name || node.typeParameters !== typeParameters || node.heritageClauses !== heritageClauses || node.members !== members ? update(createClassDeclaration(modifiers, name, typeParameters, heritageClauses, members), node) : node;
+        function updateClassDeclaration(node, modifiers, name2, typeParameters, heritageClauses, members) {
+          return node.modifiers !== modifiers || node.name !== name2 || node.typeParameters !== typeParameters || node.heritageClauses !== heritageClauses || node.members !== members ? update(createClassDeclaration(modifiers, name2, typeParameters, heritageClauses, members), node) : node;
         }
-        function createInterfaceDeclaration(modifiers, name, typeParameters, heritageClauses, members) {
+        function createInterfaceDeclaration(modifiers, name2, typeParameters, heritageClauses, members) {
           const node = createBaseDeclaration(
             265
             /* InterfaceDeclaration */
           );
           node.modifiers = asNodeArray(modifiers);
-          node.name = asName(name);
+          node.name = asName(name2);
           node.typeParameters = asNodeArray(typeParameters);
           node.heritageClauses = asNodeArray(heritageClauses);
           node.members = createNodeArray(members);
@@ -43588,16 +43588,16 @@ ${lanes.join("\n")}
           node.jsDoc = void 0;
           return node;
         }
-        function updateInterfaceDeclaration(node, modifiers, name, typeParameters, heritageClauses, members) {
-          return node.modifiers !== modifiers || node.name !== name || node.typeParameters !== typeParameters || node.heritageClauses !== heritageClauses || node.members !== members ? update(createInterfaceDeclaration(modifiers, name, typeParameters, heritageClauses, members), node) : node;
+        function updateInterfaceDeclaration(node, modifiers, name2, typeParameters, heritageClauses, members) {
+          return node.modifiers !== modifiers || node.name !== name2 || node.typeParameters !== typeParameters || node.heritageClauses !== heritageClauses || node.members !== members ? update(createInterfaceDeclaration(modifiers, name2, typeParameters, heritageClauses, members), node) : node;
         }
-        function createTypeAliasDeclaration(modifiers, name, typeParameters, type) {
+        function createTypeAliasDeclaration(modifiers, name2, typeParameters, type) {
           const node = createBaseDeclaration(
             266
             /* TypeAliasDeclaration */
           );
           node.modifiers = asNodeArray(modifiers);
-          node.name = asName(name);
+          node.name = asName(name2);
           node.typeParameters = asNodeArray(typeParameters);
           node.type = type;
           node.transformFlags = 1;
@@ -43606,33 +43606,33 @@ ${lanes.join("\n")}
           node.nextContainer = void 0;
           return node;
         }
-        function updateTypeAliasDeclaration(node, modifiers, name, typeParameters, type) {
-          return node.modifiers !== modifiers || node.name !== name || node.typeParameters !== typeParameters || node.type !== type ? update(createTypeAliasDeclaration(modifiers, name, typeParameters, type), node) : node;
+        function updateTypeAliasDeclaration(node, modifiers, name2, typeParameters, type) {
+          return node.modifiers !== modifiers || node.name !== name2 || node.typeParameters !== typeParameters || node.type !== type ? update(createTypeAliasDeclaration(modifiers, name2, typeParameters, type), node) : node;
         }
-        function createEnumDeclaration(modifiers, name, members) {
+        function createEnumDeclaration(modifiers, name2, members) {
           const node = createBaseDeclaration(
             267
             /* EnumDeclaration */
           );
           node.modifiers = asNodeArray(modifiers);
-          node.name = asName(name);
+          node.name = asName(name2);
           node.members = createNodeArray(members);
           node.transformFlags |= propagateChildrenFlags(node.modifiers) | propagateChildFlags(node.name) | propagateChildrenFlags(node.members) | 1;
           node.transformFlags &= ~67108864;
           node.jsDoc = void 0;
           return node;
         }
-        function updateEnumDeclaration(node, modifiers, name, members) {
-          return node.modifiers !== modifiers || node.name !== name || node.members !== members ? update(createEnumDeclaration(modifiers, name, members), node) : node;
+        function updateEnumDeclaration(node, modifiers, name2, members) {
+          return node.modifiers !== modifiers || node.name !== name2 || node.members !== members ? update(createEnumDeclaration(modifiers, name2, members), node) : node;
         }
-        function createModuleDeclaration(modifiers, name, body, flags22 = 0) {
+        function createModuleDeclaration(modifiers, name2, body, flags22 = 0) {
           const node = createBaseDeclaration(
             268
             /* ModuleDeclaration */
           );
           node.modifiers = asNodeArray(modifiers);
           node.flags |= flags22 & (32 | 8 | 2048);
-          node.name = name;
+          node.name = name2;
           node.body = body;
           if (modifiersToFlags(node.modifiers) & 128) {
             node.transformFlags = 1;
@@ -43645,8 +43645,8 @@ ${lanes.join("\n")}
           node.nextContainer = void 0;
           return node;
         }
-        function updateModuleDeclaration(node, modifiers, name, body) {
-          return node.modifiers !== modifiers || node.name !== name || node.body !== body ? update(createModuleDeclaration(modifiers, name, body, node.flags), node) : node;
+        function updateModuleDeclaration(node, modifiers, name2, body) {
+          return node.modifiers !== modifiers || node.name !== name2 || node.body !== body ? update(createModuleDeclaration(modifiers, name2, body, node.flags), node) : node;
         }
         function createModuleBlock(statements) {
           const node = createBaseNode(
@@ -43675,19 +43675,19 @@ ${lanes.join("\n")}
         function updateCaseBlock(node, clauses) {
           return node.clauses !== clauses ? update(createCaseBlock(clauses), node) : node;
         }
-        function createNamespaceExportDeclaration(name) {
+        function createNamespaceExportDeclaration(name2) {
           const node = createBaseDeclaration(
             271
             /* NamespaceExportDeclaration */
           );
-          node.name = asName(name);
+          node.name = asName(name2);
           node.transformFlags |= propagateIdentifierNameFlags(node.name) | 1;
           node.modifiers = void 0;
           node.jsDoc = void 0;
           return node;
         }
-        function updateNamespaceExportDeclaration(node, name) {
-          return node.name !== name ? finishUpdateNamespaceExportDeclaration(createNamespaceExportDeclaration(name), node) : node;
+        function updateNamespaceExportDeclaration(node, name2) {
+          return node.name !== name2 ? finishUpdateNamespaceExportDeclaration(createNamespaceExportDeclaration(name2), node) : node;
         }
         function finishUpdateNamespaceExportDeclaration(updated, original) {
           if (updated !== original) {
@@ -43695,13 +43695,13 @@ ${lanes.join("\n")}
           }
           return update(updated, original);
         }
-        function createImportEqualsDeclaration(modifiers, isTypeOnly, name, moduleReference) {
+        function createImportEqualsDeclaration(modifiers, isTypeOnly, name2, moduleReference) {
           const node = createBaseDeclaration(
             272
             /* ImportEqualsDeclaration */
           );
           node.modifiers = asNodeArray(modifiers);
-          node.name = asName(name);
+          node.name = asName(name2);
           node.isTypeOnly = isTypeOnly;
           node.moduleReference = moduleReference;
           node.transformFlags |= propagateChildrenFlags(node.modifiers) | propagateIdentifierNameFlags(node.name) | propagateChildFlags(node.moduleReference);
@@ -43712,8 +43712,8 @@ ${lanes.join("\n")}
           node.jsDoc = void 0;
           return node;
         }
-        function updateImportEqualsDeclaration(node, modifiers, isTypeOnly, name, moduleReference) {
-          return node.modifiers !== modifiers || node.isTypeOnly !== isTypeOnly || node.name !== name || node.moduleReference !== moduleReference ? update(createImportEqualsDeclaration(modifiers, isTypeOnly, name, moduleReference), node) : node;
+        function updateImportEqualsDeclaration(node, modifiers, isTypeOnly, name2, moduleReference) {
+          return node.modifiers !== modifiers || node.isTypeOnly !== isTypeOnly || node.name !== name2 || node.moduleReference !== moduleReference ? update(createImportEqualsDeclaration(modifiers, isTypeOnly, name2, moduleReference), node) : node;
         }
         function createImportDeclaration(modifiers, importClause, moduleSpecifier, attributes) {
           const node = createBaseNode(
@@ -43732,7 +43732,7 @@ ${lanes.join("\n")}
         function updateImportDeclaration(node, modifiers, importClause, moduleSpecifier, attributes) {
           return node.modifiers !== modifiers || node.importClause !== importClause || node.moduleSpecifier !== moduleSpecifier || node.attributes !== attributes ? update(createImportDeclaration(modifiers, importClause, moduleSpecifier, attributes), node) : node;
         }
-        function createImportClause2(phaseModifier, name, namedBindings) {
+        function createImportClause2(phaseModifier, name2, namedBindings) {
           const node = createBaseDeclaration(
             274
             /* ImportClause */
@@ -43742,7 +43742,7 @@ ${lanes.join("\n")}
           }
           node.isTypeOnly = phaseModifier === 156;
           node.phaseModifier = phaseModifier;
-          node.name = name;
+          node.name = name2;
           node.namedBindings = namedBindings;
           node.transformFlags |= propagateChildFlags(node.name) | propagateChildFlags(node.namedBindings);
           if (phaseModifier === 156) {
@@ -43751,11 +43751,11 @@ ${lanes.join("\n")}
           node.transformFlags &= ~67108864;
           return node;
         }
-        function updateImportClause(node, phaseModifier, name, namedBindings) {
+        function updateImportClause(node, phaseModifier, name2, namedBindings) {
           if (typeof phaseModifier === "boolean") {
             phaseModifier = phaseModifier ? 156 : void 0;
           }
-          return node.phaseModifier !== phaseModifier || node.name !== name || node.namedBindings !== namedBindings ? update(createImportClause2(phaseModifier, name, namedBindings), node) : node;
+          return node.phaseModifier !== phaseModifier || node.name !== name2 || node.namedBindings !== namedBindings ? update(createImportClause2(phaseModifier, name2, namedBindings), node) : node;
         }
         function createAssertClause(elements, multiLine) {
           const node = createBaseNode(
@@ -43771,18 +43771,18 @@ ${lanes.join("\n")}
         function updateAssertClause(node, elements, multiLine) {
           return node.elements !== elements || node.multiLine !== multiLine ? update(createAssertClause(elements, multiLine), node) : node;
         }
-        function createAssertEntry(name, value) {
+        function createAssertEntry(name2, value) {
           const node = createBaseNode(
             302
             /* AssertEntry */
           );
-          node.name = name;
+          node.name = name2;
           node.value = value;
           node.transformFlags |= 4;
           return node;
         }
-        function updateAssertEntry(node, name, value) {
-          return node.name !== name || node.value !== value ? update(createAssertEntry(name, value), node) : node;
+        function updateAssertEntry(node, name2, value) {
+          return node.name !== name2 || node.value !== value ? update(createAssertEntry(name2, value), node) : node;
         }
         function createImportTypeAssertionContainer(clause, multiLine) {
           const node = createBaseNode(
@@ -43810,44 +43810,44 @@ ${lanes.join("\n")}
         function updateImportAttributes(node, elements, multiLine) {
           return node.elements !== elements || node.multiLine !== multiLine ? update(createImportAttributes(elements, multiLine, node.token), node) : node;
         }
-        function createImportAttribute(name, value) {
+        function createImportAttribute(name2, value) {
           const node = createBaseNode(
             302
             /* ImportAttribute */
           );
-          node.name = name;
+          node.name = name2;
           node.value = value;
           node.transformFlags |= 4;
           return node;
         }
-        function updateImportAttribute(node, name, value) {
-          return node.name !== name || node.value !== value ? update(createImportAttribute(name, value), node) : node;
+        function updateImportAttribute(node, name2, value) {
+          return node.name !== name2 || node.value !== value ? update(createImportAttribute(name2, value), node) : node;
         }
-        function createNamespaceImport(name) {
+        function createNamespaceImport(name2) {
           const node = createBaseDeclaration(
             275
             /* NamespaceImport */
           );
-          node.name = name;
+          node.name = name2;
           node.transformFlags |= propagateChildFlags(node.name);
           node.transformFlags &= ~67108864;
           return node;
         }
-        function updateNamespaceImport(node, name) {
-          return node.name !== name ? update(createNamespaceImport(name), node) : node;
+        function updateNamespaceImport(node, name2) {
+          return node.name !== name2 ? update(createNamespaceImport(name2), node) : node;
         }
-        function createNamespaceExport(name) {
+        function createNamespaceExport(name2) {
           const node = createBaseDeclaration(
             281
             /* NamespaceExport */
           );
-          node.name = name;
+          node.name = name2;
           node.transformFlags |= propagateChildFlags(node.name) | 32;
           node.transformFlags &= ~67108864;
           return node;
         }
-        function updateNamespaceExport(node, name) {
-          return node.name !== name ? update(createNamespaceExport(name), node) : node;
+        function updateNamespaceExport(node, name2) {
+          return node.name !== name2 ? update(createNamespaceExport(name2), node) : node;
         }
         function createNamedImports(elements) {
           const node = createBaseNode(
@@ -43862,20 +43862,20 @@ ${lanes.join("\n")}
         function updateNamedImports(node, elements) {
           return node.elements !== elements ? update(createNamedImports(elements), node) : node;
         }
-        function createImportSpecifier(isTypeOnly, propertyName2, name) {
+        function createImportSpecifier(isTypeOnly, propertyName2, name2) {
           const node = createBaseDeclaration(
             277
             /* ImportSpecifier */
           );
           node.isTypeOnly = isTypeOnly;
           node.propertyName = propertyName2;
-          node.name = name;
+          node.name = name2;
           node.transformFlags |= propagateChildFlags(node.propertyName) | propagateChildFlags(node.name);
           node.transformFlags &= ~67108864;
           return node;
         }
-        function updateImportSpecifier(node, isTypeOnly, propertyName2, name) {
-          return node.isTypeOnly !== isTypeOnly || node.propertyName !== propertyName2 || node.name !== name ? update(createImportSpecifier(isTypeOnly, propertyName2, name), node) : node;
+        function updateImportSpecifier(node, isTypeOnly, propertyName2, name2) {
+          return node.isTypeOnly !== isTypeOnly || node.propertyName !== propertyName2 || node.name !== name2 ? update(createImportSpecifier(isTypeOnly, propertyName2, name2), node) : node;
         }
         function createExportAssignment2(modifiers, isExportEquals, expression) {
           const node = createBaseDeclaration(
@@ -43937,21 +43937,21 @@ ${lanes.join("\n")}
         function updateNamedExports(node, elements) {
           return node.elements !== elements ? update(createNamedExports(elements), node) : node;
         }
-        function createExportSpecifier(isTypeOnly, propertyName2, name) {
+        function createExportSpecifier(isTypeOnly, propertyName2, name2) {
           const node = createBaseNode(
             282
             /* ExportSpecifier */
           );
           node.isTypeOnly = isTypeOnly;
           node.propertyName = asName(propertyName2);
-          node.name = asName(name);
+          node.name = asName(name2);
           node.transformFlags |= propagateChildFlags(node.propertyName) | propagateChildFlags(node.name);
           node.transformFlags &= ~67108864;
           node.jsDoc = void 0;
           return node;
         }
-        function updateExportSpecifier(node, isTypeOnly, propertyName2, name) {
-          return node.isTypeOnly !== isTypeOnly || node.propertyName !== propertyName2 || node.name !== name ? update(createExportSpecifier(isTypeOnly, propertyName2, name), node) : node;
+        function updateExportSpecifier(node, isTypeOnly, propertyName2, name2) {
+          return node.isTypeOnly !== isTypeOnly || node.propertyName !== propertyName2 || node.name !== name2 ? update(createExportSpecifier(isTypeOnly, propertyName2, name2), node) : node;
         }
         function createMissingDeclaration() {
           const node = createBaseDeclaration(
@@ -44089,27 +44089,27 @@ ${lanes.join("\n")}
         function updateJSDocTypedefTag(node, tagName = getDefaultTagName(node), typeExpression, fullName, comment) {
           return node.tagName !== tagName || node.typeExpression !== typeExpression || node.fullName !== fullName || node.comment !== comment ? update(createJSDocTypedefTag(tagName, typeExpression, fullName, comment), node) : node;
         }
-        function createJSDocParameterTag(tagName, name, isBracketed, typeExpression, isNameFirst, comment) {
+        function createJSDocParameterTag(tagName, name2, isBracketed, typeExpression, isNameFirst, comment) {
           const node = createBaseJSDocTagDeclaration(342, tagName ?? createIdentifier("param"), comment);
           node.typeExpression = typeExpression;
-          node.name = name;
+          node.name = name2;
           node.isNameFirst = !!isNameFirst;
           node.isBracketed = isBracketed;
           return node;
         }
-        function updateJSDocParameterTag(node, tagName = getDefaultTagName(node), name, isBracketed, typeExpression, isNameFirst, comment) {
-          return node.tagName !== tagName || node.name !== name || node.isBracketed !== isBracketed || node.typeExpression !== typeExpression || node.isNameFirst !== isNameFirst || node.comment !== comment ? update(createJSDocParameterTag(tagName, name, isBracketed, typeExpression, isNameFirst, comment), node) : node;
+        function updateJSDocParameterTag(node, tagName = getDefaultTagName(node), name2, isBracketed, typeExpression, isNameFirst, comment) {
+          return node.tagName !== tagName || node.name !== name2 || node.isBracketed !== isBracketed || node.typeExpression !== typeExpression || node.isNameFirst !== isNameFirst || node.comment !== comment ? update(createJSDocParameterTag(tagName, name2, isBracketed, typeExpression, isNameFirst, comment), node) : node;
         }
-        function createJSDocPropertyTag(tagName, name, isBracketed, typeExpression, isNameFirst, comment) {
+        function createJSDocPropertyTag(tagName, name2, isBracketed, typeExpression, isNameFirst, comment) {
           const node = createBaseJSDocTagDeclaration(349, tagName ?? createIdentifier("prop"), comment);
           node.typeExpression = typeExpression;
-          node.name = name;
+          node.name = name2;
           node.isNameFirst = !!isNameFirst;
           node.isBracketed = isBracketed;
           return node;
         }
-        function updateJSDocPropertyTag(node, tagName = getDefaultTagName(node), name, isBracketed, typeExpression, isNameFirst, comment) {
-          return node.tagName !== tagName || node.name !== name || node.isBracketed !== isBracketed || node.typeExpression !== typeExpression || node.isNameFirst !== isNameFirst || node.comment !== comment ? update(createJSDocPropertyTag(tagName, name, isBracketed, typeExpression, isNameFirst, comment), node) : node;
+        function updateJSDocPropertyTag(node, tagName = getDefaultTagName(node), name2, isBracketed, typeExpression, isNameFirst, comment) {
+          return node.tagName !== tagName || node.name !== name2 || node.isBracketed !== isBracketed || node.typeExpression !== typeExpression || node.isNameFirst !== isNameFirst || node.comment !== comment ? update(createJSDocPropertyTag(tagName, name2, isBracketed, typeExpression, isNameFirst, comment), node) : node;
         }
         function createJSDocCallbackTag(tagName, typeExpression, fullName, comment) {
           const node = createBaseJSDocTagDeclaration(339, tagName ?? createIdentifier("callback"), comment);
@@ -44144,24 +44144,24 @@ ${lanes.join("\n")}
           node.class = className;
           return node;
         }
-        function createJSDocSeeTag(tagName, name, comment) {
+        function createJSDocSeeTag(tagName, name2, comment) {
           const node = createBaseJSDocTag(348, tagName ?? createIdentifier("see"), comment);
-          node.name = name;
+          node.name = name2;
           return node;
         }
-        function updateJSDocSeeTag(node, tagName, name, comment) {
-          return node.tagName !== tagName || node.name !== name || node.comment !== comment ? update(createJSDocSeeTag(tagName, name, comment), node) : node;
+        function updateJSDocSeeTag(node, tagName, name2, comment) {
+          return node.tagName !== tagName || node.name !== name2 || node.comment !== comment ? update(createJSDocSeeTag(tagName, name2, comment), node) : node;
         }
-        function createJSDocNameReference(name) {
+        function createJSDocNameReference(name2) {
           const node = createBaseNode(
             311
             /* JSDocNameReference */
           );
-          node.name = name;
+          node.name = name2;
           return node;
         }
-        function updateJSDocNameReference(node, name) {
-          return node.name !== name ? update(createJSDocNameReference(name), node) : node;
+        function updateJSDocNameReference(node, name2) {
+          return node.name !== name2 ? update(createJSDocNameReference(name2), node) : node;
         }
         function createJSDocMemberName(left, right) {
           const node = createBaseNode(
@@ -44176,41 +44176,41 @@ ${lanes.join("\n")}
         function updateJSDocMemberName(node, left, right) {
           return node.left !== left || node.right !== right ? update(createJSDocMemberName(left, right), node) : node;
         }
-        function createJSDocLink(name, text) {
+        function createJSDocLink(name2, text) {
           const node = createBaseNode(
             325
             /* JSDocLink */
           );
-          node.name = name;
+          node.name = name2;
           node.text = text;
           return node;
         }
-        function updateJSDocLink(node, name, text) {
-          return node.name !== name ? update(createJSDocLink(name, text), node) : node;
+        function updateJSDocLink(node, name2, text) {
+          return node.name !== name2 ? update(createJSDocLink(name2, text), node) : node;
         }
-        function createJSDocLinkCode(name, text) {
+        function createJSDocLinkCode(name2, text) {
           const node = createBaseNode(
             326
             /* JSDocLinkCode */
           );
-          node.name = name;
+          node.name = name2;
           node.text = text;
           return node;
         }
-        function updateJSDocLinkCode(node, name, text) {
-          return node.name !== name ? update(createJSDocLinkCode(name, text), node) : node;
+        function updateJSDocLinkCode(node, name2, text) {
+          return node.name !== name2 ? update(createJSDocLinkCode(name2, text), node) : node;
         }
-        function createJSDocLinkPlain(name, text) {
+        function createJSDocLinkPlain(name2, text) {
           const node = createBaseNode(
             327
             /* JSDocLinkPlain */
           );
-          node.name = name;
+          node.name = name2;
           node.text = text;
           return node;
         }
-        function updateJSDocLinkPlain(node, name, text) {
-          return node.name !== name ? update(createJSDocLinkPlain(name, text), node) : node;
+        function updateJSDocLinkPlain(node, name2, text) {
+          return node.name !== name2 ? update(createJSDocLinkPlain(name2, text), node) : node;
         }
         function updateJSDocImplementsTag(node, tagName = getDefaultTagName(node), className, comment) {
           return node.tagName !== tagName || node.class !== className || node.comment !== comment ? update(createJSDocImplementsTag(tagName, className, comment), node) : node;
@@ -44387,18 +44387,18 @@ ${lanes.join("\n")}
           node.transformFlags |= 2;
           return node;
         }
-        function createJsxAttribute(name, initializer3) {
+        function createJsxAttribute(name2, initializer3) {
           const node = createBaseDeclaration(
             292
             /* JsxAttribute */
           );
-          node.name = name;
+          node.name = name2;
           node.initializer = initializer3;
           node.transformFlags |= propagateChildFlags(node.name) | propagateChildFlags(node.initializer) | 2;
           return node;
         }
-        function updateJsxAttribute(node, name, initializer3) {
-          return node.name !== name || node.initializer !== initializer3 ? update(createJsxAttribute(name, initializer3), node) : node;
+        function updateJsxAttribute(node, name2, initializer3) {
+          return node.name !== name2 || node.initializer !== initializer3 ? update(createJsxAttribute(name2, initializer3), node) : node;
         }
         function createJsxAttributes(properties) {
           const node = createBaseDeclaration(
@@ -44437,18 +44437,18 @@ ${lanes.join("\n")}
         function updateJsxExpression(node, expression) {
           return node.expression !== expression ? update(createJsxExpression(node.dotDotDotToken, expression), node) : node;
         }
-        function createJsxNamespacedName(namespace, name) {
+        function createJsxNamespacedName(namespace, name2) {
           const node = createBaseNode(
             296
             /* JsxNamespacedName */
           );
           node.namespace = namespace;
-          node.name = name;
+          node.name = name2;
           node.transformFlags |= propagateChildFlags(node.namespace) | propagateChildFlags(node.name) | 2;
           return node;
         }
-        function updateJsxNamespacedName(node, namespace, name) {
-          return node.namespace !== namespace || node.name !== name ? update(createJsxNamespacedName(namespace, name), node) : node;
+        function updateJsxNamespacedName(node, namespace, name2) {
+          return node.namespace !== namespace || node.name !== name2 ? update(createJsxNamespacedName(namespace, name2), node) : node;
         }
         function createCaseClause(expression, statements) {
           const node = createBaseNode(
@@ -44514,12 +44514,12 @@ ${lanes.join("\n")}
         function updateCatchClause(node, variableDeclaration, block) {
           return node.variableDeclaration !== variableDeclaration || node.block !== block ? update(createCatchClause(variableDeclaration, block), node) : node;
         }
-        function createPropertyAssignment(name, initializer3) {
+        function createPropertyAssignment(name2, initializer3) {
           const node = createBaseDeclaration(
             304
             /* PropertyAssignment */
           );
-          node.name = asName(name);
+          node.name = asName(name2);
           node.initializer = parenthesizerRules().parenthesizeExpressionForDisallowedComma(initializer3);
           node.transformFlags |= propagateNameFlags(node.name) | propagateChildFlags(node.initializer);
           node.modifiers = void 0;
@@ -44528,8 +44528,8 @@ ${lanes.join("\n")}
           node.jsDoc = void 0;
           return node;
         }
-        function updatePropertyAssignment(node, name, initializer3) {
-          return node.name !== name || node.initializer !== initializer3 ? finishUpdatePropertyAssignment(createPropertyAssignment(name, initializer3), node) : node;
+        function updatePropertyAssignment(node, name2, initializer3) {
+          return node.name !== name2 || node.initializer !== initializer3 ? finishUpdatePropertyAssignment(createPropertyAssignment(name2, initializer3), node) : node;
         }
         function finishUpdatePropertyAssignment(updated, original) {
           if (updated !== original) {
@@ -44539,12 +44539,12 @@ ${lanes.join("\n")}
           }
           return update(updated, original);
         }
-        function createShorthandPropertyAssignment(name, objectAssignmentInitializer) {
+        function createShorthandPropertyAssignment(name2, objectAssignmentInitializer) {
           const node = createBaseDeclaration(
             305
             /* ShorthandPropertyAssignment */
           );
-          node.name = asName(name);
+          node.name = asName(name2);
           node.objectAssignmentInitializer = objectAssignmentInitializer && parenthesizerRules().parenthesizeExpressionForDisallowedComma(objectAssignmentInitializer);
           node.transformFlags |= propagateIdentifierNameFlags(node.name) | propagateChildFlags(node.objectAssignmentInitializer) | 1024;
           node.equalsToken = void 0;
@@ -44554,8 +44554,8 @@ ${lanes.join("\n")}
           node.jsDoc = void 0;
           return node;
         }
-        function updateShorthandPropertyAssignment(node, name, objectAssignmentInitializer) {
-          return node.name !== name || node.objectAssignmentInitializer !== objectAssignmentInitializer ? finishUpdateShorthandPropertyAssignment(createShorthandPropertyAssignment(name, objectAssignmentInitializer), node) : node;
+        function updateShorthandPropertyAssignment(node, name2, objectAssignmentInitializer) {
+          return node.name !== name2 || node.objectAssignmentInitializer !== objectAssignmentInitializer ? finishUpdateShorthandPropertyAssignment(createShorthandPropertyAssignment(name2, objectAssignmentInitializer), node) : node;
         }
         function finishUpdateShorthandPropertyAssignment(updated, original) {
           if (updated !== original) {
@@ -44579,19 +44579,19 @@ ${lanes.join("\n")}
         function updateSpreadAssignment(node, expression) {
           return node.expression !== expression ? update(createSpreadAssignment(expression), node) : node;
         }
-        function createEnumMember(name, initializer3) {
+        function createEnumMember(name2, initializer3) {
           const node = createBaseDeclaration(
             307
             /* EnumMember */
           );
-          node.name = asName(name);
+          node.name = asName(name2);
           node.initializer = initializer3 && parenthesizerRules().parenthesizeExpressionForDisallowedComma(initializer3);
           node.transformFlags |= propagateChildFlags(node.name) | propagateChildFlags(node.initializer) | 1;
           node.jsDoc = void 0;
           return node;
         }
-        function updateEnumMember(node, name, initializer3) {
-          return node.name !== name || node.initializer !== initializer3 ? update(createEnumMember(name, initializer3), node) : node;
+        function updateEnumMember(node, name2, initializer3) {
+          return node.name !== name2 || node.initializer !== initializer3 ? update(createEnumMember(name2, initializer3), node) : node;
         }
         function createSourceFile22(statements, endOfFileToken, flags22) {
           const node = baseFactory2.createBaseSourceFileNode(
@@ -45213,12 +45213,12 @@ ${lanes.join("\n")}
         function getName(node, allowComments, allowSourceMaps, emitFlags = 0, ignoreAssignedName) {
           const nodeName = ignoreAssignedName ? node && getNonAssignedNameOfDeclaration(node) : getNameOfDeclaration(node);
           if (nodeName && isIdentifier4(nodeName) && !isGeneratedIdentifier(nodeName)) {
-            const name = setParent(setTextRange(cloneNode(nodeName), nodeName), nodeName.parent);
+            const name2 = setParent(setTextRange(cloneNode(nodeName), nodeName), nodeName.parent);
             emitFlags |= getEmitFlags(nodeName);
             if (!allowSourceMaps) emitFlags |= 96;
             if (!allowComments) emitFlags |= 3072;
-            if (emitFlags) setEmitFlags(name, emitFlags);
-            return name;
+            if (emitFlags) setEmitFlags(name2, emitFlags);
+            return name2;
           }
           return getGeneratedNameForNode(node);
         }
@@ -45246,9 +45246,9 @@ ${lanes.join("\n")}
         function getDeclarationName(node, allowComments, allowSourceMaps) {
           return getName(node, allowComments, allowSourceMaps);
         }
-        function getNamespaceMemberName(ns, name, allowComments, allowSourceMaps) {
-          const qualifiedName = createPropertyAccessExpression(ns, nodeIsSynthesized(name) ? name : cloneNode(name));
-          setTextRange(qualifiedName, name);
+        function getNamespaceMemberName(ns, name2, allowComments, allowSourceMaps) {
+          const qualifiedName = createPropertyAccessExpression(ns, nodeIsSynthesized(name2) ? name2 : cloneNode(name2));
+          setTextRange(qualifiedName, name2);
           let emitFlags = 0;
           if (!allowSourceMaps) emitFlags |= 96;
           if (!allowComments) emitFlags |= 3072;
@@ -45383,29 +45383,29 @@ ${lanes.join("\n")}
         function replaceDecoratorsAndModifiers(node, modifierArray) {
           return isParameter2(node) ? updateParameterDeclaration(node, modifierArray, node.dotDotDotToken, node.name, node.questionToken, node.type, node.initializer) : isPropertyDeclaration2(node) ? updatePropertyDeclaration2(node, modifierArray, node.name, node.questionToken ?? node.exclamationToken, node.type, node.initializer) : isMethodDeclaration2(node) ? updateMethodDeclaration(node, modifierArray, node.asteriskToken, node.name, node.questionToken, node.typeParameters, node.parameters, node.type, node.body) : isGetAccessorDeclaration(node) ? updateGetAccessorDeclaration(node, modifierArray, node.name, node.parameters, node.type, node.body) : isSetAccessorDeclaration(node) ? updateSetAccessorDeclaration(node, modifierArray, node.name, node.parameters, node.body) : isClassExpression2(node) ? updateClassExpression(node, modifierArray, node.name, node.typeParameters, node.heritageClauses, node.members) : isClassDeclaration2(node) ? updateClassDeclaration(node, modifierArray, node.name, node.typeParameters, node.heritageClauses, node.members) : Debug.assertNever(node);
         }
-        function replacePropertyName(node, name) {
+        function replacePropertyName(node, name2) {
           switch (node.kind) {
             case 178:
-              return updateGetAccessorDeclaration(node, node.modifiers, name, node.parameters, node.type, node.body);
+              return updateGetAccessorDeclaration(node, node.modifiers, name2, node.parameters, node.type, node.body);
             case 179:
-              return updateSetAccessorDeclaration(node, node.modifiers, name, node.parameters, node.body);
+              return updateSetAccessorDeclaration(node, node.modifiers, name2, node.parameters, node.body);
             case 175:
-              return updateMethodDeclaration(node, node.modifiers, node.asteriskToken, name, node.questionToken, node.typeParameters, node.parameters, node.type, node.body);
+              return updateMethodDeclaration(node, node.modifiers, node.asteriskToken, name2, node.questionToken, node.typeParameters, node.parameters, node.type, node.body);
             case 174:
-              return updateMethodSignature(node, node.modifiers, name, node.questionToken, node.typeParameters, node.parameters, node.type);
+              return updateMethodSignature(node, node.modifiers, name2, node.questionToken, node.typeParameters, node.parameters, node.type);
             case 173:
-              return updatePropertyDeclaration2(node, node.modifiers, name, node.questionToken ?? node.exclamationToken, node.type, node.initializer);
+              return updatePropertyDeclaration2(node, node.modifiers, name2, node.questionToken ?? node.exclamationToken, node.type, node.initializer);
             case 172:
-              return updatePropertySignature(node, node.modifiers, name, node.questionToken, node.type);
+              return updatePropertySignature(node, node.modifiers, name2, node.questionToken, node.type);
             case 304:
-              return updatePropertyAssignment(node, name, node.initializer);
+              return updatePropertyAssignment(node, name2, node.initializer);
           }
         }
         function asNodeArray(array2) {
           return array2 ? createNodeArray(array2) : void 0;
         }
-        function asName(name) {
-          return typeof name === "string" ? createIdentifier(name) : name;
+        function asName(name2) {
+          return typeof name2 === "string" ? createIdentifier(name2) : name2;
         }
         function asExpression(value) {
           return typeof value === "string" ? createStringLiteral(value) : typeof value === "number" ? createNumericLiteral(value) : typeof value === "boolean" ? value ? createTrue() : createFalse() : value;
@@ -46004,9 +46004,9 @@ ${lanes.join("\n")}
           // --rewriteRelativeImportExtensions helpers
           createRewriteRelativeImportExtensionsHelper
         };
-        function getUnscopedHelperName(name) {
+        function getUnscopedHelperName(name2) {
           return setEmitFlags(
-            factory2.createIdentifier(name),
+            factory2.createIdentifier(name2),
             8192 | 4
             /* AdviseOnEmitNode */
           );
@@ -46160,11 +46160,11 @@ ${lanes.join("\n")}
             )
           );
         }
-        function createESDecorateClassElementAccessObject(name, access2) {
+        function createESDecorateClassElementAccessObject(name2, access2) {
           const properties = [];
-          properties.push(createESDecorateClassElementAccessHasMethod(name));
-          if (access2.get) properties.push(createESDecorateClassElementAccessGetMethod(name));
-          if (access2.set) properties.push(createESDecorateClassElementAccessSetMethod(name));
+          properties.push(createESDecorateClassElementAccessHasMethod(name2));
+          if (access2.get) properties.push(createESDecorateClassElementAccessGetMethod(name2));
+          if (access2.set) properties.push(createESDecorateClassElementAccessSetMethod(name2));
           return factory2.createObjectLiteralExpression(properties);
         }
         function createESDecorateClassElementContextObject(contextIn) {
@@ -46337,13 +46337,13 @@ ${lanes.join("\n")}
             ]
           );
         }
-        function createExtendsHelper(name) {
+        function createExtendsHelper(name2) {
           context.requestEmitHelper(extendsHelper);
           return factory2.createCallExpression(
             getUnscopedHelperName("__extends"),
             /*typeArguments*/
             void 0,
-            [name, factory2.createUniqueName(
+            [name2, factory2.createUniqueName(
               "_super",
               16 | 32
               /* FileLevel */
@@ -46377,13 +46377,13 @@ ${lanes.join("\n")}
             [expr]
           );
         }
-        function createSetFunctionNameHelper(f, name, prefix) {
+        function createSetFunctionNameHelper(f, name2, prefix) {
           context.requestEmitHelper(setFunctionNameHelper);
           return context.factory.createCallExpression(
             getUnscopedHelperName("__setFunctionName"),
             /*typeArguments*/
             void 0,
-            prefix ? [f, name, context.factory.createStringLiteral(prefix)] : [f, name]
+            prefix ? [f, name2, context.factory.createStringLiteral(prefix)] : [f, name2]
           );
         }
         function createValuesHelper(expression) {
@@ -48216,17 +48216,17 @@ ${lanes.join("\n")}
               if (some(helperNames)) {
                 helperNames.sort(compareStringsCaseSensitive);
                 const namedBindings = nodeFactory.createNamedImports(
-                  map(helperNames, (name) => isFileLevelUniqueName(sourceFile4, name) ? nodeFactory.createImportSpecifier(
+                  map(helperNames, (name2) => isFileLevelUniqueName(sourceFile4, name2) ? nodeFactory.createImportSpecifier(
                     /*isTypeOnly*/
                     false,
                     /*propertyName*/
                     void 0,
-                    nodeFactory.createIdentifier(name)
+                    nodeFactory.createIdentifier(name2)
                   ) : nodeFactory.createImportSpecifier(
                     /*isTypeOnly*/
                     false,
-                    nodeFactory.createIdentifier(name),
-                    helperFactory.getUnscopedHelperName(name)
+                    nodeFactory.createIdentifier(name2),
+                    helperFactory.getUnscopedHelperName(name2)
                   ))
                 );
                 const parseNode = getOriginalNode(sourceFile4, isSourceFile);
@@ -48293,11 +48293,11 @@ ${lanes.join("\n")}
       function getLocalNameForExternalImport(factory2, node, sourceFile4) {
         const namespaceDeclaration = getNamespaceDeclarationNode(node);
         if (namespaceDeclaration && !isDefaultImport(node) && !isExportNamespaceAsDefaultDeclaration(node)) {
-          const name = namespaceDeclaration.name;
-          if (name.kind === 11) {
+          const name2 = namespaceDeclaration.name;
+          if (name2.kind === 11) {
             return factory2.getGeneratedNameForNode(node);
           }
-          return isGeneratedIdentifier(name) ? name : factory2.createIdentifier(getSourceTextOfNodeFromSourceFile(sourceFile4, name) || idText(name));
+          return isGeneratedIdentifier(name2) ? name2 : factory2.createIdentifier(getSourceTextOfNodeFromSourceFile(sourceFile4, name2) || idText(name2));
         }
         if (node.kind === 273 && node.importClause) {
           return factory2.getGeneratedNameForNode(node);
@@ -48437,14 +48437,14 @@ ${lanes.join("\n")}
         const kind = node.kind;
         return kind === 11 || kind === 9;
       }
-      function getElementsOfBindingOrAssignmentPattern(name) {
-        switch (name.kind) {
+      function getElementsOfBindingOrAssignmentPattern(name2) {
+        switch (name2.kind) {
           case 207:
           case 208:
           case 210:
-            return name.elements;
+            return name2.elements;
           case 211:
-            return name.properties;
+            return name2.properties;
         }
       }
       function getJSDocTypeAliasName(fullName) {
@@ -48685,12 +48685,12 @@ ${lanes.join("\n")}
         if (nodes.length === 0) return nodes;
         return setTextRange(factory2.createNodeArray([], nodes.hasTrailingComma), nodes);
       }
-      function getNodeForGeneratedName(name) {
+      function getNodeForGeneratedName(name2) {
         var _a3;
-        const autoGenerate = name.emitNode.autoGenerate;
+        const autoGenerate = name2.emitNode.autoGenerate;
         if (autoGenerate.flags & 4) {
           const autoGenerateId = autoGenerate.id;
-          let node = name;
+          let node = name2;
           let original = node.original;
           while (original) {
             node = original;
@@ -48702,7 +48702,7 @@ ${lanes.join("\n")}
           }
           return node;
         }
-        return name;
+        return name2;
       }
       function formatGeneratedNamePart(part, generateName) {
         return typeof part === "object" ? formatGeneratedName(
@@ -48714,8 +48714,8 @@ ${lanes.join("\n")}
           generateName
         ) : typeof part === "string" ? part.length > 0 && part.charCodeAt(0) === 35 ? part.slice(1) : part : "";
       }
-      function formatIdentifier(name, generateName) {
-        return typeof name === "string" ? name : formatIdentifierWorker(name, Debug.checkDefined(generateName));
+      function formatIdentifier(name2, generateName) {
+        return typeof name2 === "string" ? name2 : formatIdentifierWorker(name2, Debug.checkDefined(generateName));
       }
       function formatIdentifierWorker(node, generateName) {
         return isGeneratedPrivateIdentifier(node) ? generateName(node).slice(1) : isGeneratedIdentifier(node) ? generateName(node) : isPrivateIdentifier(node) ? node.escapedText.slice(1) : idText(node);
@@ -48743,10 +48743,10 @@ ${lanes.join("\n")}
           initializer3
         );
       }
-      function createAccessorPropertyGetRedirector(factory2, node, modifiers, name, receiver = factory2.createThis()) {
+      function createAccessorPropertyGetRedirector(factory2, node, modifiers, name2, receiver = factory2.createThis()) {
         return factory2.createGetAccessorDeclaration(
           modifiers,
-          name,
+          name2,
           [],
           /*type*/
           void 0,
@@ -48765,10 +48765,10 @@ ${lanes.join("\n")}
           ])
         );
       }
-      function createAccessorPropertySetRedirector(factory2, node, modifiers, name, receiver = factory2.createThis()) {
+      function createAccessorPropertySetRedirector(factory2, node, modifiers, name2, receiver = factory2.createThis()) {
         return factory2.createSetAccessorDeclaration(
           modifiers,
-          name,
+          name2,
           [factory2.createParameterDeclaration(
             /*modifiers*/
             void 0,
@@ -48794,8 +48794,8 @@ ${lanes.join("\n")}
           ])
         );
       }
-      function findComputedPropertyNameCacheAssignment(name) {
-        let node = name.expression;
+      function findComputedPropertyNameCacheAssignment(name2) {
+        let node = name2.expression;
         while (true) {
           node = skipOuterExpressions(node);
           if (isCommaListExpression(node)) {
@@ -50877,7 +50877,7 @@ ${lanes.join("\n")}
           }
           return void 0;
         }
-        function parseSemicolonAfterPropertyName(name, type, initializer3) {
+        function parseSemicolonAfterPropertyName(name2, type, initializer3) {
           if (token() === 60 && !scanner2.hasPrecedingLineBreak()) {
             parseErrorAtCurrentToken(Diagnostics.Decorators_must_precede_the_name_and_all_keywords_of_property_declarations);
             return;
@@ -50908,7 +50908,7 @@ ${lanes.join("\n")}
             ));
             return;
           }
-          parseErrorForMissingSemicolonAfter(name);
+          parseErrorForMissingSemicolonAfter(name2);
         }
         function parseExpectedJSDoc(kind) {
           if (token() === kind) {
@@ -51778,8 +51778,8 @@ ${lanes.join("\n")}
           }
           return entity;
         }
-        function createQualifiedName(entity, name) {
-          return finishNode(factory2.createQualifiedName(entity, name), entity.pos);
+        function createQualifiedName(entity, name2) {
+          return finishNode(factory2.createQualifiedName(entity, name2), entity.pos);
         }
         function parseRightSideOfDot(allowIdentifierNames, allowPrivateIdentifiers, allowUnicodeEscapeSequenceInIdentifierName) {
           if (scanner2.hasPrecedingLineBreak() && tokenIsIdentifierOrKeyword(token())) {
@@ -52045,9 +52045,9 @@ ${lanes.join("\n")}
         }
         function parseJSDocParameter() {
           const pos = getNodePos();
-          let name;
+          let name2;
           if (token() === 110 || token() === 105) {
-            name = parseIdentifierName();
+            name2 = parseIdentifierName();
             parseExpected(
               59
               /* ColonToken */
@@ -52060,7 +52060,7 @@ ${lanes.join("\n")}
               /*dotDotDotToken*/
               void 0,
               // TODO(rbuckton): JSDoc parameters don't have names (except `this`/`new`), should we manufacture an empty identifier?
-              name,
+              name2,
               /*questionToken*/
               void 0,
               parseJSDocType(),
@@ -52132,7 +52132,7 @@ ${lanes.join("\n")}
             /*permitConstAsModifier*/
             true
           );
-          const name = parseIdentifier();
+          const name2 = parseIdentifier();
           let constraint;
           let expression;
           if (parseOptional(
@@ -52149,7 +52149,7 @@ ${lanes.join("\n")}
             64
             /* EqualsToken */
           ) ? parseType() : void 0;
-          const node = factory2.createTypeParameterDeclaration(modifiers, name, constraint, defaultType);
+          const node = factory2.createTypeParameterDeclaration(modifiers, name2, constraint, defaultType);
           node.expression = expression;
           return finishNode(node, pos);
         }
@@ -52171,11 +52171,11 @@ ${lanes.join("\n")}
           );
         }
         function parseNameOfParameter(modifiers) {
-          const name = parseIdentifierOrPattern(Diagnostics.Private_identifiers_cannot_be_used_as_parameters);
-          if (getFullWidth(name) === 0 && !some(modifiers) && isModifierKind(token())) {
+          const name2 = parseIdentifierOrPattern(Diagnostics.Private_identifiers_cannot_be_used_as_parameters);
+          if (getFullWidth(name2) === 0 && !some(modifiers) && isModifierKind(token())) {
             nextToken();
           }
-          return name;
+          return name2;
         }
         function isParameterNameStart() {
           return isBindingIdentifier() || token() === 23 || token() === 19;
@@ -52378,7 +52378,7 @@ ${lanes.join("\n")}
           return withJSDoc(finishNode(node, pos), hasJSDoc);
         }
         function parsePropertyOrMethodSignature(pos, hasJSDoc, modifiers) {
-          const name = parsePropertyName();
+          const name2 = parsePropertyName();
           const questionToken = parseOptionalToken(
             58
             /* QuestionToken */
@@ -52395,10 +52395,10 @@ ${lanes.join("\n")}
               /*isType*/
               true
             );
-            node = factory2.createMethodSignature(modifiers, name, questionToken, typeParameters, parameters, type);
+            node = factory2.createMethodSignature(modifiers, name2, questionToken, typeParameters, parameters, type);
           } else {
             const type = parseTypeAnnotation();
-            node = factory2.createPropertySignature(modifiers, name, questionToken, type);
+            node = factory2.createPropertySignature(modifiers, name2, questionToken, type);
             if (token() === 64) node.initializer = parseInitializer();
           }
           parseTypeMemberSemicolon();
@@ -52523,7 +52523,7 @@ ${lanes.join("\n")}
         }
         function parseMappedTypeParameter() {
           const pos = getNodePos();
-          const name = parseIdentifierName();
+          const name2 = parseIdentifierName();
           parseExpected(
             103
             /* InKeyword */
@@ -52532,7 +52532,7 @@ ${lanes.join("\n")}
           return finishNode(factory2.createTypeParameterDeclaration(
             /*modifiers*/
             void 0,
-            name,
+            name2,
             type,
             /*defaultType*/
             void 0
@@ -52620,7 +52620,7 @@ ${lanes.join("\n")}
               26
               /* DotDotDotToken */
             );
-            const name = parseIdentifierName();
+            const name2 = parseIdentifierName();
             const questionToken = parseOptionalToken(
               58
               /* QuestionToken */
@@ -52630,7 +52630,7 @@ ${lanes.join("\n")}
               /* ColonToken */
             );
             const type = parseTupleElementType();
-            const node = factory2.createNamedTupleMember(dotDotDotToken, name, questionToken, type);
+            const node = factory2.createNamedTupleMember(dotDotDotToken, name2, questionToken, type);
             return withJSDoc(finishNode(node, pos), hasJSDoc);
           }
           return parseTupleElementType();
@@ -52985,12 +52985,12 @@ ${lanes.join("\n")}
         }
         function parseTypeParameterOfInferType() {
           const pos = getNodePos();
-          const name = parseIdentifier();
+          const name2 = parseIdentifier();
           const constraint = tryParse(tryParseConstraintOfInferType);
           const node = factory2.createTypeParameterDeclaration(
             /*modifiers*/
             void 0,
-            name,
+            name2,
             constraint
           );
           return finishNode(node, pos);
@@ -54264,7 +54264,7 @@ ${lanes.join("\n")}
           return false;
         }
         function parsePropertyAccessExpressionRest(pos, expression, questionDotToken) {
-          const name = parseRightSideOfDot(
+          const name2 = parseRightSideOfDot(
             /*allowIdentifierNames*/
             true,
             /*allowPrivateIdentifiers*/
@@ -54273,7 +54273,7 @@ ${lanes.join("\n")}
             true
           );
           const isOptionalChain2 = questionDotToken || tryReparseOptionalChain(expression);
-          const propertyAccess = isOptionalChain2 ? factoryCreatePropertyAccessChain(expression, questionDotToken, name) : factoryCreatePropertyAccessExpression(expression, name);
+          const propertyAccess = isOptionalChain2 ? factoryCreatePropertyAccessChain(expression, questionDotToken, name2) : factoryCreatePropertyAccessExpression(expression, name2);
           if (isOptionalChain2 && isPrivateIdentifier(propertyAccess.name)) {
             parseErrorAtRange(propertyAccess.name, Diagnostics.An_optional_chain_cannot_contain_private_identifiers);
           }
@@ -54411,13 +54411,13 @@ ${lanes.join("\n")}
               continue;
             }
             if (questionDotToken) {
-              const name = createMissingNode(
+              const name2 = createMissingNode(
                 80,
                 /*reportAtCurrentPosition*/
                 false,
                 Diagnostics.Identifier_expected
               );
-              expression = finishNode(factoryCreatePropertyAccessChain(expression, questionDotToken, name), pos);
+              expression = finishNode(factoryCreatePropertyAccessChain(expression, questionDotToken, name2), pos);
             }
             break;
           }
@@ -54620,7 +54620,7 @@ ${lanes.join("\n")}
             /* AsteriskToken */
           );
           const tokenIsIdentifier = isIdentifier22();
-          const name = parsePropertyName();
+          const name2 = parsePropertyName();
           const questionToken = parseOptionalToken(
             58
             /* QuestionToken */
@@ -54630,7 +54630,7 @@ ${lanes.join("\n")}
             /* ExclamationToken */
           );
           if (asteriskToken || token() === 21 || token() === 30) {
-            return parseMethodDeclaration(pos, hasJSDoc, modifiers, asteriskToken, name, questionToken, exclamationToken);
+            return parseMethodDeclaration(pos, hasJSDoc, modifiers, asteriskToken, name2, questionToken, exclamationToken);
           }
           let node;
           const isShorthandPropertyAssignment2 = tokenIsIdentifier && token() !== 59;
@@ -54643,7 +54643,7 @@ ${lanes.join("\n")}
               /*allowReturnTypeInArrowFunction*/
               true
             )) : void 0;
-            node = factory2.createShorthandPropertyAssignment(name, objectAssignmentInitializer);
+            node = factory2.createShorthandPropertyAssignment(name2, objectAssignmentInitializer);
             node.equalsToken = equalsToken;
           } else {
             parseExpected(
@@ -54654,7 +54654,7 @@ ${lanes.join("\n")}
               /*allowReturnTypeInArrowFunction*/
               true
             ));
-            node = factory2.createPropertyAssignment(name, initializer3);
+            node = factory2.createPropertyAssignment(name2, initializer3);
           }
           node.modifiers = modifiers;
           node.questionToken = questionToken;
@@ -54700,7 +54700,7 @@ ${lanes.join("\n")}
           );
           const isGenerator = asteriskToken ? 1 : 0;
           const isAsync2 = some(modifiers, isAsyncModifier) ? 2 : 0;
-          const name = isGenerator && isAsync2 ? doInYieldAndAwaitContext(parseOptionalBindingIdentifier) : isGenerator ? doInYieldContext(parseOptionalBindingIdentifier) : isAsync2 ? doInAwaitContext(parseOptionalBindingIdentifier) : parseOptionalBindingIdentifier();
+          const name2 = isGenerator && isAsync2 ? doInYieldAndAwaitContext(parseOptionalBindingIdentifier) : isGenerator ? doInYieldContext(parseOptionalBindingIdentifier) : isAsync2 ? doInAwaitContext(parseOptionalBindingIdentifier) : parseOptionalBindingIdentifier();
           const typeParameters = parseTypeParameters();
           const parameters = parseParameters(isGenerator | isAsync2);
           const type = parseReturnType(
@@ -54710,7 +54710,7 @@ ${lanes.join("\n")}
           );
           const body = parseFunctionBlock(isGenerator | isAsync2);
           setDecoratorContext(savedDecoratorContext);
-          const node = factory2.createFunctionExpression(modifiers, asteriskToken, name, typeParameters, parameters, type, body);
+          const node = factory2.createFunctionExpression(modifiers, asteriskToken, name2, typeParameters, parameters, type, body);
           return withJSDoc(finishNode(node, pos), hasJSDoc);
         }
         function parseOptionalBindingIdentifier() {
@@ -54726,8 +54726,8 @@ ${lanes.join("\n")}
             25
             /* DotToken */
           )) {
-            const name = parseIdentifierName();
-            return finishNode(factory2.createMetaProperty(105, name), pos);
+            const name2 = parseIdentifierName();
+            return finishNode(factory2.createMetaProperty(105, name2), pos);
           }
           const expressionPos = getNodePos();
           let expression = parseMemberExpressionRest(
@@ -55571,13 +55571,13 @@ ${lanes.join("\n")}
             26
             /* DotDotDotToken */
           );
-          const name = parseIdentifierOrPattern();
+          const name2 = parseIdentifierOrPattern();
           const initializer3 = parseInitializer();
           return finishNode(factory2.createBindingElement(
             dotDotDotToken,
             /*propertyName*/
             void 0,
-            name,
+            name2,
             initializer3
           ), pos);
         }
@@ -55589,19 +55589,19 @@ ${lanes.join("\n")}
           );
           const tokenIsIdentifier = isBindingIdentifier();
           let propertyName2 = parsePropertyName();
-          let name;
+          let name2;
           if (tokenIsIdentifier && token() !== 59) {
-            name = propertyName2;
+            name2 = propertyName2;
             propertyName2 = void 0;
           } else {
             parseExpected(
               59
               /* ColonToken */
             );
-            name = parseIdentifierOrPattern();
+            name2 = parseIdentifierOrPattern();
           }
           const initializer3 = parseInitializer();
-          return finishNode(factory2.createBindingElement(dotDotDotToken, propertyName2, name, initializer3), pos);
+          return finishNode(factory2.createBindingElement(dotDotDotToken, propertyName2, name2, initializer3), pos);
         }
         function parseObjectBindingPattern() {
           const pos = getNodePos();
@@ -55650,14 +55650,14 @@ ${lanes.join("\n")}
         function parseVariableDeclaration(allowExclamation) {
           const pos = getNodePos();
           const hasJSDoc = hasPrecedingJSDocComment();
-          const name = parseIdentifierOrPattern(Diagnostics.Private_identifiers_are_not_allowed_in_variable_declarations);
+          const name2 = parseIdentifierOrPattern(Diagnostics.Private_identifiers_are_not_allowed_in_variable_declarations);
           let exclamationToken;
-          if (allowExclamation && name.kind === 80 && token() === 54 && !scanner2.hasPrecedingLineBreak()) {
+          if (allowExclamation && name2.kind === 80 && token() === 54 && !scanner2.hasPrecedingLineBreak()) {
             exclamationToken = parseTokenNode();
           }
           const type = parseTypeAnnotation();
           const initializer3 = isInOrOfKeyword(token()) ? void 0 : parseInitializer();
-          const node = factoryCreateVariableDeclaration(name, exclamationToken, type, initializer3);
+          const node = factoryCreateVariableDeclaration(name2, exclamationToken, type, initializer3);
           return withJSDoc(finishNode(node, pos), hasJSDoc);
         }
         function parseVariableDeclarationList(inForStatementInitializer) {
@@ -55723,7 +55723,7 @@ ${lanes.join("\n")}
             42
             /* AsteriskToken */
           );
-          const name = modifierFlags & 2048 ? parseOptionalBindingIdentifier() : parseBindingIdentifier();
+          const name2 = modifierFlags & 2048 ? parseOptionalBindingIdentifier() : parseBindingIdentifier();
           const isGenerator = asteriskToken ? 1 : 0;
           const isAsync2 = modifierFlags & 1024 ? 2 : 0;
           const typeParameters = parseTypeParameters();
@@ -55739,7 +55739,7 @@ ${lanes.join("\n")}
           );
           const body = parseFunctionBlockOrSemicolon(isGenerator | isAsync2, Diagnostics.or_expected);
           setAwaitContext(savedAwaitContext);
-          const node = factory2.createFunctionDeclaration(modifiers, asteriskToken, name, typeParameters, parameters, type, body);
+          const node = factory2.createFunctionDeclaration(modifiers, asteriskToken, name2, typeParameters, parameters, type, body);
           return withJSDoc(finishNode(node, pos), hasJSDoc);
         }
         function parseConstructorName() {
@@ -55777,7 +55777,7 @@ ${lanes.join("\n")}
             }
           });
         }
-        function parseMethodDeclaration(pos, hasJSDoc, modifiers, asteriskToken, name, questionToken, exclamationToken, diagnosticMessage) {
+        function parseMethodDeclaration(pos, hasJSDoc, modifiers, asteriskToken, name2, questionToken, exclamationToken, diagnosticMessage) {
           const isGenerator = asteriskToken ? 1 : 0;
           const isAsync2 = some(modifiers, isAsyncModifier) ? 2 : 0;
           const typeParameters = parseTypeParameters();
@@ -55791,7 +55791,7 @@ ${lanes.join("\n")}
           const node = factory2.createMethodDeclaration(
             modifiers,
             asteriskToken,
-            name,
+            name2,
             questionToken,
             typeParameters,
             parameters,
@@ -55801,17 +55801,17 @@ ${lanes.join("\n")}
           node.exclamationToken = exclamationToken;
           return withJSDoc(finishNode(node, pos), hasJSDoc);
         }
-        function parsePropertyDeclaration(pos, hasJSDoc, modifiers, name, questionToken) {
+        function parsePropertyDeclaration(pos, hasJSDoc, modifiers, name2, questionToken) {
           const exclamationToken = !questionToken && !scanner2.hasPrecedingLineBreak() ? parseOptionalToken(
             54
             /* ExclamationToken */
           ) : void 0;
           const type = parseTypeAnnotation();
           const initializer3 = doOutsideOfContext(16384 | 65536 | 8192, parseInitializer);
-          parseSemicolonAfterPropertyName(name, type, initializer3);
+          parseSemicolonAfterPropertyName(name2, type, initializer3);
           const node = factory2.createPropertyDeclaration(
             modifiers,
-            name,
+            name2,
             questionToken || exclamationToken,
             type,
             initializer3
@@ -55823,7 +55823,7 @@ ${lanes.join("\n")}
             42
             /* AsteriskToken */
           );
-          const name = parsePropertyName();
+          const name2 = parsePropertyName();
           const questionToken = parseOptionalToken(
             58
             /* QuestionToken */
@@ -55834,17 +55834,17 @@ ${lanes.join("\n")}
               hasJSDoc,
               modifiers,
               asteriskToken,
-              name,
+              name2,
               questionToken,
               /*exclamationToken*/
               void 0,
               Diagnostics.or_expected
             );
           }
-          return parsePropertyDeclaration(pos, hasJSDoc, modifiers, name, questionToken);
+          return parsePropertyDeclaration(pos, hasJSDoc, modifiers, name2, questionToken);
         }
         function parseAccessorDeclaration(pos, hasJSDoc, modifiers, kind, flags2) {
-          const name = parsePropertyName();
+          const name2 = parsePropertyName();
           const typeParameters = parseTypeParameters();
           const parameters = parseParameters(
             0
@@ -55856,7 +55856,7 @@ ${lanes.join("\n")}
             false
           );
           const body = parseFunctionBlockOrSemicolon(flags2);
-          const node = kind === 178 ? factory2.createGetAccessorDeclaration(modifiers, name, parameters, type, body) : factory2.createSetAccessorDeclaration(modifiers, name, parameters, body);
+          const node = kind === 178 ? factory2.createGetAccessorDeclaration(modifiers, name2, parameters, type, body) : factory2.createSetAccessorDeclaration(modifiers, name2, parameters, body);
           node.typeParameters = typeParameters;
           if (isSetAccessorDeclaration(node)) node.type = type;
           return withJSDoc(finishNode(node, pos), hasJSDoc);
@@ -56079,7 +56079,7 @@ ${lanes.join("\n")}
             }
           }
           if (modifiers) {
-            const name = createMissingNode(
+            const name2 = createMissingNode(
               80,
               /*reportAtCurrentPosition*/
               true,
@@ -56089,7 +56089,7 @@ ${lanes.join("\n")}
               pos,
               hasJSDoc,
               modifiers,
-              name,
+              name2,
               /*questionToken*/
               void 0
             );
@@ -56147,7 +56147,7 @@ ${lanes.join("\n")}
             86
             /* ClassKeyword */
           );
-          const name = parseNameOfClassDeclarationOrExpression();
+          const name2 = parseNameOfClassDeclarationOrExpression();
           const typeParameters = parseTypeParameters();
           if (some(modifiers, isExportModifier)) setAwaitContext(
             /*value*/
@@ -56168,7 +56168,7 @@ ${lanes.join("\n")}
             members = createMissingList();
           }
           setAwaitContext(savedAwaitContext);
-          const node = kind === 264 ? factory2.createClassDeclaration(modifiers, name, typeParameters, heritageClauses, members) : factory2.createClassExpression(modifiers, name, typeParameters, heritageClauses, members);
+          const node = kind === 264 ? factory2.createClassDeclaration(modifiers, name2, typeParameters, heritageClauses, members) : factory2.createClassExpression(modifiers, name2, typeParameters, heritageClauses, members);
           return withJSDoc(finishNode(node, pos), hasJSDoc);
         }
         function parseNameOfClassDeclarationOrExpression() {
@@ -56223,11 +56223,11 @@ ${lanes.join("\n")}
             120
             /* InterfaceKeyword */
           );
-          const name = parseIdentifier();
+          const name2 = parseIdentifier();
           const typeParameters = parseTypeParameters();
           const heritageClauses = parseHeritageClauses();
           const members = parseObjectTypeMembers();
-          const node = factory2.createInterfaceDeclaration(modifiers, name, typeParameters, heritageClauses, members);
+          const node = factory2.createInterfaceDeclaration(modifiers, name2, typeParameters, heritageClauses, members);
           return withJSDoc(finishNode(node, pos), hasJSDoc);
         }
         function parseTypeAliasDeclaration(pos, hasJSDoc, modifiers) {
@@ -56238,7 +56238,7 @@ ${lanes.join("\n")}
           if (scanner2.hasPrecedingLineBreak()) {
             parseErrorAtCurrentToken(Diagnostics.Line_break_not_permitted_here);
           }
-          const name = parseIdentifier();
+          const name2 = parseIdentifier();
           const typeParameters = parseTypeParameters();
           parseExpected(
             64
@@ -56246,22 +56246,22 @@ ${lanes.join("\n")}
           );
           const type = token() === 141 && tryParse(parseKeywordAndNoDot) || parseType();
           parseSemicolon();
-          const node = factory2.createTypeAliasDeclaration(modifiers, name, typeParameters, type);
+          const node = factory2.createTypeAliasDeclaration(modifiers, name2, typeParameters, type);
           return withJSDoc(finishNode(node, pos), hasJSDoc);
         }
         function parseEnumMember() {
           const pos = getNodePos();
           const hasJSDoc = hasPrecedingJSDocComment();
-          const name = parsePropertyName();
+          const name2 = parsePropertyName();
           const initializer3 = allowInAnd(parseInitializer);
-          return withJSDoc(finishNode(factory2.createEnumMember(name, initializer3), pos), hasJSDoc);
+          return withJSDoc(finishNode(factory2.createEnumMember(name2, initializer3), pos), hasJSDoc);
         }
         function parseEnumDeclaration(pos, hasJSDoc, modifiers) {
           parseExpected(
             94
             /* EnumKeyword */
           );
-          const name = parseIdentifier();
+          const name2 = parseIdentifier();
           let members;
           if (parseExpected(
             19
@@ -56275,7 +56275,7 @@ ${lanes.join("\n")}
           } else {
             members = createMissingList();
           }
-          const node = factory2.createEnumDeclaration(modifiers, name, members);
+          const node = factory2.createEnumDeclaration(modifiers, name2, members);
           return withJSDoc(finishNode(node, pos), hasJSDoc);
         }
         function parseModuleBlock() {
@@ -56297,7 +56297,7 @@ ${lanes.join("\n")}
         }
         function parseModuleOrNamespaceDeclaration(pos, hasJSDoc, modifiers, flags2) {
           const namespaceFlag = flags2 & 32;
-          const name = flags2 & 8 ? parseIdentifierName() : parseIdentifier();
+          const name2 = flags2 & 8 ? parseIdentifierName() : parseIdentifier();
           const body = parseOptional(
             25
             /* DotToken */
@@ -56309,18 +56309,18 @@ ${lanes.join("\n")}
             void 0,
             8 | namespaceFlag
           ) : parseModuleBlock();
-          const node = factory2.createModuleDeclaration(modifiers, name, body, flags2);
+          const node = factory2.createModuleDeclaration(modifiers, name2, body, flags2);
           return withJSDoc(finishNode(node, pos), hasJSDoc);
         }
         function parseAmbientExternalModuleDeclaration(pos, hasJSDoc, modifiersIn) {
           let flags2 = 0;
-          let name;
+          let name2;
           if (token() === 162) {
-            name = parseIdentifier();
+            name2 = parseIdentifier();
             flags2 |= 2048;
           } else {
-            name = parseLiteralNode();
-            name.text = internIdentifier(name.text);
+            name2 = parseLiteralNode();
+            name2.text = internIdentifier(name2.text);
           }
           let body;
           if (token() === 19) {
@@ -56328,7 +56328,7 @@ ${lanes.join("\n")}
           } else {
             parseSemicolon();
           }
-          const node = factory2.createModuleDeclaration(modifiersIn, name, body, flags2);
+          const node = factory2.createModuleDeclaration(modifiersIn, name2, body, flags2);
           return withJSDoc(finishNode(node, pos), hasJSDoc);
         }
         function parseModuleDeclaration(pos, hasJSDoc, modifiersIn) {
@@ -56372,9 +56372,9 @@ ${lanes.join("\n")}
             145
             /* NamespaceKeyword */
           );
-          const name = parseIdentifier();
+          const name2 = parseIdentifier();
           parseSemicolon();
-          const node = factory2.createNamespaceExportDeclaration(name);
+          const node = factory2.createNamespaceExportDeclaration(name2);
           node.modifiers = modifiers;
           return withJSDoc(finishNode(node, pos), hasJSDoc);
         }
@@ -56440,7 +56440,7 @@ ${lanes.join("\n")}
         }
         function parseImportAttribute() {
           const pos = getNodePos();
-          const name = tokenIsIdentifierOrKeyword(token()) ? parseIdentifierName() : parseLiteralLikeNode(
+          const name2 = tokenIsIdentifierOrKeyword(token()) ? parseIdentifierName() : parseLiteralLikeNode(
             11
             /* StringLiteral */
           );
@@ -56452,7 +56452,7 @@ ${lanes.join("\n")}
             /*allowReturnTypeInArrowFunction*/
             true
           );
-          return finishNode(factory2.createImportAttribute(name, value), pos);
+          return finishNode(factory2.createImportAttribute(name2, value), pos);
         }
         function parseImportAttributes(token2, skipKeyword) {
           const pos = getNodePos();
@@ -56579,8 +56579,8 @@ ${lanes.join("\n")}
             130
             /* AsKeyword */
           );
-          const name = parseIdentifier();
-          return finishNode(factory2.createNamespaceImport(name), pos);
+          const name2 = parseIdentifier();
+          return finishNode(factory2.createNamespaceImport(name2), pos);
         }
         function canParseModuleExportName() {
           return tokenIsIdentifierOrKeyword(token()) || token() === 11;
@@ -56626,8 +56626,8 @@ ${lanes.join("\n")}
           let isTypeOnly = false;
           let propertyName2;
           let canParseAsKeyword = true;
-          let name = parseModuleExportName(parseIdentifierName);
-          if (name.kind === 80 && name.escapedText === "type") {
+          let name2 = parseModuleExportName(parseIdentifierName);
+          if (name2.kind === 80 && name2.escapedText === "type") {
             if (token() === 130) {
               const firstAs = parseIdentifierName();
               if (token() === 130) {
@@ -56635,47 +56635,47 @@ ${lanes.join("\n")}
                 if (canParseModuleExportName()) {
                   isTypeOnly = true;
                   propertyName2 = firstAs;
-                  name = parseModuleExportName(parseNameWithKeywordCheck);
+                  name2 = parseModuleExportName(parseNameWithKeywordCheck);
                   canParseAsKeyword = false;
                 } else {
-                  propertyName2 = name;
-                  name = secondAs;
+                  propertyName2 = name2;
+                  name2 = secondAs;
                   canParseAsKeyword = false;
                 }
               } else if (canParseModuleExportName()) {
-                propertyName2 = name;
+                propertyName2 = name2;
                 canParseAsKeyword = false;
-                name = parseModuleExportName(parseNameWithKeywordCheck);
+                name2 = parseModuleExportName(parseNameWithKeywordCheck);
               } else {
                 isTypeOnly = true;
-                name = firstAs;
+                name2 = firstAs;
               }
             } else if (canParseModuleExportName()) {
               isTypeOnly = true;
-              name = parseModuleExportName(parseNameWithKeywordCheck);
+              name2 = parseModuleExportName(parseNameWithKeywordCheck);
             }
           }
           if (canParseAsKeyword && token() === 130) {
-            propertyName2 = name;
+            propertyName2 = name2;
             parseExpected(
               130
               /* AsKeyword */
             );
-            name = parseModuleExportName(parseNameWithKeywordCheck);
+            name2 = parseModuleExportName(parseNameWithKeywordCheck);
           }
           if (kind === 277) {
-            if (name.kind !== 80) {
-              parseErrorAt(skipTrivia(sourceText, name.pos), name.end, Diagnostics.Identifier_expected);
-              name = setTextRangePosEnd(createMissingNode(
+            if (name2.kind !== 80) {
+              parseErrorAt(skipTrivia(sourceText, name2.pos), name2.end, Diagnostics.Identifier_expected);
+              name2 = setTextRangePosEnd(createMissingNode(
                 80,
                 /*reportAtCurrentPosition*/
                 false
-              ), name.pos, name.pos);
+              ), name2.pos, name2.pos);
             } else if (checkIdentifierIsKeyword) {
               parseErrorAt(checkIdentifierStart, checkIdentifierEnd, Diagnostics.Identifier_expected);
             }
           }
-          const node = kind === 277 ? factory2.createImportSpecifier(isTypeOnly, propertyName2, name) : factory2.createExportSpecifier(isTypeOnly, propertyName2, name);
+          const node = kind === 277 ? factory2.createImportSpecifier(isTypeOnly, propertyName2, name2) : factory2.createExportSpecifier(isTypeOnly, propertyName2, name2);
           return finishNode(node, pos);
           function parseNameWithKeywordCheck() {
             checkIdentifierIsKeyword = isKeyword(token()) && !isIdentifier22();
@@ -57334,24 +57334,24 @@ ${lanes.join("\n")}
               }
               nextTokenJSDoc();
               skipWhitespace();
-              const name = parseJSDocLinkName();
+              const name2 = parseJSDocLinkName();
               const text = [];
               while (token() !== 20 && token() !== 4 && token() !== 1) {
                 text.push(scanner2.getTokenText());
                 nextTokenJSDoc();
               }
               const create = linkType === "link" ? factory2.createJSDocLink : linkType === "linkcode" ? factory2.createJSDocLinkCode : factory2.createJSDocLinkPlain;
-              return finishNode(create(name, text.join("")), start2, scanner2.getTokenEnd());
+              return finishNode(create(name2, text.join("")), start2, scanner2.getTokenEnd());
             }
             function parseJSDocLinkName() {
               if (tokenIsIdentifierOrKeyword(token())) {
                 const pos = getNodePos();
-                let name = parseIdentifierName();
+                let name2 = parseIdentifierName();
                 while (parseOptional(
                   25
                   /* DotToken */
                 )) {
-                  name = finishNode(factory2.createQualifiedName(name, token() === 81 ? createMissingNode(
+                  name2 = finishNode(factory2.createQualifiedName(name2, token() === 81 ? createMissingNode(
                     80,
                     /*reportAtCurrentPosition*/
                     false
@@ -57360,9 +57360,9 @@ ${lanes.join("\n")}
                 while (token() === 81) {
                   reScanHashToken();
                   nextTokenJSDoc();
-                  name = finishNode(factory2.createJSDocMemberName(name, parseIdentifier()), pos);
+                  name2 = finishNode(factory2.createJSDocMemberName(name2, parseIdentifier()), pos);
                 }
-                return name;
+                return name2;
               }
               return void 0;
             }
@@ -57407,7 +57407,7 @@ ${lanes.join("\n")}
                 62
                 /* BacktickToken */
               );
-              const name = parseJSDocEntityName();
+              const name2 = parseJSDocEntityName();
               if (isBackquoted) {
                 parseExpectedTokenJSDoc(
                   62
@@ -57427,7 +57427,7 @@ ${lanes.join("\n")}
                   /* CloseBracketToken */
                 );
               }
-              return { name, isBracketed };
+              return { name: name2, isBracketed };
             }
             function isObjectOrObjectArrayTypeReference(node) {
               switch (node.kind) {
@@ -57443,26 +57443,26 @@ ${lanes.join("\n")}
               let typeExpression = tryParseTypeExpression();
               let isNameFirst = !typeExpression;
               skipWhitespaceOrAsterisk();
-              const { name, isBracketed } = parseBracketNameInPropertyAndParamTag();
+              const { name: name2, isBracketed } = parseBracketNameInPropertyAndParamTag();
               const indentText = skipWhitespaceOrAsterisk();
               if (isNameFirst && !lookAhead(parseJSDocLinkPrefix)) {
                 typeExpression = tryParseTypeExpression();
               }
               const comment = parseTrailingTagComments(start2, getNodePos(), indent3, indentText);
-              const nestedTypeLiteral = parseNestedTypeLiteral(typeExpression, name, target, indent3);
+              const nestedTypeLiteral = parseNestedTypeLiteral(typeExpression, name2, target, indent3);
               if (nestedTypeLiteral) {
                 typeExpression = nestedTypeLiteral;
                 isNameFirst = true;
               }
-              const result2 = target === 1 ? factory2.createJSDocPropertyTag(tagName, name, isBracketed, typeExpression, isNameFirst, comment) : factory2.createJSDocParameterTag(tagName, name, isBracketed, typeExpression, isNameFirst, comment);
+              const result2 = target === 1 ? factory2.createJSDocPropertyTag(tagName, name2, isBracketed, typeExpression, isNameFirst, comment) : factory2.createJSDocParameterTag(tagName, name2, isBracketed, typeExpression, isNameFirst, comment);
               return finishNode(result2, start2);
             }
-            function parseNestedTypeLiteral(typeExpression, name, target, indent3) {
+            function parseNestedTypeLiteral(typeExpression, name2, target, indent3) {
               if (typeExpression && isObjectOrObjectArrayTypeReference(typeExpression.type)) {
                 const pos = getNodePos();
                 let child;
                 let children;
-                while (child = tryParse(() => parseChildParameterOrPropertyTag(target, indent3, name))) {
+                while (child = tryParse(() => parseChildParameterOrPropertyTag(target, indent3, name2))) {
                   if (child.kind === 342 || child.kind === 349) {
                     children = append(children, child);
                   } else if (child.kind === 346) {
@@ -57600,8 +57600,8 @@ ${lanes.join("\n")}
                 25
                 /* DotToken */
               )) {
-                const name = parseJSDocIdentifierName();
-                node = finishNode(factoryCreatePropertyAccessExpression(node, name), pos);
+                const name2 = parseJSDocIdentifierName();
+                node = finishNode(factoryCreatePropertyAccessExpression(node, name2), pos);
               }
               return node;
             }
@@ -57765,7 +57765,7 @@ ${lanes.join("\n")}
             function parseChildPropertyTag(indent3) {
               return parseChildParameterOrPropertyTag(1, indent3);
             }
-            function parseChildParameterOrPropertyTag(target, indent3, name) {
+            function parseChildParameterOrPropertyTag(target, indent3, name2) {
               let canParseTag = true;
               let seenAsterisk = false;
               while (true) {
@@ -57773,7 +57773,7 @@ ${lanes.join("\n")}
                   case 60:
                     if (canParseTag) {
                       const child = tryParseChildTag(target, indent3);
-                      if (child && (child.kind === 342 || child.kind === 349) && name && (isIdentifier4(child.name) || !escapedTextsEqual(name, child.name.left))) {
+                      if (child && (child.kind === 342 || child.kind === 349) && name2 && (isIdentifier4(child.name) || !escapedTextsEqual(name2, child.name.left))) {
                         return false;
                       }
                       return child;
@@ -57847,7 +57847,7 @@ ${lanes.join("\n")}
                 /*permitConstAsModifier*/
                 true
               );
-              const name = parseJSDocIdentifierName(Diagnostics.Unexpected_token_A_type_parameter_name_was_expected_without_curly_braces);
+              const name2 = parseJSDocIdentifierName(Diagnostics.Unexpected_token_A_type_parameter_name_was_expected_without_curly_braces);
               let defaultType;
               if (isBracketed) {
                 skipWhitespace();
@@ -57861,12 +57861,12 @@ ${lanes.join("\n")}
                   /* CloseBracketToken */
                 );
               }
-              if (nodeIsMissing(name)) {
+              if (nodeIsMissing(name2)) {
                 return void 0;
               }
               return finishNode(factory2.createTypeParameterDeclaration(
                 modifiers,
-                name,
+                name2,
                 /*constraint*/
                 void 0,
                 defaultType
@@ -57915,7 +57915,7 @@ ${lanes.join("\n")}
                 25
                 /* DotToken */
               )) {
-                const name = parseJSDocIdentifierName();
+                const name2 = parseJSDocIdentifierName();
                 if (parseOptional(
                   23
                   /* OpenBracketToken */
@@ -57925,7 +57925,7 @@ ${lanes.join("\n")}
                     /* CloseBracketToken */
                   );
                 }
-                entity = createQualifiedName(entity, name);
+                entity = createQualifiedName(entity, name2);
               }
               return entity;
             }
@@ -58466,12 +58466,12 @@ ${lanes.join("\n")}
         });
       }
       var namedArgRegExCache = /* @__PURE__ */ new Map();
-      function getNamedArgRegEx(name) {
-        if (namedArgRegExCache.has(name)) {
-          return namedArgRegExCache.get(name);
+      function getNamedArgRegEx(name2) {
+        if (namedArgRegExCache.has(name2)) {
+          return namedArgRegExCache.get(name2);
         }
-        const result = new RegExp(`(\\s${name}\\s*=\\s*)(?:(?:'([^']*)')|(?:"([^"]*)"))`, "im");
-        namedArgRegExCache.set(name, result);
+        const result = new RegExp(`(\\s${name2}\\s*=\\s*)(?:(?:'([^']*)')|(?:"([^"]*)"))`, "im");
+        namedArgRegExCache.set(name2, result);
         return result;
       }
       var tripleSlashXMLCommentStartRegEx = /^\/\/\/\s*<(\S+)\s.*?\/>/m;
@@ -58479,8 +58479,8 @@ ${lanes.join("\n")}
       function extractPragmas(pragmas, range, text) {
         const tripleSlash = range.kind === 2 && tripleSlashXMLCommentStartRegEx.exec(text);
         if (tripleSlash) {
-          const name = tripleSlash[1].toLowerCase();
-          const pragma = commentPragmas[name];
+          const name2 = tripleSlash[1].toLowerCase();
+          const pragma = commentPragmas[name2];
           if (!pragma || !(pragma.kind & 1)) {
             return;
           }
@@ -58505,9 +58505,9 @@ ${lanes.join("\n")}
                 }
               }
             }
-            pragmas.push({ name, args: { arguments: argument, range } });
+            pragmas.push({ name: name2, args: { arguments: argument, range } });
           } else {
-            pragmas.push({ name, args: { arguments: {}, range } });
+            pragmas.push({ name: name2, args: { arguments: {}, range } });
           }
           return;
         }
@@ -58525,15 +58525,15 @@ ${lanes.join("\n")}
       }
       function addPragmaForMatch(pragmas, range, kind, match2) {
         if (!match2) return;
-        const name = match2[1].toLowerCase();
-        const pragma = commentPragmas[name];
+        const name2 = match2[1].toLowerCase();
+        const pragma = commentPragmas[name2];
         if (!pragma || !(pragma.kind & kind)) {
           return;
         }
         const args = match2[2];
         const argument = getNamedPragmaArguments(pragma, args);
         if (argument === "fail") return;
-        pragmas.push({ name, args: { arguments: argument, range } });
+        pragmas.push({ name: name2, args: { arguments: argument, range } });
         return;
       }
       function getNamedPragmaArguments(pragma, text) {
@@ -60919,29 +60919,29 @@ ${lanes.join("\n")}
       function serializeOptionBaseObject(options, { optionsNameMap }, pathOptions) {
         const result = /* @__PURE__ */ new Map();
         const getCanonicalFileName = pathOptions && createGetCanonicalFileName(pathOptions.useCaseSensitiveFileNames);
-        for (const name in options) {
-          if (hasProperty(options, name)) {
-            if (optionsNameMap.has(name) && (optionsNameMap.get(name).category === Diagnostics.Command_line_Options || optionsNameMap.get(name).category === Diagnostics.Output_Formatting)) {
+        for (const name2 in options) {
+          if (hasProperty(options, name2)) {
+            if (optionsNameMap.has(name2) && (optionsNameMap.get(name2).category === Diagnostics.Command_line_Options || optionsNameMap.get(name2).category === Diagnostics.Output_Formatting)) {
               continue;
             }
-            const value = options[name];
-            const optionDefinition = optionsNameMap.get(name.toLowerCase());
+            const value = options[name2];
+            const optionDefinition = optionsNameMap.get(name2.toLowerCase());
             if (optionDefinition) {
               Debug.assert(optionDefinition.type !== "listOrElement");
               const customTypeMap = getCustomTypeMapOfCommandLineOption(optionDefinition);
               if (!customTypeMap) {
                 if (pathOptions && optionDefinition.isFilePath) {
-                  result.set(name, getRelativePathFromFile(pathOptions.configFilePath, getNormalizedAbsolutePath(value, getDirectoryPath(pathOptions.configFilePath)), getCanonicalFileName));
+                  result.set(name2, getRelativePathFromFile(pathOptions.configFilePath, getNormalizedAbsolutePath(value, getDirectoryPath(pathOptions.configFilePath)), getCanonicalFileName));
                 } else if (pathOptions && optionDefinition.type === "list" && optionDefinition.element.isFilePath) {
-                  result.set(name, value.map((v) => getRelativePathFromFile(pathOptions.configFilePath, getNormalizedAbsolutePath(v, getDirectoryPath(pathOptions.configFilePath)), getCanonicalFileName)));
+                  result.set(name2, value.map((v) => getRelativePathFromFile(pathOptions.configFilePath, getNormalizedAbsolutePath(v, getDirectoryPath(pathOptions.configFilePath)), getCanonicalFileName)));
                 } else {
-                  result.set(name, value);
+                  result.set(name2, value);
                 }
               } else {
                 if (optionDefinition.type === "list") {
-                  result.set(name, value.map((element) => getNameOfCompilerOptionValue(element, customTypeMap)));
+                  result.set(name2, value.map((element) => getNameOfCompilerOptionValue(element, customTypeMap)));
                 } else {
-                  result.set(name, getNameOfCompilerOptionValue(value, customTypeMap));
+                  result.set(name2, getNameOfCompilerOptionValue(value, customTypeMap));
                 }
               }
             }
@@ -61141,11 +61141,11 @@ ${lanes.join("\n")}
       function convertToOptionsWithAbsolutePaths(options, toAbsolutePath) {
         const result = {};
         const optionsNameMap = getOptionsNameMap().optionsNameMap;
-        for (const name in options) {
-          if (hasProperty(options, name)) {
-            result[name] = convertToOptionValueWithAbsolutePaths(
-              optionsNameMap.get(name.toLowerCase()),
-              options[name],
+        for (const name2 in options) {
+          if (hasProperty(options, name2)) {
+            result[name2] = convertToOptionValueWithAbsolutePaths(
+              optionsNameMap.get(name2.toLowerCase()),
+              options[name2],
               toAbsolutePath
             );
           }
@@ -62771,10 +62771,10 @@ ${lanes.join("\n")}
           const path = toPath(directoryName2, currentDirectory, getCanonicalFileName);
           return getOrCreateCache(directoryToModuleNameMap, redirectedReference, path, () => createModeAwareCache());
         }
-        function getFromDirectoryCache(name, mode, directoryName2, redirectedReference) {
+        function getFromDirectoryCache(name2, mode, directoryName2, redirectedReference) {
           var _a3, _b;
           const path = toPath(directoryName2, currentDirectory, getCanonicalFileName);
-          return (_b = (_a3 = directoryToModuleNameMap.getMapOfCacheRedirects(redirectedReference)) == null ? void 0 : _a3.get(path)) == null ? void 0 : _b.get(name, mode);
+          return (_b = (_a3 = directoryToModuleNameMap.getMapOfCacheRedirects(redirectedReference)) == null ? void 0 : _a3.get(path)) == null ? void 0 : _b.get(name2, mode);
         }
       }
       function createModeAwareCacheKey(specifier, mode) {
@@ -64181,11 +64181,11 @@ ${lanes.join("\n")}
             );
           }
         }
-        function matchesPatternWithTrailer(target, name) {
+        function matchesPatternWithTrailer(target, name2) {
           if (endsWith(target, "*")) return false;
           const starPos = target.indexOf("*");
           if (starPos === -1) return false;
-          return startsWith(name, target.substring(0, starPos)) && endsWith(name, target.substring(starPos + 1));
+          return startsWith(name2, target.substring(0, starPos)) && endsWith(name2, target.substring(starPos + 1));
         }
       }
       function hasOneAsterisk(patternKey) {
@@ -64918,8 +64918,8 @@ ${lanes.join("\n")}
         return 1;
       }
       function getModuleInstanceStateForAliasTarget(specifier, visited) {
-        const name = specifier.propertyName || specifier.name;
-        if (name.kind !== 80) {
+        const name2 = specifier.propertyName || specifier.name;
+        if (name2.kind !== 80) {
           return 1;
         }
         let p = specifier.parent;
@@ -64928,7 +64928,7 @@ ${lanes.join("\n")}
             const statements = p.statements;
             let found;
             for (const statement of statements) {
-              if (nodeHasName(statement, name)) {
+              if (nodeHasName(statement, name2)) {
                 if (!statement.parent) {
                   setParent(statement, p);
                   setParentRecursive(
@@ -65079,9 +65079,9 @@ ${lanes.join("\n")}
             return !!file2.externalModuleIndicator;
           }
         }
-        function createSymbol(flags2, name) {
+        function createSymbol(flags2, name2) {
           symbolCount++;
-          return new Symbol48(flags2, name);
+          return new Symbol48(flags2, name2);
         }
         function addDeclarationToSymbol(symbol, node, symbolFlags) {
           symbol.flags |= symbolFlags;
@@ -65104,14 +65104,14 @@ ${lanes.join("\n")}
           if (node.kind === 278) {
             return node.isExportEquals ? "export=" : "default";
           }
-          const name = getNameOfDeclaration(node);
-          if (name) {
+          const name2 = getNameOfDeclaration(node);
+          if (name2) {
             if (isAmbientModule(node)) {
-              const moduleName = getTextOfIdentifierOrLiteral(name);
+              const moduleName = getTextOfIdentifierOrLiteral(name2);
               return isGlobalScopeAugmentation(node) ? "__global" : `"${moduleName}"`;
             }
-            if (name.kind === 168) {
-              const nameExpression = name.expression;
+            if (name2.kind === 168) {
+              const nameExpression = name2.expression;
               if (isStringOrNumericLiteralLike(nameExpression)) {
                 return escapeLeadingUnderscores(nameExpression.text);
               }
@@ -65121,18 +65121,18 @@ ${lanes.join("\n")}
                 Debug.fail("Only computed properties with literal names have declaration names");
               }
             }
-            if (isPrivateIdentifier(name)) {
+            if (isPrivateIdentifier(name2)) {
               const containingClass = getContainingClass(node);
               if (!containingClass) {
                 return void 0;
               }
               const containingClassSymbol = containingClass.symbol;
-              return getSymbolNameForPrivateIdentifier(containingClassSymbol, name.escapedText);
+              return getSymbolNameForPrivateIdentifier(containingClassSymbol, name2.escapedText);
             }
-            if (isJsxNamespacedName(name)) {
-              return getEscapedTextOfJsxNamespacedName(name);
+            if (isJsxNamespacedName(name2)) {
+              return getEscapedTextOfJsxNamespacedName(name2);
             }
-            return isPropertyNameLiteral(name) ? getEscapedTextOfIdentifierOrLiteral(name) : void 0;
+            return isPropertyNameLiteral(name2) ? getEscapedTextOfIdentifierOrLiteral(name2) : void 0;
           }
           switch (node.kind) {
             case 177:
@@ -65175,27 +65175,27 @@ ${lanes.join("\n")}
             2048
             /* Default */
           ) || isExportSpecifier(node) && moduleExportNameIsDefault(node.name);
-          const name = isComputedName ? "__computed" : isDefaultExport && parent3 ? "default" : getDeclarationName(node);
+          const name2 = isComputedName ? "__computed" : isDefaultExport && parent3 ? "default" : getDeclarationName(node);
           let symbol;
-          if (name === void 0) {
+          if (name2 === void 0) {
             symbol = createSymbol(
               0,
               "__missing"
               /* Missing */
             );
           } else {
-            symbol = symbolTable.get(name);
+            symbol = symbolTable.get(name2);
             if (includes & 2885600) {
-              classifiableNames.add(name);
+              classifiableNames.add(name2);
             }
             if (!symbol) {
-              symbolTable.set(name, symbol = createSymbol(0, name));
+              symbolTable.set(name2, symbol = createSymbol(0, name2));
               if (isReplaceableByMethod) symbol.isReplaceableByMethod = true;
             } else if (isReplaceableByMethod && !symbol.isReplaceableByMethod) {
               return symbol;
             } else if (symbol.flags & excludes) {
               if (symbol.isReplaceableByMethod) {
-                symbolTable.set(name, symbol = createSymbol(0, name));
+                symbolTable.set(name2, symbol = createSymbol(0, name2));
               } else if (!(includes & 3 && symbol.flags & 67108864)) {
                 if (isNamedDeclaration(node)) {
                   setParent(node.name, node);
@@ -65241,7 +65241,7 @@ ${lanes.join("\n")}
                 });
                 const diag2 = messageNeedsName ? createDiagnosticForNode2(declarationName, message, getDisplayName(node)) : createDiagnosticForNode2(declarationName, message);
                 file.bindDiagnostics.push(addRelatedInfo(diag2, ...relatedInformation));
-                symbol = createSymbol(0, name);
+                symbol = createSymbol(0, name2);
               }
             }
           }
@@ -65890,9 +65890,9 @@ ${lanes.join("\n")}
           currentFlow = unreachableFlow;
           hasFlowEffects = true;
         }
-        function findActiveLabel(name) {
+        function findActiveLabel(name2) {
           for (let label = activeLabelList; label; label = label.next) {
-            if (label.name === name) {
+            if (label.name === name2) {
               return label;
             }
           }
@@ -66262,9 +66262,9 @@ ${lanes.join("\n")}
           hasFlowEffects || (hasFlowEffects = saveHasFlowEffects);
         }
         function bindInitializedVariableFlow(node) {
-          const name = !isOmittedExpression(node) ? node.name : void 0;
-          if (isBindingPattern(name)) {
-            for (const child of name.elements) {
+          const name2 = !isOmittedExpression(node) ? node.name : void 0;
+          if (isBindingPattern(name2)) {
+            for (const child of name2.elements) {
               bindInitializedVariableFlow(child);
             }
           } else {
@@ -66593,8 +66593,8 @@ ${lanes.join("\n")}
         function bindJsxAttribute(node, symbolFlags, symbolExcludes) {
           return declareSymbolAndAddToSymbolTable(node, symbolFlags, symbolExcludes);
         }
-        function bindAnonymousDeclaration(node, symbolFlags, name) {
-          const symbol = createSymbol(symbolFlags, name);
+        function bindAnonymousDeclaration(node, symbolFlags, name2) {
+          const symbol = createSymbol(symbolFlags, name2);
           if (symbolFlags & (8 | 106500)) {
             symbol.parent = container.symbol;
           }
@@ -66797,11 +66797,11 @@ ${lanes.join("\n")}
         function isEvalOrArgumentsIdentifier(node) {
           return isIdentifier4(node) && (node.escapedText === "eval" || node.escapedText === "arguments");
         }
-        function checkStrictModeEvalOrArguments(contextNode, name) {
-          if (name && name.kind === 80) {
-            const identifier4 = name;
+        function checkStrictModeEvalOrArguments(contextNode, name2) {
+          if (name2 && name2.kind === 80) {
+            const identifier4 = name2;
             if (isEvalOrArgumentsIdentifier(identifier4)) {
-              const span = getErrorSpanForNode(file, name);
+              const span = getErrorSpanForNode(file, name2);
               file.bindDiagnostics.push(createFileDiagnostic(file, span.start, span.length, getStrictModeEvalOrArgumentsMessage(contextNode), idText(identifier4)));
             }
           }
@@ -67750,8 +67750,8 @@ ${lanes.join("\n")}
         function isTopLevelNamespaceAssignment(propertyAccess) {
           return isBinaryExpression2(propertyAccess.parent) ? getParentOfBinaryExpression(propertyAccess.parent).parent.kind === 308 : propertyAccess.parent.parent.kind === 308;
         }
-        function bindPropertyAssignment(name, propertyAccess, isPrototypeProperty, containerIsClass) {
-          let namespaceSymbol = lookupSymbolForPropertyAccess(name, blockScopeContainer) || lookupSymbolForPropertyAccess(name, container);
+        function bindPropertyAssignment(name2, propertyAccess, isPrototypeProperty, containerIsClass) {
+          let namespaceSymbol = lookupSymbolForPropertyAccess(name2, blockScopeContainer) || lookupSymbolForPropertyAccess(name2, container);
           const isToplevel = isTopLevelNamespaceAssignment(propertyAccess);
           namespaceSymbol = bindPotentiallyMissingNamespaces(namespaceSymbol, propertyAccess.expression, isToplevel, isPrototypeProperty, containerIsClass);
           bindPotentiallyNewExpandoMemberToNamespace(propertyAccess, namespaceSymbol, isPrototypeProperty);
@@ -67793,11 +67793,11 @@ ${lanes.join("\n")}
             return action(e, lookupSymbolForPropertyAccess(e), parent3);
           } else {
             const s = forEachIdentifierInEntityName(e.expression, parent3, action);
-            const name = getNameOrArgument(e);
-            if (isPrivateIdentifier(name)) {
+            const name2 = getNameOrArgument(e);
+            if (isPrivateIdentifier(name2)) {
               Debug.fail("unexpected PrivateIdentifier");
             }
-            return action(name, s && s.exports && s.exports.get(getElementOrPropertyAccessName(e)), s);
+            return action(name2, s && s.exports && s.exports.get(getElementOrPropertyAccessName(e)), s);
           }
         }
         function bindCallExpression(node) {
@@ -68106,17 +68106,17 @@ ${lanes.join("\n")}
         }
         return 0;
       }
-      function lookupSymbolForName(container, name) {
+      function lookupSymbolForName(container, name2) {
         var _a3, _b, _c, _d;
-        const local = (_b = (_a3 = tryCast(container, canHaveLocals)) == null ? void 0 : _a3.locals) == null ? void 0 : _b.get(name);
+        const local = (_b = (_a3 = tryCast(container, canHaveLocals)) == null ? void 0 : _a3.locals) == null ? void 0 : _b.get(name2);
         if (local) {
           return local.exportSymbol ?? local;
         }
-        if (isSourceFile(container) && container.jsGlobalAugmentations && container.jsGlobalAugmentations.has(name)) {
-          return container.jsGlobalAugmentations.get(name);
+        if (isSourceFile(container) && container.jsGlobalAugmentations && container.jsGlobalAugmentations.has(name2)) {
+          return container.jsGlobalAugmentations.get(name2);
         }
         if (canHaveSymbol(container)) {
-          return (_d = (_c = container.symbol) == null ? void 0 : _c.exports) == null ? void 0 : _d.get(name);
+          return (_d = (_c = container.symbol) == null ? void 0 : _c.exports) == null ? void 0 : _d.get(name2);
         }
       }
       function createGetSymbolWalker(getRestTypeOfSignature, getTypePredicateOfSignature, getReturnTypeOfSignature, getBaseTypes, resolveStructuredTypeMembers, getTypeOfSymbol, getResolvedSymbol, getConstraintOfTypeParameter, getFirstIdentifier2, getTypeArguments) {
@@ -69687,17 +69687,17 @@ ${lanes.join("\n")}
           },
           getDeclaredTypeOfSymbol,
           getPropertiesOfType,
-          getPropertyOfType: (type, name) => getPropertyOfType(type, escapeLeadingUnderscores(name)),
-          getPrivateIdentifierPropertyOfType: (leftType, name, location3) => {
+          getPropertyOfType: (type, name2) => getPropertyOfType(type, escapeLeadingUnderscores(name2)),
+          getPrivateIdentifierPropertyOfType: (leftType, name2, location3) => {
             const node = getParseTreeNode(location3);
             if (!node) {
               return void 0;
             }
-            const propName = escapeLeadingUnderscores(name);
+            const propName = escapeLeadingUnderscores(name2);
             const lexicallyScopedIdentifier = lookupSymbolForPrivateIdentifierDeclaration(propName, node);
             return lexicallyScopedIdentifier ? getPrivateIdentifierPropertyOfType(leftType, lexicallyScopedIdentifier) : void 0;
           },
-          getTypeOfPropertyOfType: (type, name) => getTypeOfPropertyOfType(type, escapeLeadingUnderscores(name)),
+          getTypeOfPropertyOfType: (type, name2) => getTypeOfPropertyOfType(type, escapeLeadingUnderscores(name2)),
           getIndexInfoOfType: (type, kind) => getIndexInfoOfType(type, kind === 0 ? stringType2 : numberType2),
           getIndexInfosOfType,
           getIndexInfosOfIndexSymbol,
@@ -69895,8 +69895,8 @@ ${lanes.join("\n")}
             const node = getParseTreeNode(nodeIn, isParameter2);
             return node ? isOptionalParameter(node) : false;
           },
-          tryGetMemberInModuleExports: (name, symbol) => tryGetMemberInModuleExports(escapeLeadingUnderscores(name), symbol),
-          tryGetMemberInModuleExportsAndProperties: (name, symbol) => tryGetMemberInModuleExportsAndProperties(escapeLeadingUnderscores(name), symbol),
+          tryGetMemberInModuleExports: (name2, symbol) => tryGetMemberInModuleExports(escapeLeadingUnderscores(name2), symbol),
+          tryGetMemberInModuleExportsAndProperties: (name2, symbol) => tryGetMemberInModuleExportsAndProperties(escapeLeadingUnderscores(name2), symbol),
           tryFindAmbientModule: (moduleName) => tryFindAmbientModule(
             moduleName,
             /*withAugmentations*/
@@ -69956,15 +69956,15 @@ ${lanes.join("\n")}
           getAllPossiblePropertiesOfTypes,
           getSuggestedSymbolForNonexistentProperty,
           getSuggestedSymbolForNonexistentJSXAttribute,
-          getSuggestedSymbolForNonexistentSymbol: (location3, name, meaning) => getSuggestedSymbolForNonexistentSymbol(location3, escapeLeadingUnderscores(name), meaning),
+          getSuggestedSymbolForNonexistentSymbol: (location3, name2, meaning) => getSuggestedSymbolForNonexistentSymbol(location3, escapeLeadingUnderscores(name2), meaning),
           getSuggestedSymbolForNonexistentModule,
           getSuggestedSymbolForNonexistentClassMember,
           getBaseConstraintOfType,
           getDefaultFromTypeParameter: (type) => type && type.flags & 524288 ? getDefaultFromTypeParameter(type) : void 0,
-          resolveName(name, location3, meaning, excludeGlobals) {
+          resolveName(name2, location3, meaning, excludeGlobals) {
             return resolveName(
               location3,
-              escapeLeadingUnderscores(name),
+              escapeLeadingUnderscores(name2),
               meaning,
               /*nameNotFoundMessage*/
               void 0,
@@ -70814,20 +70814,20 @@ ${lanes.join("\n")}
           const diagnostic2 = deprecatedEntity ? createDiagnosticForNode(location3, Diagnostics.The_signature_0_of_1_is_deprecated, signatureString, deprecatedEntity) : createDiagnosticForNode(location3, Diagnostics._0_is_deprecated, signatureString);
           return addDeprecatedSuggestionWorker(declaration, diagnostic2);
         }
-        function createSymbol(flags2, name, checkFlags) {
+        function createSymbol(flags2, name2, checkFlags) {
           symbolCount++;
-          const symbol = new Symbol48(flags2 | 33554432, name);
+          const symbol = new Symbol48(flags2 | 33554432, name2);
           symbol.links = new SymbolLinks();
           symbol.links.checkFlags = checkFlags || 0;
           return symbol;
         }
-        function createParameter2(name, type) {
-          const symbol = createSymbol(1, name);
+        function createParameter2(name2, type) {
+          const symbol = createSymbol(1, name2);
           symbol.links.type = type;
           return symbol;
         }
-        function createProperty(name, type) {
-          const symbol = createSymbol(4, name);
+        function createProperty(name2, type) {
+          const symbol = createSymbol(4, name2);
           symbol.links.type = type;
           return symbol;
         }
@@ -71056,16 +71056,16 @@ ${lanes.join("\n")}
           }
         }
         function addUndefinedToGlobalsOrErrorOnRedeclaration() {
-          const name = undefinedSymbol.escapedName;
-          const targetSymbol = globals.get(name);
+          const name2 = undefinedSymbol.escapedName;
+          const targetSymbol = globals.get(name2);
           if (targetSymbol) {
             forEach(targetSymbol.declarations, (declaration) => {
               if (!isTypeDeclaration(declaration)) {
-                diagnostics.add(createDiagnosticForNode(declaration, Diagnostics.Declaration_name_conflicts_with_built_in_global_identifier_0, unescapeLeadingUnderscores(name)));
+                diagnostics.add(createDiagnosticForNode(declaration, Diagnostics.Declaration_name_conflicts_with_built_in_global_identifier_0, unescapeLeadingUnderscores(name2)));
               }
             });
           } else {
-            globals.set(name, undefinedSymbol);
+            globals.set(name2, undefinedSymbol);
           }
         }
         function getSymbolLinks(symbol) {
@@ -71077,9 +71077,9 @@ ${lanes.join("\n")}
           const nodeId2 = getNodeId(node);
           return nodeLinks[nodeId2] || (nodeLinks[nodeId2] = new NodeLinks());
         }
-        function getSymbol2(symbols, name, meaning) {
+        function getSymbol2(symbols, name2, meaning) {
           if (meaning) {
-            const symbol = getMergedSymbol(symbols.get(name));
+            const symbol = getMergedSymbol(symbols.get(name2));
             if (symbol) {
               if (symbol.flags & meaning) {
                 return symbol;
@@ -71287,25 +71287,25 @@ ${lanes.join("\n")}
         function setRequiresScopeChangeCache(node, value) {
           getNodeLinks(node).declarationRequiresScopeChange = value;
         }
-        function checkAndReportErrorForInvalidInitializer(errorLocation, name, propertyWithInvalidInitializer, result) {
+        function checkAndReportErrorForInvalidInitializer(errorLocation, name2, propertyWithInvalidInitializer, result) {
           if (!emitStandardClassFields) {
-            if (errorLocation && !result && checkAndReportErrorForMissingPrefix(errorLocation, name, name)) {
+            if (errorLocation && !result && checkAndReportErrorForMissingPrefix(errorLocation, name2, name2)) {
               return true;
             }
             error22(
               errorLocation,
               errorLocation && propertyWithInvalidInitializer.type && textRangeContainsPositionInclusive(propertyWithInvalidInitializer.type, errorLocation.pos) ? Diagnostics.Type_of_instance_member_variable_0_cannot_reference_identifier_1_declared_in_the_constructor : Diagnostics.Initializer_of_instance_member_variable_0_cannot_reference_identifier_1_declared_in_the_constructor,
               declarationNameToString(propertyWithInvalidInitializer.name),
-              diagnosticName(name)
+              diagnosticName(name2)
             );
             return true;
           }
           return false;
         }
         function onFailedToResolveSymbol(errorLocation, nameArg, meaning, nameNotFoundMessage) {
-          const name = isString(nameArg) ? nameArg : nameArg.escapedText;
+          const name2 = isString(nameArg) ? nameArg : nameArg.escapedText;
           addLazyDiagnostic(() => {
-            if (!errorLocation || errorLocation.parent.kind !== 325 && !checkAndReportErrorForMissingPrefix(errorLocation, name, nameArg) && !checkAndReportErrorForExtendingInterface(errorLocation) && !checkAndReportErrorForUsingTypeAsNamespace(errorLocation, name, meaning) && !checkAndReportErrorForExportingPrimitiveType(errorLocation, name) && !checkAndReportErrorForUsingNamespaceAsTypeOrValue(errorLocation, name, meaning) && !checkAndReportErrorForUsingTypeAsValue(errorLocation, name, meaning) && !checkAndReportErrorForUsingValueAsType(errorLocation, name, meaning)) {
+            if (!errorLocation || errorLocation.parent.kind !== 325 && !checkAndReportErrorForMissingPrefix(errorLocation, name2, nameArg) && !checkAndReportErrorForExtendingInterface(errorLocation) && !checkAndReportErrorForUsingTypeAsNamespace(errorLocation, name2, meaning) && !checkAndReportErrorForExportingPrimitiveType(errorLocation, name2) && !checkAndReportErrorForUsingNamespaceAsTypeOrValue(errorLocation, name2, meaning) && !checkAndReportErrorForUsingTypeAsValue(errorLocation, name2, meaning) && !checkAndReportErrorForUsingValueAsType(errorLocation, name2, meaning)) {
               let suggestion;
               let suggestedLib;
               if (nameArg) {
@@ -71315,7 +71315,7 @@ ${lanes.join("\n")}
                 }
               }
               if (!suggestedLib && suggestionCount < maximumSuggestionCount) {
-                suggestion = getSuggestedSymbolForNonexistentSymbol(errorLocation, name, meaning);
+                suggestion = getSuggestedSymbolForNonexistentSymbol(errorLocation, name2, meaning);
                 const isGlobalScopeAugmentationDeclaration = (suggestion == null ? void 0 : suggestion.valueDeclaration) && isAmbientModule(suggestion.valueDeclaration) && isGlobalScopeAugmentation(suggestion.valueDeclaration);
                 if (isGlobalScopeAugmentationDeclaration) {
                   suggestion = void 0;
@@ -71350,7 +71350,7 @@ ${lanes.join("\n")}
         function onSuccessfullyResolvedSymbol(errorLocation, result, meaning, lastLocation, associatedDeclarationForContainingInitializerOrBindingName, withinDeferredContext) {
           addLazyDiagnostic(() => {
             var _a3;
-            const name = result.escapedName;
+            const name2 = result.escapedName;
             const isInExternalModule = lastLocation && isSourceFile(lastLocation) && isExternalOrCommonJsModule(lastLocation);
             if (errorLocation && (meaning & 2 || (meaning & 32 || meaning & 384) && (meaning & 111551) === 111551)) {
               const exportOrLocalSymbol = getExportSymbolOfValueSymbolIfExported(result);
@@ -71361,7 +71361,7 @@ ${lanes.join("\n")}
             if (isInExternalModule && (meaning & 111551) === 111551 && !(errorLocation.flags & 16777216)) {
               const merged = getMergedSymbol(result);
               if (length2(merged.declarations) && every(merged.declarations, (d) => isNamespaceExportDeclaration(d) || isSourceFile(d) && !!d.symbol.globalExports)) {
-                errorOrSuggestion(!compilerOptions.allowUmdGlobalAccess, errorLocation, Diagnostics._0_refers_to_a_UMD_global_but_the_current_file_is_a_module_Consider_adding_an_import_instead, unescapeLeadingUnderscores(name));
+                errorOrSuggestion(!compilerOptions.allowUmdGlobalAccess, errorLocation, Diagnostics._0_refers_to_a_UMD_global_but_the_current_file_is_a_module_Consider_adding_an_import_instead, unescapeLeadingUnderscores(name2));
               }
             }
             if (associatedDeclarationForContainingInitializerOrBindingName && !withinDeferredContext && (meaning & 111551) === 111551) {
@@ -71381,7 +71381,7 @@ ${lanes.join("\n")}
               );
               if (typeOnlyDeclaration) {
                 const message = typeOnlyDeclaration.kind === 282 || typeOnlyDeclaration.kind === 279 || typeOnlyDeclaration.kind === 281 ? Diagnostics._0_cannot_be_used_as_a_value_because_it_was_exported_using_export_type : Diagnostics._0_cannot_be_used_as_a_value_because_it_was_imported_using_import_type;
-                const unescapedName = unescapeLeadingUnderscores(name);
+                const unescapedName = unescapeLeadingUnderscores(name2);
                 addTypeOnlyDeclarationRelatedInfo(
                   error22(errorLocation, message, unescapedName),
                   typeOnlyDeclaration,
@@ -71390,10 +71390,10 @@ ${lanes.join("\n")}
               }
             }
             if (compilerOptions.isolatedModules && result && isInExternalModule && (meaning & 111551) === 111551) {
-              const isGlobal = getSymbol2(globals, name, meaning) === result;
+              const isGlobal = getSymbol2(globals, name2, meaning) === result;
               const nonValueSymbol = isGlobal && isSourceFile(lastLocation) && lastLocation.locals && getSymbol2(
                 lastLocation.locals,
-                name,
+                name2,
                 ~111551
                 /* Value */
               );
@@ -71403,7 +71403,7 @@ ${lanes.join("\n")}
                   /* ImportEqualsDeclaration */
                 );
                 if (importDecl && !isTypeOnlyImportDeclaration2(importDecl)) {
-                  error22(importDecl, Diagnostics.Import_0_conflicts_with_global_value_used_in_this_file_so_must_be_declared_with_a_type_only_import_when_isolatedModules_is_enabled, unescapeLeadingUnderscores(name));
+                  error22(importDecl, Diagnostics.Import_0_conflicts_with_global_value_used_in_this_file_so_must_be_declared_with_a_type_only_import_when_isolatedModules_is_enabled, unescapeLeadingUnderscores(name2));
                 }
               }
             }
@@ -71423,8 +71423,8 @@ ${lanes.join("\n")}
         function diagnosticName(nameArg) {
           return isString(nameArg) ? unescapeLeadingUnderscores(nameArg) : declarationNameToString(nameArg);
         }
-        function checkAndReportErrorForMissingPrefix(errorLocation, name, nameArg) {
-          if (!isIdentifier4(errorLocation) || errorLocation.escapedText !== name || isTypeReferenceIdentifier(errorLocation) || isInTypeQuery(errorLocation)) {
+        function checkAndReportErrorForMissingPrefix(errorLocation, name2, nameArg) {
+          if (!isIdentifier4(errorLocation) || errorLocation.escapedText !== name2 || isTypeReferenceIdentifier(errorLocation) || isInTypeQuery(errorLocation)) {
             return false;
           }
           const container = getThisContainer(
@@ -71442,13 +71442,13 @@ ${lanes.join("\n")}
                 break;
               }
               const constructorType = getTypeOfSymbol(classSymbol);
-              if (getPropertyOfType(constructorType, name)) {
+              if (getPropertyOfType(constructorType, name2)) {
                 error22(errorLocation, Diagnostics.Cannot_find_name_0_Did_you_mean_the_static_member_1_0, diagnosticName(nameArg), symbolToString(classSymbol));
                 return true;
               }
               if (location3 === container && !isStatic(location3)) {
                 const instanceType = getDeclaredTypeOfSymbol(classSymbol).thisType;
-                if (getPropertyOfType(instanceType, name)) {
+                if (getPropertyOfType(instanceType, name2)) {
                   error22(errorLocation, Diagnostics.Cannot_find_name_0_Did_you_mean_the_instance_member_this_0, diagnosticName(nameArg));
                   return true;
                 }
@@ -71485,12 +71485,12 @@ ${lanes.join("\n")}
               return void 0;
           }
         }
-        function checkAndReportErrorForUsingTypeAsNamespace(errorLocation, name, meaning) {
+        function checkAndReportErrorForUsingTypeAsNamespace(errorLocation, name2, meaning) {
           const namespaceMeaning = 1920 | (isInJSFile(errorLocation) ? 111551 : 0);
           if (meaning === namespaceMeaning) {
             const symbol = resolveSymbol(resolveName(
               errorLocation,
-              name,
+              name2,
               788968 & ~namespaceMeaning,
               /*nameNotFoundMessage*/
               void 0,
@@ -71507,23 +71507,23 @@ ${lanes.join("\n")}
                   error22(
                     parent2,
                     Diagnostics.Cannot_access_0_1_because_0_is_a_type_but_not_a_namespace_Did_you_mean_to_retrieve_the_type_of_the_property_1_in_0_with_0_1,
-                    unescapeLeadingUnderscores(name),
+                    unescapeLeadingUnderscores(name2),
                     unescapeLeadingUnderscores(propName)
                   );
                   return true;
                 }
               }
-              error22(errorLocation, Diagnostics._0_only_refers_to_a_type_but_is_being_used_as_a_namespace_here, unescapeLeadingUnderscores(name));
+              error22(errorLocation, Diagnostics._0_only_refers_to_a_type_but_is_being_used_as_a_namespace_here, unescapeLeadingUnderscores(name2));
               return true;
             }
           }
           return false;
         }
-        function checkAndReportErrorForUsingValueAsType(errorLocation, name, meaning) {
+        function checkAndReportErrorForUsingValueAsType(errorLocation, name2, meaning) {
           if (meaning & (788968 & ~1920)) {
             const symbol = resolveSymbol(resolveName(
               errorLocation,
-              name,
+              name2,
               ~788968 & 111551,
               /*nameNotFoundMessage*/
               void 0,
@@ -71531,44 +71531,44 @@ ${lanes.join("\n")}
               false
             ));
             if (symbol && !(symbol.flags & 1920)) {
-              error22(errorLocation, Diagnostics._0_refers_to_a_value_but_is_being_used_as_a_type_here_Did_you_mean_typeof_0, unescapeLeadingUnderscores(name));
+              error22(errorLocation, Diagnostics._0_refers_to_a_value_but_is_being_used_as_a_type_here_Did_you_mean_typeof_0, unescapeLeadingUnderscores(name2));
               return true;
             }
           }
           return false;
         }
-        function isPrimitiveTypeName(name) {
-          return name === "any" || name === "string" || name === "number" || name === "boolean" || name === "never" || name === "unknown";
+        function isPrimitiveTypeName(name2) {
+          return name2 === "any" || name2 === "string" || name2 === "number" || name2 === "boolean" || name2 === "never" || name2 === "unknown";
         }
-        function checkAndReportErrorForExportingPrimitiveType(errorLocation, name) {
-          if (isPrimitiveTypeName(name) && errorLocation.parent.kind === 282) {
-            error22(errorLocation, Diagnostics.Cannot_export_0_Only_local_declarations_can_be_exported_from_a_module, name);
+        function checkAndReportErrorForExportingPrimitiveType(errorLocation, name2) {
+          if (isPrimitiveTypeName(name2) && errorLocation.parent.kind === 282) {
+            error22(errorLocation, Diagnostics.Cannot_export_0_Only_local_declarations_can_be_exported_from_a_module, name2);
             return true;
           }
           return false;
         }
-        function checkAndReportErrorForUsingTypeAsValue(errorLocation, name, meaning) {
+        function checkAndReportErrorForUsingTypeAsValue(errorLocation, name2, meaning) {
           if (meaning & 111551) {
-            if (isPrimitiveTypeName(name)) {
+            if (isPrimitiveTypeName(name2)) {
               const grandparent = errorLocation.parent.parent;
               if (grandparent && grandparent.parent && isHeritageClause(grandparent)) {
                 const heritageKind = grandparent.token;
                 const containerKind = grandparent.parent.kind;
                 if (containerKind === 265 && heritageKind === 96) {
-                  error22(errorLocation, Diagnostics.An_interface_cannot_extend_a_primitive_type_like_0_It_can_only_extend_other_named_object_types, unescapeLeadingUnderscores(name));
+                  error22(errorLocation, Diagnostics.An_interface_cannot_extend_a_primitive_type_like_0_It_can_only_extend_other_named_object_types, unescapeLeadingUnderscores(name2));
                 } else if (isClassLike(grandparent.parent) && heritageKind === 96) {
-                  error22(errorLocation, Diagnostics.A_class_cannot_extend_a_primitive_type_like_0_Classes_can_only_extend_constructable_values, unescapeLeadingUnderscores(name));
+                  error22(errorLocation, Diagnostics.A_class_cannot_extend_a_primitive_type_like_0_Classes_can_only_extend_constructable_values, unescapeLeadingUnderscores(name2));
                 } else if (isClassLike(grandparent.parent) && heritageKind === 119) {
-                  error22(errorLocation, Diagnostics.A_class_cannot_implement_a_primitive_type_like_0_It_can_only_implement_other_named_object_types, unescapeLeadingUnderscores(name));
+                  error22(errorLocation, Diagnostics.A_class_cannot_implement_a_primitive_type_like_0_It_can_only_implement_other_named_object_types, unescapeLeadingUnderscores(name2));
                 }
               } else {
-                error22(errorLocation, Diagnostics._0_only_refers_to_a_type_but_is_being_used_as_a_value_here, unescapeLeadingUnderscores(name));
+                error22(errorLocation, Diagnostics._0_only_refers_to_a_type_but_is_being_used_as_a_value_here, unescapeLeadingUnderscores(name2));
               }
               return true;
             }
             const symbol = resolveSymbol(resolveName(
               errorLocation,
-              name,
+              name2,
               788968 & ~111551,
               /*nameNotFoundMessage*/
               void 0,
@@ -71577,8 +71577,8 @@ ${lanes.join("\n")}
             ));
             const allFlags = symbol && getSymbolFlags(symbol);
             if (symbol && allFlags !== void 0 && !(allFlags & 111551)) {
-              const rawName = unescapeLeadingUnderscores(name);
-              if (isES2015OrLaterConstructorName(name)) {
+              const rawName = unescapeLeadingUnderscores(name2);
+              if (isES2015OrLaterConstructorName(name2)) {
                 error22(errorLocation, Diagnostics._0_only_refers_to_a_type_but_is_being_used_as_a_value_here_Do_you_need_to_change_your_target_library_Try_changing_the_lib_compiler_option_to_es2015_or_later, rawName);
               } else if (maybeMappedType(errorLocation, symbol)) {
                 error22(errorLocation, Diagnostics._0_only_refers_to_a_type_but_is_being_used_as_a_value_here_Did_you_mean_to_use_1_in_0, rawName, rawName === "K" ? "P" : "K");
@@ -71615,11 +71615,11 @@ ${lanes.join("\n")}
           }
           return false;
         }
-        function checkAndReportErrorForUsingNamespaceAsTypeOrValue(errorLocation, name, meaning) {
+        function checkAndReportErrorForUsingNamespaceAsTypeOrValue(errorLocation, name2, meaning) {
           if (meaning & (111551 & ~788968)) {
             const symbol = resolveSymbol(resolveName(
               errorLocation,
-              name,
+              name2,
               1024,
               /*nameNotFoundMessage*/
               void 0,
@@ -71630,14 +71630,14 @@ ${lanes.join("\n")}
               error22(
                 errorLocation,
                 Diagnostics.Cannot_use_namespace_0_as_a_value,
-                unescapeLeadingUnderscores(name)
+                unescapeLeadingUnderscores(name2)
               );
               return true;
             }
           } else if (meaning & (788968 & ~111551)) {
             const symbol = resolveSymbol(resolveName(
               errorLocation,
-              name,
+              name2,
               1536,
               /*nameNotFoundMessage*/
               void 0,
@@ -71645,7 +71645,7 @@ ${lanes.join("\n")}
               false
             ));
             if (symbol) {
-              error22(errorLocation, Diagnostics.Cannot_use_namespace_0_as_a_type, unescapeLeadingUnderscores(name));
+              error22(errorLocation, Diagnostics.Cannot_use_namespace_0_as_a_type, unescapeLeadingUnderscores(name2));
               return true;
             }
           }
@@ -71711,8 +71711,8 @@ ${lanes.join("\n")}
         function getTargetOfImportEqualsDeclaration(node, dontResolveAlias) {
           const commonJSPropertyAccess = getCommonJSPropertyAccess(node);
           if (commonJSPropertyAccess) {
-            const name = getLeftmostAccessExpression(commonJSPropertyAccess.expression).arguments[0];
-            return isIdentifier4(commonJSPropertyAccess.name) ? resolveSymbol(getPropertyOfType(resolveExternalModuleTypeByLiteral(name), commonJSPropertyAccess.name.escapedText)) : void 0;
+            const name2 = getLeftmostAccessExpression(commonJSPropertyAccess.expression).arguments[0];
+            return isIdentifier4(commonJSPropertyAccess.name) ? resolveSymbol(getPropertyOfType(resolveExternalModuleTypeByLiteral(name2), commonJSPropertyAccess.name.escapedText)) : void 0;
           }
           if (isVariableDeclaration2(node) || node.moduleReference.kind === 284) {
             const immediate = resolveExternalModuleName(
@@ -71752,21 +71752,21 @@ ${lanes.join("\n")}
             const isExport = typeOnlyDeclaration.kind === 282 || typeOnlyDeclaration.kind === 279;
             const message = isExport ? Diagnostics.An_import_alias_cannot_reference_a_declaration_that_was_exported_using_export_type : Diagnostics.An_import_alias_cannot_reference_a_declaration_that_was_imported_using_import_type;
             const relatedMessage = isExport ? Diagnostics._0_was_exported_here : Diagnostics._0_was_imported_here;
-            const name = typeOnlyDeclaration.kind === 279 ? "*" : moduleExportNameTextUnescaped(typeOnlyDeclaration.name);
-            addRelatedInfo(error22(node.moduleReference, message), createDiagnosticForNode(typeOnlyDeclaration, relatedMessage, name));
+            const name2 = typeOnlyDeclaration.kind === 279 ? "*" : moduleExportNameTextUnescaped(typeOnlyDeclaration.name);
+            addRelatedInfo(error22(node.moduleReference, message), createDiagnosticForNode(typeOnlyDeclaration, relatedMessage, name2));
           }
         }
-        function resolveExportByName(moduleSymbol, name, sourceNode, dontResolveAlias) {
+        function resolveExportByName(moduleSymbol, name2, sourceNode, dontResolveAlias) {
           const exportValue = moduleSymbol.exports.get(
             "export="
             /* ExportEquals */
           );
           const exportSymbol = exportValue ? getPropertyOfType(
             getTypeOfSymbol(exportValue),
-            name,
+            name2,
             /*skipObjectFunctionPropertyAugment*/
             true
-          ) : moduleSymbol.exports.get(name);
+          ) : moduleSymbol.exports.get(name2);
           const resolved = resolveSymbol(exportSymbol, dontResolveAlias);
           markSymbolOfAliasDeclarationIfTypeOnly(
             sourceNode,
@@ -72063,11 +72063,11 @@ ${lanes.join("\n")}
             return resolved;
           }
         }
-        function getPropertyOfVariable(symbol, name) {
+        function getPropertyOfVariable(symbol, name2) {
           if (symbol.flags & 3) {
             const typeAnnotation = symbol.valueDeclaration.type;
             if (typeAnnotation) {
-              return resolveSymbol(getPropertyOfType(getTypeFromTypeNode(typeAnnotation), name));
+              return resolveSymbol(getPropertyOfType(getTypeFromTypeNode(typeAnnotation), name2));
             }
           }
         }
@@ -72075,11 +72075,11 @@ ${lanes.join("\n")}
           var _a3;
           const moduleSpecifier = getExternalModuleRequireArgument(node) || node.moduleSpecifier;
           const moduleSymbol = resolveExternalModuleName(node, moduleSpecifier);
-          const name = !isPropertyAccessExpression3(specifier) && specifier.propertyName || specifier.name;
-          if (!isIdentifier4(name) && name.kind !== 11) {
+          const name2 = !isPropertyAccessExpression3(specifier) && specifier.propertyName || specifier.name;
+          if (!isIdentifier4(name2) && name2.kind !== 11) {
             return void 0;
           }
-          const nameText = moduleExportNameTextEscaped(name);
+          const nameText = moduleExportNameTextEscaped(name2);
           const suppressInteropError = nameText === "default" && allowSyntheticDefaultImports;
           const targetSymbol = resolveESModuleSymbol(
             moduleSymbol,
@@ -72089,7 +72089,7 @@ ${lanes.join("\n")}
             suppressInteropError
           );
           if (targetSymbol) {
-            if (nameText || name.kind === 11) {
+            if (nameText || name2.kind === 11) {
               if (isShorthandAmbientModuleSymbol(moduleSymbol)) {
                 return moduleSymbol;
               }
@@ -72117,22 +72117,22 @@ ${lanes.join("\n")}
               }
               const symbol = symbolFromModule && symbolFromVariable && symbolFromModule !== symbolFromVariable ? combineValueAndTypeSymbols(symbolFromVariable, symbolFromModule) : symbolFromModule || symbolFromVariable;
               if (isImportOrExportSpecifier(specifier) && isOnlyImportableAsDefault(moduleSpecifier, moduleSymbol) && nameText !== "default") {
-                error22(name, Diagnostics.Named_imports_from_a_JSON_file_into_an_ECMAScript_module_are_not_allowed_when_module_is_set_to_0, ModuleKind[moduleKind]);
+                error22(name2, Diagnostics.Named_imports_from_a_JSON_file_into_an_ECMAScript_module_are_not_allowed_when_module_is_set_to_0, ModuleKind[moduleKind]);
               } else if (!symbol) {
-                errorNoModuleMemberSymbol(moduleSymbol, targetSymbol, node, name);
+                errorNoModuleMemberSymbol(moduleSymbol, targetSymbol, node, name2);
               }
               return symbol;
             }
           }
         }
-        function errorNoModuleMemberSymbol(moduleSymbol, targetSymbol, node, name) {
+        function errorNoModuleMemberSymbol(moduleSymbol, targetSymbol, node, name2) {
           var _a3;
           const moduleName = getFullyQualifiedName(moduleSymbol, node);
-          const declarationName = declarationNameToString(name);
-          const suggestion = isIdentifier4(name) ? getSuggestedSymbolForNonexistentModule(name, targetSymbol) : void 0;
+          const declarationName = declarationNameToString(name2);
+          const suggestion = isIdentifier4(name2) ? getSuggestedSymbolForNonexistentModule(name2, targetSymbol) : void 0;
           if (suggestion !== void 0) {
             const suggestionName = symbolToString(suggestion);
-            const diagnostic2 = error22(name, Diagnostics._0_has_no_exported_member_named_1_Did_you_mean_2, moduleName, declarationName, suggestionName);
+            const diagnostic2 = error22(name2, Diagnostics._0_has_no_exported_member_named_1_Did_you_mean_2, moduleName, declarationName, suggestionName);
             if (suggestion.valueDeclaration) {
               addRelatedInfo(diagnostic2, createDiagnosticForNode(suggestion.valueDeclaration, Diagnostics._0_is_declared_here, suggestionName));
             }
@@ -72142,19 +72142,19 @@ ${lanes.join("\n")}
               /* Default */
             )) {
               error22(
-                name,
+                name2,
                 Diagnostics.Module_0_has_no_exported_member_1_Did_you_mean_to_use_import_1_from_0_instead,
                 moduleName,
                 declarationName
               );
             } else {
-              reportNonExportedMember(node, name, declarationName, moduleSymbol, moduleName);
+              reportNonExportedMember(node, name2, declarationName, moduleSymbol, moduleName);
             }
           }
         }
-        function reportNonExportedMember(node, name, declarationName, moduleSymbol, moduleName) {
+        function reportNonExportedMember(node, name2, declarationName, moduleSymbol, moduleName) {
           var _a3, _b;
-          const localSymbol = (_b = (_a3 = tryCast(moduleSymbol.valueDeclaration, canHaveLocals)) == null ? void 0 : _a3.locals) == null ? void 0 : _b.get(moduleExportNameTextEscaped(name));
+          const localSymbol = (_b = (_a3 = tryCast(moduleSymbol.valueDeclaration, canHaveLocals)) == null ? void 0 : _a3.locals) == null ? void 0 : _b.get(moduleExportNameTextEscaped(name2));
           const exports2 = moduleSymbol.exports;
           if (localSymbol) {
             const exportedEqualsSymbol = exports2 == null ? void 0 : exports2.get(
@@ -72162,29 +72162,29 @@ ${lanes.join("\n")}
               /* ExportEquals */
             );
             if (exportedEqualsSymbol) {
-              getSymbolIfSameReference(exportedEqualsSymbol, localSymbol) ? reportInvalidImportEqualsExportMember(node, name, declarationName, moduleName) : error22(name, Diagnostics.Module_0_has_no_exported_member_1, moduleName, declarationName);
+              getSymbolIfSameReference(exportedEqualsSymbol, localSymbol) ? reportInvalidImportEqualsExportMember(node, name2, declarationName, moduleName) : error22(name2, Diagnostics.Module_0_has_no_exported_member_1, moduleName, declarationName);
             } else {
               const exportedSymbol = exports2 ? find(symbolsToArray(exports2), (symbol) => !!getSymbolIfSameReference(symbol, localSymbol)) : void 0;
-              const diagnostic2 = exportedSymbol ? error22(name, Diagnostics.Module_0_declares_1_locally_but_it_is_exported_as_2, moduleName, declarationName, symbolToString(exportedSymbol)) : error22(name, Diagnostics.Module_0_declares_1_locally_but_it_is_not_exported, moduleName, declarationName);
+              const diagnostic2 = exportedSymbol ? error22(name2, Diagnostics.Module_0_declares_1_locally_but_it_is_exported_as_2, moduleName, declarationName, symbolToString(exportedSymbol)) : error22(name2, Diagnostics.Module_0_declares_1_locally_but_it_is_not_exported, moduleName, declarationName);
               if (localSymbol.declarations) {
                 addRelatedInfo(diagnostic2, ...map(localSymbol.declarations, (decl, index) => createDiagnosticForNode(decl, index === 0 ? Diagnostics._0_is_declared_here : Diagnostics.and_here, declarationName)));
               }
             }
           } else {
-            error22(name, Diagnostics.Module_0_has_no_exported_member_1, moduleName, declarationName);
+            error22(name2, Diagnostics.Module_0_has_no_exported_member_1, moduleName, declarationName);
           }
         }
-        function reportInvalidImportEqualsExportMember(node, name, declarationName, moduleName) {
+        function reportInvalidImportEqualsExportMember(node, name2, declarationName, moduleName) {
           if (moduleKind >= 5) {
             const message = getESModuleInterop(compilerOptions) ? Diagnostics._0_can_only_be_imported_by_using_a_default_import : Diagnostics._0_can_only_be_imported_by_turning_on_the_esModuleInterop_flag_and_using_a_default_import;
-            error22(name, message, declarationName);
+            error22(name2, message, declarationName);
           } else {
             if (isInJSFile(node)) {
               const message = getESModuleInterop(compilerOptions) ? Diagnostics._0_can_only_be_imported_by_using_a_require_call_or_by_using_a_default_import : Diagnostics._0_can_only_be_imported_by_using_a_require_call_or_by_turning_on_the_esModuleInterop_flag_and_using_a_default_import;
-              error22(name, message, declarationName);
+              error22(name2, message, declarationName);
             } else {
               const message = getESModuleInterop(compilerOptions) ? Diagnostics._0_can_only_be_imported_by_using_import_1_require_2_or_a_default_import : Diagnostics._0_can_only_be_imported_by_using_import_1_require_2_or_by_turning_on_the_esModuleInterop_flag_and_using_a_default_import;
-              error22(name, message, declarationName, declarationName, moduleName);
+              error22(name2, message, declarationName, declarationName, moduleName);
             }
           }
         }
@@ -72199,9 +72199,9 @@ ${lanes.join("\n")}
           const root = isBindingElement(node) ? getRootDeclaration(node) : node.parent.parent.parent;
           const commonJSPropertyAccess = getCommonJSPropertyAccess(root);
           const resolved = getExternalModuleMember(root, commonJSPropertyAccess || node, dontResolveAlias);
-          const name = node.propertyName || node.name;
-          if (commonJSPropertyAccess && resolved && isIdentifier4(name)) {
-            return resolveSymbol(getPropertyOfType(getTypeOfSymbol(resolved), name.escapedText), dontResolveAlias);
+          const name2 = node.propertyName || node.name;
+          if (commonJSPropertyAccess && resolved && isIdentifier4(name2)) {
+            return resolveSymbol(getPropertyOfType(getTypeOfSymbol(resolved), name2.escapedText), dontResolveAlias);
           }
           markSymbolOfAliasDeclarationIfTypeOnly(
             node,
@@ -72233,18 +72233,18 @@ ${lanes.join("\n")}
           }
         }
         function getTargetOfExportSpecifier(node, meaning, dontResolveAlias) {
-          const name = node.propertyName || node.name;
-          if (moduleExportNameIsDefault(name)) {
+          const name2 = node.propertyName || node.name;
+          if (moduleExportNameIsDefault(name2)) {
             const specifier = getModuleSpecifierForImportOrExport(node);
             const moduleSymbol = specifier && resolveExternalModuleName(node, specifier);
             if (moduleSymbol) {
               return getTargetofModuleDefault(moduleSymbol, node, !!dontResolveAlias);
             }
           }
-          const resolved = node.parent.parent.moduleSpecifier ? getExternalModuleMember(node.parent.parent, node, dontResolveAlias) : name.kind === 11 ? void 0 : (
+          const resolved = node.parent.parent.moduleSpecifier ? getExternalModuleMember(node.parent.parent, node, dontResolveAlias) : name2.kind === 11 ? void 0 : (
             // Skip for invalid syntax like this: export { "x" }
             resolveEntityName(
-              name,
+              name2,
               meaning,
               /*ignoreErrors*/
               false,
@@ -72528,18 +72528,18 @@ ${lanes.join("\n")}
           }
           return symbol;
         }
-        function resolveEntityName(name, meaning, ignoreErrors, dontResolveAlias, location3) {
-          if (nodeIsMissing(name)) {
+        function resolveEntityName(name2, meaning, ignoreErrors, dontResolveAlias, location3) {
+          if (nodeIsMissing(name2)) {
             return void 0;
           }
-          const namespaceMeaning = 1920 | (isInJSFile(name) ? meaning & 111551 : 0);
+          const namespaceMeaning = 1920 | (isInJSFile(name2) ? meaning & 111551 : 0);
           let symbol;
-          if (name.kind === 80) {
-            const message = meaning === namespaceMeaning || nodeIsSynthesized(name) ? Diagnostics.Cannot_find_namespace_0 : getCannotFindNameDiagnosticForName(getFirstIdentifier(name));
-            const symbolFromJSPrototype = isInJSFile(name) && !nodeIsSynthesized(name) ? resolveEntityNameFromAssignmentDeclaration(name, meaning) : void 0;
+          if (name2.kind === 80) {
+            const message = meaning === namespaceMeaning || nodeIsSynthesized(name2) ? Diagnostics.Cannot_find_namespace_0 : getCannotFindNameDiagnosticForName(getFirstIdentifier(name2));
+            const symbolFromJSPrototype = isInJSFile(name2) && !nodeIsSynthesized(name2) ? resolveEntityNameFromAssignmentDeclaration(name2, meaning) : void 0;
             symbol = getMergedSymbol(resolveName(
-              location3 || name,
-              name,
+              location3 || name2,
+              name2,
               meaning,
               ignoreErrors || symbolFromJSPrototype ? void 0 : message,
               /*isUse*/
@@ -72550,9 +72550,9 @@ ${lanes.join("\n")}
             if (!symbol) {
               return getMergedSymbol(symbolFromJSPrototype);
             }
-          } else if (name.kind === 167 || name.kind === 212) {
-            const left = name.kind === 167 ? name.left : name.expression;
-            const right = name.kind === 167 ? name.right : name.name;
+          } else if (name2.kind === 167 || name2.kind === 212) {
+            const left = name2.kind === 167 ? name2.left : name2.expression;
+            const right = name2.kind === 167 ? name2.right : name2.name;
             let namespace = resolveEntityName(
               left,
               namespaceMeaning,
@@ -72589,7 +72589,7 @@ ${lanes.join("\n")}
                   error22(right, Diagnostics._0_has_no_exported_member_named_1_Did_you_mean_2, namespaceName, declarationName, symbolToString(suggestionForNonexistentModule));
                   return void 0;
                 }
-                const containingQualifiedName = isQualifiedName(name) && getContainingQualifiedNameNode(name);
+                const containingQualifiedName = isQualifiedName(name2) && getContainingQualifiedNameNode(name2);
                 const canSuggestTypeof = globalObjectType && meaning & 788968 && containingQualifiedName && !isTypeOfExpression(containingQualifiedName.parent) && tryGetQualifiedNameAsValue(containingQualifiedName);
                 if (canSuggestTypeof) {
                   error22(
@@ -72599,7 +72599,7 @@ ${lanes.join("\n")}
                   );
                   return void 0;
                 }
-                if (meaning & 1920 && isQualifiedName(name.parent)) {
+                if (meaning & 1920 && isQualifiedName(name2.parent)) {
                   const exportedTypeSymbol = getMergedSymbol(getSymbol2(
                     getExportsOfSymbol(namespace),
                     right.escapedText,
@@ -72608,10 +72608,10 @@ ${lanes.join("\n")}
                   ));
                   if (exportedTypeSymbol) {
                     error22(
-                      name.parent.right,
+                      name2.parent.right,
                       Diagnostics.Cannot_access_0_1_because_0_is_a_type_but_not_a_namespace_Did_you_mean_to_retrieve_the_type_of_the_property_1_in_0_with_0_1,
                       symbolToString(exportedTypeSymbol),
-                      unescapeLeadingUnderscores(name.parent.right.escapedText)
+                      unescapeLeadingUnderscores(name2.parent.right.escapedText)
                     );
                     return void 0;
                   }
@@ -72621,11 +72621,11 @@ ${lanes.join("\n")}
               return void 0;
             }
           } else {
-            Debug.assertNever(name, "Unknown entity name kind.");
+            Debug.assertNever(name2, "Unknown entity name kind.");
           }
-          if (!nodeIsSynthesized(name) && isEntityName(name) && (symbol.flags & 2097152 || name.parent.kind === 278)) {
+          if (!nodeIsSynthesized(name2) && isEntityName(name2) && (symbol.flags & 2097152 || name2.parent.kind === 278)) {
             markSymbolOfAliasDeclarationIfTypeOnly(
-              getAliasDeclarationFromName(name),
+              getAliasDeclarationFromName(name2),
               symbol,
               /*finalTarget*/
               void 0,
@@ -72635,13 +72635,13 @@ ${lanes.join("\n")}
           }
           return symbol.flags & meaning || dontResolveAlias ? symbol : resolveAlias(symbol);
         }
-        function resolveEntityNameFromAssignmentDeclaration(name, meaning) {
-          if (isJSDocTypeReference(name.parent)) {
-            const secondaryLocation = getAssignmentDeclarationLocation(name.parent);
+        function resolveEntityNameFromAssignmentDeclaration(name2, meaning) {
+          if (isJSDocTypeReference(name2.parent)) {
+            const secondaryLocation = getAssignmentDeclarationLocation(name2.parent);
             if (secondaryLocation) {
               return resolveName(
                 secondaryLocation,
-                name,
+                name2,
                 meaning,
                 /*nameNotFoundMessage*/
                 void 0,
@@ -72952,9 +72952,9 @@ ${lanes.join("\n")}
           if (merged.exports === void 0) {
             merged.exports = createSymbolTable();
           }
-          moduleSymbol.exports.forEach((s, name) => {
-            if (name === "export=") return;
-            merged.exports.set(name, merged.exports.has(name) ? mergeSymbol(merged.exports.get(name), s) : s);
+          moduleSymbol.exports.forEach((s, name2) => {
+            if (name2 === "export=") return;
+            merged.exports.set(name2, merged.exports.has(name2) ? mergeSymbol(merged.exports.get(name2), s) : s);
           });
           if (merged === exported) {
             getSymbolLinks(merged).resolvedExports = void 0;
@@ -73142,7 +73142,7 @@ ${lanes.join("\n")}
           moduleSymbol = resolveExternalModuleSymbol(moduleSymbol);
           const exports2 = visit(moduleSymbol) || emptySymbols;
           if (typeOnlyExportStarMap) {
-            nonTypeOnlyNames.forEach((name) => typeOnlyExportStarMap.delete(name));
+            nonTypeOnlyNames.forEach((name2) => typeOnlyExportStarMap.delete(name2));
           }
           return {
             exports: exports2,
@@ -73150,7 +73150,7 @@ ${lanes.join("\n")}
           };
           function visit(symbol, exportStar, isTypeOnly) {
             if (!isTypeOnly && (symbol == null ? void 0 : symbol.exports)) {
-              symbol.exports.forEach((_, name) => nonTypeOnlyNames.add(name));
+              symbol.exports.forEach((_, name2) => nonTypeOnlyNames.add(name2));
             }
             if (!(symbol && symbol.exports && pushIfUnique(visitedSymbols, symbol))) {
               return;
@@ -73395,10 +73395,10 @@ ${lanes.join("\n")}
           type.objectFlags = objectFlags | 524288 | 2097152 | 33554432 | 16777216;
           return type;
         }
-        function checkIntrinsicName(name, debug) {
-          const key = `${name},${debug ?? ""}`;
+        function checkIntrinsicName(name2, debug) {
+          const key = `${name2},${debug ?? ""}`;
           if (seenIntrinsicNames.has(key)) {
-            Debug.fail(`Duplicate intrinsic type name ${name}${debug ? ` (${debug})` : ""}; you may need to pass a name to createIntrinsicType.`);
+            Debug.fail(`Duplicate intrinsic type name ${name2}${debug ? ` (${debug})` : ""}; you may need to pass a name to createIntrinsicType.`);
           }
           seenIntrinsicNames.add(key);
         }
@@ -73418,8 +73418,8 @@ ${lanes.join("\n")}
         function createTypeParameter(symbol) {
           return createTypeWithSymbol(524288, symbol);
         }
-        function isReservedMemberName(name) {
-          return name.charCodeAt(0) === 95 && name.charCodeAt(1) === 95 && name.charCodeAt(2) !== 95 && name.charCodeAt(2) !== 64 && name.charCodeAt(2) !== 35;
+        function isReservedMemberName(name2) {
+          return name2.charCodeAt(0) === 95 && name2.charCodeAt(1) === 95 && name2.charCodeAt(2) !== 95 && name2.charCodeAt(2) !== 64 && name2.charCodeAt(2) !== 35;
         }
         function getNamedMembers(members, container) {
           if (!stableTypeOrdering) {
@@ -74191,8 +74191,8 @@ ${lanes.join("\n")}
             },
             getJsDocPropertyOverride(syntacticContext, jsDocTypeLiteral, jsDocProperty) {
               const context = syntacticContext;
-              const name = isIdentifier4(jsDocProperty.name) ? jsDocProperty.name : jsDocProperty.name.right;
-              const typeViaParent = getTypeOfPropertyOfType(getTypeFromTypeNode2(context, jsDocTypeLiteral), name.escapedText);
+              const name2 = isIdentifier4(jsDocProperty.name) ? jsDocProperty.name : jsDocProperty.name.right;
+              const typeViaParent = getTypeOfPropertyOfType(getTypeFromTypeNode2(context, jsDocTypeLiteral), name2.escapedText);
               const overrideTypeNode = typeViaParent && jsDocProperty.typeExpression && getTypeFromTypeNode2(context, jsDocProperty.typeExpression.type) !== typeViaParent ? typeToTypeNodeHelper(typeViaParent, context) : void 0;
               return overrideTypeNode;
             },
@@ -74223,8 +74223,8 @@ ${lanes.join("\n")}
             getModuleSpecifierOverride(syntacticContext, parent2, lit) {
               const context = syntacticContext;
               if (context.bundled || context.enclosingFile !== getSourceFileOfNode(lit)) {
-                let name = lit.text;
-                const originalName = name;
+                let name2 = lit.text;
+                const originalName = name2;
                 const nodeSymbol = getNodeLinks(parent2).resolvedSymbol;
                 const meaning = parent2.isTypeOf ? 111551 : 788968;
                 const parentSymbol = nodeSymbol && isSymbolAccessible(
@@ -74241,21 +74241,21 @@ ${lanes.join("\n")}
                   true
                 )[0];
                 if (parentSymbol && isExternalModuleSymbol(parentSymbol)) {
-                  name = getSpecifierForModuleSymbol(parentSymbol, context);
+                  name2 = getSpecifierForModuleSymbol(parentSymbol, context);
                 } else {
                   const targetFile = getExternalModuleFileFromDeclaration(parent2);
                   if (targetFile) {
-                    name = getSpecifierForModuleSymbol(targetFile.symbol, context);
+                    name2 = getSpecifierForModuleSymbol(targetFile.symbol, context);
                   }
                 }
-                if (name.includes("/node_modules/")) {
+                if (name2.includes("/node_modules/")) {
                   context.encounteredError = true;
                   if (context.tracker.reportLikelyUnsafeImportRequiredError) {
-                    context.tracker.reportLikelyUnsafeImportRequiredError(name, nodeSymbol ? unescapeLeadingUnderscores(nodeSymbol.escapedName) : void 0);
+                    context.tracker.reportLikelyUnsafeImportRequiredError(name2, nodeSymbol ? unescapeLeadingUnderscores(nodeSymbol.escapedName) : void 0);
                   }
                 }
-                if (name !== originalName) {
-                  return name;
+                if (name2 !== originalName) {
+                  return name2;
                 }
               }
             },
@@ -74455,8 +74455,8 @@ ${lanes.join("\n")}
           function symbolToNode(symbol, context, meaning) {
             if (context.internalFlags & 1) {
               if (symbol.valueDeclaration) {
-                const name = getNameOfDeclaration(symbol.valueDeclaration);
-                if (name && isComputedPropertyName(name)) return name;
+                const name2 = getNameOfDeclaration(symbol.valueDeclaration);
+                if (name2 && isComputedPropertyName(name2)) return name2;
               }
               const nameType = getSymbolLinks(symbol).nameType;
               if (nameType && nameType.flags & (32768 | 16384)) {
@@ -74909,10 +74909,10 @@ ${lanes.join("\n")}
                 return factory.createInferTypeNode(typeParameterToDeclarationWithConstraint(type, context, constraintNode));
               }
               if (context.flags & 4 && type.flags & 524288) {
-                const name2 = typeParameterToName(type, context);
-                context.approximateLength += idText(name2).length;
+                const name22 = typeParameterToName(type, context);
+                context.approximateLength += idText(name22).length;
                 return factory.createTypeReferenceNode(
-                  factory.createIdentifier(idText(name2)),
+                  factory.createIdentifier(idText(name22)),
                   /*typeArguments*/
                   void 0
                 );
@@ -74935,9 +74935,9 @@ ${lanes.join("\n")}
                   /* Type */
                 );
               }
-              const name = (type === markerSuperTypeForCheck || type === markerSubTypeForCheck) && varianceTypeParameter && varianceTypeParameter.symbol ? (type === markerSubTypeForCheck ? "sub-" : "super-") + symbolName(varianceTypeParameter.symbol) : "?";
+              const name2 = (type === markerSuperTypeForCheck || type === markerSubTypeForCheck) && varianceTypeParameter && varianceTypeParameter.symbol ? (type === markerSubTypeForCheck ? "sub-" : "super-") + symbolName(varianceTypeParameter.symbol) : "?";
               return factory.createTypeReferenceNode(
-                factory.createIdentifier(name),
+                factory.createIdentifier(name2),
                 /*typeArguments*/
                 void 0
               );
@@ -75016,8 +75016,8 @@ ${lanes.join("\n")}
               context.approximateLength += 15;
               if (context.flags & 4 && type2.root.isDistributive && !(type2.checkType.flags & 524288)) {
                 const newParam = createTypeParameter(createSymbol(262144, "T"));
-                const name = typeParameterToName(newParam, context);
-                const newTypeVariable = factory.createTypeReferenceNode(name);
+                const name2 = typeParameterToName(newParam, context);
+                const newTypeVariable = factory.createTypeReferenceNode(name2);
                 context.approximateLength += 37;
                 const newMapper = prependTypeMapping(type2.root.checkType, newParam, type2.mapper);
                 const saveInferTypeParameters2 = context.inferTypeParameters;
@@ -75034,7 +75034,7 @@ ${lanes.join("\n")}
                     factory.cloneNode(newTypeVariable.typeName)
                   )),
                   factory.createConditionalTypeNode(
-                    factory.createTypeReferenceNode(factory.cloneNode(name)),
+                    factory.createTypeReferenceNode(factory.cloneNode(name2)),
                     typeToTypeNodeHelper(type2.checkType, context),
                     factory.createConditionalTypeNode(newTypeVariable, extendsTypeNode2, trueTypeNode2, falseTypeNode2),
                     factory.createKeywordTypeNode(
@@ -75089,9 +75089,9 @@ ${lanes.join("\n")}
               if (isMappedTypeWithKeyofConstraintDeclaration(type2)) {
                 if (isHomomorphicMappedTypeWithNonHomomorphicInstantiation(type2) && context.flags & 4) {
                   const newConstraintParam = createTypeParameter(createSymbol(262144, "T"));
-                  const name = typeParameterToName(newConstraintParam, context);
+                  const name2 = typeParameterToName(newConstraintParam, context);
                   const target = type2.target;
-                  newTypeVariable = factory.createTypeReferenceNode(name);
+                  newTypeVariable = factory.createTypeReferenceNode(name2);
                   templateType = instantiateType(
                     getTemplateTypeFromMappedType(target),
                     makeArrayTypeMapper([getTypeParameterFromMappedType(target), getModifiersTypeFromMappedType(target)], [typeParameter, newConstraintParam])
@@ -75100,8 +75100,8 @@ ${lanes.join("\n")}
                 appropriateConstraintTypeNode = factory.createTypeOperatorNode(143, newTypeVariable || typeToTypeNodeHelper(getModifiersTypeFromMappedType(type2), context));
               } else if (needsModifierPreservingWrapper) {
                 const newParam = createTypeParameter(createSymbol(262144, "T"));
-                const name = typeParameterToName(newParam, context);
-                newTypeVariable = factory.createTypeReferenceNode(name);
+                const name2 = typeParameterToName(newParam, context);
+                newTypeVariable = factory.createTypeReferenceNode(name2);
                 appropriateConstraintTypeNode = newTypeVariable;
               } else {
                 appropriateConstraintTypeNode = typeToTypeNodeHelper(getConstraintTypeFromMappedType(type2), context);
@@ -75708,9 +75708,9 @@ ${lanes.join("\n")}
                 const decl = first(propertySymbol.declarations);
                 if (hasLateBindableName(decl)) {
                   if (isBinaryExpression2(decl)) {
-                    const name = getNameOfDeclaration(decl);
-                    if (name && isElementAccessExpression(name) && isPropertyAccessEntityNameExpression(name.argumentExpression)) {
-                      trackComputedName(name.argumentExpression, saveEnclosingDeclaration, context);
+                    const name2 = getNameOfDeclaration(decl);
+                    if (name2 && isElementAccessExpression(name2) && isPropertyAccessEntityNameExpression(name2.argumentExpression)) {
+                      trackComputedName(name2.argumentExpression, saveEnclosingDeclaration, context);
                     }
                   } else {
                     trackComputedName(decl.name.expression, saveEnclosingDeclaration, context);
@@ -75972,14 +75972,14 @@ ${lanes.join("\n")}
             return a === b || !!a.symbol && a.symbol === b.symbol || !!a.aliasSymbol && a.aliasSymbol === b.aliasSymbol;
           }
           function indexInfoToIndexSignatureDeclarationHelper(indexInfo, context, typeNode) {
-            const name = getNameFromIndexInfo(indexInfo) || "x";
+            const name2 = getNameFromIndexInfo(indexInfo) || "x";
             const indexerTypeNode = typeToTypeNodeHelper(indexInfo.keyType, context);
             const indexingParameter = factory.createParameterDeclaration(
               /*modifiers*/
               void 0,
               /*dotDotDotToken*/
               void 0,
-              name,
+              name2,
               /*questionToken*/
               void 0,
               indexerTypeNode,
@@ -75992,7 +75992,7 @@ ${lanes.join("\n")}
             if (!indexInfo.type && !(context.flags & 2097152)) {
               context.encounteredError = true;
             }
-            context.approximateLength += name.length + 4;
+            context.approximateLength += name2.length + 4;
             return factory.createIndexSignature(
               indexInfo.isReadonly ? [factory.createToken(
                 148
@@ -76143,8 +76143,8 @@ ${lanes.join("\n")}
               reportLikelyUnsafeImportRequiredError(specifier, symbolName2) {
                 markError(() => oldTracker.reportLikelyUnsafeImportRequiredError(specifier, symbolName2));
               },
-              reportNonSerializableProperty(name) {
-                markError(() => oldTracker.reportNonSerializableProperty(name));
+              reportNonSerializableProperty(name2) {
+                markError(() => oldTracker.reportNonSerializableProperty(name2));
               },
               reportPrivateInBaseOfClassExpression(propertyName2) {
                 markError(() => oldTracker.reportPrivateInBaseOfClassExpression(propertyName2));
@@ -76220,16 +76220,16 @@ ${lanes.join("\n")}
                 const locals = (existingFakeScope == null ? void 0 : existingFakeScope.locals) ?? createSymbolTable();
                 let newLocals;
                 let oldLocals;
-                addAll((name, symbol) => {
+                addAll((name2, symbol) => {
                   if (existingFakeScope) {
-                    const oldSymbol = locals.get(name);
+                    const oldSymbol = locals.get(name2);
                     if (!oldSymbol) {
-                      newLocals = append(newLocals, name);
+                      newLocals = append(newLocals, name2);
                     } else {
-                      oldLocals = append(oldLocals, { name, oldSymbol });
+                      oldLocals = append(oldLocals, { name: name2, oldSymbol });
                     }
                   }
-                  locals.set(name, symbol);
+                  locals.set(name2, symbol);
                 });
                 if (!existingFakeScope) {
                   const fakeScope = factory.createBlock(emptyArray);
@@ -76332,11 +76332,11 @@ ${lanes.join("\n")}
             const restoreFlags = saveRestoreFlags(context);
             context.flags &= ~512;
             const modifiers = factory.createModifiersFromModifierFlags(getTypeParameterModifiers(type));
-            const name = typeParameterToName(type, context);
+            const name2 = typeParameterToName(type, context);
             const defaultParameter = getDefaultFromTypeParameter(type);
             const defaultParameterNode = defaultParameter && typeToTypeNodeHelper(defaultParameter, context);
             restoreFlags();
-            return factory.createTypeParameterDeclaration(modifiers, name, constraintNode, defaultParameterNode);
+            return factory.createTypeParameterDeclaration(modifiers, name2, constraintNode, defaultParameterNode);
           }
           function typeToTypeNodeHelperWithPossibleReusableTypeNode(type, typeNode, context) {
             return !canPossiblyExpandType(type, context) && typeNode && getTypeFromTypeNode2(context, typeNode) === type && syntacticNodeBuilder.tryReuseExistingTypeNode(context, typeNode) || typeToTypeNodeHelper(type, context);
@@ -76385,7 +76385,7 @@ ${lanes.join("\n")}
               26
               /* DotDotDotToken */
             ) : void 0;
-            const name = parameterToParameterDeclarationName(parameterSymbol, parameterDeclaration, context);
+            const name2 = parameterToParameterDeclarationName(parameterSymbol, parameterDeclaration, context);
             const isOptional = parameterDeclaration && isOptionalParameter(parameterDeclaration) || getCheckFlags(parameterSymbol) & 16384;
             const questionToken = isOptional ? factory.createToken(
               58
@@ -76394,7 +76394,7 @@ ${lanes.join("\n")}
             const parameterNode = factory.createParameterDeclaration(
               modifiers,
               dotDotDotToken,
-              name,
+              name2,
               questionToken,
               parameterTypeNode,
               /*initializer*/
@@ -76452,7 +76452,7 @@ ${lanes.join("\n")}
           function trackComputedName(accessExpression, enclosingDeclaration, context) {
             if (!context.tracker.canTrackSymbol) return;
             const firstIdentifier = getFirstIdentifier(accessExpression);
-            const name = resolveName(
+            const name2 = resolveName(
               enclosingDeclaration,
               firstIdentifier.escapedText,
               111551 | 1048576,
@@ -76461,9 +76461,9 @@ ${lanes.join("\n")}
               /*isUse*/
               true
             );
-            if (name) {
+            if (name2) {
               context.tracker.trackSymbol(
-                name,
+                name2,
                 enclosingDeclaration,
                 111551
                 /* Value */
@@ -76780,20 +76780,20 @@ ${lanes.join("\n")}
               } else {
                 if (parent2 && getExportsOfSymbol(parent2)) {
                   const exports2 = getExportsOfSymbol(parent2);
-                  forEachEntry(exports2, (ex, name) => {
-                    if (getSymbolIfSameReference(ex, symbol2) && !isLateBoundName(name) && name !== "export=") {
-                      symbolName2 = unescapeLeadingUnderscores(name);
+                  forEachEntry(exports2, (ex, name2) => {
+                    if (getSymbolIfSameReference(ex, symbol2) && !isLateBoundName(name2) && name2 !== "export=") {
+                      symbolName2 = unescapeLeadingUnderscores(name2);
                       return true;
                     }
                   });
                 }
               }
               if (symbolName2 === void 0) {
-                const name = firstDefined(symbol2.declarations, getNameOfDeclaration);
-                if (name && isComputedPropertyName(name) && isEntityName(name.expression)) {
+                const name2 = firstDefined(symbol2.declarations, getNameOfDeclaration);
+                if (name2 && isComputedPropertyName(name2) && isEntityName(name2.expression)) {
                   const LHS = createAccessFromSymbolChain(chain2, index - 1, stopper);
                   if (isEntityName(LHS)) {
-                    return factory.createIndexedAccessTypeNode(factory.createParenthesizedType(factory.createTypeQueryNode(LHS)), factory.createTypeQueryNode(name.expression));
+                    return factory.createIndexedAccessTypeNode(factory.createParenthesizedType(factory.createTypeQueryNode(LHS)), factory.createTypeQueryNode(name2.expression));
                   }
                   return LHS;
                 }
@@ -76977,24 +76977,24 @@ ${lanes.join("\n")}
             }
           }
           function isStringNamed(d) {
-            const name = getNameOfDeclaration(d);
-            if (!name) {
+            const name2 = getNameOfDeclaration(d);
+            if (!name2) {
               return false;
             }
-            if (isComputedPropertyName(name)) {
-              const type = checkExpression(name.expression);
+            if (isComputedPropertyName(name2)) {
+              const type = checkExpression(name2.expression);
               return !!(type.flags & 12583968);
             }
-            if (isElementAccessExpression(name)) {
-              const type = checkExpression(name.argumentExpression);
+            if (isElementAccessExpression(name2)) {
+              const type = checkExpression(name2.argumentExpression);
               return !!(type.flags & 12583968);
             }
-            return isStringLiteral4(name);
+            return isStringLiteral4(name2);
           }
           function isSingleQuotedStringNamed(d) {
-            const name = getNameOfDeclaration(d);
-            return !!(name && isStringLiteral4(name) && (name.singleQuote || !nodeIsSynthesized(name) && startsWith(getTextOfNode(
-              name,
+            const name2 = getNameOfDeclaration(d);
+            return !!(name2 && isStringLiteral4(name2) && (name2.singleQuote || !nodeIsSynthesized(name2) && startsWith(getTextOfNode(
+              name2,
               /*includeTrivia*/
               false
             ), "'")));
@@ -77018,14 +77018,14 @@ ${lanes.join("\n")}
             const nameType = getSymbolLinks(symbol).nameType;
             if (nameType) {
               if (nameType.flags & 3072) {
-                const name = "" + nameType.value;
-                if (!isIdentifierText(name, getEmitScriptTarget(compilerOptions)) && (stringNamed || !isNumericLiteralName(name))) {
-                  return factory.createStringLiteral(name, !!singleQuote);
+                const name2 = "" + nameType.value;
+                if (!isIdentifierText(name2, getEmitScriptTarget(compilerOptions)) && (stringNamed || !isNumericLiteralName(name2))) {
+                  return factory.createStringLiteral(name2, !!singleQuote);
                 }
-                if (isNumericLiteralName(name) && startsWith(name, "-")) {
-                  return factory.createComputedPropertyName(factory.createPrefixUnaryExpression(41, factory.createNumericLiteral(-name)));
+                if (isNumericLiteralName(name2) && startsWith(name2, "-")) {
+                  return factory.createComputedPropertyName(factory.createPrefixUnaryExpression(41, factory.createNumericLiteral(-name2)));
                 }
-                return createPropertyNameNodeForIdentifierOrLiteral(name, getEmitScriptTarget(compilerOptions), singleQuote, stringNamed, isMethod);
+                return createPropertyNameNodeForIdentifierOrLiteral(name2, getEmitScriptTarget(compilerOptions), singleQuote, stringNamed, isMethod);
               }
               if (nameType.flags & 16384) {
                 return factory.createComputedPropertyName(symbolToExpression(
@@ -77250,10 +77250,10 @@ ${lanes.join("\n")}
             function attachSymbolToLeftmostIdentifier(node2) {
               if (node2 === leftmost) {
                 const type = getDeclaredTypeOfSymbol(sym);
-                const name = sym.flags & 262144 ? typeParameterToName(type, context) : factory.cloneNode(node2);
-                name.symbol = sym;
+                const name2 = sym.flags & 262144 ? typeParameterToName(type, context) : factory.cloneNode(node2);
+                name2.symbol = sym;
                 return setTextRange2(context, setEmitFlags(
-                  name,
+                  name2,
                   16777216
                   /* NoAsciiEscaping */
                 ), node2);
@@ -77345,7 +77345,7 @@ ${lanes.join("\n")}
               true
             );
             const serializePropertySymbolForInterfaceWorker = makeSerializePropertySymbol(
-              (mods, name, question, type) => factory.createPropertySignature(mods, name, question, type),
+              (mods, name2, question, type) => factory.createPropertySignature(mods, name2, question, type),
               174,
               /*useAccessors*/
               false
@@ -77390,8 +77390,8 @@ ${lanes.join("\n")}
               }
             };
             context.tracker = new SymbolTrackerImpl(context, tracker, oldcontext.tracker.moduleResolverHost);
-            forEachEntry(symbolTable, (symbol, name) => {
-              const baseName2 = unescapeLeadingUnderscores(name);
+            forEachEntry(symbolTable, (symbol, name2) => {
+              const baseName2 = unescapeLeadingUnderscores(name2);
               void getInternalSymbolName(symbol, baseName2);
             });
             let addingDeclare = !context.bundled;
@@ -77420,7 +77420,7 @@ ${lanes.join("\n")}
               let ns = nsIndex !== -1 ? statements[nsIndex] : void 0;
               if (ns && exportAssignment && exportAssignment.isExportEquals && isIdentifier4(exportAssignment.expression) && isIdentifier4(ns.name) && idText(ns.name) === idText(exportAssignment.expression) && ns.body && isModuleBlock(ns.body)) {
                 const excessExports = filter(statements, (s) => !!(getEffectiveModifierFlags(s) & 32));
-                const name = ns.name;
+                const name2 = ns.name;
                 let body = ns.body;
                 if (length2(excessExports)) {
                   ns = factory.updateModuleDeclaration(
@@ -77451,7 +77451,7 @@ ${lanes.join("\n")}
                   );
                   statements = [...statements.slice(0, nsIndex), ns, ...statements.slice(nsIndex + 1)];
                 }
-                if (!find(statements, (s) => s !== ns && nodeHasName(s, name))) {
+                if (!find(statements, (s) => s !== ns && nodeHasName(s, name2))) {
                   results = [];
                   const mixinExportFlag = !some(body.statements, (s) => hasSyntacticModifier(
                     s,
@@ -77516,9 +77516,9 @@ ${lanes.join("\n")}
                 const exportDecl = statements[index];
                 const replacements = mapDefined(exportDecl.exportClause.elements, (e) => {
                   if (!e.propertyName && e.name.kind !== 11) {
-                    const name = e.name;
+                    const name2 = e.name;
                     const indices = indicesOf(statements);
-                    const associatedIndices = filter(indices, (i) => nodeHasName(statements[i], name));
+                    const associatedIndices = filter(indices, (i) => nodeHasName(statements[i], name2));
                     if (length2(associatedIndices) && every(associatedIndices, (i) => canHaveExportModifier(statements[i]))) {
                       for (const index2 of associatedIndices) {
                         statements[index2] = addExportModifier(statements[index2]);
@@ -77660,7 +77660,7 @@ ${lanes.join("\n")}
                     serializeAsFunctionNamespaceMerge(type, symbol, localName, modifierFlags);
                   } else {
                     const flags2 = !(symbol.flags & 2) ? ((_c = symbol.parent) == null ? void 0 : _c.valueDeclaration) && isSourceFile((_d = symbol.parent) == null ? void 0 : _d.valueDeclaration) ? 2 : void 0 : isConstantVariable(symbol) ? 2 : 1;
-                    const name = needsPostExportDefault || !(symbol.flags & 4) ? localName : getUnusedName(localName, symbol);
+                    const name2 = needsPostExportDefault || !(symbol.flags & 4) ? localName : getUnusedName(localName, symbol);
                     let textRange = symbol.declarations && find(symbol.declarations, (d) => isVariableDeclaration2(d));
                     if (textRange && isVariableDeclarationList(textRange.parent) && textRange.parent.declarations.length === 1) {
                       textRange = textRange.parent.parent;
@@ -77699,7 +77699,7 @@ ${lanes.join("\n")}
                           void 0,
                           factory.createVariableDeclarationList([
                             factory.createVariableDeclaration(
-                              name,
+                              name2,
                               /*exclamationToken*/
                               void 0,
                               serializeTypeForDeclaration(
@@ -77714,10 +77714,10 @@ ${lanes.join("\n")}
                         ),
                         textRange
                       );
-                      context.approximateLength += 7 + name.length;
-                      addResult(statement, name !== localName ? modifierFlags & ~32 : modifierFlags);
-                      if (name !== localName && !isPrivate) {
-                        context.approximateLength += 16 + name.length + localName.length;
+                      context.approximateLength += 7 + name2.length;
+                      addResult(statement, name2 !== localName ? modifierFlags & ~32 : modifierFlags);
+                      if (name2 !== localName && !isPrivate) {
+                        context.approximateLength += 16 + name2.length + localName.length;
                         addResult(
                           factory.createExportDeclaration(
                             /*modifiers*/
@@ -77727,7 +77727,7 @@ ${lanes.join("\n")}
                             factory.createNamedExports([factory.createExportSpecifier(
                               /*isTypeOnly*/
                               false,
-                              name,
+                              name2,
                               localName
                             )])
                           ),
@@ -78040,8 +78040,8 @@ ${lanes.join("\n")}
                     /* ExportEquals */
                   ), (s) => {
                     var _a22, _b;
-                    const name = unescapeLeadingUnderscores(s.escapedName);
-                    const localName2 = getInternalSymbolName(s, name);
+                    const name2 = unescapeLeadingUnderscores(s.escapedName);
+                    const localName2 = getInternalSymbolName(s, name2);
                     const aliasDecl = s.declarations && getDeclarationOfAliasSymbol(s);
                     if (containingFile && (aliasDecl ? containingFile !== getSourceFileOfNode(aliasDecl) : !some(s.declarations, (d) => getSourceFileOfNode(d) === containingFile))) {
                       (_b = (_a22 = context.tracker) == null ? void 0 : _a22.reportNonlocalAugmentation) == null ? void 0 : _b.call(_a22, containingFile, symbol, s);
@@ -78057,8 +78057,8 @@ ${lanes.join("\n")}
                     return factory.createExportSpecifier(
                       /*isTypeOnly*/
                       false,
-                      name === targetName ? void 0 : targetName,
-                      name
+                      name2 === targetName ? void 0 : targetName,
+                      name2
                     );
                   }))
                 )]);
@@ -78391,9 +78391,9 @@ ${lanes.join("\n")}
                   }
                 }
                 if (isAliasSymbolDeclaration(d)) {
-                  const name = getNameOfDeclaration(d);
-                  if (name && isIdentifier4(name)) {
-                    return idText(name);
+                  const name2 = getNameOfDeclaration(d);
+                  if (name2 && isIdentifier4(name2)) {
+                    return idText(name2);
                   }
                 }
                 return void 0;
@@ -78675,9 +78675,9 @@ ${lanes.join("\n")}
               if (symbol.flags & 4194304) {
                 return false;
               }
-              const name = unescapeLeadingUnderscores(symbol.escapedName);
-              const isExportEquals = name === "export=";
-              const isDefault = name === "default";
+              const name2 = unescapeLeadingUnderscores(symbol.escapedName);
+              const isExportEquals = name2 === "export=";
+              const isDefault = name2 === "default";
               const isExportAssignmentCompatibleSymbolName = isExportEquals || isDefault;
               const aliasDecl = symbol.declarations && getDeclarationOfAliasSymbol(symbol);
               const target = aliasDecl && getTargetOfAliasDeclaration(
@@ -78717,11 +78717,11 @@ ${lanes.join("\n")}
                   ));
                 } else {
                   if (first2 === expr && first2) {
-                    serializeExportSpecifier(name, idText(first2));
+                    serializeExportSpecifier(name2, idText(first2));
                   } else if (expr && isClassExpression2(expr)) {
-                    serializeExportSpecifier(name, getInternalSymbolName(target, symbolName(target)));
+                    serializeExportSpecifier(name2, getInternalSymbolName(target, symbolName(target)));
                   } else {
-                    const varName = getUnusedName(name, symbol);
+                    const varName = getUnusedName(name2, symbol);
                     context.approximateLength += varName.length + 10;
                     addResult(
                       factory.createImportEqualsDeclaration(
@@ -78741,13 +78741,13 @@ ${lanes.join("\n")}
                       0
                       /* None */
                     );
-                    serializeExportSpecifier(name, varName);
+                    serializeExportSpecifier(name2, varName);
                   }
                 }
                 context.tracker.disableTrackSymbol = prevDisableTrackSymbol;
                 return true;
               } else {
-                const varName = getUnusedName(name, symbol);
+                const varName = getUnusedName(name2, symbol);
                 const typeToSerialize = getWidenedType(getTypeOfSymbol(getMergedSymbol(symbol)));
                 if (isTypeRepresentableAsFunctionNamespaceMerge(typeToSerialize, symbol)) {
                   serializeAsFunctionNamespaceMerge(
@@ -78780,7 +78780,7 @@ ${lanes.join("\n")}
                   );
                   addResult(
                     statement,
-                    target && target.flags & 4 && target.escapedName === "export=" ? 128 : name === varName ? 32 : 0
+                    target && target.flags & 4 && target.escapedName === "export=" ? 128 : name2 === varName ? 32 : 0
                     /* None */
                   );
                 }
@@ -78793,8 +78793,8 @@ ${lanes.join("\n")}
                     factory.createIdentifier(varName)
                   ));
                   return true;
-                } else if (name !== varName) {
-                  serializeExportSpecifier(name, varName);
+                } else if (name2 !== varName) {
+                  serializeExportSpecifier(name2, varName);
                   return true;
                 }
                 return false;
@@ -78836,7 +78836,7 @@ ${lanes.join("\n")}
                   return [];
                 }
                 const flag = modifierFlags & ~1024 | (isStatic2 ? 256 : 0);
-                const name = getPropertyNameNodeForSymbol(p, context);
+                const name2 = getPropertyNameNodeForSymbol(p, context);
                 const firstPropertyLikeDecl = (_a22 = p.declarations) == null ? void 0 : _a22.find(or(isPropertyDeclaration2, isAccessor, isVariableDeclaration2, isPropertySignature3, isBinaryExpression2, isPropertyAccessExpression3));
                 if (p.flags & 98304 && useAccessors) {
                   const result = [];
@@ -78862,7 +78862,7 @@ ${lanes.join("\n")}
                       context,
                       factory.createSetAccessorDeclaration(
                         factory.createModifiersFromModifierFlags(flag),
-                        name,
+                        name2,
                         [factory.createParameterDeclaration(
                           /*modifiers*/
                           void 0,
@@ -78886,7 +78886,7 @@ ${lanes.join("\n")}
                       context,
                       factory.createGetAccessorDeclaration(
                         factory.createModifiersFromModifierFlags(flag),
-                        name,
+                        name2,
                         [],
                         omitType ? void 0 : serializeTypeForDeclaration(context, getterDeclaration, getTypeOfSymbol(p), p),
                         /*body*/
@@ -78903,7 +78903,7 @@ ${lanes.join("\n")}
                     context,
                     createProperty2(
                       factory.createModifiersFromModifierFlags(modifierFlags2),
-                      name,
+                      name2,
                       p.flags & 16777216 ? factory.createToken(
                         58
                         /* QuestionToken */
@@ -78931,7 +78931,7 @@ ${lanes.join("\n")}
                       context,
                       createProperty2(
                         factory.createModifiersFromModifierFlags(modifierFlags2),
-                        name,
+                        name2,
                         p.flags & 16777216 ? factory.createToken(
                           58
                           /* QuestionToken */
@@ -78952,7 +78952,7 @@ ${lanes.join("\n")}
                       methodKind,
                       context,
                       {
-                        name,
+                        name: name2,
                         questionToken: p.flags & 16777216 ? factory.createToken(
                           58
                           /* QuestionToken */
@@ -79304,18 +79304,18 @@ ${lanes.join("\n")}
           const nameType = getSymbolLinks(symbol).nameType;
           if (nameType) {
             if (nameType.flags & 3072) {
-              const name = "" + nameType.value;
-              if (!isIdentifierText(name, getEmitScriptTarget(compilerOptions)) && !isNumericLiteralName(name)) {
+              const name2 = "" + nameType.value;
+              if (!isIdentifierText(name2, getEmitScriptTarget(compilerOptions)) && !isNumericLiteralName(name2)) {
                 return `"${escapeString(
-                  name,
+                  name2,
                   34
                   /* doubleQuote */
                 )}"`;
               }
-              if (isNumericLiteralName(name) && startsWith(name, "-")) {
-                return `[${name}]`;
+              if (isNumericLiteralName(name2) && startsWith(name2, "-")) {
+                return `[${name2}]`;
               }
-              return name;
+              return name2;
             }
             if (nameType.flags & 16384) {
               return `[${getNameOfSymbolAsWritten(nameType.symbol, context)}]`;
@@ -79335,12 +79335,12 @@ ${lanes.join("\n")}
           }
           if (symbol.declarations && symbol.declarations.length) {
             let declaration = firstDefined(symbol.declarations, (d) => getNameOfDeclaration(d) ? d : void 0);
-            const name2 = declaration && getNameOfDeclaration(declaration);
-            if (declaration && name2) {
+            const name22 = declaration && getNameOfDeclaration(declaration);
+            if (declaration && name22) {
               if (isCallExpression3(declaration) && isBindableObjectDefinePropertyCall(declaration)) {
                 return symbolName(symbol);
               }
-              if (isComputedPropertyName(name2) && !(getCheckFlags(symbol) & 4096)) {
+              if (isComputedPropertyName(name22) && !(getCheckFlags(symbol) & 4096)) {
                 const nameType = getSymbolLinks(symbol).nameType;
                 if (nameType && nameType.flags & 3072) {
                   const result = getNameOfSymbolFromNameType(symbol, context);
@@ -79349,7 +79349,7 @@ ${lanes.join("\n")}
                   }
                 }
               }
-              return declarationNameToString(name2);
+              return declarationNameToString(name22);
             }
             if (!declaration) {
               declaration = symbol.declarations[0];
@@ -79367,8 +79367,8 @@ ${lanes.join("\n")}
                 return declaration.kind === 232 ? "(Anonymous class)" : "(Anonymous function)";
             }
           }
-          const name = getNameOfSymbolFromNameType(symbol, context);
-          return name !== void 0 ? name : symbolName(symbol);
+          const name2 = getNameOfSymbolFromNameType(symbol, context);
+          return name2 !== void 0 ? name2 : symbolName(symbol);
         }
         function isDeclarationVisible(node) {
           if (node) {
@@ -79592,14 +79592,14 @@ ${lanes.join("\n")}
           const classType = getDeclaredTypeOfSymbol(getParentOfSymbol(prototype));
           return classType.typeParameters ? createTypeReference(classType, map(classType.typeParameters, (_) => anyType2)) : classType;
         }
-        function getTypeOfPropertyOfType(type, name) {
-          const prop = getPropertyOfType(type, name);
+        function getTypeOfPropertyOfType(type, name2) {
+          const prop = getPropertyOfType(type, name2);
           return prop ? getTypeOfSymbol(prop) : void 0;
         }
-        function getTypeOfPropertyOrIndexSignatureOfType(type, name) {
+        function getTypeOfPropertyOrIndexSignatureOfType(type, name2) {
           var _a3;
           let propType;
-          return getTypeOfPropertyOfType(type, name) || (propType = (_a3 = getApplicableIndexInfoForName(type, name)) == null ? void 0 : _a3.type) && addOptionality(
+          return getTypeOfPropertyOfType(type, name2) || (propType = (_a3 = getApplicableIndexInfoForName(type, name2)) == null ? void 0 : _a3.type) && addOptionality(
             propType,
             /*isProperty*/
             true,
@@ -79739,8 +79739,8 @@ ${lanes.join("\n")}
           }
           return "" + parent2.elements.indexOf(node);
         }
-        function getLiteralPropertyNameText(name) {
-          const type = getLiteralTypeFromPropertyName(name);
+        function getLiteralPropertyNameText(name2) {
+          const type = getLiteralTypeFromPropertyName(name2);
           return type.flags & (1024 | 2048) ? "" + type.value : void 0;
         }
         function getTypeForBindingElement(declaration) {
@@ -79788,9 +79788,9 @@ ${lanes.join("\n")}
               }
               type = getRestType(parentType, literalMembers, declaration.symbol);
             } else {
-              const name = declaration.propertyName || declaration.name;
-              const indexType = getLiteralTypeFromPropertyName(name);
-              const declaredType = getIndexedAccessType(parentType, indexType, accessFlags, name);
+              const name2 = declaration.propertyName || declaration.name;
+              const indexType = getLiteralTypeFromPropertyName(name2);
+              const declaredType = getIndexedAccessType(parentType, indexType, accessFlags, name2);
               type = getFlowTypeOfDestructuring(declaration, declaredType);
             }
           } else {
@@ -80216,9 +80216,9 @@ ${lanes.join("\n")}
             if (resolvedSymbol && !resolvedSymbol.exports) {
               resolvedSymbol.exports = createSymbolTable();
             }
-            (resolvedSymbol || symbol).exports.forEach((s, name) => {
+            (resolvedSymbol || symbol).exports.forEach((s, name2) => {
               var _a3;
-              const exportedMember = members.get(name);
+              const exportedMember = members.get(name2);
               if (exportedMember && exportedMember !== s && !(s.flags & 2097152)) {
                 if (s.flags & 111551 && exportedMember.flags & 111551) {
                   if (s.valueDeclaration && exportedMember.valueDeclaration && getSourceFileOfNode(s.valueDeclaration) !== getSourceFileOfNode(exportedMember.valueDeclaration)) {
@@ -80233,16 +80233,16 @@ ${lanes.join("\n")}
                       createDiagnosticForNode(s.valueDeclaration, Diagnostics._0_was_also_declared_here, unescapedName)
                     );
                   }
-                  const union2 = createSymbol(s.flags | exportedMember.flags, name);
+                  const union2 = createSymbol(s.flags | exportedMember.flags, name2);
                   union2.links.type = getUnionType([getTypeOfSymbol(s), getTypeOfSymbol(exportedMember)]);
                   union2.valueDeclaration = exportedMember.valueDeclaration;
                   union2.declarations = concatenate(exportedMember.declarations, s.declarations);
-                  members.set(name, union2);
+                  members.set(name2, union2);
                 } else {
-                  members.set(name, mergeSymbol(s, exportedMember));
+                  members.set(name2, mergeSymbol(s, exportedMember));
                 }
               } else {
-                members.set(name, s);
+                members.set(name2, s);
               }
             });
             const result = createAnonymousType(
@@ -80321,7 +80321,7 @@ ${lanes.join("\n")}
           let stringIndexInfo;
           let objectFlags = 128 | 131072;
           forEach(pattern.elements, (e) => {
-            const name = e.propertyName || e.name;
+            const name2 = e.propertyName || e.name;
             if (e.dotDotDotToken) {
               stringIndexInfo = createIndexInfo(
                 stringType2,
@@ -80331,7 +80331,7 @@ ${lanes.join("\n")}
               );
               return;
             }
-            const exprType = getLiteralTypeFromPropertyName(name);
+            const exprType = getLiteralTypeFromPropertyName(name2);
             if (!isTypeUsableAsPropertyName(exprType)) {
               objectFlags |= 512;
               return;
@@ -81561,16 +81561,16 @@ ${lanes.join("\n")}
         function isTypeUsableAsIndexSignature(type) {
           return isTypeAssignableTo(type, stringNumberSymbolType);
         }
-        function isLateBoundName(name) {
-          return name.charCodeAt(0) === 95 && name.charCodeAt(1) === 95 && name.charCodeAt(2) === 64;
+        function isLateBoundName(name2) {
+          return name2.charCodeAt(0) === 95 && name2.charCodeAt(1) === 95 && name2.charCodeAt(2) === 64;
         }
         function hasLateBindableName(node) {
-          const name = getNameOfDeclaration(node);
-          return !!name && isLateBindableName(name);
+          const name2 = getNameOfDeclaration(node);
+          return !!name2 && isLateBindableName(name2);
         }
         function hasLateBindableIndexSignature(node) {
-          const name = getNameOfDeclaration(node);
-          return !!name && isLateBindableIndexSignature(name);
+          const name2 = getNameOfDeclaration(node);
+          return !!name2 && isLateBindableIndexSignature(name2);
         }
         function hasBindableName(node) {
           return !hasDynamicName(node) || hasLateBindableName(node);
@@ -81611,9 +81611,9 @@ ${lanes.join("\n")}
               const earlySymbol = earlySymbols && earlySymbols.get(memberName);
               if (!(parent2.flags & 32) && lateSymbol.flags & getExcludedSymbolFlags(symbolFlags)) {
                 const declarations = earlySymbol ? concatenate(earlySymbol.declarations, lateSymbol.declarations) : lateSymbol.declarations;
-                const name = !(type.flags & 16384) && unescapeLeadingUnderscores(memberName) || declarationNameToString(declName);
-                forEach(declarations, (declaration) => error22(getNameOfDeclaration(declaration) || declaration, Diagnostics.Property_0_was_also_declared_here, name));
-                error22(declName || decl, Diagnostics.Duplicate_property_0, name);
+                const name2 = !(type.flags & 16384) && unescapeLeadingUnderscores(memberName) || declarationNameToString(declName);
+                forEach(declarations, (declaration) => error22(getNameOfDeclaration(declaration) || declaration, Diagnostics.Property_0_was_also_declared_here, name2));
+                error22(declName || decl, Diagnostics.Duplicate_property_0, name2);
                 lateSymbol = createSymbol(
                   0,
                   memberName,
@@ -81705,11 +81705,11 @@ ${lanes.join("\n")}
                   continue;
                 }
                 if (!original) continue;
-                original.forEach((s, name) => {
-                  const existing = resolved.get(name);
-                  if (!existing) resolved.set(name, s);
+                original.forEach((s, name2) => {
+                  const existing = resolved.get(name2);
+                  if (!existing) resolved.set(name2, s);
                   else if (existing === s) return;
-                  else resolved.set(name, mergeSymbol(existing, s));
+                  else resolved.set(name2, mergeSymbol(existing, s));
                 });
               }
             }
@@ -81890,10 +81890,10 @@ ${lanes.join("\n")}
             const elementTypes = getTypeArguments(restType);
             const associatedNames = getUniqAssociatedNamesFromTupleType(restType, restSymbol);
             const restParams = map(elementTypes, (t, i) => {
-              const name = associatedNames && associatedNames[i] ? associatedNames[i] : getParameterNameAtPosition(sig, restIndex + i, restType);
+              const name2 = associatedNames && associatedNames[i] ? associatedNames[i] : getParameterNameAtPosition(sig, restIndex + i, restType);
               const flags2 = restType.target.elementFlags[i];
               const checkFlags = flags2 & 12 ? 32768 : flags2 & 2 ? 16384 : 0;
-              const symbol = createSymbol(1, name, checkFlags);
+              const symbol = createSymbol(1, name2, checkFlags);
               symbol.links.type = flags2 & 4 ? createArrayType(t) : t;
               return symbol;
             });
@@ -81905,19 +81905,19 @@ ${lanes.join("\n")}
               const duplicates = [];
               const uniqueNames = /* @__PURE__ */ new Set();
               for (let i = 0; i < names.length; i++) {
-                const name = names[i];
-                if (!tryAddToSet(uniqueNames, name)) {
+                const name2 = names[i];
+                if (!tryAddToSet(uniqueNames, name2)) {
                   duplicates.push(i);
                 }
               }
               const counters = /* @__PURE__ */ new Map();
               for (const i of duplicates) {
                 let counter = counters.get(names[i]) ?? 1;
-                let name;
-                while (!tryAddToSet(uniqueNames, name = `${names[i]}_${counter}`)) {
+                let name2;
+                while (!tryAddToSet(uniqueNames, name2 = `${names[i]}_${counter}`)) {
                   counter++;
                 }
-                names[i] = name;
+                names[i] = name2;
                 counters.set(names[i], counter + 1);
               }
             }
@@ -82742,10 +82742,10 @@ ${lanes.join("\n")}
           }
           return emptyArray;
         }
-        function getPropertyOfObjectType(type, name) {
+        function getPropertyOfObjectType(type, name2) {
           if (type.flags & 1048576) {
             const resolved = resolveStructuredTypeMembers(type);
-            const symbol = resolved.members.get(name);
+            const symbol = resolved.members.get(name2);
             if (symbol && symbolIsValue(symbol)) {
               return symbol;
             }
@@ -82794,8 +82794,8 @@ ${lanes.join("\n")}
           const list = obj.properties;
           return list.some((property) => {
             const nameType = property.name && (isJsxNamespacedName(property.name) ? getStringLiteralType(getTextOfJsxAttributeName(property.name)) : getLiteralTypeFromPropertyName(property.name));
-            const name = nameType && isTypeUsableAsPropertyName(nameType) ? getPropertyNameFromType(nameType) : void 0;
-            const expected = name === void 0 ? void 0 : getTypeOfPropertyOfType(contextualType, name);
+            const name2 = nameType && isTypeUsableAsPropertyName(nameType) ? getPropertyNameFromType(nameType) : void 0;
+            const expected = name2 === void 0 ? void 0 : getTypeOfPropertyOfType(contextualType, name2);
             return !!expected && isLiteralType(expected) && !isTypeAssignableTo(getTypeOfNode(property), expected);
           });
         }
@@ -83148,7 +83148,7 @@ ${lanes.join("\n")}
         function getReducedApparentType(type) {
           return getReducedType(getApparentType(getReducedType(type)));
         }
-        function createUnionOrIntersectionProperty(containingType, name, skipObjectFunctionPropertyAugment) {
+        function createUnionOrIntersectionProperty(containingType, name2, skipObjectFunctionPropertyAugment) {
           var _a3, _b, _c;
           let propFlags = 0;
           let singleProp;
@@ -83162,7 +83162,7 @@ ${lanes.join("\n")}
           for (const current of containingType.types) {
             const type = getApparentType(current);
             if (!(isErrorType(type) || type.flags & 262144)) {
-              const prop = getPropertyOfType(type, name, skipObjectFunctionPropertyAugment);
+              const prop = getPropertyOfType(type, name2, skipObjectFunctionPropertyAugment);
               const modifiers = prop ? getDeclarationModifierFlagsFromSymbol(prop) : 0;
               if (prop) {
                 if (prop.flags & 106500) {
@@ -83209,7 +83209,7 @@ ${lanes.join("\n")}
                   syntheticFlag = 2;
                 }
               } else if (isUnion) {
-                const indexInfo = !isLateBoundName(name) && getApplicableIndexInfoForName(type, name);
+                const indexInfo = !isLateBoundName(name2) && getApplicableIndexInfoForName(type, name2);
                 if (indexInfo) {
                   propFlags = propFlags & ~98304 | 4;
                   checkFlags |= 32 | (indexInfo.isReadonly ? 8 : 0);
@@ -83275,7 +83275,7 @@ ${lanes.join("\n")}
             propTypes.push(type);
           }
           addRange(propTypes, indexTypes);
-          const result = createSymbol(propFlags | (optionalFlag ?? 0), name, syntheticFlag | checkFlags);
+          const result = createSymbol(propFlags | (optionalFlag ?? 0), name2, syntheticFlag | checkFlags);
           result.links.containingType = containingType;
           if (!hasNonUniformValueDeclaration && firstValueDeclaration) {
             result.valueDeclaration = firstValueDeclaration;
@@ -83298,17 +83298,17 @@ ${lanes.join("\n")}
           }
           return result;
         }
-        function getUnionOrIntersectionProperty(type, name, skipObjectFunctionPropertyAugment) {
+        function getUnionOrIntersectionProperty(type, name2, skipObjectFunctionPropertyAugment) {
           var _a3, _b, _c;
-          let property = skipObjectFunctionPropertyAugment ? (_a3 = type.propertyCacheWithoutObjectFunctionPropertyAugment) == null ? void 0 : _a3.get(name) : (_b = type.propertyCache) == null ? void 0 : _b.get(name);
+          let property = skipObjectFunctionPropertyAugment ? (_a3 = type.propertyCacheWithoutObjectFunctionPropertyAugment) == null ? void 0 : _a3.get(name2) : (_b = type.propertyCache) == null ? void 0 : _b.get(name2);
           if (!property) {
-            property = createUnionOrIntersectionProperty(type, name, skipObjectFunctionPropertyAugment);
+            property = createUnionOrIntersectionProperty(type, name2, skipObjectFunctionPropertyAugment);
             if (property) {
               const properties = skipObjectFunctionPropertyAugment ? type.propertyCacheWithoutObjectFunctionPropertyAugment || (type.propertyCacheWithoutObjectFunctionPropertyAugment = createSymbolTable()) : type.propertyCache || (type.propertyCache = createSymbolTable());
-              properties.set(name, property);
-              if (skipObjectFunctionPropertyAugment && !(getCheckFlags(property) & 48) && !((_c = type.propertyCache) == null ? void 0 : _c.get(name))) {
+              properties.set(name2, property);
+              if (skipObjectFunctionPropertyAugment && !(getCheckFlags(property) & 48) && !((_c = type.propertyCache) == null ? void 0 : _c.get(name2))) {
                 const properties2 = type.propertyCache || (type.propertyCache = createSymbolTable());
-                properties2.set(name, property);
+                properties2.set(name2, property);
               }
             }
           }
@@ -83335,8 +83335,8 @@ ${lanes.join("\n")}
           }
           return commonDeclarations;
         }
-        function getPropertyOfUnionOrIntersectionType(type, name, skipObjectFunctionPropertyAugment) {
-          const property = getUnionOrIntersectionProperty(type, name, skipObjectFunctionPropertyAugment);
+        function getPropertyOfUnionOrIntersectionType(type, name2, skipObjectFunctionPropertyAugment) {
+          const property = getUnionOrIntersectionProperty(type, name2, skipObjectFunctionPropertyAugment);
           return property && !(getCheckFlags(property) & 16) ? property : void 0;
         }
         function getReducedType(type) {
@@ -83402,13 +83402,13 @@ ${lanes.join("\n")}
           }
           return errorInfo;
         }
-        function getPropertyOfType(type, name, skipObjectFunctionPropertyAugment, includeTypeOnlyMembers) {
+        function getPropertyOfType(type, name2, skipObjectFunctionPropertyAugment, includeTypeOnlyMembers) {
           var _a3, _b;
           type = getReducedApparentType(type);
           if (type.flags & 1048576) {
             const resolved = resolveStructuredTypeMembers(type);
-            const symbol = resolved.members.get(name);
-            if (symbol && !includeTypeOnlyMembers && ((_a3 = type.symbol) == null ? void 0 : _a3.flags) & 512 && ((_b = getSymbolLinks(type.symbol).typeOnlyExportStarMap) == null ? void 0 : _b.has(name))) {
+            const symbol = resolved.members.get(name2);
+            if (symbol && !includeTypeOnlyMembers && ((_a3 = type.symbol) == null ? void 0 : _a3.flags) & 512 && ((_b = getSymbolLinks(type.symbol).typeOnlyExportStarMap) == null ? void 0 : _b.has(name2))) {
               return void 0;
             }
             if (symbol && symbolIsValue(symbol, includeTypeOnlyMembers)) {
@@ -83417,17 +83417,17 @@ ${lanes.join("\n")}
             if (skipObjectFunctionPropertyAugment) return void 0;
             const functionType2 = resolved === anyFunctionType ? globalFunctionType : resolved.callSignatures.length ? globalCallableFunctionType : resolved.constructSignatures.length ? globalNewableFunctionType : void 0;
             if (functionType2) {
-              const symbol2 = getPropertyOfObjectType(functionType2, name);
+              const symbol2 = getPropertyOfObjectType(functionType2, name2);
               if (symbol2) {
                 return symbol2;
               }
             }
-            return getPropertyOfObjectType(globalObjectType, name);
+            return getPropertyOfObjectType(globalObjectType, name2);
           }
           if (type.flags & 268435456) {
             const prop = getPropertyOfUnionOrIntersectionType(
               type,
-              name,
+              name2,
               /*skipObjectFunctionPropertyAugment*/
               true
             );
@@ -83435,12 +83435,12 @@ ${lanes.join("\n")}
               return prop;
             }
             if (!skipObjectFunctionPropertyAugment) {
-              return getPropertyOfUnionOrIntersectionType(type, name, skipObjectFunctionPropertyAugment);
+              return getPropertyOfUnionOrIntersectionType(type, name2, skipObjectFunctionPropertyAugment);
             }
             return void 0;
           }
           if (type.flags & 134217728) {
-            return getPropertyOfUnionOrIntersectionType(type, name, skipObjectFunctionPropertyAugment);
+            return getPropertyOfUnionOrIntersectionType(type, name2, skipObjectFunctionPropertyAugment);
           }
           return void 0;
         }
@@ -83533,8 +83533,8 @@ ${lanes.join("\n")}
         function getApplicableIndexInfo(type, keyType) {
           return findApplicableIndexInfo(getIndexInfosOfType(type), keyType);
         }
-        function getApplicableIndexInfoForName(type, name) {
-          return getApplicableIndexInfo(type, isLateBoundName(name) ? esSymbolType : getStringLiteralType(unescapeLeadingUnderscores(name)));
+        function getApplicableIndexInfoForName(type, name2) {
+          return getApplicableIndexInfo(type, isLateBoundName(name2) ? esSymbolType : getStringLiteralType(unescapeLeadingUnderscores(name2)));
         }
         function getTypeParametersFromDeclaration(declaration) {
           var _a3;
@@ -83830,8 +83830,8 @@ ${lanes.join("\n")}
           }
           return result;
         }
-        function resolveExternalModuleTypeByLiteral(name) {
-          const moduleSym = resolveExternalModuleName(name, name);
+        function resolveExternalModuleTypeByLiteral(name2) {
+          const moduleSym = resolveExternalModuleName(name2, name2);
           if (moduleSym) {
             const resolvedModuleSymbol = resolveExternalModuleSymbol(moduleSym);
             if (resolvedModuleSymbol) {
@@ -83917,9 +83917,9 @@ ${lanes.join("\n")}
                   error22(typeNode, Diagnostics.Return_type_annotation_circularly_references_itself);
                 } else if (noImplicitAny) {
                   const declaration = signature.declaration;
-                  const name = getNameOfDeclaration(declaration);
-                  if (name) {
-                    error22(name, Diagnostics._0_implicitly_has_return_type_any_because_it_does_not_have_a_return_type_annotation_and_is_referenced_directly_or_indirectly_in_one_of_its_return_expressions, declarationNameToString(name));
+                  const name2 = getNameOfDeclaration(declaration);
+                  if (name2) {
+                    error22(name2, Diagnostics._0_implicitly_has_return_type_any_because_it_does_not_have_a_return_type_annotation_and_is_referenced_directly_or_indirectly_in_one_of_its_return_expressions, declarationNameToString(name2));
                   } else {
                     error22(declaration, Diagnostics.Function_implicitly_has_return_type_any_because_it_does_not_have_a_return_type_annotation_and_is_referenced_directly_or_indirectly_in_one_of_its_return_expressions);
                   }
@@ -84469,11 +84469,11 @@ ${lanes.join("\n")}
         function getSymbolPath(symbol) {
           return symbol.parent ? `${getSymbolPath(symbol.parent)}.${symbol.escapedName}` : symbol.escapedName;
         }
-        function getUnresolvedSymbolForEntityName(name) {
-          const identifier4 = name.kind === 167 ? name.right : name.kind === 212 ? name.name : name;
+        function getUnresolvedSymbolForEntityName(name2) {
+          const identifier4 = name2.kind === 167 ? name2.right : name2.kind === 212 ? name2.name : name2;
           const text = identifier4.escapedText;
           if (text) {
-            const parentSymbol = name.kind === 167 ? getUnresolvedSymbolForEntityName(name.left) : name.kind === 212 ? getUnresolvedSymbolForEntityName(name.expression) : void 0;
+            const parentSymbol = name2.kind === 167 ? getUnresolvedSymbolForEntityName(name2.left) : name2.kind === 212 ? getUnresolvedSymbolForEntityName(name2.expression) : void 0;
             const path = parentSymbol ? `${getSymbolPath(parentSymbol)}.${text}` : text;
             let result = unresolvedSymbols.get(path);
             if (!result) {
@@ -84491,12 +84491,12 @@ ${lanes.join("\n")}
           return unknownSymbol;
         }
         function resolveTypeReferenceName(typeReference, meaning, ignoreErrors) {
-          const name = getTypeReferenceName(typeReference);
-          if (!name) {
+          const name2 = getTypeReferenceName(typeReference);
+          if (!name2) {
             return unknownSymbol;
           }
-          const symbol = resolveEntityName(name, meaning, ignoreErrors);
-          return symbol && symbol !== unknownSymbol ? symbol : ignoreErrors ? unknownSymbol : getUnresolvedSymbolForEntityName(name);
+          const symbol = resolveEntityName(name2, meaning, ignoreErrors);
+          return symbol && symbol !== unknownSymbol ? symbol : ignoreErrors ? unknownSymbol : getUnresolvedSymbolForEntityName(name2);
         }
         function getTypeReferenceType(node, symbol) {
           if (symbol === unknownSymbol) {
@@ -84765,14 +84765,14 @@ ${lanes.join("\n")}
           }
           return type;
         }
-        function getGlobalValueSymbol(name, reportErrors2) {
-          return getGlobalSymbol(name, 111551, reportErrors2 ? Diagnostics.Cannot_find_global_value_0 : void 0);
+        function getGlobalValueSymbol(name2, reportErrors2) {
+          return getGlobalSymbol(name2, 111551, reportErrors2 ? Diagnostics.Cannot_find_global_value_0 : void 0);
         }
-        function getGlobalTypeSymbol(name, reportErrors2) {
-          return getGlobalSymbol(name, 788968, reportErrors2 ? Diagnostics.Cannot_find_global_type_0 : void 0);
+        function getGlobalTypeSymbol(name2, reportErrors2) {
+          return getGlobalSymbol(name2, 788968, reportErrors2 ? Diagnostics.Cannot_find_global_type_0 : void 0);
         }
-        function getGlobalTypeAliasSymbol(name, arity, reportErrors2) {
-          const symbol = getGlobalSymbol(name, 788968, reportErrors2 ? Diagnostics.Cannot_find_global_type_0 : void 0);
+        function getGlobalTypeAliasSymbol(name2, arity, reportErrors2) {
+          const symbol = getGlobalSymbol(name2, 788968, reportErrors2 ? Diagnostics.Cannot_find_global_type_0 : void 0);
           if (symbol) {
             getDeclaredTypeOfSymbol(symbol);
             if (length2(getSymbolLinks(symbol).typeParameters) !== arity) {
@@ -84783,11 +84783,11 @@ ${lanes.join("\n")}
           }
           return symbol;
         }
-        function getGlobalSymbol(name, meaning, diagnostic2) {
+        function getGlobalSymbol(name2, meaning, diagnostic2) {
           return resolveName(
             /*location*/
             void 0,
-            name,
+            name2,
             meaning,
             diagnostic2,
             /*isUse*/
@@ -84796,8 +84796,8 @@ ${lanes.join("\n")}
             false
           );
         }
-        function getGlobalType(name, arity, reportErrors2) {
-          const symbol = getGlobalTypeSymbol(name, reportErrors2);
+        function getGlobalType(name2, arity, reportErrors2) {
+          const symbol = getGlobalTypeSymbol(name2, reportErrors2);
           return symbol || reportErrors2 ? getTypeOfGlobalSymbol(symbol, arity) : void 0;
         }
         function getGlobalBuiltinTypes(typeNames, arity) {
@@ -85036,9 +85036,9 @@ ${lanes.join("\n")}
             reportErrors2
           )) || emptyObjectType;
         }
-        function getGlobalTypeOrUndefined(name, arity = 0) {
+        function getGlobalTypeOrUndefined(name2, arity = 0) {
           const symbol = getGlobalSymbol(
-            name,
+            name2,
             788968,
             /*diagnostic*/
             void 0
@@ -86151,22 +86151,22 @@ ${lanes.join("\n")}
             keyTypes.push(propNameType === stringType2 ? stringOrNumberType : propNameType);
           }
         }
-        function getLiteralTypeFromPropertyName(name) {
-          if (isPrivateIdentifier(name)) {
+        function getLiteralTypeFromPropertyName(name2) {
+          if (isPrivateIdentifier(name2)) {
             return neverType2;
           }
-          if (isNumericLiteral3(name)) {
-            return getRegularTypeOfLiteralType(checkExpression(name));
+          if (isNumericLiteral3(name2)) {
+            return getRegularTypeOfLiteralType(checkExpression(name2));
           }
-          if (isComputedPropertyName(name)) {
-            return getRegularTypeOfLiteralType(checkComputedPropertyName(name));
+          if (isComputedPropertyName(name2)) {
+            return getRegularTypeOfLiteralType(checkComputedPropertyName(name2));
           }
-          const propertyName2 = getPropertyNameForPropertyNameNode(name);
+          const propertyName2 = getPropertyNameForPropertyNameNode(name2);
           if (propertyName2 !== void 0) {
             return getStringLiteralType(unescapeLeadingUnderscores(propertyName2));
           }
-          if (isExpression(name)) {
-            return getRegularTypeOfLiteralType(checkExpression(name));
+          if (isExpression(name2)) {
+            return getRegularTypeOfLiteralType(checkExpression(name2));
           }
           return neverType2;
         }
@@ -86174,8 +86174,8 @@ ${lanes.join("\n")}
           if (includeNonPublic || !(getDeclarationModifierFlagsFromSymbol(prop) & 6)) {
             let type = getSymbolLinks(getLateBoundSymbol(prop)).nameType;
             if (!type) {
-              const name = getNameOfDeclaration(prop.valueDeclaration);
-              type = prop.escapedName === "default" ? getStringLiteralType("default") : name && getLiteralTypeFromPropertyName(name) || (!isKnownSymbol(prop) ? getStringLiteralType(symbolName(prop)) : void 0);
+              const name2 = getNameOfDeclaration(prop.valueDeclaration);
+              type = prop.escapedName === "default" ? getStringLiteralType("default") : name2 && getLiteralTypeFromPropertyName(name2) || (!isKnownSymbol(prop) ? getStringLiteralType(symbolName(prop)) : void 0);
             }
             if (type && type.flags & include) {
               return type;
@@ -89657,12 +89657,12 @@ ${lanes.join("\n")}
               }
             }
           }
-          function getTypeOfPropertyInTypes(types, name) {
+          function getTypeOfPropertyInTypes(types, name2) {
             const appendPropType = (propTypes, type) => {
               var _a22;
               type = getApparentType(type);
-              const prop = type.flags & 402653184 ? getPropertyOfUnionOrIntersectionType(type, name) : getPropertyOfObjectType(type, name);
-              const propType = prop && getTypeOfSymbol(prop) || ((_a22 = getApplicableIndexInfoForName(type, name)) == null ? void 0 : _a22.type) || undefinedType2;
+              const prop = type.flags & 402653184 ? getPropertyOfUnionOrIntersectionType(type, name2) : getPropertyOfObjectType(type, name2);
+              const propType = prop && getTypeOfSymbol(prop) || ((_a22 = getApplicableIndexInfoForName(type, name2)) == null ? void 0 : _a22.type) || undefinedType2;
               return append(propTypes, propType);
             };
             return getUnionType(reduceLeft(
@@ -89711,10 +89711,10 @@ ${lanes.join("\n")}
                       if (prop.valueDeclaration && findAncestor(prop.valueDeclaration, (d) => d === objectLiteralDeclaration) && getSourceFileOfNode(objectLiteralDeclaration) === getSourceFileOfNode(errorNode)) {
                         const propDeclaration = prop.valueDeclaration;
                         Debug.assertNode(propDeclaration, isObjectLiteralElementLike);
-                        const name = propDeclaration.name;
-                        errorNode = name;
-                        if (isIdentifier4(name)) {
-                          suggestion = getSuggestionForNonexistentProperty(name, errorTarget);
+                        const name2 = propDeclaration.name;
+                        errorNode = name2;
+                        if (isIdentifier4(name2)) {
+                          suggestion = getSuggestionForNonexistentProperty(name2, errorTarget);
                         }
                       }
                       if (suggestion !== void 0) {
@@ -91305,9 +91305,9 @@ ${lanes.join("\n")}
             const properties = getPropertiesOfType(target2);
             const numericNamesOnly = isTupleType(source2) && isTupleType(target2);
             for (const targetProp of excludeProperties(properties, excludedProperties)) {
-              const name = targetProp.escapedName;
-              if (!(targetProp.flags & 4194304) && (!numericNamesOnly || isNumericLiteralName(name) || name === "length") && (!optionalsOnly || targetProp.flags & 16777216)) {
-                const sourceProp = getPropertyOfType(source2, name);
+              const name2 = targetProp.escapedName;
+              if (!(targetProp.flags & 4194304) && (!numericNamesOnly || isNumericLiteralName(name2) || name2 === "length") && (!optionalsOnly || targetProp.flags & 16777216)) {
+                const sourceProp = getPropertyOfType(source2, name2);
                 if (sourceProp && sourceProp !== targetProp) {
                   const related = propertyRelatedTo(source2, target2, sourceProp, targetProp, getNonMissingTypeOfSymbol, reportErrors2, intersectionState, relation === comparableRelation);
                   if (!related) {
@@ -92868,14 +92868,14 @@ ${lanes.join("\n")}
             if (!(t.flags & 1024)) {
               return;
             }
-            const name = escapeLeadingUnderscores(t.value);
-            const literalProp = createSymbol(4, name);
+            const name2 = escapeLeadingUnderscores(t.value);
+            const literalProp = createSymbol(4, name2);
             literalProp.links.type = anyType2;
             if (t.symbol) {
               literalProp.declarations = t.symbol.declarations;
               literalProp.valueDeclaration = t.symbol.valueDeclaration;
             }
-            members.set(name, literalProp);
+            members.set(name2, literalProp);
           });
           const indexInfos = type.flags & 32 ? [createIndexInfo(
             stringType2,
@@ -94085,8 +94085,8 @@ ${lanes.join("\n")}
             return tryGetElementAccessExpressionName(access2);
           }
           if (isBindingElement(access2)) {
-            const name = getDestructuringPropertyName(access2);
-            return name ? escapeLeadingUnderscores(name) : void 0;
+            const name2 = getDestructuringPropertyName(access2);
+            return name2 ? escapeLeadingUnderscores(name2) : void 0;
           }
           if (isParameter2(access2)) {
             return "" + access2.parent.parameters.indexOf(access2);
@@ -94111,9 +94111,9 @@ ${lanes.join("\n")}
           if (declaration === void 0) return void 0;
           const type = tryGetTypeFromEffectiveTypeNode(declaration);
           if (type) {
-            const name = tryGetNameFromType(type);
-            if (name !== void 0) {
-              return name;
+            const name2 = tryGetNameFromType(type);
+            if (name2 !== void 0) {
+              return name2;
             }
           }
           if (hasOnlyExpressionInitializer(declaration) && isBlockScopedNameDeclaredBeforeUse(declaration, node)) {
@@ -94146,9 +94146,9 @@ ${lanes.join("\n")}
           }
           return false;
         }
-        function isDiscriminantProperty(type, name) {
+        function isDiscriminantProperty(type, name2) {
           if (type && type.flags & 134217728) {
-            const prop = getUnionOrIntersectionProperty(type, name);
+            const prop = getUnionOrIntersectionProperty(type, name2);
             if (prop && getCheckFlags(prop) & 2) {
               if (prop.links.isDiscriminantProperty === void 0) {
                 prop.links.isDiscriminantProperty = (prop.links.checkFlags & 192) === 192 && !isGenericType(getTypeOfSymbol(prop));
@@ -94171,12 +94171,12 @@ ${lanes.join("\n")}
           }
           return result;
         }
-        function mapTypesByKeyProperty(types, name) {
+        function mapTypesByKeyProperty(types, name2) {
           const map2 = /* @__PURE__ */ new Map();
           let count = 0;
           for (const type of types) {
             if (type.flags & (1048576 | 268435456 | 117964800)) {
-              const discriminant = getTypeOfPropertyOfType(type, name);
+              const discriminant = getTypeOfPropertyOfType(type, name2);
               if (!discriminant || !isLiteralType(discriminant)) {
                 return void 0;
               }
@@ -94414,9 +94414,9 @@ ${lanes.join("\n")}
         function getTypeWithDefault(type, defaultExpression) {
           return defaultExpression ? getUnionType([getNonUndefinedType(type), getTypeOfExpression(defaultExpression)]) : type;
         }
-        function getTypeOfDestructuredProperty(type, name) {
+        function getTypeOfDestructuredProperty(type, name2) {
           var _a3;
-          const nameType = getLiteralTypeFromPropertyName(name);
+          const nameType = getLiteralTypeFromPropertyName(name2);
           if (!isTypeUsableAsPropertyName(nameType)) return errorType;
           const text = getPropertyNameFromType(nameType);
           return getTypeOfPropertyOfType(type, text) || includeUndefinedInIndexSignature((_a3 = getApplicableIndexInfoForName(type, text)) == null ? void 0 : _a3.type) || errorType;
@@ -94819,15 +94819,15 @@ ${lanes.join("\n")}
               case 212: {
                 const type = getTypeOfDottedName(node.expression, diagnostic2);
                 if (type) {
-                  const name = node.name;
+                  const name2 = node.name;
                   let prop;
-                  if (isPrivateIdentifier(name)) {
+                  if (isPrivateIdentifier(name2)) {
                     if (!type.symbol) {
                       return void 0;
                     }
-                    prop = getPropertyOfType(type, getSymbolNameForPrivateIdentifier(type.symbol, name.escapedText));
+                    prop = getPropertyOfType(type, getSymbolNameForPrivateIdentifier(type.symbol, name2.escapedText));
                   } else {
-                    prop = getPropertyOfType(type, name.escapedText);
+                    prop = getPropertyOfType(type, name2.escapedText);
                   }
                   return prop && getExplicitTypeOfSymbol(prop, diagnostic2);
                 }
@@ -95472,10 +95472,10 @@ ${lanes.join("\n")}
             if (declaredType.flags & 134217728 || computedType.flags & 134217728) {
               const access2 = getCandidateDiscriminantPropertyAccess(expr);
               if (access2) {
-                const name = getAccessedPropertyName(access2);
-                if (name) {
+                const name2 = getAccessedPropertyName(access2);
+                if (name2) {
                   const type = declaredType.flags & 134217728 && isTypeSubsetOf(computedType, declaredType) ? declaredType : computedType;
-                  if (isDiscriminantProperty(type, name)) {
+                  if (isDiscriminantProperty(type, name2)) {
                     return access2;
                   }
                 }
@@ -95561,15 +95561,15 @@ ${lanes.join("\n")}
             return prop ? !!(prop.flags & 16777216 || getCheckFlags(prop) & 48) || assumeTrue : !!getApplicableIndexInfoForName(type, propName) || !assumeTrue;
           }
           function narrowTypeByInKeyword(type, nameType, assumeTrue) {
-            const name = getPropertyNameFromType(nameType);
+            const name2 = getPropertyNameFromType(nameType);
             const isKnownProperty2 = someType(type, (t) => isTypePresencePossible(
               t,
-              name,
+              name2,
               /*assumeTrue*/
               true
             ));
             if (isKnownProperty2) {
-              return filterType(type, (t) => isTypePresencePossible(t, name, assumeTrue));
+              return filterType(type, (t) => isTypePresencePossible(t, name2, assumeTrue));
             }
             if (assumeTrue) {
               const recordSymbol = getGlobalRecordSymbol();
@@ -96346,10 +96346,10 @@ ${lanes.join("\n")}
               return;
             case 282:
               const exportDeclaration = node.parent.parent;
-              const name = node.propertyName || node.name;
-              if (!node.isTypeOnly && !exportDeclaration.isTypeOnly && !exportDeclaration.moduleSpecifier && name.kind !== 11) {
+              const name2 = node.propertyName || node.name;
+              if (!node.isTypeOnly && !exportDeclaration.isTypeOnly && !exportDeclaration.moduleSpecifier && name2.kind !== 11) {
                 const symbol = resolveEntityName(
-                  name,
+                  name2,
                   111551,
                   /*ignoreErrors*/
                   true,
@@ -97610,19 +97610,19 @@ ${lanes.join("\n")}
         }
         function getContextualTypeForBindingElement(declaration, contextFlags) {
           const parent2 = declaration.parent.parent;
-          const name = declaration.propertyName || declaration.name;
+          const name2 = declaration.propertyName || declaration.name;
           const parentType = getContextualTypeForVariableLikeDeclaration(parent2, contextFlags) || parent2.kind !== 209 && parent2.initializer && checkDeclarationInitializer(
             parent2,
             declaration.dotDotDotToken ? 32 : 0
             /* Normal */
           );
-          if (!parentType || isBindingPattern(name) || isComputedNonLiteralName(name)) return void 0;
+          if (!parentType || isBindingPattern(name2) || isComputedNonLiteralName(name2)) return void 0;
           if (parent2.name.kind === 208) {
             const index = indexOfNode(declaration.parent.elements, declaration);
             if (index < 0) return void 0;
             return getContextualTypeForElementExpression(parentType, index);
           }
-          const nameType = getLiteralTypeFromPropertyName(name);
+          const nameType = getLiteralTypeFromPropertyName(name2);
           if (isTypeUsableAsPropertyName(nameType)) {
             const text = getPropertyNameFromType(nameType);
             return getTypeOfPropertyOfType(parentType, text);
@@ -97941,10 +97941,10 @@ ${lanes.join("\n")}
           if (!isInJSFile(declaration) || kind !== 5 || !isIdentifier4(declaration.left.expression)) {
             return false;
           }
-          const name = declaration.left.expression.escapedText;
+          const name2 = declaration.left.expression.escapedText;
           const symbol = resolveName(
             declaration.left,
-            name,
+            name2,
             111551,
             /*nameNotFoundMessage*/
             void 0,
@@ -97997,7 +97997,7 @@ ${lanes.join("\n")}
           }
           return false;
         }
-        function getTypeOfPropertyOfContextualType(type, name, nameType) {
+        function getTypeOfPropertyOfContextualType(type, name2, nameType) {
           return mapType2(
             type,
             (t) => {
@@ -98010,11 +98010,11 @@ ${lanes.join("\n")}
                     continue;
                   }
                   if (isGenericMappedType(constituentType) && getMappedTypeNameTypeKind(constituentType) !== 2) {
-                    const substitutedType = getIndexedMappedTypeSubstitutedTypeOfContextualType(constituentType, name, nameType);
+                    const substitutedType = getIndexedMappedTypeSubstitutedTypeOfContextualType(constituentType, name2, nameType);
                     types = appendContextualPropertyTypeConstituent(types, substitutedType);
                     continue;
                   }
-                  const propertyType = getTypeOfConcretePropertyOfContextualType(constituentType, name);
+                  const propertyType = getTypeOfConcretePropertyOfContextualType(constituentType, name2);
                   if (!propertyType) {
                     if (!ignoreIndexInfos) {
                       indexInfoCandidates = append(indexInfoCandidates, constituentType);
@@ -98027,7 +98027,7 @@ ${lanes.join("\n")}
                 }
                 if (indexInfoCandidates) {
                   for (const candidate of indexInfoCandidates) {
-                    const indexInfoType = getTypeFromIndexInfosOfContextualType(candidate, name, nameType);
+                    const indexInfoType = getTypeFromIndexInfosOfContextualType(candidate, name2, nameType);
                     types = appendContextualPropertyTypeConstituent(types, indexInfoType);
                   }
                 }
@@ -98042,7 +98042,7 @@ ${lanes.join("\n")}
               if (!(t.flags & 1048576)) {
                 return;
               }
-              return isGenericMappedType(t) && getMappedTypeNameTypeKind(t) !== 2 ? getIndexedMappedTypeSubstitutedTypeOfContextualType(t, name, nameType) : getTypeOfConcretePropertyOfContextualType(t, name) ?? getTypeFromIndexInfosOfContextualType(t, name, nameType);
+              return isGenericMappedType(t) && getMappedTypeNameTypeKind(t) !== 2 ? getIndexedMappedTypeSubstitutedTypeOfContextualType(t, name2, nameType) : getTypeOfConcretePropertyOfContextualType(t, name2) ?? getTypeFromIndexInfosOfContextualType(t, name2, nameType);
             },
             /*noReductions*/
             true
@@ -98051,8 +98051,8 @@ ${lanes.join("\n")}
         function appendContextualPropertyTypeConstituent(types, type) {
           return type ? append(types, type.flags & 1 ? unknownType2 : type) : types;
         }
-        function getIndexedMappedTypeSubstitutedTypeOfContextualType(type, name, nameType) {
-          const propertyNameType = nameType || getStringLiteralType(unescapeLeadingUnderscores(name));
+        function getIndexedMappedTypeSubstitutedTypeOfContextualType(type, name2, nameType) {
+          const propertyNameType = nameType || getStringLiteralType(unescapeLeadingUnderscores(name2));
           const constraint = getConstraintTypeFromMappedType(type);
           if (type.nameType && isExcludedMappedPropertyName(type.nameType, propertyNameType) || isExcludedMappedPropertyName(constraint, propertyNameType)) {
             return;
@@ -98063,16 +98063,16 @@ ${lanes.join("\n")}
           }
           return substituteIndexedMappedType(type, propertyNameType);
         }
-        function getTypeOfConcretePropertyOfContextualType(type, name) {
-          const prop = getPropertyOfType(type, name);
+        function getTypeOfConcretePropertyOfContextualType(type, name2) {
+          const prop = getPropertyOfType(type, name2);
           if (!prop || isCircularMappedProperty(prop)) {
             return;
           }
           return removeMissingType(getTypeOfSymbol(prop), !!(prop.flags & 16777216));
         }
-        function getTypeFromIndexInfosOfContextualType(type, name, nameType) {
+        function getTypeFromIndexInfosOfContextualType(type, name2, nameType) {
           var _a3;
-          if (isTupleType(type) && isNumericLiteralName(name) && +name >= 0) {
+          if (isTupleType(type) && isNumericLiteralName(name2) && +name2 >= 0) {
             const restType = getElementTypeOfSliceOfTupleType(
               type,
               type.target.fixedLength,
@@ -98087,7 +98087,7 @@ ${lanes.join("\n")}
               return restType;
             }
           }
-          return (_a3 = findApplicableIndexInfo(getIndexInfosOfStructuredType(type), nameType || getStringLiteralType(unescapeLeadingUnderscores(name)))) == null ? void 0 : _a3.type;
+          return (_a3 = findApplicableIndexInfo(getIndexInfosOfStructuredType(type), nameType || getStringLiteralType(unescapeLeadingUnderscores(name2)))) == null ? void 0 : _a3.type;
         }
         function getContextualTypeForObjectLiteralMethod(node, contextFlags) {
           Debug.assert(isObjectLiteralMethod(node));
@@ -98109,9 +98109,9 @@ ${lanes.join("\n")}
               return getTypeOfPropertyOfContextualType(type, symbol.escapedName, getSymbolLinks(symbol).nameType);
             }
             if (hasDynamicName(element)) {
-              const name = getNameOfDeclaration(element);
-              if (name && isComputedPropertyName(name)) {
-                const exprType = checkExpression(name.expression);
+              const name2 = getNameOfDeclaration(element);
+              if (name2 && isComputedPropertyName(name2)) {
+                const exprType = checkExpression(name2.expression);
                 const propType = isTypeUsableAsPropertyName(exprType) && getTypeOfPropertyOfContextualType(type, getPropertyNameFromType(exprType));
                 if (propType) {
                   return propType;
@@ -98985,22 +98985,22 @@ ${lanes.join("\n")}
           }
           return literalType2;
         }
-        function isNumericName(name) {
-          switch (name.kind) {
+        function isNumericName(name2) {
+          switch (name2.kind) {
             case 168:
-              return isNumericComputedName(name);
+              return isNumericComputedName(name2);
             case 80:
-              return isNumericLiteralName(name.escapedText);
+              return isNumericLiteralName(name2.escapedText);
             case 9:
             case 11:
-              return isNumericLiteralName(name.text);
+              return isNumericLiteralName(name2.text);
             default:
               return false;
           }
         }
-        function isNumericComputedName(name) {
+        function isNumericComputedName(name2) {
           return isTypeAssignableToKind(
-            checkComputedPropertyName(name),
+            checkComputedPropertyName(name2),
             67648
             /* NumberLike */
           );
@@ -99309,8 +99309,8 @@ ${lanes.join("\n")}
           const jsxElementType = getJsxElementTypeAt(node);
           return isErrorType(jsxElementType) ? anyType2 : jsxElementType;
         }
-        function isHyphenatedJsxName(name) {
-          return name.includes("-");
+        function isHyphenatedJsxName(name2) {
+          return name2.includes("-");
         }
         function isJsxIntrinsicTagName(tagName) {
           return isIdentifier4(tagName) && isIntrinsicJsxName(tagName.escapedText) || isJsxNamespacedName(tagName);
@@ -99508,12 +99508,12 @@ ${lanes.join("\n")}
         function checkJsxAttributes(node, checkMode) {
           return createJsxAttributesTypeFromAttributesProperty(node.parent, checkMode);
         }
-        function getJsxType(name, location3) {
+        function getJsxType(name2, location3) {
           const namespace = getJsxNamespaceAt(location3);
           const exports2 = namespace && getExportsOfSymbol(namespace);
           const typeSymbol = exports2 && getSymbol2(
             exports2,
-            name,
+            name2,
             788968
             /* Type */
           );
@@ -99842,18 +99842,18 @@ ${lanes.join("\n")}
             }
           }
         }
-        function isKnownProperty(targetType, name, isComparingJsxAttributes) {
+        function isKnownProperty(targetType, name2, isComparingJsxAttributes) {
           if (targetType.flags & 1048576) {
-            if (getPropertyOfObjectType(targetType, name) || getApplicableIndexInfoForName(targetType, name) || isLateBoundName(name) && getIndexInfoOfType(targetType, stringType2) || isComparingJsxAttributes && isHyphenatedJsxName(name)) {
+            if (getPropertyOfObjectType(targetType, name2) || getApplicableIndexInfoForName(targetType, name2) || isLateBoundName(name2) && getIndexInfoOfType(targetType, stringType2) || isComparingJsxAttributes && isHyphenatedJsxName(name2)) {
               return true;
             }
           }
           if (targetType.flags & 16777216) {
-            return isKnownProperty(targetType.baseType, name, isComparingJsxAttributes);
+            return isKnownProperty(targetType.baseType, name2, isComparingJsxAttributes);
           }
           if (targetType.flags & 402653184 && isExcessPropertyCheckTarget(targetType)) {
             for (const t of targetType.types) {
-              if (isKnownProperty(t, name, isComparingJsxAttributes)) {
+              if (isKnownProperty(t, name2, isComparingJsxAttributes)) {
                 return true;
               }
             }
@@ -100114,8 +100114,8 @@ ${lanes.join("\n")}
         function lookupSymbolForPrivateIdentifierDeclaration(propName, location3) {
           for (let containingClass = getContainingClassExcludingClassDecorators(location3); !!containingClass; containingClass = getContainingClass(containingClass)) {
             const { symbol } = containingClass;
-            const name = getSymbolNameForPrivateIdentifier(symbol, propName);
-            const prop = symbol.members && symbol.members.get(name) || symbol.exports && symbol.exports.get(name);
+            const name2 = getSymbolNameForPrivateIdentifier(symbol, propName);
+            const prop = symbol.members && symbol.members.get(name2) || symbol.exports && symbol.exports.get(name2);
             if (prop) {
               return prop;
             }
@@ -100509,8 +100509,8 @@ ${lanes.join("\n")}
           const prop = containingType.symbol && getPropertyOfType(getTypeOfSymbol(containingType.symbol), propName);
           return prop !== void 0 && !!prop.valueDeclaration && isStatic(prop.valueDeclaration);
         }
-        function getSuggestedLibForNonExistentName(name) {
-          const missingName = diagnosticName(name);
+        function getSuggestedLibForNonExistentName(name2) {
+          const missingName = diagnosticName(name2);
           const allFeatures = getScriptTargetFeatures();
           const typeFeatures = allFeatures.get(missingName);
           return typeFeatures && firstIterator(typeFeatures.keys());
@@ -100531,32 +100531,32 @@ ${lanes.join("\n")}
             }
           }
         }
-        function getSuggestedSymbolForNonexistentClassMember(name, baseType) {
+        function getSuggestedSymbolForNonexistentClassMember(name2, baseType) {
           return getSpellingSuggestionForName(
-            name,
+            name2,
             getPropertiesOfType(baseType),
             106500
             /* ClassMember */
           );
         }
-        function getSuggestedSymbolForNonexistentProperty(name, containingType) {
+        function getSuggestedSymbolForNonexistentProperty(name2, containingType) {
           let props = getPropertiesOfType(containingType);
-          if (typeof name !== "string") {
-            const parent2 = name.parent;
+          if (typeof name2 !== "string") {
+            const parent2 = name2.parent;
             if (isPropertyAccessExpression3(parent2)) {
               props = filter(props, (prop) => isValidPropertyAccessForCompletions(parent2, containingType, prop));
             }
-            name = idText(name);
+            name2 = idText(name2);
           }
           return getSpellingSuggestionForName(
-            name,
+            name2,
             props,
             111551
             /* Value */
           );
         }
-        function getSuggestedSymbolForNonexistentJSXAttribute(name, containingType) {
-          const strName = isString(name) ? name : idText(name);
+        function getSuggestedSymbolForNonexistentJSXAttribute(name2, containingType) {
+          const strName = isString(name2) ? name2 : idText(name2);
           const properties = getPropertiesOfType(containingType);
           const jsxSpecific = strName === "for" ? find(properties, (x) => symbolName(x) === "htmlFor") : strName === "class" ? find(properties, (x) => symbolName(x) === "className") : void 0;
           return jsxSpecific ?? getSpellingSuggestionForName(
@@ -100566,12 +100566,12 @@ ${lanes.join("\n")}
             /* Value */
           );
         }
-        function getSuggestionForNonexistentProperty(name, containingType) {
-          const suggestion = getSuggestedSymbolForNonexistentProperty(name, containingType);
+        function getSuggestionForNonexistentProperty(name2, containingType) {
+          const suggestion = getSuggestedSymbolForNonexistentProperty(name2, containingType);
           return suggestion && symbolName(suggestion);
         }
-        function getSuggestionForSymbolNameLookup(symbols, name, meaning) {
-          const symbol = getSymbol2(symbols, name, meaning);
+        function getSuggestionForSymbolNameLookup(symbols, name2, meaning) {
+          const symbol = getSymbol2(symbols, name2, meaning);
           if (symbol) return symbol;
           let candidates = arrayFrom(symbols.values());
           if (symbols === globals) {
@@ -100582,7 +100582,7 @@ ${lanes.join("\n")}
             candidates = concatenate(primitives, candidates);
           }
           sortSymbolsIfTSGoCompat(candidates);
-          return getSpellingSuggestionForName(unescapeLeadingUnderscores(name), candidates, meaning);
+          return getSpellingSuggestionForName(unescapeLeadingUnderscores(name2), candidates, meaning);
         }
         function getSuggestedSymbolForNonexistentSymbol(location3, outerName, meaning) {
           Debug.assert(outerName !== void 0, "outername should always be defined");
@@ -100599,17 +100599,17 @@ ${lanes.join("\n")}
           );
           return result;
         }
-        function getSuggestedSymbolForNonexistentModule(name, targetModule) {
+        function getSuggestedSymbolForNonexistentModule(name2, targetModule) {
           return targetModule.exports && getSpellingSuggestionForName(
-            idText(name),
+            idText(name2),
             sortSymbolsIfTSGoCompat(getExportsOfModuleAsArray(targetModule)),
             2623475
             /* ModuleMember */
           );
         }
         function getSuggestionForNonexistentIndexSignature(objectType2, expr, keyedType) {
-          function hasProp(name) {
-            const prop = getPropertyOfObjectType(objectType2, name);
+          function hasProp(name2) {
+            const prop = getPropertyOfObjectType(objectType2, name2);
             if (prop) {
               const s = getSingleCallSignature(getTypeOfSymbol(prop));
               return !!s && getMinArgumentCount(s) >= 1 && isTypeAssignableTo(keyedType, getTypeAtPosition(s, 0));
@@ -100632,8 +100632,8 @@ ${lanes.join("\n")}
           const candidates = target.types.filter((type) => !!(type.flags & 1024));
           return getSpellingSuggestion(source.value, candidates, (type) => type.value);
         }
-        function getSpellingSuggestionForName(name, symbols, meaning) {
-          return getSpellingSuggestion(name, symbols, getCandidateName);
+        function getSpellingSuggestionForName(name2, symbols, meaning) {
+          return getSpellingSuggestion(name2, symbols, getCandidateName);
           function getCandidateName(candidate) {
             const candidateName = symbolName(candidate);
             if (startsWith(candidateName, '"')) {
@@ -100676,8 +100676,8 @@ ${lanes.join("\n")}
           }
           (getCheckFlags(prop) & 1 ? getSymbolLinks(prop).target : prop).isReferenced = -1;
         }
-        function isSelfTypeAccess(name, parent2) {
-          return name.kind === 110 || !!parent2 && isEntityNameExpression(name) && parent2 === getResolvedSymbol(getFirstIdentifier(name));
+        function isSelfTypeAccess(name2, parent2) {
+          return name2.kind === 110 || !!parent2 && isEntityNameExpression(name2) && parent2 === getResolvedSymbol(getFirstIdentifier(name2));
         }
         function isValidPropertyAccess(node, propertyName2) {
           switch (node.kind) {
@@ -102822,37 +102822,37 @@ ${lanes.join("\n")}
           if (!node.parent) {
             return void 0;
           }
-          let name;
+          let name2;
           let decl;
           if (isVariableDeclaration2(node.parent) && node.parent.initializer === node) {
             if (!isInJSFile(node) && !(isVarConstLike2(node.parent) && isFunctionLikeDeclaration(node))) {
               return void 0;
             }
-            name = node.parent.name;
+            name2 = node.parent.name;
             decl = node.parent;
           } else if (isBinaryExpression2(node.parent)) {
             const parentNode = node.parent;
             const parentNodeOperator = node.parent.operatorToken.kind;
             if (parentNodeOperator === 64 && (allowDeclaration || parentNode.right === node)) {
-              name = parentNode.left;
-              decl = name;
+              name2 = parentNode.left;
+              decl = name2;
             } else if (parentNodeOperator === 57 || parentNodeOperator === 61) {
               if (isVariableDeclaration2(parentNode.parent) && parentNode.parent.initializer === parentNode) {
-                name = parentNode.parent.name;
+                name2 = parentNode.parent.name;
                 decl = parentNode.parent;
               } else if (isBinaryExpression2(parentNode.parent) && parentNode.parent.operatorToken.kind === 64 && (allowDeclaration || parentNode.parent.right === parentNode)) {
-                name = parentNode.parent.left;
-                decl = name;
+                name2 = parentNode.parent.left;
+                decl = name2;
               }
-              if (!name || !isBindableStaticNameExpression(name) || !isSameEntityName(name, parentNode.left)) {
+              if (!name2 || !isBindableStaticNameExpression(name2) || !isSameEntityName(name2, parentNode.left)) {
                 return void 0;
               }
             }
           } else if (allowDeclaration && isFunctionDeclaration4(node)) {
-            name = node.name;
+            name2 = node.name;
             decl = node;
           }
-          if (!decl || !name || !allowDeclaration && !getExpandoInitializer(node, isPrototypeAccess(name))) {
+          if (!decl || !name2 || !allowDeclaration && !getExpandoInitializer(node, isPrototypeAccess(name2))) {
             return void 0;
           }
           return getSymbolOfNode(decl);
@@ -102928,8 +102928,8 @@ ${lanes.join("\n")}
           if (signature.flags & 128) return;
           if (signature.declaration && signature.declaration.flags & 536870912) {
             const suggestionNode = getDeprecatedSuggestionNode(node);
-            const name = tryGetPropertyAccessOrIdentifierToString(getInvokedExpression(node));
-            addDeprecatedSuggestionWithSignature(suggestionNode, signature.declaration, name, signatureToString(signature));
+            const name2 = tryGetPropertyAccessOrIdentifierToString(getInvokedExpression(node));
+            addDeprecatedSuggestionWithSignature(suggestionNode, signature.declaration, name2, signatureToString(signature));
           }
         }
         function getDeprecatedSuggestionNode(node) {
@@ -103415,11 +103415,11 @@ ${lanes.join("\n")}
         function getTupleElementLabelFromBindingElement(node, index, elementFlags) {
           switch (node.name.kind) {
             case 80: {
-              const name = node.name.escapedText;
+              const name2 = node.name.escapedText;
               if (node.dotDotDotToken) {
-                return elementFlags & 12 ? name : `${name}_${index}`;
+                return elementFlags & 12 ? name2 : `${name2}_${index}`;
               } else {
-                return elementFlags & 3 ? name : `${name}_n`;
+                return elementFlags & 3 ? name2 : `${name2}_n`;
               }
             }
             case 208: {
@@ -105025,8 +105025,8 @@ ${lanes.join("\n")}
           const properties = node.properties;
           const property = properties[propertyIndex];
           if (property.kind === 304 || property.kind === 305) {
-            const name = property.name;
-            const exprType = getLiteralTypeFromPropertyName(name);
+            const name2 = property.name;
+            const exprType = getLiteralTypeFromPropertyName(name2);
             if (isTypeUsableAsPropertyName(exprType)) {
               const text = getPropertyNameFromType(exprType);
               const prop = getPropertyOfType(objectLiteralType, text);
@@ -105043,7 +105043,7 @@ ${lanes.join("\n")}
                 );
               }
             }
-            const elementType = getIndexedAccessType(objectLiteralType, exprType, 32 | (hasDefaultValue(property) ? 16 : 0), name);
+            const elementType = getIndexedAccessType(objectLiteralType, exprType, 32 | (hasDefaultValue(property) ? 16 : 0), name2);
             const type = getFlowTypeOfDestructuring(property, elementType);
             return checkDestructuringAssignment(property.kind === 305 ? property : property.initializer, type);
           } else if (property.kind === 306) {
@@ -105785,10 +105785,10 @@ ${lanes.join("\n")}
               for (const prop of getPropertiesOfObjectType(rightType2)) {
                 const propType = getTypeOfSymbol(prop);
                 if (propType.symbol && propType.symbol.flags & 32) {
-                  const name = prop.escapedName;
+                  const name2 = prop.escapedName;
                   const symbol = resolveName(
                     prop.valueDeclaration,
-                    name,
+                    name2,
                     788968,
                     /*nameNotFoundMessage*/
                     void 0,
@@ -105796,8 +105796,8 @@ ${lanes.join("\n")}
                     false
                   );
                   if ((symbol == null ? void 0 : symbol.declarations) && symbol.declarations.some(isJSDocTypedefTag)) {
-                    addDuplicateDeclarationErrorsForSymbols(symbol, Diagnostics.Duplicate_identifier_0, unescapeLeadingUnderscores(name), prop);
-                    addDuplicateDeclarationErrorsForSymbols(prop, Diagnostics.Duplicate_identifier_0, unescapeLeadingUnderscores(name), symbol);
+                    addDuplicateDeclarationErrorsForSymbols(symbol, Diagnostics.Duplicate_identifier_0, unescapeLeadingUnderscores(name2), prop);
+                    addDuplicateDeclarationErrorsForSymbols(prop, Diagnostics.Duplicate_identifier_0, unescapeLeadingUnderscores(name2), symbol);
                   }
                 }
               }
@@ -106183,8 +106183,8 @@ ${lanes.join("\n")}
           let missingElements;
           for (const e of pattern.elements) {
             if (e.initializer) {
-              const name = getPropertyNameFromBindingElement(e);
-              if (name && !getPropertyOfType(type, name)) {
+              const name2 = getPropertyNameFromBindingElement(e);
+              if (name2 && !getPropertyOfType(type, name2)) {
                 missingElements = append(missingElements, e);
               }
             }
@@ -106461,9 +106461,9 @@ ${lanes.join("\n")}
           let oldTypeParameters;
           let newTypeParameters;
           for (const tp of typeParameters) {
-            const name = tp.symbol.escapedName;
-            if (hasTypeParameterByName(context.inferredTypeParameters, name) || hasTypeParameterByName(result, name)) {
-              const newName = getUniqueTypeParameterName(concatenate(context.inferredTypeParameters, result), name);
+            const name2 = tp.symbol.escapedName;
+            if (hasTypeParameterByName(context.inferredTypeParameters, name2) || hasTypeParameterByName(result, name2)) {
+              const newName = getUniqueTypeParameterName(concatenate(context.inferredTypeParameters, result), name2);
               const symbol = createSymbol(262144, newName);
               const newTypeParameter = createTypeParameter(symbol);
               newTypeParameter.target = tp;
@@ -106482,8 +106482,8 @@ ${lanes.join("\n")}
           }
           return result;
         }
-        function hasTypeParameterByName(typeParameters, name) {
-          return some(typeParameters, (tp) => tp.symbol.escapedName === name);
+        function hasTypeParameterByName(typeParameters, name2) {
+          return some(typeParameters, (tp) => tp.symbol.escapedName === name2);
         }
         function getUniqueTypeParameterName(typeParameters, baseName2) {
           let len = baseName2.length;
@@ -106871,8 +106871,8 @@ ${lanes.join("\n")}
               }
             } else if (parameterName) {
               let hasReportedError = false;
-              for (const { name } of parent2.parameters) {
-                if (isBindingPattern(name) && checkIfTypePredicateVariableIsDeclaredInBindingPattern(name, parameterName, typePredicate.parameterName)) {
+              for (const { name: name2 } of parent2.parameters) {
+                if (isBindingPattern(name2) && checkIfTypePredicateVariableIsDeclaredInBindingPattern(name2, parameterName, typePredicate.parameterName)) {
                   hasReportedError = true;
                   break;
                 }
@@ -106903,13 +106903,13 @@ ${lanes.join("\n")}
             if (isOmittedExpression(element)) {
               continue;
             }
-            const name = element.name;
-            if (name.kind === 80 && name.escapedText === predicateVariableName) {
+            const name2 = element.name;
+            if (name2.kind === 80 && name2.escapedText === predicateVariableName) {
               error22(predicateVariableNode, Diagnostics.A_type_predicate_cannot_reference_element_0_in_a_binding_pattern, predicateVariableName);
               return true;
-            } else if (name.kind === 208 || name.kind === 207) {
+            } else if (name2.kind === 208 || name2.kind === 207) {
               if (checkIfTypePredicateVariableIsDeclaredInBindingPattern(
-                name,
+                name2,
                 predicateVariableNode,
                 predicateVariableName
               )) {
@@ -107023,34 +107023,34 @@ ${lanes.join("\n")}
               }
             } else {
               const isStaticMember = isStatic(member);
-              const name = member.name;
-              if (!name) {
+              const name2 = member.name;
+              if (!name2) {
                 continue;
               }
-              const isPrivate = isPrivateIdentifier(name);
+              const isPrivate = isPrivateIdentifier(name2);
               const privateStaticFlags = isPrivate && isStaticMember ? 16 : 0;
               const names = isPrivate ? privateIdentifiers : isStaticMember ? staticNames : instanceNames;
-              const memberName = name && getEffectivePropertyNameForPropertyNameNode(name);
+              const memberName = name2 && getEffectivePropertyNameForPropertyNameNode(name2);
               if (memberName) {
                 switch (member.kind) {
                   case 178:
-                    addName(names, name, memberName, 1 | privateStaticFlags);
+                    addName(names, name2, memberName, 1 | privateStaticFlags);
                     break;
                   case 179:
-                    addName(names, name, memberName, 2 | privateStaticFlags);
+                    addName(names, name2, memberName, 2 | privateStaticFlags);
                     break;
                   case 173:
-                    addName(names, name, memberName, 3 | privateStaticFlags);
+                    addName(names, name2, memberName, 3 | privateStaticFlags);
                     break;
                   case 175:
-                    addName(names, name, memberName, 8 | privateStaticFlags);
+                    addName(names, name2, memberName, 8 | privateStaticFlags);
                     break;
                 }
               }
             }
           }
-          function addName(names, location3, name, meaning) {
-            const prev = names.get(name);
+          function addName(names, location3, name2, meaning) {
+            const prev = names.get(name2);
             if (prev) {
               if ((prev & 16) !== (meaning & 16)) {
                 error22(location3, Diagnostics.Duplicate_identifier_0_Static_and_instance_elements_cannot_share_the_same_private_name, getTextOfNode(location3));
@@ -107064,11 +107064,11 @@ ${lanes.join("\n")}
                 } else if (prev & meaning & ~16) {
                   error22(location3, Diagnostics.Duplicate_identifier_0, getTextOfNode(location3));
                 } else {
-                  names.set(name, prev | meaning);
+                  names.set(name2, prev | meaning);
                 }
               }
             } else {
-              names.set(name, meaning);
+              names.set(name2, meaning);
             }
           }
         }
@@ -107101,14 +107101,14 @@ ${lanes.join("\n")}
           for (const member of node.members) {
             if (member.kind === 172) {
               let memberName;
-              const name = member.name;
-              switch (name.kind) {
+              const name2 = member.name;
+              switch (name2.kind) {
                 case 11:
                 case 9:
-                  memberName = name.text;
+                  memberName = name2.text;
                   break;
                 case 80:
-                  memberName = idText(name);
+                  memberName = idText(name2);
                   break;
                 default:
                   continue;
@@ -107657,9 +107657,9 @@ ${lanes.join("\n")}
                 /* TypeParameter */
               );
               if (!areTypeParametersIdentical(declarations, [typeParameter], (decl) => [decl])) {
-                const name = symbolToString(symbol);
+                const name2 = symbolToString(symbol);
                 for (const declaration of declarations) {
-                  error22(declaration.name, Diagnostics.All_declarations_of_0_must_have_identical_constraints, name);
+                  error22(declaration.name, Diagnostics.All_declarations_of_0_must_have_identical_constraints, name2);
                 }
               }
             }
@@ -107958,11 +107958,11 @@ ${lanes.join("\n")}
           if (commonDeclarationSpacesForExportsAndLocals || commonDeclarationSpacesForDefaultAndNonDefault) {
             for (const d of symbol.declarations) {
               const declarationSpaces = getDeclarationSpaces(d);
-              const name = getNameOfDeclaration(d);
+              const name2 = getNameOfDeclaration(d);
               if (declarationSpaces & commonDeclarationSpacesForDefaultAndNonDefault) {
-                error22(name, Diagnostics.Merged_declaration_0_cannot_include_a_default_export_declaration_Consider_adding_a_separate_export_default_0_declaration_instead, declarationNameToString(name));
+                error22(name2, Diagnostics.Merged_declaration_0_cannot_include_a_default_export_declaration_Consider_adding_a_separate_export_default_0_declaration_instead, declarationNameToString(name2));
               } else if (declarationSpaces & commonDeclarationSpacesForExportsAndLocals) {
-                error22(name, Diagnostics.Individual_declarations_in_merged_declaration_0_must_be_all_exported_or_all_local, declarationNameToString(name));
+                error22(name2, Diagnostics.Individual_declarations_in_merged_declaration_0_must_be_all_exported_or_all_local, declarationNameToString(name2));
               }
             }
           }
@@ -108661,12 +108661,12 @@ ${lanes.join("\n")}
           if (augmentsTags.length > 1) {
             error22(augmentsTags[1], Diagnostics.Class_declarations_cannot_have_more_than_one_augments_or_extends_tag);
           }
-          const name = getIdentifierFromEntityNameExpression(node.class.expression);
+          const name2 = getIdentifierFromEntityNameExpression(node.class.expression);
           const extend22 = getClassExtendsHeritageElement(classLike);
           if (extend22) {
             const className = getIdentifierFromEntityNameExpression(extend22.expression);
-            if (className && name.escapedText !== className.escapedText) {
-              error22(name, Diagnostics.JSDoc_0_1_does_not_match_the_extends_2_clause, idText(node.tagName), idText(name), idText(className));
+            if (className && name2.escapedText !== className.escapedText) {
+              error22(name2, Diagnostics.JSDoc_0_1_does_not_match_the_extends_2_clause, idText(node.tagName), idText(name2), idText(className));
             }
           }
         }
@@ -108787,10 +108787,10 @@ ${lanes.join("\n")}
             }
           }
         }
-        function errorUnusedLocal(declaration, name, addDiagnostic) {
+        function errorUnusedLocal(declaration, name2, addDiagnostic) {
           const node = getNameOfDeclaration(declaration) || declaration;
           const message = isTypeDeclaration(declaration) ? Diagnostics._0_is_declared_but_never_used : Diagnostics._0_is_declared_but_its_value_is_never_read;
-          addDiagnostic(declaration, 0, createDiagnosticForNode(node, message, name));
+          addDiagnostic(declaration, 0, createDiagnosticForNode(node, message, name2));
         }
         function isIdentifierThatStartsWithUnderscore(node) {
           return isIdentifier4(node) && idText(node).charCodeAt(0) === 95;
@@ -108847,18 +108847,18 @@ ${lanes.join("\n")}
           const seenParentsWithEveryUnused = /* @__PURE__ */ new Set();
           for (const typeParameter of typeParameters) {
             if (!isTypeParameterUnused(typeParameter)) continue;
-            const name = idText(typeParameter.name);
+            const name2 = idText(typeParameter.name);
             const { parent: parent2 } = typeParameter;
             if (parent2.kind !== 196 && parent2.typeParameters.every(isTypeParameterUnused)) {
               if (tryAddToSet(seenParentsWithEveryUnused, parent2)) {
                 const sourceFile4 = getSourceFileOfNode(parent2);
                 const range = isJSDocTemplateTag(parent2) ? rangeOfNode(parent2) : rangeOfTypeParameters(sourceFile4, parent2.typeParameters);
                 const only = parent2.typeParameters.length === 1;
-                const messageAndArg = only ? [Diagnostics._0_is_declared_but_its_value_is_never_read, name] : [Diagnostics.All_type_parameters_are_unused];
+                const messageAndArg = only ? [Diagnostics._0_is_declared_but_its_value_is_never_read, name2] : [Diagnostics.All_type_parameters_are_unused];
                 addDiagnostic(typeParameter, 1, createFileDiagnostic(sourceFile4, range.pos, range.end - range.pos, ...messageAndArg));
               }
             } else {
-              addDiagnostic(typeParameter, 1, createDiagnosticForNode(typeParameter, Diagnostics._0_is_declared_but_its_value_is_never_read, name));
+              addDiagnostic(typeParameter, 1, createDiagnosticForNode(typeParameter, Diagnostics._0_is_declared_but_its_value_is_never_read, name2));
             }
           }
         }
@@ -108908,19 +108908,19 @@ ${lanes.join("\n")}
                   }
                 } else if (isVariableDeclaration2(declaration)) {
                   const blockScopeKind = getCombinedNodeFlagsCached(declaration) & 7;
-                  const name = getNameOfDeclaration(declaration);
-                  if (blockScopeKind !== 4 && blockScopeKind !== 6 || !name || !isIdentifierThatStartsWithUnderscore(name)) {
+                  const name2 = getNameOfDeclaration(declaration);
+                  if (blockScopeKind !== 4 && blockScopeKind !== 6 || !name2 || !isIdentifierThatStartsWithUnderscore(name2)) {
                     addToGroup(unusedVariables, declaration.parent, declaration, getNodeId);
                   }
                 } else {
                   const parameter = local.valueDeclaration && tryGetRootParameterDeclaration(local.valueDeclaration);
-                  const name = local.valueDeclaration && getNameOfDeclaration(local.valueDeclaration);
-                  if (parameter && name) {
-                    if (!isParameterPropertyDeclaration(parameter, parameter.parent) && !parameterIsThisKeyword(parameter) && !isIdentifierThatStartsWithUnderscore(name)) {
+                  const name2 = local.valueDeclaration && getNameOfDeclaration(local.valueDeclaration);
+                  if (parameter && name2) {
+                    if (!isParameterPropertyDeclaration(parameter, parameter.parent) && !parameterIsThisKeyword(parameter) && !isIdentifierThatStartsWithUnderscore(name2)) {
                       if (isBindingElement(declaration) && isArrayBindingPattern(declaration.parent)) {
                         addToGroup(unusedDestructures, declaration.parent, declaration, getNodeId);
                       } else {
-                        addDiagnostic(parameter, 1, createDiagnosticForNode(name, Diagnostics._0_is_declared_but_its_value_is_never_read, symbolName(local)));
+                        addDiagnostic(parameter, 1, createDiagnosticForNode(name2, Diagnostics._0_is_declared_but_its_value_is_never_read, symbolName(local)));
                       }
                     }
                   } else {
@@ -108992,15 +108992,15 @@ ${lanes.join("\n")}
             }
           }
         }
-        function bindingNameText(name) {
-          switch (name.kind) {
+        function bindingNameText(name2) {
+          switch (name2.kind) {
             case 80:
-              return idText(name);
+              return idText(name2);
             case 208:
             case 207:
-              return bindingNameText(cast(first(name.elements), isBindingElement).name);
+              return bindingNameText(cast(first(name2.elements), isBindingElement).name);
             default:
-              return Debug.assertNever(name);
+              return Debug.assertNever(name2);
           }
         }
         function isImportedDeclaration(node) {
@@ -109034,8 +109034,8 @@ ${lanes.join("\n")}
             }
           });
         }
-        function needCollisionCheckForIdentifier(node, identifier4, name) {
-          if ((identifier4 == null ? void 0 : identifier4.escapedText) !== name) {
+        function needCollisionCheckForIdentifier(node, identifier4, name2) {
+          if ((identifier4 == null ? void 0 : identifier4.escapedText) !== name2) {
             return false;
           }
           if (node.kind === 173 || node.kind === 172 || node.kind === 175 || node.kind === 174 || node.kind === 178 || node.kind === 179 || node.kind === 304) {
@@ -109083,11 +109083,11 @@ ${lanes.join("\n")}
             return false;
           });
         }
-        function checkCollisionWithRequireExportsInGeneratedCode(node, name) {
+        function checkCollisionWithRequireExportsInGeneratedCode(node, name2) {
           if (host.getEmitModuleFormatOfFile(getSourceFileOfNode(node)) >= 5) {
             return;
           }
-          if (!name || !needCollisionCheckForIdentifier(node, name, "require") && !needCollisionCheckForIdentifier(node, name, "exports")) {
+          if (!name2 || !needCollisionCheckForIdentifier(node, name2, "require") && !needCollisionCheckForIdentifier(node, name2, "exports")) {
             return;
           }
           if (isModuleDeclaration(node) && getModuleInstanceState(node) !== 1) {
@@ -109095,11 +109095,11 @@ ${lanes.join("\n")}
           }
           const parent2 = getDeclarationContainer(node);
           if (parent2.kind === 308 && isExternalOrCommonJsModule(parent2)) {
-            errorSkippedOn("noEmit", name, Diagnostics.Duplicate_identifier_0_Compiler_reserves_name_1_in_top_level_scope_of_a_module, declarationNameToString(name), declarationNameToString(name));
+            errorSkippedOn("noEmit", name2, Diagnostics.Duplicate_identifier_0_Compiler_reserves_name_1_in_top_level_scope_of_a_module, declarationNameToString(name2), declarationNameToString(name2));
           }
         }
-        function checkCollisionWithGlobalPromiseInGeneratedCode(node, name) {
-          if (!name || languageVersion >= 4 || !needCollisionCheckForIdentifier(node, name, "Promise")) {
+        function checkCollisionWithGlobalPromiseInGeneratedCode(node, name2) {
+          if (!name2 || languageVersion >= 4 || !needCollisionCheckForIdentifier(node, name2, "Promise")) {
             return;
           }
           if (isModuleDeclaration(node) && getModuleInstanceState(node) !== 1) {
@@ -109107,11 +109107,11 @@ ${lanes.join("\n")}
           }
           const parent2 = getDeclarationContainer(node);
           if (parent2.kind === 308 && isExternalOrCommonJsModule(parent2) && parent2.flags & 4096) {
-            errorSkippedOn("noEmit", name, Diagnostics.Duplicate_identifier_0_Compiler_reserves_name_1_in_top_level_scope_of_a_module_containing_async_functions, declarationNameToString(name), declarationNameToString(name));
+            errorSkippedOn("noEmit", name2, Diagnostics.Duplicate_identifier_0_Compiler_reserves_name_1_in_top_level_scope_of_a_module_containing_async_functions, declarationNameToString(name2), declarationNameToString(name2));
           }
         }
-        function recordPotentialCollisionWithWeakMapSetInGeneratedCode(node, name) {
-          if (languageVersion <= 8 && (needCollisionCheckForIdentifier(node, name, "WeakMap") || needCollisionCheckForIdentifier(node, name, "WeakSet"))) {
+        function recordPotentialCollisionWithWeakMapSetInGeneratedCode(node, name2) {
+          if (languageVersion <= 8 && (needCollisionCheckForIdentifier(node, name2, "WeakMap") || needCollisionCheckForIdentifier(node, name2, "WeakSet"))) {
             potentialWeakMapSetCollisions.push(node);
           }
         }
@@ -109122,8 +109122,8 @@ ${lanes.join("\n")}
             errorSkippedOn("noEmit", node, Diagnostics.Compiler_reserves_name_0_when_emitting_private_identifier_downlevel, node.name.escapedText);
           }
         }
-        function recordPotentialCollisionWithReflectInGeneratedCode(node, name) {
-          if (name && languageVersion >= 2 && languageVersion <= 8 && needCollisionCheckForIdentifier(node, name, "Reflect")) {
+        function recordPotentialCollisionWithReflectInGeneratedCode(node, name2) {
+          if (name2 && languageVersion >= 2 && languageVersion <= 8 && needCollisionCheckForIdentifier(node, name2, "Reflect")) {
             potentialReflectCollisions.push(node);
           }
         }
@@ -109151,19 +109151,19 @@ ${lanes.join("\n")}
             errorSkippedOn("noEmit", node, Diagnostics.Duplicate_identifier_0_Compiler_reserves_name_1_when_emitting_super_references_in_static_initializers, declarationNameToString(node.name), "Reflect");
           }
         }
-        function checkCollisionsForDeclarationName(node, name) {
-          if (!name) return;
-          checkCollisionWithRequireExportsInGeneratedCode(node, name);
-          checkCollisionWithGlobalPromiseInGeneratedCode(node, name);
-          recordPotentialCollisionWithWeakMapSetInGeneratedCode(node, name);
-          recordPotentialCollisionWithReflectInGeneratedCode(node, name);
+        function checkCollisionsForDeclarationName(node, name2) {
+          if (!name2) return;
+          checkCollisionWithRequireExportsInGeneratedCode(node, name2);
+          checkCollisionWithGlobalPromiseInGeneratedCode(node, name2);
+          recordPotentialCollisionWithWeakMapSetInGeneratedCode(node, name2);
+          recordPotentialCollisionWithReflectInGeneratedCode(node, name2);
           if (isClassLike(node)) {
-            checkTypeNameIsReserved(name, Diagnostics.Class_name_cannot_be_0);
+            checkTypeNameIsReserved(name2, Diagnostics.Class_name_cannot_be_0);
             if (!(node.flags & 33554432)) {
-              checkClassNameCollisionWithObject(name);
+              checkClassNameCollisionWithObject(name2);
             }
           } else if (isEnumDeclaration(node)) {
-            checkTypeNameIsReserved(name, Diagnostics.Enum_name_cannot_be_0);
+            checkTypeNameIsReserved(name2, Diagnostics.Enum_name_cannot_be_0);
           }
         }
         function checkVarDeclaredNamesNotShadowed(node) {
@@ -109192,8 +109192,8 @@ ${lanes.join("\n")}
                 const container = varDeclList.parent.kind === 244 && varDeclList.parent.parent ? varDeclList.parent.parent : void 0;
                 const namesShareScope = container && (container.kind === 242 && isFunctionLike(container.parent) || container.kind === 269 || container.kind === 268 || container.kind === 308);
                 if (!namesShareScope) {
-                  const name = symbolToString(localDeclarationSymbol);
-                  error22(node, Diagnostics.Cannot_initialize_outer_scoped_variable_0_in_the_same_scope_as_block_scoped_declaration_1, name, name);
+                  const name2 = symbolToString(localDeclarationSymbol);
+                  error22(node, Diagnostics.Cannot_initialize_outer_scoped_variable_0_in_the_same_scope_as_block_scoped_declaration_1, name2, name2);
                 }
               }
             }
@@ -109235,9 +109235,9 @@ ${lanes.join("\n")}
             const parent2 = node.parent.parent;
             const parentCheckMode = node.dotDotDotToken ? 32 : 0;
             const parentType = getTypeForBindingElementParent(parent2, parentCheckMode);
-            const name = node.propertyName || node.name;
-            if (parentType && !isBindingPattern(name)) {
-              const exprType = getLiteralTypeFromPropertyName(name);
+            const name2 = node.propertyName || node.name;
+            if (parentType && !isBindingPattern(name2)) {
+              const exprType = getLiteralTypeFromPropertyName(name2);
               if (isTypeUsableAsPropertyName(exprType)) {
                 const nameText = getPropertyNameFromType(exprType);
                 const property = getPropertyOfType(parentType, nameText);
@@ -110600,8 +110600,8 @@ ${lanes.join("\n")}
         }
         function checkIndexConstraintForProperty(type, prop, propNameType, propType) {
           const declaration = prop.valueDeclaration;
-          const name = getNameOfDeclaration(declaration);
-          if (name && isPrivateIdentifier(name)) {
+          const name2 = getNameOfDeclaration(declaration);
+          if (name2 && isPrivateIdentifier(name2)) {
             return;
           }
           const indexInfos = getApplicableIndexInfos(type, propNameType);
@@ -110610,7 +110610,7 @@ ${lanes.join("\n")}
             265
             /* InterfaceDeclaration */
           ) : void 0;
-          const propDeclaration = declaration && declaration.kind === 227 || name && name.kind === 168 ? declaration : void 0;
+          const propDeclaration = declaration && declaration.kind === 227 || name2 && name2.kind === 168 ? declaration : void 0;
           const localPropDeclaration = getParentOfSymbol(prop) === type.symbol ? declaration : void 0;
           for (const info of indexInfos) {
             const localIndexDeclaration = info.declaration && getParentOfSymbol(getSymbolOfDeclaration(info.declaration)) === type.symbol ? info.declaration : void 0;
@@ -110642,8 +110642,8 @@ ${lanes.join("\n")}
             }
           }
         }
-        function checkTypeNameIsReserved(name, message) {
-          switch (name.escapedText) {
+        function checkTypeNameIsReserved(name2, message) {
+          switch (name2.escapedText) {
             case "any":
             case "unknown":
             case "never":
@@ -110655,12 +110655,12 @@ ${lanes.join("\n")}
             case "void":
             case "object":
             case "undefined":
-              error22(name, message, name.escapedText);
+              error22(name2, message, name2.escapedText);
           }
         }
-        function checkClassNameCollisionWithObject(name) {
-          if (name.escapedText === "Object" && host.getEmitModuleFormatOfFile(getSourceFileOfNode(name)) < 5) {
-            error22(name, Diagnostics.Class_name_cannot_be_Object_when_targeting_ES5_and_above_with_module_0, ModuleKind[moduleKind]);
+        function checkClassNameCollisionWithObject(name2) {
+          if (name2.escapedText === "Object" && host.getEmitModuleFormatOfFile(getSourceFileOfNode(name2)) < 5) {
+            error22(name2, Diagnostics.Class_name_cannot_be_Object_when_targeting_ES5_and_above_with_module_0, ModuleKind[moduleKind]);
           }
         }
         function checkUnmatchedJSDocParameters(node) {
@@ -110669,11 +110669,11 @@ ${lanes.join("\n")}
           const isJs = isInJSFile(node);
           const parameters = /* @__PURE__ */ new Set();
           const excludedParameters = /* @__PURE__ */ new Set();
-          forEach(node.parameters, ({ name }, index) => {
-            if (isIdentifier4(name)) {
-              parameters.add(name.escapedText);
+          forEach(node.parameters, ({ name: name2 }, index) => {
+            if (isIdentifier4(name2)) {
+              parameters.add(name2.escapedText);
             }
-            if (isBindingPattern(name)) {
+            if (isBindingPattern(name2)) {
               excludedParameters.add(index);
             }
           });
@@ -110685,17 +110685,17 @@ ${lanes.join("\n")}
               error22(lastJSDocParam.name, Diagnostics.JSDoc_param_tag_has_name_0_but_there_is_no_parameter_with_that_name_It_would_match_arguments_if_it_had_an_array_type, idText(lastJSDocParam.name));
             }
           } else {
-            forEach(jsdocParameters, ({ name, isNameFirst }, index) => {
-              if (excludedParameters.has(index) || isIdentifier4(name) && parameters.has(name.escapedText)) {
+            forEach(jsdocParameters, ({ name: name2, isNameFirst }, index) => {
+              if (excludedParameters.has(index) || isIdentifier4(name2) && parameters.has(name2.escapedText)) {
                 return;
               }
-              if (isQualifiedName(name)) {
+              if (isQualifiedName(name2)) {
                 if (isJs) {
-                  error22(name, Diagnostics.Qualified_name_0_is_not_allowed_without_a_leading_param_object_1, entityNameToString(name), entityNameToString(name.left));
+                  error22(name2, Diagnostics.Qualified_name_0_is_not_allowed_without_a_leading_param_object_1, entityNameToString(name2), entityNameToString(name2.left));
                 }
               } else {
                 if (!isNameFirst) {
-                  errorOrSuggestion(isJs, name, Diagnostics.JSDoc_param_tag_has_name_0_but_there_is_no_parameter_with_that_name, idText(name));
+                  errorOrSuggestion(isJs, name2, Diagnostics.JSDoc_param_tag_has_name_0_but_there_is_no_parameter_with_that_name, idText(name2));
                 }
               }
             });
@@ -110755,9 +110755,9 @@ ${lanes.join("\n")}
             }
             const type = getDeclaredTypeOfSymbol(symbol);
             if (!areTypeParametersIdentical(declarations, type.localTypeParameters, getEffectiveTypeParameterDeclarations)) {
-              const name = symbolToString(symbol);
+              const name2 = symbolToString(symbol);
               for (const declaration of declarations) {
-                error22(declaration.name, Diagnostics.All_declarations_of_0_must_have_identical_type_parameters, name);
+                error22(declaration.name, Diagnostics.All_declarations_of_0_must_have_identical_type_parameters, name2);
               }
             }
           }
@@ -111648,8 +111648,8 @@ ${lanes.join("\n")}
               true
             );
             if (rootSymbol && rootSymbol.flags & 384) {
-              const name = escapeLeadingUnderscores(expr.argumentExpression.text);
-              const member = rootSymbol.exports.get(name);
+              const name2 = escapeLeadingUnderscores(expr.argumentExpression.text);
+              const member = rootSymbol.exports.get(name2);
               if (member) {
                 Debug.assert(getSourceFileOfNode(member.valueDeclaration) === getSourceFileOfNode(rootSymbol.valueDeclaration));
                 return location3 ? evaluateEnumMember(expr, member, location3) : getEnumMemberValue(member.valueDeclaration);
@@ -111873,9 +111873,9 @@ ${lanes.join("\n")}
               break;
             case 209:
             case 261:
-              const name = node.name;
-              if (isBindingPattern(name)) {
-                for (const el of name.elements) {
+              const name2 = node.name;
+              if (isBindingPattern(name2)) {
+                for (const el of name2.elements) {
                   checkModuleAugmentationElement(el, isGlobalAugmentation);
                 }
                 break;
@@ -111948,14 +111948,14 @@ ${lanes.join("\n")}
           }
           return true;
         }
-        function checkModuleExportName(name, allowStringLiteral = true) {
-          if (name === void 0 || name.kind !== 11) {
+        function checkModuleExportName(name2, allowStringLiteral = true) {
+          if (name2 === void 0 || name2.kind !== 11) {
             return;
           }
           if (!allowStringLiteral) {
-            grammarErrorOnNode(name, Diagnostics.Identifier_expected);
+            grammarErrorOnNode(name2, Diagnostics.Identifier_expected);
           } else if (moduleKind === 5 || moduleKind === 6) {
-            grammarErrorOnNode(name, Diagnostics.String_literal_import_and_export_names_are_not_supported_when_the_module_flag_is_set_to_es2015_or_es2020);
+            grammarErrorOnNode(name2, Diagnostics.String_literal_import_and_export_names_are_not_supported_when_the_module_flag_is_set_to_es2015_or_es2020);
           }
         }
         function checkAliasSymbol(node) {
@@ -112030,11 +112030,11 @@ ${lanes.join("\n")}
                     if (compilerOptions.verbatimModuleSyntax) {
                       Debug.assertIsDefined(node.name, "An ImportClause with a symbol should have a name");
                       const message = compilerOptions.verbatimModuleSyntax && isInternalModuleImportEqualsDeclaration(node) ? Diagnostics.An_import_alias_cannot_resolve_to_a_type_or_type_only_declaration_when_verbatimModuleSyntax_is_enabled : isType ? Diagnostics._0_is_a_type_and_must_be_imported_using_a_type_only_import_when_verbatimModuleSyntax_is_enabled : Diagnostics._0_resolves_to_a_type_only_declaration_and_must_be_imported_using_a_type_only_import_when_verbatimModuleSyntax_is_enabled;
-                      const name = moduleExportNameTextUnescaped(node.kind === 277 ? node.propertyName || node.name : node.name);
+                      const name2 = moduleExportNameTextUnescaped(node.kind === 277 ? node.propertyName || node.name : node.name);
                       addTypeOnlyDeclarationRelatedInfo(
-                        error22(node, message, name),
+                        error22(node, message, name2),
                         isType ? void 0 : typeOnlyAlias,
-                        name
+                        name2
                       );
                     }
                     if (isType && node.kind === 272 && hasEffectiveModifier(
@@ -112048,9 +112048,9 @@ ${lanes.join("\n")}
                   }
                   case 282: {
                     if (compilerOptions.verbatimModuleSyntax || getSourceFileOfNode(typeOnlyAlias) !== getSourceFileOfNode(node)) {
-                      const name = moduleExportNameTextUnescaped(node.propertyName || node.name);
-                      const diagnostic2 = isType ? error22(node, Diagnostics.Re_exporting_a_type_when_0_is_enabled_requires_using_export_type, isolatedModulesLikeFlagName) : error22(node, Diagnostics._0_resolves_to_a_type_only_declaration_and_must_be_re_exported_using_a_type_only_re_export_when_1_is_enabled, name, isolatedModulesLikeFlagName);
-                      addTypeOnlyDeclarationRelatedInfo(diagnostic2, isType ? void 0 : typeOnlyAlias, name);
+                      const name2 = moduleExportNameTextUnescaped(node.propertyName || node.name);
+                      const diagnostic2 = isType ? error22(node, Diagnostics.Re_exporting_a_type_when_0_is_enabled_requires_using_export_type, isolatedModulesLikeFlagName) : error22(node, Diagnostics._0_resolves_to_a_type_only_declaration_and_must_be_re_exported_using_a_type_only_re_export_when_1_is_enabled, name2, isolatedModulesLikeFlagName);
+                      addTypeOnlyDeclarationRelatedInfo(diagnostic2, isType ? void 0 : typeOnlyAlias, name2);
                       break;
                     }
                   }
@@ -113224,8 +113224,8 @@ ${lanes.join("\n")}
             }
           }
         }
-        function isTypeDeclarationName(name) {
-          return name.kind === 80 && isTypeDeclaration(name.parent) && getNameOfDeclaration(name.parent) === name;
+        function isTypeDeclarationName(name2) {
+          return name2.kind === 80 && isTypeDeclaration(name2.parent) && getNameOfDeclaration(name2.parent) === name2;
         }
         function isTypeReferenceIdentifier(node) {
           while (node.parent.kind === 167) {
@@ -113326,21 +113326,21 @@ ${lanes.join("\n")}
             }
           }
         }
-        function getSymbolOfNameOrPropertyAccessExpression(name) {
-          if (isDeclarationName(name)) {
-            return getSymbolOfNode(name.parent);
+        function getSymbolOfNameOrPropertyAccessExpression(name2) {
+          if (isDeclarationName(name2)) {
+            return getSymbolOfNode(name2.parent);
           }
-          if (isInJSFile(name) && name.parent.kind === 212 && name.parent === name.parent.parent.left) {
-            if (!isPrivateIdentifier(name) && !isJSDocMemberName(name) && !isThisPropertyAndThisTyped(name.parent)) {
-              const specialPropertyAssignmentSymbol = getSpecialPropertyAssignmentSymbolFromEntityName(name);
+          if (isInJSFile(name2) && name2.parent.kind === 212 && name2.parent === name2.parent.parent.left) {
+            if (!isPrivateIdentifier(name2) && !isJSDocMemberName(name2) && !isThisPropertyAndThisTyped(name2.parent)) {
+              const specialPropertyAssignmentSymbol = getSpecialPropertyAssignmentSymbolFromEntityName(name2);
               if (specialPropertyAssignmentSymbol) {
                 return specialPropertyAssignmentSymbol;
               }
             }
           }
-          if (name.parent.kind === 278 && isEntityNameExpression(name)) {
+          if (name2.parent.kind === 278 && isEntityNameExpression(name2)) {
             const success = resolveEntityName(
-              name,
+              name2,
               /*all meanings*/
               111551 | 788968 | 1920 | 2097152,
               /*ignoreErrors*/
@@ -113349,43 +113349,43 @@ ${lanes.join("\n")}
             if (success && success !== unknownSymbol) {
               return success;
             }
-          } else if (isEntityName(name) && isInRightSideOfImportOrExportAssignment(name)) {
+          } else if (isEntityName(name2) && isInRightSideOfImportOrExportAssignment(name2)) {
             const importEqualsDeclaration = getAncestor(
-              name,
+              name2,
               272
               /* ImportEqualsDeclaration */
             );
             Debug.assert(importEqualsDeclaration !== void 0);
             return getSymbolOfPartOfRightHandSideOfImportEquals(
-              name,
+              name2,
               /*dontResolveAlias*/
               true
             );
           }
-          if (isEntityName(name)) {
-            const possibleImportNode = isImportTypeQualifierPart(name);
+          if (isEntityName(name2)) {
+            const possibleImportNode = isImportTypeQualifierPart(name2);
             if (possibleImportNode) {
               getTypeFromTypeNode(possibleImportNode);
-              const sym = getNodeLinks(name).resolvedSymbol;
+              const sym = getNodeLinks(name2).resolvedSymbol;
               return sym === unknownSymbol ? void 0 : sym;
             }
           }
-          while (isRightSideOfQualifiedNameOrPropertyAccessOrJSDocMemberName(name)) {
-            name = name.parent;
+          while (isRightSideOfQualifiedNameOrPropertyAccessOrJSDocMemberName(name2)) {
+            name2 = name2.parent;
           }
-          if (isInNameOfExpressionWithTypeArguments(name)) {
+          if (isInNameOfExpressionWithTypeArguments(name2)) {
             let meaning = 0;
-            if (name.parent.kind === 234) {
-              meaning = isPartOfTypeNode(name) ? 788968 : 111551;
-              if (isExpressionWithTypeArgumentsInClassExtendsClause(name.parent)) {
+            if (name2.parent.kind === 234) {
+              meaning = isPartOfTypeNode(name2) ? 788968 : 111551;
+              if (isExpressionWithTypeArgumentsInClassExtendsClause(name2.parent)) {
                 meaning |= 111551;
               }
             } else {
               meaning = 1920;
             }
             meaning |= 2097152;
-            const entityNameSymbol = isEntityNameExpression(name) ? resolveEntityName(
-              name,
+            const entityNameSymbol = isEntityNameExpression(name2) ? resolveEntityName(
+              name2,
               meaning,
               /*ignoreErrors*/
               true
@@ -113394,39 +113394,39 @@ ${lanes.join("\n")}
               return entityNameSymbol;
             }
           }
-          if (name.parent.kind === 342) {
-            return getParameterSymbolFromJSDoc(name.parent);
+          if (name2.parent.kind === 342) {
+            return getParameterSymbolFromJSDoc(name2.parent);
           }
-          if (name.parent.kind === 169 && name.parent.parent.kind === 346) {
-            Debug.assert(!isInJSFile(name));
-            const typeParameter = getTypeParameterFromJsDoc(name.parent);
+          if (name2.parent.kind === 169 && name2.parent.parent.kind === 346) {
+            Debug.assert(!isInJSFile(name2));
+            const typeParameter = getTypeParameterFromJsDoc(name2.parent);
             return typeParameter && typeParameter.symbol;
           }
-          if (isExpressionNode(name)) {
-            if (nodeIsMissing(name)) {
+          if (isExpressionNode(name2)) {
+            if (nodeIsMissing(name2)) {
               return void 0;
             }
-            const isJSDoc2 = findAncestor(name, or(isJSDocLinkLike, isJSDocNameReference, isJSDocMemberName));
+            const isJSDoc2 = findAncestor(name2, or(isJSDocLinkLike, isJSDocNameReference, isJSDocMemberName));
             const meaning = isJSDoc2 ? 788968 | 1920 | 111551 : 111551;
-            if (name.kind === 80) {
-              if (isJSXTagName(name) && isJsxIntrinsicTagName(name)) {
-                const symbol = getIntrinsicTagSymbol(name.parent);
+            if (name2.kind === 80) {
+              if (isJSXTagName(name2) && isJsxIntrinsicTagName(name2)) {
+                const symbol = getIntrinsicTagSymbol(name2.parent);
                 return symbol === unknownSymbol ? void 0 : symbol;
               }
               const result = resolveEntityName(
-                name,
+                name2,
                 meaning,
                 /*ignoreErrors*/
                 true,
                 /*dontResolveAlias*/
                 true,
-                getHostSignatureFromJSDoc(name)
+                getHostSignatureFromJSDoc(name2)
               );
               if (!result && isJSDoc2) {
-                const container = findAncestor(name, or(isClassLike, isInterfaceDeclaration4));
+                const container = findAncestor(name2, or(isClassLike, isInterfaceDeclaration4));
                 if (container) {
                   return resolveJSDocMemberName(
-                    name,
+                    name2,
                     /*ignoreErrors*/
                     true,
                     getSymbolOfDeclaration(container)
@@ -113434,10 +113434,10 @@ ${lanes.join("\n")}
                 }
               }
               if (result && isJSDoc2) {
-                const container = getJSDocHost(name);
+                const container = getJSDocHost(name2);
                 if (container && isEnumMember(container) && container === result.valueDeclaration) {
                   return resolveEntityName(
-                    name,
+                    name2,
                     meaning,
                     /*ignoreErrors*/
                     true,
@@ -113448,51 +113448,51 @@ ${lanes.join("\n")}
                 }
               }
               return result;
-            } else if (isPrivateIdentifier(name)) {
-              return getSymbolForPrivateIdentifierExpression(name);
-            } else if (name.kind === 212 || name.kind === 167) {
-              const links = getNodeLinks(name);
+            } else if (isPrivateIdentifier(name2)) {
+              return getSymbolForPrivateIdentifierExpression(name2);
+            } else if (name2.kind === 212 || name2.kind === 167) {
+              const links = getNodeLinks(name2);
               if (links.resolvedSymbol) {
                 return links.resolvedSymbol;
               }
-              if (name.kind === 212) {
+              if (name2.kind === 212) {
                 checkPropertyAccessExpression(
-                  name,
+                  name2,
                   0
                   /* Normal */
                 );
                 if (!links.resolvedSymbol) {
-                  links.resolvedSymbol = getApplicableIndexSymbol(checkExpressionCached(name.expression), getLiteralTypeFromPropertyName(name.name));
+                  links.resolvedSymbol = getApplicableIndexSymbol(checkExpressionCached(name2.expression), getLiteralTypeFromPropertyName(name2.name));
                 }
               } else {
                 checkQualifiedName(
-                  name,
+                  name2,
                   0
                   /* Normal */
                 );
               }
-              if (!links.resolvedSymbol && isJSDoc2 && isQualifiedName(name)) {
-                return resolveJSDocMemberName(name);
+              if (!links.resolvedSymbol && isJSDoc2 && isQualifiedName(name2)) {
+                return resolveJSDocMemberName(name2);
               }
               return links.resolvedSymbol;
-            } else if (isJSDocMemberName(name)) {
-              return resolveJSDocMemberName(name);
+            } else if (isJSDocMemberName(name2)) {
+              return resolveJSDocMemberName(name2);
             }
-          } else if (isEntityName(name) && isTypeReferenceIdentifier(name)) {
-            const meaning = name.parent.kind === 184 ? 788968 : 1920;
+          } else if (isEntityName(name2) && isTypeReferenceIdentifier(name2)) {
+            const meaning = name2.parent.kind === 184 ? 788968 : 1920;
             const symbol = resolveEntityName(
-              name,
+              name2,
               meaning,
               /*ignoreErrors*/
               true,
               /*dontResolveAlias*/
               true
             );
-            return symbol && symbol !== unknownSymbol ? symbol : getUnresolvedSymbolForEntityName(name);
+            return symbol && symbol !== unknownSymbol ? symbol : getUnresolvedSymbolForEntityName(name2);
           }
-          if (name.parent.kind === 183) {
+          if (name2.parent.kind === 183) {
             return resolveEntityName(
-              name,
+              name2,
               /*meaning*/
               1,
               /*ignoreErrors*/
@@ -113530,26 +113530,26 @@ ${lanes.join("\n")}
             }
           }
         }
-        function resolveJSDocMemberName(name, ignoreErrors, container) {
-          if (isEntityName(name)) {
+        function resolveJSDocMemberName(name2, ignoreErrors, container) {
+          if (isEntityName(name2)) {
             const meaning = 788968 | 1920 | 111551;
             let symbol = resolveEntityName(
-              name,
+              name2,
               meaning,
               ignoreErrors,
               /*dontResolveAlias*/
               true,
-              getHostSignatureFromJSDoc(name)
+              getHostSignatureFromJSDoc(name2)
             );
-            if (!symbol && isIdentifier4(name) && container) {
-              symbol = getMergedSymbol(getSymbol2(getExportsOfSymbol(container), name.escapedText, meaning));
+            if (!symbol && isIdentifier4(name2) && container) {
+              symbol = getMergedSymbol(getSymbol2(getExportsOfSymbol(container), name2.escapedText, meaning));
             }
             if (symbol) {
               return symbol;
             }
           }
-          const left = isIdentifier4(name) ? container : resolveJSDocMemberName(name.left, ignoreErrors, container);
-          const right = isIdentifier4(name) ? name.escapedText : name.right.escapedText;
+          const left = isIdentifier4(name2) ? container : resolveJSDocMemberName(name2.left, ignoreErrors, container);
+          const right = isIdentifier4(name2) ? name2.escapedText : name2.right.escapedText;
           if (left) {
             const proto = left.flags & 111551 && getPropertyOfType(getTypeOfSymbol(left), "prototype");
             const t = proto ? getTypeOfSymbol(proto) : getDeclaredTypeOfSymbol(left);
@@ -113700,11 +113700,11 @@ ${lanes.join("\n")}
         }
         function getExportSpecifierLocalTargetSymbol(node) {
           if (isExportSpecifier(node)) {
-            const name = node.propertyName || node.name;
-            return node.parent.parent.moduleSpecifier ? getExternalModuleMember(node.parent.parent, node) : name.kind === 11 ? void 0 : (
+            const name2 = node.propertyName || node.name;
+            return node.parent.parent.moduleSpecifier ? getExternalModuleMember(node.parent.parent, node) : name2.kind === 11 ? void 0 : (
               // Skip for invalid syntax like this: export { "x" }
               resolveEntityName(
-                name,
+                name2,
                 111551 | 788968 | 1920 | 2097152,
                 /*ignoreErrors*/
                 true
@@ -113833,15 +113833,15 @@ ${lanes.join("\n")}
           return isStatic(node) ? getTypeOfSymbol(classSymbol) : getDeclaredTypeOfSymbol(classSymbol);
         }
         function getClassElementPropertyKeyType(element) {
-          const name = element.name;
-          switch (name.kind) {
+          const name2 = element.name;
+          switch (name2.kind) {
             case 80:
-              return getStringLiteralType(idText(name));
+              return getStringLiteralType(idText(name2));
             case 9:
             case 11:
-              return getStringLiteralType(name.text);
+              return getStringLiteralType(name2.text);
             case 168:
-              const nameType = checkComputedPropertyName(name);
+              const nameType = checkComputedPropertyName(name2);
               return isTypeAssignableToKind(
                 nameType,
                 16896
@@ -114512,8 +114512,8 @@ ${lanes.join("\n")}
           }
           return nodeBuilder.serializeTypeForExpression(expr, enclosingDeclaration, flags2 | 1024, internalFlags, tracker);
         }
-        function hasGlobalName(name) {
-          return globals.has(escapeLeadingUnderscores(name));
+        function hasGlobalName(name2) {
+          return globals.has(escapeLeadingUnderscores(name2));
         }
         function getReferencedValueSymbol(reference, startInDeclarationContainer) {
           const resolvedSymbol = getNodeLinks(reference).resolvedSymbol;
@@ -114810,7 +114810,7 @@ ${lanes.join("\n")}
               function trackComputedName(accessExpression) {
                 if (!tracker.trackSymbol) return;
                 const firstIdentifier = getFirstIdentifier(accessExpression);
-                const name = resolveName(
+                const name2 = resolveName(
                   firstIdentifier,
                   firstIdentifier.escapedText,
                   111551 | 1048576,
@@ -114819,9 +114819,9 @@ ${lanes.join("\n")}
                   /*isUse*/
                   true
                 );
-                if (name) {
+                if (name2) {
                   tracker.trackSymbol(
-                    name,
+                    name2,
                     enclosing,
                     111551
                     /* Value */
@@ -115060,26 +115060,26 @@ ${lanes.join("\n")}
                   const uncheckedHelpers = helpers & ~links.requestedExternalEmitHelpers;
                   for (let helper = 1; helper <= 16777216; helper <<= 1) {
                     if (uncheckedHelpers & helper) {
-                      for (const name of getHelperNames(helper)) {
+                      for (const name2 of getHelperNames(helper)) {
                         const symbol = resolveSymbol(getSymbol2(
                           getExportsOfModule(helpersModule),
-                          escapeLeadingUnderscores(name),
+                          escapeLeadingUnderscores(name2),
                           111551
                           /* Value */
                         ));
                         if (!symbol) {
-                          error22(location3, Diagnostics.This_syntax_requires_an_imported_helper_named_1_which_does_not_exist_in_0_Consider_upgrading_your_version_of_0, externalHelpersModuleNameText, name);
+                          error22(location3, Diagnostics.This_syntax_requires_an_imported_helper_named_1_which_does_not_exist_in_0_Consider_upgrading_your_version_of_0, externalHelpersModuleNameText, name2);
                         } else if (helper & 524288) {
                           if (!some(getSignaturesOfSymbol(symbol), (signature) => getParameterCount(signature) > 3)) {
-                            error22(location3, Diagnostics.This_syntax_requires_an_imported_helper_named_1_with_2_parameters_which_is_not_compatible_with_the_one_in_0_Consider_upgrading_your_version_of_0, externalHelpersModuleNameText, name, 4);
+                            error22(location3, Diagnostics.This_syntax_requires_an_imported_helper_named_1_with_2_parameters_which_is_not_compatible_with_the_one_in_0_Consider_upgrading_your_version_of_0, externalHelpersModuleNameText, name2, 4);
                           }
                         } else if (helper & 1048576) {
                           if (!some(getSignaturesOfSymbol(symbol), (signature) => getParameterCount(signature) > 4)) {
-                            error22(location3, Diagnostics.This_syntax_requires_an_imported_helper_named_1_with_2_parameters_which_is_not_compatible_with_the_one_in_0_Consider_upgrading_your_version_of_0, externalHelpersModuleNameText, name, 5);
+                            error22(location3, Diagnostics.This_syntax_requires_an_imported_helper_named_1_with_2_parameters_which_is_not_compatible_with_the_one_in_0_Consider_upgrading_your_version_of_0, externalHelpersModuleNameText, name2, 5);
                           }
                         } else if (helper & 1024) {
                           if (!some(getSignaturesOfSymbol(symbol), (signature) => getParameterCount(signature) > 2)) {
-                            error22(location3, Diagnostics.This_syntax_requires_an_imported_helper_named_1_with_2_parameters_which_is_not_compatible_with_the_one_in_0_Consider_upgrading_your_version_of_0, externalHelpersModuleNameText, name, 3);
+                            error22(location3, Diagnostics.This_syntax_requires_an_imported_helper_named_1_with_2_parameters_which_is_not_compatible_with_the_one_in_0_Consider_upgrading_your_version_of_0, externalHelpersModuleNameText, name2, 3);
                           }
                         }
                       }
@@ -115829,15 +115829,15 @@ ${lanes.join("\n")}
               }
               continue;
             }
-            const name = prop.name;
-            if (name.kind === 168) {
-              checkGrammarComputedPropertyName(name);
+            const name2 = prop.name;
+            if (name2.kind === 168) {
+              checkGrammarComputedPropertyName(name2);
             }
             if (prop.kind === 305 && !inDestructuring && prop.objectAssignmentInitializer) {
               grammarErrorOnNode(prop.equalsToken, Diagnostics.Did_you_mean_to_use_a_Colon_An_can_only_follow_a_property_name_when_the_containing_object_literal_is_part_of_a_destructuring_pattern);
             }
-            if (name.kind === 81) {
-              grammarErrorOnNode(name, Diagnostics.Private_identifiers_are_not_allowed_outside_class_bodies);
+            if (name2.kind === 81) {
+              grammarErrorOnNode(name2, Diagnostics.Private_identifiers_are_not_allowed_outside_class_bodies);
             }
             if (canHaveModifiers2(prop) && prop.modifiers) {
               for (const mod of prop.modifiers) {
@@ -115858,14 +115858,14 @@ ${lanes.join("\n")}
               case 304:
                 checkGrammarForInvalidExclamationToken(prop.exclamationToken, Diagnostics.A_definite_assignment_assertion_is_not_permitted_in_this_context);
                 checkGrammarForInvalidQuestionMark(prop.questionToken, Diagnostics.An_object_member_cannot_be_declared_optional);
-                if (name.kind === 9) {
-                  checkGrammarNumericLiteral(name);
+                if (name2.kind === 9) {
+                  checkGrammarNumericLiteral(name2);
                 }
-                if (name.kind === 10) {
+                if (name2.kind === 10) {
                   addErrorOrSuggestion(
                     /*isError*/
                     true,
-                    createDiagnosticForNode(name, Diagnostics.A_bigint_literal_cannot_be_used_as_a_property_name)
+                    createDiagnosticForNode(name2, Diagnostics.A_bigint_literal_cannot_be_used_as_a_property_name)
                   );
                 }
                 currentKind = 4;
@@ -115883,7 +115883,7 @@ ${lanes.join("\n")}
                 Debug.assertNever(prop, "Unexpected syntax kind:" + prop.kind);
             }
             if (!inDestructuring) {
-              const effectiveName = getEffectivePropertyNameForPropertyNameNode(name);
+              const effectiveName = getEffectivePropertyNameForPropertyNameNode(name2);
               if (effectiveName === void 0) {
                 continue;
               }
@@ -115892,17 +115892,17 @@ ${lanes.join("\n")}
                 seen.set(effectiveName, currentKind);
               } else {
                 if (currentKind & 8 && existingKind & 8) {
-                  grammarErrorOnNode(name, Diagnostics.Duplicate_identifier_0, getTextOfNode(name));
+                  grammarErrorOnNode(name2, Diagnostics.Duplicate_identifier_0, getTextOfNode(name2));
                 } else if (currentKind & 4 && existingKind & 4) {
-                  grammarErrorOnNode(name, Diagnostics.An_object_literal_cannot_have_multiple_properties_with_the_same_name, getTextOfNode(name));
+                  grammarErrorOnNode(name2, Diagnostics.An_object_literal_cannot_have_multiple_properties_with_the_same_name, getTextOfNode(name2));
                 } else if (currentKind & 3 && existingKind & 3) {
                   if (existingKind !== 3 && currentKind !== existingKind) {
                     seen.set(effectiveName, currentKind | existingKind);
                   } else {
-                    return grammarErrorOnNode(name, Diagnostics.An_object_literal_cannot_have_multiple_get_Slashset_accessors_with_the_same_name);
+                    return grammarErrorOnNode(name2, Diagnostics.An_object_literal_cannot_have_multiple_get_Slashset_accessors_with_the_same_name);
                   }
                 } else {
-                  return grammarErrorOnNode(name, Diagnostics.An_object_literal_cannot_have_property_and_accessor_with_the_same_name);
+                  return grammarErrorOnNode(name2, Diagnostics.An_object_literal_cannot_have_property_and_accessor_with_the_same_name);
                 }
               }
             }
@@ -115916,12 +115916,12 @@ ${lanes.join("\n")}
             if (attr.kind === 294) {
               continue;
             }
-            const { name, initializer: initializer3 } = attr;
-            const escapedText = getEscapedTextOfJsxAttributeName(name);
+            const { name: name2, initializer: initializer3 } = attr;
+            const escapedText = getEscapedTextOfJsxAttributeName(name2);
             if (!seen.get(escapedText)) {
               seen.set(escapedText, true);
             } else {
-              return grammarErrorOnNode(name, Diagnostics.JSX_elements_cannot_have_multiple_attributes_with_the_same_name);
+              return grammarErrorOnNode(name2, Diagnostics.JSX_elements_cannot_have_multiple_attributes_with_the_same_name);
             }
             if (initializer3 && initializer3.kind === 295 && !initializer3.expression) {
               return grammarErrorOnNode(initializer3, Diagnostics.JSX_attributes_must_only_be_assigned_a_non_empty_expression);
@@ -116302,13 +116302,13 @@ ${lanes.join("\n")}
           }
           return !!blockScopeKind && checkGrammarNameInLetOrConstDeclarations(node.name);
         }
-        function checkESModuleMarker(name) {
-          if (name.kind === 80) {
-            if (idText(name) === "__esModule") {
-              return grammarErrorOnNodeSkippedOn("noEmit", name, Diagnostics.Identifier_expected_esModule_is_reserved_as_an_exported_marker_when_transforming_ECMAScript_modules);
+        function checkESModuleMarker(name2) {
+          if (name2.kind === 80) {
+            if (idText(name2) === "__esModule") {
+              return grammarErrorOnNodeSkippedOn("noEmit", name2, Diagnostics.Identifier_expected_esModule_is_reserved_as_an_exported_marker_when_transforming_ECMAScript_modules);
             }
           } else {
-            const elements = name.elements;
+            const elements = name2.elements;
             for (const element of elements) {
               if (!isOmittedExpression(element)) {
                 return checkESModuleMarker(element.name);
@@ -116317,13 +116317,13 @@ ${lanes.join("\n")}
           }
           return false;
         }
-        function checkGrammarNameInLetOrConstDeclarations(name) {
-          if (name.kind === 80) {
-            if (name.escapedText === "let") {
-              return grammarErrorOnNode(name, Diagnostics.let_is_not_allowed_to_be_used_as_a_name_in_let_or_const_declarations);
+        function checkGrammarNameInLetOrConstDeclarations(name2) {
+          if (name2.kind === 80) {
+            if (name2.escapedText === "let") {
+              return grammarErrorOnNode(name2, Diagnostics.let_is_not_allowed_to_be_used_as_a_name_in_let_or_const_declarations);
             }
           } else {
-            const elements = name.elements;
+            const elements = name2.elements;
             for (const element of elements) {
               if (!isOmittedExpression(element)) {
                 checkGrammarNameInLetOrConstDeclarations(element.name);
@@ -116748,8 +116748,8 @@ ${lanes.join("\n")}
           return void 0;
         }
         function getEffectivePropertyNameForPropertyNameNode(node) {
-          const name = getPropertyNameForPropertyNameNode(node);
-          return name ? name : isComputedPropertyName(node) ? tryGetNameFromType(getTypeOfExpression(node.expression)) : void 0;
+          const name2 = getPropertyNameForPropertyNameNode(node);
+          return name2 ? name2 : isComputedPropertyName(node) ? tryGetNameFromType(getTypeOfExpression(node.expression)) : void 0;
         }
         function getCombinedModifierFlagsCached(node) {
           if (lastGetCombinedModifierFlagsNode === node) {
@@ -117116,13 +117116,13 @@ ${lanes.join("\n")}
       function isNotOverload(declaration) {
         return declaration.kind !== 263 && declaration.kind !== 175 || !!declaration.body;
       }
-      function isDeclarationNameOrImportPropertyName(name) {
-        switch (name.parent.kind) {
+      function isDeclarationNameOrImportPropertyName(name2) {
+        switch (name2.parent.kind) {
           case 277:
           case 282:
-            return isIdentifier4(name) || name.kind === 11;
+            return isIdentifier4(name2) || name2.kind === 11;
           default:
-            return isDeclarationName(name);
+            return isDeclarationName(name2);
         }
       }
       var JsxNames;
@@ -117447,11 +117447,11 @@ ${lanes.join("\n")}
           void 0
         );
       }
-      function addDefaultValueAssignmentForInitializer(parameter, name, initializer3, context) {
+      function addDefaultValueAssignmentForInitializer(parameter, name2, initializer3, context) {
         const factory2 = context.factory;
         context.addInitializationStatement(
           factory2.createIfStatement(
-            factory2.createTypeCheck(factory2.cloneNode(name), "undefined"),
+            factory2.createTypeCheck(factory2.cloneNode(name2), "undefined"),
             setEmitFlags(
               setTextRange(
                 factory2.createBlock([
@@ -117460,7 +117460,7 @@ ${lanes.join("\n")}
                       setTextRange(
                         factory2.createAssignment(
                           setEmitFlags(
-                            factory2.cloneNode(name),
+                            factory2.cloneNode(name2),
                             96
                             /* NoSourceMap */
                           ),
@@ -119053,14 +119053,14 @@ ${lanes.join("\n")}
           }
           exit();
         }
-        function addName(name) {
+        function addName(name2) {
           enter();
           if (!nameToNameIndexMap) nameToNameIndexMap = /* @__PURE__ */ new Map();
-          let nameIndex = nameToNameIndexMap.get(name);
+          let nameIndex = nameToNameIndexMap.get(name2);
           if (nameIndex === void 0) {
             nameIndex = names.length;
-            names.push(name);
-            nameToNameIndexMap.set(name, nameIndex);
+            names.push(name2);
+            nameToNameIndexMap.set(name2, nameIndex);
           }
           exit();
           return nameIndex;
@@ -119617,12 +119617,12 @@ ${lanes.join("\n")}
                     addExportedNamesForExportDeclaration(node);
                     hasImportDefault || (hasImportDefault = containsDefaultReference(node.exportClause));
                   } else {
-                    const name = node.exportClause.name;
-                    const nameText = moduleExportNameTextUnescaped(name);
+                    const name2 = node.exportClause.name;
+                    const nameText = moduleExportNameTextUnescaped(name2);
                     if (!uniqueExports.get(nameText)) {
-                      multiMapSparseArrayAdd(exportedBindings, getOriginalNodeId(node), name);
+                      multiMapSparseArrayAdd(exportedBindings, getOriginalNodeId(node), name2);
                       uniqueExports.set(nameText, true);
-                      exportedNames2 = append(exportedNames2, name);
+                      exportedNames2 = append(exportedNames2, name2);
                     }
                     hasImportStar = true;
                   }
@@ -119681,11 +119681,11 @@ ${lanes.join("\n")}
                     hasExportDefault = true;
                   }
                 } else {
-                  const name = node.name;
-                  if (name && !uniqueExports.get(idText(name))) {
-                    multiMapSparseArrayAdd(exportedBindings, getOriginalNodeId(node), name);
-                    uniqueExports.set(idText(name), true);
-                    exportedNames2 = append(exportedNames2, name);
+                  const name2 = node.name;
+                  if (name2 && !uniqueExports.get(idText(name2))) {
+                    multiMapSparseArrayAdd(exportedBindings, getOriginalNodeId(node), name2);
+                    uniqueExports.set(idText(name2), true);
+                    exportedNames2 = append(exportedNames2, name2);
                   }
                 }
               }
@@ -119701,12 +119701,12 @@ ${lanes.join("\n")}
           for (const specifier of cast(node.exportClause, isNamedExports2).elements) {
             const specifierNameText = moduleExportNameTextUnescaped(specifier.name);
             if (!uniqueExports.get(specifierNameText)) {
-              const name = specifier.propertyName || specifier.name;
-              if (name.kind !== 11) {
+              const name2 = specifier.propertyName || specifier.name;
+              if (name2.kind !== 11) {
                 if (!node.moduleSpecifier) {
-                  exportSpecifiers.add(name, specifier);
+                  exportSpecifiers.add(name2, specifier);
                 }
-                const decl = resolver.getReferencedImportDeclaration(name) || resolver.getReferencedValueDeclaration(name);
+                const decl = resolver.getReferencedImportDeclaration(name2) || resolver.getReferencedValueDeclaration(name2);
                 if (decl) {
                   if (decl.kind === 263) {
                     addExportedFunctionDeclaration(decl, specifier.name, moduleExportNameIsDefault(specifier.name));
@@ -119720,18 +119720,18 @@ ${lanes.join("\n")}
             }
           }
         }
-        function addExportedFunctionDeclaration(node, name, isDefault) {
+        function addExportedFunctionDeclaration(node, name2, isDefault) {
           exportedFunctions.add(getOriginalNode(node, isFunctionDeclaration4));
           if (isDefault) {
             if (!hasExportDefault) {
-              multiMapSparseArrayAdd(exportedBindings, getOriginalNodeId(node), name ?? context.factory.getDeclarationName(node));
+              multiMapSparseArrayAdd(exportedBindings, getOriginalNodeId(node), name2 ?? context.factory.getDeclarationName(node));
               hasExportDefault = true;
             }
           } else {
-            name ?? (name = node.name);
-            const nameText = moduleExportNameTextUnescaped(name);
+            name2 ?? (name2 = node.name);
+            const nameText = moduleExportNameTextUnescaped(name2);
             if (!uniqueExports.get(nameText)) {
-              multiMapSparseArrayAdd(exportedBindings, getOriginalNodeId(node), name);
+              multiMapSparseArrayAdd(exportedBindings, getOriginalNodeId(node), name2);
               uniqueExports.set(nameText, true);
             }
           }
@@ -119792,12 +119792,12 @@ ${lanes.join("\n")}
         values() {
           return this._map.values();
         }
-        static toKey(name) {
-          if (isGeneratedPrivateIdentifier(name) || isGeneratedIdentifier(name)) {
-            const autoGenerate = name.emitNode.autoGenerate;
+        static toKey(name2) {
+          if (isGeneratedPrivateIdentifier(name2) || isGeneratedIdentifier(name2)) {
+            const autoGenerate = name2.emitNode.autoGenerate;
             if ((autoGenerate.flags & 7) === 4) {
-              const node = getNodeForGeneratedName(name);
-              const baseName2 = isMemberName(node) && node !== name ? _IdentifierNameMap.toKey(node) : `(generated@${getNodeId(node)})`;
+              const node = getNodeForGeneratedName(name2);
+              const baseName2 = isMemberName(node) && node !== name2 ? _IdentifierNameMap.toKey(node) : `(generated@${getNodeId(node)})`;
               return formatGeneratedName(
                 /*privateName*/
                 false,
@@ -119818,10 +119818,10 @@ ${lanes.join("\n")}
               );
             }
           }
-          if (isPrivateIdentifier(name)) {
-            return idText(name).slice(1);
+          if (isPrivateIdentifier(name2)) {
+            return idText(name2).slice(1);
           }
-          return idText(name);
+          return idText(name2);
         }
       };
       var IdentifierNameMultiMap = class extends IdentifierNameMap {
@@ -120037,21 +120037,21 @@ ${lanes.join("\n")}
       function newPrivateEnvironment(data) {
         return { data };
       }
-      function getPrivateIdentifier(privateEnv, name) {
+      function getPrivateIdentifier(privateEnv, name2) {
         var _a3, _b;
-        return isGeneratedPrivateIdentifier(name) ? (_a3 = privateEnv == null ? void 0 : privateEnv.generatedIdentifiers) == null ? void 0 : _a3.get(getNodeForGeneratedName(name)) : (_b = privateEnv == null ? void 0 : privateEnv.identifiers) == null ? void 0 : _b.get(name.escapedText);
+        return isGeneratedPrivateIdentifier(name2) ? (_a3 = privateEnv == null ? void 0 : privateEnv.generatedIdentifiers) == null ? void 0 : _a3.get(getNodeForGeneratedName(name2)) : (_b = privateEnv == null ? void 0 : privateEnv.identifiers) == null ? void 0 : _b.get(name2.escapedText);
       }
-      function setPrivateIdentifier(privateEnv, name, entry) {
-        if (isGeneratedPrivateIdentifier(name)) {
+      function setPrivateIdentifier(privateEnv, name2, entry) {
+        if (isGeneratedPrivateIdentifier(name2)) {
           privateEnv.generatedIdentifiers ?? (privateEnv.generatedIdentifiers = /* @__PURE__ */ new Map());
-          privateEnv.generatedIdentifiers.set(getNodeForGeneratedName(name), entry);
+          privateEnv.generatedIdentifiers.set(getNodeForGeneratedName(name2), entry);
         } else {
           privateEnv.identifiers ?? (privateEnv.identifiers = /* @__PURE__ */ new Map());
-          privateEnv.identifiers.set(name.escapedText, entry);
+          privateEnv.identifiers.set(name2.escapedText, entry);
         }
       }
-      function accessPrivateIdentifier(env, name) {
-        return walkUpLexicalEnvironments(env, (env2) => getPrivateIdentifier(env2.privateEnv, name));
+      function accessPrivateIdentifier(env, name2) {
+        return walkUpLexicalEnvironments(env, (env2) => getPrivateIdentifier(env2.privateEnv, name2));
       }
       function isSimpleParameter(node) {
         return !node.initializer && isIdentifier4(node.name);
@@ -120191,7 +120191,7 @@ ${lanes.join("\n")}
           emitBindingOrAssignment,
           createArrayBindingOrAssignmentPattern: (elements) => makeArrayBindingPattern(context.factory, elements),
           createObjectBindingOrAssignmentPattern: (elements) => makeObjectBindingPattern(context.factory, elements),
-          createArrayBindingOrAssignmentElement: (name) => makeBindingElement(context.factory, name),
+          createArrayBindingOrAssignmentElement: (name2) => makeBindingElement(context.factory, name2),
           visitor
         };
         if (isVariableDeclaration2(node)) {
@@ -120243,9 +120243,9 @@ ${lanes.join("\n")}
             pendingDeclaration.value = temp;
           }
         }
-        for (const { pendingExpressions: pendingExpressions2, name, value, location: location3, original } of pendingDeclarations) {
+        for (const { pendingExpressions: pendingExpressions2, name: name2, value, location: location3, original } of pendingDeclarations) {
           const variable = context.factory.createVariableDeclaration(
-            name,
+            name2,
             /*exclamationToken*/
             void 0,
             /*type*/
@@ -120466,8 +120466,8 @@ ${lanes.join("\n")}
           const argumentExpression = factory2.cloneNode(propertyName2);
           return flattenContext.context.factory.createElementAccessExpression(value, argumentExpression);
         } else {
-          const name = flattenContext.context.factory.createIdentifier(idText(propertyName2));
-          return flattenContext.context.factory.createPropertyAccessExpression(value, name);
+          const name2 = flattenContext.context.factory.createIdentifier(idText(propertyName2));
+          return flattenContext.context.factory.createPropertyAccessExpression(value, name2);
         }
       }
       function ensureIdentifier(flattenContext, value, reuseIdentifierExpressions, location3) {
@@ -120509,17 +120509,17 @@ ${lanes.join("\n")}
         Debug.assertEachNode(elements, isObjectBindingOrAssignmentElement);
         return factory2.createObjectLiteralExpression(map(elements, factory2.converters.convertToObjectAssignmentElement));
       }
-      function makeBindingElement(factory2, name) {
+      function makeBindingElement(factory2, name2) {
         return factory2.createBindingElement(
           /*dotDotDotToken*/
           void 0,
           /*propertyName*/
           void 0,
-          name
+          name2
         );
       }
-      function makeAssignmentElement(name) {
-        return name;
+      function makeAssignmentElement(name2) {
+        return name2;
       }
       function createClassThisAssignmentBlock(factory2, classThis, thisExpression = factory2.createThis()) {
         const expression = factory2.createAssignment(classThis, thisExpression);
@@ -120577,7 +120577,7 @@ ${lanes.join("\n")}
         getOrCreateEmitNode(updatedNode).classThis = classThis;
         return updatedNode;
       }
-      function getAssignedNameOfIdentifier(factory2, name, expression) {
+      function getAssignedNameOfIdentifier(factory2, name2, expression) {
         const original = getOriginalNode(skipOuterExpressions(expression));
         if ((isClassDeclaration2(original) || isFunctionDeclaration4(original)) && !original.name && hasSyntacticModifier(
           original,
@@ -120586,27 +120586,27 @@ ${lanes.join("\n")}
         )) {
           return factory2.createStringLiteral("default");
         }
-        return factory2.createStringLiteralFromNode(name);
+        return factory2.createStringLiteralFromNode(name2);
       }
-      function getAssignedNameOfPropertyName(context, name, assignedNameText) {
+      function getAssignedNameOfPropertyName(context, name2, assignedNameText) {
         const { factory: factory2 } = context;
         if (assignedNameText !== void 0) {
           const assignedName2 = factory2.createStringLiteral(assignedNameText);
-          return { assignedName: assignedName2, name };
+          return { assignedName: assignedName2, name: name2 };
         }
-        if (isPropertyNameLiteral(name) || isPrivateIdentifier(name)) {
-          const assignedName2 = factory2.createStringLiteralFromNode(name);
-          return { assignedName: assignedName2, name };
+        if (isPropertyNameLiteral(name2) || isPrivateIdentifier(name2)) {
+          const assignedName2 = factory2.createStringLiteralFromNode(name2);
+          return { assignedName: assignedName2, name: name2 };
         }
-        if (isPropertyNameLiteral(name.expression) && !isIdentifier4(name.expression)) {
-          const assignedName2 = factory2.createStringLiteralFromNode(name.expression);
-          return { assignedName: assignedName2, name };
+        if (isPropertyNameLiteral(name2.expression) && !isIdentifier4(name2.expression)) {
+          const assignedName2 = factory2.createStringLiteralFromNode(name2.expression);
+          return { assignedName: assignedName2, name: name2 };
         }
-        const assignedName = factory2.getGeneratedNameForNode(name);
+        const assignedName = factory2.getGeneratedNameForNode(name2);
         context.hoistVariableDeclaration(assignedName);
-        const key = context.getEmitHelperFactory().createPropKeyHelper(name.expression);
+        const key = context.getEmitHelperFactory().createPropKeyHelper(name2.expression);
         const assignment = factory2.createAssignment(assignedName, key);
-        const updatedName = factory2.updateComputedPropertyName(name, assignment);
+        const updatedName = factory2.updateComputedPropertyName(name2, assignment);
         return { assignedName, name: updatedName };
       }
       function createClassNamedEvaluationHelperBlock(context, assignedName, thisExpression = context.factory.createThis()) {
@@ -120680,11 +120680,11 @@ ${lanes.join("\n")}
       }
       function transformNamedEvaluationOfPropertyAssignment(context, node, ignoreEmptyStringLiteral, assignedNameText) {
         const { factory: factory2 } = context;
-        const { assignedName, name } = getAssignedNameOfPropertyName(context, node.name, assignedNameText);
+        const { assignedName, name: name2 } = getAssignedNameOfPropertyName(context, node.name, assignedNameText);
         const initializer3 = finishTransformNamedEvaluation(context, node.initializer, assignedName, ignoreEmptyStringLiteral);
         return factory2.updatePropertyAssignment(
           node,
-          name,
+          name2,
           initializer3
         );
       }
@@ -120738,12 +120738,12 @@ ${lanes.join("\n")}
       }
       function transformNamedEvaluationOfPropertyDeclaration(context, node, ignoreEmptyStringLiteral, assignedNameText) {
         const { factory: factory2 } = context;
-        const { assignedName, name } = getAssignedNameOfPropertyName(context, node.name, assignedNameText);
+        const { assignedName, name: name2 } = getAssignedNameOfPropertyName(context, node.name, assignedNameText);
         const initializer3 = finishTransformNamedEvaluation(context, node.initializer, assignedName, ignoreEmptyStringLiteral);
         return factory2.updatePropertyDeclaration(
           node,
           node.modifiers,
-          name,
+          name2,
           node.questionToken ?? node.exclamationToken,
           node.type,
           initializer3
@@ -121300,11 +121300,11 @@ ${lanes.join("\n")}
             modifiers = injectClassTypeMetadata(modifiers, node);
           }
           const needsName = moveModifiers && !node.name || facts & 4 || facts & 1;
-          const name = needsName ? node.name ?? factory2.getGeneratedNameForNode(node) : node.name;
+          const name2 = needsName ? node.name ?? factory2.getGeneratedNameForNode(node) : node.name;
           const classDeclaration = factory2.updateClassDeclaration(
             node,
             modifiers,
-            name,
+            name2,
             /*typeParameters*/
             void 0,
             visitNodes2(node.heritageClauses, visitor, isHeritageClause),
@@ -121593,30 +121593,30 @@ ${lanes.join("\n")}
           return false;
         }
         function getExpressionForPropertyName(member, generateNameForComputedPropertyName) {
-          const name = member.name;
-          if (isPrivateIdentifier(name)) {
+          const name2 = member.name;
+          if (isPrivateIdentifier(name2)) {
             return factory2.createIdentifier("");
-          } else if (isComputedPropertyName(name)) {
-            return generateNameForComputedPropertyName && !isSimpleInlineableExpression(name.expression) ? factory2.getGeneratedNameForNode(name) : name.expression;
-          } else if (isIdentifier4(name)) {
-            return factory2.createStringLiteral(idText(name));
+          } else if (isComputedPropertyName(name2)) {
+            return generateNameForComputedPropertyName && !isSimpleInlineableExpression(name2.expression) ? factory2.getGeneratedNameForNode(name2) : name2.expression;
+          } else if (isIdentifier4(name2)) {
+            return factory2.createStringLiteral(idText(name2));
           } else {
-            return factory2.cloneNode(name);
+            return factory2.cloneNode(name2);
           }
         }
         function visitPropertyNameOfClassElement(member) {
-          const name = member.name;
-          if (legacyDecorators && isComputedPropertyName(name) && hasDecorators(member)) {
-            const expression = visitNode(name.expression, visitor, isExpression);
+          const name2 = member.name;
+          if (legacyDecorators && isComputedPropertyName(name2) && hasDecorators(member)) {
+            const expression = visitNode(name2.expression, visitor, isExpression);
             Debug.assert(expression);
             const innerExpression = skipPartiallyEmittedExpressions(expression);
             if (!isSimpleInlineableExpression(innerExpression)) {
-              const generatedName = factory2.getGeneratedNameForNode(name);
+              const generatedName = factory2.getGeneratedNameForNode(name2);
               hoistVariableDeclaration(generatedName);
-              return factory2.updateComputedPropertyName(name, factory2.createAssignment(generatedName, expression));
+              return factory2.updateComputedPropertyName(name2, factory2.createAssignment(generatedName, expression));
             }
           }
-          return Debug.checkDefined(visitNode(name, visitor, isPropertyName));
+          return Debug.checkDefined(visitNode(name2, visitor, isPropertyName));
         }
         function visitHeritageClause(node) {
           if (node.token === 119) {
@@ -121759,17 +121759,17 @@ ${lanes.join("\n")}
           return block;
         }
         function transformParameterWithPropertyAssignment(node) {
-          const name = node.name;
-          if (!isIdentifier4(name)) {
+          const name2 = node.name;
+          if (!isIdentifier4(name2)) {
             return void 0;
           }
-          const propertyName2 = setParent(setTextRange(factory2.cloneNode(name), name), name.parent);
+          const propertyName2 = setParent(setTextRange(factory2.cloneNode(name2), name2), name2.parent);
           setEmitFlags(
             propertyName2,
             3072 | 96
             /* NoSourceMap */
           );
-          const localName = setParent(setTextRange(factory2.cloneNode(name), name), name.parent);
+          const localName = setParent(setTextRange(factory2.cloneNode(name2), name2), name2.parent);
           setEmitFlags(
             localName,
             3072
@@ -121966,8 +121966,8 @@ ${lanes.join("\n")}
           }
         }
         function transformInitializedVariable(node) {
-          const name = node.name;
-          if (isBindingPattern(name)) {
+          const name2 = node.name;
+          if (isBindingPattern(name2)) {
             return flattenDestructuringAssignment(
               node,
               visitor,
@@ -121980,7 +121980,7 @@ ${lanes.join("\n")}
           } else {
             return setTextRange(
               factory2.createAssignment(
-                getNamespaceMemberNameWithSourceMapsAndWithoutComments(name),
+                getNamespaceMemberNameWithSourceMapsAndWithoutComments(name2),
                 Debug.checkDefined(visitNode(node.initializer, visitor, isExpression))
               ),
               /*location*/
@@ -122177,7 +122177,7 @@ ${lanes.join("\n")}
           );
         }
         function transformEnumMember(member) {
-          const name = getExpressionForPropertyName(
+          const name2 = getExpressionForPropertyName(
             member,
             /*generateNameForComputedPropertyName*/
             false
@@ -122187,7 +122187,7 @@ ${lanes.join("\n")}
           const innerAssignment = factory2.createAssignment(
             factory2.createElementAccessExpression(
               currentNamespaceContainerName,
-              name
+              name2
             ),
             valueExpression2
           );
@@ -122196,7 +122196,7 @@ ${lanes.join("\n")}
               currentNamespaceContainerName,
               innerAssignment
             ),
-            name
+            name2
           );
           return setTextRange(
             factory2.createExpressionStatement(
@@ -122231,15 +122231,15 @@ ${lanes.join("\n")}
           if (!currentScopeFirstDeclarationsOfName) {
             currentScopeFirstDeclarationsOfName = /* @__PURE__ */ new Map();
           }
-          const name = declaredNameInScope(node);
-          if (!currentScopeFirstDeclarationsOfName.has(name)) {
-            currentScopeFirstDeclarationsOfName.set(name, node);
+          const name2 = declaredNameInScope(node);
+          if (!currentScopeFirstDeclarationsOfName.has(name2)) {
+            currentScopeFirstDeclarationsOfName.set(name2, node);
           }
         }
         function isFirstEmittedDeclarationInScope(node) {
           if (currentScopeFirstDeclarationsOfName) {
-            const name = declaredNameInScope(node);
-            return currentScopeFirstDeclarationsOfName.get(name) === node;
+            const name2 = declaredNameInScope(node);
+            return currentScopeFirstDeclarationsOfName.get(name2) === node;
           }
           return true;
         }
@@ -122446,9 +122446,9 @@ ${lanes.join("\n")}
             node.phaseModifier !== 156
             /* TypeKeyword */
           );
-          const name = shouldEmitAliasDeclaration(node) ? node.name : void 0;
+          const name2 = shouldEmitAliasDeclaration(node) ? node.name : void 0;
           const namedBindings = visitNode(node.namedBindings, visitNamedImportBindings, isNamedImportBindings);
-          return name || namedBindings ? factory2.updateImportClause(node, node.phaseModifier, name, namedBindings) : void 0;
+          return name2 || namedBindings ? factory2.updateImportClause(node, node.phaseModifier, name2, namedBindings) : void 0;
         }
         function visitNamedImportBindings(node) {
           if (node.kind === 275) {
@@ -122633,10 +122633,10 @@ ${lanes.join("\n")}
         function createNamespaceExportExpression(exportName, exportValue, location3) {
           return setTextRange(factory2.createAssignment(getNamespaceMemberNameWithSourceMapsAndWithoutComments(exportName), exportValue), location3);
         }
-        function getNamespaceMemberNameWithSourceMapsAndWithoutComments(name) {
+        function getNamespaceMemberNameWithSourceMapsAndWithoutComments(name2) {
           return factory2.getNamespaceMemberName(
             currentNamespaceContainerName,
-            name,
+            name2,
             /*allowComments*/
             false,
             /*allowSourceMaps*/
@@ -122644,9 +122644,9 @@ ${lanes.join("\n")}
           );
         }
         function getNamespaceParameterName(node) {
-          const name = factory2.getGeneratedNameForNode(node);
-          setSourceMapRange(name, node.name);
-          return name;
+          const name2 = factory2.getGeneratedNameForNode(node);
+          setSourceMapRange(name2, node.name);
+          return name2;
         }
         function getNamespaceContainerName(node) {
           return factory2.getGeneratedNameForNode(node);
@@ -122710,14 +122710,14 @@ ${lanes.join("\n")}
         }
         function substituteShorthandPropertyAssignment(node) {
           if (enabledSubstitutions & 2) {
-            const name = node.name;
-            const exportedName = trySubstituteNamespaceExportedName(name);
+            const name2 = node.name;
+            const exportedName = trySubstituteNamespaceExportedName(name2);
             if (exportedName) {
               if (node.objectAssignmentInitializer) {
                 const initializer3 = factory2.createAssignment(exportedName, node.objectAssignmentInitializer);
-                return setTextRange(factory2.createPropertyAssignment(name, initializer3), node);
+                return setTextRange(factory2.createPropertyAssignment(name2, initializer3), node);
               }
-              return setTextRange(factory2.createPropertyAssignment(name, exportedName), node);
+              return setTextRange(factory2.createPropertyAssignment(name2, exportedName), node);
             }
           }
           return node;
@@ -123195,22 +123195,22 @@ ${lanes.join("\n")}
         function transformAutoAccessor(node) {
           const commentRange = getCommentRange(node);
           const sourceMapRange = getSourceMapRange(node);
-          const name = node.name;
-          let getterName = name;
-          let setterName = name;
-          if (isComputedPropertyName(name) && !isSimpleInlineableExpression(name.expression)) {
-            const cacheAssignment = findComputedPropertyNameCacheAssignment(name);
+          const name2 = node.name;
+          let getterName = name2;
+          let setterName = name2;
+          if (isComputedPropertyName(name2) && !isSimpleInlineableExpression(name2.expression)) {
+            const cacheAssignment = findComputedPropertyNameCacheAssignment(name2);
             if (cacheAssignment) {
-              getterName = factory2.updateComputedPropertyName(name, visitNode(name.expression, visitor, isExpression));
-              setterName = factory2.updateComputedPropertyName(name, cacheAssignment.left);
+              getterName = factory2.updateComputedPropertyName(name2, visitNode(name2.expression, visitor, isExpression));
+              setterName = factory2.updateComputedPropertyName(name2, cacheAssignment.left);
             } else {
               const temp = factory2.createTempVariable(hoistVariableDeclaration);
-              setSourceMapRange(temp, name.expression);
-              const expression = visitNode(name.expression, visitor, isExpression);
+              setSourceMapRange(temp, name2.expression);
+              const expression = visitNode(name2.expression, visitor, isExpression);
               const assignment = factory2.createAssignment(temp, expression);
-              setSourceMapRange(assignment, name.expression);
-              getterName = factory2.updateComputedPropertyName(name, assignment);
-              setterName = factory2.updateComputedPropertyName(name, temp);
+              setSourceMapRange(assignment, name2.expression);
+              getterName = factory2.updateComputedPropertyName(name2, assignment);
+              setterName = factory2.updateComputedPropertyName(name2, temp);
             }
           }
           const modifiers = visitNodes2(node.modifiers, modifierVisitor, isModifier);
@@ -123888,9 +123888,9 @@ ${lanes.join("\n")}
           startClassLexicalEnvironment();
           const shouldAlwaysTransformPrivateStaticElements = getInternalEmitFlags(node) & 32;
           if (shouldTransformPrivateElementsOrClassStaticBlocks || shouldAlwaysTransformPrivateStaticElements) {
-            const name = getNameOfDeclaration(node);
-            if (name && isIdentifier4(name)) {
-              getPrivateIdentifierEnvironment().data.className = name;
+            const name2 = getNameOfDeclaration(node);
+            if (name2 && isIdentifier4(name2)) {
+              getPrivateIdentifierEnvironment().data.className = name2;
             } else if ((_a3 = node.emitNode) == null ? void 0 : _a3.assignedName) {
               if (isStringLiteral4(node.emitNode.assignedName)) {
                 if (node.emitNode.assignedName.textSourceNode && isIdentifier4(node.emitNode.assignedName.textSourceNode)) {
@@ -124584,9 +124584,9 @@ ${lanes.join("\n")}
             const expression = factory2.createAssignment(memberAccess, initializer3);
             return expression;
           } else {
-            const name = isComputedPropertyName(propertyName2) ? propertyName2.expression : isIdentifier4(propertyName2) ? factory2.createStringLiteral(unescapeLeadingUnderscores(propertyName2.escapedText)) : propertyName2;
+            const name2 = isComputedPropertyName(propertyName2) ? propertyName2.expression : isIdentifier4(propertyName2) ? factory2.createStringLiteral(unescapeLeadingUnderscores(propertyName2.escapedText)) : propertyName2;
             const descriptor = factory2.createPropertyDescriptor({ value: initializer3, configurable: true, writable: true, enumerable: true });
-            return factory2.createObjectDefinePropertyCall(receiver, name, descriptor);
+            return factory2.createObjectDefinePropertyCall(receiver, name2, descriptor);
           }
         }
         function enableSubstitutionForClassAliases() {
@@ -124663,17 +124663,17 @@ ${lanes.join("\n")}
             visitNode(node.argumentExpression, visitor, isExpression)
           );
         }
-        function getPropertyNameExpressionIfNeeded(name, shouldHoist) {
-          if (isComputedPropertyName(name)) {
-            const cacheAssignment = findComputedPropertyNameCacheAssignment(name);
-            const expression = visitNode(name.expression, visitor, isExpression);
+        function getPropertyNameExpressionIfNeeded(name2, shouldHoist) {
+          if (isComputedPropertyName(name2)) {
+            const cacheAssignment = findComputedPropertyNameCacheAssignment(name2);
+            const expression = visitNode(name2.expression, visitor, isExpression);
             const innerExpression = skipPartiallyEmittedExpressions(expression);
             const inlinable = isSimpleInlineableExpression(innerExpression);
             const alreadyTransformed = !!cacheAssignment || isAssignmentExpression(innerExpression) && isGeneratedIdentifier(innerExpression.left);
             if (!alreadyTransformed && !inlinable && shouldHoist) {
-              const generatedName = factory2.getGeneratedNameForNode(name);
+              const generatedName = factory2.getGeneratedNameForNode(name2);
               if (resolver.hasNodeCheckFlag(
-                name,
+                name2,
                 32768
                 /* BlockScopedBindingInLoop */
               )) {
@@ -124712,24 +124712,24 @@ ${lanes.join("\n")}
         function getPendingExpressions() {
           return pendingExpressions ?? (pendingExpressions = []);
         }
-        function addPrivateIdentifierClassElementToEnvironment(node, name, lex, privateEnv, isStatic2, isValid2, previousInfo) {
+        function addPrivateIdentifierClassElementToEnvironment(node, name2, lex, privateEnv, isStatic2, isValid2, previousInfo) {
           if (isAutoAccessorPropertyDeclaration(node)) {
-            addPrivateIdentifierAutoAccessorPropertyDeclarationToEnvironment(node, name, lex, privateEnv, isStatic2, isValid2, previousInfo);
+            addPrivateIdentifierAutoAccessorPropertyDeclarationToEnvironment(node, name2, lex, privateEnv, isStatic2, isValid2, previousInfo);
           } else if (isPropertyDeclaration2(node)) {
-            addPrivateIdentifierPropertyDeclarationToEnvironment(node, name, lex, privateEnv, isStatic2, isValid2, previousInfo);
+            addPrivateIdentifierPropertyDeclarationToEnvironment(node, name2, lex, privateEnv, isStatic2, isValid2, previousInfo);
           } else if (isMethodDeclaration2(node)) {
-            addPrivateIdentifierMethodDeclarationToEnvironment(node, name, lex, privateEnv, isStatic2, isValid2, previousInfo);
+            addPrivateIdentifierMethodDeclarationToEnvironment(node, name2, lex, privateEnv, isStatic2, isValid2, previousInfo);
           } else if (isGetAccessorDeclaration(node)) {
-            addPrivateIdentifierGetAccessorDeclarationToEnvironment(node, name, lex, privateEnv, isStatic2, isValid2, previousInfo);
+            addPrivateIdentifierGetAccessorDeclarationToEnvironment(node, name2, lex, privateEnv, isStatic2, isValid2, previousInfo);
           } else if (isSetAccessorDeclaration(node)) {
-            addPrivateIdentifierSetAccessorDeclarationToEnvironment(node, name, lex, privateEnv, isStatic2, isValid2, previousInfo);
+            addPrivateIdentifierSetAccessorDeclarationToEnvironment(node, name2, lex, privateEnv, isStatic2, isValid2, previousInfo);
           }
         }
-        function addPrivateIdentifierPropertyDeclarationToEnvironment(_node, name, lex, privateEnv, isStatic2, isValid2, _previousInfo) {
+        function addPrivateIdentifierPropertyDeclarationToEnvironment(_node, name2, lex, privateEnv, isStatic2, isValid2, _previousInfo) {
           if (isStatic2) {
             const brandCheckIdentifier = Debug.checkDefined(lex.classThis ?? lex.classConstructor, "classConstructor should be set in private identifier environment");
-            const variableName = createHoistedVariableForPrivateName(name);
-            setPrivateIdentifier(privateEnv, name, {
+            const variableName = createHoistedVariableForPrivateName(name2);
+            setPrivateIdentifier(privateEnv, name2, {
               kind: "f",
               isStatic: true,
               brandCheckIdentifier,
@@ -124737,8 +124737,8 @@ ${lanes.join("\n")}
               isValid: isValid2
             });
           } else {
-            const weakMapName = createHoistedVariableForPrivateName(name);
-            setPrivateIdentifier(privateEnv, name, {
+            const weakMapName = createHoistedVariableForPrivateName(name2);
+            setPrivateIdentifier(privateEnv, name2, {
               kind: "f",
               isStatic: false,
               brandCheckIdentifier: weakMapName,
@@ -124755,10 +124755,10 @@ ${lanes.join("\n")}
             ));
           }
         }
-        function addPrivateIdentifierMethodDeclarationToEnvironment(_node, name, lex, privateEnv, isStatic2, isValid2, _previousInfo) {
-          const methodName = createHoistedVariableForPrivateName(name);
+        function addPrivateIdentifierMethodDeclarationToEnvironment(_node, name2, lex, privateEnv, isStatic2, isValid2, _previousInfo) {
+          const methodName = createHoistedVariableForPrivateName(name2);
           const brandCheckIdentifier = isStatic2 ? Debug.checkDefined(lex.classThis ?? lex.classConstructor, "classConstructor should be set in private identifier environment") : Debug.checkDefined(privateEnv.data.weakSetName, "weakSetName should be set in private identifier environment");
-          setPrivateIdentifier(privateEnv, name, {
+          setPrivateIdentifier(privateEnv, name2, {
             kind: "m",
             methodName,
             brandCheckIdentifier,
@@ -124766,13 +124766,13 @@ ${lanes.join("\n")}
             isValid: isValid2
           });
         }
-        function addPrivateIdentifierGetAccessorDeclarationToEnvironment(_node, name, lex, privateEnv, isStatic2, isValid2, previousInfo) {
-          const getterName = createHoistedVariableForPrivateName(name, "_get");
+        function addPrivateIdentifierGetAccessorDeclarationToEnvironment(_node, name2, lex, privateEnv, isStatic2, isValid2, previousInfo) {
+          const getterName = createHoistedVariableForPrivateName(name2, "_get");
           const brandCheckIdentifier = isStatic2 ? Debug.checkDefined(lex.classThis ?? lex.classConstructor, "classConstructor should be set in private identifier environment") : Debug.checkDefined(privateEnv.data.weakSetName, "weakSetName should be set in private identifier environment");
           if ((previousInfo == null ? void 0 : previousInfo.kind) === "a" && previousInfo.isStatic === isStatic2 && !previousInfo.getterName) {
             previousInfo.getterName = getterName;
           } else {
-            setPrivateIdentifier(privateEnv, name, {
+            setPrivateIdentifier(privateEnv, name2, {
               kind: "a",
               getterName,
               setterName: void 0,
@@ -124782,13 +124782,13 @@ ${lanes.join("\n")}
             });
           }
         }
-        function addPrivateIdentifierSetAccessorDeclarationToEnvironment(_node, name, lex, privateEnv, isStatic2, isValid2, previousInfo) {
-          const setterName = createHoistedVariableForPrivateName(name, "_set");
+        function addPrivateIdentifierSetAccessorDeclarationToEnvironment(_node, name2, lex, privateEnv, isStatic2, isValid2, previousInfo) {
+          const setterName = createHoistedVariableForPrivateName(name2, "_set");
           const brandCheckIdentifier = isStatic2 ? Debug.checkDefined(lex.classThis ?? lex.classConstructor, "classConstructor should be set in private identifier environment") : Debug.checkDefined(privateEnv.data.weakSetName, "weakSetName should be set in private identifier environment");
           if ((previousInfo == null ? void 0 : previousInfo.kind) === "a" && previousInfo.isStatic === isStatic2 && !previousInfo.setterName) {
             previousInfo.setterName = setterName;
           } else {
-            setPrivateIdentifier(privateEnv, name, {
+            setPrivateIdentifier(privateEnv, name2, {
               kind: "a",
               getterName: void 0,
               setterName,
@@ -124798,11 +124798,11 @@ ${lanes.join("\n")}
             });
           }
         }
-        function addPrivateIdentifierAutoAccessorPropertyDeclarationToEnvironment(_node, name, lex, privateEnv, isStatic2, isValid2, _previousInfo) {
-          const getterName = createHoistedVariableForPrivateName(name, "_get");
-          const setterName = createHoistedVariableForPrivateName(name, "_set");
+        function addPrivateIdentifierAutoAccessorPropertyDeclarationToEnvironment(_node, name2, lex, privateEnv, isStatic2, isValid2, _previousInfo) {
+          const getterName = createHoistedVariableForPrivateName(name2, "_get");
+          const setterName = createHoistedVariableForPrivateName(name2, "_set");
           const brandCheckIdentifier = isStatic2 ? Debug.checkDefined(lex.classThis ?? lex.classConstructor, "classConstructor should be set in private identifier environment") : Debug.checkDefined(privateEnv.data.weakSetName, "weakSetName should be set in private identifier environment");
-          setPrivateIdentifier(privateEnv, name, {
+          setPrivateIdentifier(privateEnv, name2, {
             kind: "a",
             getterName,
             setterName,
@@ -124811,18 +124811,18 @@ ${lanes.join("\n")}
             isValid: isValid2
           });
         }
-        function addPrivateIdentifierToEnvironment(node, name, addDeclaration) {
+        function addPrivateIdentifierToEnvironment(node, name2, addDeclaration) {
           const lex = getClassLexicalEnvironment();
           const privateEnv = getPrivateIdentifierEnvironment();
-          const previousInfo = getPrivateIdentifier(privateEnv, name);
+          const previousInfo = getPrivateIdentifier(privateEnv, name2);
           const isStatic2 = hasStaticModifier(node);
-          const isValid2 = !isReservedPrivateName(name) && previousInfo === void 0;
-          addDeclaration(node, name, lex, privateEnv, isStatic2, isValid2, previousInfo);
+          const isValid2 = !isReservedPrivateName(name2) && previousInfo === void 0;
+          addDeclaration(node, name2, lex, privateEnv, isStatic2, isValid2, previousInfo);
         }
-        function createHoistedVariableForClass(name, node, suffix) {
+        function createHoistedVariableForClass(name2, node, suffix) {
           const { className } = getPrivateIdentifierEnvironment().data;
           const prefix = className ? { prefix: "_", node: className, suffix: "_" } : "_";
-          const identifier4 = typeof name === "object" ? factory2.getGeneratedNameForNode(name, 16 | 8, prefix, suffix) : typeof name === "string" ? factory2.createUniqueName(name, 16, prefix, suffix) : factory2.createTempVariable(
+          const identifier4 = typeof name2 === "object" ? factory2.getGeneratedNameForNode(name2, 16 | 8, prefix, suffix) : typeof name2 === "string" ? factory2.createUniqueName(name2, 16, prefix, suffix) : factory2.createTempVariable(
             /*recordTempVariable*/
             void 0,
             /*reservedInNestedScopes*/
@@ -124841,12 +124841,12 @@ ${lanes.join("\n")}
           }
           return identifier4;
         }
-        function createHoistedVariableForPrivateName(name, suffix) {
-          const text = tryGetTextOfPropertyName(name);
-          return createHoistedVariableForClass((text == null ? void 0 : text.substring(1)) ?? name, name, suffix);
+        function createHoistedVariableForPrivateName(name2, suffix) {
+          const text = tryGetTextOfPropertyName(name2);
+          return createHoistedVariableForClass((text == null ? void 0 : text.substring(1)) ?? name2, name2, suffix);
         }
-        function accessPrivateIdentifier2(name) {
-          const info = accessPrivateIdentifier(lexicalEnvironment, name);
+        function accessPrivateIdentifier2(name2) {
+          const info = accessPrivateIdentifier(lexicalEnvironment, name2);
           return (info == null ? void 0 : info.kind) === "untransformed" ? void 0 : info;
         }
         function wrapPrivateIdentifierForDestructuringTarget(node) {
@@ -124886,8 +124886,8 @@ ${lanes.join("\n")}
             if (facts & 1) {
               return visitInvalidSuperProperty(node);
             } else if (classConstructor && superClassReference) {
-              const name = isElementAccessExpression(node) ? visitNode(node.argumentExpression, visitor, isExpression) : isIdentifier4(node.name) ? factory2.createStringLiteralFromNode(node.name) : void 0;
-              if (name) {
+              const name2 = isElementAccessExpression(node) ? visitNode(node.argumentExpression, visitor, isExpression) : isIdentifier4(node.name) ? factory2.createStringLiteralFromNode(node.name) : void 0;
+              if (name2) {
                 const temp = factory2.createTempVariable(
                   /*recordTempVariable*/
                   void 0
@@ -124896,7 +124896,7 @@ ${lanes.join("\n")}
                   temp,
                   factory2.createReflectSetCall(
                     superClassReference,
-                    name,
+                    name2,
                     temp,
                     classConstructor
                   )
@@ -124936,18 +124936,18 @@ ${lanes.join("\n")}
           return visitEachChild(node, visitor, context);
         }
         function visitAssignmentProperty(node) {
-          const name = visitNode(node.name, visitor, isPropertyName);
+          const name2 = visitNode(node.name, visitor, isPropertyName);
           if (isAssignmentExpression(
             node.initializer,
             /*excludeCompoundAssignment*/
             true
           )) {
             const assignmentElement = visitAssignmentElement(node.initializer);
-            return factory2.updatePropertyAssignment(node, name, assignmentElement);
+            return factory2.updatePropertyAssignment(node, name2, assignmentElement);
           }
           if (isLeftHandSideExpression(node.initializer)) {
             const assignmentElement = visitDestructuringAssignmentTarget(node.initializer);
-            return factory2.updatePropertyAssignment(node, name, assignmentElement);
+            return factory2.updatePropertyAssignment(node, name2, assignmentElement);
           }
           return visitEachChild(node, visitor, context);
         }
@@ -125476,10 +125476,10 @@ ${lanes.join("\n")}
         function serializeEntityNameAsExpression(node) {
           switch (node.kind) {
             case 80:
-              const name = setParent(setTextRange(parseNodeFactory.cloneNode(node), node), node.parent);
-              name.original = void 0;
-              setParent(name, getParseTreeNode(currentLexicalScope));
-              return name;
+              const name2 = setParent(setTextRange(parseNodeFactory.cloneNode(node), node), node.parent);
+              name2.original = void 0;
+              setParent(name2, getParseTreeNode(currentLexicalScope));
+              return name2;
             case 167:
               return serializeQualifiedNameAsExpression(node);
           }
@@ -125487,19 +125487,19 @@ ${lanes.join("\n")}
         function serializeQualifiedNameAsExpression(node) {
           return factory2.createPropertyAccessExpression(serializeEntityNameAsExpression(node.left), node.right);
         }
-        function getGlobalConstructorWithFallback(name) {
+        function getGlobalConstructorWithFallback(name2) {
           return factory2.createConditionalExpression(
-            factory2.createTypeCheck(factory2.createIdentifier(name), "function"),
+            factory2.createTypeCheck(factory2.createIdentifier(name2), "function"),
             /*questionToken*/
             void 0,
-            factory2.createIdentifier(name),
+            factory2.createIdentifier(name2),
             /*colonToken*/
             void 0,
             factory2.createIdentifier("Object")
           );
         }
-        function getGlobalConstructor(name, minLanguageVersion) {
-          return languageVersion < minLanguageVersion ? getGlobalConstructorWithFallback(name) : factory2.createIdentifier(name);
+        function getGlobalConstructor(name2, minLanguageVersion) {
+          return languageVersion < minLanguageVersion ? getGlobalConstructorWithFallback(name2) : factory2.createIdentifier(name2);
         }
       }
       function transformLegacyDecorators(context) {
@@ -125621,7 +125621,7 @@ ${lanes.join("\n")}
           }
           return { decorationStatements, members };
         }
-        function transformClassDeclarationWithoutClassDecorators(node, name) {
+        function transformClassDeclarationWithoutClassDecorators(node, name2) {
           const modifiers = visitNodes2(node.modifiers, modifierVisitor, isModifier);
           const heritageClauses = visitNodes2(node.heritageClauses, visitor, isHeritageClause);
           let members = visitNodes2(node.members, visitor, isClassElement);
@@ -125630,7 +125630,7 @@ ${lanes.join("\n")}
           const updated = factory2.updateClassDeclaration(
             node,
             modifiers,
-            name,
+            name2,
             /*typeParameters*/
             void 0,
             heritageClauses,
@@ -125638,7 +125638,7 @@ ${lanes.join("\n")}
           );
           return addRange([updated], decorationStatements);
         }
-        function transformClassDeclarationWithClassDecorators(node, name) {
+        function transformClassDeclarationWithClassDecorators(node, name2) {
           const isExport = hasSyntacticModifier(
             node,
             32
@@ -125691,7 +125691,7 @@ ${lanes.join("\n")}
           }
           const classExpression = factory2.createClassExpression(
             modifiers,
-            name && isGeneratedIdentifier(name) ? void 0 : name,
+            name2 && isGeneratedIdentifier(name2) ? void 0 : name2,
             /*typeParameters*/
             void 0,
             heritageClauses,
@@ -125989,15 +125989,15 @@ ${lanes.join("\n")}
           return expressions;
         }
         function getExpressionForPropertyName(member, generateNameForComputedPropertyName) {
-          const name = member.name;
-          if (isPrivateIdentifier(name)) {
+          const name2 = member.name;
+          if (isPrivateIdentifier(name2)) {
             return factory2.createIdentifier("");
-          } else if (isComputedPropertyName(name)) {
-            return generateNameForComputedPropertyName && !isSimpleInlineableExpression(name.expression) ? factory2.getGeneratedNameForNode(name) : name.expression;
-          } else if (isIdentifier4(name)) {
-            return factory2.createStringLiteral(idText(name));
+          } else if (isComputedPropertyName(name2)) {
+            return generateNameForComputedPropertyName && !isSimpleInlineableExpression(name2.expression) ? factory2.getGeneratedNameForNode(name2) : name2.expression;
+          } else if (isIdentifier4(name2)) {
+            return factory2.createStringLiteral(idText(name2));
           } else {
-            return factory2.cloneNode(name);
+            return factory2.cloneNode(name2);
           }
         }
         function enableSubstitutionForClassAliases() {
@@ -126358,14 +126358,14 @@ ${lanes.join("\n")}
             /* ReservedInNestedScopes */
           );
         }
-        function createLet(name, initializer3) {
+        function createLet(name2, initializer3) {
           return factory2.createVariableStatement(
             /*modifiers*/
             void 0,
             factory2.createVariableDeclarationList(
               [
                 factory2.createVariableDeclaration(
-                  name,
+                  name2,
                   /*exclamationToken*/
                   void 0,
                   /*type*/
@@ -127039,7 +127039,7 @@ ${lanes.join("\n")}
         }
         function partialTransformClassElement(member, classInfo2, createDescriptor) {
           let referencedName;
-          let name;
+          let name2;
           let initializersName;
           let extraInitializersName;
           let thisArg;
@@ -127047,9 +127047,9 @@ ${lanes.join("\n")}
           if (!classInfo2) {
             const modifiers2 = visitNodes2(member.modifiers, modifierVisitor, isModifier);
             enterName();
-            name = visitPropertyName(member.name);
+            name2 = visitPropertyName(member.name);
             exitName();
-            return { modifiers: modifiers2, referencedName, name, initializersName, descriptorName, thisArg };
+            return { modifiers: modifiers2, referencedName, name: name2, initializersName, descriptorName, thisArg };
           }
           const memberDecorators = transformAllDecoratorsOfDeclaration(getAllDecoratorsOfClassElement(
             member,
@@ -127080,7 +127080,7 @@ ${lanes.join("\n")}
                 propertyName2 = { computed: true, name: factory2.createStringLiteralFromNode(expression) };
               } else {
                 enterName();
-                ({ referencedName, name } = visitReferencedPropertyName(member.name));
+                ({ referencedName, name: name2 } = visitReferencedPropertyName(member.name));
                 propertyName2 = { computed: true, name: referencedName };
                 exitName();
               }
@@ -127141,26 +127141,26 @@ ${lanes.join("\n")}
               statements.push(esDecorateStatement);
             }
           }
-          if (name === void 0) {
+          if (name2 === void 0) {
             enterName();
-            name = visitPropertyName(member.name);
+            name2 = visitPropertyName(member.name);
             exitName();
           }
           if (!some(modifiers) && (isMethodDeclaration2(member) || isPropertyDeclaration2(member))) {
             setEmitFlags(
-              name,
+              name2,
               1024
               /* NoLeadingComments */
             );
           }
-          return { modifiers, referencedName, name, initializersName, extraInitializersName, descriptorName, thisArg };
+          return { modifiers, referencedName, name: name2, initializersName, extraInitializersName, descriptorName, thisArg };
         }
         function visitMethodDeclaration(node) {
           enterClassElement(node);
-          const { modifiers, name, descriptorName } = partialTransformClassElement(node, classInfo, createMethodDescriptorObject);
+          const { modifiers, name: name2, descriptorName } = partialTransformClassElement(node, classInfo, createMethodDescriptorObject);
           if (descriptorName) {
             exitClassElement();
-            return finishClassElement(createMethodDescriptorForwarder(modifiers, name, descriptorName), node);
+            return finishClassElement(createMethodDescriptorForwarder(modifiers, name2, descriptorName), node);
           } else {
             const parameters = visitNodes2(node.parameters, visitor, isParameter2);
             const body = visitNode(node.body, visitor, isBlock);
@@ -127169,7 +127169,7 @@ ${lanes.join("\n")}
               node,
               modifiers,
               node.asteriskToken,
-              name,
+              name2,
               /*questionToken*/
               void 0,
               /*typeParameters*/
@@ -127183,10 +127183,10 @@ ${lanes.join("\n")}
         }
         function visitGetAccessorDeclaration(node) {
           enterClassElement(node);
-          const { modifiers, name, descriptorName } = partialTransformClassElement(node, classInfo, createGetAccessorDescriptorObject);
+          const { modifiers, name: name2, descriptorName } = partialTransformClassElement(node, classInfo, createGetAccessorDescriptorObject);
           if (descriptorName) {
             exitClassElement();
-            return finishClassElement(createGetAccessorDescriptorForwarder(modifiers, name, descriptorName), node);
+            return finishClassElement(createGetAccessorDescriptorForwarder(modifiers, name2, descriptorName), node);
           } else {
             const parameters = visitNodes2(node.parameters, visitor, isParameter2);
             const body = visitNode(node.body, visitor, isBlock);
@@ -127194,7 +127194,7 @@ ${lanes.join("\n")}
             return finishClassElement(factory2.updateGetAccessorDeclaration(
               node,
               modifiers,
-              name,
+              name2,
               parameters,
               /*type*/
               void 0,
@@ -127204,15 +127204,15 @@ ${lanes.join("\n")}
         }
         function visitSetAccessorDeclaration(node) {
           enterClassElement(node);
-          const { modifiers, name, descriptorName } = partialTransformClassElement(node, classInfo, createSetAccessorDescriptorObject);
+          const { modifiers, name: name2, descriptorName } = partialTransformClassElement(node, classInfo, createSetAccessorDescriptorObject);
           if (descriptorName) {
             exitClassElement();
-            return finishClassElement(createSetAccessorDescriptorForwarder(modifiers, name, descriptorName), node);
+            return finishClassElement(createSetAccessorDescriptorForwarder(modifiers, name2, descriptorName), node);
           } else {
             const parameters = visitNodes2(node.parameters, visitor, isParameter2);
             const body = visitNode(node.body, visitor, isBlock);
             exitClassElement();
-            return finishClassElement(factory2.updateSetAccessorDeclaration(node, modifiers, name, parameters, body), node);
+            return finishClassElement(factory2.updateSetAccessorDeclaration(node, modifiers, name2, parameters, body), node);
           }
         }
         function visitClassStaticBlockDeclaration(node) {
@@ -127257,7 +127257,7 @@ ${lanes.join("\n")}
           }
           enterClassElement(node);
           Debug.assert(!isAmbientPropertyDeclaration(node), "Not yet implemented.");
-          const { modifiers, name, initializersName, extraInitializersName, descriptorName, thisArg } = partialTransformClassElement(node, classInfo, hasAccessorModifier(node) ? createAccessorPropertyDescriptorObject : void 0);
+          const { modifiers, name: name2, initializersName, extraInitializersName, descriptorName, thisArg } = partialTransformClassElement(node, classInfo, hasAccessorModifier(node) ? createAccessorPropertyDescriptorObject : void 0);
           startLexicalEnvironment();
           let initializer3 = visitNode(node.initializer, visitor, isExpression);
           if (initializersName) {
@@ -127316,22 +127316,22 @@ ${lanes.join("\n")}
           if (hasAccessorModifier(node) && descriptorName) {
             const commentRange = getCommentRange(node);
             const sourceMapRange = getSourceMapRange(node);
-            const name2 = node.name;
-            let getterName = name2;
-            let setterName = name2;
-            if (isComputedPropertyName(name2) && !isSimpleInlineableExpression(name2.expression)) {
-              const cacheAssignment = findComputedPropertyNameCacheAssignment(name2);
+            const name22 = node.name;
+            let getterName = name22;
+            let setterName = name22;
+            if (isComputedPropertyName(name22) && !isSimpleInlineableExpression(name22.expression)) {
+              const cacheAssignment = findComputedPropertyNameCacheAssignment(name22);
               if (cacheAssignment) {
-                getterName = factory2.updateComputedPropertyName(name2, visitNode(name2.expression, visitor, isExpression));
-                setterName = factory2.updateComputedPropertyName(name2, cacheAssignment.left);
+                getterName = factory2.updateComputedPropertyName(name22, visitNode(name22.expression, visitor, isExpression));
+                setterName = factory2.updateComputedPropertyName(name22, cacheAssignment.left);
               } else {
                 const temp = factory2.createTempVariable(hoistVariableDeclaration);
-                setSourceMapRange(temp, name2.expression);
-                const expression = visitNode(name2.expression, visitor, isExpression);
+                setSourceMapRange(temp, name22.expression);
+                const expression = visitNode(name22.expression, visitor, isExpression);
                 const assignment = factory2.createAssignment(temp, expression);
-                setSourceMapRange(assignment, name2.expression);
-                getterName = factory2.updateComputedPropertyName(name2, assignment);
-                setterName = factory2.updateComputedPropertyName(name2, temp);
+                setSourceMapRange(assignment, name22.expression);
+                getterName = factory2.updateComputedPropertyName(name22, assignment);
+                setterName = factory2.updateComputedPropertyName(name22, temp);
               }
             }
             const modifiersWithoutAccessor = visitNodes2(modifiers, (node2) => node2.kind !== 129 ? node2 : void 0, isModifier);
@@ -127361,7 +127361,7 @@ ${lanes.join("\n")}
           return finishClassElement(factory2.updatePropertyDeclaration(
             node,
             modifiers,
-            name,
+            name2,
             /*questionOrExclamationToken*/
             void 0,
             /*type*/
@@ -127570,20 +127570,20 @@ ${lanes.join("\n")}
         function visitReferencedPropertyName(node) {
           if (isPropertyNameLiteral(node) || isPrivateIdentifier(node)) {
             const referencedName2 = factory2.createStringLiteralFromNode(node);
-            const name2 = visitNode(node, visitor, isPropertyName);
-            return { referencedName: referencedName2, name: name2 };
+            const name22 = visitNode(node, visitor, isPropertyName);
+            return { referencedName: referencedName2, name: name22 };
           }
           if (isPropertyNameLiteral(node.expression) && !isIdentifier4(node.expression)) {
             const referencedName2 = factory2.createStringLiteralFromNode(node.expression);
-            const name2 = visitNode(node, visitor, isPropertyName);
-            return { referencedName: referencedName2, name: name2 };
+            const name22 = visitNode(node, visitor, isPropertyName);
+            return { referencedName: referencedName2, name: name22 };
           }
           const referencedName = factory2.getGeneratedNameForNode(node);
           hoistVariableDeclaration(referencedName);
           const key = emitHelpers().createPropKeyHelper(visitNode(node.expression, visitor, isExpression));
           const assignment = factory2.createAssignment(referencedName, key);
-          const name = factory2.updateComputedPropertyName(node, injectPendingExpressions(assignment));
-          return { referencedName, name };
+          const name2 = factory2.updateComputedPropertyName(node, injectPendingExpressions(assignment));
+          return { referencedName, name: name2 };
         }
         function visitPropertyName(node) {
           if (isComputedPropertyName(node)) {
@@ -127673,18 +127673,18 @@ ${lanes.join("\n")}
           return visitEachChild(node, visitor, context);
         }
         function visitAssignmentProperty(node) {
-          const name = visitNode(node.name, visitor, isPropertyName);
+          const name2 = visitNode(node.name, visitor, isPropertyName);
           if (isAssignmentExpression(
             node.initializer,
             /*excludeCompoundAssignment*/
             true
           )) {
             const assignmentElement = visitAssignmentElement(node.initializer);
-            return factory2.updatePropertyAssignment(node, name, assignmentElement);
+            return factory2.updatePropertyAssignment(node, name2, assignmentElement);
           }
           if (isLeftHandSideExpression(node.initializer)) {
             const assignmentElement = visitDestructuringAssignmentTarget(node.initializer);
-            return factory2.updatePropertyAssignment(node, name, assignmentElement);
+            return factory2.updatePropertyAssignment(node, name2, assignmentElement);
           }
           return visitEachChild(node, visitor, context);
         }
@@ -127796,7 +127796,7 @@ ${lanes.join("\n")}
           }
           return expression;
         }
-        function createDescriptorMethod(original, name, modifiers, asteriskToken, kind, parameters, body) {
+        function createDescriptorMethod(original, name2, modifiers, asteriskToken, kind, parameters, body) {
           const func = factory2.createFunctionExpression(
             modifiers,
             asteriskToken,
@@ -127818,7 +127818,7 @@ ${lanes.join("\n")}
           );
           const prefix = kind === "get" || kind === "set" ? kind : void 0;
           const functionName = factory2.createStringLiteralFromNode(
-            name,
+            name2,
             /*isSingleQuote*/
             void 0
           );
@@ -127921,11 +127921,11 @@ ${lanes.join("\n")}
             )
           ]);
         }
-        function createMethodDescriptorForwarder(modifiers, name, descriptorName) {
+        function createMethodDescriptorForwarder(modifiers, name2, descriptorName) {
           modifiers = visitNodes2(modifiers, (node) => isStaticModifier(node) ? node : void 0, isModifier);
           return factory2.createGetAccessorDeclaration(
             modifiers,
-            name,
+            name2,
             [],
             /*type*/
             void 0,
@@ -127939,11 +127939,11 @@ ${lanes.join("\n")}
             ])
           );
         }
-        function createGetAccessorDescriptorForwarder(modifiers, name, descriptorName) {
+        function createGetAccessorDescriptorForwarder(modifiers, name2, descriptorName) {
           modifiers = visitNodes2(modifiers, (node) => isStaticModifier(node) ? node : void 0, isModifier);
           return factory2.createGetAccessorDeclaration(
             modifiers,
-            name,
+            name2,
             [],
             /*type*/
             void 0,
@@ -127961,11 +127961,11 @@ ${lanes.join("\n")}
             ])
           );
         }
-        function createSetAccessorDescriptorForwarder(modifiers, name, descriptorName) {
+        function createSetAccessorDescriptorForwarder(modifiers, name2, descriptorName) {
           modifiers = visitNodes2(modifiers, (node) => isStaticModifier(node) ? node : void 0, isModifier);
           return factory2.createSetAccessorDeclaration(
             modifiers,
-            name,
+            name2,
             [factory2.createParameterDeclaration(
               /*modifiers*/
               void 0,
@@ -127987,9 +127987,9 @@ ${lanes.join("\n")}
             ])
           );
         }
-        function createMetadata(name, classSuper2) {
+        function createMetadata(name2, classSuper2) {
           const varDecl = factory2.createVariableDeclaration(
-            name,
+            name2,
             /*exclamationToken*/
             void 0,
             /*type*/
@@ -128423,11 +128423,11 @@ ${lanes.join("\n")}
             functionFlags & 2 ? transformAsyncFunctionBody(node, parameters) : visitFunctionBody(node.body, visitor, context)
           );
         }
-        function recordDeclarationName({ name }, names) {
-          if (isIdentifier4(name)) {
-            names.add(name.escapedText);
+        function recordDeclarationName({ name: name2 }, names) {
+          if (isIdentifier4(name2)) {
+            names.add(name2.escapedText);
           } else {
-            for (const element of name.elements) {
+            for (const element of name2.elements) {
               if (!isOmittedExpression(element)) {
                 recordDeclarationName(element, names);
               }
@@ -128451,11 +128451,11 @@ ${lanes.join("\n")}
         function hoistVariableDeclarationList(node) {
           forEach(node.declarations, hoistVariable);
         }
-        function hoistVariable({ name }) {
-          if (isIdentifier4(name)) {
-            hoistVariableDeclaration(name);
+        function hoistVariable({ name: name2 }) {
+          if (isIdentifier4(name2)) {
+            hoistVariableDeclaration(name2);
           } else {
-            for (const element of name.elements) {
+            for (const element of name2.elements) {
               if (!isOmittedExpression(element)) {
                 hoistVariable(element);
               }
@@ -128472,11 +128472,11 @@ ${lanes.join("\n")}
           );
           return Debug.checkDefined(visitNode(converted, visitor, isExpression));
         }
-        function collidesWithParameterName({ name }) {
-          if (isIdentifier4(name)) {
-            return enclosingFunctionParameterNames.has(name.escapedText);
+        function collidesWithParameterName({ name: name2 }) {
+          if (isIdentifier4(name2)) {
+            return enclosingFunctionParameterNames.has(name2.escapedText);
           } else {
-            for (const element of name.elements) {
+            for (const element of name2.elements) {
               if (!isOmittedExpression(element) && collidesWithParameterName(element)) {
                 return true;
               }
@@ -128916,7 +128916,7 @@ ${lanes.join("\n")}
         );
         const accessors = [];
         names.forEach((_, key) => {
-          const name = unescapeLeadingUnderscores(key);
+          const name2 = unescapeLeadingUnderscores(key);
           const getterAndSetter = [];
           getterAndSetter.push(factory2.createPropertyAssignment(
             "get",
@@ -128938,7 +128938,7 @@ ${lanes.join("\n")}
                     8
                     /* NoSubstitution */
                   ),
-                  name
+                  name2
                 ),
                 8
                 /* NoSubstitution */
@@ -128982,7 +128982,7 @@ ${lanes.join("\n")}
                           8
                           /* NoSubstitution */
                         ),
-                        name
+                        name2
                       ),
                       8
                       /* NoSubstitution */
@@ -128995,7 +128995,7 @@ ${lanes.join("\n")}
           }
           accessors.push(
             factory2.createPropertyAssignment(
-              name,
+              name2,
               factory2.createObjectLiteralExpression(getterAndSetter)
             )
           );
@@ -129465,7 +129465,7 @@ ${lanes.join("\n")}
         }
         function visitCatchClause(node) {
           if (node.variableDeclaration && isBindingPattern(node.variableDeclaration.name) && node.variableDeclaration.name.transformFlags & 65536) {
-            const name = factory2.getGeneratedNameForNode(node.variableDeclaration.name);
+            const name2 = factory2.getGeneratedNameForNode(node.variableDeclaration.name);
             const updatedDecl = factory2.updateVariableDeclaration(
               node.variableDeclaration,
               node.variableDeclaration.name,
@@ -129473,7 +129473,7 @@ ${lanes.join("\n")}
               void 0,
               /*type*/
               void 0,
-              name
+              name2
             );
             const visitedBindings = flattenDestructuringBinding(
               updatedDecl,
@@ -129497,7 +129497,7 @@ ${lanes.join("\n")}
               node,
               factory2.updateVariableDeclaration(
                 node.variableDeclaration,
-                name,
+                name2,
                 /*exclamationToken*/
                 void 0,
                 /*type*/
@@ -130151,9 +130151,9 @@ ${lanes.join("\n")}
                     statements = append(statements, statement);
                   }
                 } else if (parameter.initializer) {
-                  const name = factory2.getGeneratedNameForNode(parameter);
+                  const name2 = factory2.getGeneratedNameForNode(parameter);
                   const initializer3 = visitNode(parameter.initializer, visitor, isExpression);
-                  const assignment = factory2.createAssignment(name, initializer3);
+                  const assignment = factory2.createAssignment(name2, initializer3);
                   const statement = factory2.createExpressionStatement(assignment);
                   setEmitFlags(
                     statement,
@@ -130163,10 +130163,10 @@ ${lanes.join("\n")}
                   statements = append(statements, statement);
                 }
               } else if (parameter.initializer) {
-                const name = factory2.cloneNode(parameter.name);
-                setTextRange(name, parameter.name);
+                const name2 = factory2.cloneNode(parameter.name);
+                setTextRange(name2, parameter.name);
                 setEmitFlags(
-                  name,
+                  name2,
                   96
                   /* NoSourceMap */
                 );
@@ -130176,7 +130176,7 @@ ${lanes.join("\n")}
                   96 | 3072
                   /* NoComments */
                 );
-                const assignment = factory2.createAssignment(name, initializer3);
+                const assignment = factory2.createAssignment(name2, initializer3);
                 setTextRange(assignment, parameter);
                 setEmitFlags(
                   assignment,
@@ -131239,18 +131239,18 @@ ${lanes.join("\n")}
           }
         }
         function hoistBindingIdentifier(node, isExport, exportAlias, original) {
-          const name = isGeneratedIdentifier(node) ? node : factory2.cloneNode(node);
+          const name2 = isGeneratedIdentifier(node) ? node : factory2.cloneNode(node);
           if (isExport) {
-            if (exportAlias === void 0 && !isLocalName(name)) {
-              const varDecl = factory2.createVariableDeclaration(name);
+            if (exportAlias === void 0 && !isLocalName(name2)) {
+              const varDecl = factory2.createVariableDeclaration(name2);
               if (original) {
                 setOriginalNode(varDecl, original);
               }
               exportVars.push(varDecl);
               return;
             }
-            const localName = exportAlias !== void 0 ? name : void 0;
-            const exportName = exportAlias !== void 0 ? exportAlias : name;
+            const localName = exportAlias !== void 0 ? name2 : void 0;
+            const exportName = exportAlias !== void 0 ? exportAlias : name2;
             const specifier = factory2.createExportSpecifier(
               /*isTypeOnly*/
               false,
@@ -131260,9 +131260,9 @@ ${lanes.join("\n")}
             if (original) {
               setOriginalNode(specifier, original);
             }
-            exportBindings.set(name, specifier);
+            exportBindings.set(name2, specifier);
           }
-          hoistVariableDeclaration(name);
+          hoistVariableDeclaration(name2);
         }
         function createEnvBinding() {
           return factory2.createUniqueName("env");
@@ -131431,10 +131431,10 @@ ${lanes.join("\n")}
         function getImplicitJsxFragmentReference() {
           return getImplicitImportForName("Fragment");
         }
-        function getImplicitImportForName(name) {
+        function getImplicitImportForName(name2) {
           var _a3, _b;
-          const importSource = name === "createElement" ? currentFileState.importSpecifier : getJSXRuntimeImport(currentFileState.importSpecifier, compilerOptions);
-          const existing = (_b = (_a3 = currentFileState.utilizedImplicitRuntimeImports) == null ? void 0 : _a3.get(importSource)) == null ? void 0 : _b.get(name);
+          const importSource = name2 === "createElement" ? currentFileState.importSpecifier : getJSXRuntimeImport(currentFileState.importSpecifier, compilerOptions);
+          const existing = (_b = (_a3 = currentFileState.utilizedImplicitRuntimeImports) == null ? void 0 : _a3.get(importSource)) == null ? void 0 : _b.get(name2);
           if (existing) {
             return existing.name;
           }
@@ -131447,18 +131447,18 @@ ${lanes.join("\n")}
             currentFileState.utilizedImplicitRuntimeImports.set(importSource, specifierSourceImports);
           }
           const generatedName = factory2.createUniqueName(
-            `_${name}`,
+            `_${name2}`,
             16 | 32 | 64
             /* AllowNameSubstitution */
           );
           const specifier = factory2.createImportSpecifier(
             /*isTypeOnly*/
             false,
-            factory2.createIdentifier(name),
+            factory2.createIdentifier(name2),
             generatedName
           );
           setIdentifierGeneratedImportReference(generatedName, specifier);
-          specifierSourceImports.set(name, specifier);
+          specifierSourceImports.set(name2, specifier);
           return generatedName;
         }
         function transformSourceFile(node) {
@@ -131840,9 +131840,9 @@ ${lanes.join("\n")}
           }
         }
         function transformJsxAttributeToObjectLiteralElement(node) {
-          const name = getAttributeName(node);
+          const name2 = getAttributeName(node);
           const expression = transformJsxAttributeInitializer(node.initializer);
-          return factory2.createPropertyAssignment(name, expression);
+          return factory2.createPropertyAssignment(name2, expression);
         }
         function transformJsxAttributeInitializer(node) {
           if (node === void 0) {
@@ -131941,12 +131941,12 @@ ${lanes.join("\n")}
           }
         }
         function getAttributeName(node) {
-          const name = node.name;
-          if (isIdentifier4(name)) {
-            const text = idText(name);
-            return /^[A-Z_]\w*$/i.test(text) ? name : factory2.createStringLiteral(text);
+          const name2 = node.name;
+          if (isIdentifier4(name2)) {
+            const text = idText(name2);
+            return /^[A-Z_]\w*$/i.test(text) ? name2 : factory2.createStringLiteral(text);
           }
-          return factory2.createStringLiteral(idText(name.namespace) + ":" + idText(name.name));
+          return factory2.createStringLiteral(idText(name2.namespace) + ":" + idText(name2.name));
         }
         function visitJsxExpression(node) {
           const expression = visitNode(node.expression, visitor, isExpression);
@@ -132835,8 +132835,8 @@ ${lanes.join("\n")}
         }
         function transformClassBody(node, extendsClauseElement) {
           const statements = [];
-          const name = factory2.getInternalName(node);
-          const constructorLikeName = isIdentifierANonContextualKeyword(name) ? factory2.getGeneratedNameForNode(name) : name;
+          const name2 = factory2.getInternalName(node);
+          const constructorLikeName = isIdentifierANonContextualKeyword(name2) ? factory2.getGeneratedNameForNode(name2) : name2;
           startLexicalEnvironment();
           addExtendsHelperIfNeeded(statements, node, extendsClauseElement);
           addConstructor(statements, node, constructorLikeName, extendsClauseElement);
@@ -132891,7 +132891,7 @@ ${lanes.join("\n")}
             );
           }
         }
-        function addConstructor(statements, node, name, extendsClauseElement) {
+        function addConstructor(statements, node, name2, extendsClauseElement) {
           const savedConvertedLoopState = convertedLoopState;
           convertedLoopState = void 0;
           const ancestorFacts = enterSubtree(
@@ -132906,7 +132906,7 @@ ${lanes.join("\n")}
             void 0,
             /*asteriskToken*/
             void 0,
-            name,
+            name2,
             /*typeParameters*/
             void 0,
             transformConstructorParameters(constructor, hasSynthesizedSuper),
@@ -133381,21 +133381,21 @@ ${lanes.join("\n")}
           }
           let added = false;
           for (const parameter of node.parameters) {
-            const { name, initializer: initializer3, dotDotDotToken } = parameter;
+            const { name: name2, initializer: initializer3, dotDotDotToken } = parameter;
             if (dotDotDotToken) {
               continue;
             }
-            if (isBindingPattern(name)) {
-              added = insertDefaultValueAssignmentForBindingPattern(statements, parameter, name, initializer3) || added;
+            if (isBindingPattern(name2)) {
+              added = insertDefaultValueAssignmentForBindingPattern(statements, parameter, name2, initializer3) || added;
             } else if (initializer3) {
-              insertDefaultValueAssignmentForInitializer(statements, parameter, name, initializer3);
+              insertDefaultValueAssignmentForInitializer(statements, parameter, name2, initializer3);
               added = true;
             }
           }
           return added;
         }
-        function insertDefaultValueAssignmentForBindingPattern(statements, parameter, name, initializer3) {
-          if (name.elements.length > 0) {
+        function insertDefaultValueAssignmentForBindingPattern(statements, parameter, name2, initializer3) {
+          if (name2.elements.length > 0) {
             insertStatementAfterCustomPrologue(
               statements,
               setEmitFlags(
@@ -133435,10 +133435,10 @@ ${lanes.join("\n")}
           }
           return false;
         }
-        function insertDefaultValueAssignmentForInitializer(statements, parameter, name, initializer3) {
+        function insertDefaultValueAssignmentForInitializer(statements, parameter, name2, initializer3) {
           initializer3 = Debug.checkDefined(visitNode(initializer3, visitor, isExpression));
           const statement = factory2.createIfStatement(
-            factory2.createTypeCheck(factory2.cloneNode(name), "undefined"),
+            factory2.createTypeCheck(factory2.cloneNode(name2), "undefined"),
             setEmitFlags(
               setTextRange(
                 factory2.createBlock([
@@ -133448,7 +133448,7 @@ ${lanes.join("\n")}
                         factory2.createAssignment(
                           // TODO(rbuckton): Does this need to be parented?
                           setEmitFlags(
-                            setParent(setTextRange(factory2.cloneNode(name), name), name.parent),
+                            setParent(setTextRange(factory2.cloneNode(name2), name2), name2.parent),
                             96
                             /* NoSourceMap */
                           ),
@@ -133752,8 +133752,8 @@ ${lanes.join("\n")}
           Debug.assert(propertyName2);
           let e;
           if (!isPrivateIdentifier(propertyName2) && getUseDefineForClassFields(context.getCompilerOptions())) {
-            const name = isComputedPropertyName(propertyName2) ? propertyName2.expression : isIdentifier4(propertyName2) ? factory2.createStringLiteral(unescapeLeadingUnderscores(propertyName2.escapedText)) : propertyName2;
-            e = factory2.createObjectDefinePropertyCall(receiver, name, factory2.createPropertyDescriptor({ value: memberFunction, enumerable: false, writable: true, configurable: true }));
+            const name2 = isComputedPropertyName(propertyName2) ? propertyName2.expression : isIdentifier4(propertyName2) ? factory2.createStringLiteral(unescapeLeadingUnderscores(propertyName2.escapedText)) : propertyName2;
+            e = factory2.createObjectDefinePropertyCall(receiver, name2, factory2.createPropertyDescriptor({ value: memberFunction, enumerable: false, writable: true, configurable: true }));
           } else {
             const memberName = createMemberAccessForPropertyName(
               factory2,
@@ -133937,7 +133937,7 @@ ${lanes.join("\n")}
           convertedLoopState = void 0;
           const parameters = visitParameterList(node.parameters, visitor, context);
           const body = transformFunctionBody2(node);
-          const name = hierarchyFacts & 32768 ? factory2.getLocalName(node) : node.name;
+          const name2 = hierarchyFacts & 32768 ? factory2.getLocalName(node) : node.name;
           exitSubtree(
             ancestorFacts,
             229376,
@@ -133950,7 +133950,7 @@ ${lanes.join("\n")}
             /*modifiers*/
             void 0,
             node.asteriskToken,
-            name,
+            name2,
             /*typeParameters*/
             void 0,
             parameters,
@@ -133969,7 +133969,7 @@ ${lanes.join("\n")}
           );
           const parameters = visitParameterList(node.parameters, visitor, context);
           const body = transformFunctionBody2(node);
-          const name = hierarchyFacts & 32768 ? factory2.getLocalName(node) : node.name;
+          const name2 = hierarchyFacts & 32768 ? factory2.getLocalName(node) : node.name;
           exitSubtree(
             ancestorFacts,
             229376,
@@ -133981,7 +133981,7 @@ ${lanes.join("\n")}
             node,
             visitNodes2(node.modifiers, visitor, isModifier),
             node.asteriskToken,
-            name,
+            name2,
             /*typeParameters*/
             void 0,
             parameters,
@@ -133990,7 +133990,7 @@ ${lanes.join("\n")}
             body
           );
         }
-        function transformFunctionLikeToExpression(node, location3, name, container) {
+        function transformFunctionLikeToExpression(node, location3, name2, container) {
           const savedConvertedLoopState = convertedLoopState;
           convertedLoopState = void 0;
           const ancestorFacts = container && isClassLike(container) && !isStatic(node) ? enterSubtree(
@@ -134004,8 +134004,8 @@ ${lanes.join("\n")}
           );
           const parameters = visitParameterList(node.parameters, visitor, context);
           const body = transformFunctionBody2(node);
-          if (hierarchyFacts & 32768 && !name && (node.kind === 263 || node.kind === 219)) {
-            name = factory2.getGeneratedNameForNode(node);
+          if (hierarchyFacts & 32768 && !name2 && (node.kind === 263 || node.kind === 219)) {
+            name2 = factory2.getGeneratedNameForNode(node);
           }
           exitSubtree(
             ancestorFacts,
@@ -134020,7 +134020,7 @@ ${lanes.join("\n")}
                 /*modifiers*/
                 void 0,
                 node.asteriskToken,
-                name,
+                name2,
                 /*typeParameters*/
                 void 0,
                 parameters,
@@ -134281,8 +134281,8 @@ ${lanes.join("\n")}
           return emitExplicitInitializer;
         }
         function visitVariableDeclarationInLetDeclarationList(node) {
-          const name = node.name;
-          if (isBindingPattern(name)) {
+          const name2 = node.name;
+          if (isBindingPattern(name2)) {
             return visitVariableDeclaration(node);
           }
           if (!node.initializer && shouldEmitExplicitInitializerForLetDeclaration(node)) {
@@ -135331,9 +135331,9 @@ ${lanes.join("\n")}
           });
         }
         function processLoopVariableDeclaration(container, decl, loopParameters, loopOutParameters, hasCapturedBindingsInForHead) {
-          const name = decl.name;
-          if (isBindingPattern(name)) {
-            for (const element of name.elements) {
+          const name2 = decl.name;
+          if (isBindingPattern(name2)) {
+            for (const element of name2.elements) {
               if (!isOmittedExpression(element)) {
                 processLoopVariableDeclaration(container, element, loopParameters, loopOutParameters, hasCapturedBindingsInForHead);
               }
@@ -135344,7 +135344,7 @@ ${lanes.join("\n")}
               void 0,
               /*dotDotDotToken*/
               void 0,
-              name
+              name2
             ));
             const needsOutParam = resolver.hasNodeCheckFlag(
               decl,
@@ -135352,7 +135352,7 @@ ${lanes.join("\n")}
               /* NeedsLoopOutParameter */
             );
             if (needsOutParam || hasCapturedBindingsInForHead) {
-              const outParamName = factory2.createUniqueName("out_" + idText(name));
+              const outParamName = factory2.createUniqueName("out_" + idText(name2));
               let flags2 = 0;
               if (needsOutParam) {
                 flags2 |= 1;
@@ -135365,7 +135365,7 @@ ${lanes.join("\n")}
                   flags2 |= 1;
                 }
               }
-              loopOutParameters.push({ flags: flags2, originalName: name, outParamName });
+              loopOutParameters.push({ flags: flags2, originalName: name2, outParamName });
             }
           }
         }
@@ -136759,9 +136759,9 @@ ${lanes.join("\n")}
         }
         function transformAndEmitVariableDeclarationList(node) {
           for (const variable of node.declarations) {
-            const name = factory2.cloneNode(variable.name);
-            setCommentRange(name, variable.name);
-            hoistVariableDeclaration(name);
+            const name2 = factory2.cloneNode(variable.name);
+            setCommentRange(name2, variable.name);
+            hoistVariableDeclaration(name2);
           }
           const variables = getInitializedVariables(node);
           const numVariables = variables.length;
@@ -137226,9 +137226,9 @@ ${lanes.join("\n")}
             if (isIdentifier4(original) && original.parent) {
               const declaration = resolver.getReferencedValueDeclaration(original);
               if (declaration) {
-                const name = renamedCatchVariableDeclarations[getOriginalNodeId(declaration)];
-                if (name) {
-                  const clone22 = setParent(setTextRange(factory2.cloneNode(name), name), name.parent);
+                const name2 = renamedCatchVariableDeclarations[getOriginalNodeId(declaration)];
+                if (name2) {
+                  const clone22 = setParent(setTextRange(factory2.cloneNode(name2), name2), name2.parent);
                   setSourceMapRange(clone22, node);
                   setCommentRange(clone22, node);
                   return clone22;
@@ -137251,8 +137251,8 @@ ${lanes.join("\n")}
           );
           return temp;
         }
-        function declareLocal(name) {
-          const temp = name ? factory2.createUniqueName(name) : factory2.createTempVariable(
+        function declareLocal(name2) {
+          const temp = name2 ? factory2.createUniqueName(name2) : factory2.createTempVariable(
             /*recordTempVariable*/
             void 0
           );
@@ -137340,13 +137340,13 @@ ${lanes.join("\n")}
             peekBlockKind() === 0
             /* Exception */
           );
-          let name;
+          let name2;
           if (isGeneratedIdentifier(variable.name)) {
-            name = variable.name;
+            name2 = variable.name;
             hoistVariableDeclaration(variable.name);
           } else {
             const text = idText(variable.name);
-            name = declareLocal(text);
+            name2 = declareLocal(text);
             if (!renamedCatchVariables) {
               renamedCatchVariables = /* @__PURE__ */ new Map();
               renamedCatchVariableDeclarations = [];
@@ -137356,7 +137356,7 @@ ${lanes.join("\n")}
               );
             }
             renamedCatchVariables.set(text, true);
-            renamedCatchVariableDeclarations[getOriginalNodeId(variable)] = name;
+            renamedCatchVariableDeclarations[getOriginalNodeId(variable)] = name2;
           }
           const exception = peekBlock();
           Debug.assert(
@@ -137368,9 +137368,9 @@ ${lanes.join("\n")}
           const catchLabel = defineLabel();
           markLabel(catchLabel);
           exception.state = 1;
-          exception.catchVariable = name;
+          exception.catchVariable = name2;
           exception.catchLabel = catchLabel;
-          emitAssignment(name, factory2.createCallExpression(
+          emitAssignment(name2, factory2.createCallExpression(
             factory2.createPropertyAccessExpression(state, "sent"),
             /*typeArguments*/
             void 0,
@@ -138534,12 +138534,12 @@ ${lanes.join("\n")}
           if (isImportEqualsDeclaration(node) || isExportDeclaration2(node) || !getExternalModuleNameLiteral(factory2, node, currentSourceFile, host, resolver, compilerOptions)) {
             return void 0;
           }
-          const name = getLocalNameForExternalImport(factory2, node, currentSourceFile);
-          const expr = getHelperExpressionForImport(node, name);
-          if (expr === name) {
+          const name2 = getLocalNameForExternalImport(factory2, node, currentSourceFile);
+          const expr = getHelperExpressionForImport(node, name2);
+          if (expr === name2) {
             return void 0;
           }
-          return factory2.createExpressionStatement(factory2.createAssignment(name, expr));
+          return factory2.createExpressionStatement(factory2.createAssignment(name2, expr));
         }
         function transformAsynchronousModuleBody(node) {
           startLexicalEnvironment();
@@ -139697,10 +139697,10 @@ ${lanes.join("\n")}
           statements = appendExportsOfVariableStatement(statements, node);
           return singleOrMany(statements);
         }
-        function createAllExportExpressions(name, value, location3) {
-          const exportedNames2 = getExports(name);
+        function createAllExportExpressions(name2, value, location3) {
+          const exportedNames2 = getExports(name2);
           if (exportedNames2) {
-            let expression = isExportName(name) ? value : factory2.createAssignment(name, value);
+            let expression = isExportName(name2) ? value : factory2.createAssignment(name2, value);
             for (const exportName of exportedNames2) {
               setEmitFlags(
                 expression,
@@ -139716,7 +139716,7 @@ ${lanes.join("\n")}
             }
             return expression;
           }
-          return factory2.createAssignment(name, value);
+          return factory2.createAssignment(name2, value);
         }
         function transformInitializedVariable(node) {
           if (isBindingPattern(node.name)) {
@@ -139844,15 +139844,15 @@ ${lanes.join("\n")}
           return statements;
         }
         function appendExportsOfDeclaration(statements, seen, decl, liveBinding) {
-          const name = factory2.getDeclarationName(decl);
-          const exportSpecifiers = currentModuleInfo.exportSpecifiers.get(name);
+          const name2 = factory2.getDeclarationName(decl);
+          const exportSpecifiers = currentModuleInfo.exportSpecifiers.get(name2);
           if (exportSpecifiers) {
             for (const exportSpecifier of exportSpecifiers) {
               statements = appendExportStatement(
                 statements,
                 seen,
                 exportSpecifier.name,
-                name,
+                name2,
                 /*location*/
                 exportSpecifier.name,
                 /*allowComments*/
@@ -139895,9 +139895,9 @@ ${lanes.join("\n")}
           );
           return statement;
         }
-        function createExportStatement(name, value, location3, allowComments, liveBinding) {
+        function createExportStatement(name2, value, location3, allowComments, liveBinding) {
           const statement = setTextRange(factory2.createExpressionStatement(createExportExpression(
-            name,
+            name2,
             value,
             /*location*/
             void 0,
@@ -139913,7 +139913,7 @@ ${lanes.join("\n")}
           }
           return statement;
         }
-        function createExportExpression(name, value, location3, liveBinding) {
+        function createExportExpression(name2, value, location3, liveBinding) {
           return setTextRange(
             liveBinding ? factory2.createCallExpression(
               factory2.createPropertyAccessExpression(
@@ -139924,7 +139924,7 @@ ${lanes.join("\n")}
               void 0,
               [
                 factory2.createIdentifier("exports"),
-                factory2.createStringLiteralFromNode(name),
+                factory2.createStringLiteralFromNode(name2),
                 factory2.createObjectLiteralExpression([
                   factory2.createPropertyAssignment("enumerable", factory2.createTrue()),
                   factory2.createPropertyAssignment(
@@ -139948,12 +139948,12 @@ ${lanes.join("\n")}
                 ])
               ]
             ) : factory2.createAssignment(
-              name.kind === 11 ? factory2.createElementAccessExpression(
+              name2.kind === 11 ? factory2.createElementAccessExpression(
                 factory2.createIdentifier("exports"),
-                factory2.cloneNode(name)
+                factory2.cloneNode(name2)
               ) : factory2.createPropertyAccessExpression(
                 factory2.createIdentifier("exports"),
-                factory2.cloneNode(name)
+                factory2.cloneNode(name2)
               ),
               value
             ),
@@ -139992,14 +139992,14 @@ ${lanes.join("\n")}
           return node;
         }
         function substituteShorthandPropertyAssignment(node) {
-          const name = node.name;
-          const exportedOrImportedName = substituteExpressionIdentifier(name);
-          if (exportedOrImportedName !== name) {
+          const name2 = node.name;
+          const exportedOrImportedName = substituteExpressionIdentifier(name2);
+          if (exportedOrImportedName !== name2) {
             if (node.objectAssignmentInitializer) {
               const initializer3 = factory2.createAssignment(exportedOrImportedName, node.objectAssignmentInitializer);
-              return setTextRange(factory2.createPropertyAssignment(name, initializer3), node);
+              return setTextRange(factory2.createPropertyAssignment(name2, initializer3), node);
             }
-            return setTextRange(factory2.createPropertyAssignment(name, exportedOrImportedName), node);
+            return setTextRange(factory2.createPropertyAssignment(name2, exportedOrImportedName), node);
           }
           return node;
         }
@@ -140088,10 +140088,10 @@ ${lanes.join("\n")}
                   node
                 );
               } else if (isImportSpecifier(importDeclaration)) {
-                const name = importDeclaration.propertyName || importDeclaration.name;
+                const name2 = importDeclaration.propertyName || importDeclaration.name;
                 const target = factory2.getGeneratedNameForNode(((_b = (_a3 = importDeclaration.parent) == null ? void 0 : _a3.parent) == null ? void 0 : _b.parent) || importDeclaration);
                 return setTextRange(
-                  name.kind === 11 ? factory2.createElementAccessExpression(target, factory2.cloneNode(name)) : factory2.createPropertyAccessExpression(target, factory2.cloneNode(name)),
+                  name2.kind === 11 ? factory2.createElementAccessExpression(target, factory2.cloneNode(name2)) : factory2.createPropertyAccessExpression(target, factory2.cloneNode(name2)),
                   /*location*/
                   node
                 );
@@ -140119,14 +140119,14 @@ ${lanes.join("\n")}
           }
           return node;
         }
-        function getExports(name) {
-          if (!isGeneratedIdentifier(name)) {
-            const importDeclaration = resolver.getReferencedImportDeclaration(name);
+        function getExports(name2) {
+          if (!isGeneratedIdentifier(name2)) {
+            const importDeclaration = resolver.getReferencedImportDeclaration(name2);
             if (importDeclaration) {
               return currentModuleInfo == null ? void 0 : currentModuleInfo.exportedBindings[getOriginalNodeId(importDeclaration)];
             }
             const bindingsSet = /* @__PURE__ */ new Set();
-            const declarations = resolver.getReferencedValueDeclarations(name);
+            const declarations = resolver.getReferencedValueDeclarations(name2);
             if (declarations) {
               for (const declaration of declarations) {
                 const bindings = currentModuleInfo == null ? void 0 : currentModuleInfo.exportedBindings[getOriginalNodeId(declaration)];
@@ -140140,8 +140140,8 @@ ${lanes.join("\n")}
                 return arrayFrom(bindingsSet);
               }
             }
-          } else if (isFileLevelReservedGeneratedIdentifier(name)) {
-            const exportSpecifiers = currentModuleInfo == null ? void 0 : currentModuleInfo.exportSpecifiers.get(name);
+          } else if (isFileLevelReservedGeneratedIdentifier(name2)) {
+            const exportSpecifiers = currentModuleInfo == null ? void 0 : currentModuleInfo.exportSpecifiers.get(name2);
             if (exportSpecifiers) {
               const exportedNames2 = [];
               for (const exportSpecifier of exportSpecifiers) {
@@ -140747,14 +140747,14 @@ ${lanes.join("\n")}
         }
         function visitClassDeclaration(node) {
           let statements;
-          const name = factory2.getLocalName(node);
-          hoistVariableDeclaration(name);
+          const name2 = factory2.getLocalName(node);
+          hoistVariableDeclaration(name2);
           statements = append(
             statements,
             setTextRange(
               factory2.createExpressionStatement(
                 factory2.createAssignment(
-                  name,
+                  name2,
                   setTextRange(
                     factory2.createClassExpression(
                       visitNodes2(node.modifiers, modifierVisitor, isModifierLike),
@@ -140854,27 +140854,27 @@ ${lanes.join("\n")}
             createAssignment
           ) : node.initializer ? createAssignment(node.name, visitNode(node.initializer, visitor, isExpression)) : node.name;
         }
-        function createExportedVariableAssignment(name, value, location3) {
+        function createExportedVariableAssignment(name2, value, location3) {
           return createVariableAssignment(
-            name,
+            name2,
             value,
             location3,
             /*isExportedDeclaration*/
             true
           );
         }
-        function createNonExportedVariableAssignment(name, value, location3) {
+        function createNonExportedVariableAssignment(name2, value, location3) {
           return createVariableAssignment(
-            name,
+            name2,
             value,
             location3,
             /*isExportedDeclaration*/
             false
           );
         }
-        function createVariableAssignment(name, value, location3, isExportedDeclaration) {
-          hoistVariableDeclaration(factory2.cloneNode(name));
-          return isExportedDeclaration ? createExportExpression(name, preventSubstitution(setTextRange(factory2.createAssignment(name, value), location3))) : preventSubstitution(setTextRange(factory2.createAssignment(name, value), location3));
+        function createVariableAssignment(name2, value, location3, isExportedDeclaration) {
+          hoistVariableDeclaration(factory2.cloneNode(name2));
+          return isExportedDeclaration ? createExportExpression(name2, preventSubstitution(setTextRange(factory2.createAssignment(name2, value), location3))) : preventSubstitution(setTextRange(factory2.createAssignment(name2, value), location3));
         }
         function appendExportsOfImportDeclaration(statements, decl) {
           if (moduleInfo.exportEquals) {
@@ -140966,12 +140966,12 @@ ${lanes.join("\n")}
           if (moduleInfo.exportEquals) {
             return statements;
           }
-          const name = factory2.getDeclarationName(decl);
-          const exportSpecifiers = moduleInfo.exportSpecifiers.get(name);
+          const name2 = factory2.getDeclarationName(decl);
+          const exportSpecifiers = moduleInfo.exportSpecifiers.get(name2);
           if (exportSpecifiers) {
             for (const exportSpecifier of exportSpecifiers) {
               if (moduleExportNameTextUnescaped(exportSpecifier.name) !== excludeName) {
-                statements = appendExportStatement(statements, exportSpecifier.name, name);
+                statements = appendExportStatement(statements, exportSpecifier.name, name2);
               }
             }
           }
@@ -140981,8 +140981,8 @@ ${lanes.join("\n")}
           statements = append(statements, createExportStatement(exportName, expression, allowComments));
           return statements;
         }
-        function createExportStatement(name, value, allowComments) {
-          const statement = factory2.createExpressionStatement(createExportExpression(name, value));
+        function createExportStatement(name2, value, allowComments) {
+          const statement = factory2.createExpressionStatement(createExportExpression(name2, value));
           startOnNewLine(statement);
           if (!allowComments) {
             setEmitFlags(
@@ -140993,8 +140993,8 @@ ${lanes.join("\n")}
           }
           return statement;
         }
-        function createExportExpression(name, value) {
-          const exportName = isIdentifier4(name) ? factory2.createStringLiteralFromNode(name) : name;
+        function createExportExpression(name2, value) {
+          const exportName = isIdentifier4(name2) ? factory2.createStringLiteralFromNode(name2) : name2;
           setEmitFlags(
             value,
             getEmitFlags(value) | 3072
@@ -141382,14 +141382,14 @@ ${lanes.join("\n")}
         }
         function substituteShorthandPropertyAssignment(node) {
           var _a3, _b;
-          const name = node.name;
-          if (!isGeneratedIdentifier(name) && !isLocalName(name)) {
-            const importDeclaration = resolver.getReferencedImportDeclaration(name);
+          const name2 = node.name;
+          if (!isGeneratedIdentifier(name2) && !isLocalName(name2)) {
+            const importDeclaration = resolver.getReferencedImportDeclaration(name2);
             if (importDeclaration) {
               if (isImportClause(importDeclaration)) {
                 return setTextRange(
                   factory2.createPropertyAssignment(
-                    factory2.cloneNode(name),
+                    factory2.cloneNode(name2),
                     factory2.createPropertyAccessExpression(
                       factory2.getGeneratedNameForNode(importDeclaration.parent),
                       factory2.createIdentifier("default")
@@ -141403,7 +141403,7 @@ ${lanes.join("\n")}
                 const target = factory2.getGeneratedNameForNode(((_b = (_a3 = importDeclaration.parent) == null ? void 0 : _a3.parent) == null ? void 0 : _b.parent) || importDeclaration);
                 return setTextRange(
                   factory2.createPropertyAssignment(
-                    factory2.cloneNode(name),
+                    factory2.cloneNode(name2),
                     importedName.kind === 11 ? factory2.createElementAccessExpression(target, factory2.cloneNode(importedName)) : factory2.createPropertyAccessExpression(target, factory2.cloneNode(importedName))
                   ),
                   /*location*/
@@ -141478,12 +141478,12 @@ ${lanes.join("\n")}
           }
           return node;
         }
-        function getExports(name) {
+        function getExports(name2) {
           let exportedNames2;
-          const valueDeclaration = getReferencedDeclaration(name);
+          const valueDeclaration = getReferencedDeclaration(name2);
           if (valueDeclaration) {
             const exportContainer = resolver.getReferencedExportContainer(
-              name,
+              name2,
               /*prefixLocals*/
               false
             );
@@ -141491,8 +141491,8 @@ ${lanes.join("\n")}
               exportedNames2 = append(exportedNames2, factory2.getDeclarationName(valueDeclaration));
             }
             exportedNames2 = addRange(exportedNames2, moduleInfo == null ? void 0 : moduleInfo.exportedBindings[getOriginalNodeId(valueDeclaration)]);
-          } else if (isGeneratedIdentifier(name) && isFileLevelReservedGeneratedIdentifier(name)) {
-            const exportSpecifiers = moduleInfo == null ? void 0 : moduleInfo.exportSpecifiers.get(name);
+          } else if (isGeneratedIdentifier(name2) && isFileLevelReservedGeneratedIdentifier(name2)) {
+            const exportSpecifiers = moduleInfo == null ? void 0 : moduleInfo.exportSpecifiers.get(name2);
             if (exportSpecifiers) {
               const exportedNames22 = [];
               for (const exportSpecifier of exportSpecifiers) {
@@ -141503,13 +141503,13 @@ ${lanes.join("\n")}
           }
           return exportedNames2;
         }
-        function getReferencedDeclaration(name) {
-          if (!isGeneratedIdentifier(name)) {
-            const importDeclaration = resolver.getReferencedImportDeclaration(name);
+        function getReferencedDeclaration(name2) {
+          if (!isGeneratedIdentifier(name2)) {
+            const importDeclaration = resolver.getReferencedImportDeclaration(name2);
             if (importDeclaration) return importDeclaration;
-            const valueDeclaration = resolver.getReferencedValueDeclaration(name);
+            const valueDeclaration = resolver.getReferencedValueDeclaration(name2);
             if (valueDeclaration && (moduleInfo == null ? void 0 : moduleInfo.exportedBindings[getOriginalNodeId(valueDeclaration)])) return valueDeclaration;
-            const declarations = resolver.getReferencedValueDeclarations(name);
+            const declarations = resolver.getReferencedValueDeclarations(name2);
             if (declarations) {
               for (const declaration of declarations) {
                 if (declaration !== valueDeclaration && (moduleInfo == null ? void 0 : moduleInfo.exportedBindings[getOriginalNodeId(declaration)])) return declaration;
@@ -141733,10 +141733,10 @@ ${lanes.join("\n")}
             );
             importRequireStatements = [importStatement, requireStatement];
           }
-          const name = importRequireStatements[1].declarationList.declarations[0].name;
-          Debug.assertNode(name, isIdentifier4);
+          const name2 = importRequireStatements[1].declarationList.declarations[0].name;
+          Debug.assertNode(name2, isIdentifier4);
           return factory2.createCallExpression(
-            factory2.cloneNode(name),
+            factory2.cloneNode(name2),
             /*typeArguments*/
             void 0,
             args
@@ -141896,11 +141896,11 @@ ${lanes.join("\n")}
             return factory2.createPropertyAccessExpression(externalHelpersModuleName, node);
           }
           if (helperNameSubstitutions) {
-            const name = idText(node);
-            let substitution = helperNameSubstitutions.get(name);
+            const name2 = idText(node);
+            let substitution = helperNameSubstitutions.get(name2);
             if (!substitution) {
-              helperNameSubstitutions.set(name, substitution = factory2.createUniqueName(
-                name,
+              helperNameSubstitutions.set(name2, substitution = factory2.createUniqueName(
+                name2,
                 16 | 32
                 /* FileLevel */
               ));
@@ -142895,14 +142895,14 @@ ${lanes.join("\n")}
             });
           }
         }
-        function filterBindingPatternInitializers(name) {
-          if (name.kind === 80) {
-            return name;
+        function filterBindingPatternInitializers(name2) {
+          if (name2.kind === 80) {
+            return name2;
           } else {
-            if (name.kind === 208) {
-              return factory2.updateArrayBindingPattern(name, visitNodes2(name.elements, visitBindingElement, isArrayBindingElement));
+            if (name2.kind === 208) {
+              return factory2.updateArrayBindingPattern(name2, visitNodes2(name2.elements, visitBindingElement, isArrayBindingElement));
             } else {
-              return factory2.updateObjectBindingPattern(name, visitNodes2(name.elements, visitBindingElement, isBindingElement));
+              return factory2.updateObjectBindingPattern(name2, visitNodes2(name2.elements, visitBindingElement, isBindingElement));
             }
           }
           function visitBindingElement(elem) {
@@ -143663,8 +143663,8 @@ ${lanes.join("\n")}
           const modifiers = factory2.createModifiersFromModifierFlags(getEffectiveModifierFlags(statement) & (131071 ^ 32));
           return factory2.replaceModifiers(statement, modifiers);
         }
-        function updateModuleDeclarationAndKeyword(node, modifiers, name, body) {
-          const updated = factory2.updateModuleDeclaration(node, modifiers, name, body);
+        function updateModuleDeclarationAndKeyword(node, modifiers, name2, body) {
+          const updated = factory2.updateModuleDeclaration(node, modifiers, name2, body);
           if (isAmbientModule(updated) || updated.flags & 32) {
             return updated;
           }
@@ -143775,12 +143775,12 @@ ${lanes.join("\n")}
                   const type = resolver.createTypeOfDeclaration(p.valueDeclaration, fakespace, declarationEmitNodeBuilderFlags, declarationEmitInternalNodeBuilderFlags | 2, symbolTracker);
                   getSymbolAccessibilityDiagnostic = oldDiag;
                   const isNonContextualKeywordName = isStringANonContextualKeyword(nameStr);
-                  const name = isNonContextualKeywordName ? factory2.getGeneratedNameForNode(p.valueDeclaration) : factory2.createIdentifier(nameStr);
+                  const name2 = isNonContextualKeywordName ? factory2.getGeneratedNameForNode(p.valueDeclaration) : factory2.createIdentifier(nameStr);
                   if (isNonContextualKeywordName) {
-                    exportMappings.push([name, nameStr]);
+                    exportMappings.push([name2, nameStr]);
                   }
                   const varDecl = factory2.createVariableDeclaration(
-                    name,
+                    name2,
                     /*exclamationToken*/
                     void 0,
                     type,
@@ -144499,11 +144499,11 @@ ${lanes.join("\n")}
             }
           }
         }
-        function hoistVariableDeclaration(name) {
+        function hoistVariableDeclaration(name2) {
           Debug.assert(state > 0, "Cannot modify the lexical environment during initialization.");
           Debug.assert(state < 2, "Cannot modify the lexical environment after transformation has completed.");
           const decl = setEmitFlags(
-            factory2.createVariableDeclaration(name),
+            factory2.createVariableDeclaration(name2),
             128
             /* NoNestedSourceMaps */
           );
@@ -144651,9 +144651,9 @@ ${lanes.join("\n")}
           }
           return statements;
         }
-        function addBlockScopedVariable(name) {
+        function addBlockScopedVariable(name2) {
           Debug.assert(blockScopeStackOffset > 0, "Cannot add a block scoped variable outside of an iteration body.");
-          (blockScopedVariableDeclarations || (blockScopedVariableDeclarations = [])).push(name);
+          (blockScopedVariableDeclarations || (blockScopedVariableDeclarations = [])).push(name2);
         }
         function requestEmitHelper(helper) {
           Debug.assert(state > 0, "Cannot modify the transformation context during initialization.");
@@ -149155,17 +149155,17 @@ ${lanes.join("\n")}
           formattedNameTempFlags = formattedNameTempFlagsStack.pop();
           reservedNames = reservedNamesStack.pop();
         }
-        function reserveNameInNestedScopes(name) {
+        function reserveNameInNestedScopes(name2) {
           if (!reservedNames || reservedNames === lastOrUndefined(reservedNamesStack)) {
             reservedNames = /* @__PURE__ */ new Set();
           }
-          reservedNames.add(name);
+          reservedNames.add(name2);
         }
-        function reservePrivateNameInNestedScopes(name) {
+        function reservePrivateNameInNestedScopes(name2) {
           if (!reservedPrivateNames || reservedPrivateNames === lastOrUndefined(reservedPrivateNamesStack)) {
             reservedPrivateNames = /* @__PURE__ */ new Set();
           }
-          reservedPrivateNames.add(name);
+          reservedPrivateNames.add(name2);
         }
         function generateNames(node) {
           if (!node) return;
@@ -149267,22 +149267,22 @@ ${lanes.join("\n")}
               break;
           }
         }
-        function generateNameIfNeeded(name) {
-          if (name) {
-            if (isGeneratedIdentifier(name) || isGeneratedPrivateIdentifier(name)) {
-              generateName(name);
-            } else if (isBindingPattern(name)) {
-              generateNames(name);
+        function generateNameIfNeeded(name2) {
+          if (name2) {
+            if (isGeneratedIdentifier(name2) || isGeneratedPrivateIdentifier(name2)) {
+              generateName(name2);
+            } else if (isBindingPattern(name2)) {
+              generateNames(name2);
             }
           }
         }
-        function generateName(name) {
-          const autoGenerate = name.emitNode.autoGenerate;
+        function generateName(name2) {
+          const autoGenerate = name2.emitNode.autoGenerate;
           if ((autoGenerate.flags & 7) === 4) {
-            return generateNameCached(getNodeForGeneratedName(name), isPrivateIdentifier(name), autoGenerate.flags, autoGenerate.prefix, autoGenerate.suffix);
+            return generateNameCached(getNodeForGeneratedName(name2), isPrivateIdentifier(name2), autoGenerate.flags, autoGenerate.prefix, autoGenerate.suffix);
           } else {
             const autoGenerateId = autoGenerate.id;
-            return autoGeneratedIdToGeneratedName[autoGenerateId] || (autoGeneratedIdToGeneratedName[autoGenerateId] = makeName(name));
+            return autoGeneratedIdToGeneratedName[autoGenerateId] || (autoGeneratedIdToGeneratedName[autoGenerateId] = makeName(name2));
           }
         }
         function generateNameCached(node, privateName, flags2, prefix, suffix) {
@@ -149290,10 +149290,10 @@ ${lanes.join("\n")}
           const cache = privateName ? nodeIdToGeneratedPrivateName : nodeIdToGeneratedName;
           return cache[nodeId2] || (cache[nodeId2] = generateNameForNode(node, privateName, flags2 ?? 0, formatGeneratedNamePart(prefix, generateName), formatGeneratedNamePart(suffix)));
         }
-        function isUniqueName(name, privateName) {
-          return isFileLevelUniqueNameInCurrentFile(name, privateName) && !isReservedName(name, privateName) && !generatedNames.has(name);
+        function isUniqueName(name2, privateName) {
+          return isFileLevelUniqueNameInCurrentFile(name2, privateName) && !isReservedName(name2, privateName) && !generatedNames.has(name2);
         }
-        function isReservedName(name, privateName) {
+        function isReservedName(name2, privateName) {
           let set;
           let stack;
           if (privateName) {
@@ -149303,7 +149303,7 @@ ${lanes.join("\n")}
             set = reservedNames;
             stack = reservedNamesStack;
           }
-          if (set == null ? void 0 : set.has(name)) {
+          if (set == null ? void 0 : set.has(name2)) {
             return true;
           }
           for (let i = stack.length - 1; i >= 0; i--) {
@@ -149311,19 +149311,19 @@ ${lanes.join("\n")}
               continue;
             }
             set = stack[i];
-            if (set == null ? void 0 : set.has(name)) {
+            if (set == null ? void 0 : set.has(name2)) {
               return true;
             }
           }
           return false;
         }
-        function isFileLevelUniqueNameInCurrentFile(name, _isPrivate) {
-          return currentSourceFile ? isFileLevelUniqueName(currentSourceFile, name, hasGlobalName) : true;
+        function isFileLevelUniqueNameInCurrentFile(name2, _isPrivate) {
+          return currentSourceFile ? isFileLevelUniqueName(currentSourceFile, name2, hasGlobalName) : true;
         }
-        function isUniqueLocalName(name, container) {
+        function isUniqueLocalName(name2, container) {
           for (let node = container; node && isNodeDescendantOf(node, container); node = node.nextContainer) {
             if (canHaveLocals(node) && node.locals) {
-              const local = node.locals.get(escapeLeadingUnderscores(name));
+              const local = node.locals.get(escapeLeadingUnderscores(name2));
               if (local && local.flags & (111551 | 1048576 | 2097152)) {
                 return false;
               }
@@ -149362,8 +149362,8 @@ ${lanes.join("\n")}
           const key = formatGeneratedName(privateName, prefix, "", suffix);
           let tempFlags2 = getTempFlags(key);
           if (flags2 && !(tempFlags2 & flags2)) {
-            const name = flags2 === 268435456 ? "_i" : "_n";
-            const fullName = formatGeneratedName(privateName, prefix, name, suffix);
+            const name2 = flags2 === 268435456 ? "_i" : "_n";
+            const fullName = formatGeneratedName(privateName, prefix, name2, suffix);
             if (isUniqueName(fullName, privateName)) {
               tempFlags2 |= flags2;
               if (privateName) {
@@ -149379,8 +149379,8 @@ ${lanes.join("\n")}
             const count = tempFlags2 & 268435455;
             tempFlags2++;
             if (count !== 8 && count !== 13) {
-              const name = count < 26 ? "_" + String.fromCharCode(97 + count) : "_" + (count - 26);
-              const fullName = formatGeneratedName(privateName, prefix, name, suffix);
+              const name2 = count < 26 ? "_" + String.fromCharCode(97 + count) : "_" + (count - 26);
+              const fullName = formatGeneratedName(privateName, prefix, name2, suffix);
               if (isUniqueName(fullName, privateName)) {
                 if (privateName) {
                   reservePrivateNameInNestedScopes(fullName);
@@ -149432,9 +149432,9 @@ ${lanes.join("\n")}
             i++;
           }
         }
-        function makeFileLevelOptimisticUniqueName(name) {
+        function makeFileLevelOptimisticUniqueName(name2) {
           return makeUniqueName2(
-            name,
+            name2,
             isFileLevelUniqueNameInCurrentFile,
             /*optimistic*/
             true,
@@ -149449,9 +149449,9 @@ ${lanes.join("\n")}
           );
         }
         function generateNameForModuleOrEnum(node) {
-          const name = getTextOfNode2(node.name);
-          return isUniqueLocalName(name, tryCast(node, canHaveLocals)) ? name : makeUniqueName2(
-            name,
+          const name2 = getTextOfNode2(node.name);
+          return isUniqueLocalName(name2, tryCast(node, canHaveLocals)) ? name2 : makeUniqueName2(
+            name2,
             isUniqueName,
             /*optimistic*/
             false,
@@ -149552,10 +149552,10 @@ ${lanes.join("\n")}
             case 263:
             case 264: {
               Debug.assert(!prefix && !suffix && !privateName);
-              const name = node.name;
-              if (name && !isGeneratedIdentifier(name)) {
+              const name2 = node.name;
+              if (name2 && !isGeneratedIdentifier(name2)) {
                 return generateNameForNode(
-                  name,
+                  name2,
                   /*privateName*/
                   false,
                   flags2,
@@ -149595,15 +149595,15 @@ ${lanes.join("\n")}
               );
           }
         }
-        function makeName(name) {
-          const autoGenerate = name.emitNode.autoGenerate;
+        function makeName(name2) {
+          const autoGenerate = name2.emitNode.autoGenerate;
           const prefix = formatGeneratedNamePart(autoGenerate.prefix, generateName);
           const suffix = formatGeneratedNamePart(autoGenerate.suffix);
           switch (autoGenerate.flags & 7) {
             case 1:
-              return makeTempVariableName(0, !!(autoGenerate.flags & 8), isPrivateIdentifier(name), prefix, suffix);
+              return makeTempVariableName(0, !!(autoGenerate.flags & 8), isPrivateIdentifier(name2), prefix, suffix);
             case 2:
-              Debug.assertNode(name, isIdentifier4);
+              Debug.assertNode(name2, isIdentifier4);
               return makeTempVariableName(
                 268435456,
                 !!(autoGenerate.flags & 8),
@@ -149614,11 +149614,11 @@ ${lanes.join("\n")}
               );
             case 3:
               return makeUniqueName2(
-                idText(name),
+                idText(name2),
                 autoGenerate.flags & 32 ? isFileLevelUniqueNameInCurrentFile : isUniqueName,
                 !!(autoGenerate.flags & 16),
                 !!(autoGenerate.flags & 8),
-                isPrivateIdentifier(name),
+                isPrivateIdentifier(name2),
                 prefix,
                 suffix
               );
@@ -150157,8 +150157,8 @@ ${lanes.join("\n")}
             return void 0;
           }
         }
-        function hasEntry(entries, name) {
-          const index = binarySearch(entries, name, identity, compareStringsCaseSensitive);
+        function hasEntry(entries, name2) {
+          const index = binarySearch(entries, name2, identity, compareStringsCaseSensitive);
           return index >= 0;
         }
         function writeFile22(fileName, data, writeByteOrderMark) {
@@ -150711,7 +150711,7 @@ ${lanes.join("\n")}
           readFile: (fileName) => system.readFile(fileName),
           trace: (s) => system.write(s + newLine),
           directoryExists: (directoryName2) => system.directoryExists(directoryName2),
-          getEnvironmentVariable: (name) => system.getEnvironmentVariable ? system.getEnvironmentVariable(name) : "",
+          getEnvironmentVariable: (name2) => system.getEnvironmentVariable ? system.getEnvironmentVariable(name2) : "",
           getDirectories: (path) => system.getDirectories(path),
           realpath: realpath6,
           readDirectory: (path, extensions, include, exclude, depth) => system.readDirectory(path, extensions, include, exclude, depth),
@@ -151135,12 +151135,12 @@ ${lanes.join("\n")}
         const cache = /* @__PURE__ */ new Map();
         const loader = createLoader(containingFile, redirectedReference, options, host, resolutionCache);
         for (const entry of entries) {
-          const name = loader.nameAndMode.getName(entry);
+          const name2 = loader.nameAndMode.getName(entry);
           const mode = loader.nameAndMode.getMode(entry, containingSourceFile, (redirectedReference == null ? void 0 : redirectedReference.commandLine.options) || options);
-          const key = createModeAwareCacheKey(name, mode);
+          const key = createModeAwareCacheKey(name2, mode);
           let result = cache.get(key);
           if (!result) {
-            cache.set(key, result = loader.resolve(name, mode));
+            cache.set(key, result = loader.resolve(name2, mode));
           }
           resolutions.push(result);
         }
@@ -151592,8 +151592,8 @@ ${lanes.join("\n")}
             }
           }
           (_i = tracing) == null ? void 0 : _i.push(tracing.Phase.Program, "processRootFiles", { count: rootNames.length });
-          forEach(rootNames, (name, index) => processRootFile(
-            name,
+          forEach(rootNames, (name2, index) => processRootFile(
+            name2,
             /*isDefaultLib*/
             false,
             { kind: 0, index }
@@ -151815,8 +151815,8 @@ ${lanes.join("\n")}
         }
         function forEachResolution(resolutionCache, callback, file) {
           var _a22;
-          if (file) (_a22 = resolutionCache == null ? void 0 : resolutionCache.get(file.path)) == null ? void 0 : _a22.forEach((resolution, name, mode) => callback(resolution, name, mode, file.path));
-          else resolutionCache == null ? void 0 : resolutionCache.forEach((resolutions, filePath) => resolutions.forEach((resolution, name, mode) => callback(resolution, name, mode, filePath)));
+          if (file) (_a22 = resolutionCache == null ? void 0 : resolutionCache.get(file.path)) == null ? void 0 : _a22.forEach((resolution, name2, mode) => callback(resolution, name2, mode, file.path));
+          else resolutionCache == null ? void 0 : resolutionCache.forEach((resolutions, filePath) => resolutions.forEach((resolution, name2, mode) => callback(resolution, name2, mode, filePath)));
         }
         function getPackagesMap() {
           if (packageMap) return packageMap;
@@ -151840,13 +151840,13 @@ ${lanes.join("\n")}
             diagnostics: resolution.resolutionDiagnostics
           });
         }
-        function addResolutionDiagnosticsFromResolutionOrCache(containingFile, name, resolution, mode) {
+        function addResolutionDiagnosticsFromResolutionOrCache(containingFile, name2, resolution, mode) {
           if (host.resolveModuleNameLiterals || !host.resolveModuleNames) return addResolutionDiagnostics(resolution);
-          if (!moduleResolutionCache || isExternalModuleNameRelative(name)) return;
+          if (!moduleResolutionCache || isExternalModuleNameRelative(name2)) return;
           const containingFileName = getNormalizedAbsolutePath(containingFile.originalFileName, currentDirectory);
           const containingDir = getDirectoryPath(containingFileName);
           const redirectedReference = getRedirectReferenceForResolution(containingFile);
-          const fromCache = moduleResolutionCache.getFromNonRelativeNameCache(name, mode, containingDir, redirectedReference);
+          const fromCache = moduleResolutionCache.getFromNonRelativeNameCache(name2, mode, containingDir, redirectedReference);
           if (fromCache) addResolutionDiagnostics(fromCache);
         }
         function resolveModuleNamesWorker(moduleNames, containingFile, reusedNames) {
@@ -151910,8 +151910,8 @@ ${lanes.join("\n")}
           )) {
             const basename3 = getBaseFileName(a.fileName);
             if (basename3 === "lib.d.ts" || basename3 === "lib.es6.d.ts") return 0;
-            const name = removeSuffix(removePrefix(basename3, "lib."), ".d.ts");
-            const index = libs.indexOf(name);
+            const name2 = removeSuffix(removePrefix(basename3, "lib."), ".d.ts");
+            const index = libs.indexOf(name2);
             if (index !== -1) return index + 1;
           }
           return libs.length + 2;
@@ -151954,7 +151954,7 @@ ${lanes.join("\n")}
             redirectedReference: getRedirectReferenceForResolution(containingFile),
             nameAndModeGetter: moduleResolutionNameAndModeGetter,
             resolutionWorker: resolveModuleNamesWorker,
-            getResolutionFromOldProgram: (name, mode) => oldProgram == null ? void 0 : oldProgram.getResolvedModule(containingFile, name, mode),
+            getResolutionFromOldProgram: (name2, mode) => oldProgram == null ? void 0 : oldProgram.getResolvedModule(containingFile, name2, mode),
             getResolved: getResolvedModuleFromResolution,
             canReuseResolutionsInFile: () => containingFile === (oldProgram == null ? void 0 : oldProgram.getSourceFile(containingFile.fileName)) && !hasInvalidatedResolutions(containingFile.path),
             resolveToOwnAmbientModule: true
@@ -151969,9 +151969,9 @@ ${lanes.join("\n")}
             redirectedReference: containingSourceFile && getRedirectReferenceForResolution(containingSourceFile),
             nameAndModeGetter: typeReferenceResolutionNameAndModeGetter,
             resolutionWorker: resolveTypeReferenceDirectiveNamesWorker,
-            getResolutionFromOldProgram: (name, mode) => {
+            getResolutionFromOldProgram: (name2, mode) => {
               var _a22;
-              return containingSourceFile ? oldProgram == null ? void 0 : oldProgram.getResolvedTypeReferenceDirective(containingSourceFile, name, mode) : (_a22 = oldProgram == null ? void 0 : oldProgram.getAutomaticTypeDirectiveResolutions()) == null ? void 0 : _a22.get(name, mode);
+              return containingSourceFile ? oldProgram == null ? void 0 : oldProgram.getResolvedTypeReferenceDirective(containingSourceFile, name2, mode) : (_a22 = oldProgram == null ? void 0 : oldProgram.getAutomaticTypeDirectiveResolutions()) == null ? void 0 : _a22.get(name2, mode);
             },
             getResolved: getResolvedTypeReferenceDirectiveFromResolution,
             canReuseResolutionsInFile: () => containingSourceFile ? containingSourceFile === (oldProgram == null ? void 0 : oldProgram.getSourceFile(containingSourceFile.fileName)) && !hasInvalidatedResolutions(containingSourceFile.path) : !hasInvalidatedResolutions(toPath3(containingFile))
@@ -152006,16 +152006,16 @@ ${lanes.join("\n")}
           for (let i = 0; i < entries.length; i++) {
             const entry = entries[i];
             if (reuseResolutions) {
-              const name = nameAndModeGetter.getName(entry);
+              const name2 = nameAndModeGetter.getName(entry);
               const mode = nameAndModeGetter.getMode(entry, containingSourceFile, (redirectedReference == null ? void 0 : redirectedReference.commandLine.options) ?? options);
-              const oldResolution = getResolutionFromOldProgram(name, mode);
+              const oldResolution = getResolutionFromOldProgram(name2, mode);
               const oldResolved = oldResolution && getResolved(oldResolution);
               if (oldResolved) {
                 if (isTraceEnabled(options, host)) {
                   trace(
                     host,
                     resolutionWorker === resolveModuleNamesWorker ? oldResolved.packageId ? Diagnostics.Reusing_resolution_of_module_0_from_1_of_old_program_it_was_successfully_resolved_to_2_with_Package_ID_3 : Diagnostics.Reusing_resolution_of_module_0_from_1_of_old_program_it_was_successfully_resolved_to_2 : oldResolved.packageId ? Diagnostics.Reusing_resolution_of_type_reference_directive_0_from_1_of_old_program_it_was_successfully_resolved_to_2_with_Package_ID_3 : Diagnostics.Reusing_resolution_of_type_reference_directive_0_from_1_of_old_program_it_was_successfully_resolved_to_2,
-                    name,
+                    name2,
                     containingSourceFile ? getNormalizedAbsolutePath(containingSourceFile.originalFileName, currentDirectory) : containingFile,
                     oldResolved.resolvedFileName,
                     oldResolved.packageId && packageIdToString(oldResolved.packageId)
@@ -152027,13 +152027,13 @@ ${lanes.join("\n")}
               }
             }
             if (resolveToOwnAmbientModule) {
-              const name = nameAndModeGetter.getName(entry);
-              if (contains(containingSourceFile.ambientModuleNames, name)) {
+              const name2 = nameAndModeGetter.getName(entry);
+              if (contains(containingSourceFile.ambientModuleNames, name2)) {
                 if (isTraceEnabled(options, host)) {
                   trace(
                     host,
                     Diagnostics.Module_0_was_resolved_as_locally_declared_ambient_module_in_file_1,
-                    name,
+                    name2,
                     getNormalizedAbsolutePath(containingSourceFile.originalFileName, currentDirectory)
                   );
                 }
@@ -152188,7 +152188,7 @@ ${lanes.join("\n")}
             const resolutionsChanged = hasChangesInResolutions(
               moduleNames,
               resolutions,
-              (name) => oldProgram.getResolvedModule(newSourceFile, name.text, getModeForUsageLocationWorker(newSourceFile, name, optionsForFile)),
+              (name2) => oldProgram.getResolvedModule(newSourceFile, name2.text, getModeForUsageLocationWorker(newSourceFile, name2, optionsForFile)),
               moduleResolutionIsEqualTo
             );
             if (resolutionsChanged) structureIsReused = 1;
@@ -152198,10 +152198,10 @@ ${lanes.join("\n")}
             const typeReferenceResolutionsChanged = hasChangesInResolutions(
               typesReferenceDirectives,
               typeReferenceResolutions,
-              (name) => oldProgram.getResolvedTypeReferenceDirective(
+              (name2) => oldProgram.getResolvedTypeReferenceDirective(
                 newSourceFile,
-                getTypeReferenceResolutionName(name),
-                getModeForTypeReferenceDirectiveInFile(name, newSourceFile)
+                getTypeReferenceResolutionName(name2),
+                getModeForTypeReferenceDirectiveInFile(name2, newSourceFile)
               ),
               typeDirectiveIsEqualTo
             );
@@ -153883,25 +153883,25 @@ ${lanes.join("\n")}
           const mustBeRemoved = !(removedInVersion.compareTo(typescriptVersion) === 1);
           const canBeSilenced = !mustBeRemoved && ignoreDeprecationsVersion.compareTo(deprecatedInVersion) === -1;
           if (mustBeRemoved || canBeSilenced) {
-            fn((name, value, useInstead, related) => {
+            fn((name2, value, useInstead, related) => {
               if (mustBeRemoved) {
                 if (value === void 0) {
-                  createDiagnostic(name, value, useInstead, related, Diagnostics.Option_0_has_been_removed_Please_remove_it_from_your_configuration, name);
+                  createDiagnostic(name2, value, useInstead, related, Diagnostics.Option_0_has_been_removed_Please_remove_it_from_your_configuration, name2);
                 } else {
-                  createDiagnostic(name, value, useInstead, related, Diagnostics.Option_0_1_has_been_removed_Please_remove_it_from_your_configuration, name, value);
+                  createDiagnostic(name2, value, useInstead, related, Diagnostics.Option_0_1_has_been_removed_Please_remove_it_from_your_configuration, name2, value);
                 }
               } else {
                 if (value === void 0) {
-                  createDiagnostic(name, value, useInstead, related, Diagnostics.Option_0_is_deprecated_and_will_stop_functioning_in_TypeScript_1_Specify_compilerOption_ignoreDeprecations_Colon_2_to_silence_this_error, name, removedIn, deprecatedIn);
+                  createDiagnostic(name2, value, useInstead, related, Diagnostics.Option_0_is_deprecated_and_will_stop_functioning_in_TypeScript_1_Specify_compilerOption_ignoreDeprecations_Colon_2_to_silence_this_error, name2, removedIn, deprecatedIn);
                 } else {
-                  createDiagnostic(name, value, useInstead, related, Diagnostics.Option_0_1_is_deprecated_and_will_stop_functioning_in_TypeScript_2_Specify_compilerOption_ignoreDeprecations_Colon_3_to_silence_this_error, name, value, removedIn, deprecatedIn);
+                  createDiagnostic(name2, value, useInstead, related, Diagnostics.Option_0_1_is_deprecated_and_will_stop_functioning_in_TypeScript_2_Specify_compilerOption_ignoreDeprecations_Colon_3_to_silence_this_error, name2, value, removedIn, deprecatedIn);
                 }
               }
             });
           }
         }
         function verifyDeprecatedCompilerOptions() {
-          function createDiagnostic(name, value, useInstead, related, message, ...args) {
+          function createDiagnostic(name2, value, useInstead, related, message, ...args) {
             if (useInstead) {
               let details = chainDiagnosticMessages(
                 /*details*/
@@ -153916,7 +153916,7 @@ ${lanes.join("\n")}
               createDiagnosticForOption(
                 /*onKey*/
                 !value,
-                name,
+                name2,
                 /*option2*/
                 void 0,
                 chain
@@ -153934,7 +153934,7 @@ ${lanes.join("\n")}
               createDiagnosticForOption(
                 /*onKey*/
                 !value,
-                name,
+                name2,
                 /*option2*/
                 void 0,
                 chain
@@ -156018,12 +156018,12 @@ ${lanes.join("\n")}
         function toIncrementalBuildInfoCompilerOptions(options) {
           let result;
           const { optionsNameMap } = getOptionsNameMap();
-          for (const name of getOwnKeys(options).sort(compareStringsCaseSensitive)) {
-            const optionInfo = optionsNameMap.get(name.toLowerCase());
+          for (const name2 of getOwnKeys(options).sort(compareStringsCaseSensitive)) {
+            const optionInfo = optionsNameMap.get(name2.toLowerCase());
             if (optionInfo == null ? void 0 : optionInfo.affectsBuildInfo) {
-              (result || (result = {}))[name] = toReusableCompilerOptionValue(
+              (result || (result = {}))[name2] = toReusableCompilerOptionValue(
                 optionInfo,
-                options[name]
+                options[name2]
               );
             }
           }
@@ -157289,19 +157289,19 @@ ${lanes.join("\n")}
           const unmatchedRedirects = oldRedirect ? !redirectedReference || redirectedReference.sourceFile.path !== oldRedirect.sourceFile.path : !!redirectedReference;
           const seenNamesInFile = createModeAwareCache();
           for (const entry of entries) {
-            const name = loader.nameAndMode.getName(entry);
+            const name2 = loader.nameAndMode.getName(entry);
             const mode = loader.nameAndMode.getMode(entry, containingSourceFile, (redirectedReference == null ? void 0 : redirectedReference.commandLine.options) || options);
-            let resolution = resolutionsInFile.get(name, mode);
-            if (!seenNamesInFile.has(name, mode) && (allModuleAndTypeResolutionsAreInvalidated || unmatchedRedirects || !resolution || resolution.isInvalidated || // If the name is unresolved import that was invalidated, recalculate
-            hasInvalidatedNonRelativeUnresolvedImport && !isExternalModuleNameRelative(name) && shouldRetryResolution(resolution))) {
+            let resolution = resolutionsInFile.get(name2, mode);
+            if (!seenNamesInFile.has(name2, mode) && (allModuleAndTypeResolutionsAreInvalidated || unmatchedRedirects || !resolution || resolution.isInvalidated || // If the name is unresolved import that was invalidated, recalculate
+            hasInvalidatedNonRelativeUnresolvedImport && !isExternalModuleNameRelative(name2) && shouldRetryResolution(resolution))) {
               const existingResolution = resolution;
-              resolution = loader.resolve(name, mode);
+              resolution = loader.resolve(name2, mode);
               if (resolutionHost.onDiscoveredSymlink && resolutionIsSymlink(resolution)) {
                 resolutionHost.onDiscoveredSymlink();
               }
-              resolutionsInFile.set(name, mode, resolution);
+              resolutionsInFile.set(name2, mode, resolution);
               if (resolution !== existingResolution && !((_b = resolutionHost.skipWatchingFailedLookups) == null ? void 0 : _b.call(resolutionHost, path))) {
-                watchFailedLookupLocationsOfExternalModuleResolutions(name, resolution, path, getResolutionWithResolvedFileName, deferWatchingNonRelativeResolution);
+                watchFailedLookupLocationsOfExternalModuleResolutions(name2, resolution, path, getResolutionWithResolvedFileName, deferWatchingNonRelativeResolution);
                 if (existingResolution) {
                   stopWatchFailedLookupLocationOfResolution(existingResolution, path, getResolutionWithResolvedFileName);
                 }
@@ -157312,12 +157312,12 @@ ${lanes.join("\n")}
               }
             } else {
               const host = getModuleResolutionHost(resolutionHost);
-              if (isTraceEnabled(options, host) && !seenNamesInFile.has(name, mode)) {
+              if (isTraceEnabled(options, host) && !seenNamesInFile.has(name2, mode)) {
                 const resolved = getResolutionWithResolvedFileName(resolution);
                 trace(
                   host,
                   perFileCache === resolvedModuleNames ? (resolved == null ? void 0 : resolved.resolvedFileName) ? resolved.packageId ? Diagnostics.Reusing_resolution_of_module_0_from_1_of_old_program_it_was_successfully_resolved_to_2_with_Package_ID_3 : Diagnostics.Reusing_resolution_of_module_0_from_1_of_old_program_it_was_successfully_resolved_to_2 : Diagnostics.Reusing_resolution_of_module_0_from_1_of_old_program_it_was_not_resolved : (resolved == null ? void 0 : resolved.resolvedFileName) ? resolved.packageId ? Diagnostics.Reusing_resolution_of_type_reference_directive_0_from_1_of_old_program_it_was_successfully_resolved_to_2_with_Package_ID_3 : Diagnostics.Reusing_resolution_of_type_reference_directive_0_from_1_of_old_program_it_was_successfully_resolved_to_2 : Diagnostics.Reusing_resolution_of_type_reference_directive_0_from_1_of_old_program_it_was_not_resolved,
-                  name,
+                  name2,
                   containingFile,
                   resolved == null ? void 0 : resolved.resolvedFileName,
                   (resolved == null ? void 0 : resolved.packageId) && packageIdToString(resolved.packageId)
@@ -157325,7 +157325,7 @@ ${lanes.join("\n")}
               }
             }
             Debug.assert(resolution !== void 0 && !resolution.isInvalidated);
-            seenNamesInFile.set(name, mode, true);
+            seenNamesInFile.set(name2, mode, true);
             resolvedModules.push(resolution);
           }
           reusedNames == null ? void 0 : reusedNames.forEach(
@@ -157336,13 +157336,13 @@ ${lanes.join("\n")}
             )
           );
           if (resolutionsInFile.size() !== seenNamesInFile.size()) {
-            resolutionsInFile.forEach((resolution, name, mode) => {
+            resolutionsInFile.forEach((resolution, name2, mode) => {
               var _a22;
-              if (!seenNamesInFile.has(name, mode)) {
+              if (!seenNamesInFile.has(name2, mode)) {
                 if (!((_a22 = resolutionHost.skipWatchingFailedLookups) == null ? void 0 : _a22.call(resolutionHost, path))) {
                   stopWatchFailedLookupLocationOfResolution(resolution, path, getResolutionWithResolvedFileName);
                 }
-                resolutionsInFile.delete(name, mode);
+                resolutionsInFile.delete(name2, mode);
               }
             });
           }
@@ -157468,10 +157468,10 @@ ${lanes.join("\n")}
         function isNodeModulesAtTypesDirectory(dirPath) {
           return endsWith(dirPath, "/node_modules/@types");
         }
-        function watchFailedLookupLocationsOfExternalModuleResolutions(name, resolution, filePath, getResolutionWithResolvedFileName, deferWatchingNonRelativeResolution) {
+        function watchFailedLookupLocationsOfExternalModuleResolutions(name2, resolution, filePath, getResolutionWithResolvedFileName, deferWatchingNonRelativeResolution) {
           (resolution.files ?? (resolution.files = /* @__PURE__ */ new Set())).add(filePath);
           if (resolution.files.size !== 1) return;
-          if (!deferWatchingNonRelativeResolution || isExternalModuleNameRelative(name)) {
+          if (!deferWatchingNonRelativeResolution || isExternalModuleNameRelative(name2)) {
             watchFailedLookupLocationOfResolution(resolution);
           } else {
             nonRelativeExternalModuleResolutions.add(resolution);
@@ -159646,8 +159646,8 @@ ${lanes.join("\n")}
         measure("SolutionBuilder::Config file parsing", "SolutionBuilder::beforeConfigFileParsing", "SolutionBuilder::afterConfigFileParsing");
         return parsed;
       }
-      function resolveProjectName(state, name) {
-        return resolveConfigFileProjectName(resolvePath(state.compilerHost.getCurrentDirectory(), name));
+      function resolveProjectName(state, name2) {
+        return resolveConfigFileProjectName(resolvePath(state.compilerHost.getCurrentDirectory(), name2));
       }
       function createBuildOrder(state, roots) {
         const temporaryMarks = /* @__PURE__ */ new Map();
@@ -159997,37 +159997,37 @@ ${lanes.join("\n")}
             state.write,
             /*reportSummary*/
             void 0,
-            (name, text, writeByteOrderMark, onError, sourceFiles, data) => {
+            (name2, text, writeByteOrderMark, onError, sourceFiles, data) => {
               var _a22;
-              const path = toPath2(state, name);
-              emittedOutputs.set(toPath2(state, name), name);
+              const path = toPath2(state, name2);
+              emittedOutputs.set(toPath2(state, name2), name2);
               if (data == null ? void 0 : data.buildInfo) {
                 now || (now = getCurrentTime(state.host));
                 const isChangedSignature2 = (_a22 = program.hasChangedEmitSignature) == null ? void 0 : _a22.call(program);
-                const existing = getBuildInfoCacheEntry(state, name, projectPath);
+                const existing = getBuildInfoCacheEntry(state, name2, projectPath);
                 if (existing) {
                   existing.buildInfo = data.buildInfo;
                   existing.modifiedTime = now;
                   if (isChangedSignature2) existing.latestChangedDtsTime = now;
                 } else {
                   state.buildInfoCache.set(projectPath, {
-                    path: toPath2(state, name),
+                    path: toPath2(state, name2),
                     buildInfo: data.buildInfo,
                     modifiedTime: now,
                     latestChangedDtsTime: isChangedSignature2 ? now : void 0
                   });
                 }
               }
-              const modifiedTime = (data == null ? void 0 : data.differsOnlyInMap) ? getModifiedTime(state.host, name) : void 0;
+              const modifiedTime = (data == null ? void 0 : data.differsOnlyInMap) ? getModifiedTime(state.host, name2) : void 0;
               (writeFileCallback || compilerHost.writeFile)(
-                name,
+                name2,
                 text,
                 writeByteOrderMark,
                 onError,
                 sourceFiles,
                 data
               );
-              if (data == null ? void 0 : data.differsOnlyInMap) state.host.setModifiedTime(name, modifiedTime);
+              if (data == null ? void 0 : data.differsOnlyInMap) state.host.setModifiedTime(name2, modifiedTime);
               else if (!isIncremental && state.watch) {
                 (outputTimeStampMap || (outputTimeStampMap = getOutputTimeStampMap(state, projectPath))).set(path, now || (now = getCurrentTime(state.host)));
               }
@@ -161317,7 +161317,7 @@ ${lanes.join("\n")}
         var _a3;
         const text = [];
         const colors = createColors(sys2);
-        const name = getDisplayNameTextOfOption(option);
+        const name2 = getDisplayNameTextOfOption(option);
         const valueCandidates = getValueCandidate(option);
         const defaultValueDescription = typeof option.defaultValueDescription === "object" ? getDiagnosticText(option.defaultValueDescription) : formatDefaultValue(
           option.defaultValueDescription,
@@ -161330,7 +161330,7 @@ ${lanes.join("\n")}
             description3 = getDiagnosticText(option.description);
           }
           text.push(...getPrettyOutput(
-            name,
+            name2,
             description3,
             rightAlignOfLeft,
             leftAlignOfRight,
@@ -161364,7 +161364,7 @@ ${lanes.join("\n")}
           }
           text.push(sys2.newLine);
         } else {
-          text.push(colors.blue(name), sys2.newLine);
+          text.push(colors.blue(name2), sys2.newLine);
           if (option.description) {
             const description3 = getDiagnosticText(option.description);
             text.push(description3);
@@ -161385,7 +161385,7 @@ ${lanes.join("\n")}
         }
         return text;
         function formatDefaultValue(defaultValue2, type) {
-          return defaultValue2 !== void 0 && typeof type === "object" ? arrayFrom(type.entries()).filter(([, value]) => value === defaultValue2).map(([name2]) => name2).join("/") : String(defaultValue2);
+          return defaultValue2 !== void 0 && typeof type === "object" ? arrayFrom(type.entries()).filter(([, value]) => value === defaultValue2).map(([name22]) => name22).join("/") : String(defaultValue2);
         }
         function showAdditionalInfoOutput(valueCandidates2, option2) {
           const ignoreValues = ["string"];
@@ -161456,10 +161456,10 @@ ${lanes.join("\n")}
                 break;
               default:
                 const inverted = {};
-                option3.type.forEach((value, name2) => {
+                option3.type.forEach((value, name22) => {
                   var _a22;
-                  if (!((_a22 = option3.deprecatedKeys) == null ? void 0 : _a22.has(name2))) {
-                    (inverted[value] || (inverted[value] = [])).push(name2);
+                  if (!((_a22 = option3.deprecatedKeys) == null ? void 0 : _a22.has(name22))) {
+                    (inverted[value] || (inverted[value] = [])).push(name22);
                   }
                 });
                 return Object.entries(inverted).map(([, synonyms]) => synonyms.join("/")).join(", ");
@@ -162162,9 +162162,9 @@ ${lanes.join("\n")}
           s.name = `Aggregate ${s.name}`;
           statistics.push(s);
         });
-        forEachMeasure((name, duration3) => {
-          if (isSolutionMarkOrMeasure(name)) statistics.push({
-            name: `${getNameFromSolutionBuilderMarkOrMeasure(name)} time`,
+        forEachMeasure((name2, duration3) => {
+          if (isSolutionMarkOrMeasure(name2)) statistics.push({
+            name: `${getNameFromSolutionBuilderMarkOrMeasure(name2)} time`,
             value: duration3,
             type: 0
             /* time */
@@ -162174,19 +162174,19 @@ ${lanes.join("\n")}
         enable();
         solutionPerformance.clear();
         reportAllStatistics(sys, statistics);
-        function reportSolutionBuilderCountStatistic(name) {
-          const value = getCount(name);
+        function reportSolutionBuilderCountStatistic(name2) {
+          const value = getCount(name2);
           if (value) {
             statistics.push({
-              name: getNameFromSolutionBuilderMarkOrMeasure(name),
+              name: getNameFromSolutionBuilderMarkOrMeasure(name2),
               value,
               type: 1
               /* count */
             });
           }
         }
-        function getNameFromSolutionBuilderMarkOrMeasure(name) {
-          return name.replace("SolutionBuilder::", "");
+        function getNameFromSolutionBuilderMarkOrMeasure(name2) {
+          return name2.replace("SolutionBuilder::", "");
         }
       }
       function canReportDiagnostics(system, compilerOptions) {
@@ -162203,8 +162203,8 @@ ${lanes.join("\n")}
           startTracing(isBuildMode ? "build" : "project", compilerOptions.generateTrace, compilerOptions.configFilePath);
         }
       }
-      function isSolutionMarkOrMeasure(name) {
-        return startsWith(name, "SolutionBuilder::");
+      function isSolutionMarkOrMeasure(name2) {
+        return startsWith(name2, "SolutionBuilder::");
       }
       function reportStatistics(sys2, program, solutionPerformance) {
         var _a3;
@@ -162253,9 +162253,9 @@ ${lanes.join("\n")}
             reportCountStatistic("Subtype cache size", caches.subtype);
             reportCountStatistic("Strict subtype cache size", caches.strictSubtype);
             if (isPerformanceEnabled) {
-              forEachMeasure((name, duration3) => {
-                if (!isSolutionMarkOrMeasure(name)) reportTimeStatistic(
-                  `${name} time`,
+              forEachMeasure((name2, duration3) => {
+                if (!isSolutionMarkOrMeasure(name2)) reportTimeStatistic(
+                  `${name2} time`,
                   duration3,
                   /*aggregate*/
                   true
@@ -162313,11 +162313,11 @@ ${lanes.join("\n")}
             sys2.write(Diagnostics.Performance_timings_for_diagnostics_or_extendedDiagnostics_are_not_available_in_this_session_A_native_implementation_of_the_Web_Performance_API_could_not_be_found.message + "\n");
           } else {
             if (solutionPerformance) {
-              forEachMeasure((name) => {
-                if (!isSolutionMarkOrMeasure(name)) clearMeasures(name);
+              forEachMeasure((name2) => {
+                if (!isSolutionMarkOrMeasure(name2)) clearMeasures(name2);
               });
-              forEachMark((name) => {
-                if (!isSolutionMarkOrMeasure(name)) clearMarks(name);
+              forEachMark((name2) => {
+                if (!isSolutionMarkOrMeasure(name2)) clearMarks(name2);
               });
             } else {
               disable();
@@ -162328,10 +162328,10 @@ ${lanes.join("\n")}
           statistics.push(s);
           if (aggregate) solutionPerformance == null ? void 0 : solutionPerformance.addAggregateStatistic(s);
         }
-        function reportCountStatistic(name, count) {
+        function reportCountStatistic(name2, count) {
           reportStatisticalValue(
             {
-              name,
+              name: name2,
               value: count,
               type: 1
               /* count */
@@ -162340,9 +162340,9 @@ ${lanes.join("\n")}
             true
           );
         }
-        function reportTimeStatistic(name, time3, aggregate) {
+        function reportTimeStatistic(name2, time3, aggregate) {
           reportStatisticalValue({
-            name,
+            name: name2,
             value: time3,
             type: 0
             /* time */
@@ -162567,12 +162567,12 @@ ${lanes.join("\n")}
             }
             if (isJSDocTypeLiteral(node)) {
               return factory.createTypeLiteralNode(map(node.jsDocPropertyTags, (t) => {
-                const name = visitNode(isIdentifier4(t.name) ? t.name : t.name.right, visitExistingNodeTreeSymbols, isIdentifier4);
+                const name2 = visitNode(isIdentifier4(t.name) ? t.name : t.name.right, visitExistingNodeTreeSymbols, isIdentifier4);
                 const overrideTypeNode = resolver.getJsDocPropertyOverride(context, node, t);
                 return factory.createPropertySignature(
                   /*modifiers*/
                   void 0,
-                  name,
+                  name2,
                   t.isBracketed || t.typeExpression && isJSDocOptionalType(t.typeExpression.type) ? factory.createToken(
                     58
                     /* QuestionToken */
@@ -163399,18 +163399,18 @@ ${lanes.join("\n")}
           context.flags |= 4194304;
           for (const prop of objectLiteral.properties) {
             Debug.assert(!isShorthandPropertyAssignment(prop) && !isSpreadAssignment(prop));
-            const name = prop.name;
+            const name2 = prop.name;
             let newProp;
             switch (prop.kind) {
               case 175:
-                newProp = withNewScope(context, prop, () => typeFromObjectLiteralMethod(prop, name, context, isConstContext));
+                newProp = withNewScope(context, prop, () => typeFromObjectLiteralMethod(prop, name2, context, isConstContext));
                 break;
               case 304:
-                newProp = typeFromObjectLiteralPropertyAssignment(prop, name, context, isConstContext);
+                newProp = typeFromObjectLiteralPropertyAssignment(prop, name2, context, isConstContext);
                 break;
               case 179:
               case 178:
-                newProp = typeFromObjectLiteralAccessor(prop, name, context);
+                newProp = typeFromObjectLiteralAccessor(prop, name2, context);
                 break;
             }
             if (newProp) {
@@ -163430,7 +163430,7 @@ ${lanes.join("\n")}
           context.noInferenceFallback = oldNoInferenceFallback;
           return notImplemented2;
         }
-        function typeFromObjectLiteralPropertyAssignment(prop, name, context, isConstContext) {
+        function typeFromObjectLiteralPropertyAssignment(prop, name2, context, isConstContext) {
           const modifiers = isConstContext ? [factory.createModifier(
             148
             /* ReadonlyKeyword */
@@ -163445,7 +163445,7 @@ ${lanes.join("\n")}
           );
           return factory.createPropertySignature(
             modifiers,
-            reuseNode(context, name),
+            reuseNode(context, name2),
             /*questionToken*/
             void 0,
             typeNode
@@ -163486,7 +163486,7 @@ ${lanes.join("\n")}
             );
           });
         }
-        function typeFromObjectLiteralMethod(method, name, context, isConstContext) {
+        function typeFromObjectLiteralMethod(method, name2, context, isConstContext) {
           const returnType = createReturnFromSignature(
             method,
             /*symbol*/
@@ -163501,7 +163501,7 @@ ${lanes.join("\n")}
                 148
                 /* ReadonlyKeyword */
               )],
-              reuseNode(context, name),
+              reuseNode(context, name2),
               reuseNode(context, method.questionToken),
               factory.createFunctionTypeNode(
                 typeParameters,
@@ -163510,12 +163510,12 @@ ${lanes.join("\n")}
               )
             );
           } else {
-            if (isIdentifier4(name) && name.escapedText === "new") {
-              name = factory.createStringLiteral("new");
+            if (isIdentifier4(name2) && name2.escapedText === "new") {
+              name2 = factory.createStringLiteral("new");
             }
             return factory.createMethodSignature(
               [],
-              reuseNode(context, name),
+              reuseNode(context, name2),
               reuseNode(context, method.questionToken),
               typeParameters,
               parameters,
@@ -163523,7 +163523,7 @@ ${lanes.join("\n")}
             );
           }
         }
-        function typeFromObjectLiteralAccessor(accessor, name, context) {
+        function typeFromObjectLiteralAccessor(accessor, name2, context) {
           const allAccessors = resolver.getAllAccessorDeclarations(accessor);
           const getAccessorType = allAccessors.getAccessor && getTypeAnnotationFromAccessor(allAccessors.getAccessor);
           const setAccessorType = allAccessors.setAccessor && getTypeAnnotationFromAccessor(allAccessors.setAccessor);
@@ -163534,7 +163534,7 @@ ${lanes.join("\n")}
                 return factory.updateGetAccessorDeclaration(
                   accessor,
                   [],
-                  reuseNode(context, name),
+                  reuseNode(context, name2),
                   parameters,
                   serializeExistingTypeNodeWithFallback(getAccessorType, context),
                   /*body*/
@@ -163544,7 +163544,7 @@ ${lanes.join("\n")}
                 return factory.updateSetAccessorDeclaration(
                   accessor,
                   [],
-                  reuseNode(context, name),
+                  reuseNode(context, name2),
                   parameters,
                   /*body*/
                   void 0
@@ -163565,7 +163565,7 @@ ${lanes.join("\n")}
                 148
                 /* ReadonlyKeyword */
               )] : [],
-              reuseNode(context, name),
+              reuseNode(context, name2),
               /*questionToken*/
               void 0,
               propertyType
@@ -163783,10 +163783,10 @@ ${lanes.join("\n")}
           const didDelete = inferredTypings.delete(excludeTypingName);
           if (didDelete && log) log(`Typing for ${excludeTypingName} is in exclude list, will be ignored.`);
         }
-        packageNameToTypingLocation.forEach((typing, name) => {
-          const registryEntry = typesRegistry.get(name);
-          if (inferredTypings.get(name) === false && registryEntry !== void 0 && isTypingUpToDate(typing, registryEntry)) {
-            inferredTypings.set(name, typing.typingLocation);
+        packageNameToTypingLocation.forEach((typing, name2) => {
+          const registryEntry = typesRegistry.get(name2);
+          if (inferredTypings.get(name2) === false && registryEntry !== void 0 && isTypingUpToDate(typing, registryEntry)) {
+            inferredTypings.set(name2, typing.typingLocation);
           }
         });
         const newTypingNames = [];
@@ -163961,19 +163961,19 @@ ${lanes.join("\n")}
           false
         );
       }
-      function renderPackageNameValidationFailureWorker(typing, result, name, isScopeName) {
+      function renderPackageNameValidationFailureWorker(typing, result, name2, isScopeName) {
         const kind = isScopeName ? "Scope" : "Package";
         switch (result) {
           case 1:
-            return `'${typing}':: ${kind} name '${name}' cannot be empty`;
+            return `'${typing}':: ${kind} name '${name2}' cannot be empty`;
           case 2:
-            return `'${typing}':: ${kind} name '${name}' should be less than ${maxPackageNameLength} characters`;
+            return `'${typing}':: ${kind} name '${name2}' should be less than ${maxPackageNameLength} characters`;
           case 3:
-            return `'${typing}':: ${kind} name '${name}' cannot start with '.'`;
+            return `'${typing}':: ${kind} name '${name2}' cannot start with '.'`;
           case 4:
-            return `'${typing}':: ${kind} name '${name}' cannot start with '_'`;
+            return `'${typing}':: ${kind} name '${name2}' cannot start with '_'`;
           case 5:
-            return `'${typing}':: ${kind} name '${name}' contains invalid characters`;
+            return `'${typing}':: ${kind} name '${name2}' contains invalid characters`;
           case 0:
             return Debug.fail();
           // Shouldn't have called this.
@@ -164382,8 +164382,8 @@ ${lanes.join("\n")}
         }
       }
       function getMeaningFromRightHandSideOfImportEquals(node) {
-        const name = node.kind === 167 ? node : isQualifiedName(node.parent) && node.parent.right === node ? node.parent : void 0;
-        return name && name.parent.kind === 272 ? 7 : 4;
+        const name2 = node.kind === 167 ? node : isQualifiedName(node.parent) && node.parent.right === node ? node.parent : void 0;
+        return name2 && name2.parent.kind === 272 ? 7 : 4;
       }
       function isInRightSideOfInternalImportEqualsDeclaration(node) {
         if (!node.parent) {
@@ -165742,8 +165742,8 @@ ${lanes.join("\n")}
       function skipConstraint(type) {
         return type.isTypeParameter() ? type.getConstraint() || type : type;
       }
-      function getNameFromPropertyName(name) {
-        return name.kind === 168 ? isStringOrNumericLiteralLike(name.expression) ? name.expression.text : void 0 : isPrivateIdentifier(name) ? idText(name) : getTextOfIdentifierOrLiteral(name);
+      function getNameFromPropertyName(name2) {
+        return name2.kind === 168 ? isStringOrNumericLiteralLike(name2.expression) ? name2.expression.text : void 0 : isPrivateIdentifier(name2) ? idText(name2) : getTextOfIdentifierOrLiteral(name2);
       }
       function programContainsModules(program) {
         return program.getSourceFiles().some((s) => !s.isDeclarationFile && !program.isSourceFileFromExternalLibrary(s) && !!(s.externalModuleIndicator || s.commonJsModuleIndicator));
@@ -165838,8 +165838,8 @@ ${lanes.join("\n")}
           return symbol.escapedName;
         }
         return firstDefined(symbol.declarations, (decl) => {
-          const name = getNameOfDeclaration(decl);
-          return name && name.kind === 80 ? name.escapedText : void 0;
+          const name2 = getNameOfDeclaration(decl);
+          return name2 && name2.kind === 80 ? name2.escapedText : void 0;
         });
       }
       function isModuleSpecifierLike(node) {
@@ -166266,15 +166266,15 @@ ${lanes.join("\n")}
           const symbol = checker == null ? void 0 : checker.getSymbolAtLocation(link2.name);
           const targetSymbol = symbol && checker ? getSymbolTarget(symbol, checker) : void 0;
           const suffix = findLinkNameEnd(link2.text);
-          const name = getTextOfNode(link2.name) + link2.text.slice(0, suffix);
+          const name2 = getTextOfNode(link2.name) + link2.text.slice(0, suffix);
           const text = skipSeparatorFromLinkText(link2.text.slice(suffix));
           const decl = (targetSymbol == null ? void 0 : targetSymbol.valueDeclaration) || ((_a3 = targetSymbol == null ? void 0 : targetSymbol.declarations) == null ? void 0 : _a3[0]);
           if (decl) {
-            parts.push(linkNamePart(name, decl));
+            parts.push(linkNamePart(name2, decl));
             if (text) parts.push(linkTextPart(text));
           } else {
-            const separator = suffix === 0 || link2.text.charCodeAt(suffix) === 124 && name.charCodeAt(name.length - 1) !== 32 ? " " : "";
-            parts.push(linkTextPart(name + separator + text));
+            const separator = suffix === 0 || link2.text.charCodeAt(suffix) === 124 && name2.charCodeAt(name2.length - 1) !== 32 ? " " : "";
+            parts.push(linkTextPart(name2 + separator + text));
           }
         }
         parts.push(linkPart("}"));
@@ -166414,14 +166414,14 @@ ${lanes.join("\n")}
         }
         return nameText;
       }
-      function getRenameLocation(edits, renameFilename, name, preferLastLocation) {
+      function getRenameLocation(edits, renameFilename, name2, preferLastLocation) {
         let delta = 0;
         let lastPos = -1;
         for (const { fileName, textChanges: textChanges2 } of edits) {
           Debug.assert(fileName === renameFilename);
           for (const change of textChanges2) {
             const { span, newText } = change;
-            const index = indexInTextChange(newText, escapeString(name));
+            const index = indexInTextChange(newText, escapeString(name2));
             if (index !== -1) {
               lastPos = span.start + delta + index;
               if (!preferLastLocation) {
@@ -166455,11 +166455,11 @@ ${lanes.join("\n")}
           cb(targetNode, commentKind || kind, sourceFile4.text.slice(pos, end), hasTrailingNewLine !== void 0 ? hasTrailingNewLine : htnl);
         };
       }
-      function indexInTextChange(change, name) {
-        if (startsWith(change, name)) return 0;
-        let idx = change.indexOf(" " + name);
-        if (idx === -1) idx = change.indexOf("." + name);
-        if (idx === -1) idx = change.indexOf('"' + name);
+      function indexInTextChange(change, name2) {
+        if (startsWith(change, name2)) return 0;
+        let idx = change.indexOf(" " + name2);
+        if (idx === -1) idx = change.indexOf("." + name2);
+        if (idx === -1) idx = change.indexOf('"' + name2);
         return idx === -1 ? -1 : idx + 1;
       }
       function needsParentheses(expression) {
@@ -166939,9 +166939,9 @@ ${lanes.join("\n")}
           if (isExportSpecifier(d) && d.symbol.flags === 2097152) {
             return (_b = tryCast(d.propertyName, isIdentifier4)) == null ? void 0 : _b.text;
           }
-          const name = (_c = tryCast(getNameOfDeclaration(d), isIdentifier4)) == null ? void 0 : _c.text;
-          if (name) {
-            return name;
+          const name2 = (_c = tryCast(getNameOfDeclaration(d), isIdentifier4)) == null ? void 0 : _c.text;
+          if (name2) {
+            return name2;
           }
           if (symbol.parent && !isExternalModuleSymbol(symbol.parent)) {
             return symbol.parent.getName();
@@ -167000,8 +167000,8 @@ ${lanes.join("\n")}
         }
         return true;
       }
-      function startsWithUnderscore(name) {
-        return name.charCodeAt(0) === 95;
+      function startsWithUnderscore(name2) {
+        return name2.charCodeAt(0) === 95;
       }
       function isDeprecatedDeclaration(decl) {
         return !!(getCombinedNodeFlagsAlwaysIncludeJSDoc(decl) & 65536);
@@ -167258,12 +167258,12 @@ ${lanes.join("\n")}
             if (importingFile !== usableByFileName) return;
             return forEachEntry(exportInfo, (info, key2) => {
               const { symbolName: symbolName2, ambientModuleName } = parseKey(key2);
-              const name = preferCapitalized && info[0].capitalizedSymbolName || symbolName2;
-              if (matches(name, info[0].targetFlags)) {
+              const name2 = preferCapitalized && info[0].capitalizedSymbolName || symbolName2;
+              if (matches(name2, info[0].targetFlags)) {
                 const rehydrated = info.map(rehydrateCachedInfo);
                 const filtered = rehydrated.filter((r, i) => isNotShadowedByDeeperNodeModulesPackage(r, info[i].packageName));
                 if (filtered.length) {
-                  const res = action(filtered, name, !!ambientModuleName, key2);
+                  const res = action(filtered, name2, !!ambientModuleName, key2);
                   if (res !== void 0) return res;
                 }
               }
@@ -167601,8 +167601,8 @@ ${lanes.join("\n")}
       }
       function getNamesForExportedSymbol(defaultExport, checker, scriptTarget) {
         let names;
-        forEachNameOfDefaultExport(defaultExport, checker, scriptTarget, (name, capitalizedName) => {
-          names = capitalizedName ? [name, capitalizedName] : name;
+        forEachNameOfDefaultExport(defaultExport, checker, scriptTarget, (name2, capitalizedName) => {
+          names = capitalizedName ? [name2, capitalizedName] : name2;
           return true;
         });
         return Debug.checkDefined(names);
@@ -169116,23 +169116,23 @@ ${lanes.join("\n")}
         const buckets = /* @__PURE__ */ new Map();
         const getCanonicalFileName = createGetCanonicalFileName(!!useCaseSensitiveFileNames2);
         function reportStats() {
-          const bucketInfoArray = arrayFrom(buckets.keys()).filter((name) => name && name.charAt(0) === "_").map((name) => {
-            const entries = buckets.get(name);
+          const bucketInfoArray = arrayFrom(buckets.keys()).filter((name2) => name2 && name2.charAt(0) === "_").map((name2) => {
+            const entries = buckets.get(name2);
             const sourceFiles = [];
-            entries.forEach((entry, name2) => {
+            entries.forEach((entry, name22) => {
               if (isDocumentRegistryEntry(entry)) {
                 sourceFiles.push({
-                  name: name2,
+                  name: name22,
                   scriptKind: entry.sourceFile.scriptKind,
                   refCount: entry.languageServiceRefCount
                 });
               } else {
-                entry.forEach((value, scriptKind) => sourceFiles.push({ name: name2, scriptKind, refCount: value.languageServiceRefCount }));
+                entry.forEach((value, scriptKind) => sourceFiles.push({ name: name22, scriptKind, refCount: value.languageServiceRefCount }));
               }
             });
             sourceFiles.sort((x, y) => y.refCount - x.refCount);
             return {
-              bucket: name,
+              bucket: name2,
               sourceFiles
             };
           });
@@ -170356,12 +170356,12 @@ ${lanes.join("\n")}
               32
               /* Export */
             )) continue;
-            const name = importNameForConvertToDefaultImport(importNode);
-            if (!name) continue;
+            const name2 = importNameForConvertToDefaultImport(importNode);
+            if (!name2) continue;
             const module22 = (_a3 = program.getResolvedModuleFromModuleSpecifier(moduleSpecifier, sourceFile4)) == null ? void 0 : _a3.resolvedModule;
             const resolvedFile = module22 && program.getSourceFile(module22.resolvedFileName);
             if (resolvedFile && resolvedFile.externalModuleIndicator && resolvedFile.externalModuleIndicator !== true && isExportAssignment(resolvedFile.externalModuleIndicator) && resolvedFile.externalModuleIndicator.isExportEquals) {
-              diags.push(createDiagnosticForNode(name, Diagnostics.Import_may_be_converted_to_a_default_import));
+              diags.push(createDiagnosticForNode(name2, Diagnostics.Import_may_be_converted_to_a_default_import));
             }
           }
         }
@@ -170483,8 +170483,8 @@ ${lanes.join("\n")}
         return isCallExpression3(node) && (hasPropertyAccessExpressionWithName(node, "then") || hasPropertyAccessExpressionWithName(node, "catch") || hasPropertyAccessExpressionWithName(node, "finally"));
       }
       function hasSupportedNumberOfArguments(node) {
-        const name = node.expression.name.text;
-        const maxArguments = name === "then" ? 2 : name === "catch" ? 1 : name === "finally" ? 1 : 0;
+        const name2 = node.expression.name.text;
+        const maxArguments = name2 === "then" ? 2 : name2 === "catch" ? 1 : name2 === "finally" ? 1 : 0;
         if (node.arguments.length > maxArguments) return false;
         if (node.arguments.length < maxArguments) return true;
         return maxArguments === 1 || some(node.arguments, (arg) => {
@@ -170622,12 +170622,12 @@ interface Symbol {
         const newLine = getNewLineCharacter(options);
         const compilerHost = {
           getSourceFile: (fileName) => fileName === normalizePath4(inputFileName) ? sourceFile4 : fileName === normalizePath4(barebonesLibName) ? barebonesLibSourceFile : void 0,
-          writeFile: (name, text) => {
-            if (fileExtensionIs(name, ".map")) {
-              Debug.assertEqual(sourceMapText, void 0, "Unexpected multiple source map outputs, file:", name);
+          writeFile: (name2, text) => {
+            if (fileExtensionIs(name2, ".map")) {
+              Debug.assertEqual(sourceMapText, void 0, "Unexpected multiple source map outputs, file:", name2);
               sourceMapText = text;
             } else {
-              Debug.assertEqual(outputText, void 0, "Unexpected multiple outputs, file:", name);
+              Debug.assertEqual(outputText, void 0, "Unexpected multiple outputs, file:", name2);
               outputText = text;
             }
           },
@@ -170745,8 +170745,8 @@ interface Symbol {
           if (shouldExcludeFile(sourceFile4, !!excludeLibFiles, singleCurrentFile, program)) {
             continue;
           }
-          sourceFile4.getNamedDeclarations().forEach((declarations, name) => {
-            getItemsFromNamedDeclaration(patternMatcher, name, declarations, checker, sourceFile4.fileName, !!excludeLibFiles, singleCurrentFile, rawItems, program);
+          sourceFile4.getNamedDeclarations().forEach((declarations, name2) => {
+            getItemsFromNamedDeclaration(patternMatcher, name2, declarations, checker, sourceFile4.fileName, !!excludeLibFiles, singleCurrentFile, rawItems, program);
           });
         }
         rawItems.sort(compareNavigateToItems);
@@ -170755,20 +170755,20 @@ interface Symbol {
       function shouldExcludeFile(file, excludeLibFiles, singleCurrentFile, program) {
         return file !== singleCurrentFile && excludeLibFiles && (isInsideNodeModules(file.path) || program.isSourceFileDefaultLibrary(file));
       }
-      function getItemsFromNamedDeclaration(patternMatcher, name, declarations, checker, fileName, excludeLibFiles, singleCurrentFile, rawItems, program) {
-        const match2 = patternMatcher.getMatchForLastSegmentOfPattern(name);
+      function getItemsFromNamedDeclaration(patternMatcher, name2, declarations, checker, fileName, excludeLibFiles, singleCurrentFile, rawItems, program) {
+        const match2 = patternMatcher.getMatchForLastSegmentOfPattern(name2);
         if (!match2) {
           return;
         }
         for (const declaration of declarations) {
           if (!shouldKeepItem(declaration, checker, excludeLibFiles, singleCurrentFile, program)) continue;
           if (patternMatcher.patternContainsDots) {
-            const fullMatch = patternMatcher.getFullMatch(getContainers(declaration), name);
+            const fullMatch = patternMatcher.getFullMatch(getContainers(declaration), name2);
             if (fullMatch) {
-              rawItems.push({ name, fileName, matchKind: fullMatch.kind, isCaseSensitive: fullMatch.isCaseSensitive, declaration });
+              rawItems.push({ name: name2, fileName, matchKind: fullMatch.kind, isCaseSensitive: fullMatch.isCaseSensitive, declaration });
             }
           } else {
-            rawItems.push({ name, fileName, matchKind: match2.kind, isCaseSensitive: match2.isCaseSensitive, declaration });
+            rawItems.push({ name: name2, fileName, matchKind: match2.kind, isCaseSensitive: match2.isCaseSensitive, declaration });
           }
         }
       }
@@ -170786,8 +170786,8 @@ interface Symbol {
         }
       }
       function tryAddSingleDeclarationName(declaration, containers) {
-        const name = getNameOfDeclaration(declaration);
-        return !!name && (pushLiteral(name, containers) || name.kind === 168 && tryAddComputedPropertyName(name.expression, containers));
+        const name2 = getNameOfDeclaration(declaration);
+        return !!name2 && (pushLiteral(name2, containers) || name2.kind === 168 && tryAddComputedPropertyName(name2.expression, containers));
       }
       function tryAddComputedPropertyName(expression, containers) {
         return pushLiteral(expression, containers) || isPropertyAccessExpression3(expression) && (containers.push(expression.name.text), true) && tryAddComputedPropertyName(expression.expression, containers);
@@ -170797,8 +170797,8 @@ interface Symbol {
       }
       function getContainers(declaration) {
         const containers = [];
-        const name = getNameOfDeclaration(declaration);
-        if (name && name.kind === 168 && !tryAddComputedPropertyName(name.expression, containers)) {
+        const name2 = getNameOfDeclaration(declaration);
+        if (name2 && name2.kind === 168 && !tryAddComputedPropertyName(name2.expression, containers)) {
           return emptyArray;
         }
         containers.shift();
@@ -170896,24 +170896,24 @@ interface Symbol {
         Debug.assert(!parent && !parentsStack.length);
         return root;
       }
-      function addLeafNode(node, name) {
-        pushChild(parent, emptyNavigationBarNode(node, name));
+      function addLeafNode(node, name2) {
+        pushChild(parent, emptyNavigationBarNode(node, name2));
       }
-      function emptyNavigationBarNode(node, name) {
+      function emptyNavigationBarNode(node, name2) {
         return {
           node,
-          name: name || (isDeclaration(node) || isExpression(node) ? getNameOfDeclaration(node) : void 0),
+          name: name2 || (isDeclaration(node) || isExpression(node) ? getNameOfDeclaration(node) : void 0),
           additionalNodes: void 0,
           parent,
           children: void 0,
           indent: parent.indent + 1
         };
       }
-      function addTrackedEs5Class(name) {
+      function addTrackedEs5Class(name2) {
         if (!trackedEs5Classes) {
           trackedEs5Classes = /* @__PURE__ */ new Map();
         }
-        trackedEs5Classes.set(name, true);
+        trackedEs5Classes.set(name2, true);
       }
       function endNestedNodes(depth) {
         for (let i = 0; i < depth; i++) endNode();
@@ -170921,21 +170921,21 @@ interface Symbol {
       function startNestedNodes(targetNode, entityName) {
         const names = [];
         while (!isPropertyNameLiteral(entityName)) {
-          const name = getNameOrArgument(entityName);
+          const name2 = getNameOrArgument(entityName);
           const nameText = getElementOrPropertyAccessName(entityName);
           entityName = entityName.expression;
-          if (nameText === "prototype" || isPrivateIdentifier(name)) continue;
-          names.push(name);
+          if (nameText === "prototype" || isPrivateIdentifier(name2)) continue;
+          names.push(name2);
         }
         names.push(entityName);
         for (let i = names.length - 1; i > 0; i--) {
-          const name = names[i];
-          startNode(targetNode, name);
+          const name2 = names[i];
+          startNode(targetNode, name2);
         }
         return [names.length - 1, names[0]];
       }
-      function startNode(node, name) {
-        const navNode = emptyNavigationBarNode(node, name);
+      function startNode(node, name2) {
+        const navNode = emptyNavigationBarNode(node, name2);
         pushChild(parent, navNode);
         parentsStack.push(parent);
         trackedEs5ClassesStack.push(trackedEs5Classes);
@@ -170950,8 +170950,8 @@ interface Symbol {
         parent = parentsStack.pop();
         trackedEs5Classes = trackedEs5ClassesStack.pop();
       }
-      function addNodeWithRecursiveChild(node, child, name) {
-        startNode(node, name);
+      function addNodeWithRecursiveChild(node, child, name2) {
+        startNode(node, name2);
         addChildrenRecursively(child);
         endNode();
       }
@@ -170965,13 +170965,13 @@ interface Symbol {
         }
       }
       function hasNavigationBarName(node) {
-        const name = getNameOfDeclaration(node);
-        if (name === void 0) return false;
-        if (isComputedPropertyName(name)) {
-          const expression = name.expression;
+        const name2 = getNameOfDeclaration(node);
+        if (name2 === void 0) return false;
+        if (isComputedPropertyName(name2)) {
+          const expression = name2.expression;
           return isEntityNameExpression(expression) || isNumericLiteral3(expression) || isStringOrNumericLiteralLike(expression);
         }
-        return !!name;
+        return !!name2;
       }
       function addChildrenRecursively(node) {
         curCancellationToken.throwIfCancellationRequested();
@@ -171187,13 +171187,13 @@ interface Symbol {
         const nameToItems = /* @__PURE__ */ new Map();
         filterMutate(children, (child, index) => {
           const declName = child.name || getNameOfDeclaration(child.node);
-          const name = declName && nodeText(declName);
-          if (!name) {
+          const name2 = declName && nodeText(declName);
+          if (!name2) {
             return true;
           }
-          const itemsWithSameName = nameToItems.get(name);
+          const itemsWithSameName = nameToItems.get(name2);
           if (!itemsWithSameName) {
-            nameToItems.set(name, child);
+            nameToItems.set(name2, child);
             return true;
           }
           if (itemsWithSameName instanceof Array) {
@@ -171209,7 +171209,7 @@ interface Symbol {
             if (tryMerge(itemWithSameName, child, index, node)) {
               return false;
             }
-            nameToItems.set(name, [itemWithSameName, child]);
+            nameToItems.set(name2, [itemWithSameName, child]);
             return true;
           }
         });
@@ -171408,12 +171408,12 @@ interface Symbol {
             return void 0;
         }
       }
-      function getItemName(node, name) {
+      function getItemName(node, name2) {
         if (node.kind === 268) {
           return cleanText(getModuleName(node));
         }
-        if (name) {
-          const text = isIdentifier4(name) ? name.text : isElementAccessExpression(name) ? `[${nodeText(name.argumentExpression)}]` : nodeText(name);
+        if (name2) {
+          const text = isIdentifier4(name2) ? name2.text : isElementAccessExpression(name2) ? `[${nodeText(name2.argumentExpression)}]` : nodeText(name2);
           if (text.length > 0) {
             return cleanText(text);
           }
@@ -171584,14 +171584,14 @@ interface Symbol {
         } else if (isClassLike(node)) {
           return "<class>";
         } else if (isCallExpression3(parent2)) {
-          let name = getCalledExpressionName(parent2.expression);
-          if (name !== void 0) {
-            name = cleanText(name);
-            if (name.length > maxLength) {
-              return `${name} callback`;
+          let name2 = getCalledExpressionName(parent2.expression);
+          if (name2 !== void 0) {
+            name2 = cleanText(name2);
+            if (name2.length > maxLength) {
+              return `${name2} callback`;
             }
             const args = cleanText(mapDefined(parent2.arguments, (a) => isStringLiteralLike3(a) || isTemplateLiteral(a) ? a.getText(curSourceFile) : void 0).join(", "));
-            return `${name}(${args}) callback`;
+            return `${name2}(${args}) callback`;
           }
         }
         return "<function>";
@@ -171651,8 +171651,8 @@ interface Symbol {
         registerRefactor: () => registerRefactor
       });
       var refactors = /* @__PURE__ */ new Map();
-      function registerRefactor(name, refactor2) {
-        refactors.set(name, refactor2);
+      function registerRefactor(name2, refactor2) {
+        refactors.set(name2, refactor2);
       }
       function getApplicableRefactors(context, includeInteractiveActions) {
         return arrayFrom(flatMapIterator(refactors.values(), (refactor2) => {
@@ -171895,20 +171895,20 @@ interface Symbol {
             Debug.assertNever(parent2, `Unexpected parent kind ${parent2.kind}`);
         }
       }
-      function makeImportSpecifier(propertyName2, name) {
+      function makeImportSpecifier(propertyName2, name2) {
         return factory.createImportSpecifier(
           /*isTypeOnly*/
           false,
-          propertyName2 === name ? void 0 : factory.createIdentifier(propertyName2),
-          factory.createIdentifier(name)
+          propertyName2 === name2 ? void 0 : factory.createIdentifier(propertyName2),
+          factory.createIdentifier(name2)
         );
       }
-      function makeExportSpecifier(propertyName2, name) {
+      function makeExportSpecifier(propertyName2, name2) {
         return factory.createExportSpecifier(
           /*isTypeOnly*/
           false,
-          propertyName2 === name ? void 0 : factory.createIdentifier(propertyName2),
-          factory.createIdentifier(name)
+          propertyName2 === name2 ? void 0 : factory.createIdentifier(propertyName2),
+          factory.createIdentifier(name2)
         );
       }
       function getExportingModuleSymbol(parent2, checker) {
@@ -172046,12 +172046,12 @@ interface Symbol {
           changes.replaceNode(sourceFile4, propertyAccessOrQualifiedName, factory.createIdentifier(importName));
         }
         const importSpecifiers2 = [];
-        exportNameToImportName.forEach((name, propertyName2) => {
+        exportNameToImportName.forEach((name2, propertyName2) => {
           importSpecifiers2.push(factory.createImportSpecifier(
             /*isTypeOnly*/
             false,
-            name === propertyName2 ? void 0 : factory.createIdentifier(propertyName2),
-            factory.createIdentifier(name)
+            name2 === propertyName2 ? void 0 : factory.createIdentifier(propertyName2),
+            factory.createIdentifier(name2)
           ));
         });
         const importDecl = toConvert.parent.parent;
@@ -172221,18 +172221,18 @@ interface Symbol {
           const { file } = context;
           const { info } = getRangeToExtract(context);
           Debug.assert(info && !isRefactorErrorInfo(info), "Expected to find a range to extract");
-          const name = getUniqueName("NewType", file);
+          const name2 = getUniqueName("NewType", file);
           const edits = ts_textChanges_exports.ChangeTracker.with(context, (changes) => {
             switch (actionName2) {
               case extractToTypeAliasAction.name:
                 Debug.assert(!info.isJS, "Invalid actionName/JS combo");
-                return doTypeAliasChange(changes, file, name, info);
+                return doTypeAliasChange(changes, file, name2, info);
               case extractToTypeDefAction.name:
                 Debug.assert(info.isJS, "Invalid actionName/JS combo");
-                return doTypedefChange(changes, context, file, name, info);
+                return doTypedefChange(changes, context, file, name2, info);
               case extractToInterfaceAction.name:
                 Debug.assert(!info.isJS && !!info.typeElements, "Invalid actionName/JS combo");
-                return doInterfaceChange(changes, file, name, info);
+                return doInterfaceChange(changes, file, name2, info);
               default:
                 Debug.fail("Unexpected action name");
             }
@@ -172241,7 +172241,7 @@ interface Symbol {
           const renameLocation = getRenameLocation(
             edits,
             renameFilename,
-            name,
+            name2,
             /*preferLastLocation*/
             false
           );
@@ -172391,13 +172391,13 @@ interface Symbol {
           return forEachChild4(node, visitor);
         }
       }
-      function doTypeAliasChange(changes, file, name, info) {
+      function doTypeAliasChange(changes, file, name2, info) {
         const { enclosingNode, typeParameters } = info;
         const { firstTypeNode, lastTypeNode, newTypeNode } = getNodesToEdit(info);
         const newTypeDeclaration = factory.createTypeAliasDeclaration(
           /*modifiers*/
           void 0,
-          name,
+          name2,
           typeParameters.map((id) => factory.updateTypeParameterDeclaration(
             id,
             id.modifiers,
@@ -172415,19 +172415,19 @@ interface Symbol {
           /*blankLineBetween*/
           true
         );
-        changes.replaceNodeRange(file, firstTypeNode, lastTypeNode, factory.createTypeReferenceNode(name, typeParameters.map((id) => factory.createTypeReferenceNode(
+        changes.replaceNodeRange(file, firstTypeNode, lastTypeNode, factory.createTypeReferenceNode(name2, typeParameters.map((id) => factory.createTypeReferenceNode(
           id.name,
           /*typeArguments*/
           void 0
         ))), { leadingTriviaOption: ts_textChanges_exports.LeadingTriviaOption.Exclude, trailingTriviaOption: ts_textChanges_exports.TrailingTriviaOption.ExcludeWhitespace });
       }
-      function doInterfaceChange(changes, file, name, info) {
+      function doInterfaceChange(changes, file, name2, info) {
         var _a3;
         const { enclosingNode, typeParameters, typeElements } = info;
         const newTypeNode = factory.createInterfaceDeclaration(
           /*modifiers*/
           void 0,
-          name,
+          name2,
           typeParameters,
           /*heritageClauses*/
           void 0,
@@ -172442,13 +172442,13 @@ interface Symbol {
           true
         );
         const { firstTypeNode, lastTypeNode } = getNodesToEdit(info);
-        changes.replaceNodeRange(file, firstTypeNode, lastTypeNode, factory.createTypeReferenceNode(name, typeParameters.map((id) => factory.createTypeReferenceNode(
+        changes.replaceNodeRange(file, firstTypeNode, lastTypeNode, factory.createTypeReferenceNode(name2, typeParameters.map((id) => factory.createTypeReferenceNode(
           id.name,
           /*typeArguments*/
           void 0
         ))), { leadingTriviaOption: ts_textChanges_exports.LeadingTriviaOption.Exclude, trailingTriviaOption: ts_textChanges_exports.TrailingTriviaOption.ExcludeWhitespace });
       }
-      function doTypedefChange(changes, context, file, name, info) {
+      function doTypedefChange(changes, context, file, name2, info) {
         var _a3;
         toArray(info.selection).forEach((typeNode) => {
           setEmitFlags(
@@ -172462,7 +172462,7 @@ interface Symbol {
         const node = factory.createJSDocTypedefTag(
           factory.createIdentifier("typedef"),
           factory.createJSDocTypeExpression(newTypeNode),
-          factory.createIdentifier(name)
+          factory.createIdentifier(name2)
         );
         const templates = [];
         forEach(typeParameters, (typeParameter) => {
@@ -172499,7 +172499,7 @@ interface Symbol {
             true
           );
         }
-        changes.replaceNodeRange(file, firstTypeNode, lastTypeNode, factory.createTypeReferenceNode(name, typeParameters.map((id) => factory.createTypeReferenceNode(
+        changes.replaceNodeRange(file, firstTypeNode, lastTypeNode, factory.createTypeReferenceNode(name2, typeParameters.map((id) => factory.createTypeReferenceNode(
           id.name,
           /*typeArguments*/
           void 0
@@ -172661,11 +172661,11 @@ interface Symbol {
           }
           for (const decl of symbol.declarations) {
             if (!isTopLevelDeclaration(decl)) continue;
-            const name = nameOfTopLevelDeclaration(decl);
-            if (!name) continue;
+            const name2 = nameOfTopLevelDeclaration(decl);
+            if (!name2) continue;
             const top = getTopLevelDeclarationStatement(decl);
             if (markSeenTop(top)) {
-              addExportToChanges(oldFile, top, name, changes, useEsModuleSyntax);
+              addExportToChanges(oldFile, top, name2, changes, useEsModuleSyntax);
             }
           }
         });
@@ -172677,8 +172677,8 @@ interface Symbol {
           for (const statement of sourceFile4.statements) {
             forEachImportInStatement(statement, (importNode) => {
               if (checker.getSymbolAtLocation(moduleSpecifierFromImport(importNode)) !== oldFile.symbol) return;
-              const shouldMove = (name) => {
-                const symbol = isBindingElement(name.parent) ? getPropertySymbolFromBindingElement(checker, name.parent) : skipAlias(checker.getSymbolAtLocation(name), checker);
+              const shouldMove = (name2) => {
+                const symbol = isBindingElement(name2.parent) ? getPropertySymbolFromBindingElement(checker, name2.parent) : skipAlias(checker.getSymbolAtLocation(name2), checker);
                 return !!symbol && movedSymbols.has(symbol);
               };
               deleteUnusedImports(sourceFile4, importNode, changes, shouldMove);
@@ -172840,12 +172840,12 @@ interface Symbol {
           importAdder.addImportForNonExistentExport(symbolName2, targetFileName, exportKind, symbol.flags, isValidTypeOnlyUseSite);
         }
       }
-      function makeVariableStatement(name, type, initializer3, flags2 = 2) {
+      function makeVariableStatement(name2, type, initializer3, flags2 = 2) {
         return factory.createVariableStatement(
           /*modifiers*/
           void 0,
           factory.createVariableDeclarationList([factory.createVariableDeclaration(
-            name,
+            name2,
             /*exclamationToken*/
             void 0,
             type,
@@ -172865,21 +172865,21 @@ interface Symbol {
           return getSynthesizedDeepClone(statement);
         });
       }
-      function isExported(sourceFile4, decl, useEs6Exports, name) {
+      function isExported(sourceFile4, decl, useEs6Exports, name2) {
         var _a3;
         if (useEs6Exports) {
           return !isExpressionStatement3(decl) && hasSyntacticModifier(
             decl,
             32
             /* Export */
-          ) || !!(name && sourceFile4.symbol && ((_a3 = sourceFile4.symbol.exports) == null ? void 0 : _a3.has(name.escapedText)));
+          ) || !!(name2 && sourceFile4.symbol && ((_a3 = sourceFile4.symbol.exports) == null ? void 0 : _a3.has(name2.escapedText)));
         }
-        return !!sourceFile4.symbol && !!sourceFile4.symbol.exports && getNamesToExportInCommonJS(decl).some((name2) => sourceFile4.symbol.exports.has(escapeLeadingUnderscores(name2)));
+        return !!sourceFile4.symbol && !!sourceFile4.symbol.exports && getNamesToExportInCommonJS(decl).some((name22) => sourceFile4.symbol.exports.has(escapeLeadingUnderscores(name22)));
       }
       function deleteUnusedImports(sourceFile4, importDecl, changes, isUnused) {
         if (importDecl.kind === 273 && importDecl.importClause) {
-          const { name, namedBindings } = importDecl.importClause;
-          if ((!name || isUnused(name)) && (!namedBindings || namedBindings.kind === 276 && namedBindings.elements.length !== 0 && namedBindings.elements.every((e) => isUnused(e.name)))) {
+          const { name: name2, namedBindings } = importDecl.importClause;
+          if ((!name2 || isUnused(name2)) && (!namedBindings || namedBindings.kind === 276 && namedBindings.elements.length !== 0 && namedBindings.elements.every((e) => isUnused(e.name)))) {
             return changes.delete(sourceFile4, importDecl);
           }
         }
@@ -172928,12 +172928,12 @@ interface Symbol {
       function addCommonjsExport(decl) {
         return [decl, ...getNamesToExportInCommonJS(decl).map(createExportAssignment)];
       }
-      function createExportAssignment(name) {
+      function createExportAssignment(name2) {
         return factory.createExpressionStatement(
           factory.createBinaryExpression(
-            factory.createPropertyAccessExpression(factory.createIdentifier("exports"), factory.createIdentifier(name)),
+            factory.createPropertyAccessExpression(factory.createIdentifier("exports"), factory.createIdentifier(name2)),
             64,
-            factory.createIdentifier(name)
+            factory.createIdentifier(name2)
           )
         );
       }
@@ -172976,8 +172976,8 @@ interface Symbol {
           case 272:
             return keep(i.name) ? i : void 0;
           case 261: {
-            const name = filterBindingName(i.name, keep);
-            return name ? makeVariableStatement(name, i.type, createRequireCall(moduleSpecifier), i.parent.flags) : void 0;
+            const name2 = filterBindingName(i.name, keep);
+            return name2 ? makeVariableStatement(name2, i.type, createRequireCall(moduleSpecifier), i.parent.flags) : void 0;
           }
           default:
             return Debug.assertNever(i, `Unexpected import kind ${i.kind}`);
@@ -172991,14 +172991,14 @@ interface Symbol {
           return newElements.length ? factory.createNamedImports(newElements) : void 0;
         }
       }
-      function filterBindingName(name, keep) {
-        switch (name.kind) {
+      function filterBindingName(name2, keep) {
+        switch (name2.kind) {
           case 80:
-            return keep(name) ? name : void 0;
+            return keep(name2) ? name2 : void 0;
           case 208:
-            return name;
+            return name2;
           case 207: {
-            const newElements = name.elements.filter((prop) => prop.propertyName || !isIdentifier4(prop.name) || keep(prop.name));
+            const newElements = name2.elements.filter((prop) => prop.propertyName || !isIdentifier4(prop.name) || keep(prop.name));
             return newElements.length ? factory.createObjectBindingPattern(newElements) : void 0;
           }
         }
@@ -173018,8 +173018,8 @@ interface Symbol {
             return d;
         }
       }
-      function addExportToChanges(sourceFile4, decl, name, changes, useEs6Exports) {
-        if (isExported(sourceFile4, decl, useEs6Exports, name)) return;
+      function addExportToChanges(sourceFile4, decl, name2, changes, useEs6Exports) {
+        if (isExported(sourceFile4, decl, useEs6Exports, name2)) return;
         if (useEs6Exports) {
           if (!isExpressionStatement3(decl)) changes.insertExportModifier(sourceFile4, decl);
         } else {
@@ -173180,8 +173180,8 @@ interface Symbol {
       function makeUniqueFilename(proposedFilename, extension, inDirectory, host) {
         let newFilename = proposedFilename;
         for (let i = 1; ; i++) {
-          const name = combinePaths(inDirectory, newFilename + extension);
-          if (!host.fileExists(name)) return newFilename;
+          const name2 = combinePaths(inDirectory, newFilename + extension);
+          if (!host.fileExists(name2)) return newFilename;
           newFilename = `${proposedFilename}.${i}`;
         }
       }
@@ -173247,15 +173247,15 @@ interface Symbol {
       function sourceFileOfTopLevelDeclaration(node) {
         return isVariableDeclaration2(node) ? node.parent.parent.parent : node.parent;
       }
-      function forEachTopLevelDeclarationInBindingName(name, cb) {
-        switch (name.kind) {
+      function forEachTopLevelDeclarationInBindingName(name2, cb) {
+        switch (name2.kind) {
           case 80:
-            return cb(cast(name.parent, (x) => isVariableDeclaration2(x) || isBindingElement(x)));
+            return cb(cast(name2.parent, (x) => isVariableDeclaration2(x) || isBindingElement(x)));
           case 208:
           case 207:
-            return firstDefined(name.elements, (em) => isOmittedExpression(em) ? void 0 : forEachTopLevelDeclarationInBindingName(em.name, cb));
+            return firstDefined(name2.elements, (em) => isOmittedExpression(em) ? void 0 : forEachTopLevelDeclarationInBindingName(em.name, cb));
           default:
-            return Debug.assertNever(name, `Unexpected name kind ${name.kind}`);
+            return Debug.assertNever(name2, `Unexpected name kind ${name2.kind}`);
         }
       }
       function isNonVariableTopLevelDeclaration(node) {
@@ -174148,11 +174148,11 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function getEditInfoForConvertToNamedFunction(context, func, variableInfo) {
         const { file } = context;
         const body = convertToBlock(func.body);
-        const { variableDeclaration, variableDeclarationList, statement, name } = variableInfo;
+        const { variableDeclaration, variableDeclarationList, statement, name: name2 } = variableInfo;
         suppressLeadingTrivia(statement);
         const modifiersFlags = getCombinedModifierFlags(variableDeclaration) & 32 | getEffectiveModifierFlags(func);
         const modifiers = factory.createModifiersFromModifierFlags(modifiersFlags);
-        const newNode = factory.createFunctionDeclaration(length2(modifiers) ? modifiers : void 0, func.asteriskToken, name, func.typeParameters, func.parameters, func.type, body);
+        const newNode = factory.createFunctionDeclaration(length2(modifiers) ? modifiers : void 0, func.asteriskToken, name2, func.typeParameters, func.parameters, func.type, body);
         if (variableDeclarationList.declarations.length === 1) {
           return ts_textChanges_exports.ChangeTracker.with(context, (t) => t.replaceNode(file, statement, newNode));
         } else {
@@ -174277,7 +174277,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const references = flatMap(
           names,
           /*mapfn*/
-          (name) => ts_FindAllReferences_exports.getReferenceEntriesForNode(-1, name, program, program.getSourceFiles(), cancellationToken)
+          (name2) => ts_FindAllReferences_exports.getReferenceEntriesForNode(-1, name2, program, program.getSourceFiles(), cancellationToken)
         );
         const groupedReferences = groupReferences(references);
         if (!every(
@@ -174294,7 +174294,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           const functionSymbols = map(functionNames, getSymbolTargetAtLocation);
           const classSymbols = map(classNames, getSymbolTargetAtLocation);
           const isConstructor = isConstructorDeclaration(functionDeclaration);
-          const contextualSymbols = map(functionNames, (name) => getSymbolForContextualType(name, checker));
+          const contextualSymbols = map(functionNames, (name2) => getSymbolForContextualType(name2, checker));
           for (const entry of referenceEntries) {
             if (entry.kind === ts_FindAllReferences_exports.EntryKind.Span) {
               groupedReferences2.valid = false;
@@ -174548,11 +174548,11 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return parameters;
       }
-      function createPropertyOrShorthandAssignment(name, initializer3) {
-        if (isIdentifier4(initializer3) && getTextOfIdentifierOrLiteral(initializer3) === name) {
-          return factory.createShorthandPropertyAssignment(name);
+      function createPropertyOrShorthandAssignment(name2, initializer3) {
+        if (isIdentifier4(initializer3) && getTextOfIdentifierOrLiteral(initializer3) === name2) {
+          return factory.createShorthandPropertyAssignment(name2);
         }
-        return factory.createPropertyAssignment(name, initializer3);
+        return factory.createPropertyAssignment(name2, initializer3);
       }
       function createNewArgument(functionDeclaration, functionArguments) {
         const parameters = getRefactorableParameters(functionDeclaration.parameters);
@@ -175799,7 +175799,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const parameters = [];
         const callArguments = [];
         let writes;
-        usagesInScope.forEach((usage, name) => {
+        usagesInScope.forEach((usage, name2) => {
           let typeNode;
           if (!isJS) {
             let type = checker.getTypeOfSymbolAtLocation(usage.symbol, usage.node);
@@ -175821,7 +175821,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             /*dotDotDotToken*/
             void 0,
             /*name*/
-            name,
+            name2,
             /*questionToken*/
             void 0,
             typeNode
@@ -175830,7 +175830,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           if (usage.usage === 2) {
             (writes || (writes = [])).push(usage);
           }
-          callArguments.push(factory.createIdentifier(name));
+          callArguments.push(factory.createIdentifier(name2));
         });
         const typeParametersAndDeclarations = arrayFrom(typeParameterUsages.values(), (type) => ({ type, declaration: getFirstDeclarationBeforePosition(type, context.startPosition) }));
         typeParametersAndDeclarations.sort(compareTypesByDeclarationOrder);
@@ -177543,9 +177543,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
       };
       var SymbolObject = class {
-        constructor(flags2, name) {
+        constructor(flags2, name2) {
           this.flags = flags2;
-          this.escapedName = name;
+          this.escapedName = name2;
           this.declarations = void 0;
           this.valueDeclaration = void 0;
           this.id = 0;
@@ -177900,21 +177900,21 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           this.forEachChild(visit);
           return result;
           function addDeclaration(declaration) {
-            const name = getDeclarationName(declaration);
-            if (name) {
-              result.add(name, declaration);
+            const name2 = getDeclarationName(declaration);
+            if (name2) {
+              result.add(name2, declaration);
             }
           }
-          function getDeclarations(name) {
-            let declarations = result.get(name);
+          function getDeclarations(name2) {
+            let declarations = result.get(name2);
             if (!declarations) {
-              result.set(name, declarations = []);
+              result.set(name2, declarations = []);
             }
             return declarations;
           }
           function getDeclarationName(declaration) {
-            const name = getNonAssignedNameOfDeclaration(declaration);
-            return name && (isComputedPropertyName(name) && isPropertyAccessExpression3(name.expression) ? name.expression.name.text : isPropertyName(name) ? getNameFromPropertyName(name) : void 0);
+            const name2 = getNonAssignedNameOfDeclaration(declaration);
+            return name2 && (isComputedPropertyName(name2) && isPropertyAccessExpression3(name2.expression) ? name2.expression.name.text : isPropertyName(name2) ? getNameFromPropertyName(name2) : void 0);
           }
           function visit(node) {
             switch (node.kind) {
@@ -178707,14 +178707,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             options.includeSymbol
           );
         }
-        function getCompletionEntryDetails2(fileName, position, name, formattingOptions, source, preferences = emptyOptions, data) {
+        function getCompletionEntryDetails2(fileName, position, name2, formattingOptions, source, preferences = emptyOptions, data) {
           synchronizeHostData();
           return ts_Completions_exports.getCompletionEntryDetails(
             program,
             log,
             getValidSourceFile(fileName),
             position,
-            { name, source, data },
+            { name: name2, source, data },
             host,
             formattingOptions && ts_formatting_exports.getFormatContext(formattingOptions, host),
             // TODO: GH#18217
@@ -178722,9 +178722,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             cancellationToken
           );
         }
-        function getCompletionEntrySymbol2(fileName, position, name, source, preferences = emptyOptions) {
+        function getCompletionEntrySymbol2(fileName, position, name2, source, preferences = emptyOptions) {
           synchronizeHostData();
-          return ts_Completions_exports.getCompletionEntrySymbol(program, log, getValidSourceFile(fileName), position, { name, source }, host, preferences);
+          return ts_Completions_exports.getCompletionEntrySymbol(program, log, getValidSourceFile(fileName), position, { name: name2, source }, host, preferences);
         }
         function getQuickInfoAtPosition(fileName, position, maximumLength, verbosityLevel) {
           synchronizeHostData();
@@ -179698,20 +179698,20 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       }
       function getPropertySymbolsFromContextualType(node, checker, contextualType, unionSymbolOk) {
         contextualType = contextualType.getNonNullableType();
-        const name = getNameFromPropertyName(node.name);
-        if (!name) return emptyArray;
+        const name2 = getNameFromPropertyName(node.name);
+        if (!name2) return emptyArray;
         if (!contextualType.isUnion()) {
-          const symbol = contextualType.getProperty(name);
+          const symbol = contextualType.getProperty(name2);
           return symbol ? [symbol] : emptyArray;
         }
         const filteredTypes = isObjectLiteralExpression3(node.parent) || isJsxAttributes(node.parent) ? filter(contextualType.types, (t) => !checker.isTypeInvalidDueToUnionDiscriminant(t, node.parent)) : contextualType.types;
-        const discriminatedPropertySymbols = mapDefined(filteredTypes, (t) => t.getProperty(name));
+        const discriminatedPropertySymbols = mapDefined(filteredTypes, (t) => t.getProperty(name2));
         if (unionSymbolOk && (discriminatedPropertySymbols.length === 0 || discriminatedPropertySymbols.length === contextualType.types.length)) {
-          const symbol = contextualType.getProperty(name);
+          const symbol = contextualType.getProperty(name2);
           if (symbol) return [symbol];
         }
         if (!filteredTypes.length && !discriminatedPropertySymbols.length) {
-          return mapDefined(contextualType.types, (t) => t.getProperty(name));
+          return mapDefined(contextualType.types, (t) => t.getProperty(name2));
         }
         return deduplicate(discriminatedPropertySymbols, equateValues);
       }
@@ -180446,7 +180446,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       }
       function createCallHierarchyItem(program, node) {
         const sourceFile4 = node.getSourceFile();
-        const name = getCallHierarchyItemName(program, node);
+        const name2 = getCallHierarchyItemName(program, node);
         const containerName = getCallHierarchItemContainerName(node);
         const kind = getNodeKind(node);
         const kindModifiers = getNodeModifiers(node);
@@ -180458,8 +180458,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           /*stopAtComments*/
           true
         ), node.getEnd());
-        const selectionSpan = createTextSpanFromBounds(name.pos, name.end);
-        return { file: sourceFile4.fileName, kind, kindModifiers, name: name.text, containerName, span, selectionSpan };
+        const selectionSpan = createTextSpanFromBounds(name2.pos, name2.end);
+        return { file: sourceFile4.fileName, kind, kindModifiers, name: name2.text, containerName, span, selectionSpan };
       }
       function isDefined(x) {
         return x !== void 0;
@@ -181518,8 +181518,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           if (!isExpression(errorNode)) return void 0;
           const i = errorNode.parent.arguments.indexOf(errorNode);
           if (i === -1) return void 0;
-          const name = n.valueDeclaration.parameters[i].name;
-          if (isIdentifier4(name)) return { source: errorNode, target: name };
+          const name2 = n.valueDeclaration.parameters[i].name;
+          if (isIdentifier4(name2)) return { source: errorNode, target: name2 };
         } else if (isPropertyAssignment3(errorNode.parent) && isIdentifier4(errorNode.parent.name) || isShorthandPropertyAssignment(errorNode.parent)) {
           const parentTarget = getSourceTarget(errorNode.parent.parent, checker);
           if (!parentTarget) return void 0;
@@ -181562,8 +181562,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         })
       });
       function getDeclaration(file, pos) {
-        const name = getTokenAtPosition(file, pos);
-        return tryCast(isParameter2(name.parent) ? name.parent.parent : name.parent, parameterShouldGetTypeFromJSDoc);
+        const name2 = getTokenAtPosition(file, pos);
+        return tryCast(isParameter2(name2.parent) ? name2.parent.parent : name2.parent, parameterShouldGetTypeFromJSDoc);
       }
       function parameterShouldGetTypeFromJSDoc(node) {
         return isDeclarationWithType(node) && hasUsableJSDoc(node);
@@ -181678,15 +181678,15 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function transformJSDocParameter(node) {
         const index = node.parent.parameters.indexOf(node);
         const isRest = node.type.kind === 319 && index === node.parent.parameters.length - 1;
-        const name = node.name || (isRest ? "rest" : "arg" + index);
+        const name2 = node.name || (isRest ? "rest" : "arg" + index);
         const dotdotdot = isRest ? factory.createToken(
           26
           /* DotDotDotToken */
         ) : node.dotDotDotToken;
-        return factory.createParameterDeclaration(node.modifiers, dotdotdot, name, node.questionToken, visitNode(node.type, transformJSDocType, isTypeNode), node.initializer);
+        return factory.createParameterDeclaration(node.modifiers, dotdotdot, name2, node.questionToken, visitNode(node.type, transformJSDocType, isTypeNode), node.initializer);
       }
       function transformJSDocTypeReference(node) {
-        let name = node.typeName;
+        let name2 = node.typeName;
         let args = node.typeArguments;
         if (isIdentifier4(node.typeName)) {
           if (isJSDocIndexSignature(node)) {
@@ -181706,14 +181706,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               text = text[0].toUpperCase() + text.slice(1);
               break;
           }
-          name = factory.createIdentifier(text);
+          name2 = factory.createIdentifier(text);
           if ((text === "Array" || text === "Promise") && !node.typeArguments) {
             args = factory.createNodeArray([factory.createTypeReferenceNode("any", emptyArray)]);
           } else {
             args = visitNodes2(node.typeArguments, transformJSDocType, isTypeNode);
           }
         }
-        return factory.createTypeReferenceNode(name, args);
+        return factory.createTypeReferenceNode(name2, args);
       }
       function transformJSDocIndexSignature(node) {
         const index = factory.createParameterDeclaration(
@@ -181840,8 +181840,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               return;
             }
             if (some(members, (m) => {
-              const name = getNameOfDeclaration(m);
-              if (name && isIdentifier4(name) && idText(name) === symbolName(symbol2)) {
+              const name2 = getNameOfDeclaration(m);
+              if (name2 && isIdentifier4(name2) && idText(name2) === symbolName(symbol2)) {
                 return true;
               }
               return false;
@@ -181865,9 +181865,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             }
             if (isAccessExpression(memberDeclaration) && (isFunctionExpression2(assignmentExpr) || isArrowFunction3(assignmentExpr))) {
               const quotePreference = getQuotePreference(sourceFile4, preferences);
-              const name = tryGetPropertyName(memberDeclaration, compilerOptions, quotePreference);
-              if (name) {
-                createFunctionLikeExpressionMember(members, assignmentExpr, name);
+              const name2 = tryGetPropertyName(memberDeclaration, compilerOptions, quotePreference);
+              if (name2) {
+                createFunctionLikeExpressionMember(members, assignmentExpr, name2);
               }
               return;
             } else if (isObjectLiteralExpression3(assignmentExpr)) {
@@ -181901,11 +181901,11 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               members.push(prop);
               return;
             }
-            function createFunctionLikeExpressionMember(members2, expression, name) {
-              if (isFunctionExpression2(expression)) return createFunctionExpressionMember(members2, expression, name);
-              else return createArrowFunctionExpressionMember(members2, expression, name);
+            function createFunctionLikeExpressionMember(members2, expression, name2) {
+              if (isFunctionExpression2(expression)) return createFunctionExpressionMember(members2, expression, name2);
+              else return createArrowFunctionExpressionMember(members2, expression, name2);
             }
-            function createFunctionExpressionMember(members2, functionExpression, name) {
+            function createFunctionExpressionMember(members2, functionExpression, name2) {
               const fullModifiers = concatenate(modifiers, getModifierKindFromSource(
                 functionExpression,
                 134
@@ -181915,7 +181915,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
                 fullModifiers,
                 /*asteriskToken*/
                 void 0,
-                name,
+                name2,
                 /*questionToken*/
                 void 0,
                 /*typeParameters*/
@@ -181929,7 +181929,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               members2.push(method);
               return;
             }
-            function createArrowFunctionExpressionMember(members2, arrowFunction, name) {
+            function createArrowFunctionExpressionMember(members2, arrowFunction, name2) {
               const arrowFunctionBody = arrowFunction.body;
               let bodyBlock;
               if (arrowFunctionBody.kind === 242) {
@@ -181946,7 +181946,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
                 fullModifiers,
                 /*asteriskToken*/
                 void 0,
-                name,
+                name2,
                 /*questionToken*/
                 void 0,
                 /*typeParameters*/
@@ -182134,9 +182134,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         });
         return setOfExpressionsToReturn;
       }
-      function isPromiseReturningCallExpression(node, checker, name) {
+      function isPromiseReturningCallExpression(node, checker, name2) {
         if (!isCallExpression3(node)) return false;
-        const isExpressionOfName = hasPropertyAccessExpressionWithName(node, name);
+        const isExpressionOfName = hasPropertyAccessExpressionWithName(node, name2);
         const nodeType = isExpressionOfName && checker.getTypeAtLocation(node);
         return !!(nodeType && checker.getPromisedTypeOfPromise(nodeType));
       }
@@ -182229,9 +182229,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           }
         );
       }
-      function getNewNameIfConflict(name, originalNames) {
-        const numVarsSameName = (originalNames.get(name.text) || emptyArray).length;
-        const identifier4 = numVarsSameName === 0 ? name : factory.createIdentifier(name.text + "_" + numVarsSameName);
+      function getNewNameIfConflict(name2, originalNames) {
+        const numVarsSameName = (originalNames.get(name2.text) || emptyArray).length;
+        const identifier4 = numVarsSameName === 0 ? name2 : factory.createIdentifier(name2.text + "_" + numVarsSameName);
         return createSynthIdentifier(identifier4);
       }
       function hasFailed() {
@@ -182500,14 +182500,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       }
       function maybeAnnotateAndReturn(expressionToReturn, typeAnnotation) {
         if (typeAnnotation && expressionToReturn) {
-          const name = factory.createUniqueName(
+          const name2 = factory.createUniqueName(
             "result",
             16
             /* Optimistic */
           );
           return [
-            ...createVariableOrAssignmentOrExpressionStatement(createSynthIdentifier(name), expressionToReturn, typeAnnotation),
-            factory.createReturnStatement(name)
+            ...createVariableOrAssignmentOrExpressionStatement(createSynthIdentifier(name2), expressionToReturn, typeAnnotation),
+            factory.createReturnStatement(name2)
           ];
         }
         return [factory.createReturnStatement(expressionToReturn)];
@@ -182687,21 +182687,21 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       }
       function getArgBindingName(funcNode, transformer) {
         const types = [];
-        let name;
+        let name2;
         if (isFunctionLikeDeclaration(funcNode)) {
           if (funcNode.parameters.length > 0) {
             const param = funcNode.parameters[0].name;
-            name = getMappedBindingNameOrDefault(param);
+            name2 = getMappedBindingNameOrDefault(param);
           }
         } else if (isIdentifier4(funcNode)) {
-          name = getMapEntryOrDefault(funcNode);
+          name2 = getMapEntryOrDefault(funcNode);
         } else if (isPropertyAccessExpression3(funcNode) && isIdentifier4(funcNode.name)) {
-          name = getMapEntryOrDefault(funcNode.name);
+          name2 = getMapEntryOrDefault(funcNode.name);
         }
-        if (!name || "identifier" in name && name.identifier.text === "undefined") {
+        if (!name2 || "identifier" in name2 && name2.identifier.text === "undefined") {
           return void 0;
         }
-        return name;
+        return name2;
         function getMappedBindingNameOrDefault(bindingName) {
           if (isIdentifier4(bindingName)) return getMapEntryOrDefault(bindingName);
           const elements = flatMap(bindingName.elements, (element) => {
@@ -182912,7 +182912,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const { declarationList } = statement;
         let foundImport = false;
         const converted = map(declarationList.declarations, (decl) => {
-          const { name, initializer: initializer3 } = decl;
+          const { name: name2, initializer: initializer3 } = decl;
           if (initializer3) {
             if (isExportsOrModuleExportsOrAlias(sourceFile4, initializer3)) {
               foundImport = true;
@@ -182923,14 +182923,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               true
             )) {
               foundImport = true;
-              return convertSingleImport(name, initializer3.arguments[0], checker, identifiers, target, quotePreference);
+              return convertSingleImport(name2, initializer3.arguments[0], checker, identifiers, target, quotePreference);
             } else if (isPropertyAccessExpression3(initializer3) && isRequireCall(
               initializer3.expression,
               /*requireStringLiteralLikeArgument*/
               true
             )) {
               foundImport = true;
-              return convertPropertyAccessImport(name, initializer3.name.text, initializer3.expression.arguments[0], identifiers, quotePreference);
+              return convertPropertyAccessImport(name2, initializer3.name.text, initializer3.expression.arguments[0], identifiers, quotePreference);
             }
           }
           return convertedImports([factory.createVariableStatement(
@@ -182950,8 +182950,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           return combinedUseSites;
         }
       }
-      function convertPropertyAccessImport(name, propertyName2, moduleSpecifier, identifiers, quotePreference) {
-        switch (name.kind) {
+      function convertPropertyAccessImport(name2, propertyName2, moduleSpecifier, identifiers, quotePreference) {
+        switch (name2.kind) {
           case 207:
           case 208: {
             const tmp = makeUniqueName(propertyName2, identifiers);
@@ -182960,15 +182960,15 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               makeConst(
                 /*modifiers*/
                 void 0,
-                name,
+                name2,
                 factory.createIdentifier(tmp)
               )
             ]);
           }
           case 80:
-            return convertedImports([makeSingleImport(name.text, propertyName2, moduleSpecifier, quotePreference)]);
+            return convertedImports([makeSingleImport(name2.text, propertyName2, moduleSpecifier, quotePreference)]);
           default:
-            return Debug.assertNever(name, `Convert to ES module got invalid syntax form ${name.kind}`);
+            return Debug.assertNever(name2, `Convert to ES module got invalid syntax form ${name2.kind}`);
         }
       }
       function convertAssignment(sourceFile4, checker, assignment, changes, exports2, useSitesToUnqualify) {
@@ -183076,13 +183076,13 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         )], moduleSpecifier);
       }
       function convertExportsPropertyAssignment({ left, right, parent: parent2 }, sourceFile4, changes) {
-        const name = left.name.text;
-        if ((isFunctionExpression2(right) || isArrowFunction3(right) || isClassExpression2(right)) && (!right.name || right.name.text === name)) {
+        const name2 = left.name.text;
+        if ((isFunctionExpression2(right) || isArrowFunction3(right) || isClassExpression2(right)) && (!right.name || right.name.text === name2)) {
           changes.replaceRange(sourceFile4, { pos: left.getStart(sourceFile4), end: right.getStart(sourceFile4) }, factory.createToken(
             95
             /* ExportKeyword */
           ), { suffix: " " });
-          if (!right.name) changes.insertName(sourceFile4, right, name);
+          if (!right.name) changes.insertName(sourceFile4, right, name2);
           const semi = findChildOfKind(parent2, 27, sourceFile4);
           if (semi) changes.delete(sourceFile4, semi);
         } else {
@@ -183095,7 +183095,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           )], { joiner: " ", suffix: " " });
         }
       }
-      function convertExportsDotXEquals_replaceNode(name, exported, useSitesToUnqualify) {
+      function convertExportsDotXEquals_replaceNode(name2, exported, useSitesToUnqualify) {
         const modifiers = [factory.createToken(
           95
           /* ExportKeyword */
@@ -183103,20 +183103,20 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         switch (exported.kind) {
           case 219: {
             const { name: expressionName } = exported;
-            if (expressionName && expressionName.text !== name) {
+            if (expressionName && expressionName.text !== name2) {
               return exportConst();
             }
           }
           // falls through
           case 220:
-            return functionExpressionToDeclaration(name, modifiers, exported, useSitesToUnqualify);
+            return functionExpressionToDeclaration(name2, modifiers, exported, useSitesToUnqualify);
           case 232:
-            return classExpressionToDeclaration(name, modifiers, exported, useSitesToUnqualify);
+            return classExpressionToDeclaration(name2, modifiers, exported, useSitesToUnqualify);
           default:
             return exportConst();
         }
         function exportConst() {
-          return makeConst(modifiers, factory.createIdentifier(name), replaceImportUseSites(exported, useSitesToUnqualify));
+          return makeConst(modifiers, factory.createIdentifier(name2), replaceImportUseSites(exported, useSitesToUnqualify));
         }
       }
       function replaceImportUseSites(nodeOrNodes, useSitesToUnqualify) {
@@ -183142,10 +183142,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           }
         }
       }
-      function convertSingleImport(name, moduleSpecifier, checker, identifiers, target, quotePreference) {
-        switch (name.kind) {
+      function convertSingleImport(name2, moduleSpecifier, checker, identifiers, target, quotePreference) {
+        switch (name2.kind) {
           case 207: {
-            const importSpecifiers2 = mapAllOrFail(name.elements, (e) => e.dotDotDotToken || e.initializer || e.propertyName && !isIdentifier4(e.propertyName) || !isIdentifier4(e.name) ? void 0 : makeImportSpecifier2(e.propertyName && e.propertyName.text, e.name.text));
+            const importSpecifiers2 = mapAllOrFail(name2.elements, (e) => e.dotDotDotToken || e.initializer || e.propertyName && !isIdentifier4(e.propertyName) || !isIdentifier4(e.name) ? void 0 : makeImportSpecifier2(e.propertyName && e.propertyName.text, e.name.text));
             if (importSpecifiers2) {
               return convertedImports([makeImport(
                 /*defaultImport*/
@@ -183170,24 +183170,24 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               makeConst(
                 /*modifiers*/
                 void 0,
-                getSynthesizedDeepClone(name),
+                getSynthesizedDeepClone(name2),
                 factory.createIdentifier(tmp)
               )
             ]);
           }
           case 80:
-            return convertSingleIdentifierImport(name, moduleSpecifier, checker, identifiers, quotePreference);
+            return convertSingleIdentifierImport(name2, moduleSpecifier, checker, identifiers, quotePreference);
           default:
-            return Debug.assertNever(name, `Convert to ES module got invalid name kind ${name.kind}`);
+            return Debug.assertNever(name2, `Convert to ES module got invalid name kind ${name2.kind}`);
         }
       }
-      function convertSingleIdentifierImport(name, moduleSpecifier, checker, identifiers, quotePreference) {
-        const nameSymbol = checker.getSymbolAtLocation(name);
+      function convertSingleIdentifierImport(name2, moduleSpecifier, checker, identifiers, quotePreference) {
+        const nameSymbol = checker.getSymbolAtLocation(name2);
         const namedBindingsNames = /* @__PURE__ */ new Map();
         let needDefaultImport = false;
         let useSitesToUnqualify;
-        for (const use of identifiers.original.get(name.text)) {
-          if (checker.getSymbolAtLocation(use) !== nameSymbol || use === name) {
+        for (const use of identifiers.original.get(name2.text)) {
+          if (checker.getSymbolAtLocation(use) !== nameSymbol || use === name2) {
             continue;
           }
           const { parent: parent2 } = use;
@@ -183220,16 +183220,16 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           needDefaultImport = true;
         }
         return convertedImports(
-          [makeImport(needDefaultImport ? getSynthesizedDeepClone(name) : void 0, namedBindings, moduleSpecifier, quotePreference)],
+          [makeImport(needDefaultImport ? getSynthesizedDeepClone(name2) : void 0, namedBindings, moduleSpecifier, quotePreference)],
           useSitesToUnqualify
         );
       }
-      function makeUniqueName(name, identifiers) {
-        while (identifiers.original.has(name) || identifiers.additional.has(name)) {
-          name = `_${name}`;
+      function makeUniqueName(name2, identifiers) {
+        while (identifiers.original.has(name2) || identifiers.additional.has(name2)) {
+          name2 = `_${name2}`;
         }
-        identifiers.additional.add(name);
-        return name;
+        identifiers.additional.add(name2);
+        return name2;
       }
       function collectFreeIdentifiers(file) {
         const map2 = createMultiMap();
@@ -183253,21 +183253,21 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             return true;
         }
       }
-      function functionExpressionToDeclaration(name, additionalModifiers, fn, useSitesToUnqualify) {
+      function functionExpressionToDeclaration(name2, additionalModifiers, fn, useSitesToUnqualify) {
         return factory.createFunctionDeclaration(
           concatenate(additionalModifiers, getSynthesizedDeepClones(fn.modifiers)),
           getSynthesizedDeepClone(fn.asteriskToken),
-          name,
+          name2,
           getSynthesizedDeepClones(fn.typeParameters),
           getSynthesizedDeepClones(fn.parameters),
           getSynthesizedDeepClone(fn.type),
           factory.converters.convertToFunctionBlock(replaceImportUseSites(fn.body, useSitesToUnqualify))
         );
       }
-      function classExpressionToDeclaration(name, additionalModifiers, cls, useSitesToUnqualify) {
+      function classExpressionToDeclaration(name2, additionalModifiers, cls, useSitesToUnqualify) {
         return factory.createClassDeclaration(
           concatenate(additionalModifiers, getSynthesizedDeepClones(cls.modifiers)),
-          name,
+          name2,
           getSynthesizedDeepClones(cls.typeParameters),
           getSynthesizedDeepClones(cls.heritageClauses),
           replaceImportUseSites(cls.members, useSitesToUnqualify)
@@ -183288,20 +183288,20 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           quotePreference
         );
       }
-      function makeImportSpecifier2(propertyName2, name) {
+      function makeImportSpecifier2(propertyName2, name2) {
         return factory.createImportSpecifier(
           /*isTypeOnly*/
           false,
-          propertyName2 !== void 0 && propertyName2 !== name ? factory.createIdentifier(propertyName2) : void 0,
-          factory.createIdentifier(name)
+          propertyName2 !== void 0 && propertyName2 !== name2 ? factory.createIdentifier(propertyName2) : void 0,
+          factory.createIdentifier(name2)
         );
       }
-      function makeConst(modifiers, name, init) {
+      function makeConst(modifiers, name2, init) {
         return factory.createVariableStatement(
           modifiers,
           factory.createVariableDeclarationList(
             [factory.createVariableDeclaration(
-              name,
+              name2,
               /*exclamationToken*/
               void 0,
               /*type*/
@@ -183729,7 +183729,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         if (!some(propertyTags)) return;
         const getSignature = (tag) => {
           var _a3;
-          const name = getPropertyName(tag);
+          const name2 = getPropertyName(tag);
           const type = (_a3 = tag.typeExpression) == null ? void 0 : _a3.type;
           const isOptional = tag.isBracketed;
           let typeReference;
@@ -183739,7 +183739,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           } else if (type) {
             typeReference = getSynthesizedDeepClone(type);
           }
-          if (typeReference && name) {
+          if (typeReference && name2) {
             const questionToken = isOptional ? factory.createToken(
               58
               /* QuestionToken */
@@ -183747,7 +183747,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             return factory.createPropertySignature(
               /*modifiers*/
               void 0,
-              name,
+              name2,
               questionToken,
               typeReference
             );
@@ -183777,9 +183777,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           if (!info) {
             return void 0;
           }
-          const { name, constraint } = info;
+          const { name: name2, constraint } = info;
           const changes = ts_textChanges_exports.ChangeTracker.with(context, (t) => doChange13(t, sourceFile4, info));
-          return [createCodeFixAction(fixId16, changes, [Diagnostics.Convert_0_to_1_in_0, constraint, name], fixId16, Diagnostics.Convert_all_type_literals_to_mapped_type)];
+          return [createCodeFixAction(fixId16, changes, [Diagnostics.Convert_0_to_1_in_0, constraint, name2], fixId16, Diagnostics.Convert_all_type_literals_to_mapped_type)];
         },
         fixIds: [fixId16],
         getAllCodeActions: (context) => codeFixAll(context, errorCodes17, (changes, diag2) => {
@@ -183803,7 +183803,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return void 0;
       }
-      function doChange13(changes, sourceFile4, { container, typeNode, constraint, name }) {
+      function doChange13(changes, sourceFile4, { container, typeNode, constraint, name: name2 }) {
         changes.replaceNode(
           sourceFile4,
           container,
@@ -183813,7 +183813,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             factory.createTypeParameterDeclaration(
               /*modifiers*/
               void 0,
-              name,
+              name2,
               factory.createTypeReferenceNode(constraint)
             ),
             /*nameType*/
@@ -184393,7 +184393,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               sourceFile4,
               importClauseOrBindingPattern,
               defaultImport,
-              arrayFrom(namedImports.entries(), ([name, { addAsTypeOnly, propertyName: propertyName2 }]) => ({ addAsTypeOnly, propertyName: propertyName2, name })),
+              arrayFrom(namedImports.entries(), ([name2, { addAsTypeOnly, propertyName: propertyName2 }]) => ({ addAsTypeOnly, propertyName: propertyName2, name: name2 })),
               importSpecifiersToRemoveWhileAdding,
               preferences
             );
@@ -184406,7 +184406,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               moduleSpecifier,
               quotePreference,
               defaultImport,
-              namedImports && arrayFrom(namedImports.entries(), ([name, [addAsTypeOnly, propertyName2]]) => ({ addAsTypeOnly, propertyName: propertyName2, name })),
+              namedImports && arrayFrom(namedImports.entries(), ([name2, [addAsTypeOnly, propertyName2]]) => ({ addAsTypeOnly, propertyName: propertyName2, name: name2 })),
               namespaceLikeImport,
               compilerOptions,
               preferences
@@ -184585,7 +184585,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           /* SourceFile */
         );
         const moduleSymbolExcluded = moduleSourceFile && isFileExcluded(moduleSourceFile);
-        return getExportInfoMap(importingFile, host, program, preferences, cancellationToken).search(importingFile.path, preferCapitalized, (name) => name === symbolName2, (info) => {
+        return getExportInfoMap(importingFile, host, program, preferences, cancellationToken).search(importingFile.path, preferCapitalized, (name2) => name2 === symbolName2, (info) => {
           const checker = getChecker(info[0].isFromPackageJson);
           if (checker.getMergedSymbol(skipAlias(info[0].symbol, checker)) === symbol && (moduleSymbolExcluded || info.some((i) => checker.getMergedSymbol(i.moduleSymbol) === moduleSymbol || i.symbol.parent === moduleSymbol))) {
             return info;
@@ -184712,7 +184712,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           if (!importClause || !isStringLiteralLike3(declaration.moduleSpecifier)) {
             return void 0;
           }
-          const { name, namedBindings } = importClause;
+          const { name: name2, namedBindings } = importClause;
           if (importClause.isTypeOnly && !(importKind === 0 && namedBindings)) {
             return void 0;
           }
@@ -184725,7 +184725,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             checker,
             compilerOptions
           );
-          if (importKind === 1 && (name || // Cannot add a default import to a declaration that already has one
+          if (importKind === 1 && (name2 || // Cannot add a default import to a declaration that already has one
           addAsTypeOnly === 2 && namedBindings)) {
             return void 0;
           }
@@ -185138,7 +185138,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           cancellationToken.throwIfCancellationRequested();
           const compilerOptions = program2.getCompilerOptions();
           const defaultInfo = getDefaultLikeExportInfo(moduleSymbol, checker);
-          if (defaultInfo && symbolFlagsHaveMeaning(checker.getSymbolFlags(defaultInfo.symbol), currentTokenMeaning) && forEachNameOfDefaultExport(defaultInfo.symbol, checker, getEmitScriptTarget(compilerOptions), (name, capitalizedName) => (isJsxTagName ? capitalizedName ?? name : name) === symbolName2)) {
+          if (defaultInfo && symbolFlagsHaveMeaning(checker.getSymbolFlags(defaultInfo.symbol), currentTokenMeaning) && forEachNameOfDefaultExport(defaultInfo.symbol, checker, getEmitScriptTarget(compilerOptions), (name2, capitalizedName) => (isJsxTagName ? capitalizedName ?? name2 : name2) === symbolName2)) {
             addSymbol(moduleSymbol, sourceFile4, defaultInfo.symbol, defaultInfo.exportKind, program2, isFromPackageJson);
           }
           const exportSymbolWithIdenticalName = checker.tryGetMemberInModuleExportsAndProperties(symbolName2, moduleSymbol);
@@ -185407,12 +185407,12 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             }
           }
         }
-        function addElementToBindingPattern(bindingPattern, name, propertyName2) {
+        function addElementToBindingPattern(bindingPattern, name2, propertyName2) {
           const element = factory.createBindingElement(
             /*dotDotDotToken*/
             void 0,
             propertyName2,
-            name
+            name2
           );
           if (bindingPattern.elements.length) {
             changes.insertNodeInListAfter(sourceFile4, last(bindingPattern.elements), element);
@@ -185491,11 +185491,11 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const quotedModuleSpecifier = makeStringLiteral(moduleSpecifier, quotePreference);
         let statements;
         if (defaultImport || (namedImports == null ? void 0 : namedImports.length)) {
-          const bindingElements = (namedImports == null ? void 0 : namedImports.map(({ name, propertyName: propertyName2 }) => factory.createBindingElement(
+          const bindingElements = (namedImports == null ? void 0 : namedImports.map(({ name: name2, propertyName: propertyName2 }) => factory.createBindingElement(
             /*dotDotDotToken*/
             void 0,
             propertyName2,
-            name
+            name2
           ))) || [];
           if (defaultImport) {
             bindingElements.unshift(factory.createBindingElement(
@@ -185514,14 +185514,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return Debug.checkDefined(statements);
       }
-      function createConstEqualsRequireDeclaration(name, quotedModuleSpecifier) {
+      function createConstEqualsRequireDeclaration(name2, quotedModuleSpecifier) {
         return factory.createVariableStatement(
           /*modifiers*/
           void 0,
           factory.createVariableDeclarationList(
             [
               factory.createVariableDeclaration(
-                typeof name === "string" ? factory.createIdentifier(name) : name,
+                typeof name2 === "string" ? factory.createIdentifier(name2) : name2,
                 /*exclamationToken*/
                 void 0,
                 /*type*/
@@ -185872,26 +185872,26 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           false
         ))) {
           const fnKeyword = Debug.checkDefined(findChildOfKind(fn, 100, sourceFile4));
-          const { name } = fn;
+          const { name: name2 } = fn;
           const body = Debug.checkDefined(fn.body);
           if (isFunctionExpression2(fn)) {
-            if (name && ts_FindAllReferences_exports.Core.isSymbolReferencedInFile(name, checker, sourceFile4, body)) {
+            if (name2 && ts_FindAllReferences_exports.Core.isSymbolReferencedInFile(name2, checker, sourceFile4, body)) {
               return void 0;
             }
             changes.delete(sourceFile4, fnKeyword);
-            if (name) {
-              changes.delete(sourceFile4, name);
+            if (name2) {
+              changes.delete(sourceFile4, name2);
             }
             changes.insertText(sourceFile4, body.pos, " =>");
-            return [Diagnostics.Convert_function_expression_0_to_arrow_function, name ? name.text : ANONYMOUS];
+            return [Diagnostics.Convert_function_expression_0_to_arrow_function, name2 ? name2.text : ANONYMOUS];
           } else {
             changes.replaceNode(sourceFile4, fnKeyword, factory.createToken(
               87
               /* ConstKeyword */
             ));
-            changes.insertText(sourceFile4, name.end, " = ");
+            changes.insertText(sourceFile4, name2.end, " = ");
             changes.insertText(sourceFile4, body.pos, " =>");
-            return [Diagnostics.Convert_function_declaration_0_to_arrow_function, name.text];
+            return [Diagnostics.Convert_function_declaration_0_to_arrow_function, name2.text];
           }
         }
       }
@@ -186184,9 +186184,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           }
         } else {
           const meaning = getMeaningFromLocation(node);
-          const name = getTextOfNode(node);
-          Debug.assert(name !== void 0, "name should be defined");
-          suggestedSymbol = checker.getSuggestedSymbolForNonexistentSymbol(node, name, convertSemanticMeaningToSymbolFlags(meaning));
+          const name2 = getTextOfNode(node);
+          Debug.assert(name2 !== void 0, "name should be defined");
+          suggestedSymbol = checker.getSuggestedSymbolForNonexistentSymbol(node, name2, convertSemanticMeaningToSymbolFlags(meaning));
         }
         return suggestedSymbol === void 0 ? void 0 : { node, suggestedSymbol };
       }
@@ -186860,10 +186860,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return actions2;
       }
-      function addMethodDeclaration(context, changes, callExpression, name, modifierFlags, parentDeclaration, sourceFile4) {
+      function addMethodDeclaration(context, changes, callExpression, name2, modifierFlags, parentDeclaration, sourceFile4) {
         const importAdder = createImportAdder(sourceFile4, context.program, context.preferences, context.host);
         const kind = isClassLike(parentDeclaration) ? 175 : 174;
-        const signatureDeclaration = createSignatureDeclarationFromCallExpression(kind, context, importAdder, callExpression, name, modifierFlags, parentDeclaration);
+        const signatureDeclaration = createSignatureDeclarationFromCallExpression(kind, context, importAdder, callExpression, name2, modifierFlags, parentDeclaration);
         const containingMethodDeclaration = tryGetContainingMethodDeclaration(parentDeclaration, callExpression);
         if (containingMethodDeclaration) {
           changes.insertNodeAfter(sourceFile4, containingMethodDeclaration, signatureDeclaration);
@@ -186924,13 +186924,13 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const hasSpreadAttribute = some(jsxAttributesNode.properties, isJsxSpreadAttribute3);
         const attrs = map(info.attributes, (attr) => {
           const value = tryGetValueFromType(context, checker, importAdder, quotePreference, checker.getTypeOfSymbol(attr), info.parentDeclaration);
-          const name = factory.createIdentifier(attr.name);
-          const jsxAttribute = factory.createJsxAttribute(name, factory.createJsxExpression(
+          const name2 = factory.createIdentifier(attr.name);
+          const jsxAttribute = factory.createJsxAttribute(name2, factory.createJsxExpression(
             /*dotDotDotToken*/
             void 0,
             value
           ));
-          setParent(name, jsxAttribute);
+          setParent(name2, jsxAttribute);
           return jsxAttribute;
         });
         const jsxAttributes = factory.createJsxAttributes(hasSpreadAttribute ? [...attrs, ...jsxAttributesNode.properties] : [...jsxAttributesNode.properties, ...attrs]);
@@ -186983,7 +186983,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         if (type.flags & 98304) {
           const enumMember = type.symbol.exports ? firstOrUndefinedIterator(type.symbol.exports.values()) : type.symbol;
           const symbol = type.symbol.parent && type.symbol.parent.flags & 256 ? type.symbol.parent : type.symbol;
-          const name = checker.symbolToExpression(
+          const name2 = checker.symbolToExpression(
             symbol,
             111551,
             /*enclosingDeclaration*/
@@ -186992,7 +186992,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             64
             /* UseFullyQualifiedType */
           );
-          return enumMember === void 0 || name === void 0 ? factory.createNumericLiteral(0) : factory.createPropertyAccessExpression(name, checker.symbolToString(enumMember));
+          return enumMember === void 0 || name2 === void 0 ? factory.createNumericLiteral(0) : factory.createPropertyAccessExpression(name2, checker.symbolToString(enumMember));
         }
         if (type.flags & 2048) {
           return factory.createNumericLiteral(type.value);
@@ -187193,7 +187193,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         getCodeActions(context) {
           const info = getInfo11(context.sourceFile, context.program, context.span.start);
           if (info === void 0) return void 0;
-          const { name, declarations, newParameters, newOptionalParameters } = info;
+          const { name: name2, declarations, newParameters, newOptionalParameters } = info;
           const actions2 = [];
           if (length2(newParameters)) {
             append(
@@ -187201,7 +187201,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               createCodeFixAction(
                 addMissingParamFixId,
                 ts_textChanges_exports.ChangeTracker.with(context, (t) => doChange19(t, context.program, context.preferences, context.host, declarations, newParameters)),
-                [length2(newParameters) > 1 ? Diagnostics.Add_missing_parameters_to_0 : Diagnostics.Add_missing_parameter_to_0, name],
+                [length2(newParameters) > 1 ? Diagnostics.Add_missing_parameters_to_0 : Diagnostics.Add_missing_parameter_to_0, name2],
                 addMissingParamFixId,
                 Diagnostics.Add_all_missing_parameters
               )
@@ -187213,7 +187213,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               createCodeFixAction(
                 addOptionalParamFixId,
                 ts_textChanges_exports.ChangeTracker.with(context, (t) => doChange19(t, context.program, context.preferences, context.host, declarations, newOptionalParameters)),
-                [length2(newOptionalParameters) > 1 ? Diagnostics.Add_optional_parameters_to_0 : Diagnostics.Add_optional_parameter_to_0, name],
+                [length2(newOptionalParameters) > 1 ? Diagnostics.Add_optional_parameters_to_0 : Diagnostics.Add_optional_parameter_to_0, name2],
                 addOptionalParamFixId,
                 Diagnostics.Add_all_optional_parameters
               )
@@ -187250,8 +187250,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         if (nonOverloadDeclaration === void 0 || nonOverloadDeclaration.body === void 0 || isSourceFileFromLibrary(program, nonOverloadDeclaration.getSourceFile())) {
           return void 0;
         }
-        const name = tryGetName2(nonOverloadDeclaration);
-        if (name === void 0) {
+        const name2 = tryGetName2(nonOverloadDeclaration);
+        if (name2 === void 0) {
           return void 0;
         }
         const newParameters = [];
@@ -187271,12 +187271,12 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             pos2++;
             continue;
           }
-          const name2 = expr && isIdentifier4(expr) ? expr.text : `p${paramIndex++}`;
+          const name22 = expr && isIdentifier4(expr) ? expr.text : `p${paramIndex++}`;
           const typeNode = typeToTypeNode(checker, type2, nonOverloadDeclaration);
           append(newParameters, {
             pos: i,
             declaration: createParameter(
-              name2,
+              name22,
               typeNode,
               /*questionToken*/
               void 0
@@ -187287,7 +187287,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           }
           append(newOptionalParameters, {
             pos: i,
-            declaration: createParameter(name2, typeNode, factory.createToken(
+            declaration: createParameter(name22, typeNode, factory.createToken(
               58
               /* QuestionToken */
             ))
@@ -187296,14 +187296,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         return {
           newParameters,
           newOptionalParameters,
-          name: declarationNameToString(name),
+          name: declarationNameToString(name2),
           declarations
         };
       }
       function tryGetName2(node) {
-        const name = getNameOfDeclaration(node);
-        if (name) {
-          return name;
+        const name2 = getNameOfDeclaration(node);
+        if (name2) {
+          return name2;
         }
         if (isVariableDeclaration2(node.parent) && isIdentifier4(node.parent.name) || isPropertyDeclaration2(node.parent) || isParameter2(node.parent)) {
           return node.parent.name;
@@ -187410,13 +187410,13 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function isOverload(declaration) {
         return isConvertibleSignatureDeclaration(declaration) && declaration.body === void 0;
       }
-      function createParameter(name, type, questionToken) {
+      function createParameter(name2, type, questionToken) {
         return factory.createParameterDeclaration(
           /*modifiers*/
           void 0,
           /*dotDotDotToken*/
           void 0,
-          name,
+          name2,
           questionToken,
           type,
           /*initializer*/
@@ -187918,17 +187918,17 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           }));
         }
       });
-      function getDeleteAction(context, { name, jsDocHost, jsDocParameterTag }) {
+      function getDeleteAction(context, { name: name2, jsDocHost, jsDocParameterTag }) {
         const changes = ts_textChanges_exports.ChangeTracker.with(context, (changeTracker) => changeTracker.filterJSDocTags(context.sourceFile, jsDocHost, (t) => t !== jsDocParameterTag));
         return createCodeFixAction(
           deleteUnmatchedParameter,
           changes,
-          [Diagnostics.Delete_unused_param_tag_0, name.getText(context.sourceFile)],
+          [Diagnostics.Delete_unused_param_tag_0, name2.getText(context.sourceFile)],
           deleteUnmatchedParameter,
           Diagnostics.Delete_all_unused_param_tags
         );
       }
-      function getRenameAction(context, { name, jsDocHost, signature, jsDocParameterTag }) {
+      function getRenameAction(context, { name: name2, jsDocHost, signature, jsDocParameterTag }) {
         if (!length2(signature.parameters)) return void 0;
         const sourceFile4 = context.sourceFile;
         const tags = getJSDocTags(signature);
@@ -187950,7 +187950,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           jsDocParameterTag.comment
         );
         const changes = ts_textChanges_exports.ChangeTracker.with(context, (changeTracker) => changeTracker.replaceJSDocComment(sourceFile4, jsDocHost, map(tags, (t) => t === jsDocParameterTag ? newJSDocParameterTag : t)));
-        return createCodeFixActionWithoutFixAll(renameUnmatchedParameter, changes, [Diagnostics.Rename_param_tag_name_0_to_1, name.getText(sourceFile4), parameterName]);
+        return createCodeFixActionWithoutFixAll(renameUnmatchedParameter, changes, [Diagnostics.Rename_param_tag_name_0_to_1, name2.getText(sourceFile4), parameterName]);
       }
       function getInfo14(sourceFile4, pos) {
         const token = getTokenAtPosition(sourceFile4, pos);
@@ -188086,8 +188086,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           const result = [];
           if (token.kind === 140) {
             const changes = ts_textChanges_exports.ChangeTracker.with(context, (t) => changeInferToUnknown(t, sourceFile4, token));
-            const name = cast(token.parent, isInferTypeNode).typeParameter.name.text;
-            result.push(createCodeFixAction(fixName3, changes, [Diagnostics.Replace_infer_0_with_unknown, name], fixIdInfer, Diagnostics.Replace_all_unused_infer_with_unknown));
+            const name2 = cast(token.parent, isInferTypeNode).typeParameter.name.text;
+            result.push(createCodeFixAction(fixName3, changes, [Diagnostics.Replace_infer_0_with_unknown, name2], fixIdInfer, Diagnostics.Replace_all_unused_infer_with_unknown));
           } else {
             const deletion = ts_textChanges_exports.ChangeTracker.with(context, (t) => tryDeleteDeclaration(
               sourceFile4,
@@ -188101,8 +188101,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               false
             ));
             if (deletion.length) {
-              const name = isComputedPropertyName(token.parent) ? token.parent : token;
-              result.push(createDeleteFix(deletion, [Diagnostics.Remove_unused_declaration_for_Colon_0, name.getText(sourceFile4)]));
+              const name2 = isComputedPropertyName(token.parent) ? token.parent : token;
+              result.push(createDeleteFix(deletion, [Diagnostics.Remove_unused_declaration_for_Colon_0, name2.getText(sourceFile4)]));
             }
           }
           const prefix = ts_textChanges_exports.ChangeTracker.with(context, (t) => tryPrefixDeclaration(t, errorCode, sourceFile4, token));
@@ -188339,8 +188339,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             return Debug.failBadSyntaxKind(parent2);
         }
       }
-      function isCallbackLike(checker, sourceFile4, name) {
-        return !!ts_FindAllReferences_exports.Core.eachSymbolReferenceInFile(name, checker, sourceFile4, (reference) => isIdentifier4(reference) && isCallExpression3(reference.parent) && reference.parent.arguments.includes(reference));
+      function isCallbackLike(checker, sourceFile4, name2) {
+        return !!ts_FindAllReferences_exports.Core.eachSymbolReferenceInFile(name2, checker, sourceFile4, (reference) => isIdentifier4(reference) && isCallExpression3(reference.parent) && reference.parent.arguments.includes(reference));
       }
       function isLastParameter(func, parameter, isFixAll) {
         const parameters = func.parameters;
@@ -188555,8 +188555,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           if (callName) doChange30(changes, diag2.file, callName);
         })
       });
-      function doChange30(changes, sourceFile4, name) {
-        changes.replaceNodeWithText(sourceFile4, name, `${name.text}()`);
+      function doChange30(changes, sourceFile4, name2) {
+        changes.replaceNodeWithText(sourceFile4, name2, `${name2.text}()`);
       }
       function getCallName(sourceFile4, start) {
         const token = getTokenAtPosition(sourceFile4, start);
@@ -189098,13 +189098,13 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               newNodes.push(variableStatement);
               expressionToVar.set(computedExpression, identifierForComputedProperty);
             }
-            const name = bindingElement.element.name;
-            if (isArrayBindingPattern(name)) {
-              addArrayBindingPatterns(name, bindingElements, bindingElement);
-            } else if (isObjectBindingPattern(name)) {
-              addObjectBindingPatterns(name, bindingElements, bindingElement);
+            const name2 = bindingElement.element.name;
+            if (isArrayBindingPattern(name2)) {
+              addArrayBindingPatterns(name2, bindingElements, bindingElement);
+            } else if (isObjectBindingPattern(name2)) {
+              addObjectBindingPatterns(name2, bindingElements, bindingElement);
             } else {
-              const { typeNode } = inferType(name);
+              const { typeNode } = inferType(name2);
               let variableInitializer = createChainedExpression(bindingElement, expressionToVar);
               if (bindingElement.element.initializer) {
                 const propertyName2 = (_a3 = bindingElement.element) == null ? void 0 : _a3.propertyName;
@@ -189162,7 +189162,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
                 exportModifier,
                 factory.createVariableDeclarationList(
                   [factory.createVariableDeclaration(
-                    name,
+                    name2,
                     /*exclamationToken*/
                     void 0,
                     typeNode,
@@ -189204,7 +189204,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         function addObjectBindingPatterns(bindingPattern, bindingElements, parent2) {
           for (const bindingElement of bindingPattern.elements) {
-            let name;
+            let name2;
             if (bindingElement.propertyName) {
               if (isComputedPropertyName(bindingElement.propertyName)) {
                 bindingElements.push({
@@ -189214,15 +189214,15 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
                 });
                 continue;
               } else {
-                name = bindingElement.propertyName.text;
+                name2 = bindingElement.propertyName.text;
               }
             } else {
-              name = bindingElement.name.text;
+              name2 = bindingElement.name.text;
             }
             bindingElements.push({
               element: bindingElement,
               parent: parent2,
-              expression: { kind: 0, text: name }
+              expression: { kind: 0, text: name2 }
             });
           }
         }
@@ -189315,12 +189315,12 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         function createTypeOfFromEntityNameExpression(node) {
           return factory.createTypeQueryNode(getSynthesizedDeepClone(node));
         }
-        function typeFromArraySpreadElements(node, name = "temp") {
+        function typeFromArraySpreadElements(node, name2 = "temp") {
           const isConstContext = !!findAncestor(node, isConstAssertion2);
           if (!isConstContext) return emptyInferenceResult;
           return typeFromSpreads(
             node,
-            name,
+            name2,
             isConstContext,
             (n) => n.elements,
             isSpreadElement3,
@@ -189333,11 +189333,11 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             (types) => factory.createTupleTypeNode(types.map(factory.createRestTypeNode))
           );
         }
-        function typeFromObjectSpreadAssignment(node, name = "temp") {
+        function typeFromObjectSpreadAssignment(node, name2 = "temp") {
           const isConstContext = !!findAncestor(node, isConstAssertion2);
           return typeFromSpreads(
             node,
-            name,
+            name2,
             isConstContext,
             (n) => n.properties,
             isSpreadAssignment,
@@ -189350,7 +189350,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             factory.createIntersectionTypeNode
           );
         }
-        function typeFromSpreads(node, name, isConstContext, getChildren, isSpread, createSpread, makeNodeOfKind, finalType) {
+        function typeFromSpreads(node, name2, isConstContext, getChildren, isSpread, createSpread, makeNodeOfKind, finalType) {
           const intersectionTypes = [];
           const newSpreads = [];
           let currentVariableProperties;
@@ -189379,7 +189379,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           };
           function makeVariable(expression) {
             const tempName = factory.createUniqueName(
-              name + "_Part" + (newSpreads.length + 1),
+              name2 + "_Part" + (newSpreads.length + 1),
               16
               /* Optimistic */
             );
@@ -189725,8 +189725,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               preferences
             );
           });
-          const name = declaration && getNameOfDeclaration(declaration);
-          return !name || changes.length === 0 ? void 0 : [createCodeFixAction(fixId40, changes, [getDiagnostic(errorCode, token), getTextOfNode(name)], fixId40, Diagnostics.Infer_all_types_from_usage)];
+          const name2 = declaration && getNameOfDeclaration(declaration);
+          return !name2 || changes.length === 0 ? void 0 : [createCodeFixAction(fixId40, changes, [getDiagnostic(errorCode, token), getTextOfNode(name2)], fixId40, Diagnostics.Infer_all_types_from_usage)];
         },
         fixIds: [fixId40],
         getAllCodeActions(context) {
@@ -189986,9 +189986,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           }
           const typeNode = inference.type && getTypeNodeIfAccessible(inference.type, param, program, host);
           if (typeNode) {
-            const name = factory.cloneNode(param.name);
+            const name2 = factory.cloneNode(param.name);
             setEmitFlags(
-              name,
+              name2,
               3072 | 4096
               /* NoNestedComments */
             );
@@ -190026,10 +190026,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             ));
           }
         } else {
-          const paramTags = map(inferences, ({ name, typeNode, isOptional }) => factory.createJSDocParameterTag(
+          const paramTags = map(inferences, ({ name: name2, typeNode, isOptional }) => factory.createJSDocParameterTag(
             /*tagName*/
             void 0,
-            name,
+            name2,
             /*isBracketed*/
             !!isOptional,
             factory.createJSDocTypeExpression(typeNode),
@@ -190115,17 +190115,17 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           const combinedProperties = /* @__PURE__ */ new Map();
           for (const u of usages) {
             if (u.properties) {
-              u.properties.forEach((p, name) => {
-                if (!combinedProperties.has(name)) {
-                  combinedProperties.set(name, []);
+              u.properties.forEach((p, name2) => {
+                if (!combinedProperties.has(name2)) {
+                  combinedProperties.set(name2, []);
                 }
-                combinedProperties.get(name).push(p);
+                combinedProperties.get(name2).push(p);
               });
             }
           }
           const properties = /* @__PURE__ */ new Map();
-          combinedProperties.forEach((ps, name) => {
-            properties.set(name, combineUsages(ps));
+          combinedProperties.forEach((ps, name2) => {
+            properties.set(name2, combineUsages(ps));
           });
           return {
             isNumber: usages.some((u) => u.isNumber),
@@ -190242,8 +190242,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               inferTypeFromPropertyDeclaration(node.parent, usage);
               break;
             case 261: {
-              const { name, initializer: initializer3 } = node.parent;
-              if (node === name) {
+              const { name: name2, initializer: initializer3 } = node.parent;
+              if (node === name2) {
                 if (initializer3) {
                   addCandidateType(usage, checker.getTypeAtLocation(initializer3));
                 }
@@ -190392,13 +190392,13 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           }
         }
         function inferTypeFromPropertyAccessExpression(parent2, usage) {
-          const name = escapeLeadingUnderscores(parent2.name.text);
+          const name2 = escapeLeadingUnderscores(parent2.name.text);
           if (!usage.properties) {
             usage.properties = /* @__PURE__ */ new Map();
           }
-          const propertyUsage = usage.properties.get(name) || createEmptyUsage();
+          const propertyUsage = usage.properties.get(name2) || createEmptyUsage();
           calculateUsageOfNode(parent2, propertyUsage);
-          usage.properties.set(name, propertyUsage);
+          usage.properties.set(name2, propertyUsage);
         }
         function inferTypeFromPropertyElementExpression(parent2, node, usage) {
           if (node === parent2.argumentExpression) {
@@ -190513,11 +190513,11 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               numberIndexReadonly = numberIndexReadonly || numberIndexInfo.isReadonly;
             }
           }
-          const members = mapEntries(props, (name, types) => {
+          const members = mapEntries(props, (name2, types) => {
             const isOptional = types.length < anons.length ? 16777216 : 0;
-            const s = checker.createSymbol(4 | isOptional, name);
+            const s = checker.createSymbol(4 | isOptional, name2);
             s.links.type = checker.getUnionType(types);
-            return [name, s];
+            return [name2, s];
           });
           const indexInfos = [];
           if (stringIndices.length) indexInfos.push(checker.createIndexInfo(checker.getStringType(), checker.getUnionType(stringIndices), stringIndexReadonly));
@@ -190570,10 +190570,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         function inferStructuralType(usage) {
           const members = /* @__PURE__ */ new Map();
           if (usage.properties) {
-            usage.properties.forEach((u, name) => {
-              const symbol = checker.createSymbol(4, name);
+            usage.properties.forEach((u, name2) => {
+              const symbol = checker.createSymbol(4, name2);
               symbol.links.type = combineFromUsage(u);
-              members.set(name, symbol);
+              members.set(name2, symbol);
             });
           }
           const callSignatures = usage.calls ? [getSignatureFromCalls(usage.calls)] : [];
@@ -190603,8 +190603,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         function allPropertiesAreAssignableToUsage(type, usage) {
           if (!usage.properties) return false;
-          return !forEachEntry(usage.properties, (propUsage, name) => {
-            const source = checker.getTypeOfPropertyOfType(type, name);
+          return !forEachEntry(usage.properties, (propUsage, name2) => {
+            const source = checker.getTypeOfPropertyOfType(type, name2);
             if (!source) {
               return true;
             }
@@ -190628,8 +190628,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           const singleTypeParameter = singleOrUndefined(generic.typeParameters);
           if (!singleTypeParameter) return type;
           const types = [];
-          usage.properties.forEach((propUsage, name) => {
-            const genericPropertyType = checker.getTypeOfPropertyOfType(generic, name);
+          usage.properties.forEach((propUsage, name2) => {
+            const genericPropertyType = checker.getTypeOfPropertyOfType(generic, name2);
             Debug.assert(!!genericPropertyType, "generic should have all the properties of its reference.");
             types.push(...inferTypeParameters(genericPropertyType, combineFromUsage(propUsage), singleTypeParameter));
           });
@@ -190997,8 +190997,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             }
             break;
         }
-        function outputMethod(quotePreference2, signature, modifiers2, name, body2) {
-          const method = createSignatureDeclarationFromSignature(175, context, quotePreference2, signature, body2, name, modifiers2, optional2 && !!(preserveOptional & 1), enclosingDeclaration, importAdder);
+        function outputMethod(quotePreference2, signature, modifiers2, name2, body2) {
+          const method = createSignatureDeclarationFromSignature(175, context, quotePreference2, signature, body2, name2, modifiers2, optional2 && !!(preserveOptional & 1), enclosingDeclaration, importAdder);
           if (method) addClassElement(method);
         }
         function createModifiers() {
@@ -191059,7 +191059,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           );
         }
       }
-      function createSignatureDeclarationFromSignature(kind, context, quotePreference, signature, body, name, modifiers, optional2, enclosingDeclaration, importAdder) {
+      function createSignatureDeclarationFromSignature(kind, context, quotePreference, signature, body, name2, modifiers, optional2, enclosingDeclaration, importAdder) {
         const program = context.program;
         const checker = program.getTypeChecker();
         const scriptTarget = getEmitScriptTarget(program.getCompilerOptions());
@@ -191139,20 +191139,20 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         ) : void 0;
         const asteriskToken = signatureDeclaration.asteriskToken;
         if (isFunctionExpression2(signatureDeclaration)) {
-          return factory.updateFunctionExpression(signatureDeclaration, modifiers, signatureDeclaration.asteriskToken, tryCast(name, isIdentifier4), typeParameters, parameters, type, body ?? signatureDeclaration.body);
+          return factory.updateFunctionExpression(signatureDeclaration, modifiers, signatureDeclaration.asteriskToken, tryCast(name2, isIdentifier4), typeParameters, parameters, type, body ?? signatureDeclaration.body);
         }
         if (isArrowFunction3(signatureDeclaration)) {
           return factory.updateArrowFunction(signatureDeclaration, modifiers, typeParameters, parameters, type, signatureDeclaration.equalsGreaterThanToken, body ?? signatureDeclaration.body);
         }
         if (isMethodDeclaration2(signatureDeclaration)) {
-          return factory.updateMethodDeclaration(signatureDeclaration, modifiers, asteriskToken, name ?? factory.createIdentifier(""), questionToken, typeParameters, parameters, type, body);
+          return factory.updateMethodDeclaration(signatureDeclaration, modifiers, asteriskToken, name2 ?? factory.createIdentifier(""), questionToken, typeParameters, parameters, type, body);
         }
         if (isFunctionDeclaration4(signatureDeclaration)) {
-          return factory.updateFunctionDeclaration(signatureDeclaration, modifiers, signatureDeclaration.asteriskToken, tryCast(name, isIdentifier4), typeParameters, parameters, type, body ?? signatureDeclaration.body);
+          return factory.updateFunctionDeclaration(signatureDeclaration, modifiers, signatureDeclaration.asteriskToken, tryCast(name2, isIdentifier4), typeParameters, parameters, type, body ?? signatureDeclaration.body);
         }
         return void 0;
       }
-      function createSignatureDeclarationFromCallExpression(kind, context, importAdder, call, name, modifierFlags, contextNode) {
+      function createSignatureDeclarationFromCallExpression(kind, context, importAdder, call, name2, modifierFlags, contextNode) {
         const quotePreference = getQuotePreference(context.sourceFile, context.preferences);
         const scriptTarget = getEmitScriptTarget(context.program.getCompilerOptions());
         const tracker = getNoopSymbolTrackerWithResolver(context);
@@ -191200,7 +191200,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             return factory.createMethodDeclaration(
               modifiers,
               asteriskToken,
-              name,
+              name2,
               /*questionToken*/
               void 0,
               typeParameters,
@@ -191211,7 +191211,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           case 174:
             return factory.createMethodSignature(
               modifiers,
-              name,
+              name2,
               /*questionToken*/
               void 0,
               typeParameters,
@@ -191222,11 +191222,11 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               ) : type
             );
           case 263:
-            Debug.assert(typeof name === "string" || isIdentifier4(name), "Unexpected name");
+            Debug.assert(typeof name2 === "string" || isIdentifier4(name2), "Unexpected name");
             return factory.createFunctionDeclaration(
               modifiers,
               asteriskToken,
-              name,
+              name2,
               typeParameters,
               parameters,
               type,
@@ -191408,7 +191408,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return parameters;
       }
-      function createMethodImplementingSignatures(checker, context, enclosingDeclaration, signatures, name, optional2, modifiers, quotePreference, body) {
+      function createMethodImplementingSignatures(checker, context, enclosingDeclaration, signatures, name2, optional2, modifiers, quotePreference, body) {
         let maxArgsSignature = signatures[0];
         let minArgumentCount = signatures[0].minArgumentCount;
         let someSigHasRestParameter = false;
@@ -191457,7 +191457,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return createStubbedMethod(
           modifiers,
-          name,
+          name2,
           optional2,
           /*typeParameters*/
           void 0,
@@ -191473,12 +191473,12 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           return checker.typeToTypeNode(type, enclosingDeclaration, 1, 8, getNoopSymbolTrackerWithResolver(context));
         }
       }
-      function createStubbedMethod(modifiers, name, optional2, typeParameters, parameters, returnType, quotePreference, body) {
+      function createStubbedMethod(modifiers, name2, optional2, typeParameters, parameters, returnType, quotePreference, body) {
         return factory.createMethodDeclaration(
           modifiers,
           /*asteriskToken*/
           void 0,
-          name,
+          name2,
           optional2 ? factory.createToken(
             58
             /* QuestionToken */
@@ -191547,11 +191547,11 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function setJsonCompilerOptionValue(changeTracker, configFile2, optionName, optionValue) {
         setJsonCompilerOptionValues(changeTracker, configFile2, [[optionName, optionValue]]);
       }
-      function createJsonPropertyAssignment(name, initializer3) {
-        return factory.createPropertyAssignment(factory.createStringLiteral(name), initializer3);
+      function createJsonPropertyAssignment(name2, initializer3) {
+        return factory.createPropertyAssignment(factory.createStringLiteral(name2), initializer3);
       }
-      function findJsonProperty(obj, name) {
-        return find(obj.properties, (p) => isPropertyAssignment3(p) && !!p.name && isStringLiteral4(p.name) && p.name.text === name);
+      function findJsonProperty(obj, name2) {
+        return find(obj.properties, (p) => isPropertyAssignment3(p) && !!p.name && isStringLiteral4(p.name) && p.name.text === name2);
       }
       function tryGetAutoImportableReferenceFromTypeNode(importTypeNode, scriptTarget) {
         let symbols;
@@ -191570,8 +191570,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
                 void 0
               );
             }
-            const name = getNameForExportedSymbol(firstIdentifier.symbol, scriptTarget);
-            const qualifier = name !== firstIdentifier.text ? replaceFirstIdentifierOfEntityName(node.qualifier, factory.createIdentifier(name)) : node.qualifier;
+            const name2 = getNameForExportedSymbol(firstIdentifier.symbol, scriptTarget);
+            const qualifier = name2 !== firstIdentifier.text ? replaceFirstIdentifierOfEntityName(node.qualifier, factory.createIdentifier(name2)) : node.qualifier;
             symbols = append(symbols, firstIdentifier.symbol);
             const typeArguments = visitNodes2(node.typeArguments, visit, isTypeNode);
             return factory.createTypeReferenceNode(qualifier, typeArguments);
@@ -191584,11 +191584,11 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           );
         }
       }
-      function replaceFirstIdentifierOfEntityName(name, newIdentifier) {
-        if (name.kind === 80) {
+      function replaceFirstIdentifierOfEntityName(name2, newIdentifier) {
+        if (name2.kind === 80) {
           return newIdentifier;
         }
-        return factory.createQualifiedName(replaceFirstIdentifierOfEntityName(name.left, newIdentifier), name.right);
+        return factory.createQualifiedName(replaceFirstIdentifierOfEntityName(name2.left, newIdentifier), name2.right);
       }
       function importSymbols(importAdder, symbols) {
         symbols.forEach((s) => importAdder.addImportFromExportedSymbol(
@@ -191646,14 +191646,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return changeTracker.getChanges();
       }
-      function isConvertibleName(name) {
-        return isIdentifier4(name) || isStringLiteral4(name);
+      function isConvertibleName(name2) {
+        return isIdentifier4(name2) || isStringLiteral4(name2);
       }
       function isAcceptedDeclaration(node) {
         return isParameterPropertyDeclaration(node, node.parent) || isPropertyDeclaration2(node) || isPropertyAssignment3(node);
       }
-      function createPropertyName(name, originalName) {
-        return isIdentifier4(originalName) ? factory.createIdentifier(name) : factory.createStringLiteral(name);
+      function createPropertyName(name2, originalName) {
+        return isIdentifier4(originalName) ? factory.createIdentifier(name2) : factory.createStringLiteral(name2);
       }
       function createAccessorAccessExpression(fieldName, isStatic2, container) {
         const leftHead = isStatic2 ? container.name : factory.createThis();
@@ -191693,10 +191693,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             error: getLocaleSpecificMessage(Diagnostics.Can_only_convert_property_with_modifier)
           };
         }
-        const name = declaration.name.text;
-        const startWithUnderscore = startsWithUnderscore(name);
-        const fieldName = createPropertyName(startWithUnderscore ? name : getUniqueName(`_${name}`, file), declaration.name);
-        const accessorName = createPropertyName(startWithUnderscore ? getUniqueName(name.substring(1), file) : name, declaration.name);
+        const name2 = declaration.name.text;
+        const startWithUnderscore = startsWithUnderscore(name2);
+        const fieldName = createPropertyName(startWithUnderscore ? name2 : getUniqueName(`_${name2}`, file), declaration.name);
+        const accessorName = createPropertyName(startWithUnderscore ? getUniqueName(name2.substring(1), file) : name2, declaration.name);
         return {
           isStatic: hasStaticModifier(declaration),
           isReadonly: hasEffectiveReadonlyModifier(declaration),
@@ -192168,14 +192168,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         })
       });
       function getInfo19(sourceFile4, pos) {
-        const name = getTokenAtPosition(sourceFile4, pos);
-        if (!isIdentifier4(name)) return void 0;
-        const { parent: parent2 } = name;
+        const name2 = getTokenAtPosition(sourceFile4, pos);
+        if (!isIdentifier4(name2)) return void 0;
+        const { parent: parent2 } = name2;
         if (isImportEqualsDeclaration(parent2) && isExternalModuleReference(parent2.moduleReference)) {
-          return { importNode: parent2, name, moduleSpecifier: parent2.moduleReference.expression };
+          return { importNode: parent2, name: name2, moduleSpecifier: parent2.moduleReference.expression };
         } else if (isNamespaceImport3(parent2) && isImportDeclaration4(parent2.parent.parent)) {
           const importNode = parent2.parent.parent;
-          return { importNode, name, moduleSpecifier: importNode.moduleSpecifier };
+          return { importNode, name: name2, moduleSpecifier: importNode.moduleSpecifier };
         }
       }
       function doChange36(changes, sourceFile4, info, preferences) {
@@ -192320,8 +192320,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           const info = getInfo20(sourceFile4, span.start);
           if (!info) return void 0;
           const changes = ts_textChanges_exports.ChangeTracker.with(context, (t) => doChange39(t, sourceFile4, info));
-          const name = idText(info.container.name);
-          return [createCodeFixAction(fixId48, changes, [Diagnostics.Convert_0_to_mapped_object_type, name], fixId48, [Diagnostics.Convert_0_to_mapped_object_type, name])];
+          const name2 = idText(info.container.name);
+          return [createCodeFixAction(fixId48, changes, [Diagnostics.Convert_0_to_mapped_object_type, name2], fixId48, [Diagnostics.Convert_0_to_mapped_object_type, name2])];
         },
         fixIds: [fixId48],
         getAllCodeActions: (context) => codeFixAll(context, errorCodes61, (changes, diag2) => {
@@ -193611,11 +193611,11 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         return;
       }
       function getJSCompletionEntries(sourceFile4, position, uniqueNames, target, entries) {
-        getNameTable(sourceFile4).forEach((pos, name) => {
+        getNameTable(sourceFile4).forEach((pos, name2) => {
           if (pos === position) {
             return;
           }
-          const realName = unescapeLeadingUnderscores(name);
+          const realName = unescapeLeadingUnderscores(name2);
           if (!uniqueNames.has(realName) && isIdentifierText(realName, target)) {
             uniqueNames.add(realName);
             insertSorted(entries, {
@@ -193641,7 +193641,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           commitCharacters: []
         };
       }
-      function createCompletionEntry(symbol, sortText, replacementToken, contextToken, location3, position, sourceFile4, host, program, name, needsConvertPropertyAccess, origin, recommendedCompletion, propertyAccessToConvert, isJsxInitializer, importStatementCompletion, useSemicolons, options, preferences, completionKind, formatContext, isJsxIdentifierExpected, isRightOfOpenTag, includeSymbol) {
+      function createCompletionEntry(symbol, sortText, replacementToken, contextToken, location3, position, sourceFile4, host, program, name2, needsConvertPropertyAccess, origin, recommendedCompletion, propertyAccessToConvert, isJsxInitializer, importStatementCompletion, useSemicolons, options, preferences, completionKind, formatContext, isJsxIdentifierExpected, isRightOfOpenTag, includeSymbol) {
         var _a3, _b;
         let insertText;
         let filterText;
@@ -193656,9 +193656,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const insertQuestionDot = origin && originIsNullableMember(origin);
         const useBraces = origin && originIsSymbolMember(origin) || needsConvertPropertyAccess;
         if (origin && originIsThisType(origin)) {
-          insertText = needsConvertPropertyAccess ? `this${insertQuestionDot ? "?." : ""}[${quotePropertyName(sourceFile4, preferences, name)}]` : `this${insertQuestionDot ? "?." : "."}${name}`;
+          insertText = needsConvertPropertyAccess ? `this${insertQuestionDot ? "?." : ""}[${quotePropertyName(sourceFile4, preferences, name2)}]` : `this${insertQuestionDot ? "?." : "."}${name2}`;
         } else if ((useBraces || insertQuestionDot) && propertyAccessToConvert) {
-          insertText = useBraces ? needsConvertPropertyAccess ? `[${quotePropertyName(sourceFile4, preferences, name)}]` : `[${name}]` : name;
+          insertText = useBraces ? needsConvertPropertyAccess ? `[${quotePropertyName(sourceFile4, preferences, name2)}]` : `[${name2}]` : name2;
           if (insertQuestionDot || propertyAccessToConvert.questionDotToken) {
             insertText = `?.${insertText}`;
           }
@@ -193666,18 +193666,18 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           if (!dot) {
             return void 0;
           }
-          const end = startsWith(name, propertyAccessToConvert.name.text) ? propertyAccessToConvert.name.end : dot.end;
+          const end = startsWith(name2, propertyAccessToConvert.name.text) ? propertyAccessToConvert.name.end : dot.end;
           replacementSpan = createTextSpanFromBounds(dot.getStart(sourceFile4), end);
         }
         if (isJsxInitializer) {
-          if (insertText === void 0) insertText = name;
+          if (insertText === void 0) insertText = name2;
           insertText = `{${insertText}}`;
           if (typeof isJsxInitializer !== "boolean") {
             replacementSpan = createTextSpanFromNode(isJsxInitializer, sourceFile4);
           }
         }
         if (origin && originIsPromise(origin) && propertyAccessToConvert) {
-          if (insertText === void 0) insertText = name;
+          if (insertText === void 0) insertText = name2;
           const precedingToken = findPrecedingToken(propertyAccessToConvert.pos, sourceFile4);
           let awaitText = "";
           if (precedingToken && positionIsASICandidate(precedingToken.end, precedingToken.parent, sourceFile4)) {
@@ -193692,7 +193692,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         if (originIsResolvedExport(origin)) {
           sourceDisplay = [textPart(origin.moduleSpecifier)];
           if (importStatementCompletion) {
-            ({ insertText, replacementSpan } = getInsertTextAndReplacementSpanForImportCompletion(name, importStatementCompletion, origin, useSemicolons, sourceFile4, program, preferences));
+            ({ insertText, replacementSpan } = getInsertTextAndReplacementSpanForImportCompletion(name2, importStatementCompletion, origin, useSemicolons, sourceFile4, program, preferences));
             isSnippet = preferences.includeCompletionsWithSnippetText ? true : void 0;
           }
         }
@@ -193712,7 +193712,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             program,
             options,
             preferences,
-            name,
+            name2,
             symbol,
             location3,
             position,
@@ -193732,7 +193732,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         if (origin && originIsObjectLiteralMethod(origin)) {
           ({ insertText, isSnippet, labelDetails } = origin);
           if (!preferences.useLabelDetailsInCompletionEntries) {
-            name = name + labelDetails.detail;
+            name2 = name2 + labelDetails.detail;
             labelDetails = void 0;
           }
           source = "ObjectLiteralMethodSnippet/";
@@ -193743,14 +193743,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           const type = typeChecker.getTypeOfSymbolAtLocation(symbol, location3);
           if (preferences.jsxAttributeCompletionStyle === "auto" && !(type.flags & 8448) && !(type.flags & 134217728 && find(type.types, (type2) => !!(type2.flags & 8448)))) {
             if (type.flags & 12583968 || type.flags & 134217728 && every(type.types, (type2) => !!(type2.flags & (12583968 | 4) || isStringAndEmptyAnonymousObjectIntersection(type2)))) {
-              insertText = `${escapeSnippetText(name)}=${quote(sourceFile4, preferences, "$1")}`;
+              insertText = `${escapeSnippetText(name2)}=${quote(sourceFile4, preferences, "$1")}`;
               isSnippet = true;
             } else {
               useBraces2 = true;
             }
           }
           if (useBraces2) {
-            insertText = `${escapeSnippetText(name)}={$1}`;
+            insertText = `${escapeSnippetText(name2)}={$1}`;
             isSnippet = true;
           }
         }
@@ -193764,26 +193764,26 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const parentNamedImportOrExport = findAncestor(location3, isNamedImportsOrExports);
         if (parentNamedImportOrExport) {
           const languageVersion = getEmitScriptTarget(host.getCompilationSettings());
-          if (!isIdentifierText(name, languageVersion)) {
-            insertText = quotePropertyName(sourceFile4, preferences, name);
+          if (!isIdentifierText(name2, languageVersion)) {
+            insertText = quotePropertyName(sourceFile4, preferences, name2);
             if (parentNamedImportOrExport.kind === 276) {
               scanner.setText(sourceFile4.text);
               scanner.resetTokenState(position);
               if (!(scanner.scan() === 130 && scanner.scan() === 80)) {
-                insertText += " as " + generateIdentifierForArbitraryString(name, languageVersion);
+                insertText += " as " + generateIdentifierForArbitraryString(name2, languageVersion);
               }
             }
           } else if (parentNamedImportOrExport.kind === 276) {
-            const possibleToken = stringToToken(name);
+            const possibleToken = stringToToken(name2);
             if (possibleToken && (possibleToken === 135 || isNonContextualKeyword(possibleToken))) {
-              insertText = `${name} as ${name}_`;
+              insertText = `${name2} as ${name2}_`;
             }
           }
         }
         const kind = ts_SymbolDisplay_exports.getSymbolKind(typeChecker, symbol, location3);
         const commitCharacters = kind === "warning" || kind === "string" ? [] : void 0;
         return {
-          name,
+          name: name2,
           kind,
           kindModifiers: ts_SymbolDisplay_exports.getSymbolModifiers(typeChecker, symbol),
           sortText,
@@ -193827,14 +193827,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const memberFlags = 106500 & 900095;
         return !!(symbol.flags & memberFlags) && (isClassLike(location3) || location3.parent && location3.parent.parent && isClassElement(location3.parent) && location3 === location3.parent.name && location3.parent.getLastToken(sourceFile4) === location3.parent.name && isClassLike(location3.parent.parent) || location3.parent && isSyntaxList(location3) && isClassLike(location3.parent));
       }
-      function getEntryForMemberCompletion(host, program, options, preferences, name, symbol, location3, position, contextToken, formatContext) {
+      function getEntryForMemberCompletion(host, program, options, preferences, name2, symbol, location3, position, contextToken, formatContext) {
         const classLikeDeclaration = findAncestor(location3, isClassLike);
         if (!classLikeDeclaration) {
           return void 0;
         }
         let isSnippet;
-        let insertText = name;
-        const filterText = name;
+        let insertText = name2;
+        const filterText = name2;
         const checker = program.getTypeChecker();
         const sourceFile4 = location3.getSourceFile();
         const printer = createSnippetPrinter({
@@ -193983,9 +193983,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return void 0;
       }
-      function getEntryForObjectLiteralMethodCompletion(symbol, name, enclosingDeclaration, program, host, options, preferences, formatContext) {
+      function getEntryForObjectLiteralMethodCompletion(symbol, name2, enclosingDeclaration, program, host, options, preferences, formatContext) {
         const isSnippet = preferences.includeCompletionsWithSnippetText || void 0;
-        let insertText = name;
+        let insertText = name2;
         const sourceFile4 = enclosingDeclaration.getSourceFile();
         const method = createObjectLiteralMethod(symbol, enclosingDeclaration, sourceFile4, program, host, preferences);
         if (!method) {
@@ -194039,7 +194039,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         const checker = program.getTypeChecker();
         const declaration = declarations[0];
-        const name = getSynthesizedDeepClone(
+        const name2 = getSynthesizedDeepClone(
           getNameOfDeclaration(declaration),
           /*includeTrivia*/
           false
@@ -194122,7 +194122,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               void 0,
               /*asteriskToken*/
               void 0,
-              name,
+              name2,
               /*questionToken*/
               void 0,
               /*typeParameters*/
@@ -194296,7 +194296,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         };
         return unresolvedOrigin;
       }
-      function getInsertTextAndReplacementSpanForImportCompletion(name, importStatementCompletion, origin, useSemicolons, sourceFile4, program, preferences) {
+      function getInsertTextAndReplacementSpanForImportCompletion(name2, importStatementCompletion, origin, useSemicolons, sourceFile4, program, preferences) {
         const replacementSpan = importStatementCompletion.replacementSpan;
         const quotedModuleSpecifier = escapeSnippetText(quote(sourceFile4, preferences, origin.moduleSpecifier));
         const exportKind = origin.isDefaultExport ? 1 : origin.exportName === "export=" ? 2 : 0;
@@ -194320,20 +194320,20 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const suffix = useSemicolons ? ";" : "";
         switch (importKind) {
           case 3:
-            return { replacementSpan, insertText: `import${topLevelTypeOnlyText}${escapeSnippetText(name)}${tabStop} = require(${quotedModuleSpecifier})${suffix}` };
+            return { replacementSpan, insertText: `import${topLevelTypeOnlyText}${escapeSnippetText(name2)}${tabStop} = require(${quotedModuleSpecifier})${suffix}` };
           case 1:
-            return { replacementSpan, insertText: `import${topLevelTypeOnlyText}${escapeSnippetText(name)}${tabStop} from ${quotedModuleSpecifier}${suffix}` };
+            return { replacementSpan, insertText: `import${topLevelTypeOnlyText}${escapeSnippetText(name2)}${tabStop} from ${quotedModuleSpecifier}${suffix}` };
           case 2:
-            return { replacementSpan, insertText: `import${topLevelTypeOnlyText}* as ${escapeSnippetText(name)} from ${quotedModuleSpecifier}${suffix}` };
+            return { replacementSpan, insertText: `import${topLevelTypeOnlyText}* as ${escapeSnippetText(name2)} from ${quotedModuleSpecifier}${suffix}` };
           case 0:
-            return { replacementSpan, insertText: `import${topLevelTypeOnlyText}{ ${importSpecifierTypeOnlyText}${escapeSnippetText(name)}${tabStop} } from ${quotedModuleSpecifier}${suffix}` };
+            return { replacementSpan, insertText: `import${topLevelTypeOnlyText}{ ${importSpecifierTypeOnlyText}${escapeSnippetText(name2)}${tabStop} } from ${quotedModuleSpecifier}${suffix}` };
         }
       }
-      function quotePropertyName(sourceFile4, preferences, name) {
-        if (/^\d+$/.test(name)) {
-          return name;
+      function quotePropertyName(sourceFile4, preferences, name2) {
+        if (/^\d+$/.test(name2)) {
+          return name2;
         }
-        return quote(sourceFile4, preferences, name);
+        return quote(sourceFile4, preferences, name2);
       }
       function isRecommendedCompletionMatch(localSymbol, recommendedCompletion, checker) {
         return localSymbol === recommendedCompletion || !!(localSymbol.flags & 1048576) && checker.getExportSymbolOfSymbol(localSymbol) === recommendedCompletion;
@@ -194368,7 +194368,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           if (!isTypeOnlyLocation && isInJSFile(sourceFile4) && symbolAppearsToBeTypeOnly(symbol)) {
             continue;
           }
-          const { name, needsConvertPropertyAccess } = info;
+          const { name: name2, needsConvertPropertyAccess } = info;
           const originalSortText = (symbolToSortTextMap == null ? void 0 : symbolToSortTextMap[getSymbolId(symbol)]) ?? SortText.LocationPriority;
           const sortText = isDeprecated(symbol, typeChecker) ? SortText.Deprecated(originalSortText) : originalSortText;
           const entry = createCompletionEntry(
@@ -194381,7 +194381,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             sourceFile4,
             host,
             program,
-            name,
+            name2,
             needsConvertPropertyAccess,
             origin,
             recommendedCompletion,
@@ -194401,7 +194401,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             continue;
           }
           const shouldShadowLaterSymbols = (!origin || originIsTypeOnlyAlias(origin)) && !(symbol.parent === void 0 && !some(symbol.declarations, (d) => d.getSourceFile() === location3.getSourceFile()));
-          uniques.set(name, shouldShadowLaterSymbols);
+          uniques.set(name2, shouldShadowLaterSymbols);
           insertSorted(
             entries,
             entry,
@@ -194414,8 +194414,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         log("getCompletionsAtPosition: getCompletionEntriesFromSymbols: " + (timestamp() - start));
         return {
-          has: (name) => uniques.has(name),
-          add: (name) => uniques.set(name, true)
+          has: (name2) => uniques.has(name2),
+          add: (name2) => uniques.set(name2, true)
         };
         function shouldIncludeSymbol(symbol, symbolToSortTextMap2) {
           var _a3;
@@ -194493,11 +194493,11 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             break;
           }
           if (isLabeledStatement(current)) {
-            const name = current.label.text;
-            if (!uniques.has(name)) {
-              uniques.set(name, true);
+            const name2 = current.label.text;
+            if (!uniques.has(name2)) {
+              uniques.set(name2, true);
               entries.push({
-                name,
+                name: name2,
                 kindModifiers: "",
                 kind: "label",
                 sortText: SortText.LocationPriority
@@ -194559,10 +194559,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function getCompletionEntryDetails(program, log, sourceFile4, position, entryId, host, formatContext, preferences, cancellationToken) {
         const typeChecker = program.getTypeChecker();
         const compilerOptions = program.getCompilerOptions();
-        const { name, source, data } = entryId;
+        const { name: name2, source, data } = entryId;
         const { previousToken, contextToken } = getRelevantTokens(position, sourceFile4);
         if (isInString(sourceFile4, position, previousToken)) {
-          return ts_Completions_StringCompletions_exports.getStringLiteralCompletionDetails(name, sourceFile4, position, previousToken, program, host, cancellationToken, preferences);
+          return ts_Completions_StringCompletions_exports.getStringLiteralCompletionDetails(name2, sourceFile4, position, previousToken, program, host, cancellationToken, preferences);
         }
         const symbolCompletion = getSymbolCompletionFromEntryId(program, log, sourceFile4, position, entryId, host, preferences);
         switch (symbolCompletion.type) {
@@ -194570,14 +194570,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             const { request } = symbolCompletion;
             switch (request.kind) {
               case 1:
-                return ts_JsDoc_exports.getJSDocTagNameCompletionDetails(name);
+                return ts_JsDoc_exports.getJSDocTagNameCompletionDetails(name2);
               case 2:
-                return ts_JsDoc_exports.getJSDocTagCompletionDetails(name);
+                return ts_JsDoc_exports.getJSDocTagCompletionDetails(name2);
               case 3:
-                return ts_JsDoc_exports.getJSDocParameterNameCompletionDetails(name);
+                return ts_JsDoc_exports.getJSDocParameterNameCompletionDetails(name2);
               case 4:
-                return some(request.keywordCompletions, (c) => c.name === name) ? createSimpleDetails(
-                  name,
+                return some(request.keywordCompletions, (c) => c.name === name2) ? createSimpleDetails(
+                  name2,
                   "keyword",
                   5
                   /* keyword */
@@ -194588,7 +194588,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           }
           case "symbol": {
             const { symbol, location: location3, contextToken: contextToken2, origin, previousToken: previousToken2 } = symbolCompletion;
-            const { codeActions, sourceDisplay } = getCompletionEntryCodeActionsAndSourceDisplay(name, location3, contextToken2, origin, symbol, program, host, compilerOptions, sourceFile4, position, previousToken2, formatContext, preferences, data, source, cancellationToken);
+            const { codeActions, sourceDisplay } = getCompletionEntryCodeActionsAndSourceDisplay(name2, location3, contextToken2, origin, symbol, program, host, compilerOptions, sourceFile4, position, previousToken2, formatContext, preferences, data, source, cancellationToken);
             const symbolName2 = originIsComputedPropertyName(origin) ? origin.symbolName : symbol.name;
             return createCompletionDetailsForSymbol(symbol, symbolName2, typeChecker, sourceFile4, location3, cancellationToken, codeActions, sourceDisplay);
           }
@@ -194626,12 +194626,12 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
                 sourceDisplay: void 0,
                 codeActions: [{
                   changes,
-                  description: diagnosticToString([Diagnostics.Includes_imports_of_types_referenced_by_0, name])
+                  description: diagnosticToString([Diagnostics.Includes_imports_of_types_referenced_by_0, name2])
                 }]
               };
             }
             return {
-              name,
+              name: name2,
               kind: "",
               kindModifiers: "",
               displayParts: [],
@@ -194639,8 +194639,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             };
           }
           case "none":
-            return allKeywordsCompletions().some((c) => c.name === name) ? createSimpleDetails(
-              name,
+            return allKeywordsCompletions().some((c) => c.name === name2) ? createSimpleDetails(
+              name2,
               "keyword",
               5
               /* keyword */
@@ -194649,10 +194649,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             Debug.assertNever(symbolCompletion);
         }
       }
-      function createSimpleDetails(name, kind, kind2) {
-        return createCompletionDetails(name, "", kind, [displayPart(name, kind2)]);
+      function createSimpleDetails(name2, kind, kind2) {
+        return createCompletionDetails(name2, "", kind, [displayPart(name2, kind2)]);
       }
-      function createCompletionDetailsForSymbol(symbol, name, checker, sourceFile4, location3, cancellationToken, codeActions, sourceDisplay) {
+      function createCompletionDetailsForSymbol(symbol, name2, checker, sourceFile4, location3, cancellationToken, codeActions, sourceDisplay) {
         const { displayParts, documentation, symbolKind, tags } = checker.runWithCancellationToken(cancellationToken, (checker2) => ts_SymbolDisplay_exports.getSymbolDisplayPartsDocumentationAndSymbolKind(
           checker2,
           symbol,
@@ -194662,12 +194662,12 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           7
           /* All */
         ));
-        return createCompletionDetails(name, ts_SymbolDisplay_exports.getSymbolModifiers(checker, symbol), symbolKind, displayParts, documentation, tags, codeActions, sourceDisplay);
+        return createCompletionDetails(name2, ts_SymbolDisplay_exports.getSymbolModifiers(checker, symbol), symbolKind, displayParts, documentation, tags, codeActions, sourceDisplay);
       }
-      function createCompletionDetails(name, kindModifiers, kind, displayParts, documentation, tags, codeActions, source) {
-        return { name, kindModifiers, kind, displayParts, documentation, tags, codeActions, source, sourceDisplay: source };
+      function createCompletionDetails(name2, kindModifiers, kind, displayParts, documentation, tags, codeActions, source) {
+        return { name: name2, kindModifiers, kind, displayParts, documentation, tags, codeActions, source, sourceDisplay: source };
       }
-      function getCompletionEntryCodeActionsAndSourceDisplay(name, location3, contextToken, origin, symbol, program, host, compilerOptions, sourceFile4, position, previousToken, formatContext, preferences, data, source, cancellationToken) {
+      function getCompletionEntryCodeActionsAndSourceDisplay(name2, location3, contextToken, origin, symbol, program, host, compilerOptions, sourceFile4, position, previousToken, formatContext, preferences, data, source, cancellationToken) {
         if (data == null ? void 0 : data.moduleSpecifier) {
           if (previousToken && getImportStatementCompletionInfo(contextToken || previousToken, sourceFile4).replacementSpan) {
             return { codeActions: void 0, sourceDisplay: [textPart(data.moduleSpecifier)] };
@@ -194679,7 +194679,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             program,
             compilerOptions,
             preferences,
-            name,
+            name2,
             symbol,
             location3,
             position,
@@ -194702,7 +194702,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               sourceDisplay: void 0,
               codeActions: [{
                 changes,
-                description: (importAdder == null ? void 0 : importAdder.hasFixes()) ? diagnosticToString([Diagnostics.Includes_imports_of_types_referenced_by_0, name]) : diagnosticToString([Diagnostics.Update_modifiers_of_0, name])
+                description: (importAdder == null ? void 0 : importAdder.hasFixes()) ? diagnosticToString([Diagnostics.Includes_imports_of_types_referenced_by_0, name2]) : diagnosticToString([Diagnostics.Update_modifiers_of_0, name2])
               }]
             };
           }
@@ -194729,7 +194729,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               sourceDisplay: void 0,
               codeActions: [{
                 changes,
-                description: diagnosticToString([Diagnostics.Add_missing_comma_for_object_member_completion_0, name])
+                description: diagnosticToString([Diagnostics.Add_missing_comma_for_object_member_completion_0, name2])
               }]
             };
           }
@@ -194746,7 +194746,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           moduleSymbol,
           data == null ? void 0 : data.exportMapKey,
           sourceFile4,
-          name,
+          name2,
           isJsxOpeningTagName,
           host,
           program,
@@ -195571,10 +195571,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             if (!displayName) {
               return;
             }
-            const { name } = displayName;
+            const { name: name2 } = displayName;
             const entryProps = getEntryForObjectLiteralMethodCompletion(
               member,
-              name,
+              name2,
               enclosingDeclaration,
               program,
               host,
@@ -195885,10 +195885,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           const localsContainer = findAncestor(namedExports, or(isSourceFile, isModuleDeclaration));
           completionKind = 5;
           isNewIdentifierLocation = false;
-          (_a3 = localsContainer.locals) == null ? void 0 : _a3.forEach((symbol, name) => {
+          (_a3 = localsContainer.locals) == null ? void 0 : _a3.forEach((symbol, name2) => {
             var _a22, _b;
             symbols.push(symbol);
-            if ((_b = (_a22 = localsContainer.symbol) == null ? void 0 : _a22.exports) == null ? void 0 : _b.has(name)) {
+            if ((_b = (_a22 = localsContainer.symbol) == null ? void 0 : _a22.exports) == null ? void 0 : _b.has(name2)) {
               symbolToSortTextMap[getSymbolId(symbol)] = SortText.OptionalMember;
             }
           });
@@ -196179,8 +196179,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
                 existingName = m.propertyName.escapedText;
               }
             } else {
-              const name = getNameOfDeclaration(m);
-              existingName = name && isPropertyNameLiteral(name) ? getEscapedTextOfIdentifierOrLiteral(name) : void 0;
+              const name2 = getNameOfDeclaration(m);
+              existingName = name2 && isPropertyNameLiteral(name2) ? getEscapedTextOfIdentifierOrLiteral(name2) : void 0;
             }
             if (existingName !== void 0) {
               existingMemberNames.add(existingName);
@@ -196235,8 +196235,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             );
             if (displayName) {
               const originalSortText = symbolToSortTextMap[symbolId] ?? SortText.LocationPriority;
-              const { name } = displayName;
-              symbolToSortTextMap[symbolId] = SortText.ObjectLiteralProperty(originalSortText, name);
+              const { name: name2 } = displayName;
+              symbolToSortTextMap[symbolId] = SortText.ObjectLiteralProperty(originalSortText, name2);
             }
           }
         }
@@ -196346,7 +196346,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return { contextToken: previousToken, previousToken };
       }
-      function getAutoImportSymbolFromCompletionEntryData(name, data, program, host) {
+      function getAutoImportSymbolFromCompletionEntryData(name2, data, program, host) {
         const containingProgram = data.isPackageJsonImport ? host.getPackageJsonAutoImportProvider() : program;
         const checker = containingProgram.getTypeChecker();
         const moduleSymbol = data.ambientModuleName ? checker.tryFindAmbientModule(data.ambientModuleName) : data.fileName ? checker.getMergedSymbol(Debug.checkDefined(containingProgram.getSourceFile(data.fileName)).symbol) : void 0;
@@ -196355,19 +196355,19 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         if (!symbol) return void 0;
         const isDefaultExport = data.exportName === "default";
         symbol = isDefaultExport && getLocalSymbolForExportDefault(symbol) || symbol;
-        return { symbol, origin: completionEntryDataToSymbolOriginInfo(data, name, moduleSymbol) };
+        return { symbol, origin: completionEntryDataToSymbolOriginInfo(data, name2, moduleSymbol) };
       }
       function getCompletionEntryDisplayNameForSymbol(symbol, target, origin, kind, jsxIdentifierExpected) {
         if (originIsIgnore(origin)) {
           return void 0;
         }
-        const name = originIncludesSymbolName(origin) ? origin.symbolName : symbol.name;
-        if (name === void 0 || symbol.flags & 1536 && isSingleOrDoubleQuote(name.charCodeAt(0)) || isKnownSymbol(symbol)) {
+        const name2 = originIncludesSymbolName(origin) ? origin.symbolName : symbol.name;
+        if (name2 === void 0 || symbol.flags & 1536 && isSingleOrDoubleQuote(name2.charCodeAt(0)) || isKnownSymbol(symbol)) {
           return void 0;
         }
-        const validNameResult = { name, needsConvertPropertyAccess: false };
+        const validNameResult = { name: name2, needsConvertPropertyAccess: false };
         if (isIdentifierText(
-          name,
+          name2,
           target,
           jsxIdentifierExpected ? 1 : 0
           /* Standard */
@@ -196375,16 +196375,16 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           return validNameResult;
         }
         if (symbol.flags & 2097152) {
-          return { name, needsConvertPropertyAccess: true };
+          return { name: name2, needsConvertPropertyAccess: true };
         }
         switch (kind) {
           case 3:
             return originIsComputedPropertyName(origin) ? { name: origin.symbolName, needsConvertPropertyAccess: false } : void 0;
           case 0:
-            return { name: JSON.stringify(name), needsConvertPropertyAccess: false };
+            return { name: JSON.stringify(name2), needsConvertPropertyAccess: false };
           case 2:
           case 1:
-            return name.charCodeAt(0) === 32 ? void 0 : { name, needsConvertPropertyAccess: true };
+            return name2.charCodeAt(0) === 32 ? void 0 : { name: name2, needsConvertPropertyAccess: true };
           case 5:
           case 4:
             return validNameResult;
@@ -197030,23 +197030,23 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             return Debug.assertNever(completion);
         }
       }
-      function getStringLiteralCompletionDetails(name, sourceFile4, position, contextToken, program, host, cancellationToken, preferences) {
+      function getStringLiteralCompletionDetails(name2, sourceFile4, position, contextToken, program, host, cancellationToken, preferences) {
         if (!contextToken || !isStringLiteralLike3(contextToken)) return void 0;
         const completions = getStringLiteralCompletionEntries(sourceFile4, contextToken, position, program, host, preferences);
-        return completions && stringLiteralCompletionDetails(name, contextToken, completions, sourceFile4, program.getTypeChecker(), cancellationToken);
+        return completions && stringLiteralCompletionDetails(name2, contextToken, completions, sourceFile4, program.getTypeChecker(), cancellationToken);
       }
-      function stringLiteralCompletionDetails(name, location3, completion, sourceFile4, checker, cancellationToken) {
+      function stringLiteralCompletionDetails(name2, location3, completion, sourceFile4, checker, cancellationToken) {
         switch (completion.kind) {
           case 0: {
-            const match2 = find(completion.paths, (p) => p.name === name);
-            return match2 && createCompletionDetails(name, kindModifiersFromExtension(match2.extension), match2.kind, [textPart(name)]);
+            const match2 = find(completion.paths, (p) => p.name === name2);
+            return match2 && createCompletionDetails(name2, kindModifiersFromExtension(match2.extension), match2.kind, [textPart(name2)]);
           }
           case 1: {
-            const match2 = find(completion.symbols, (s) => s.name === name);
+            const match2 = find(completion.symbols, (s) => s.name === name2);
             return match2 && createCompletionDetailsForSymbol(match2, match2.name, checker, sourceFile4, location3, cancellationToken);
           }
           case 2:
-            return find(completion.types, (t) => t.value === name) ? createCompletionDetails(name, "", "string", [textPart(name)]) : void 0;
+            return find(completion.types, (t) => t.value === name2) ? createCompletionDetails(name2, "", "string", [textPart(name2)]) : void 0;
           default:
             return Debug.assertNever(completion);
         }
@@ -197054,7 +197054,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function convertPathCompletions(pathCompletions) {
         const isGlobalCompletion = false;
         const isNewIdentifierLocation = true;
-        const entries = pathCompletions.map(({ name, kind, span, extension }) => ({ name, kind, kindModifiers: kindModifiersFromExtension(extension), sortText: SortText.LocationPriority, replacementSpan: span }));
+        const entries = pathCompletions.map(({ name: name2, kind, span, extension }) => ({ name: name2, kind, kindModifiers: kindModifiersFromExtension(extension), sortText: SortText.LocationPriority, replacementSpan: span }));
         return {
           isGlobalCompletion,
           isMemberCompletion: false,
@@ -197307,12 +197307,12 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         type = skipConstraint(type);
         return type.isUnion() ? flatMap(type.types, (t) => getStringLiteralTypes(t, uniques)) : type.isStringLiteral() && !(type.flags & 32768) && addToSeen(uniques, type.value) ? [type] : emptyArray;
       }
-      function nameAndKind(name, kind, extension) {
-        return { name, kind, extension };
+      function nameAndKind(name2, kind, extension) {
+        return { name: name2, kind, extension };
       }
-      function directoryResult(name) {
+      function directoryResult(name2) {
         return nameAndKind(
-          name,
+          name2,
           "directory",
           /*extension*/
           void 0
@@ -197321,7 +197321,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function addReplacementSpans(text, textStart, names) {
         const span = getDirectoryFragmentTextSpan(text, textStart);
         const wholeSpan = text.length === 0 ? void 0 : createTextSpan(textStart, text.length);
-        return names.map(({ name, kind, extension }) => name.includes(directorySeparator) || name.includes(altDirectorySeparator) ? { name, kind, extension, span: wholeSpan } : { name, kind, extension, span });
+        return names.map(({ name: name2, kind, extension }) => name2.includes(directorySeparator) || name2.includes(altDirectorySeparator) ? { name: name2, kind, extension, span: wholeSpan } : { name: name2, kind, extension, span });
       }
       function getStringLiteralCompletionsFromModuleNames(sourceFile4, node, program, host, preferences) {
         return addReplacementSpans(node.text, node.getStart(sourceFile4) + 1, getStringLiteralCompletionsFromModuleNamesWorker(sourceFile4, node, program, host, preferences));
@@ -197375,9 +197375,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       }
       function getSupportedExtensionsForModuleResolution(compilerOptions, typeChecker) {
         const ambientModulesExtensions = !typeChecker ? [] : mapDefined(typeChecker.getAmbientModules(), (module22) => {
-          const name = module22.name.slice(1, -1);
-          if (!name.startsWith("*.") || name.includes("/")) return;
-          return name.slice(1);
+          const name2 = module22.name.slice(1, -1);
+          if (!name2.startsWith("*.") || name2.includes("/")) return;
+          return name2.slice(1);
         });
         const extensions = [...getSupportedExtensions(compilerOptions), ambientModulesExtensions];
         const moduleResolution = getEmitModuleResolutionKind(compilerOptions);
@@ -197461,14 +197461,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             if (exclude && comparePaths(filePath, exclude, scriptDirectory, ignoreCase) === 0) {
               continue;
             }
-            const { name, extension } = getFilenameWithExtensionOption(
+            const { name: name2, extension } = getFilenameWithExtensionOption(
               getBaseFileName(filePath),
               program,
               extensionOptions,
               /*isExportsOrImportsWildcard*/
               false
             );
-            result.add(nameAndKind(name, "script", extension));
+            result.add(nameAndKind(name2, "script", extension));
           }
         }
         const directories = tryGetDirectories(host, baseDirectory);
@@ -197482,13 +197482,13 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return result;
       }
-      function getFilenameWithExtensionOption(name, program, extensionOptions, isExportsOrImportsWildcard) {
-        const nonJsResult = ts_moduleSpecifiers_exports.tryGetRealFileNameForNonJsDeclarationFileName(name);
+      function getFilenameWithExtensionOption(name2, program, extensionOptions, isExportsOrImportsWildcard) {
+        const nonJsResult = ts_moduleSpecifiers_exports.tryGetRealFileNameForNonJsDeclarationFileName(name2);
         if (nonJsResult) {
           return { name: nonJsResult, extension: tryGetExtensionFromPath2(nonJsResult) };
         }
         if (extensionOptions.referenceKind === 0) {
-          return { name, extension: tryGetExtensionFromPath2(name) };
+          return { name: name2, extension: tryGetExtensionFromPath2(name2) };
         }
         let allowedEndings = ts_moduleSpecifiers_exports.getModuleSpecifierPreferences(
           { importModuleSpecifierEnding: extensionOptions.endingPreference },
@@ -197503,13 +197503,13 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           );
         }
         if (allowedEndings[0] === 3) {
-          if (fileExtensionIsOneOf(name, supportedTSImplementationExtensions)) {
-            return { name, extension: tryGetExtensionFromPath2(name) };
+          if (fileExtensionIsOneOf(name2, supportedTSImplementationExtensions)) {
+            return { name: name2, extension: tryGetExtensionFromPath2(name2) };
           }
-          const outputExtension2 = ts_moduleSpecifiers_exports.tryGetJSExtensionForFile(name, program.getCompilerOptions());
-          return outputExtension2 ? { name: changeExtension(name, outputExtension2), extension: outputExtension2 } : { name, extension: tryGetExtensionFromPath2(name) };
+          const outputExtension2 = ts_moduleSpecifiers_exports.tryGetJSExtensionForFile(name2, program.getCompilerOptions());
+          return outputExtension2 ? { name: changeExtension(name2, outputExtension2), extension: outputExtension2 } : { name: name2, extension: tryGetExtensionFromPath2(name2) };
         }
-        if (!isExportsOrImportsWildcard && (allowedEndings[0] === 0 || allowedEndings[0] === 1) && fileExtensionIsOneOf(name, [
+        if (!isExportsOrImportsWildcard && (allowedEndings[0] === 0 || allowedEndings[0] === 1) && fileExtensionIsOneOf(name2, [
           ".js",
           ".jsx",
           ".ts",
@@ -197517,10 +197517,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           ".d.ts"
           /* Dts */
         ])) {
-          return { name: removeFileExtension(name), extension: tryGetExtensionFromPath2(name) };
+          return { name: removeFileExtension(name2), extension: tryGetExtensionFromPath2(name2) };
         }
-        const outputExtension = ts_moduleSpecifiers_exports.tryGetJSExtensionForFile(name, program.getCompilerOptions());
-        return outputExtension ? { name: changeExtension(name, outputExtension), extension: outputExtension } : { name, extension: tryGetExtensionFromPath2(name) };
+        const outputExtension = ts_moduleSpecifiers_exports.tryGetJSExtensionForFile(name2, program.getCompilerOptions());
+        return outputExtension ? { name: changeExtension(name2, outputExtension), extension: outputExtension } : { name: name2, extension: tryGetExtensionFromPath2(name2) };
       }
       function addCompletionEntriesFromPaths(result, fragment, baseDirectory, extensionOptions, program, host, moduleSpecifierResolutionHost, paths) {
         const getPatternsForKey = (key) => paths[key];
@@ -197567,7 +197567,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             if (typeof pathPattern === "string" || matchedPath === void 0 || comparePaths2(keyWithoutLeadingDotSlash, matchedPath) !== 1) {
               pathResults.push({
                 matchedPattern: isMatch,
-                results: getCompletionsForPathMapping(keyWithoutLeadingDotSlash, patterns, fragment, baseDirectory, extensionOptions, isExports, isImports, program, host, moduleSpecifierResolutionHost).map(({ name, kind, extension }) => nameAndKind(name, kind, extension))
+                results: getCompletionsForPathMapping(keyWithoutLeadingDotSlash, patterns, fragment, baseDirectory, extensionOptions, isExports, isImports, program, host, moduleSpecifierResolutionHost).map(({ name: name2, kind, extension }) => nameAndKind(name2, kind, extension))
               });
             }
           }
@@ -197776,12 +197776,12 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             /* directory */
           ) : flatMap(patterns, (pattern) => {
             var _a3;
-            return (_a3 = getModulesForPathsPattern("", packageDirectory, pattern, extensionOptions, isExports, isImports, program, host, moduleSpecifierResolutionHost)) == null ? void 0 : _a3.map(({ name, ...rest }) => ({ name: parsedPath.prefix + name + parsedPath.suffix, ...rest }));
+            return (_a3 = getModulesForPathsPattern("", packageDirectory, pattern, extensionOptions, isExports, isImports, program, host, moduleSpecifierResolutionHost)) == null ? void 0 : _a3.map(({ name: name2, ...rest }) => ({ name: parsedPath.prefix + name2 + parsedPath.suffix, ...rest }));
           });
         }
         return flatMap(patterns, (pattern) => getModulesForPathsPattern(remainingFragment, packageDirectory, pattern, extensionOptions, isExports, isImports, program, host, moduleSpecifierResolutionHost));
-        function justPathMappingName(name, kind) {
-          return startsWith(name, fragment) ? [{ name: removeTrailingDirectorySeparator(name), kind, extension: void 0 }] : emptyArray;
+        function justPathMappingName(name2, kind) {
+          return startsWith(name2, fragment) ? [{ name: removeTrailingDirectorySeparator(name2), kind, extension: void 0 }] : emptyArray;
         }
       }
       function getModulesForPathsPattern(fragment, packageDirectory, pattern, extensionOptions, isExports, isImports, program, host, moduleSpecifierResolutionHost) {
@@ -197847,8 +197847,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               if (containsSlash(trimmedWithPattern)) {
                 return directoryResult(getPathComponents(removeLeadingDirectorySeparator(trimmedWithPattern))[1]);
               }
-              const { name, extension } = getFilenameWithExtensionOption(trimmedWithPattern, program, extensionOptions, isExportsOrImportsWildcard);
-              return nameAndKind(name, "script", extension);
+              const { name: name2, extension } = getFilenameWithExtensionOption(trimmedWithPattern, program, extensionOptions, isExportsOrImportsWildcard);
+              return nameAndKind(name2, "script", extension);
             }
           });
         }
@@ -198078,9 +198078,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
                   if (!isAvailableThroughGlobal) {
                     const parent2 = direct.parent;
                     if (exportKind === 2 && parent2.kind === 261) {
-                      const { name } = parent2;
-                      if (name.kind === 80) {
-                        directImports.push(name);
+                      const { name: name2 } = parent2;
+                      if (name2.kind === 80) {
+                        directImports.push(name2);
                         break;
                       }
                     }
@@ -198166,7 +198166,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             return canHaveModifiers2(node2) && some(node2.modifiers, isExportModifier);
           });
         }
-        function handleNamespaceImport(importDeclaration, name, isReExport, alreadyAddedDirect) {
+        function handleNamespaceImport(importDeclaration, name2, isReExport, alreadyAddedDirect) {
           if (exportKind === 2) {
             if (!alreadyAddedDirect) directImports.push(importDeclaration);
           } else if (!isAvailableThroughGlobal) {
@@ -198175,7 +198175,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               sourceFileLike.kind === 308 || sourceFileLike.kind === 268
               /* ModuleDeclaration */
             );
-            if (isReExport || findNamespaceReExports(sourceFileLike, name, checker)) {
+            if (isReExport || findNamespaceReExports(sourceFileLike, name2, checker)) {
               addIndirectUser(
                 sourceFileLike,
                 /*addTransitiveDependencies*/
@@ -198255,7 +198255,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             }
             return;
           }
-          const { name, namedBindings } = decl.importClause || { name: void 0, namedBindings: void 0 };
+          const { name: name2, namedBindings } = decl.importClause || { name: void 0, namedBindings: void 0 };
           if (namedBindings) {
             switch (namedBindings.kind) {
               case 275:
@@ -198270,9 +198270,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
                 Debug.assertNever(namedBindings);
             }
           }
-          if (name && (exportKind === 1 || exportKind === 2) && (!isForRename || name.escapedText === symbolEscapedNameNoDefault(exportSymbol))) {
-            const defaultImportAlias = checker.getSymbolAtLocation(name);
-            addSearch(name, defaultImportAlias);
+          if (name2 && (exportKind === 1 || exportKind === 2) && (!isForRename || name2.escapedText === symbolEscapedNameNoDefault(exportSymbol))) {
+            const defaultImportAlias = checker.getSymbolAtLocation(name2);
+            addSearch(name2, defaultImportAlias);
           }
         }
         function handleNamespaceImportLike(importName) {
@@ -198285,27 +198285,27 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             return;
           }
           for (const element of namedBindings.elements) {
-            const { name, propertyName: propertyName2 } = element;
-            if (!isNameMatch(moduleExportNameTextEscaped(propertyName2 || name))) {
+            const { name: name2, propertyName: propertyName2 } = element;
+            if (!isNameMatch(moduleExportNameTextEscaped(propertyName2 || name2))) {
               continue;
             }
             if (propertyName2) {
               singleReferences.push(propertyName2);
-              if (!isForRename || moduleExportNameTextEscaped(name) === exportSymbol.escapedName) {
-                addSearch(name, checker.getSymbolAtLocation(name));
+              if (!isForRename || moduleExportNameTextEscaped(name2) === exportSymbol.escapedName) {
+                addSearch(name2, checker.getSymbolAtLocation(name2));
               }
             } else {
-              const localSymbol = element.kind === 282 && element.propertyName ? checker.getExportSpecifierLocalTargetSymbol(element) : checker.getSymbolAtLocation(name);
-              addSearch(name, localSymbol);
+              const localSymbol = element.kind === 282 && element.propertyName ? checker.getExportSpecifierLocalTargetSymbol(element) : checker.getSymbolAtLocation(name2);
+              addSearch(name2, localSymbol);
             }
           }
         }
-        function isNameMatch(name) {
-          return name === exportSymbol.escapedName || exportKind !== 0 && name === "default";
+        function isNameMatch(name2) {
+          return name2 === exportSymbol.escapedName || exportKind !== 0 && name2 === "default";
         }
       }
-      function findNamespaceReExports(sourceFileLike, name, checker) {
-        const namespaceImportSymbol = checker.getSymbolAtLocation(name);
+      function findNamespaceReExports(sourceFileLike, name2, checker) {
+        const namespaceImportSymbol = checker.getSymbolAtLocation(name2);
         return !!forEachPossibleImportOrExportStatement(sourceFileLike, (statement) => {
           if (!isExportDeclaration2(statement)) return;
           const { exportClause, moduleSpecifier } = statement;
@@ -198781,12 +198781,12 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             case 0: {
               const { symbol } = def;
               const { displayParts: displayParts2, kind: kind2 } = getDefinitionKindAndDisplayParts(symbol, checker, originalNode);
-              const name2 = displayParts2.map((p) => p.text).join("");
+              const name22 = displayParts2.map((p) => p.text).join("");
               const declaration = symbol.declarations && firstOrUndefined(symbol.declarations);
               const node = declaration ? getNameOfDeclaration(declaration) || declaration : originalNode;
               return {
                 ...getFileAndTextSpanFromNode(node),
-                name: name2,
+                name: name22,
                 kind: kind2,
                 displayParts: displayParts2,
                 context: getContextNode(declaration)
@@ -198802,9 +198802,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             }
             case 2: {
               const { node } = def;
-              const name2 = tokenToString(node.kind);
-              return { ...getFileAndTextSpanFromNode(node), name: name2, kind: "keyword", displayParts: [{
-                text: name2,
+              const name22 = tokenToString(node.kind);
+              return { ...getFileAndTextSpanFromNode(node), name: name22, kind: "keyword", displayParts: [{
+                text: name22,
                 kind: "keyword"
                 /* keyword */
               }] };
@@ -198851,13 +198851,13 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               return Debug.assertNever(def);
           }
         })();
-        const { sourceFile: sourceFile4, textSpan, name, kind, displayParts, context } = info;
+        const { sourceFile: sourceFile4, textSpan, name: name2, kind, displayParts, context } = info;
         return {
           containerKind: "",
           containerName: "",
           fileName: sourceFile4.fileName,
           kind,
-          name,
+          name: name2,
           textSpan,
           displayParts,
           ...toContextSpan(textSpan, sourceFile4, context)
@@ -198916,11 +198916,11 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         if (entry.kind !== 0 && (isIdentifier4(originalNode) || isStringLiteralLike3(originalNode))) {
           const { node, kind } = entry;
           const parent2 = node.parent;
-          const name = originalNode.text;
+          const name2 = originalNode.text;
           const isShorthandAssignment = isShorthandPropertyAssignment(parent2);
           if (isShorthandAssignment || isObjectBindingElementWithoutPropertyName(parent2) && parent2.name === node && parent2.dotDotDotToken === void 0) {
-            const prefixColon = { prefixText: name + ": " };
-            const suffixColon = { suffixText: ": " + name };
+            const prefixColon = { prefixText: name2 + ": " };
+            const suffixColon = { suffixText: ": " + name2 };
             if (kind === 3) {
               return prefixColon;
             }
@@ -198938,9 +198938,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             }
           } else if (isImportSpecifier(parent2) && !parent2.propertyName) {
             const originalSymbol = isExportSpecifier(originalNode.parent) ? checker.getExportSpecifierLocalTargetSymbol(originalNode.parent) : checker.getSymbolAtLocation(originalNode);
-            return contains(originalSymbol.declarations, parent2) ? { prefixText: name + " as " } : emptyOptions;
+            return contains(originalSymbol.declarations, parent2) ? { prefixText: name2 + " as " } : emptyOptions;
           } else if (isExportSpecifier(parent2) && !parent2.propertyName) {
-            return originalNode === entry.node || checker.getSymbolAtLocation(originalNode) === checker.getSymbolAtLocation(entry.node) ? { prefixText: name + " as " } : { suffixText: " as " + name };
+            return originalNode === entry.node || checker.getSymbolAtLocation(originalNode) === checker.getSymbolAtLocation(entry.node) ? { prefixText: name2 + " as " } : { suffixText: " as " + name2 };
           }
         }
         if (entry.kind !== 0 && isNumericLiteral3(entry.node) && isAccessExpression(entry.node.parent)) {
@@ -199707,7 +199707,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         Core2.eachSymbolReferenceInFile = eachSymbolReferenceInFile;
         function getTopMostDeclarationNamesInFile(declarationName, sourceFile4) {
-          const candidates = filter(getPossibleSymbolReferenceNodes(sourceFile4, declarationName), (name) => !!getDeclarationFromName(name));
+          const candidates = filter(getPossibleSymbolReferenceNodes(sourceFile4, declarationName), (name2) => !!getDeclarationFromName(name2));
           return candidates.reduce((topMost, decl) => {
             const depth = getDepth(decl);
             if (!some(topMost.declarationNames) || depth === topMost.depth) {
@@ -199733,13 +199733,13 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           if (!signature.name || !isIdentifier4(signature.name)) return false;
           const symbol = Debug.checkDefined(checker.getSymbolAtLocation(signature.name));
           for (const sourceFile4 of sourceFiles) {
-            for (const name of getPossibleSymbolReferenceNodes(sourceFile4, symbol.name)) {
-              if (!isIdentifier4(name) || name === signature.name || name.escapedText !== signature.name.escapedText) continue;
-              const called = climbPastPropertyAccess(name);
+            for (const name2 of getPossibleSymbolReferenceNodes(sourceFile4, symbol.name)) {
+              if (!isIdentifier4(name2) || name2 === signature.name || name2.escapedText !== signature.name.escapedText) continue;
+              const called = climbPastPropertyAccess(name2);
               const call = isCallExpression3(called.parent) && called.parent.expression === called ? called.parent : void 0;
-              const referenceSymbol = checker.getSymbolAtLocation(name);
+              const referenceSymbol = checker.getSymbolAtLocation(name2);
               if (referenceSymbol && checker.getRootSymbols(referenceSymbol).some((s) => s === symbol)) {
-                if (cb(name, call)) {
+                if (cb(name2, call)) {
                   return true;
                 }
               }
@@ -199914,22 +199914,22 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         function getReferencesAtExportSpecifier(referenceLocation, referenceSymbol, exportSpecifier, search, state, addReferencesHere, alwaysGetReferences) {
           Debug.assert(!alwaysGetReferences || !!state.options.providePrefixAndSuffixTextForRename, "If alwaysGetReferences is true, then prefix/suffix text must be enabled");
-          const { parent: parent2, propertyName: propertyName2, name } = exportSpecifier;
+          const { parent: parent2, propertyName: propertyName2, name: name2 } = exportSpecifier;
           const exportDeclaration = parent2.parent;
           const localSymbol = getLocalSymbolForExportSpecifier(referenceLocation, referenceSymbol, exportSpecifier, state.checker);
           if (!alwaysGetReferences && !search.includes(localSymbol)) {
             return;
           }
           if (!propertyName2) {
-            if (!(state.options.use === 2 && moduleExportNameIsDefault(name))) {
+            if (!(state.options.use === 2 && moduleExportNameIsDefault(name2))) {
               addRef();
             }
           } else if (referenceLocation === propertyName2) {
             if (!exportDeclaration.moduleSpecifier) {
               addRef();
             }
-            if (addReferencesHere && state.options.use !== 2 && state.markSeenReExportRHS(name)) {
-              addReference(name, Debug.checkDefined(exportSpecifier.symbol), state);
+            if (addReferencesHere && state.options.use !== 2 && state.markSeenReExportRHS(name2)) {
+              addReference(name2, Debug.checkDefined(exportSpecifier.symbol), state);
             }
           } else {
             if (state.markSeenReExportRHS(referenceLocation)) {
@@ -199957,8 +199957,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           return isExportSpecifierAlias(referenceLocation, exportSpecifier) && checker.getExportSpecifierLocalTargetSymbol(exportSpecifier) || referenceSymbol;
         }
         function isExportSpecifierAlias(referenceLocation, exportSpecifier) {
-          const { parent: parent2, propertyName: propertyName2, name } = exportSpecifier;
-          Debug.assert(propertyName2 === referenceLocation || name === referenceLocation);
+          const { parent: parent2, propertyName: propertyName2, name: name2 } = exportSpecifier;
+          Debug.assert(propertyName2 === referenceLocation || name2 === referenceLocation);
           if (propertyName2) {
             return propertyName2 === referenceLocation;
           } else {
@@ -199985,9 +199985,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         function getReferenceForShorthandProperty({ flags: flags2, valueDeclaration }, search, state) {
           const shorthandValueSymbol = state.checker.getShorthandAssignmentValueSymbol(valueDeclaration);
-          const name = valueDeclaration && getNameOfDeclaration(valueDeclaration);
-          if (!(flags2 & 33554432) && name && search.includes(shorthandValueSymbol)) {
-            addReference(name, shorthandValueSymbol, state);
+          const name2 = valueDeclaration && getNameOfDeclaration(valueDeclaration);
+          if (!(flags2 & 33554432) && name2 && search.includes(shorthandValueSymbol)) {
+            addReference(name2, shorthandValueSymbol, state);
           }
         }
         function addReference(referenceLocation, relatedSymbol, state) {
@@ -200721,10 +200721,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           return concatenate(definitions, getDefinitionFromObjectLiteralElement(typeChecker, node));
         }
         if (isPropertyName(node) && isBindingElement(parent2) && isObjectBindingPattern(parent2.parent) && node === (parent2.propertyName || parent2.name)) {
-          const name = getNameFromPropertyName(node);
+          const name2 = getNameFromPropertyName(node);
           const type = typeChecker.getTypeAtLocation(parent2.parent);
-          return name === void 0 ? emptyArray : flatMap(type.isUnion() ? type.types : [type], (t) => {
-            const prop = t.getProperty(name);
+          return name2 === void 0 ? emptyArray : flatMap(type.isUnion() ? type.types : [type], (t) => {
+            const prop = t.getProperty(name2);
             return prop && getDefinitionFromSymbol(typeChecker, prop, node);
           });
         }
@@ -201059,8 +201059,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function createDefinitionInfoFromName(checker, declaration, symbolKind, symbolName2, containerName, unverified, failedAliasResolution, textSpan) {
         const sourceFile4 = declaration.getSourceFile();
         if (!textSpan) {
-          const name = getNameOfDeclaration(declaration) || declaration;
-          textSpan = createTextSpanFromNode(name, sourceFile4);
+          const name2 = getNameOfDeclaration(declaration) || declaration;
+          textSpan = createTextSpanFromNode(name2, sourceFile4);
         }
         return {
           fileName: sourceFile4.fileName,
@@ -201140,12 +201140,12 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function findReferenceInPosition(refs, pos) {
         return find(refs, (ref) => textRangeContainsPositionInclusive(ref, pos));
       }
-      function getDefinitionInfoForFileReference(name, targetFileName, unverified) {
+      function getDefinitionInfoForFileReference(name2, targetFileName, unverified) {
         return {
           fileName: targetFileName,
           textSpan: createTextSpanFromBounds(0, 0),
           kind: "script",
-          name,
+          name: name2,
           containerName: void 0,
           containerKind: void 0,
           // TODO: GH#18217
@@ -201177,8 +201177,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       __export2(ts_InlayHints_exports, {
         provideInlayHints: () => provideInlayHints
       });
-      var leadingParameterNameCommentRegexFactory = (name) => {
-        return new RegExp(`^\\s?/\\*\\*?\\s?${name}\\s?\\*\\/\\s?$`);
+      var leadingParameterNameCommentRegexFactory = (name2) => {
+        return new RegExp(`^\\s?/\\*\\*?\\s?${name2}\\s?\\*\\/\\s?$`);
       };
       function shouldShowParameterNameHints(preferences) {
         return preferences.includeInlayParameterNameHints === "literals" || preferences.includeInlayParameterNameHints === "all";
@@ -201345,11 +201345,11 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               if (!isParameterNameNotSameAsArgument && !isFirstVariadicArgument) {
                 continue;
               }
-              const name = unescapeLeadingUnderscores(parameterName);
-              if (leadingCommentsContainsParameterName(arg, name)) {
+              const name2 = unescapeLeadingUnderscores(parameterName);
+              if (leadingCommentsContainsParameterName(arg, name2)) {
                 continue;
               }
-              addParameterHints(name, parameter, originalArg.getStart(), isFirstVariadicArgument);
+              addParameterHints(name2, parameter, originalArg.getStart(), isFirstVariadicArgument);
             }
           }
         }
@@ -201362,15 +201362,15 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           }
           return false;
         }
-        function leadingCommentsContainsParameterName(node, name) {
-          if (!isIdentifierText(name, getEmitScriptTarget(compilerOptions), getLanguageVariant(file.scriptKind))) {
+        function leadingCommentsContainsParameterName(node, name2) {
+          if (!isIdentifierText(name2, getEmitScriptTarget(compilerOptions), getLanguageVariant(file.scriptKind))) {
             return false;
           }
           const ranges = getLeadingCommentRanges(sourceFileText, node.pos);
           if (!(ranges == null ? void 0 : ranges.length)) {
             return false;
           }
-          const regex = leadingParameterNameCommentRegexFactory(name);
+          const regex = leadingParameterNameCommentRegexFactory(name2);
           return some(ranges, (range) => regex.test(sourceFileText.substring(range.pos, range.end)));
         }
         function isHintableLiteral(node) {
@@ -201386,8 +201386,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             case 229:
               return true;
             case 80: {
-              const name = node.escapedText;
-              return isUndefined(name) || isInfinityOrNaNString(name);
+              const name2 = node.escapedText;
+              return isUndefined(name2) || isInfinityOrNaNString(name2);
             }
           }
           return isLiteralExpression(node);
@@ -201554,9 +201554,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               case 80:
                 Debug.assertNode(node2, isIdentifier4);
                 const identifierText = idText(node2);
-                const name = node2.symbol && node2.symbol.declarations && node2.symbol.declarations.length && getNameOfDeclaration(node2.symbol.declarations[0]);
-                if (name) {
-                  parts.push(getNodeDisplayPart(identifierText, name));
+                const name2 = node2.symbol && node2.symbol.declarations && node2.symbol.declarations.length && getNameOfDeclaration(node2.symbol.declarations[0]);
+                if (name2) {
+                  parts.push(getNodeDisplayPart(identifierText, name2));
                 } else {
                   parts.push({ text: identifierText });
                 }
@@ -201957,8 +201957,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             return node2.text;
           }
         }
-        function isUndefined(name) {
-          return name === "undefined";
+        function isUndefined(name2) {
+          return name2 === "undefined";
         }
         function isHintableDeclaration(node) {
           if ((isPartOfParameterDeclaration(node) || isVariableDeclaration2(node) && isVarConst(node)) && node.initializer) {
@@ -202200,8 +202200,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           case 349:
           case 342:
           case 348:
-            const { name } = tag;
-            return name ? withNode(name) : comment === void 0 ? void 0 : getDisplayPartsFromComment(comment, checker);
+            const { name: name2 } = tag;
+            return name2 ? withNode(name2) : comment === void 0 ? void 0 : getDisplayPartsFromComment(comment, checker);
           default:
             return comment === void 0 ? void 0 : getDisplayPartsFromComment(comment, checker);
         }
@@ -202256,13 +202256,13 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           };
         }));
       }
-      function getJSDocTagCompletionDetails(name) {
+      function getJSDocTagCompletionDetails(name2) {
         return {
-          name,
+          name: name2,
           kind: "",
           // TODO: should have its own kind?
           kindModifiers: "",
-          displayParts: [textPart(name)],
+          displayParts: [textPart(name2)],
           documentation: emptyArray,
           tags: void 0,
           codeActions: void 0
@@ -202278,19 +202278,19 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         if (!isFunctionLike(fn)) return [];
         return mapDefined(fn.parameters, (param) => {
           if (!isIdentifier4(param.name)) return void 0;
-          const name = param.name.text;
-          if (jsdoc.tags.some((t) => t !== tag && isJSDocParameterTag(t) && isIdentifier4(t.name) && t.name.escapedText === name) || nameThusFar !== void 0 && !startsWith(name, nameThusFar)) {
+          const name2 = param.name.text;
+          if (jsdoc.tags.some((t) => t !== tag && isJSDocParameterTag(t) && isIdentifier4(t.name) && t.name.escapedText === name2) || nameThusFar !== void 0 && !startsWith(name2, nameThusFar)) {
             return void 0;
           }
-          return { name, kind: "parameter", kindModifiers: "", sortText: ts_Completions_exports.SortText.LocationPriority };
+          return { name: name2, kind: "parameter", kindModifiers: "", sortText: ts_Completions_exports.SortText.LocationPriority };
         });
       }
-      function getJSDocParameterNameCompletionDetails(name) {
+      function getJSDocParameterNameCompletionDetails(name2) {
         return {
-          name,
+          name: name2,
           kind: "parameter",
           kindModifiers: "",
-          displayParts: [textPart(name)],
+          displayParts: [textPart(name2)],
           documentation: emptyArray,
           tags: void 0,
           codeActions: void 0
@@ -202338,8 +202338,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         return text.slice(lineStart, pos);
       }
       function parameterDocComments(parameters, isJavaScriptFile, indentationStr, newLine) {
-        return parameters.map(({ name, dotDotDotToken }, i) => {
-          const paramName = name.kind === 80 ? name.text : "param" + i;
+        return parameters.map(({ name: name2, dotDotDotToken }, i) => {
+          const paramName = name2.kind === 80 ? name2.text : "param" + i;
           const type = isJavaScriptFile ? dotDotDotToken ? "{...any} " : "{any} " : "";
           return `${indentationStr} * @param ${type}${paramName}${newLine}`;
         }).join("");
@@ -202813,9 +202813,9 @@ ${content}
             usedImports.push(importDecl);
             continue;
           }
-          let { name, namedBindings } = importClause;
-          if (name && !isDeclarationUsed(name)) {
-            name = void 0;
+          let { name: name2, namedBindings } = importClause;
+          if (name2 && !isDeclarationUsed(name2)) {
+            name2 = void 0;
           }
           if (namedBindings) {
             if (isNamespaceImport3(namedBindings)) {
@@ -202829,8 +202829,8 @@ ${content}
               }
             }
           }
-          if (name || namedBindings) {
-            usedImports.push(updateImportDeclarationAndClause(importDecl, name, namedBindings));
+          if (name2 || namedBindings) {
+            usedImports.push(updateImportDeclarationAndClause(importDecl, name2, namedBindings));
           } else if (hasModuleDeclarationMatchingSpecifier(sourceFile4, moduleSpecifier)) {
             if (sourceFile4.isDeclarationFile) {
               usedImports.push(factory.createImportDeclaration(
@@ -202864,8 +202864,8 @@ ${content}
             continue;
           }
           const group2 = importDeclaration.importClause.isTypeOnly ? typeOnlyImports : regularImports;
-          const { name, namedBindings } = importDeclaration.importClause;
-          if (name) {
+          const { name: name2, namedBindings } = importDeclaration.importClause;
+          if (name2) {
             group2.defaultImports.push(importDeclaration);
           }
           if (namedBindings) {
@@ -203035,11 +203035,11 @@ ${content}
           };
         }
       }
-      function updateImportDeclarationAndClause(importDeclaration, name, namedBindings) {
+      function updateImportDeclarationAndClause(importDeclaration, name2, namedBindings) {
         return factory.updateImportDeclaration(
           importDeclaration,
           importDeclaration.modifiers,
-          factory.updateImportClause(importDeclaration.importClause, importDeclaration.importClause.phaseModifier, name, namedBindings),
+          factory.updateImportClause(importDeclaration.importClause, importDeclaration.importClause.phaseModifier, name2, namedBindings),
           // TODO: GH#18217
           importDeclaration.moduleSpecifier,
           importDeclaration.attributes
@@ -203720,8 +203720,8 @@ ${content}
               return getRenameInfoSuccess(node.text, node.text, "string", "", node, sourceFile4);
             }
           } else if (isLabelName(node)) {
-            const name = getTextOfNode(node);
-            return getRenameInfoSuccess(name, name, "label", "", node, sourceFile4);
+            const name2 = getTextOfNode(node);
+            return getRenameInfoSuccess(name2, name2, "label", "", node, sourceFile4);
           }
           return void 0;
         }
@@ -203923,9 +203923,9 @@ ${content}
       function createJSSignatureHelpItems(argumentInfo, program, cancellationToken) {
         if (argumentInfo.invocation.kind === 2) return void 0;
         const expression = getExpressionFromInvocation(argumentInfo.invocation);
-        const name = isPropertyAccessExpression3(expression) ? expression.name.text : void 0;
+        const name2 = isPropertyAccessExpression3(expression) ? expression.name.text : void 0;
         const typeChecker = program.getTypeChecker();
-        return name === void 0 ? void 0 : firstDefined(program.getSourceFiles(), (sourceFile4) => firstDefined(sourceFile4.getNamedDeclarations().get(name), (declaration) => {
+        return name2 === void 0 ? void 0 : firstDefined(program.getSourceFiles(), (sourceFile4) => firstDefined(sourceFile4.getNamedDeclarations().get(name2), (declaration) => {
           const type = declaration.symbol && typeChecker.getTypeOfSymbolAtLocation(declaration.symbol, declaration);
           const callSignatures = type && type.getCallSignatures();
           if (callSignatures && callSignatures.length) {
@@ -205329,9 +205329,9 @@ ${content}
         if (documentation.length === 0 && isIdentifier4(location3) && symbol.valueDeclaration && isBindingElement(symbol.valueDeclaration)) {
           const declaration = symbol.valueDeclaration;
           const parent2 = declaration.parent;
-          const name = declaration.propertyName || declaration.name;
-          if (isIdentifier4(name) && isObjectBindingPattern(parent2)) {
-            const propertyName2 = getTextOfIdentifierOrLiteral(name);
+          const name2 = declaration.propertyName || declaration.name;
+          if (isIdentifier4(name2) && isObjectBindingPattern(parent2)) {
+            const propertyName2 = getTextOfIdentifierOrLiteral(name2);
             const objectType2 = typeChecker.getTypeAtLocation(parent2);
             documentation = firstDefined(objectType2.isUnion() ? objectType2.types : [objectType2], (t) => {
               const prop = t.getProperty(propertyName2);
@@ -206183,7 +206183,7 @@ ${options.prefix}` : "\n" : options.prefix
               return { suffix: this.newLineCharacter };
           }
         }
-        insertName(sourceFile4, node, name) {
+        insertName(sourceFile4, node, name2) {
           Debug.assert(!node.name);
           if (node.kind === 220) {
             const arrow = findChildOfKind(node, 39, sourceFile4);
@@ -206192,10 +206192,10 @@ ${options.prefix}` : "\n" : options.prefix
               this.insertNodesAt(sourceFile4, lparen.getStart(sourceFile4), [factory.createToken(
                 100
                 /* FunctionKeyword */
-              ), factory.createIdentifier(name)], { joiner: " " });
+              ), factory.createIdentifier(name2)], { joiner: " " });
               deleteNode(this, sourceFile4, arrow);
             } else {
-              this.insertText(sourceFile4, first(node.parameters).getStart(sourceFile4), `function ${name}(`);
+              this.insertText(sourceFile4, first(node.parameters).getStart(sourceFile4), `function ${name2}(`);
               this.replaceRange(sourceFile4, arrow, factory.createToken(
                 22
                 /* CloseParenToken */
@@ -206219,7 +206219,7 @@ ${options.prefix}` : "\n" : options.prefix
             }
           } else {
             const pos = findChildOfKind(node, node.kind === 219 ? 100 : 86, sourceFile4).end;
-            this.insertNodeAt(sourceFile4, pos, factory.createIdentifier(name), { prefix: " " });
+            this.insertNodeAt(sourceFile4, pos, factory.createIdentifier(name2), { prefix: " " });
           }
         }
         insertExportModifier(sourceFile4, node) {
@@ -209699,9 +209699,9 @@ ${options.prefix}` : "\n" : options.prefix
             // falls through
             case 173:
             case 170:
-              const name = getNameOfDeclaration(node);
-              if (name) {
-                return name.kind;
+              const name2 = getNameOfDeclaration(node);
+              if (name2) {
+                return name2.kind;
               }
           }
         }
@@ -213315,17 +213315,17 @@ ${options.prefix}` : "\n" : options.prefix
       function getTypeScriptVersion() {
         return typeScriptVersion2 ?? (typeScriptVersion2 = new Version(version2));
       }
-      function formatDeprecationMessage(name, error22, errorAfter, since, message) {
+      function formatDeprecationMessage(name2, error22, errorAfter, since, message) {
         let deprecationMessage = error22 ? "DeprecationError: " : "DeprecationWarning: ";
-        deprecationMessage += `'${name}' `;
+        deprecationMessage += `'${name2}' `;
         deprecationMessage += since ? `has been deprecated since v${since}` : "is deprecated";
         deprecationMessage += error22 ? " and can no longer be used." : errorAfter ? ` and will no longer be usable after v${errorAfter}.` : ".";
-        deprecationMessage += message ? ` ${formatStringFromArgs(message, [name])}` : "";
+        deprecationMessage += message ? ` ${formatStringFromArgs(message, [name2])}` : "";
         return deprecationMessage;
       }
-      function createErrorDeprecation(name, errorAfter, since, message) {
+      function createErrorDeprecation(name2, errorAfter, since, message) {
         const deprecationMessage = formatDeprecationMessage(
-          name,
+          name2,
           /*error*/
           true,
           errorAfter,
@@ -213336,12 +213336,12 @@ ${options.prefix}` : "\n" : options.prefix
           throw new TypeError(deprecationMessage);
         };
       }
-      function createWarningDeprecation(name, errorAfter, since, message) {
+      function createWarningDeprecation(name2, errorAfter, since, message) {
         let hasWrittenDeprecation = false;
         return () => {
           if (enableDeprecationWarnings && !hasWrittenDeprecation) {
             Debug.log.warn(formatDeprecationMessage(
-              name,
+              name2,
               /*error*/
               false,
               errorAfter,
@@ -213352,14 +213352,14 @@ ${options.prefix}` : "\n" : options.prefix
           }
         };
       }
-      function createDeprecation(name, options = {}) {
+      function createDeprecation(name2, options = {}) {
         const version22 = typeof options.typeScriptVersion === "string" ? new Version(options.typeScriptVersion) : options.typeScriptVersion ?? getTypeScriptVersion();
         const errorAfter = typeof options.errorAfter === "string" ? new Version(options.errorAfter) : options.errorAfter;
         const warnAfter = typeof options.warnAfter === "string" ? new Version(options.warnAfter) : options.warnAfter;
         const since = typeof options.since === "string" ? new Version(options.since) : options.since ?? warnAfter;
         const error22 = options.error || errorAfter && version22.compareTo(errorAfter) >= 0;
         const warn = !warnAfter || version22.compareTo(warnAfter) >= 0;
-        return error22 ? createErrorDeprecation(name, errorAfter, since, options.message) : warn ? createWarningDeprecation(name, errorAfter, since, options.message) : noop;
+        return error22 ? createErrorDeprecation(name2, errorAfter, since, options.message) : warn ? createWarningDeprecation(name2, errorAfter, since, options.message) : noop;
       }
       function wrapFunction(deprecation, func) {
         return function() {
@@ -213371,13 +213371,13 @@ ${options.prefix}` : "\n" : options.prefix
         const deprecation = createDeprecation((options == null ? void 0 : options.name) ?? Debug.getFunctionName(func), options);
         return wrapFunction(deprecation, func);
       }
-      function createOverload(name, overloads, binder2, deprecations) {
-        Object.defineProperty(call, "name", { ...Object.getOwnPropertyDescriptor(call, "name"), value: name });
+      function createOverload(name2, overloads, binder2, deprecations) {
+        Object.defineProperty(call, "name", { ...Object.getOwnPropertyDescriptor(call, "name"), value: name2 });
         if (deprecations) {
           for (const key of Object.keys(deprecations)) {
             const index = +key;
             if (!isNaN(index) && hasProperty(overloads, `${index}`)) {
-              overloads[index] = deprecate(overloads[index], { ...deprecations[index], name });
+              overloads[index] = deprecate(overloads[index], { ...deprecations[index], name: name2 });
             }
           }
         }
@@ -213402,13 +213402,13 @@ ${options.prefix}` : "\n" : options.prefix
           }
         };
       }
-      function buildOverload(name) {
+      function buildOverload(name2) {
         return {
           overload: (overloads) => ({
             bind: (binder2) => ({
-              finish: () => createOverload(name, overloads, binder2),
+              finish: () => createOverload(name2, overloads, binder2),
               deprecate: (deprecations) => ({
-                finish: () => createOverload(name, overloads, binder2, deprecations)
+                finish: () => createOverload(name2, overloads, binder2, deprecations)
               })
             })
           })
@@ -214011,8 +214011,8 @@ ${options.prefix}` : "\n" : options.prefix
           }
         };
       }
-      function isInferredProjectName(name) {
-        return /dev\/null\/inferredProject\d+\*/.test(name);
+      function isInferredProjectName(name2) {
+        return /dev\/null\/inferredProject\d+\*/.test(name2);
       }
       function makeInferredProjectName(counter) {
         return `/dev/null/inferredProject${counter}*`;
@@ -215059,8 +215059,8 @@ ${options.prefix}` : "\n" : options.prefix
           }
           return { pluginConfigEntry, resolvedModule, errorLogs };
         }
-        isKnownTypesPackageName(name) {
-          return this.projectService.typingsInstaller.isKnownTypesPackageName(name);
+        isKnownTypesPackageName(name2) {
+          return this.projectService.typingsInstaller.isKnownTypesPackageName(name2);
         }
         installPackage(options) {
           return this.projectService.typingsInstaller.installPackage({ ...options, projectName: this.projectName, projectRootPath: this.toPath(this.currentDirectory) });
@@ -216593,9 +216593,9 @@ ${options.prefix}` : "\n" : options.prefix
       function extractUnresolvedImportsFromSourceFile(program, file, ambientModules, cachedUnresolvedImportsPerFile) {
         return getOrUpdate(cachedUnresolvedImportsPerFile, file.path, () => {
           let unresolvedImports;
-          program.forEachResolvedModule(({ resolvedModule }, name) => {
-            if ((!resolvedModule || !resolutionExtensionIsTSOrJson(resolvedModule.extension)) && !isExternalModuleNameRelative(name) && !ambientModules.some((m) => m === name)) {
-              unresolvedImports = append(unresolvedImports, parsePackageName(name).packageName);
+          program.forEachResolvedModule(({ resolvedModule }, name2) => {
+            if ((!resolvedModule || !resolutionExtensionIsTSOrJson(resolvedModule.extension)) && !isExternalModuleNameRelative(name2) && !ambientModules.some((m) => m === name2)) {
+              unresolvedImports = append(unresolvedImports, parsePackageName(name2).packageName);
             }
           }, file);
           return unresolvedImports || emptyArray2;
@@ -216764,13 +216764,13 @@ ${options.prefix}` : "\n" : options.prefix
           let dependenciesAdded = 0;
           if (dependencyNames) {
             const symlinkCache = hostProject.getSymlinkCache();
-            for (const name of arrayFrom(dependencyNames.keys())) {
+            for (const name2 of arrayFrom(dependencyNames.keys())) {
               if (dependencySelection === 2 && dependenciesAdded >= this.maxDependencies) {
                 hostProject.log(`AutoImportProviderProject: attempted to add more than ${this.maxDependencies} dependencies. Aborting.`);
                 return emptyArray;
               }
               const packageJson = resolvePackageNameToPackageJson(
-                name,
+                name2,
                 hostProject.currentDirectory,
                 compilerOptions,
                 host,
@@ -216786,7 +216786,7 @@ ${options.prefix}` : "\n" : options.prefix
               const done = forEach([hostProject.currentDirectory, hostProject.getGlobalTypingsCacheLocation()], (directory) => {
                 if (directory) {
                   const typesPackageJson = resolvePackageNameToPackageJson(
-                    `@types/${name}`,
+                    `@types/${name2}`,
                     directory,
                     compilerOptions,
                     host,
@@ -218864,12 +218864,12 @@ ${options.prefix}` : "\n" : options.prefix
           return findProjectByName(projectFileName, this.externalProjects);
         }
         /** Get a filename if the language service exceeds the maximum allowed program size; otherwise returns undefined. */
-        getFilenameForExceededTotalSizeLimitForNonTsFiles(name, options, fileNames, propertyReader) {
+        getFilenameForExceededTotalSizeLimitForNonTsFiles(name2, options, fileNames, propertyReader) {
           if (options && options.disableSizeLimit || !this.host.getFileSize) {
             return;
           }
           let availableSpace = maxProgramSizeForNonTsFiles;
-          this.projectToSizeMap.set(name, 0);
+          this.projectToSizeMap.set(name2, 0);
           this.projectToSizeMap.forEach((val) => availableSpace -= val || 0);
           let totalNonTsFileSize = 0;
           for (const f of fileNames) {
@@ -218879,12 +218879,12 @@ ${options.prefix}` : "\n" : options.prefix
             }
             totalNonTsFileSize += this.host.getFileSize(fileName);
             if (totalNonTsFileSize > maxProgramSizeForNonTsFiles || totalNonTsFileSize > availableSpace) {
-              const top5LargestFiles = fileNames.map((f2) => propertyReader.getFileName(f2)).filter((name2) => !hasTSFileExtension(name2)).map((name2) => ({ name: name2, size: this.host.getFileSize(name2) })).sort((a, b) => b.size - a.size).slice(0, 5);
+              const top5LargestFiles = fileNames.map((f2) => propertyReader.getFileName(f2)).filter((name22) => !hasTSFileExtension(name22)).map((name22) => ({ name: name22, size: this.host.getFileSize(name22) })).sort((a, b) => b.size - a.size).slice(0, 5);
               this.logger.info(`Non TS file size exceeded limit (${totalNonTsFileSize}). Largest files: ${top5LargestFiles.map((file) => `${file.name}:${file.size}`).join(", ")}`);
               return fileName;
             }
           }
-          this.projectToSizeMap.set(name, totalNonTsFileSize);
+          this.projectToSizeMap.set(name2, totalNonTsFileSize);
         }
         createExternalProject(projectFileName, files, options, typeAcquisition, excludedFiles) {
           const compilerOptions = convertCompilerOptions(options);
@@ -220814,11 +220814,11 @@ Dynamic files must always be opened with service's current directory or service 
           const typeAcqInclude = typeAcquisition.include || (typeAcquisition.include = []);
           const excludeRules = [];
           const normalizedNames = rootFiles.map((f) => normalizeSlashes(f.fileName));
-          for (const name of Object.keys(this.safelist)) {
-            const rule2 = this.safelist[name];
+          for (const name2 of Object.keys(this.safelist)) {
+            const rule2 = this.safelist[name2];
             for (const root of normalizedNames) {
               if (rule2.match.test(root)) {
-                this.logger.info(`Excluding files based on rule ${name} matching file '${root}'`);
+                this.logger.info(`Excluding files based on rule ${name2} matching file '${root}'`);
                 if (rule2.types) {
                   for (const type of rule2.types) {
                     if (!typeAcqInclude.includes(type)) {
@@ -220832,7 +220832,7 @@ Dynamic files must always be opened with service's current directory or service 
                       return exclude.map((groupNumberOrString) => {
                         if (typeof groupNumberOrString === "number") {
                           if (!isString(groups[groupNumberOrString])) {
-                            this.logger.info(`Incorrect RegExp specification in safelist rule ${name} - not enough groups`);
+                            this.logger.info(`Incorrect RegExp specification in safelist rule ${name2} - not enough groups`);
                             return "\\*";
                           }
                           return _ProjectService2.escapeFilenameForRegex(groups[groupNumberOrString]);
@@ -224316,8 +224316,8 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
           const formattingOptions = project2.projectService.getFormatCodeOptions(file);
           const useDisplayParts = !!this.getPreferences(file).displayPartsForJSDoc;
           const result = mapDefined(args.entryNames, (entryName) => {
-            const { name, source, data } = typeof entryName === "string" ? { name: entryName, source: void 0, data: void 0 } : entryName;
-            return project2.getLanguageService().getCompletionEntryDetails(file, position, name, formattingOptions, source, this.getPreferences(file), data ? cast(data, isCompletionEntryData) : void 0);
+            const { name: name2, source, data } = typeof entryName === "string" ? { name: entryName, source: void 0, data: void 0 } : entryName;
+            return project2.getLanguageService().getCompletionEntryDetails(file, position, name2, formattingOptions, source, this.getPreferences(file), data ? cast(data, isCompletionEntryData) : void 0);
           });
           return fullResult ? useDisplayParts ? result : result.map((details) => ({ ...details, tags: this.mapJSDocTagInfo(
             details.tags,
@@ -224564,12 +224564,12 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
             }
           }
           function tryAddSeenItem(item) {
-            const name = item.name;
-            if (!seenItems.has(name)) {
-              seenItems.set(name, [item]);
+            const name2 = item.name;
+            if (!seenItems.has(name2)) {
+              seenItems.set(name2, [item]);
               return true;
             }
-            const seen = seenItems.get(name);
+            const seen = seenItems.get(name2);
             for (const seenItem of seen) {
               if (navigateToItemIsEqualTo(seenItem, item)) {
                 return false;
@@ -224995,8 +224995,8 @@ Additional information: BADCLIENT: Bad error code, ${badCode} not found in range
           return outgoingCalls.map((call) => this.toProtocolCallHierarchyOutgoingCall(call, scriptInfo));
         }
         getCanonicalFileName(fileName) {
-          const name = this.host.useCaseSensitiveFileNames ? fileName : toFileNameLowerCase(fileName);
-          return normalizePath4(name);
+          const name2 = this.host.useCaseSensitiveFileNames ? fileName : toFileNameLowerCase(fileName);
+          return normalizePath4(name2);
         }
         exit() {
         }
@@ -226013,9 +226013,9 @@ Additional information: BADCLIENT: Bad error code, ${badCode} not found in range
           this.requestedRegistry = false;
           this.packageInstallId = 0;
         }
-        isKnownTypesPackageName(name) {
+        isKnownTypesPackageName(name2) {
           var _a3;
-          const validationResult = ts_JsTyping_exports.validatePackageName(name);
+          const validationResult = ts_JsTyping_exports.validatePackageName(name2);
           if (validationResult !== ts_JsTyping_exports.NameValidationResult.Ok) {
             return false;
           }
@@ -226023,7 +226023,7 @@ Additional information: BADCLIENT: Bad error code, ${badCode} not found in range
             this.requestedRegistry = true;
             this.installer.send({ kind: "typesRegistry" });
           }
-          return !!((_a3 = this.typesRegistryCache) == null ? void 0 : _a3.has(name));
+          return !!((_a3 = this.typesRegistryCache) == null ? void 0 : _a3.has(name2));
         }
         installPackage(options) {
           this.packageInstallId++;
@@ -226625,33 +226625,33 @@ function parseFrameworkConfig(root) {
       throw new Error(`${label}.props supports at most ${MAX_FRAMEWORK_COMPONENT_PROPS} entries.`);
     }
     const props = Object.fromEntries(
-      propEntries.map(([name, rawProp]) => {
-        if (!frameworkIdentifierPattern.test(name) && name !== "aria-label") {
-          throw new Error(`${label}.props.${name} is not a supported prop name.`);
+      propEntries.map(([name2, rawProp]) => {
+        if (!frameworkIdentifierPattern.test(name2) && name2 !== "aria-label") {
+          throw new Error(`${label}.props.${name2} is not a supported prop name.`);
         }
         if (!rawProp || typeof rawProp !== "object" || Array.isArray(rawProp)) {
-          throw new Error(`${label}.props.${name} must be an object.`);
+          throw new Error(`${label}.props.${name2} must be an object.`);
         }
         const prop = rawProp;
         const unknownPropField = Object.keys(prop).find(
           (field) => field !== "type" && field !== "required" && field !== "previewProp"
         );
         if (unknownPropField) {
-          throw new Error(`${label}.props.${name}.${unknownPropField} is not supported.`);
+          throw new Error(`${label}.props.${name2}.${unknownPropField} is not supported.`);
         }
         const type = prop["type"];
         if (type !== "string" && type !== "number" && type !== "boolean" && type !== "array" && type !== "object" && type !== "unknown") {
-          throw new Error(`${label}.props.${name}.type is not supported.`);
+          throw new Error(`${label}.props.${name2}.type is not supported.`);
         }
         if (typeof prop["required"] !== "boolean") {
-          throw new Error(`${label}.props.${name}.required must be boolean.`);
+          throw new Error(`${label}.props.${name2}.required must be boolean.`);
         }
         const previewProp = prop["previewProp"];
         if (previewProp !== void 0 && (typeof previewProp !== "string" || !frameworkIdentifierPattern.test(previewProp) && previewProp !== "aria-label")) {
-          throw new Error(`${label}.props.${name}.previewProp must be a prop identifier.`);
+          throw new Error(`${label}.props.${name2}.previewProp must be a prop identifier.`);
         }
         return [
-          name,
+          name2,
           Object.freeze({
             type,
             required: prop["required"],
@@ -226695,10 +226695,10 @@ function parseFrameworkConfig(root) {
         "fit"
       ] : ["className", "style", "ariaLabel", "text"]
     );
-    for (const [name, prop] of Object.entries(props)) {
+    for (const [name2, prop] of Object.entries(props)) {
       if (prop.previewProp && !allowedPreviewProps2.has(prop.previewProp)) {
         throw new Error(
-          `${label}.props.${name}.previewProp cannot forward an unsafe preview attribute.`
+          `${label}.props.${name2}.previewProp cannot forward an unsafe preview attribute.`
         );
       }
     }
@@ -227765,8 +227765,8 @@ function isSafeReactUiSupportImport(sourceFile4, reference) {
           access2 = access2.parent;
         }
         if (import_typescript2.default.isCallExpression(access2.parent) && access2.parent.expression === access2) {
-          const name = propertyAccessPath(access2)?.at(-1);
-          if (name && (name === "use" || /^use[A-Z0-9]/.test(name) || name === "createElement" || name === "cloneElement")) {
+          const name2 = propertyAccessPath(access2)?.at(-1);
+          if (name2 && (name2 === "use" || /^use[A-Z0-9]/.test(name2) || name2 === "createElement" || name2 === "cloneElement")) {
             return;
           }
         }
@@ -228233,9 +228233,9 @@ function validateUiRuntimeUsage(file, sourceFile4, importedHookNames) {
   ]);
   const browserGlobals2 = /* @__PURE__ */ new Set(["window", "globalThis", "self"]);
   const reportedRuntimeReferences = /* @__PURE__ */ new Set();
-  const reportRuntimeReference = (node, name) => {
+  const reportRuntimeReference = (node, name2) => {
     const span = spanForNode(sourceFile4, node);
-    const key = `${span.start}:${span.end}:${name}`;
+    const key = `${span.start}:${span.end}:${name2}`;
     if (reportedRuntimeReferences.has(key)) return;
     reportedRuntimeReferences.add(key);
     diagnostics.push(
@@ -228243,7 +228243,7 @@ function validateUiRuntimeUsage(file, sourceFile4, importedHookNames) {
         "SRIJIKA4101",
         file.fileName,
         span,
-        `Pure UI files cannot access the ${name} browser/runtime API.`,
+        `Pure UI files cannot access the ${name2} browser/runtime API.`,
         "Move requests, sockets, and browser state access to the matching Connector or its Hook \u2192 Store \u2192 Logic \u2192 API chain, then pass values and event callbacks through typed props."
       )
     );
@@ -228251,15 +228251,15 @@ function validateUiRuntimeUsage(file, sourceFile4, importedHookNames) {
   const visit = (node) => {
     if (import_typescript2.default.isCallExpression(node)) {
       const path = propertyAccessPath(node.expression);
-      const name = path?.at(-1);
+      const name2 = path?.at(-1);
       const importedIdentifier = import_typescript2.default.isIdentifier(node.expression) && importedHookNames.has(node.expression.text);
-      if (name && (name === "use" || /^use[A-Z0-9]/.test(name)) && !importedIdentifier) {
+      if (name2 && (name2 === "use" || /^use[A-Z0-9]/.test(name2)) && !importedIdentifier) {
         diagnostics.push(
           diagnostic(
             "SRIJIKA4101",
             file.fileName,
             spanForNode(sourceFile4, node.expression),
-            `Pure UI files cannot call the ${path?.join(".") ?? name} hook.`,
+            `Pure UI files cannot call the ${path?.join(".") ?? name2} hook.`,
             "Move lifecycle, state, store access, and data wiring to the matching Connector, then pass authored values and events through typed props."
           )
         );
@@ -228273,9 +228273,9 @@ function validateUiRuntimeUsage(file, sourceFile4, importedHookNames) {
       }
     } else if (import_typescript2.default.isPropertyAccessExpression(node) || import_typescript2.default.isElementAccessExpression(node)) {
       const path = propertyAccessPath(node);
-      const name = path?.at(-1);
-      if (!isTypePosition(node) && path && name && browserRuntimeNames.has(name) && browserGlobals2.has(path[0] ?? "")) {
-        reportRuntimeReference(node, name);
+      const name2 = path?.at(-1);
+      if (!isTypePosition(node) && path && name2 && browserRuntimeNames.has(name2) && browserGlobals2.has(path[0] ?? "")) {
+        reportRuntimeReference(node, name2);
       }
     }
     import_typescript2.default.forEachChild(node, visit);
@@ -228309,9 +228309,9 @@ function validateLogicRuntimeUsage(file, sourceFile4) {
   ]);
   const browserGlobals2 = /* @__PURE__ */ new Set(["window", "globalThis", "self"]);
   const reported = /* @__PURE__ */ new Set();
-  const reportConcern = (node, name) => {
+  const reportConcern = (node, name2) => {
     const span = spanForNode(sourceFile4, node);
-    const key = `${span.start}:${span.end}:${name}`;
+    const key = `${span.start}:${span.end}:${name2}`;
     if (reported.has(key)) return;
     reported.add(key);
     diagnostics.push(
@@ -228319,7 +228319,7 @@ function validateLogicRuntimeUsage(file, sourceFile4) {
         "SRIJIKA4118",
         file.fileName,
         span,
-        `Business Logic cannot use the ${name} React, state, router, or query lifecycle concern.`,
+        `Business Logic cannot use the ${name2} React, state, router, or query lifecycle concern.`,
         "Keep Logic framework-free and deterministic. Put React and query lifecycle behavior in the owner Hook, shared client state in Store, routing in Connector, and request transport in API."
       )
     );
@@ -228327,15 +228327,15 @@ function validateLogicRuntimeUsage(file, sourceFile4) {
   const visit = (node) => {
     if (import_typescript2.default.isCallExpression(node)) {
       const path = propertyAccessPath(node.expression);
-      const name = path?.at(-1);
-      if (name && (name === "use" || /^use[A-Z0-9]/.test(name) || queryLifecycleNames.has(name) || logicTransportNames.has(name))) {
-        reportConcern(node.expression, path?.join(".") ?? name);
+      const name2 = path?.at(-1);
+      if (name2 && (name2 === "use" || /^use[A-Z0-9]/.test(name2) || queryLifecycleNames.has(name2) || logicTransportNames.has(name2))) {
+        reportConcern(node.expression, path?.join(".") ?? name2);
       }
     } else if (import_typescript2.default.isNewExpression(node)) {
       const path = propertyAccessPath(node.expression);
-      const name = path?.at(-1);
-      if (name && (queryRuntimeConstructors.has(name) || logicTransportNames.has(name))) {
-        reportConcern(node.expression, path?.join(".") ?? name);
+      const name2 = path?.at(-1);
+      if (name2 && (queryRuntimeConstructors.has(name2) || logicTransportNames.has(name2))) {
+        reportConcern(node.expression, path?.join(".") ?? name2);
       }
     }
     if (import_typescript2.default.isIdentifier(node) && logicTransportNames.has(node.text)) {
@@ -228685,9 +228685,9 @@ function validateSrijikaArchitecture(files, options = {}) {
     }
     if (isUi && isOwnerUiEntry(origin, architecture)) {
       const key = ownerKey(origin);
-      const name = ownershipName(origin);
-      const component = name ? exportedOwnerUiFunction(sourceFile4, name) : null;
-      if (key && name && component) {
+      const name2 = ownershipName(origin);
+      const component = name2 ? exportedOwnerUiFunction(sourceFile4, name2) : null;
+      if (key && name2 && component) {
         const fileLines = countMeaningfulLines(sourceFile4, sourceFile4);
         const functionLines = countMeaningfulLines(sourceFile4, component);
         const parameterType = component.parameters[0]?.type;
@@ -228732,12 +228732,12 @@ function validateSrijikaArchitecture(files, options = {}) {
           const recommendation = {
             id: "SRIJIKA-ARCH-RECOMMEND-SPLIT-OWNER",
             kind: "maintainability",
-            owner: name,
+            owner: name2,
             ownerKind: origin.kind,
             from: "ui",
             currentTarget: "ui",
             recommendedTarget: "ui",
-            message: `The ${name} UI exceeds its owner guardrail (${breaches.map(({ description }) => description).join(", ")}); split it into a focused child owner.`,
+            message: `The ${name2} UI exceeds its owner guardrail (${breaches.map(({ description }) => description).join(", ")}); split it into a focused child owner.`,
             evidence: {
               metric: firstBreach.metric,
               value: firstBreach.value,
@@ -228921,17 +228921,17 @@ function validateSrijikaArchitecture(files, options = {}) {
       const privateStoreBypass = isOwnerHelperStore(target, architecture) && origin.kind !== "outside" && (target.feature !== void 0 ? origin.feature === target.feature : originKey !== null && originKey === targetKey) && !(originKey === targetKey && capabilityForOwnerFile(origin, architecture) === "store");
       let expectedTarget = null;
       if (originKey && originKey === targetKey && originCapability === "connector" && ownerCapabilities.get(originKey)?.has("hook") && isOwnerHelperHook(target, architecture)) {
-        const name = ownershipName(origin) ?? "owner";
+        const name2 = ownershipName(origin) ?? "owner";
         const recommendation = {
           id: "SRIJIKA-ARCH-RECOMMEND-HOOK",
           kind: "required-fix",
-          owner: name,
+          owner: name2,
           ownerKind: origin.kind,
           from: "connector",
           currentTarget: "hook",
           recommendedTarget: "hook",
-          message: `Connector must use the canonical ${architecture.hooksDirectory}/use${pascalName(name)}.ts gateway instead of a private helper Hook.`,
-          suggestedFileName: `${architecture.hooksDirectory}/use${pascalName(name)}.ts`
+          message: `Connector must use the canonical ${architecture.hooksDirectory}/use${pascalName(name2)}.ts gateway instead of a private helper Hook.`,
+          suggestedFileName: `${architecture.hooksDirectory}/use${pascalName(name2)}.ts`
         };
         recommendations.push(recommendation);
         diagnostics.push(
@@ -228939,25 +228939,25 @@ function validateSrijikaArchitecture(files, options = {}) {
             "SRIJIKA4201",
             file.fileName,
             span,
-            `The ${name} Connector bypasses its canonical Hook gateway to import the private helper ${reference.specifier}.`,
-            `Import ${architecture.hooksDirectory}/use${pascalName(name)}.ts from the Connector. The gateway may compose owner-prefixed helpers internally.`,
+            `The ${name2} Connector bypasses its canonical Hook gateway to import the private helper ${reference.specifier}.`,
+            `Import ${architecture.hooksDirectory}/use${pascalName(name2)}.ts from the Connector. The gateway may compose owner-prefixed helpers internally.`,
             targetFileName,
             recommendation
           )
         );
       }
       if (privateStoreBypass) {
-        const name = ownershipName(target) ?? "owner";
+        const name2 = ownershipName(target) ?? "owner";
         const recommendation = {
           id: "SRIJIKA-ARCH-RECOMMEND-STORE",
           kind: "required-fix",
-          owner: name,
+          owner: name2,
           ownerKind: target.kind,
           from: originCapability ?? "connector",
           currentTarget: "store",
           recommendedTarget: "store",
-          message: `${name} runtime code must enter private Store concerns through the canonical ${architecture.storesDirectory}/${camelName(name)}${architecture.storeSuffix} gateway.`,
-          suggestedFileName: `${architecture.storesDirectory}/${camelName(name)}${architecture.storeSuffix}`
+          message: `${name2} runtime code must enter private Store concerns through the canonical ${architecture.storesDirectory}/${camelName(name2)}${architecture.storeSuffix} gateway.`,
+          suggestedFileName: `${architecture.storesDirectory}/${camelName(name2)}${architecture.storeSuffix}`
         };
         recommendations.push(recommendation);
         diagnostics.push(
@@ -228965,8 +228965,8 @@ function validateSrijikaArchitecture(files, options = {}) {
             "SRIJIKA4201",
             file.fileName,
             span,
-            `The ${ownershipName(origin) ?? "module"} ${originCapability ?? "module"} bypasses the ${name} canonical Store gateway to import the private slice ${reference.specifier}.`,
-            `Import ${architecture.storesDirectory}/${camelName(name)}${architecture.storeSuffix}. Only that public Store gateway may expose owner-private Store concerns.`,
+            `The ${ownershipName(origin) ?? "module"} ${originCapability ?? "module"} bypasses the ${name2} canonical Store gateway to import the private slice ${reference.specifier}.`,
+            `Import ${architecture.storesDirectory}/${camelName(name2)}${architecture.storeSuffix}. Only that public Store gateway may expose owner-private Store concerns.`,
             targetFileName,
             recommendation
           )
@@ -228979,11 +228979,11 @@ function validateSrijikaArchitecture(files, options = {}) {
         );
         expectedTarget = expected;
         if (expected && targetCapability !== expected) {
-          const name = ownershipName(origin) ?? "owner";
+          const name2 = ownershipName(origin) ?? "owner";
           const recommendation = {
             id: expected === "hook" && targetCapability === "store" ? "SRIJIKA-ARCH-RECOMMEND-HOOK-ABOVE-STORE" : expected === "hook" ? "SRIJIKA-ARCH-RECOMMEND-HOOK" : expected === "store" ? "SRIJIKA-ARCH-RECOMMEND-STORE" : "SRIJIKA-ARCH-RECOMMEND-LOGIC",
             kind: "required-fix",
-            owner: name,
+            owner: name2,
             ownerKind: origin.kind,
             from: originCapability,
             currentTarget: targetCapability,
@@ -228996,7 +228996,7 @@ function validateSrijikaArchitecture(files, options = {}) {
               "SRIJIKA4201",
               file.fileName,
               span,
-              `The ${name} ${originCapability} jumps over the available ${expected} capability to import ${reference.specifier}.`,
+              `The ${name2} ${originCapability} jumps over the available ${expected} capability to import ${reference.specifier}.`,
               `Route this behavior through ${expected}. The owner-local runtime chain is Connector \u2192 Hook \u2192 Store \u2192 Logic \u2192 API; only absent capabilities may be skipped. Types remain passive and may be imported directly.`,
               targetFileName,
               recommendation
@@ -229017,7 +229017,7 @@ function validateSrijikaArchitecture(files, options = {}) {
         );
       }
       if (originKey && originKey === targetKey && (originCapability === "connector" || originCapability === "hook" || originCapability === "store") && isRuntimeCapability(targetCapability) && expectedTarget === targetCapability) {
-        const name = ownershipName(origin) ?? "owner";
+        const name2 = ownershipName(origin) ?? "owner";
         const ownerKind = origin.kind;
         const originSource = sourceByFile.get(normalizedFileName) ?? "";
         const targetSource = sourceByFile.get(normalizePath(targetFileName)) ?? "";
@@ -229031,13 +229031,13 @@ ${targetSource}`);
           candidateRecommendations.push({
             id: "SRIJIKA-ARCH-RECOMMEND-LOGIC",
             kind: "maintainability",
-            owner: name,
+            owner: name2,
             ownerKind,
             from: originCapability,
             currentTarget: "api",
             recommendedTarget: "logic",
-            message: `The ${name} ${originCapability} is coordinating multiple API calls or business branching/validation/transformation; add Logic before API.`,
-            suggestedFileName: `${camelName(name)}${architecture.logicSuffix}`,
+            message: `The ${name2} ${originCapability} is coordinating multiple API calls or business branching/validation/transformation; add Logic before API.`,
+            suggestedFileName: `${camelName(name2)}${architecture.logicSuffix}`,
             evidence: {
               metric: endpointSignal ? "endpoint-calls" : "branch-validation-transform",
               value: endpointSignal ? originSignals.endpointCalls : 1,
@@ -229059,13 +229059,13 @@ ${targetSource}`);
           candidateRecommendations.push({
             id: aboveStore ? "SRIJIKA-ARCH-RECOMMEND-HOOK-ABOVE-STORE" : "SRIJIKA-ARCH-RECOMMEND-HOOK",
             kind: "maintainability",
-            owner: name,
+            owner: name2,
             ownerKind,
             from: "connector",
             currentTarget: targetCapability,
             recommendedTarget: "hook",
-            message: `The ${name} Connector is coordinating lifecycle/cache/async React behavior${aboveStore ? " or a complex Store surface" : ""}; add the canonical owner Hook as its single runtime gateway.`,
-            suggestedFileName: `use${pascalName(name)}.ts`,
+            message: `The ${name2} Connector is coordinating lifecycle/cache/async React behavior${aboveStore ? " or a complex Store surface" : ""}; add the canonical owner Hook as its single runtime gateway.`,
+            suggestedFileName: `use${pascalName(name2)}.ts`,
             evidence
           });
         }
@@ -229073,13 +229073,13 @@ ${targetSource}`);
           candidateRecommendations.push({
             id: "SRIJIKA-ARCH-RECOMMEND-STORE",
             kind: "maintainability",
-            owner: name,
+            owner: name2,
             ownerKind,
             from: originCapability,
             currentTarget: targetCapability,
             recommendedTarget: "store",
-            message: `The ${name} ${originCapability} owns ${originSignals.localStateFields} local state fields; add Store to give shared client state an explicit owner boundary.`,
-            suggestedFileName: `${camelName(name)}${architecture.storeSuffix}`,
+            message: `The ${name2} ${originCapability} owns ${originSignals.localStateFields} local state fields; add Store to give shared client state an explicit owner boundary.`,
+            suggestedFileName: `${camelName(name2)}${architecture.storeSuffix}`,
             evidence: {
               metric: "local-state-fields",
               value: originSignals.localStateFields,
@@ -229098,7 +229098,7 @@ ${targetSource}`);
               file.fileName,
               span,
               recommendation.message,
-              `Recommendation is evidence-based and non-blocking. Add ${recommendation.recommendedTarget} at the canonical ${name} owner boundary, then follow Connector \u2192 Hook \u2192 Store \u2192 Logic \u2192 API while skipping only absent capabilities. No source rewrite was applied.`,
+              `Recommendation is evidence-based and non-blocking. Add ${recommendation.recommendedTarget} at the canonical ${name2} owner boundary, then follow Connector \u2192 Hook \u2192 Store \u2192 Logic \u2192 API while skipping only absent capabilities. No source rewrite was applied.`,
               targetFileName,
               recommendation,
               "warning"
@@ -229281,8 +229281,8 @@ ${targetSource}`);
   for (const [key, capabilityFiles] of ownerCapabilityFiles) {
     const owner = owners.get(key);
     if (!owner) continue;
-    const name = ownershipName(owner.ownership);
-    if (!name) continue;
+    const name2 = ownershipName(owner.ownership);
+    if (!name2) continue;
     const ownerKind = owner.ownership.kind;
     const connectorFileName = capabilityFiles.get("connector");
     const hookFileName = capabilityFiles.get("hook");
@@ -229314,7 +229314,7 @@ ${targetSource}`);
           fileName,
           fileAnchor(sourceFile4),
           recommendation.message,
-          `Recommendation is evidence-based and non-blocking. Add ${recommendation.recommendedTarget} at the canonical ${name} owner boundary, then follow Connector \u2192 Hook \u2192 Store \u2192 Logic \u2192 API while skipping only absent capabilities. No source rewrite was applied.`,
+          `Recommendation is evidence-based and non-blocking. Add ${recommendation.recommendedTarget} at the canonical ${name2} owner boundary, then follow Connector \u2192 Hook \u2192 Store \u2192 Logic \u2192 API while skipping only absent capabilities. No source rewrite was applied.`,
           void 0,
           recommendation,
           "warning"
@@ -229327,13 +229327,13 @@ ${targetSource}`);
         {
           id: "SRIJIKA-ARCH-RECOMMEND-LOGIC",
           kind: "maintainability",
-          owner: name,
+          owner: name2,
           ownerKind,
           from: gatewayCapability,
           currentTarget: apiFileName ? "api" : gatewayCapability,
           recommendedTarget: "logic",
-          message: `The ${name} ${gatewayCapability} is coordinating multiple API calls or business branching/validation/transformation; add Logic before API.`,
-          suggestedFileName: `${camelName(name)}${architecture.logicSuffix}`,
+          message: `The ${name2} ${gatewayCapability} is coordinating multiple API calls or business branching/validation/transformation; add Logic before API.`,
+          suggestedFileName: `${camelName(name2)}${architecture.logicSuffix}`,
           evidence: {
             metric: endpointSignal ? "endpoint-calls" : "branch-validation-transform",
             value: endpointSignal ? gatewaySignals.endpointCalls : 1,
@@ -229358,13 +229358,13 @@ ${targetSource}`);
         {
           id: storeNeedsHook ? "SRIJIKA-ARCH-RECOMMEND-HOOK-ABOVE-STORE" : "SRIJIKA-ARCH-RECOMMEND-HOOK",
           kind: "maintainability",
-          owner: name,
+          owner: name2,
           ownerKind,
           from: "connector",
           currentTarget: storeFileName ? "store" : "connector",
           recommendedTarget: "hook",
-          message: `The ${name} Connector is coordinating lifecycle/cache/async React behavior${storeNeedsHook ? " or a complex Store surface" : ""}; add the canonical owner Hook as its single runtime gateway.`,
-          suggestedFileName: `use${pascalName(name)}.ts`,
+          message: `The ${name2} Connector is coordinating lifecycle/cache/async React behavior${storeNeedsHook ? " or a complex Store surface" : ""}; add the canonical owner Hook as its single runtime gateway.`,
+          suggestedFileName: `use${pascalName(name2)}.ts`,
           evidence
         },
         connectorFileName
@@ -229375,13 +229375,13 @@ ${targetSource}`);
         {
           id: "SRIJIKA-ARCH-RECOMMEND-STORE",
           kind: "maintainability",
-          owner: name,
+          owner: name2,
           ownerKind,
           from: gatewayCapability,
           currentTarget: apiFileName ? "api" : gatewayCapability,
           recommendedTarget: "store",
-          message: `The ${name} ${gatewayCapability} owns ${gatewaySignals.localStateFields} local state fields; add Store to give shared client state an explicit owner boundary.`,
-          suggestedFileName: `${camelName(name)}${architecture.storeSuffix}`,
+          message: `The ${name2} ${gatewayCapability} owns ${gatewaySignals.localStateFields} local state fields; add Store to give shared client state an explicit owner boundary.`,
+          suggestedFileName: `${camelName(name2)}${architecture.storeSuffix}`,
           evidence: {
             metric: "local-state-fields",
             value: gatewaySignals.localStateFields,
@@ -229393,8 +229393,8 @@ ${targetSource}`);
     }
   }
   for (const owner of owners.values()) {
-    const name = ownershipName(owner.ownership);
-    if (!name) continue;
+    const name2 = ownershipName(owner.ownership);
+    if (!name2) continue;
     if (owner.ownership.kind === "shared-capability") {
       const key = ownerKey(owner.ownership);
       const capabilities = key ? ownerCapabilities.get(key) : void 0;
@@ -229406,7 +229406,7 @@ ${targetSource}`);
             "SRIJIKA4115",
             owner.anchorFile.fileName,
             owner.anchorSpan,
-            `The ${name} shared headless capability has no public runtime gateway.`,
+            `The ${name2} shared headless capability has no public runtime gateway.`,
             `Add at least one canonical Hook, Store, Logic, API, or passive Types contract. Types-only capabilities expose no runtime behavior and consumers must import them with import type.`
           )
         );
@@ -229415,25 +229415,25 @@ ${targetSource}`);
     }
     if (!owner.requiresUi) continue;
     if (!owner.hasUi) {
-      const expected = `${pascalName(name)}${architecture.uiSuffix}`;
+      const expected = `${pascalName(name2)}${architecture.uiSuffix}`;
       diagnostics.push(
         diagnostic(
           "SRIJIKA4106",
           owner.anchorFile.fileName,
           owner.anchorSpan,
-          `The ${name} ${owner.ownership.kind} has private companions but no mandatory ${expected}.`,
+          `The ${name2} ${owner.ownership.kind} has private companions but no mandatory ${expected}.`,
           `Create ${expected} at the ${owner.ownership.kind} root. UI and its matching Connector are required owner entries; Store, Hook, Logic, API, Types, Slots, and Parts are optional capabilities.`
         )
       );
     }
     if (owner.ownership.kind !== "shared-ui" && !owner.hasConnector) {
-      const expected = `${pascalName(name)}${architecture.connectorSuffix}`;
+      const expected = `${pascalName(name2)}${architecture.connectorSuffix}`;
       diagnostics.push(
         diagnostic(
           "SRIJIKA4109",
           owner.anchorFile.fileName,
           owner.anchorSpan,
-          `The ${name} ${owner.ownership.kind} has no mandatory matching ${expected}.`,
+          `The ${name2} ${owner.ownership.kind} has no mandatory matching ${expected}.`,
           `Create ${expected} at the ${owner.ownership.kind} root. The Connector is the UI's required and only runtime gateway into Hook \u2192 Store \u2192 Logic \u2192 API.`
         )
       );
@@ -229845,7 +229845,7 @@ function ownerNameForFile(fileName, category, uiSuffix, connectorSuffix) {
 function pathCategory(relativePath, config2, architecture) {
   const segments = relativePath.split("/");
   const directorySegments = segments.slice(0, -1).map((segment) => segment.toLowerCase());
-  const hasDirectory = (names) => names.some((name) => directorySegments.includes(name.toLowerCase()));
+  const hasDirectory = (names) => names.some((name2) => directorySegments.includes(name2.toLowerCase()));
   const fileName = fileBaseName(relativePath);
   if (fileName.endsWith(architecture.uiSuffix) || hasDirectory(config2.directories.ui)) return "ui";
   if (fileName.endsWith(architecture.connectorSuffix) || hasDirectory(config2.directories.connectors)) {
@@ -229902,7 +229902,7 @@ function proposedTarget(relativePath, managedRoot, category, config2, architectu
   const directorySegments = remainder.slice(1, -1);
   const recognized = category === "ui" ? config2.directories.ui : category === "connector" ? config2.directories.connectors : config2.directories.hooks;
   const recognizedIndex = directorySegments.findIndex(
-    (segment) => recognized.some((name) => name.toLowerCase() === segment.toLowerCase())
+    (segment) => recognized.some((name2) => name2.toLowerCase() === segment.toLowerCase())
   );
   const scope = recognizedIndex < 0 ? [] : directorySegments.slice(0, recognizedIndex);
   const slotName = scope[0] ? canonicalSrijikaOwnerName(scope[0]) : void 0;
@@ -230208,7 +230208,7 @@ function analyzeSrijikaPayloadNextProfile(options) {
   const nextAdapterVersion = dependencies["@payloadcms/next"] ?? null;
   const detected = payloadVersion !== null && nextAdapterVersion !== null;
   const databaseAdapters = Object.keys(dependencies).filter(
-    (name) => DATABASE_SERVER_MODULES.some((entry) => matchesModule(name, entry))
+    (name2) => DATABASE_SERVER_MODULES.some((entry) => matchesModule(name2, entry))
   );
   const configPaths = [];
   const collections = [];
@@ -230596,10 +230596,10 @@ function recordValue(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? value : null;
 }
 function stringMap(value) {
-  const record3 = recordValue(value);
-  if (!record3) return {};
+  const record4 = recordValue(value);
+  if (!record4) return {};
   return Object.fromEntries(
-    Object.entries(record3).filter(
+    Object.entries(record4).filter(
       (entry) => typeof entry[1] === "string"
     )
   );
@@ -230975,7 +230975,7 @@ var init_portable = __esm({
         apiSuffix: ".api.ts",
         typesSuffix: ".types.ts"
       };
-      function record3(value) {
+      function record4(value) {
         return value !== null && typeof value === "object" && !Array.isArray(value) ? value : null;
       }
       function validatedRelativePath2(value, field, maximumSegments) {
@@ -231014,7 +231014,7 @@ var init_portable = __esm({
         }
       }
       function resolveRuntimeConfig(value) {
-        const architecture = record3(value);
+        const architecture = record4(value);
         if (!architecture || architecture["profile"] !== supportedProfile) {
           throw new Error(`architecture.profile must be the supported ${supportedProfile} profile.`);
         }
@@ -231144,7 +231144,7 @@ var init_portable = __esm({
       }
       function resolveRuntimeAdoption(value) {
         if (value === void 0) return void 0;
-        const adoption2 = record3(value);
+        const adoption2 = record4(value);
         if (!adoption2) throw new Error("srijika.config.json adoption must be an object.");
         const adoptionFields = /* @__PURE__ */ new Set(["version", "framework", "enforcement", "ownership"]);
         const unknownAdoptionField = Object.keys(adoption2).find((field) => !adoptionFields.has(field));
@@ -231152,7 +231152,7 @@ var init_portable = __esm({
           throw new Error(`srijika.config.json adoption.${unknownAdoptionField} is not supported.`);
         }
         if (adoption2["ownership"] === void 0) return void 0;
-        const ownership = record3(adoption2["ownership"]);
+        const ownership = record4(adoption2["ownership"]);
         if (!ownership) {
           throw new Error("srijika.config.json adoption.ownership must be an object.");
         }
@@ -231226,7 +231226,7 @@ var init_portable = __esm({
           throw new Error("adoption.ownership.exclude supports at most 128 entries.");
         }
         const exclude = (excludeValue ?? []).map((entry, index) => {
-          const exclusion = record3(entry);
+          const exclusion = record4(entry);
           if (!exclusion || typeof exclusion["path"] !== "string") {
             throw new Error(`adoption.ownership.exclude[${index}] must contain a path.`);
           }
@@ -231273,7 +231273,7 @@ var init_portable = __esm({
           }
         }
         const directoryValue = ownership["directories"];
-        const directories = directoryValue === void 0 ? {} : record3(directoryValue);
+        const directories = directoryValue === void 0 ? {} : record4(directoryValue);
         if (!directories) {
           throw new Error("srijika.config.json adoption.ownership.directories must be an object.");
         }
@@ -231314,7 +231314,7 @@ var init_portable = __esm({
           path.join(projectRoot, "srijika.config.json"),
           MAX_CONFIG_BYTES
         );
-        const projectConfig = record3(JSON.parse(source));
+        const projectConfig = record4(JSON.parse(source));
         if (!projectConfig) throw new Error("srijika.config.json must contain a JSON object.");
         config2 = Object.prototype.hasOwnProperty.call(projectConfig, "architecture") ? resolveRuntimeConfig(projectConfig["architecture"]) : defaultConfig;
         adoption = resolveRuntimeAdoption(projectConfig["adoption"]);
@@ -231359,7 +231359,7 @@ var init_portable = __esm({
             `tsconfig.json is not valid JSONC: ${ts22.flattenDiagnosticMessageText(parsed.error.messageText, " ")}`
           );
         }
-        const root = record3(parsed.config);
+        const root = record4(parsed.config);
         if (!root) throw new Error("tsconfig.json must contain a JSON object.");
         if (Object.prototype.hasOwnProperty.call(root, "extends")) {
           throw new Error(
@@ -231379,7 +231379,7 @@ var init_portable = __esm({
         }
         const compilerOptionsValue = root["compilerOptions"];
         if (compilerOptionsValue === void 0) return {};
-        const compilerOptions = record3(compilerOptionsValue);
+        const compilerOptions = record4(compilerOptionsValue);
         if (!compilerOptions) throw new Error("tsconfig.json compilerOptions must be an object.");
         const baseUrlValue = compilerOptions["baseUrl"];
         if (baseUrlValue !== void 0 && typeof baseUrlValue !== "string") {
@@ -231392,7 +231392,7 @@ var init_portable = __esm({
         );
         const pathsValue = compilerOptions["paths"];
         if (pathsValue === void 0) return {};
-        const paths = record3(pathsValue);
+        const paths = record4(pathsValue);
         if (!paths) throw new Error("tsconfig.json compilerOptions.paths must be an object.");
         const output = [];
         for (const [pattern, rawTargets] of Object.entries(paths)) {
@@ -231697,27 +231697,27 @@ var init_portable = __esm({
       function isEntry(owner) {
         const file = owner.fileName.split("/").at(-1) ?? "";
         const relative13 = ownerRelative(owner);
-        const name = owner.kind === "feature" ? owner.feature : owner.kind === "slot" ? owner.slot : owner.kind === "part" ? owner.part : owner.shared;
-        if (!name) return false;
+        const name2 = owner.kind === "feature" ? owner.feature : owner.kind === "slot" ? owner.slot : owner.kind === "part" ? owner.part : owner.shared;
+        if (!name2) return false;
         if (file === "index.ts" || file === "index.tsx") {
           return relative13.length === 1 && relative13[0] === file;
         }
         const suffix = file.endsWith(config2.uiSuffix) ? config2.uiSuffix : file.endsWith(config2.connectorSuffix) ? config2.connectorSuffix : null;
-        return suffix !== null && normalizedName2(file.slice(0, -suffix.length)) === normalizedName2(name);
+        return suffix !== null && normalizedName2(file.slice(0, -suffix.length)) === normalizedName2(name2);
       }
       function isOwnerUi(owner) {
-        const name = ownerName(owner);
+        const name2 = ownerName(owner);
         const relative13 = ownerRelative(owner);
-        if (!name || (owner.kind === "part" ? relative13.length > 1 : relative13.length !== 1))
+        if (!name2 || (owner.kind === "part" ? relative13.length > 1 : relative13.length !== 1))
           return false;
-        return (owner.fileName.split("/").at(-1) ?? "") === `${pascalName3(name)}${config2.uiSuffix}`;
+        return (owner.fileName.split("/").at(-1) ?? "") === `${pascalName3(name2)}${config2.uiSuffix}`;
       }
       function isOwnerConnector(owner) {
-        const name = ownerName(owner);
+        const name2 = ownerName(owner);
         const relative13 = ownerRelative(owner);
-        if (!name || (owner.kind === "part" ? relative13.length > 1 : relative13.length !== 1))
+        if (!name2 || (owner.kind === "part" ? relative13.length > 1 : relative13.length !== 1))
           return false;
-        return (owner.fileName.split("/").at(-1) ?? "") === `${pascalName3(name)}${config2.connectorSuffix}`;
+        return (owner.fileName.split("/").at(-1) ?? "") === `${pascalName3(name2)}${config2.connectorSuffix}`;
       }
       const capabilityRank = {
         connector: 0,
@@ -231737,19 +231737,19 @@ var init_portable = __esm({
         return null;
       }
       function ownerCapability(owner) {
-        const name = ownerName(owner);
+        const name2 = ownerName(owner);
         const relative13 = ownerRelative(owner);
-        if (!name) return null;
+        if (!name2) return null;
         const file = owner.fileName.split("/").at(-1) ?? "";
         const atRoot = relative13.length === 1;
         const inHooks = relative13.length === 2 && relative13[0] === config2.hooksDirectory;
         const inStores = relative13.length === 2 && relative13[0] === config2.storesDirectory;
-        if (atRoot && file === `${pascalName3(name)}${config2.connectorSuffix}`) return "connector";
-        if ((atRoot || inHooks) && file === `use${pascalName3(name)}.ts`) return "hook";
-        if ((atRoot || inStores) && file === `${camelName2(name)}${config2.storeSuffix}`) return "store";
-        if (atRoot && file === `${camelName2(name)}${config2.logicSuffix}`) return "logic";
-        if (atRoot && file === `${camelName2(name)}${config2.apiSuffix}`) return "api";
-        if (atRoot && file === `${camelName2(name)}${config2.typesSuffix}`) return "types";
+        if (atRoot && file === `${pascalName3(name2)}${config2.connectorSuffix}`) return "connector";
+        if ((atRoot || inHooks) && file === `use${pascalName3(name2)}.ts`) return "hook";
+        if ((atRoot || inStores) && file === `${camelName2(name2)}${config2.storeSuffix}`) return "store";
+        if (atRoot && file === `${camelName2(name2)}${config2.logicSuffix}`) return "logic";
+        if (atRoot && file === `${camelName2(name2)}${config2.apiSuffix}`) return "api";
+        if (atRoot && file === `${camelName2(name2)}${config2.typesSuffix}`) return "types";
         return null;
       }
       function kebabName2(value) {
@@ -231784,19 +231784,19 @@ var init_portable = __esm({
         return { label, suggestedFileName: `${destinationPath}/${fileName}` };
       }
       function isOwnerHelperHook2(owner) {
-        const name = ownerName(owner);
+        const name2 = ownerName(owner);
         const relative13 = ownerRelative(owner);
         const file = owner.fileName.split("/").at(-1) ?? "";
-        return !!name && relative13.length === 2 && relative13[0] === config2.hooksDirectory && new RegExp(`^use${pascalName3(name)}[A-Z0-9][A-Za-z0-9]*\\.ts$`).test(file);
+        return !!name2 && relative13.length === 2 && relative13[0] === config2.hooksDirectory && new RegExp(`^use${pascalName3(name2)}[A-Z0-9][A-Za-z0-9]*\\.ts$`).test(file);
       }
       function isOwnerHelperStore2(owner) {
-        const name = ownerName(owner);
+        const name2 = ownerName(owner);
         const relative13 = ownerRelative(owner);
         const file = owner.fileName.split("/").at(-1) ?? "";
-        if (!name || relative13.length !== 2 || relative13[0] !== config2.storesDirectory || !file.endsWith(config2.storeSuffix)) {
+        if (!name2 || relative13.length !== 2 || relative13[0] !== config2.storesDirectory || !file.endsWith(config2.storeSuffix)) {
           return false;
         }
-        const prefix = camelName2(name);
+        const prefix = camelName2(name2);
         const stem = file.slice(0, -config2.storeSuffix.length);
         return stem.startsWith(prefix) && /^[A-Z0-9][A-Za-z0-9]*$/.test(stem.slice(prefix.length));
       }
@@ -231939,20 +231939,20 @@ var init_portable = __esm({
       for (const file of files) {
         const owner = classify(file.fileName);
         const key = ownerKey2(owner);
-        const name = ownerName(owner);
+        const name2 = ownerName(owner);
         const relative13 = ownerRelative(owner);
-        if (!key || !name) continue;
+        if (!key || !name2) continue;
         const layout = layouts.get(key) ?? {
-          name,
+          name: name2,
           helperHooks: [],
           helperStores: []
         };
-        if (relative13.join("/") === `use${pascalName3(name)}.ts`) layout.flatHook = file;
-        if (relative13.join("/") === `${config2.hooksDirectory}/use${pascalName3(name)}.ts`)
+        if (relative13.join("/") === `use${pascalName3(name2)}.ts`) layout.flatHook = file;
+        if (relative13.join("/") === `${config2.hooksDirectory}/use${pascalName3(name2)}.ts`)
           layout.expandedHook = file;
         if (isOwnerHelperHook2(owner)) layout.helperHooks.push(file);
-        if (relative13.join("/") === `${camelName2(name)}${config2.storeSuffix}`) layout.flatStore = file;
-        if (relative13.join("/") === `${config2.storesDirectory}/${camelName2(name)}${config2.storeSuffix}`)
+        if (relative13.join("/") === `${camelName2(name2)}${config2.storeSuffix}`) layout.flatStore = file;
+        if (relative13.join("/") === `${config2.storesDirectory}/${camelName2(name2)}${config2.storeSuffix}`)
           layout.expandedStore = file;
         if (isOwnerHelperStore2(owner)) layout.helperStores.push(file);
         layouts.set(key, layout);
@@ -232200,8 +232200,8 @@ var init_portable = __esm({
                 access2 = access2.parent;
               }
               if (ts22.isCallExpression(access2.parent) && access2.parent.expression === access2) {
-                const name = propertyAccessPath2(access2)?.at(-1);
-                if (name && (name === "use" || /^use[A-Z0-9]/.test(name) || name === "createElement" || name === "cloneElement")) {
+                const name2 = propertyAccessPath2(access2)?.at(-1);
+                if (name2 && (name2 === "use" || /^use[A-Z0-9]/.test(name2) || name2 === "createElement" || name2 === "cloneElement")) {
                   return;
                 }
               }
@@ -232279,30 +232279,30 @@ var init_portable = __esm({
         return (ts22.isCallExpression(parent) || ts22.isNewExpression(parent)) && parent.expression === identifier4;
       }
       for (const file of files) {
-        let reportUiRuntimeReference2 = function(node, name) {
+        let reportUiRuntimeReference2 = function(node, name2) {
           const span = nodeLocation(sourceFile4, node);
-          const key = `${span.start}:${span.end}:${name}`;
+          const key = `${span.start}:${span.end}:${name2}`;
           if (reportedRuntimeReferences.has(key)) return;
           reportedRuntimeReferences.add(key);
           report(
             "SRIJIKA4101",
             file.fileName,
             span,
-            `Pure UI files cannot access the ${name} browser/runtime API.`,
+            `Pure UI files cannot access the ${name2} browser/runtime API.`,
             "Move requests, sockets, and browser state access to the matching Connector or its Hook \u2192 Store \u2192 Logic \u2192 API chain, then pass values and event callbacks through typed props.",
             "error",
             "SRIJIKA-ARCH-UI-RUNTIME-IMPORT"
           );
-        }, reportLogicRuntimeReference2 = function(node, name) {
+        }, reportLogicRuntimeReference2 = function(node, name2) {
           const span = nodeLocation(sourceFile4, node);
-          const key = `${span.start}:${span.end}:${name}`;
+          const key = `${span.start}:${span.end}:${name2}`;
           if (reportedLogicRuntimeReferences.has(key)) return;
           reportedLogicRuntimeReferences.add(key);
           report(
             "SRIJIKA4118",
             file.fileName,
             span,
-            `Business Logic cannot use the ${name} React, state, router, or query lifecycle concern.`,
+            `Business Logic cannot use the ${name2} React, state, router, or query lifecycle concern.`,
             "Keep Logic framework-free and deterministic. Put React and query lifecycle behavior in the owner Hook, shared client state in Store, routing in Connector, and request transport in API.",
             "error",
             "SRIJIKA-ARCH-LOGIC-RUNTIME-CONCERN"
@@ -232463,13 +232463,13 @@ var init_portable = __esm({
                 );
               }
               if (privateStoreBypass) {
-                const name = ownerName(target) ?? "owner";
+                const name2 = ownerName(target) ?? "owner";
                 report(
                   "SRIJIKA4201",
                   file.fileName,
                   span,
-                  `The ${ownerName(origin) ?? "module"} ${originCapability ?? "module"} bypasses the ${name} canonical Store gateway to import the private slice ${moduleNode.text}.`,
-                  `Import ${camelName2(name)}${config2.storeSuffix}. Only that public Store gateway may compose owner-private slices from ${config2.storesDirectory}/.`
+                  `The ${ownerName(origin) ?? "module"} ${originCapability ?? "module"} bypasses the ${name2} canonical Store gateway to import the private slice ${moduleNode.text}.`,
+                  `Import ${camelName2(name2)}${config2.storeSuffix}. Only that public Store gateway may compose owner-private slices from ${config2.storesDirectory}/.`
                 );
               }
               if (originKey && originKey === targetKey && originCapability && originCapability !== "types" && targetCapability && targetCapability !== "types" && !privateStoreBypass && capabilityRank[targetCapability] > capabilityRank[originCapability]) {
@@ -232640,29 +232640,29 @@ ${targetSource}`);
           }
           if (isUi && ts22.isCallExpression(node)) {
             const accessPath = propertyAccessPath2(node.expression);
-            const name = accessPath?.at(-1);
+            const name2 = accessPath?.at(-1);
             const importedIdentifier = ts22.isIdentifier(node.expression) && importedHookNames.has(node.expression.text);
-            if (name && (name === "use" || /^use[A-Z0-9]/.test(name)) && !importedIdentifier) {
+            if (name2 && (name2 === "use" || /^use[A-Z0-9]/.test(name2)) && !importedIdentifier) {
               report(
                 "SRIJIKA4101",
                 file.fileName,
                 nodeLocation(sourceFile4, node.expression),
-                `Pure UI files cannot call the ${accessPath?.join(".") ?? name} hook.`,
+                `Pure UI files cannot call the ${accessPath?.join(".") ?? name2} hook.`,
                 "Move lifecycle, state, store access, and data wiring to the matching Connector, then pass authored values and events through typed props."
               );
             }
           }
           if (isLogic && ts22.isCallExpression(node)) {
             const accessPath = propertyAccessPath2(node.expression);
-            const name = accessPath?.at(-1);
-            if (name && (name === "use" || /^use[A-Z0-9]/.test(name) || queryLifecycleNames.has(name) || logicTransportNames.has(name))) {
-              reportLogicRuntimeReference2(node.expression, accessPath?.join(".") ?? name);
+            const name2 = accessPath?.at(-1);
+            if (name2 && (name2 === "use" || /^use[A-Z0-9]/.test(name2) || queryLifecycleNames.has(name2) || logicTransportNames.has(name2))) {
+              reportLogicRuntimeReference2(node.expression, accessPath?.join(".") ?? name2);
             }
           } else if (isLogic && ts22.isNewExpression(node)) {
             const accessPath = propertyAccessPath2(node.expression);
-            const name = accessPath?.at(-1);
-            if (name && (queryRuntimeConstructors.has(name) || logicTransportNames.has(name))) {
-              reportLogicRuntimeReference2(node.expression, accessPath?.join(".") ?? name);
+            const name2 = accessPath?.at(-1);
+            if (name2 && (queryRuntimeConstructors.has(name2) || logicTransportNames.has(name2))) {
+              reportLogicRuntimeReference2(node.expression, accessPath?.join(".") ?? name2);
             }
           }
           if (isUi && ts22.isIdentifier(node) && browserRuntimeNames.has(node.text)) {
@@ -232673,9 +232673,9 @@ ${targetSource}`);
             }
           } else if (isUi && !isTypePosition2(node) && (ts22.isPropertyAccessExpression(node) || ts22.isElementAccessExpression(node))) {
             const accessPath = propertyAccessPath2(node);
-            const name = accessPath?.at(-1);
-            if (accessPath && name && browserRuntimeNames.has(name) && browserGlobals2.has(accessPath[0] ?? "")) {
-              reportUiRuntimeReference2(node, name);
+            const name2 = accessPath?.at(-1);
+            if (accessPath && name2 && browserRuntimeNames.has(name2) && browserGlobals2.has(accessPath[0] ?? "")) {
+              reportUiRuntimeReference2(node, name2);
             }
           }
           if (isLogic && ts22.isIdentifier(node) && logicTransportNames.has(node.text)) {
@@ -233002,9 +233002,9 @@ ${targetSource}`);
         }
         if (isUi && isOwnerUi(origin)) {
           const key = ownerKey2(origin);
-          const name = ownerName(origin);
-          const component = name ? exportedOwnerUiFunction2(sourceFile4, name) : null;
-          if (key && name && component) {
+          const name2 = ownerName(origin);
+          const component = name2 ? exportedOwnerUiFunction2(sourceFile4, name2) : null;
+          if (key && name2 && component) {
             const fileLines = countMeaningfulLines3(sourceFile4, sourceFile4);
             const functionLines = countMeaningfulLines3(sourceFile4, component);
             const parameterType = component.parameters[0]?.type;
@@ -233030,7 +233030,7 @@ ${targetSource}`);
                 "SRIJIKA4202",
                 file.fileName,
                 anchor,
-                `The ${name} UI exceeds its owner guardrail (${breaches.join(", ")}); split it into a focused child owner.`,
+                `The ${name2} UI exceeds its owner guardrail (${breaches.join(", ")}); split it into a focused child owner.`,
                 `This deterministic recommendation is non-blocking. The limits are strictly greater than 200 meaningful UI-function lines, 300 meaningful UI-file lines, or 16 top-level contract members. Extract a focused Part, Slot, or separate Shared owner without flattening ownership.`,
                 "warning",
                 "SRIJIKA-ARCH-RECOMMEND-SPLIT-OWNER"
@@ -233144,10 +233144,10 @@ ${targetSource}`);
         );
       }
       for (const [key, capabilityFiles] of ownerCapabilityFiles) {
-        const record4 = owners.get(key);
-        if (!record4) continue;
-        const name = ownerName(record4.owner);
-        if (!name) continue;
+        const record5 = owners.get(key);
+        if (!record5) continue;
+        const name2 = ownerName(record5.owner);
+        if (!name2) continue;
         const connectorFileName = capabilityFiles.get("connector");
         const hookFileName = capabilityFiles.get("hook");
         const storeFileName = capabilityFiles.get("store");
@@ -233178,7 +233178,7 @@ ${targetSource}`);
             "SRIJIKA4202",
             gatewayFileName,
             warningSpanFor(gatewayFileName),
-            `The ${name} ${gatewayCapability} is coordinating multiple API calls or business branching/validation/transformation; add Logic before API.`,
+            `The ${name2} ${gatewayCapability} is coordinating multiple API calls or business branching/validation/transformation; add Logic before API.`,
             `This evidence-based recommendation is non-blocking. Add Logic at the canonical owner boundary; no source rewrite was applied.`,
             "warning",
             "SRIJIKA-ARCH-RECOMMEND-LOGIC"
@@ -233191,7 +233191,7 @@ ${targetSource}`);
             "SRIJIKA4202",
             connectorFileName,
             warningSpanFor(connectorFileName),
-            `The ${name} Connector is coordinating lifecycle/cache/async React behavior${storeNeedsHook ? " or a complex Store surface" : ""}; add the canonical owner Hook as its single runtime gateway.`,
+            `The ${name2} Connector is coordinating lifecycle/cache/async React behavior${storeNeedsHook ? " or a complex Store surface" : ""}; add the canonical owner Hook as its single runtime gateway.`,
             `This evidence-based recommendation is non-blocking. Add Hook at the canonical owner boundary; no source rewrite was applied.`,
             "warning",
             storeNeedsHook ? "SRIJIKA-ARCH-RECOMMEND-HOOK-ABOVE-STORE" : "SRIJIKA-ARCH-RECOMMEND-HOOK"
@@ -233203,27 +233203,27 @@ ${targetSource}`);
             "SRIJIKA4202",
             gatewayFileName,
             warningSpanFor(gatewayFileName),
-            `The ${name} ${gatewayCapability} owns ${gatewaySignals.localStateFields} local state fields; add Store to give shared client state an explicit owner boundary.`,
+            `The ${name2} ${gatewayCapability} owns ${gatewaySignals.localStateFields} local state fields; add Store to give shared client state an explicit owner boundary.`,
             `This evidence-based recommendation is non-blocking. Add Store at the canonical owner boundary; no source rewrite was applied.`,
             "warning",
             "SRIJIKA-ARCH-RECOMMEND-STORE"
           );
         }
       }
-      for (const record4 of owners.values()) {
-        const name = ownerName(record4.owner);
-        if (!name) continue;
-        if (record4.owner.kind === "shared-capability") {
-          const key = ownerKey2(record4.owner);
+      for (const record5 of owners.values()) {
+        const name2 = ownerName(record5.owner);
+        if (!name2) continue;
+        if (record5.owner.kind === "shared-capability") {
+          const key = ownerKey2(record5.owner);
           const capabilities = key ? ownerCapabilities.get(key) : void 0;
           if (!capabilities || !["hook", "store", "logic", "api", "types"].some(
             (role) => capabilities.has(role)
           )) {
             report(
               "SRIJIKA4115",
-              record4.fileName,
-              record4.span,
-              `The ${name} shared headless capability has no public runtime gateway.`,
+              record5.fileName,
+              record5.span,
+              `The ${name2} shared headless capability has no public runtime gateway.`,
               `Add at least one canonical Hook, Store, Logic, API, or passive Types contract. Types-only capabilities expose no runtime behavior and consumers must import them with import type.`,
               "error",
               "SRIJIKA-ARCH-SHARED-MISSING-RUNTIME-GATEWAY"
@@ -233231,25 +233231,25 @@ ${targetSource}`);
           }
           continue;
         }
-        if (!record4.requiresUi) continue;
-        if (!record4.hasUi) {
-          const expected = `${pascalName3(name)}${config2.uiSuffix}`;
+        if (!record5.requiresUi) continue;
+        if (!record5.hasUi) {
+          const expected = `${pascalName3(name2)}${config2.uiSuffix}`;
           report(
             "SRIJIKA4106",
-            record4.fileName,
-            record4.span,
-            `The ${name} ${record4.owner.kind} has private companions but no mandatory ${expected}.`,
-            `Create ${expected} at the ${record4.owner.kind} root. UI and its matching Connector are required owner entries; Store, Hook, Logic, API, Types, Slots, and Parts are optional capabilities.`
+            record5.fileName,
+            record5.span,
+            `The ${name2} ${record5.owner.kind} has private companions but no mandatory ${expected}.`,
+            `Create ${expected} at the ${record5.owner.kind} root. UI and its matching Connector are required owner entries; Store, Hook, Logic, API, Types, Slots, and Parts are optional capabilities.`
           );
         }
-        if (record4.owner.kind !== "shared-ui" && !record4.hasConnector) {
-          const expected = `${pascalName3(name)}${config2.connectorSuffix}`;
+        if (record5.owner.kind !== "shared-ui" && !record5.hasConnector) {
+          const expected = `${pascalName3(name2)}${config2.connectorSuffix}`;
           report(
             "SRIJIKA4109",
-            record4.fileName,
-            record4.span,
-            `The ${name} ${record4.owner.kind} has no mandatory matching ${expected}.`,
-            `Create ${expected} at the ${record4.owner.kind} root. The Connector is the UI's required and only runtime gateway into Hook \u2192 Store \u2192 Logic \u2192 API.`,
+            record5.fileName,
+            record5.span,
+            `The ${name2} ${record5.owner.kind} has no mandatory matching ${expected}.`,
+            `Create ${expected} at the ${record5.owner.kind} root. The Connector is the UI's required and only runtime gateway into Hook \u2192 Store \u2192 Logic \u2192 API.`,
             "error",
             "SRIJIKA-ARCH-MISSING-CONNECTOR"
           );
@@ -236864,39 +236864,39 @@ function ownerGatewayPath(existing, owner, role, architecture) {
 }
 function targetForAction(owner, action, rawName, architecture) {
   if (action === "feature" || action === "slot" || action === "part") {
-    const name = rawName?.trim() ?? "";
-    if (!SRIJIKA_OWNER_NAME_PATTERN.test(name) || canonicalSrijikaOwnerName(name) !== name) {
+    const name2 = rawName?.trim() ?? "";
+    if (!SRIJIKA_OWNER_NAME_PATTERN.test(name2) || canonicalSrijikaOwnerName(name2) !== name2) {
       throw new Error("Use normalized PascalCase for the owner name, for example Dashboard.");
     }
     if (action === "feature" && owner.level === "featuresRoot") {
       return {
         level: "feature",
-        name,
-        folder: `${owner.folder}/${srijikaFolderName(name)}`,
+        name: name2,
+        folder: `${owner.folder}/${srijikaFolderName(name2)}`,
         mode: "visual"
       };
     }
     if (action === "slot" && owner.level === "feature") {
       return {
         level: "slot",
-        name,
-        folder: `${owner.folder}/${architecture.slotsDirectory}/${srijikaFolderName(name)}`,
+        name: name2,
+        folder: `${owner.folder}/${architecture.slotsDirectory}/${srijikaFolderName(name2)}`,
         mode: "visual"
       };
     }
     if (action === "part" && owner.level === "slot") {
       return {
         level: "part",
-        name,
-        folder: `${owner.folder}/${architecture.partsDirectory}/${srijikaFolderName(name)}`,
+        name: name2,
+        folder: `${owner.folder}/${architecture.partsDirectory}/${srijikaFolderName(name2)}`,
         mode: "visual"
       };
     }
     throw new Error(`${action} cannot be created inside ${owner.level}.`);
   }
   if (action === "sharedUi" || action === "sharedWidget" || action === "sharedCapability") {
-    const name = rawName?.trim() ?? "";
-    if (!SRIJIKA_OWNER_NAME_PATTERN.test(name) || canonicalSrijikaOwnerName(name) !== name) {
+    const name2 = rawName?.trim() ?? "";
+    if (!SRIJIKA_OWNER_NAME_PATTERN.test(name2) || canonicalSrijikaOwnerName(name2) !== name2) {
       throw new Error("Use normalized PascalCase for the shared owner name, for example UserMenu.");
     }
     if (owner.level !== "sharedRoot") {
@@ -236905,8 +236905,8 @@ function targetForAction(owner, action, rawName, architecture) {
     const category = action === "sharedUi" ? "ui" : action === "sharedWidget" ? "widgets" : "capabilities";
     return {
       level: action,
-      name,
-      folder: `${owner.folder}/${category}/${srijikaFolderName(name)}`,
+      name: name2,
+      folder: `${owner.folder}/${category}/${srijikaFolderName(name2)}`,
       mode: action === "sharedUi" ? "primitive" : action === "sharedWidget" ? "visual" : "headless"
     };
   }
@@ -237136,7 +237136,7 @@ function rewriteStaticModuleSpecifiers(source, replacements) {
     import_typescript6.default.ScriptKind.TSX
   );
   const edits = [];
-  const record3 = (node) => {
+  const record4 = (node) => {
     const replacement = replacements.get(node.text);
     if (replacement === void 0 || replacement === node.text) return;
     edits.push({
@@ -237147,14 +237147,14 @@ function rewriteStaticModuleSpecifiers(source, replacements) {
   };
   const visit = (node) => {
     if ((import_typescript6.default.isImportDeclaration(node) || import_typescript6.default.isExportDeclaration(node)) && node.moduleSpecifier && import_typescript6.default.isStringLiteralLike(node.moduleSpecifier)) {
-      record3(node.moduleSpecifier);
+      record4(node.moduleSpecifier);
     } else if (import_typescript6.default.isImportEqualsDeclaration(node) && import_typescript6.default.isExternalModuleReference(node.moduleReference) && node.moduleReference.expression && import_typescript6.default.isStringLiteralLike(node.moduleReference.expression)) {
-      record3(node.moduleReference.expression);
+      record4(node.moduleReference.expression);
     } else if (import_typescript6.default.isImportTypeNode(node) && import_typescript6.default.isLiteralTypeNode(node.argument) && import_typescript6.default.isStringLiteralLike(node.argument.literal)) {
-      record3(node.argument.literal);
+      record4(node.argument.literal);
     } else if (import_typescript6.default.isCallExpression(node) && (node.expression.kind === import_typescript6.default.SyntaxKind.ImportKeyword || import_typescript6.default.isIdentifier(node.expression) && node.expression.text === "require")) {
       const argument = node.arguments[0];
-      if (argument && import_typescript6.default.isStringLiteralLike(argument)) record3(argument);
+      if (argument && import_typescript6.default.isStringLiteralLike(argument)) record4(argument);
     }
     import_typescript6.default.forEachChild(node, visit);
   };
@@ -237264,11 +237264,11 @@ function relocateOwnerGatewayImports(source, owner, oldGatewayPath, newGatewayPa
   return output;
 }
 function canonicalBehaviorName(rawName) {
-  const name = rawName?.trim() ?? "";
-  if (!SRIJIKA_OWNER_NAME_PATTERN.test(name) || canonicalSrijikaOwnerName(name) !== name) {
+  const name2 = rawName?.trim() ?? "";
+  if (!SRIJIKA_OWNER_NAME_PATTERN.test(name2) || canonicalSrijikaOwnerName(name2) !== name2) {
     throw new Error("Use normalized PascalCase for the behavior name, for example Search.");
   }
-  return name;
+  return name2;
 }
 function helperHookSource(ownerName, behaviorName) {
   return `export function use${ownerName}${behaviorName}() {
@@ -238306,15 +238306,15 @@ async function applySrijikaTestPackagePlan(projectRoot, plan) {
   const preservedScripts = [];
   const addedDevDependencies = [];
   const preservedDevDependencies = [];
-  for (const [name, command] of Object.entries(plan.scripts)) {
-    if (scripts[name] === void 0) {
-      scripts[name] = command;
-      addedScripts.push(name);
+  for (const [name2, command] of Object.entries(plan.scripts)) {
+    if (scripts[name2] === void 0) {
+      scripts[name2] = command;
+      addedScripts.push(name2);
     } else {
-      if (typeof scripts[name] !== "string") {
-        throw new Error(`package.json script ${name} must be a string.`);
+      if (typeof scripts[name2] !== "string") {
+        throw new Error(`package.json script ${name2} must be a string.`);
       }
-      preservedScripts.push(name);
+      preservedScripts.push(name2);
     }
   }
   for (const requirement2 of plan.devDependencies) {
@@ -238618,9 +238618,9 @@ function reportResults(report) {
       return;
     }
     if (!value || typeof value !== "object") return;
-    const record3 = value;
-    const file = typeof record3["file"] === "string" ? normalized(record3["file"]) : typeof record3["name"] === "string" && /\.(?:spec|test)\.[cm]?[jt]sx?$/u.test(record3["name"]) ? normalized(record3["name"]) : inheritedFile;
-    const status = typeof record3["status"] === "string" ? record3["status"] : void 0;
+    const record4 = value;
+    const file = typeof record4["file"] === "string" ? normalized(record4["file"]) : typeof record4["name"] === "string" && /\.(?:spec|test)\.[cm]?[jt]sx?$/u.test(record4["name"]) ? normalized(record4["name"]) : inheritedFile;
+    const status = typeof record4["status"] === "string" ? record4["status"] : void 0;
     if (file && status && ["failed", "interrupted", "passed", "pending", "skipped", "timedOut", "todo"].includes(status)) {
       const current = results.get(file) ?? { status: "not-run", messages: [] };
       if (status === "failed" || status === "interrupted" || status === "timedOut") {
@@ -238628,11 +238628,11 @@ function reportResults(report) {
       } else if (status === "passed" && current.status !== "failed") {
         current.status = "passed";
       }
-      const message = typeof record3["message"] === "string" ? record3["message"] : typeof record3["failureMessage"] === "string" ? record3["failureMessage"] : void 0;
+      const message = typeof record4["message"] === "string" ? record4["message"] : typeof record4["failureMessage"] === "string" ? record4["failureMessage"] : void 0;
       if (message) current.messages.push(message.slice(0, 4096));
       results.set(file, current);
     }
-    for (const child of Object.values(record3)) visit(child, file);
+    for (const child of Object.values(record4)) visit(child, file);
   };
   visit(report);
   return results;
@@ -238753,9 +238753,9 @@ var init_src4 = __esm({
 });
 
 // packages/tsx-compiler/src/intrinsics.ts
-function srijikaIntrinsicAttribute(tag, name) {
+function srijikaIntrinsicAttribute(tag, name2) {
   return SRIJIKA_INTRINSIC_ATTRIBUTES.find(
-    (attribute) => attribute.name === name && (!attribute.tags || attribute.tags.includes(tag))
+    (attribute) => attribute.name === name2 && (!attribute.tags || attribute.tags.includes(tag))
   );
 }
 var SRIJIKA_INTRINSIC_ATTRIBUTES, SRIJIKA_INTRINSIC_EVENTS;
@@ -238866,27 +238866,27 @@ var init_policy2 = __esm({
 function mergeShapes(shapes) {
   const first = shapes[0];
   if (!first) return { kind: "unknown" };
-  if (shapes.some((shape) => shape.kind !== first.kind)) return { kind: "unknown" };
+  if (shapes.some((shape2) => shape2.kind !== first.kind)) return { kind: "unknown" };
   if (first.kind === "array") {
     return {
       kind: "array",
       item: mergeShapes(
         shapes.map(
-          (shape) => shape.kind === "array" ? shape.item : { kind: "unknown" }
+          (shape2) => shape2.kind === "array" ? shape2.item : { kind: "unknown" }
         )
       )
     };
   }
   if (first.kind === "object") {
-    const objects = shapes.filter((shape) => shape.kind === "object");
-    const fieldNames = new Set(objects.flatMap((shape) => Object.keys(shape.fields)));
+    const objects = shapes.filter((shape2) => shape2.kind === "object");
+    const fieldNames = new Set(objects.flatMap((shape2) => Object.keys(shape2.fields)));
     const fields = {};
-    for (const name of fieldNames) {
-      const present = objects.flatMap((shape) => {
-        const field = shape.fields[name];
+    for (const name2 of fieldNames) {
+      const present = objects.flatMap((shape2) => {
+        const field = shape2.fields[name2];
         return field ? [field] : [];
       });
-      fields[name] = {
+      fields[name2] = {
         required: present.length === objects.length && present.every((field) => field.required),
         shape: mergeShapes(present.map((field) => field.shape))
       };
@@ -238894,7 +238894,7 @@ function mergeShapes(shapes) {
     return {
       kind: "object",
       fields,
-      additionalProperties: objects.some((shape) => shape.additionalProperties)
+      additionalProperties: objects.some((shape2) => shape2.additionalProperties)
     };
   }
   return first;
@@ -238930,8 +238930,8 @@ function propertyName(node) {
   }
   return null;
 }
-function shapeValueType(shape) {
-  return shape.kind;
+function shapeValueType(shape2) {
+  return shape2.kind;
 }
 function primitiveShape(type) {
   switch (type) {
@@ -238966,20 +238966,20 @@ function nestedShape(path, leaf) {
     additionalProperties: false
   };
 }
-function renderShapeType(shape, indent = "") {
-  switch (shape.kind) {
+function renderShapeType(shape2, indent = "") {
+  switch (shape2.kind) {
     case "string":
     case "number":
     case "boolean":
-      return shape.kind;
+      return shape2.kind;
     case "array":
-      return `ReadonlyArray<${renderShapeType(shape.item, indent)}>`;
+      return `ReadonlyArray<${renderShapeType(shape2.item, indent)}>`;
     case "object": {
-      const fields = Object.entries(shape.fields);
+      const fields = Object.entries(shape2.fields);
       if (fields.length === 0) return "Record<string, unknown>";
       const childIndent = `${indent}  `;
       const members = fields.map(
-        ([name, field]) => `${childIndent}${name}${field.required ? "" : "?"}: ${renderShapeType(
+        ([name2, field]) => `${childIndent}${name2}${field.required ? "" : "?"}: ${renderShapeType(
           field.shape,
           childIndent
         )};`
@@ -239021,12 +239021,12 @@ function decodeJsxEntities(value) {
   };
   return value.replace(
     /&(?:#(\d+)|#x([\dA-Fa-f]+)|([A-Za-z]+));/g,
-    (entity, decimal, hex, name) => {
+    (entity, decimal, hex, name2) => {
       const numeric = typeof decimal === "string" ? Number.parseInt(decimal, 10) : typeof hex === "string" ? Number.parseInt(hex, 16) : Number.NaN;
       if (Number.isInteger(numeric) && numeric >= 0 && numeric <= 1114111 && !(numeric >= 55296 && numeric <= 57343)) {
         return String.fromCodePoint(numeric);
       }
-      return typeof name === "string" ? named[name] ?? entity : entity;
+      return typeof name2 === "string" ? named[name2] ?? entity : entity;
     }
   );
 }
@@ -239551,8 +239551,8 @@ var init_compiler = __esm({
             );
             continue;
           }
-          const name = propertyName(member.name);
-          if (!name || !/^[$A-Z_a-z][$\w]*$/u.test(name)) {
+          const name2 = propertyName(member.name);
+          if (!name2 || !/^[$A-Z_a-z][$\w]*$/u.test(name2)) {
             this.#addDiagnostic(
               "SRIJIKA1005",
               "Srijika prop names must be JavaScript identifiers.",
@@ -239560,28 +239560,28 @@ var init_compiler = __esm({
             );
             continue;
           }
-          if (forbiddenPathSegments.has(name)) {
-            this.#addDiagnostic("SRIJIKA1005", `Prop name ${name} is not safe.`, member.name);
+          if (forbiddenPathSegments.has(name2)) {
+            this.#addDiagnostic("SRIJIKA1005", `Prop name ${name2} is not safe.`, member.name);
             continue;
           }
-          if (this.#contract.has(name)) {
-            this.#addDiagnostic("SRIJIKA1005", `Prop ${name} is declared more than once.`, member.name);
+          if (this.#contract.has(name2)) {
+            this.#addDiagnostic("SRIJIKA1005", `Prop ${name2} is declared more than once.`, member.name);
             continue;
           }
           const slot = member.type ? this.#isReactNodeType(member.type) : false;
           const eventSignature = member.type ? this.#eventSignature(member.type) : null;
-          const shape = member.type && !slot && !eventSignature ? this.#parseType(member.type) : { kind: "unknown" };
+          const shape2 = member.type && !slot && !eventSignature ? this.#parseType(member.type) : { kind: "unknown" };
           const entry = {
-            name,
+            name: name2,
             required: member.questionToken === void 0,
-            shape,
+            shape: shape2,
             eventSignature,
             declaration: member,
             synthetic: false,
             slot
           };
-          this.#contract.set(name, entry);
-          if (!this.#propsContractSource) this.#propSpans[name] = this.#span(member.name);
+          this.#contract.set(name2, entry);
+          if (!this.#propsContractSource) this.#propSpans[name2] = this.#span(member.name);
           if (!member.type) this.#missingTypes.push({ entry, declaration: member });
         }
       }
@@ -239740,22 +239740,22 @@ var init_compiler = __esm({
         }
         if (ts10.isTypeReferenceNode(node)) {
           const sourceFile4 = node.getSourceFile();
-          const name = node.typeName.getText(sourceFile4);
-          if ((name === "Array" || name === "ReadonlyArray") && node.typeArguments?.length === 1) {
+          const name2 = node.typeName.getText(sourceFile4);
+          if ((name2 === "Array" || name2 === "ReadonlyArray") && node.typeArguments?.length === 1) {
             return { kind: "array", item: this.#parseType(node.typeArguments[0], resolving) };
           }
-          if (name === "Record" && node.typeArguments?.length === 2) {
+          if (name2 === "Record" && node.typeArguments?.length === 2) {
             return { kind: "object", fields: {}, additionalProperties: true };
           }
-          if (resolving.has(name)) return { kind: "unknown" };
+          if (resolving.has(name2)) return { kind: "unknown" };
           const interfaceDeclaration = sourceFile4.statements.find(
-            (statement) => ts10.isInterfaceDeclaration(statement) && statement.name.text === name
+            (statement) => ts10.isInterfaceDeclaration(statement) && statement.name.text === name2
           );
           const typeAliasDeclaration = sourceFile4.statements.find(
-            (statement) => ts10.isTypeAliasDeclaration(statement) && statement.name.text === name
+            (statement) => ts10.isTypeAliasDeclaration(statement) && statement.name.text === name2
           );
           if (interfaceDeclaration || typeAliasDeclaration) {
-            const nextResolving = new Set(resolving).add(name);
+            const nextResolving = new Set(resolving).add(name2);
             if (typeAliasDeclaration) {
               return this.#parseType(typeAliasDeclaration.type, nextResolving);
             }
@@ -239791,8 +239791,8 @@ var init_compiler = __esm({
             );
             continue;
           }
-          const name = propertyName(member.name);
-          if (!name || !/^[$A-Z_a-z][$\w]*$/u.test(name) || forbiddenPathSegments.has(name)) {
+          const name2 = propertyName(member.name);
+          if (!name2 || !/^[$A-Z_a-z][$\w]*$/u.test(name2) || forbiddenPathSegments.has(name2)) {
             this.#addDiagnostic(
               "SRIJIKA1005",
               "Nested prop names must be safe identifiers.",
@@ -239800,17 +239800,17 @@ var init_compiler = __esm({
             );
             continue;
           }
-          fields[name] = {
+          fields[name2] = {
             required: member.questionToken === void 0,
             shape: member.type ? this.#parseType(member.type, resolving) : { kind: "unknown" }
           };
           if (member.getSourceFile() === this.#sourceFile)
-            this.#propSpans[name] = this.#span(member.name);
+            this.#propSpans[name2] = this.#span(member.name);
           if (!member.type) {
             const syntheticEntry = {
-              name,
+              name: name2,
               required: member.questionToken === void 0,
-              shape: fields[name].shape,
+              shape: fields[name2].shape,
               eventSignature: null,
               declaration: member,
               synthetic: false,
@@ -239962,21 +239962,21 @@ var init_compiler = __esm({
             );
             continue;
           }
-          const name = attribute.name.getText(this.#sourceFile);
-          const spec = manifest.props[name];
+          const name2 = attribute.name.getText(this.#sourceFile);
+          const spec = manifest.props[name2];
           if (!spec) {
             this.#addDiagnostic(
               "SRIJIKA5003",
-              `Prop ${name} is not registered for ${manifest.displayName}.`,
+              `Prop ${name2} is not registered for ${manifest.displayName}.`,
               attribute.name
             );
             continue;
           }
-          seen.add(name);
+          seen.add(name2);
           if (!attribute.initializer && spec.type !== "boolean") {
             this.#addDiagnostic(
               "SRIJIKA5003",
-              `Prop ${name} on ${manifest.displayName} requires a ${spec.type} value.`,
+              `Prop ${name2} on ${manifest.displayName} requires a ${spec.type} value.`,
               attribute
             );
           }
@@ -239985,18 +239985,18 @@ var init_compiler = __esm({
           if (actualType !== "unknown" && actualType !== spec.type) {
             this.#addDiagnostic(
               "SRIJIKA5003",
-              `Prop ${name} on ${manifest.displayName} expects ${spec.type}, received ${actualType}.`,
+              `Prop ${name2} on ${manifest.displayName} expects ${spec.type}, received ${actualType}.`,
               attribute
             );
           }
           if (!spec.previewProp) continue;
           this.#setFrameworkPreviewProp(node, spec.previewProp, spec, expression, instanceProps);
         }
-        for (const [name, spec] of Object.entries(manifest.props)) {
-          if (!spec.required || seen.has(name)) continue;
+        for (const [name2, spec] of Object.entries(manifest.props)) {
+          if (!spec.required || seen.has(name2)) continue;
           this.#addDiagnostic(
             "SRIJIKA5003",
-            `${manifest.displayName} requires prop ${name}.`,
+            `${manifest.displayName} requires prop ${name2}.`,
             attributes
           );
         }
@@ -240252,34 +240252,34 @@ var init_compiler = __esm({
             );
             continue;
           }
-          const name = attribute.name.getText(this.#sourceFile);
-          const instanceEvent = createInstanceEventSpec(name);
+          const name2 = attribute.name.getText(this.#sourceFile);
+          const instanceEvent = createInstanceEventSpec(name2);
           if (instanceEvent) {
-            node.events[name] = this.#compileAttributeValue(attribute, "event");
-            if (!(definition.mode === "button" && name === "onClick")) {
-              node.instanceEvents = { ...node.instanceEvents ?? {}, [name]: instanceEvent };
+            node.events[name2] = this.#compileAttributeValue(attribute, "event");
+            if (!(definition.mode === "button" && name2 === "onClick")) {
+              node.instanceEvents = { ...node.instanceEvents ?? {}, [name2]: instanceEvent };
             }
             continue;
           }
-          const known = this.#knownAttribute(definition.mode, name);
+          const known = this.#knownAttribute(definition.mode, name2);
           if (known) {
             const expression2 = this.#compileAttributeValue(attribute, known.type);
             node.props[known.outputName] = expression2;
             continue;
           }
-          const safeType = this.#safeInstanceAttributeType(tag, name, attribute);
+          const safeType = this.#safeInstanceAttributeType(tag, name2, attribute);
           if (!safeType) {
             this.#addDiagnostic(
               "SRIJIKA2002",
-              `Attribute ${name} is not allowed on <${tag}> in Srijika TSX v1.`,
+              `Attribute ${name2} is not allowed on <${tag}> in Srijika TSX v1.`,
               attribute.name,
               "error",
               [
                 {
-                  title: `Remove ${name} from <${tag}>`,
+                  title: `Remove ${name2} from <${tag}>`,
                   kind: "remove-attribute",
                   edits: [this.#removeAttributeEdit(attribute)],
-                  data: { attributeName: name }
+                  data: { attributeName: name2 }
                 }
               ]
             );
@@ -240288,53 +240288,53 @@ var init_compiler = __esm({
           const expression = this.#compileAttributeValue(attribute, safeType);
           const expressionType = this.#expressionType(expression);
           const instanceType = expressionType === "unknown" ? safeType : expressionType;
-          instanceProps[name] = {
-            displayName: name,
+          instanceProps[name2] = {
+            displayName: name2,
             type: this.#instanceValueType(instanceType),
             required: false,
             valueShape: primitiveShape(this.#instanceValueType(instanceType))
           };
-          node.props[name] = expression;
+          node.props[name2] = expression;
         }
         if (Object.keys(instanceProps).length > 0) node.instanceProps = instanceProps;
       }
-      #knownAttribute(mode, name) {
-        if (name === "className") return { outputName: "className", type: "string" };
-        if (name === "style") return { outputName: "style", type: "object" };
-        if (mode === "container" && (name === "aria-label" || name === "ariaLabel")) {
+      #knownAttribute(mode, name2) {
+        if (name2 === "className") return { outputName: "className", type: "string" };
+        if (name2 === "style") return { outputName: "style", type: "object" };
+        if (mode === "container" && (name2 === "aria-label" || name2 === "ariaLabel")) {
           return { outputName: "ariaLabel", type: "string" };
         }
         if (mode === "image") {
-          if (name === "src" || name === "alt" || name === "loading" || name === "fit") {
-            return { outputName: name, type: "string" };
+          if (name2 === "src" || name2 === "alt" || name2 === "loading" || name2 === "fit") {
+            return { outputName: name2, type: "string" };
           }
         }
         if (mode === "button") {
-          if (name === "disabled") return { outputName: name, type: "boolean" };
-          if (name === "variant") return { outputName: name, type: "string" };
+          if (name2 === "disabled") return { outputName: name2, type: "boolean" };
+          if (name2 === "variant") return { outputName: name2, type: "string" };
         }
         if (mode === "input") {
-          if (name === "type" || name === "name" || name === "placeholder" || name === "defaultValue" || name === "autoComplete" || name === "aria-label" || name === "ariaLabel") {
+          if (name2 === "type" || name2 === "name" || name2 === "placeholder" || name2 === "defaultValue" || name2 === "autoComplete" || name2 === "aria-label" || name2 === "ariaLabel") {
             return {
-              outputName: name === "aria-label" || name === "ariaLabel" ? "label" : name,
+              outputName: name2 === "aria-label" || name2 === "ariaLabel" ? "label" : name2,
               type: "string"
             };
           }
-          if (name === "required" || name === "disabled") {
-            return { outputName: name, type: "boolean" };
+          if (name2 === "required" || name2 === "disabled") {
+            return { outputName: name2, type: "boolean" };
           }
         }
         return null;
       }
-      #safeInstanceAttributeType(tag, name, attribute) {
-        if (/^(?:aria|data)-[a-z][a-z0-9_.:-]*$/.test(name)) {
+      #safeInstanceAttributeType(tag, name2, attribute) {
+        if (/^(?:aria|data)-[a-z][a-z0-9_.:-]*$/.test(name2)) {
           if (!attribute.initializer) return "boolean";
           if (ts10.isJsxExpression(attribute.initializer) && attribute.initializer.expression && (attribute.initializer.expression.kind === ts10.SyntaxKind.TrueKeyword || attribute.initializer.expression.kind === ts10.SyntaxKind.FalseKeyword)) {
             return "boolean";
           }
           return "string";
         }
-        const type = srijikaIntrinsicAttribute(tag, name)?.type;
+        const type = srijikaIntrinsicAttribute(tag, name2)?.type;
         if (!type) return null;
         return type;
       }
@@ -240395,8 +240395,8 @@ var init_compiler = __esm({
         return expression;
       }
       #isNormalizedInputValueBridge(attribute, expression) {
-        const name = attribute.name.getText(this.#sourceFile);
-        if (name !== "onChange" && name !== "onInput") return false;
+        const name2 = attribute.name.getText(this.#sourceFile);
+        if (name2 !== "onChange" && name2 !== "onInput") return false;
         if (!ts10.isArrowFunction(expression) || expression.parameters.length !== 1) return false;
         const parameter = expression.parameters[0];
         if (!parameter || !ts10.isIdentifier(parameter.name) || !ts10.isCallExpression(expression.body))
@@ -240567,11 +240567,11 @@ var init_compiler = __esm({
           const entries = {};
           for (const property of value.properties) {
             if (!ts10.isPropertyAssignment(property)) return { ok: false };
-            const name = propertyName(property.name);
-            if (!name || forbiddenPathSegments.has(name)) return { ok: false };
+            const name2 = propertyName(property.name);
+            if (!name2 || forbiddenPathSegments.has(name2)) return { ok: false };
             const entry = this.#literalExpression(property.initializer);
             if (!entry.ok) return { ok: false };
-            entries[name] = entry.value;
+            entries[name2] = entry.value;
           }
           return { ok: true, value: entries };
         }
@@ -240653,24 +240653,24 @@ var init_compiler = __esm({
           );
           return;
         }
-        let shape = entry.shape;
+        let shape2 = entry.shape;
         const traversed = [top];
         for (let index = 0; index < rest.length; index += 1) {
           const segment = rest[index];
           if (!segment) continue;
-          if (shape.kind === "unknown") return;
-          if (shape.kind !== "object") {
+          if (shape2.kind === "unknown") return;
+          if (shape2.kind !== "object") {
             this.#addDiagnostic(
               "SRIJIKA1006",
-              `Prop ${traversed.join(".")} is ${shape.kind} and cannot expose .${segment}.`,
+              `Prop ${traversed.join(".")} is ${shape2.kind} and cannot expose .${segment}.`,
               sourceNode
             );
             return;
           }
-          const field = shape.fields[segment];
+          const field = shape2.fields[segment];
           if (!field) {
             const remaining = rest.slice(index + 1);
-            shape.fields[segment] = {
+            shape2.fields[segment] = {
               required: true,
               shape: nestedShape(remaining, usageShape)
             };
@@ -240682,13 +240682,13 @@ var init_compiler = __esm({
             );
             return;
           }
-          shape = field.shape;
+          shape2 = field.shape;
           traversed.push(segment);
         }
-        if (expected !== "unknown" && shape.kind !== "unknown" && shape.kind !== expected && !(expected === "string" && shape.kind === "color")) {
+        if (expected !== "unknown" && shape2.kind !== "unknown" && shape2.kind !== expected && !(expected === "string" && shape2.kind === "color")) {
           this.#addDiagnostic(
             "SRIJIKA1007",
-            `Prop ${path.join(".")} is ${shape.kind}, but this UI position expects ${expected}.`,
+            `Prop ${path.join(".")} is ${shape2.kind}, but this UI position expects ${expected}.`,
             sourceNode
           );
         }
@@ -240718,7 +240718,7 @@ var init_compiler = __esm({
         const missingPath = fullPath.slice(existingParentPath.length);
         const first = missingPath[0];
         if (!first) return [];
-        const shape = nestedShape(missingPath.slice(1), primitiveShape(suggestedType));
+        const shape2 = nestedShape(missingPath.slice(1), primitiveShape(suggestedType));
         const closeBrace = container.end - 1;
         const location3 = this.#sourceFile.getLineAndCharacterOfPosition(
           container.getStart(this.#sourceFile)
@@ -240729,7 +240729,7 @@ var init_compiler = __esm({
             start: closeBrace,
             end: closeBrace,
             newText: `
-${indentation}${first}: ${suggestedType === "event" ? "() => void" : renderShapeType(shape, indentation)};`
+${indentation}${first}: ${suggestedType === "event" ? "() => void" : renderShapeType(shape2, indentation)};`
           }
         ];
       }
@@ -240824,12 +240824,12 @@ ${lines.join("\n")}
           case "reference": {
             if (expression.symbolId.startsWith("event_")) return "event";
             const symbolName = expression.symbolId.replace(/^prop_/, "");
-            let shape = this.#contract.get(symbolName)?.shape;
+            let shape2 = this.#contract.get(symbolName)?.shape;
             for (const segment of expression.path) {
-              if (!shape || shape.kind !== "object") return "unknown";
-              shape = shape.fields[segment]?.shape;
+              if (!shape2 || shape2.kind !== "object") return "unknown";
+              shape2 = shape2.fields[segment]?.shape;
             }
-            return shape ? shapeValueType(shape) : "unknown";
+            return shape2 ? shapeValueType(shape2) : "unknown";
           }
           case "unary":
             return expression.operator === "not" ? "boolean" : "number";
@@ -240932,11 +240932,11 @@ function routeKind(fileName) {
 function serializableContract(entry) {
   if (entry.kind === "event") return false;
   if (entry.kind === "slot") return true;
-  const visit = (shape) => {
-    if (shape.kind === "unknown") return false;
-    if (shape.kind === "array") return visit(shape.item);
-    if (shape.kind === "object")
-      return Object.values(shape.fields).every((field) => visit(field.shape));
+  const visit = (shape2) => {
+    if (shape2.kind === "unknown") return false;
+    if (shape2.kind === "array") return visit(shape2.item);
+    if (shape2.kind === "object")
+      return Object.values(shape2.fields).every((field) => visit(field.shape));
     return true;
   };
   return visit(entry.valueShape);
@@ -241098,12 +241098,12 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
             );
             continue;
           }
-          const name = attribute.name.getText(sourceFile4);
-          const entry = contract.get(name);
+          const name2 = attribute.name.getText(sourceFile4);
+          const entry = contract.get(name2);
           if (!entry || !serializableContract(entry)) {
             add(
               "SRIJIKA5005",
-              `Prop ${name} passed from a Server Component into ${resolved.componentName} is not declared as a serializable data prop.`,
+              `Prop ${name2} passed from a Server Component into ${resolved.componentName} is not declared as a serializable data prop.`,
               attribute
             );
             continue;
@@ -241112,7 +241112,7 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
           if (initializer3 && ts11.isJsxExpression(initializer3) && initializer3.expression && staticallyNonSerializable(initializer3.expression)) {
             add(
               "SRIJIKA5005",
-              `Prop ${name} passed into ${resolved.componentName} contains a non-serializable value.`,
+              `Prop ${name2} passed into ${resolved.componentName} contains a non-serializable value.`,
               initializer3.expression
             );
           }
@@ -242043,9 +242043,9 @@ async function ensureRuntimeDependencies(root, includeInstall) {
     bun: ["bun.lock", "bun.lockb"]
   };
   const hasLockfile = (await Promise.all(
-    lockNames[manager].map(async (name) => {
+    lockNames[manager].map(async (name2) => {
       try {
-        return (await lstat6(join2(root, name))).isFile();
+        return (await lstat6(join2(root, name2))).isFile();
       } catch (error2) {
         if (error2 instanceof Error && "code" in error2 && error2.code === "ENOENT") return false;
         throw error2;
@@ -242619,13 +242619,13 @@ function acceptedMigrationFile(fileName) {
 }
 function categoryFor(relativePath) {
   const normalized2 = relativePath.toLowerCase();
-  const name = basename(normalized2);
+  const name2 = basename(normalized2);
   if (/^scripts\/[^/]+\.[cm]?[jt]s$/u.test(normalized2)) return "script";
   if (/(^|\/)\.env(?:\.|$)/u.test(normalized2)) return "environment";
   if (/(^|\/)(?:readme|license|changelog|authors?|agents)(?:\.|$)/u.test(normalized2) || /\.(?:md|txt)$/u.test(normalized2)) {
     return "ancillary";
   }
-  if (/\.(?:test|spec)\.[cm]?[jt]sx?$/u.test(name) || /(^|\/)__tests__(\/|$)/u.test(normalized2)) {
+  if (/\.(?:test|spec)\.[cm]?[jt]sx?$/u.test(name2) || /(^|\/)__tests__(\/|$)/u.test(normalized2)) {
     return "test";
   }
   if (/\.d\.[cm]?ts$/u.test(normalized2)) return "types";
@@ -242743,11 +242743,11 @@ function sourceAliasesFromConfigs(configs) {
     if (parsed.error || !parsed.config || typeof parsed.config !== "object") continue;
     const options = parsed.config.compilerOptions;
     if (!options || typeof options !== "object" || Array.isArray(options)) continue;
-    const record3 = options;
-    const baseUrl = typeof record3["baseUrl"] === "string" ? record3["baseUrl"] : ".";
+    const record4 = options;
+    const baseUrl = typeof record4["baseUrl"] === "string" ? record4["baseUrl"] : ".";
     const base = posix4.normalize(posix4.join(posix4.dirname(configPath), baseUrl));
     if (base === ".." || base.startsWith("../") || posix4.isAbsolute(base)) continue;
-    const paths = record3["paths"];
+    const paths = record4["paths"];
     if (!paths || typeof paths !== "object" || Array.isArray(paths)) continue;
     for (const [rawPattern, rawTargets] of Object.entries(paths)) {
       if (!Array.isArray(rawTargets) || typeof rawTargets[0] !== "string") continue;
@@ -242903,19 +242903,19 @@ function seededOwner(file, exactFrameworkPath = false, appRoot = "app") {
         segment.toLowerCase()
       )
     );
-    const name = canonicalName(candidate ?? basename(file.relativePath));
+    const name2 = canonicalName(candidate ?? basename(file.relativePath));
     if (role === "ui") {
       return {
         ownerKind: "shared-ui",
-        ownerName: name,
-        ownerPath: `src/shared/ui/${name}`,
+        ownerName: name2,
+        ownerPath: `src/shared/ui/${name2}`,
         rationale: "The explicit source shared boundary and UI role prove shared UI ownership."
       };
     }
     return {
       ownerKind: "shared-capability",
-      ownerName: name,
-      ownerPath: `src/shared/capabilities/${name}`,
+      ownerName: name2,
+      ownerPath: `src/shared/capabilities/${name2}`,
       rationale: "The explicit source shared boundary proves shared capability ownership."
     };
   }
@@ -243138,9 +243138,9 @@ async function scanReactMigrationSource(sourceDirectory) {
     const values = packageJson[field];
     if (!values || typeof values !== "object" || Array.isArray(values)) return [];
     return Object.entries(values).flatMap(
-      ([name, version2]) => typeof version2 === "string" ? [
+      ([name2, version2]) => typeof version2 === "string" ? [
         Object.freeze({
-          name,
+          name: name2,
           version: version2,
           scope,
           unsafeLocalReference: /^(?:file:|link:|workspace:|\.{1,2}\/|\/)/u.test(version2)
@@ -243762,7 +243762,7 @@ function planReactMigration(inventory, targetDirectory, targetBaselineSha256 = s
     );
     const id = `${memberIds.length > 1 ? "owner-batch" : `owner-${first.ownerKind}-${first.ownerName}`}-${sha2562(ownerId).slice(0, 6)}`;
     const files = owners.flatMap((owner) => filesByPath.get(owner.sourcePath) ?? []).sort((left, right) => left.relativePath.localeCompare(right.relativePath));
-    const externalDependencies = [
+    const externalDependencies2 = [
       ...new Set(
         memberIds.flatMap((memberId) => dependencies.get(memberId) ?? []).filter((dependency) => !memberIds.includes(dependency))
       )
@@ -243771,7 +243771,7 @@ function planReactMigration(inventory, targetDirectory, targetBaselineSha256 = s
       id,
       memberIds.length > 1 ? `${memberIds.length} native owners (bounded dependency-ready batch)` : `${first.ownerKind} ${first.ownerName} native owner`,
       files,
-      externalDependencies,
+      externalDependencies2,
       cyclicOwnerIds,
       memberIds.join("\0") === cleanupGroupKey ? requiredStarterCleanup : []
     );
@@ -244196,18 +244196,18 @@ async function getReactMigrationSliceContext(request) {
   });
 }
 function validOverrideOwnerPath(override) {
-  const name = override.ownerName;
+  const name2 = override.ownerName;
   if (override.ownerKind === "application") return override.ownerPath === "src/app";
   if (override.ownerKind === "project") return override.ownerPath === ".";
-  if (override.ownerKind === "feature") return override.ownerPath === `src/features/${name}`;
+  if (override.ownerKind === "feature") return override.ownerPath === `src/features/${name2}`;
   if (override.ownerKind === "slot")
-    return new RegExp(`^src/features/[a-z0-9-]+/slots/${name}$`, "u").test(override.ownerPath);
+    return new RegExp(`^src/features/[a-z0-9-]+/slots/${name2}$`, "u").test(override.ownerPath);
   if (override.ownerKind === "part")
-    return new RegExp(`^src/features/[a-z0-9-]+/slots/[a-z0-9-]+/parts/${name}$`, "u").test(
+    return new RegExp(`^src/features/[a-z0-9-]+/slots/[a-z0-9-]+/parts/${name2}$`, "u").test(
       override.ownerPath
     );
   const folder = override.ownerKind === "shared-ui" ? "ui" : override.ownerKind === "shared-widget" ? "widgets" : "capabilities";
-  return override.ownerPath === `src/shared/${folder}/${name}`;
+  return override.ownerPath === `src/shared/${folder}/${name2}`;
 }
 function validOverrideOwnerRole(override) {
   const allowed = {
@@ -244501,11 +244501,11 @@ function safeRegistryPackageVersion(version2) {
     version2
   );
 }
-function legacyAdapterPackage(name) {
-  return Object.values(ADAPTER_PACKAGES).some((packages) => packages.includes(name));
+function legacyAdapterPackage(name2) {
+  return Object.values(ADAPTER_PACKAGES).some((packages) => packages.includes(name2));
 }
-function wrapperPackage(name) {
-  return /(?:^|[-_/])(?:legacy|compat(?:ibility)?|wrapper)(?:$|[-_/])/iu.test(name);
+function wrapperPackage(name2) {
+  return /(?:^|[-_/])(?:legacy|compat(?:ibility)?|wrapper)(?:$|[-_/])/iu.test(name2);
 }
 async function sourcePackageDependencyWrite(session, sliceId, requested) {
   if (requested.length === 0) return void 0;
@@ -244585,8 +244585,8 @@ async function sourcePackageDependencyWrite(session, sliceId, requested) {
     if (!existing || typeof existing !== "object" || Array.isArray(existing)) {
       throw new Error(`Target package.json ${field} must be an object.`);
     }
-    for (const [name, version2] of Object.entries(existing)) {
-      if (typeof version2 === "string") declaredTargetPackages.set(name, field);
+    for (const [name2, version2] of Object.entries(existing)) {
+      if (typeof version2 === "string") declaredTargetPackages.set(name2, field);
     }
   }
   const nextPackageJson = { ...packageJson };
@@ -245518,12 +245518,12 @@ async function verifyReactMigrationSlice(targetDirectory, sliceId, commands = []
   }
   const normalized2 = normalizedCommands(commands);
   const sliceTargetSnapshot = await projectSnapshotSha256(session.targetRoot);
-  for (const name of ["typecheck", "build"]) {
-    const evidence = normalized2.find((command) => command.name === name);
+  for (const name2 of ["typecheck", "build"]) {
+    const evidence = normalized2.find((command) => command.name === name2);
     const receiptValid = evidence !== void 0 && await commandReceiptValid(session, evidence, sliceTargetSnapshot);
     if (evidence?.status !== "passed" || !receiptValid) {
       throw new Error(
-        `Migration slice ${sliceId} requires passed ${name} evidence (status ${evidence?.status ?? "missing"}, receipt snapshot ${evidence?.receipt?.targetSnapshotSha256 ?? "missing"}, current snapshot ${sliceTargetSnapshot}; ${evidence?.details ?? "no gate details"}).`
+        `Migration slice ${sliceId} requires passed ${name2} evidence (status ${evidence?.status ?? "missing"}, receipt snapshot ${evidence?.receipt?.targetSnapshotSha256 ?? "missing"}, current snapshot ${sliceTargetSnapshot}; ${evidence?.details ?? "no gate details"}).`
       );
     }
   }
@@ -245562,8 +245562,8 @@ function normalizedCommands(commands) {
     }
   }
   const byName = new Map(commands.map((command) => [command.name, command]));
-  return ["install", "typecheck", "build", "test", "routes", "visual"].flatMap((name) => {
-    const command = byName.get(name);
+  return ["install", "typecheck", "build", "test", "routes", "visual"].flatMap((name2) => {
+    const command = byName.get(name2);
     return command ? [command] : [];
   });
 }
@@ -245718,37 +245718,37 @@ async function runReactMigrationVerificationGates(request) {
   const session = await readSession(request.target);
   const project2 = await inspectSrijikaProject(session.targetRoot);
   const requestedNames = request.names ?? ["typecheck", "build", "test"];
-  if (requestedNames.length === 0 || new Set(requestedNames).size !== requestedNames.length || requestedNames.some((name) => !["typecheck", "build", "test"].includes(name))) {
+  if (requestedNames.length === 0 || new Set(requestedNames).size !== requestedNames.length || requestedNames.some((name2) => !["typecheck", "build", "test"].includes(name2))) {
     throw new Error("Verification gate names must be a non-empty unique canonical subset.");
   }
   const names = [...request.includeInstall ? ["install"] : [], ...requestedNames];
   const raw = [];
-  for (const name of names) {
-    const scriptName = name;
-    if (name !== "install" && !project2.scripts[scriptName]) {
-      raw.push({ name, status: "skipped", details: `No ${name} script is declared.` });
+  for (const name2 of names) {
+    const scriptName = name2;
+    if (name2 !== "install" && !project2.scripts[scriptName]) {
+      raw.push({ name: name2, status: "skipped", details: `No ${name2} script is declared.` });
       continue;
     }
-    const script = name === "install" ? void 0 : project2.scripts[scriptName]?.trim();
-    const canonicalGatePattern = name === "typecheck" ? /(?:^|\s)(?:tsc\b|pnpm\s+validate:srijika\b|npm\s+run\s+validate:srijika\b)/u : name === "build" ? /(?:^|\s)(?:vite\s+build\b|next\s+build\b|tsc\b[^&|;]*(?:&&|&)\s*(?:vite|next)\s+build\b)/u : name === "test" ? /(?:vitest|jest|node\s+--test|playwright|cypress)/u : void 0;
+    const script = name2 === "install" ? void 0 : project2.scripts[scriptName]?.trim();
+    const canonicalGatePattern = name2 === "typecheck" ? /(?:^|\s)(?:tsc\b|pnpm\s+validate:srijika\b|npm\s+run\s+validate:srijika\b)/u : name2 === "build" ? /(?:^|\s)(?:vite\s+build\b|next\s+build\b|tsc\b[^&|;]*(?:&&|&)\s*(?:vite|next)\s+build\b)/u : name2 === "test" ? /(?:vitest|jest|node\s+--test|playwright|cypress)/u : void 0;
     if (script !== void 0 && (script.length === 0 || /^(?:true|:|echo(?:\s+.*)?|exit\s+0)$/iu.test(script) || /^node\s+(?:--eval|-e)\s+(["'])\s*\1$/iu.test(script) || canonicalGatePattern !== void 0 && !canonicalGatePattern.test(script))) {
       raw.push({
-        name,
+        name: name2,
         status: "failed",
-        details: `Engine rejected a noncanonical, empty, or no-op ${name} script.`
+        details: `Engine rejected a noncanonical, empty, or no-op ${name2} script.`
       });
       continue;
     }
     const command = packageManagerCommand(
       project2.packageManager,
-      name,
+      name2,
       scriptName,
       Boolean(project2.lockfile)
     );
     const executable = command.executable === "pnpm" ? await pnpmExecutableFallback() : command.executable;
-    const result = await executeBoundedGate(project2.root, executable, command.args, name);
+    const result = await executeBoundedGate(project2.root, executable, command.args, name2);
     raw.push({
-      name,
+      name: name2,
       ...result,
       details: result.details
     });
@@ -245761,7 +245761,7 @@ function hasResponsiveVisualDetails(details) {
   if (!details?.trim()) return false;
   const normalized2 = details.toLowerCase();
   const namedViewports = ["mobile", "tablet", "desktop", "wide"].filter(
-    (name) => normalized2.includes(name)
+    (name2) => normalized2.includes(name2)
   );
   const measuredViewports = normalized2.match(/\b\d{2,5}\s*[x×]\s*\d{2,5}\b/gu) ?? [];
   return namedViewports.length >= 2 || measuredViewports.length >= 2;
@@ -245843,7 +245843,7 @@ async function inspectNativeTarget(session) {
     const value = packageJson[field];
     return value && typeof value === "object" && !Array.isArray(value) ? Object.entries(value) : [];
   });
-  const declaredPackages = new Set(dependencyEntries.map(([name]) => name));
+  const declaredPackages = new Set(dependencyEntries.map(([name2]) => name2));
   const wrapperPackages = /* @__PURE__ */ new Set([
     "react-frame-component",
     "single-spa-react",
@@ -245852,11 +245852,11 @@ async function inspectNativeTarget(session) {
     ...Object.values(ADAPTER_PACKAGES).flat().filter((packageName) => packageName !== "zustand"),
     session.inventory.packageName
   ]);
-  const wrapperFindings = dependencyEntries.flatMap(([name, version2]) => {
-    if (wrapperPackages.has(name))
-      return [`Target package depends on prohibited wrapper package ${name}.`];
+  const wrapperFindings = dependencyEntries.flatMap(([name2, version2]) => {
+    if (wrapperPackages.has(name2))
+      return [`Target package depends on prohibited wrapper package ${name2}.`];
     if (typeof version2 === "string" && /^(?:file:|link:|workspace:|\.{1,2}\/|\/)/u.test(version2)) {
-      return [`Target dependency ${name} escapes reproducible registry resolution (${version2}).`];
+      return [`Target dependency ${name2} escapes reproducible registry resolution (${version2}).`];
     }
     return [];
   });
@@ -246062,13 +246062,13 @@ async function verifyReactMigration(request) {
   const required3 = new Map(commands.map((command) => [command.name, command]));
   const commandErrors = [];
   const requiredCommandNames = ["typecheck", "build", "test"];
-  for (const name of requiredCommandNames) {
-    const evidence = required3.get(name);
-    if (!evidence) commandErrors.push(`Missing ${name} verification evidence.`);
-    else if (evidence.status !== "passed") commandErrors.push(`${name} verification must pass.`);
+  for (const name2 of requiredCommandNames) {
+    const evidence = required3.get(name2);
+    if (!evidence) commandErrors.push(`Missing ${name2} verification evidence.`);
+    else if (evidence.status !== "passed") commandErrors.push(`${name2} verification must pass.`);
     else if (!await commandReceiptValid(session, evidence, nativeInspection.targetSnapshotSha256)) {
       commandErrors.push(
-        `${name} verification receipt is missing or stale for the target snapshot.`
+        `${name2} verification receipt is missing or stale for the target snapshot.`
       );
     }
   }
@@ -246253,7 +246253,7 @@ import process3 from "node:process";
 // node_modules/.pnpm/zod@4.4.3/node_modules/zod/v4/core/core.js
 var _a;
 // @__NO_SIDE_EFFECTS__
-function $constructor(name, initializer3, params) {
+function $constructor(name2, initializer3, params) {
   function init(inst, def) {
     if (!inst._zod) {
       Object.defineProperty(inst, "_zod", {
@@ -246265,10 +246265,10 @@ function $constructor(name, initializer3, params) {
         enumerable: false
       });
     }
-    if (inst._zod.traits.has(name)) {
+    if (inst._zod.traits.has(name2)) {
       return;
     }
-    inst._zod.traits.add(name);
+    inst._zod.traits.add(name2);
     initializer3(inst, def);
     const proto = _.prototype;
     const keys2 = Object.keys(proto);
@@ -246282,7 +246282,7 @@ function $constructor(name, initializer3, params) {
   const Parent = params?.Parent ?? Object;
   class Definition extends Parent {
   }
-  Object.defineProperty(Definition, "name", { value: name });
+  Object.defineProperty(Definition, "name", { value: name2 });
   function _(def) {
     var _a3;
     const inst = params?.Parent ? new Definition() : this;
@@ -246298,10 +246298,10 @@ function $constructor(name, initializer3, params) {
     value: (inst) => {
       if (params?.Parent && inst instanceof params.Parent)
         return true;
-      return inst?._zod?.traits?.has(name);
+      return inst?._zod?.traits?.has(name2);
     }
   });
-  Object.defineProperty(_, "name", { value: name });
+  Object.defineProperty(_, "name", { value: name2 });
   return _;
 }
 var $ZodAsyncError = class extends Error {
@@ -246310,8 +246310,8 @@ var $ZodAsyncError = class extends Error {
   }
 };
 var $ZodEncodeError = class extends Error {
-  constructor(name) {
-    super(`Encountered unidirectional transform during encode: ${name}`);
+  constructor(name2) {
+    super(`Encountered unidirectional transform during encode: ${name2}`);
     this.name = "ZodEncodeError";
   }
 };
@@ -246694,9 +246694,9 @@ function stringifyPrimitive(value) {
     return `"${value}"`;
   return `${value}`;
 }
-function optionalKeys(shape) {
-  return Object.keys(shape).filter((k) => {
-    return shape[k]._zod.optin === "optional" && shape[k]._zod.optout === "optional";
+function optionalKeys(shape2) {
+  return Object.keys(shape2).filter((k) => {
+    return shape2[k]._zod.optin === "optional" && shape2[k]._zod.optout === "optional";
   });
 }
 var NUMBER_FORMAT_RANGES = {
@@ -246760,15 +246760,15 @@ function omit(schema, mask) {
   });
   return clone(schema, def);
 }
-function extend(schema, shape) {
-  if (!isPlainObject(shape)) {
+function extend(schema, shape2) {
+  if (!isPlainObject(shape2)) {
     throw new Error("Invalid input to extend: expected a plain object");
   }
   const checks = schema._zod.def.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
     const existingShape = schema._zod.def.shape;
-    for (const key in shape) {
+    for (const key in shape2) {
       if (Object.getOwnPropertyDescriptor(existingShape, key) !== void 0) {
         throw new Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.");
       }
@@ -246776,20 +246776,20 @@ function extend(schema, shape) {
   }
   const def = mergeDefs(schema._zod.def, {
     get shape() {
-      const _shape = { ...schema._zod.def.shape, ...shape };
+      const _shape = { ...schema._zod.def.shape, ...shape2 };
       assignProp(this, "shape", _shape);
       return _shape;
     }
   });
   return clone(schema, def);
 }
-function safeExtend(schema, shape) {
-  if (!isPlainObject(shape)) {
+function safeExtend(schema, shape2) {
+  if (!isPlainObject(shape2)) {
     throw new Error("Invalid input to safeExtend: expected a plain object");
   }
   const def = mergeDefs(schema._zod.def, {
     get shape() {
-      const _shape = { ...schema._zod.def.shape, ...shape };
+      const _shape = { ...schema._zod.def.shape, ...shape2 };
       assignProp(this, "shape", _shape);
       return _shape;
     }
@@ -246823,7 +246823,7 @@ function partial(Class2, schema, mask) {
   const def = mergeDefs(schema._zod.def, {
     get shape() {
       const oldShape = schema._zod.def.shape;
-      const shape = { ...oldShape };
+      const shape2 = { ...oldShape };
       if (mask) {
         for (const key in mask) {
           if (!(key in oldShape)) {
@@ -246831,21 +246831,21 @@ function partial(Class2, schema, mask) {
           }
           if (!mask[key])
             continue;
-          shape[key] = Class2 ? new Class2({
+          shape2[key] = Class2 ? new Class2({
             type: "optional",
             innerType: oldShape[key]
           }) : oldShape[key];
         }
       } else {
         for (const key in oldShape) {
-          shape[key] = Class2 ? new Class2({
+          shape2[key] = Class2 ? new Class2({
             type: "optional",
             innerType: oldShape[key]
           }) : oldShape[key];
         }
       }
-      assignProp(this, "shape", shape);
-      return shape;
+      assignProp(this, "shape", shape2);
+      return shape2;
     },
     checks: []
   });
@@ -246855,29 +246855,29 @@ function required(Class2, schema, mask) {
   const def = mergeDefs(schema._zod.def, {
     get shape() {
       const oldShape = schema._zod.def.shape;
-      const shape = { ...oldShape };
+      const shape2 = { ...oldShape };
       if (mask) {
         for (const key in mask) {
-          if (!(key in shape)) {
+          if (!(key in shape2)) {
             throw new Error(`Unrecognized key: "${key}"`);
           }
           if (!mask[key])
             continue;
-          shape[key] = new Class2({
+          shape2[key] = new Class2({
             type: "nonoptional",
             innerType: oldShape[key]
           });
         }
       } else {
         for (const key in oldShape) {
-          shape[key] = new Class2({
+          shape2[key] = new Class2({
             type: "nonoptional",
             innerType: oldShape[key]
           });
         }
       }
-      assignProp(this, "shape", shape);
-      return shape;
+      assignProp(this, "shape", shape2);
+      return shape2;
     }
   });
   return clone(schema, def);
@@ -248295,10 +248295,10 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   }
   const _normalized = cached(() => normalizeDef(def));
   defineLazy(inst._zod, "propValues", () => {
-    const shape = def.shape;
+    const shape2 = def.shape;
     const propValues = {};
-    for (const key in shape) {
-      const field = shape[key]._zod;
+    for (const key in shape2) {
+      const field = shape2[key]._zod;
       if (field.values) {
         propValues[key] ?? (propValues[key] = /* @__PURE__ */ new Set());
         for (const v of field.values)
@@ -248324,9 +248324,9 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     }
     payload.value = {};
     const proms = [];
-    const shape = value.shape;
+    const shape2 = value.shape;
     for (const key of value.keys) {
-      const el = shape[key];
+      const el = shape2[key];
       const isOptionalIn = el._zod.optin === "optional";
       const isOptionalOut = el._zod.optout === "optional";
       const r = el._zod.run({ value: input[key], issues: [] }, ctx);
@@ -248346,7 +248346,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
   $ZodObject.init(inst, def);
   const superParse = inst._zod.parse;
   const _normalized = cached(() => normalizeDef(def));
-  const generateFastpass = (shape) => {
+  const generateFastpass = (shape2) => {
     const doc = new Doc(["shape", "payload", "ctx"]);
     const normalized2 = _normalized.value;
     const parseStr = (key) => {
@@ -248363,7 +248363,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     for (const key of normalized2.keys) {
       const id = ids[key];
       const k = esc(key);
-      const schema = shape[key];
+      const schema = shape2[key];
       const isOptionalIn = schema?._zod?.optin === "optional";
       const isOptionalOut = schema?._zod?.optout === "optional";
       doc.write(`const ${id} = ${parseStr(key)};`);
@@ -248437,7 +248437,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
     doc.write(`payload.value = newResult;`);
     doc.write(`return payload;`);
     const fn = doc.compile();
-    return (payload, ctx) => fn(shape, payload, ctx);
+    return (payload, ctx) => fn(shape2, payload, ctx);
   };
   let fastpass;
   const isObject2 = isObject;
@@ -250455,14 +250455,14 @@ var objectProcessor = (schema, ctx, _json, params) => {
   const def = schema._zod.def;
   json2.type = "object";
   json2.properties = {};
-  const shape = def.shape;
-  for (const key in shape) {
-    json2.properties[key] = process2(shape[key], ctx, {
+  const shape2 = def.shape;
+  for (const key in shape2) {
+    json2.properties[key] = process2(shape2[key], ctx, {
       ...params,
       path: [...params.path, "properties", key]
     });
   }
-  const allKeys = new Set(Object.keys(shape));
+  const allKeys = new Set(Object.keys(shape2));
   const requiredKeys = new Set([...allKeys].filter((key) => {
     const v = def.shape[key]._zod;
     if (ctx.io === "input") {
@@ -251354,18 +251354,18 @@ var ZodObject = /* @__PURE__ */ $constructor("ZodObject", (inst, def) => {
     }
   });
 });
-function object(shape, params) {
+function object(shape2, params) {
   const def = {
     type: "object",
-    shape: shape ?? {},
+    shape: shape2 ?? {},
     ...util_exports.normalizeParams(params)
   };
   return new ZodObject(def);
 }
-function looseObject(shape, params) {
+function looseObject(shape2, params) {
   return new ZodObject({
     type: "object",
-    shape,
+    shape: shape2,
     catchall: unknown(),
     ...util_exports.normalizeParams(params)
   });
@@ -255598,9 +255598,9 @@ var ZodObject2 = class _ZodObject extends ZodType2 {
   _getCached() {
     if (this._cached !== null)
       return this._cached;
-    const shape = this._def.shape();
-    const keys2 = util.objectKeys(shape);
-    this._cached = { shape, keys: keys2 };
+    const shape2 = this._def.shape();
+    const keys2 = util.objectKeys(shape2);
+    this._cached = { shape: shape2, keys: keys2 };
     return this._cached;
   }
   _parse(input) {
@@ -255615,7 +255615,7 @@ var ZodObject2 = class _ZodObject extends ZodType2 {
       return INVALID;
     }
     const { status, ctx } = this._processInputParams(input);
-    const { shape, keys: shapeKeys } = this._getCached();
+    const { shape: shape2, keys: shapeKeys } = this._getCached();
     const extraKeys = [];
     if (!(this._def.catchall instanceof ZodNever2 && this._def.unknownKeys === "strip")) {
       for (const key in ctx.data) {
@@ -255626,7 +255626,7 @@ var ZodObject2 = class _ZodObject extends ZodType2 {
     }
     const pairs = [];
     for (const key of shapeKeys) {
-      const keyValidator = shape[key];
+      const keyValidator = shape2[key];
       const value = ctx.data[key];
       pairs.push({
         key: { status: "valid", value: key },
@@ -255832,27 +255832,27 @@ var ZodObject2 = class _ZodObject extends ZodType2 {
     });
   }
   pick(mask) {
-    const shape = {};
+    const shape2 = {};
     for (const key of util.objectKeys(mask)) {
       if (mask[key] && this.shape[key]) {
-        shape[key] = this.shape[key];
+        shape2[key] = this.shape[key];
       }
     }
     return new _ZodObject({
       ...this._def,
-      shape: () => shape
+      shape: () => shape2
     });
   }
   omit(mask) {
-    const shape = {};
+    const shape2 = {};
     for (const key of util.objectKeys(this.shape)) {
       if (!mask[key]) {
-        shape[key] = this.shape[key];
+        shape2[key] = this.shape[key];
       }
     }
     return new _ZodObject({
       ...this._def,
-      shape: () => shape
+      shape: () => shape2
     });
   }
   /**
@@ -255899,27 +255899,27 @@ var ZodObject2 = class _ZodObject extends ZodType2 {
     return createZodEnum(util.objectKeys(this.shape));
   }
 };
-ZodObject2.create = (shape, params) => {
+ZodObject2.create = (shape2, params) => {
   return new ZodObject2({
-    shape: () => shape,
+    shape: () => shape2,
     unknownKeys: "strip",
     catchall: ZodNever2.create(),
     typeName: ZodFirstPartyTypeKind.ZodObject,
     ...processCreateParams(params)
   });
 };
-ZodObject2.strictCreate = (shape, params) => {
+ZodObject2.strictCreate = (shape2, params) => {
   return new ZodObject2({
-    shape: () => shape,
+    shape: () => shape2,
     unknownKeys: "strict",
     catchall: ZodNever2.create(),
     typeName: ZodFirstPartyTypeKind.ZodObject,
     ...processCreateParams(params)
   });
 };
-ZodObject2.lazycreate = (shape, params) => {
+ZodObject2.lazycreate = (shape2, params) => {
   return new ZodObject2({
-    shape,
+    shape: shape2,
     unknownKeys: "strip",
     catchall: ZodNever2.create(),
     typeName: ZodFirstPartyTypeKind.ZodObject,
@@ -257253,10 +257253,10 @@ var ZodMiniObject = /* @__PURE__ */ $constructor("ZodMiniObject", (inst, def) =>
   defineLazy(inst, "shape", () => def.shape);
 });
 // @__NO_SIDE_EFFECTS__
-function object2(shape, params) {
+function object2(shape2, params) {
   const def = {
     type: "object",
-    shape: shape ?? {},
+    shape: shape2 ?? {},
     ...normalizeParams(params)
   };
   return new ZodMiniObject(def);
@@ -257267,16 +257267,16 @@ function isZ4Schema(s) {
   const schema = s;
   return !!schema._zod;
 }
-function objectFromShape(shape) {
-  const values = Object.values(shape);
+function objectFromShape(shape2) {
+  const values = Object.values(shape2);
   if (values.length === 0)
     return object2({});
   const allV4 = values.every(isZ4Schema);
   const allV3 = values.every((s) => !isZ4Schema(s));
   if (allV4)
-    return object2(shape);
+    return object2(shape2);
   if (allV3)
-    return objectType(shape);
+    return objectType(shape2);
   throw new Error("Mixed Zod versions detected in object shape.");
 }
 function safeParse3(schema, data) {
@@ -257470,11 +257470,11 @@ var getRefs = (options) => {
     flags: { hasReferencedOpenAiAnyType: false },
     currentPath,
     propertyPath: void 0,
-    seen: new Map(Object.entries(_options.definitions).map(([name, def]) => [
+    seen: new Map(Object.entries(_options.definitions).map(([name2, def]) => [
       def._def,
       {
         def: def._def,
-        path: [..._options.basePath, _options.definitionPath, name],
+        path: [..._options.basePath, _options.definitionPath, name2],
         // Resolution of references will be forced even though seen, so it's ok that the schema is undefined here for now.
         jsonSchema: void 0
       }
@@ -258346,9 +258346,9 @@ function parseObjectDef(def, refs) {
     properties: {}
   };
   const required3 = [];
-  const shape = def.shape();
-  for (const propName in shape) {
-    let propDef = shape[propName];
+  const shape2 = def.shape();
+  for (const propName in shape2) {
+    let propDef = shape2[propName];
     if (propDef === void 0 || propDef._def === void 0) {
       continue;
     }
@@ -258652,17 +258652,17 @@ var addMeta = (def, refs, jsonSchema) => {
 // node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.4.3/node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
 var zodToJsonSchema = (schema, options) => {
   const refs = getRefs(options);
-  let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name2, schema2]) => ({
+  let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name3, schema2]) => ({
     ...acc,
-    [name2]: parseDef(schema2._def, {
+    [name3]: parseDef(schema2._def, {
       ...refs,
-      currentPath: [...refs.basePath, refs.definitionPath, name2]
+      currentPath: [...refs.basePath, refs.definitionPath, name3]
     }, true) ?? parseAnyDef(refs)
   }), {}) : void 0;
-  const name = typeof options === "string" ? options : options?.nameStrategy === "title" ? void 0 : options?.name;
-  const main2 = parseDef(schema._def, name === void 0 ? refs : {
+  const name2 = typeof options === "string" ? options : options?.nameStrategy === "title" ? void 0 : options?.name;
+  const main2 = parseDef(schema._def, name2 === void 0 ? refs : {
     ...refs,
-    currentPath: [...refs.basePath, refs.definitionPath, name]
+    currentPath: [...refs.basePath, refs.definitionPath, name2]
   }, false) ?? parseAnyDef(refs);
   const title = typeof options === "object" && options.name !== void 0 && options.nameStrategy === "title" ? options.name : void 0;
   if (title !== void 0) {
@@ -258686,18 +258686,18 @@ var zodToJsonSchema = (schema, options) => {
       };
     }
   }
-  const combined = name === void 0 ? definitions ? {
+  const combined = name2 === void 0 ? definitions ? {
     ...main2,
     [refs.definitionPath]: definitions
   } : main2 : {
     $ref: [
       ...refs.$refStrategy === "relative" ? [] : refs.basePath,
       refs.definitionPath,
-      name
+      name2
     ].join("/"),
     [refs.definitionPath]: {
       ...definitions,
-      [name]: main2
+      [name2]: main2
     }
   };
   if (refs.target === "jsonSchema7") {
@@ -258734,8 +258734,8 @@ function toJsonSchemaCompat(schema, opts) {
   });
 }
 function getMethodLiteral(schema) {
-  const shape = getObjectShape(schema);
-  const methodSchema = shape?.method;
+  const shape2 = getObjectShape(schema);
+  const methodSchema = shape2?.method;
   if (!methodSchema) {
     throw new Error("Schema is missing a method literal");
   }
@@ -260084,8 +260084,8 @@ var Server = class extends Protocol {
    * Override request handler registration to enforce server-side validation for tools/call.
    */
   setRequestHandler(requestSchema, handler) {
-    const shape = getObjectShape(requestSchema);
-    const methodSchema = shape?.method;
+    const shape2 = getObjectShape(requestSchema);
+    const methodSchema = shape2?.method;
     if (!methodSchema) {
       throw new Error("Schema is missing a method literal");
     }
@@ -260410,34 +260410,34 @@ var McpZodTypeKind;
 
 // node_modules/.pnpm/@modelcontextprotocol+sdk@1.31.0_supports-color@7.2.0_zod@4.4.3/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
 var TOOL_NAME_REGEX = /^[A-Za-z0-9._-]{1,128}$/;
-function validateToolName(name) {
+function validateToolName(name2) {
   const warnings = [];
-  if (name.length === 0) {
+  if (name2.length === 0) {
     return {
       isValid: false,
       warnings: ["Tool name cannot be empty"]
     };
   }
-  if (name.length > 128) {
+  if (name2.length > 128) {
     return {
       isValid: false,
-      warnings: [`Tool name exceeds maximum length of 128 characters (current: ${name.length})`]
+      warnings: [`Tool name exceeds maximum length of 128 characters (current: ${name2.length})`]
     };
   }
-  if (name.includes(" ")) {
+  if (name2.includes(" ")) {
     warnings.push("Tool name contains spaces, which may cause parsing issues");
   }
-  if (name.includes(",")) {
+  if (name2.includes(",")) {
     warnings.push("Tool name contains commas, which may cause parsing issues");
   }
-  if (name.startsWith("-") || name.endsWith("-")) {
+  if (name2.startsWith("-") || name2.endsWith("-")) {
     warnings.push("Tool name starts or ends with a dash, which may cause parsing issues in some contexts");
   }
-  if (name.startsWith(".") || name.endsWith(".")) {
+  if (name2.startsWith(".") || name2.endsWith(".")) {
     warnings.push("Tool name starts or ends with a dot, which may cause parsing issues in some contexts");
   }
-  if (!TOOL_NAME_REGEX.test(name)) {
-    const invalidChars = name.split("").filter((char) => !/[A-Za-z0-9._-]/.test(char)).filter((char, index, arr) => arr.indexOf(char) === index);
+  if (!TOOL_NAME_REGEX.test(name2)) {
+    const invalidChars = name2.split("").filter((char) => !/[A-Za-z0-9._-]/.test(char)).filter((char, index, arr) => arr.indexOf(char) === index);
     warnings.push(`Tool name contains invalid characters: ${invalidChars.map((c) => `"${c}"`).join(", ")}`, "Allowed characters are: A-Z, a-z, 0-9, underscore (_), dash (-), and dot (.)");
     return {
       isValid: false,
@@ -260449,9 +260449,9 @@ function validateToolName(name) {
     warnings
   };
 }
-function issueToolNameWarning(name, warnings) {
+function issueToolNameWarning(name2, warnings) {
   if (warnings.length > 0) {
-    console.warn(`Tool name validation warning for "${name}":`);
+    console.warn(`Tool name validation warning for "${name2}":`);
     for (const warning of warnings) {
       console.warn(`  - ${warning}`);
     }
@@ -260460,9 +260460,9 @@ function issueToolNameWarning(name, warnings) {
     console.warn("See SEP: Specify Format for Tool Names (https://github.com/modelcontextprotocol/modelcontextprotocol/issues/986) for more details.");
   }
 }
-function validateAndWarnToolName(name) {
-  const result = validateToolName(name);
-  issueToolNameWarning(name, result.warnings);
+function validateAndWarnToolName(name2) {
+  const result = validateToolName(name2);
+  issueToolNameWarning(name2, result.warnings);
   return result.isValid;
 }
 
@@ -260471,13 +260471,13 @@ var ExperimentalMcpServerTasks = class {
   constructor(_mcpServer) {
     this._mcpServer = _mcpServer;
   }
-  registerToolTask(name, config2, handler) {
+  registerToolTask(name2, config2, handler) {
     const execution = { taskSupport: "required", ...config2.execution };
     if (execution.taskSupport === "forbidden") {
-      throw new Error(`Cannot register task-based tool '${name}' with taskSupport 'forbidden'. Use registerTool() instead.`);
+      throw new Error(`Cannot register task-based tool '${name2}' with taskSupport 'forbidden'. Use registerTool() instead.`);
     }
     const mcpServerInternal = this._mcpServer;
-    return mcpServerInternal._createRegisteredTool(name, config2.title, config2.description, config2.inputSchema, config2.outputSchema, config2.annotations, execution, config2._meta, handler);
+    return mcpServerInternal._createRegisteredTool(name2, config2.title, config2.description, config2.inputSchema, config2.outputSchema, config2.annotations, execution, config2._meta, handler);
   }
 };
 
@@ -260535,9 +260535,9 @@ var McpServer = class {
       }
     });
     this.server.setRequestHandler(ListToolsRequestSchema, () => ({
-      tools: Object.entries(this._registeredTools).filter(([, tool]) => tool.enabled).map(([name, tool]) => {
+      tools: Object.entries(this._registeredTools).filter(([, tool]) => tool.enabled).map(([name2, tool]) => {
         const toolDefinition = {
-          name,
+          name: name2,
           title: tool.title,
           description: tool.description,
           inputSchema: (() => {
@@ -260809,8 +260809,8 @@ var McpServer = class {
       return { resources: [...resources, ...templateResources] };
     });
     this.server.setRequestHandler(ListResourceTemplatesRequestSchema, async () => {
-      const resourceTemplates = Object.entries(this._registeredResourceTemplates).map(([name, template]) => ({
-        name,
+      const resourceTemplates = Object.entries(this._registeredResourceTemplates).map(([name2, template]) => ({
+        name: name2,
         uriTemplate: template.resourceTemplate.uriTemplate.toString(),
         ...template.metadata
       }));
@@ -260847,9 +260847,9 @@ var McpServer = class {
       }
     });
     this.server.setRequestHandler(ListPromptsRequestSchema, () => ({
-      prompts: Object.entries(this._registeredPrompts).filter(([, prompt]) => prompt.enabled).map(([name, prompt]) => {
+      prompts: Object.entries(this._registeredPrompts).filter(([, prompt]) => prompt.enabled).map(([name2, prompt]) => {
         return {
-          name,
+          name: name2,
           title: prompt.title,
           description: prompt.description,
           arguments: prompt.argsSchema ? promptArgumentsFromSchema(prompt.argsSchema) : void 0
@@ -260882,7 +260882,7 @@ var McpServer = class {
     });
     this._promptHandlersInitialized = true;
   }
-  resource(name, uriOrTemplate, ...rest) {
+  resource(name2, uriOrTemplate, ...rest) {
     let metadata;
     if (typeof rest[0] === "object") {
       metadata = rest.shift();
@@ -260892,42 +260892,42 @@ var McpServer = class {
       if (this._registeredResources[uriOrTemplate]) {
         throw new Error(`Resource ${uriOrTemplate} is already registered`);
       }
-      const registeredResource = this._createRegisteredResource(name, void 0, uriOrTemplate, metadata, readCallback);
+      const registeredResource = this._createRegisteredResource(name2, void 0, uriOrTemplate, metadata, readCallback);
       this.setResourceRequestHandlers();
       this.sendResourceListChanged();
       return registeredResource;
     } else {
-      if (this._registeredResourceTemplates[name]) {
-        throw new Error(`Resource template ${name} is already registered`);
+      if (this._registeredResourceTemplates[name2]) {
+        throw new Error(`Resource template ${name2} is already registered`);
       }
-      const registeredResourceTemplate = this._createRegisteredResourceTemplate(name, void 0, uriOrTemplate, metadata, readCallback);
+      const registeredResourceTemplate = this._createRegisteredResourceTemplate(name2, void 0, uriOrTemplate, metadata, readCallback);
       this.setResourceRequestHandlers();
       this.sendResourceListChanged();
       return registeredResourceTemplate;
     }
   }
-  registerResource(name, uriOrTemplate, config2, readCallback) {
+  registerResource(name2, uriOrTemplate, config2, readCallback) {
     if (typeof uriOrTemplate === "string") {
       if (this._registeredResources[uriOrTemplate]) {
         throw new Error(`Resource ${uriOrTemplate} is already registered`);
       }
-      const registeredResource = this._createRegisteredResource(name, config2.title, uriOrTemplate, config2, readCallback);
+      const registeredResource = this._createRegisteredResource(name2, config2.title, uriOrTemplate, config2, readCallback);
       this.setResourceRequestHandlers();
       this.sendResourceListChanged();
       return registeredResource;
     } else {
-      if (this._registeredResourceTemplates[name]) {
-        throw new Error(`Resource template ${name} is already registered`);
+      if (this._registeredResourceTemplates[name2]) {
+        throw new Error(`Resource template ${name2} is already registered`);
       }
-      const registeredResourceTemplate = this._createRegisteredResourceTemplate(name, config2.title, uriOrTemplate, config2, readCallback);
+      const registeredResourceTemplate = this._createRegisteredResourceTemplate(name2, config2.title, uriOrTemplate, config2, readCallback);
       this.setResourceRequestHandlers();
       this.sendResourceListChanged();
       return registeredResourceTemplate;
     }
   }
-  _createRegisteredResource(name, title, uri, metadata, readCallback) {
+  _createRegisteredResource(name2, title, uri, metadata, readCallback) {
     const registeredResource = {
-      name,
+      name: name2,
       title,
       metadata,
       readCallback,
@@ -260957,7 +260957,7 @@ var McpServer = class {
     this._registeredResources[uri] = registeredResource;
     return registeredResource;
   }
-  _createRegisteredResourceTemplate(name, title, template, metadata, readCallback) {
+  _createRegisteredResourceTemplate(name2, title, template, metadata, readCallback) {
     const registeredResourceTemplate = {
       resourceTemplate: template,
       title,
@@ -260968,8 +260968,8 @@ var McpServer = class {
       enable: () => registeredResourceTemplate.update({ enabled: true }),
       remove: () => registeredResourceTemplate.update({ name: null }),
       update: (updates) => {
-        if (typeof updates.name !== "undefined" && updates.name !== name) {
-          delete this._registeredResourceTemplates[name];
+        if (typeof updates.name !== "undefined" && updates.name !== name2) {
+          delete this._registeredResourceTemplates[name2];
           if (updates.name)
             this._registeredResourceTemplates[updates.name] = registeredResourceTemplate;
         }
@@ -260986,7 +260986,7 @@ var McpServer = class {
         this.sendResourceListChanged();
       }
     };
-    this._registeredResourceTemplates[name] = registeredResourceTemplate;
+    this._registeredResourceTemplates[name2] = registeredResourceTemplate;
     const variableNames = template.uriTemplate.variableNames;
     const hasCompleter = Array.isArray(variableNames) && variableNames.some((v) => !!template.completeCallback(v));
     if (hasCompleter) {
@@ -260994,7 +260994,7 @@ var McpServer = class {
     }
     return registeredResourceTemplate;
   }
-  _createRegisteredPrompt(name, title, description, argsSchema, callback) {
+  _createRegisteredPrompt(name2, title, description, argsSchema, callback) {
     const registeredPrompt = {
       title,
       description,
@@ -261005,8 +261005,8 @@ var McpServer = class {
       enable: () => registeredPrompt.update({ enabled: true }),
       remove: () => registeredPrompt.update({ name: null }),
       update: (updates) => {
-        if (typeof updates.name !== "undefined" && updates.name !== name) {
-          delete this._registeredPrompts[name];
+        if (typeof updates.name !== "undefined" && updates.name !== name2) {
+          delete this._registeredPrompts[name2];
           if (updates.name)
             this._registeredPrompts[updates.name] = registeredPrompt;
         }
@@ -261023,7 +261023,7 @@ var McpServer = class {
         this.sendPromptListChanged();
       }
     };
-    this._registeredPrompts[name] = registeredPrompt;
+    this._registeredPrompts[name2] = registeredPrompt;
     if (argsSchema) {
       const hasCompletable = Object.values(argsSchema).some((field) => {
         const inner = field instanceof ZodOptional ? field._def?.innerType : field;
@@ -261035,8 +261035,8 @@ var McpServer = class {
     }
     return registeredPrompt;
   }
-  _createRegisteredTool(name, title, description, inputSchema, outputSchema, annotations, execution, _meta, handler) {
-    validateAndWarnToolName(name);
+  _createRegisteredTool(name2, title, description, inputSchema, outputSchema, annotations, execution, _meta, handler) {
+    validateAndWarnToolName(name2);
     const registeredTool = {
       title,
       description,
@@ -261051,11 +261051,11 @@ var McpServer = class {
       enable: () => registeredTool.update({ enabled: true }),
       remove: () => registeredTool.update({ name: null }),
       update: (updates) => {
-        if (typeof updates.name !== "undefined" && updates.name !== name) {
+        if (typeof updates.name !== "undefined" && updates.name !== name2) {
           if (typeof updates.name === "string") {
             validateAndWarnToolName(updates.name);
           }
-          delete this._registeredTools[name];
+          delete this._registeredTools[name2];
           if (updates.name)
             this._registeredTools[updates.name] = registeredTool;
         }
@@ -261078,7 +261078,7 @@ var McpServer = class {
         this.sendToolListChanged();
       }
     };
-    this._registeredTools[name] = registeredTool;
+    this._registeredTools[name2] = registeredTool;
     this.setToolRequestHandlers();
     this.sendToolListChanged();
     return registeredTool;
@@ -261086,9 +261086,9 @@ var McpServer = class {
   /**
    * tool() implementation. Parses arguments passed to overrides defined above.
    */
-  tool(name, ...rest) {
-    if (this._registeredTools[name]) {
-      throw new Error(`Tool ${name} is already registered`);
+  tool(name2, ...rest) {
+    if (this._registeredTools[name2]) {
+      throw new Error(`Tool ${name2} is already registered`);
     }
     let description;
     let inputSchema;
@@ -261106,27 +261106,27 @@ var McpServer = class {
         }
       } else if (typeof firstArg === "object" && firstArg !== null) {
         if (Object.values(firstArg).some((v) => typeof v === "object" && v !== null)) {
-          throw new Error(`Tool ${name} expected a Zod schema or ToolAnnotations, but received an unrecognized object`);
+          throw new Error(`Tool ${name2} expected a Zod schema or ToolAnnotations, but received an unrecognized object`);
         }
         annotations = rest.shift();
       }
     }
     const callback = rest[0];
-    return this._createRegisteredTool(name, void 0, description, inputSchema, outputSchema, annotations, { taskSupport: "forbidden" }, void 0, callback);
+    return this._createRegisteredTool(name2, void 0, description, inputSchema, outputSchema, annotations, { taskSupport: "forbidden" }, void 0, callback);
   }
   /**
    * Registers a tool with a config object and callback.
    */
-  registerTool(name, config2, cb) {
-    if (this._registeredTools[name]) {
-      throw new Error(`Tool ${name} is already registered`);
+  registerTool(name2, config2, cb) {
+    if (this._registeredTools[name2]) {
+      throw new Error(`Tool ${name2} is already registered`);
     }
     const { title, description, inputSchema, outputSchema, annotations, _meta } = config2;
-    return this._createRegisteredTool(name, title, description, inputSchema, outputSchema, annotations, { taskSupport: "forbidden" }, _meta, cb);
+    return this._createRegisteredTool(name2, title, description, inputSchema, outputSchema, annotations, { taskSupport: "forbidden" }, _meta, cb);
   }
-  prompt(name, ...rest) {
-    if (this._registeredPrompts[name]) {
-      throw new Error(`Prompt ${name} is already registered`);
+  prompt(name2, ...rest) {
+    if (this._registeredPrompts[name2]) {
+      throw new Error(`Prompt ${name2} is already registered`);
     }
     let description;
     if (typeof rest[0] === "string") {
@@ -261137,7 +261137,7 @@ var McpServer = class {
       argsSchema = rest.shift();
     }
     const cb = rest[0];
-    const registeredPrompt = this._createRegisteredPrompt(name, void 0, description, argsSchema, cb);
+    const registeredPrompt = this._createRegisteredPrompt(name2, void 0, description, argsSchema, cb);
     this.setPromptRequestHandlers();
     this.sendPromptListChanged();
     return registeredPrompt;
@@ -261145,12 +261145,12 @@ var McpServer = class {
   /**
    * Registers a prompt with a config object and callback.
    */
-  registerPrompt(name, config2, cb) {
-    if (this._registeredPrompts[name]) {
-      throw new Error(`Prompt ${name} is already registered`);
+  registerPrompt(name2, config2, cb) {
+    if (this._registeredPrompts[name2]) {
+      throw new Error(`Prompt ${name2} is already registered`);
     }
     const { title, description, argsSchema } = config2;
-    const registeredPrompt = this._createRegisteredPrompt(name, title, description, argsSchema, cb);
+    const registeredPrompt = this._createRegisteredPrompt(name2, title, description, argsSchema, cb);
     this.setPromptRequestHandlers();
     this.sendPromptListChanged();
     return registeredPrompt;
@@ -261232,22 +261232,22 @@ function getZodSchemaObject(schema) {
   return schema;
 }
 function promptArgumentsFromSchema(schema) {
-  const shape = getObjectShape(schema);
-  if (!shape)
+  const shape2 = getObjectShape(schema);
+  if (!shape2)
     return [];
-  return Object.entries(shape).map(([name, field]) => {
+  return Object.entries(shape2).map(([name2, field]) => {
     const description = getSchemaDescription(field);
     const isOptional = isSchemaOptional(field);
     return {
-      name,
+      name: name2,
       description,
       required: !isOptional
     };
   });
 }
 function getMethodValue(schema) {
-  const shape = getObjectShape(schema);
-  const methodSchema = shape?.method;
+  const shape2 = getObjectShape(schema);
+  const methodSchema = shape2?.method;
   if (!methodSchema) {
     throw new Error("Schema is missing a method literal");
   }
@@ -262297,7 +262297,7 @@ async function verifySrijikaOwnerTests(request = {}) {
     minimumReportModifiedMillis: reportFreshnessMillis
   });
   const status = evidence.manifest.status === "passed" && gates.every(
-    ({ name, status: gateStatus }) => name === "install" && request.skipInstall ? true : gateStatus === "passed"
+    ({ name: name2, status: gateStatus }) => name2 === "install" && request.skipInstall ? true : gateStatus === "passed"
   ) ? "passed" : "failed";
   return {
     root: project2.root,
@@ -262349,6 +262349,61 @@ async function findSrijikaWorkspaceRoot(startDirectory = process.cwd()) {
 init_ui_diagnostics();
 init_react_migration();
 init_react_migration_browser_parity();
+
+// packages/developer-engine/src/backend/gateway-contract.ts
+init_project_filesystem();
+var gatewayFile = "srijika.gateways.json";
+var name = /^[a-z][a-z0-9_-]{0,62}$/;
+function record3(v) {
+  return !!v && typeof v === "object" && !Array.isArray(v);
+}
+function shape(v) {
+  return record3(v) && Object.keys(v).length <= 32 && Object.entries(v).every(
+    ([k, type]) => name.test(k) && !["constructor", "prototype"].includes(k) && ["text", "integer", "boolean"].includes(String(type))
+  );
+}
+async function readGateways(root, model) {
+  const fs = await SrijikaProjectFileSystem.open(root);
+  const result = /* @__PURE__ */ new Map();
+  if (!await fs.isRegularFile(gatewayFile)) return result;
+  const v = JSON.parse((await fs.readText(gatewayFile, 256 * 1024)).source);
+  if (!record3(v) || v["version"] !== 1 || !record3(v["gateways"]) || Object.keys(v["gateways"]).length > 64)
+    throw new Error("Invalid gateway manifest version or entries.");
+  for (const [id, g] of Object.entries(v["gateways"])) {
+    if (!name.test(id) || !record3(g) || !["native", "http"].includes(String(g["mode"])) || !shape(g["input"]) || !shape(g["output"]))
+      throw new Error("Invalid gateway contract: " + id);
+    const operations = g["operations"], timeoutMs = g["timeoutMs"] ?? 3e3, concurrency = g["concurrency"] ?? 1;
+    if (!Array.isArray(operations) || operations.length > 128 || !operations.every(
+      (k) => typeof k === "string" && model.resources.some(
+        (r) => Object.keys(r.operations).some(
+          (op) => !["list", "read", "create", "update", "delete"].includes(op) && r.id + "." + op === k
+        )
+      )
+    ))
+      throw new Error("Unknown custom operation in gateway " + id);
+    if (typeof timeoutMs !== "number" || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 3e4 || typeof concurrency !== "number" || !Number.isSafeInteger(concurrency) || concurrency < 1 || concurrency > 16)
+      throw new Error("Invalid timeout or concurrency: " + id);
+    const manifest = g["manifest"];
+    if (manifest !== void 0 && (typeof manifest !== "string" || !/^gateways\/[a-z0-9_-]+\.manifest\.json$/.test(manifest)))
+      throw new Error("Invalid external dependency manifest path.");
+    result.set(id, {
+      mode: g["mode"],
+      input: g["input"],
+      output: g["output"],
+      operations,
+      timeoutMs,
+      concurrency,
+      ...typeof manifest === "string" && { manifest }
+    });
+  }
+  return result;
+}
+async function externalDependencies(fs, file) {
+  const v = JSON.parse((await fs.readText(file, 64 * 1024)).source);
+  if (!record3(v) || v["version"] !== 1 || !Array.isArray(v["dependencies"]) || v["dependencies"].length > 128 || !v["dependencies"].every((d) => typeof d === "string" && name.test(d)))
+    throw new Error("Incompatible external dependency manifest.");
+  return v["dependencies"];
+}
 
 // packages/developer-engine/src/backend/compiler.ts
 var import_typescript13 = __toESM(require_typescript(), 1);
@@ -262467,8 +262522,8 @@ function literal3(node) {
   return node.text;
 }
 function keys(map, allowed) {
-  for (const [name, node] of map) {
-    if (!allowed.includes(name)) throw new DeclarationError(node, "Unknown property " + name + ".");
+  for (const [name2, node] of map) {
+    if (!allowed.includes(name2)) throw new DeclarationError(node, "Unknown property " + name2 + ".");
   }
 }
 var flags = ["primary", "required", "unique", "writable", "private", "filter", "sort"];
@@ -262518,29 +262573,29 @@ function readResource(source, files, locations) {
   }
   locations[id] = location(idNode);
   const fields = /* @__PURE__ */ Object.create(null);
-  for (const [name, field] of objectMembers(required2(props, "fields", root), imports)) {
-    if (!/^[a-z][a-z0-9_]{0,62}$/u.test(name))
-      throw new DeclarationError(field, "Invalid field name " + name + ".");
-    fields[name] = readField(field);
-    locations[id + "/field/" + name] = location(field);
+  for (const [name2, field] of objectMembers(required2(props, "fields", root), imports)) {
+    if (!/^[a-z][a-z0-9_]{0,62}$/u.test(name2))
+      throw new DeclarationError(field, "Invalid field name " + name2 + ".");
+    fields[name2] = readField(field);
+    locations[id + "/field/" + name2] = location(field);
   }
   if (!fields["id"]?.primary || Object.values(fields).filter((f) => f.primary).length !== 1) {
     throw new DeclarationError(root, "Declare exactly one primary UUID field named id.");
   }
   const operations = /* @__PURE__ */ Object.create(null);
-  for (const [name, node] of objectMembers(required2(props, "operations", root))) {
-    if (!/^[a-z][a-z0-9-]*$/u.test(name))
+  for (const [name2, node] of objectMembers(required2(props, "operations", root))) {
+    if (!/^[a-z][a-z0-9-]*$/u.test(name2))
       throw new DeclarationError(node, "Invalid operation name.");
     const op = objectMembers(node);
     keys(op, ["policy"]);
     const policy = literal3(required2(op, "policy", node));
     if (!/^[a-z][a-z0-9-]*$/u.test(policy))
       throw new DeclarationError(node, "Expected a named policy.");
-    const [method, suffix] = builtin.get(name) ?? ["POST", "/:id/" + name];
-    operations[name] = { method, path: "/api/" + id + suffix, policy };
-    locations[id + "/operation/" + name] = location(node);
-    if (!builtin.has(name)) {
-      const expected = "src/features/" + id + "/operations/" + name + "/" + name + ".action.ts";
+    const [method, suffix] = builtin.get(name2) ?? ["POST", "/:id/" + name2];
+    operations[name2] = { method, path: "/api/" + id + suffix, policy };
+    locations[id + "/operation/" + name2] = location(node);
+    if (!builtin.has(name2)) {
+      const expected = "src/features/" + id + "/operations/" + name2 + "/" + name2 + ".action.ts";
       if (!files.has(expected))
         throw new DeclarationError(node, "Missing action source " + expected + ".");
     }
@@ -262632,9 +262687,9 @@ function compileBackend(sources) {
     }
   }
   for (const resource of model.resources) {
-    for (const [name, field] of Object.entries(resource.fields)) {
+    for (const [name2, field] of Object.entries(resource.fields)) {
       if (!field.references) continue;
-      const from = resource.id + "/field/" + name;
+      const from = resource.id + "/field/" + name2;
       const [id, key, extra] = field.references.split(".");
       const referenced = model.resources.find((r) => r.id === id)?.fields[key ?? ""];
       if (extra !== void 0 || !referenced || referenced.type !== field.type || !(referenced.primary || referenced.unique)) {
@@ -262653,7 +262708,7 @@ async function inspectBackend(root) {
   await fs.inspectDirectory("src/features");
   const files = await fs.walkFiles(["src"], {
     maximumFiles: 2048,
-    acceptFile: (name) => name.endsWith(".ts")
+    acceptFile: (name2) => name2.endsWith(".ts")
   });
   const sources = [];
   let total = 0;
@@ -262663,7 +262718,28 @@ async function inspectBackend(root) {
     if (total > 16 * 1024 * 1024) throw new Error("Backend sources exceed the 16 MiB scan limit.");
     sources.push({ path: file.relativePath, source: content.source });
   }
-  return compileBackend(sources);
+  const result = compileBackend(sources);
+  if (result.model)
+    try {
+      for (const g of (await readGateways(fs.root, result.model)).values())
+        if (g.manifest) await externalDependencies(fs, g.manifest);
+    } catch (error2) {
+      return {
+        model: null,
+        diagnostics: [
+          {
+            file: gatewayFile,
+            start: 0,
+            end: 0,
+            line: 1,
+            column: 1,
+            code: "backend/gateway",
+            message: error2 instanceof Error ? error2.message : "Invalid gateway contract."
+          }
+        ]
+      };
+    }
+  return result;
 }
 
 // packages/developer-engine/src/backend/migrations.ts
@@ -262819,10 +262895,10 @@ var _getQueryParam = (url, key, multiple) => {
     const nextKeyIndex = url.indexOf("&", keyIndex + 1);
     let valueIndex = url.indexOf("=", keyIndex);
     if (valueIndex > nextKeyIndex && nextKeyIndex !== -1) valueIndex = -1;
-    let name = url.slice(keyIndex + 1, valueIndex === -1 ? nextKeyIndex === -1 ? void 0 : nextKeyIndex : valueIndex);
-    if (encoded) name = _decodeURI(name);
+    let name2 = url.slice(keyIndex + 1, valueIndex === -1 ? nextKeyIndex === -1 ? void 0 : nextKeyIndex : valueIndex);
+    if (encoded) name2 = _decodeURI(name2);
     keyIndex = nextKeyIndex;
-    if (name === "") continue;
+    if (name2 === "") continue;
     let value;
     if (valueIndex === -1) value = "";
     else {
@@ -262830,9 +262906,9 @@ var _getQueryParam = (url, key, multiple) => {
       if (encoded) value = _decodeURI(value);
     }
     if (multiple) {
-      if (!(results[name] && Array.isArray(results[name]))) results[name] = [];
-      results[name].push(value);
-    } else results[name] ??= value;
+      if (!(results[name2] && Array.isArray(results[name2]))) results[name2] = [];
+      results[name2].push(value);
+    } else results[name2] ??= value;
   }
   return key ? results[key] : results;
 };
@@ -262907,8 +262983,8 @@ var HonoRequest = class {
   queries(key) {
     return getQueryParams(this.url, key);
   }
-  header(name) {
-    if (name) return this.raw.headers.get(name) ?? void 0;
+  header(name2) {
+    if (name2) return this.raw.headers.get(name2) ?? void 0;
     const headerData = /* @__PURE__ */ Object.create(null);
     this.raw.headers.forEach((value, key) => {
       headerData[key] = value;
@@ -263152,8 +263228,8 @@ function resourcePart(r, locations, prefix) {
     node(key, "field", field, loc);
     edge(key, r.id, "Declared by resource", loc);
     if (f.references) {
-      const [target, name] = f.references.split(".");
-      edge(key, target + "/field/" + name, "Foreign key references field", loc);
+      const [target, name2] = f.references.split(".");
+      edge(key, target + "/field/" + name2, "Foreign key references field", loc);
     }
     if (f.filter && r.operations["list"]) {
       const filter = r.id + "/filter/" + field;
@@ -263162,20 +263238,20 @@ function resourcePart(r, locations, prefix) {
       edge(r.id + "/operation/list", filter, "Accepts this list filter", loc);
     }
   }
-  for (const [name, op] of Object.entries(r.operations)) {
-    const key = r.id + "/operation/" + name, loc = at(key);
-    const policy = r.id + "/policy/" + op.policy, client = r.id + "/client/" + name;
-    node(key, "operation", name, loc);
+  for (const [name2, op] of Object.entries(r.operations)) {
+    const key = r.id + "/operation/" + name2, loc = at(key);
+    const policy = r.id + "/policy/" + op.policy, client = r.id + "/client/" + name2;
+    node(key, "operation", name2, loc);
     node(policy, "policy", op.policy, loc);
-    node(client, "client", r.id + "." + name, loc);
+    node(client, "client", r.id + "." + name2, loc);
     edge(key, r.id, "Registered on resource", loc);
     edge(key, policy, "Requires named policy", loc);
     edge(client, key, "Calls published operation", loc);
     edge(unknown2, client, "External consumers can import this client", loc);
     for (const [field, f] of Object.entries(r.fields)) {
-      if (!f.private && name !== "delete")
+      if (!f.private && name2 !== "delete")
         edge(key, r.id + "/field/" + field, "May return projected field", loc);
-      if (f.writable && ["create", "update"].includes(name))
+      if (f.writable && ["create", "update"].includes(name2))
         edge(key, r.id + "/field/" + field, "Validates writable input", loc);
     }
   }
@@ -263864,16 +263940,16 @@ async function serviceWorkspaceAt(start) {
       maximumFiles: 4096,
       ignoredDirectoryNames: SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
       allowIgnoredDirectorySymlinks: true,
-      acceptFile: (name) => /\.[cm]?[jt]sx?$/u.test(name)
+      acceptFile: (name2) => /\.[cm]?[jt]sx?$/u.test(name2)
     });
     for (const file of files) {
       const source = (await fs.readText(file.relativePath, 1024 * 1024)).source;
       for (const imp of import_typescript14.default.preProcessFile(source, true, true).importedFiles) {
-        const name = imp.fileName;
-        if (!name.startsWith(".") && !isAbsolute10(name)) continue;
+        const name2 = imp.fileName;
+        if (!name2.startsWith(".") && !isAbsolute10(name2)) continue;
         const path = relative11(
           join4(root, app.root),
-          resolve14(dirname6(file.absolutePath), name)
+          resolve14(dirname6(file.absolutePath), name2)
         ).replaceAll("\\", "/");
         if (path === ".." || path.startsWith("../") || isAbsolute10(path))
           throw new Error(
@@ -263950,7 +264026,7 @@ async function frontendImpact(fs, app, model, part, hashes) {
     maximumFiles: 4096,
     ignoredDirectoryNames: SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
     allowIgnoredDirectorySymlinks: true,
-    acceptFile: (name) => /\.[cm]?[jt]sx?$/.test(name)
+    acceptFile: (name2) => /\.[cm]?[jt]sx?$/.test(name2)
   });
   for (const file of files) {
     const { source } = await fs.readText(file.relativePath, 512 * 1024);
@@ -264031,6 +264107,38 @@ async function loadBackendImpact(start, index = new BackendImpactIndex()) {
     hashes.push(
       prefix + f.relativePath + ":" + digest((await apiFs.readText(f.relativePath, 256 * 1024)).source)
     );
+  const gateways = await readGateways(root, model);
+  if (gateways.size) hashes.push(digest((await apiFs.readText(gatewayFile, 256 * 1024)).source));
+  for (const [name2, g] of gateways) {
+    const id = "gateway/" + name2, loc = sourceAt(prefix + gatewayFile);
+    part.nodes.push({ id, kind: "gateway", label: name2, location: loc });
+    for (const call of g.operations) {
+      const [r, op] = call.split(".");
+      part.edges.push({
+        from: r + "/operation/" + op,
+        to: id,
+        reason: "May call typed gateway",
+        location: loc
+      });
+    }
+    const dependencies = g.manifest ? await externalDependencies(apiFs, g.manifest) : ["opaque"];
+    const where = g.manifest ? sourceAt(prefix + g.manifest) : loc;
+    for (const dependency of dependencies) {
+      const ext = "external/" + name2 + "/" + dependency;
+      part.nodes.push({
+        id: ext,
+        kind: "external",
+        label: dependency === "opaque" ? "External implementation" : dependency,
+        location: where
+      });
+      part.edges.push({
+        from: id,
+        to: ext,
+        reason: g.manifest ? "Declared external dependency" : "Opaque external implementation",
+        location: where
+      });
+    }
+  }
   if (ws) hashes.push(JSON.stringify(ws.workspace));
   let previous = {};
   for (const migration of await readMigrations(root)) {
@@ -264058,6 +264166,9 @@ async function loadBackendImpact(start, index = new BackendImpactIndex()) {
     graph: index.update(model, prefix, part, digest(hashes.sort().join("\n")))
   };
 }
+
+// packages/developer-engine/src/backend/gateways.ts
+init_project_filesystem();
 
 // packages/developer-engine/src/backend/authoring.ts
 var import_typescript16 = __toESM(require_typescript(), 1);
@@ -265566,7 +265677,7 @@ var SrijikaReactMigrationService = class {
       await verifyReactMigrationSlice(
         request.target,
         request.sliceId,
-        commands.filter(({ name }) => name === "typecheck" || name === "build")
+        commands.filter(({ name: name2 }) => name2 === "typecheck" || name2 === "build")
       )
     );
   }
@@ -266762,12 +266873,12 @@ function createSrijikaMcpServer(options = {}) {
           },
           ...slice2.sourcePackageDependencies === void 0 ? {} : {
             sourcePackageDependencies: slice2.sourcePackageDependencies.map(
-              ({ name, version: version2, scope }) => ({ name, version: version2, scope })
+              ({ name: name2, version: version2, scope }) => ({ name: name2, version: version2, scope })
             )
           },
           ...slice2.sourcePackageScripts === void 0 ? {} : {
-            sourcePackageScripts: slice2.sourcePackageScripts.map(({ name, command }) => ({
-              name,
+            sourcePackageScripts: slice2.sourcePackageScripts.map(({ name: name2, command }) => ({
+              name: name2,
               command
             }))
           },
