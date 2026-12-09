@@ -1,10 +1,16 @@
+import { isAbsolute } from 'node:path';
 import {
   applyBackendEdit,
   planBackendEdit,
   queryBackend,
   type BackendEdit,
 } from '@srijika/developer-engine';
-import { assertKnownOptions, stringOption, type ParsedArguments } from './arguments.js';
+import {
+  assertKnownOptions,
+  booleanOption,
+  stringOption,
+  type ParsedArguments,
+} from './arguments.js';
 
 export async function runBackendTools(parsed: ParsedArguments) {
   const [mode, root = process.cwd(), ...extra] = parsed.positionals;
@@ -46,9 +52,17 @@ export async function runBackendTools(parsed: ParsedArguments) {
     'field',
     'flag',
     'enabled',
+    'studio-root',
     'plan-id',
     'json',
   ]);
+  let project = root;
+  if (booleanOption(parsed, 'studio-root')) {
+    const selected = process.env['SRIJIKA_STUDIO_PROJECT_ROOT'];
+    if (parsed.positionals.length !== 1 || !selected || !isAbsolute(selected))
+      throw new Error('Studio must provide one absolute project directory.');
+    project = selected;
+  }
   const enabled = get('enabled');
   if (enabled !== 'true' && enabled !== 'false') throw new Error('Set --enabled true or false.');
   const change: BackendEdit = { resource: get('resource') ?? '', enabled: enabled === 'true' };
@@ -58,8 +72,8 @@ export async function runBackendTools(parsed: ParsedArguments) {
   }
   const result =
     mode === 'plan'
-      ? await planBackendEdit(root, change)
-      : await applyBackendEdit(root, change, get('plan-id') ?? '');
+      ? await planBackendEdit(project, change)
+      : await applyBackendEdit(project, change, get('plan-id') ?? '');
   console.log(JSON.stringify(result, null, 2));
   return 0;
 }

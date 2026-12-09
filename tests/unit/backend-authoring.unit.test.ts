@@ -79,3 +79,41 @@ it('uses one bounded inspection and reviewed edit across CLI and MCP', async () 
     await rm(tmp, { recursive: true, force: true });
   }
 });
+
+it('uses the project selected in Studio without passing its path through a command shim', async () => {
+  const tmp = await realpath(await mkdtemp(join(tmpdir(), 'srijika-studio-plan-')));
+  const root = join(tmp, 'shop & tools');
+  const output = vi.spyOn(console, 'log').mockImplementation(() => {});
+  try {
+    await createServiceWorkspace(root, 'pglite', []);
+    vi.stubEnv('SRIJIKA_STUDIO_PROJECT_ROOT', root);
+    const args = [
+      'backend',
+      'plan',
+      '--studio-root',
+      '--operation',
+      'delete',
+      '--resource',
+      'orders',
+      '--enabled',
+      'true',
+      '--policy',
+      'editor',
+    ];
+    await runSrijikaCli(args);
+    expect(JSON.parse(String(output.mock.calls[0]?.[0]))).toEqual(
+      await planBackendEdit(root, {
+        operation: 'delete',
+        resource: 'orders',
+        enabled: true,
+        policy: 'editor',
+      }),
+    );
+    vi.stubEnv('SRIJIKA_STUDIO_PROJECT_ROOT', '');
+    await expect(runSrijikaCli(args)).rejects.toThrow('absolute project directory');
+  } finally {
+    vi.unstubAllEnvs();
+    output.mockRestore();
+    await rm(tmp, { recursive: true, force: true });
+  }
+});
