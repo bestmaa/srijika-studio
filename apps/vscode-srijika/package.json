@@ -59,7 +59,8 @@
     "onCommand:srijika.verifyOwnerTests",
     "onView:srijika.structure",
     "onView:srijika.migration",
-    "onCommand:srijika.openBackendImpact"
+    "onCommand:srijika.openBackendImpact",
+    "onCommand:srijika.editBackendOperation"
   ],
   "contributes": {
     "commands": [
@@ -156,6 +157,11 @@
       {
         "command": "srijika.openBackendImpact",
         "title": "Srijika: Explore Backend Connections",
+        "category": "Srijika"
+      },
+      {
+        "command": "srijika.editBackendOperation",
+        "title": "Srijika: Edit Backend Operation",
         "category": "Srijika"
       }
     ],

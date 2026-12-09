@@ -80,6 +80,7 @@ import {
 import { VIEWPORT_PRESET_SIZES, useStudioStore } from '../../store/studio-store';
 import { FullscreenPreview } from '../FullscreenPreview';
 import { SettingsDialog } from '../SettingsDialog';
+import { BackendOperations } from './BackendOperations';
 import { CodeFirstInspectorPanel } from './CodeFirstInspectorPanel';
 import { CodeFirstPreviewFrame } from './CodeFirstPreviewFrame';
 import { CreateUiSourceDialog, type CreateUiSourceInput } from './CreateUiSourceDialog';
@@ -2315,6 +2316,7 @@ export function CodeFirstStudio() {
   if (!hasLoadedSource || projectChooserOpen) {
     return (
       <div className="code-first-shell code-first-welcome-shell">
+        {desktopMode && <BackendOperations />}
         <ProjectWelcomeScreen
           mode={desktopMode ? 'desktop' : 'browser'}
           disabled={busy || projectRuntimeBlocksTransition}

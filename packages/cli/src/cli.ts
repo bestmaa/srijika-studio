@@ -66,6 +66,7 @@ import {
 } from '@srijika/architecture-rules';
 import { writeSrijikaProject } from '@srijika/project-scaffold';
 
+import { runBackendTools } from './backend-tools.js';
 import { addSrijikaStructure } from './add.js';
 import {
   assertKnownOptions,
@@ -87,6 +88,9 @@ export const SRIJIKA_CLI_VERSION = '0.7.1';
 const HELP = `Srijika CLI ${SRIJIKA_CLI_VERSION}
 
 Usage:
+  srijika backend inspect [directory] [--search term]
+  srijika backend impact [directory] --node id [--direction upstream|downstream]
+  srijika backend <plan|apply> [directory] --resource id --operation name --enabled true|false [--policy name] [--plan-id id]
   srijika backend workspace create <directory> [--apps admin,storefront,seller] [--database pglite|postgres]
   srijika backend workspace add <directory> --app <name>
   srijika backend export [directory] [--previous contract.json]
@@ -1239,6 +1243,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
   }
   switch (command) {
     case 'backend': {
+      if (['inspect', 'impact', 'plan', 'apply'].includes(parsed.positionals[0] ?? ''))
+        return runBackendTools(parsed);
       if (parsed.positionals[0] === 'workspace') {
         const [, operation, target, ...extra] = parsed.positionals;
         if (!target || extra.length) throw new Error('Provide one workspace path.');
