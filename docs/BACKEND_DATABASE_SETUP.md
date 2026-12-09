@@ -24,7 +24,7 @@ Local storage lives under `apps/api/.srijika/local-db/data`. The enclosing direc
 ## Move local records to a server
 
 1. Stop local writers. Apply outstanding migrations locally, then check that inspect reports an empty pending list.
-2. Provision a PostgreSQL database and set `DATABASE_URL` for the application. Optionally set `MIGRATION_DATABASE_URL` for a migration role in the **same database**. The destination must have neither of the two managed schemas. Grant the runtime role its required privileges following restore when using separate roles.
+2. Provision a PostgreSQL database and set `DATABASE_URL` for the application. Optionally set `MIGRATION_DATABASE_URL` for a migration role in the **same database**. When the URLs differ, the CLI verifies that both connections reach the same database before restoring data. The destination must have neither of the two managed schemas. Grant the runtime role its required privileges following restore when using separate roles.
 3. Run `pnpm srijika backend promote apps/api`. The CLI uses PGlite's SQL dump of `srijika_data` and `srijika_meta`, preserving records, constraints and migration history. The restore, row-count checks and history comparison run in one PostgreSQL transaction. For recovery and testing the original local directory is retained.
 4. A successful transfer changes the driver in `srijika.database.json` to `postgres`. Review the reported table counts, restart the API with the runtime connection URL and run `backend migrate inspect`. Coordinate deployment of the updated driver selection to other processes.
 
