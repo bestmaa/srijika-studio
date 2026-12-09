@@ -8,6 +8,7 @@ import { registerBackendDiagnostics } from '../src/backend-diagnostics';
 const editor = vi.hoisted(() => ({
   root: '',
   markers: [] as vscode.Uri[],
+  added: undefined as ((uri: vscode.Uri) => void) | undefined,
   change: new Map<string, () => void>(),
   remove: new Map<string, (uri: vscode.Uri) => void>(),
   patterns: new Map<string, string>(),
@@ -22,10 +23,13 @@ vi.mock('vscode', async (original) => {
       get workspaceFolders() {
         return [{ uri: { fsPath: editor.root, scheme: 'file' } }];
       },
+      getWorkspaceFolder: () => ({ uri: { fsPath: editor.root } }),
       findFiles: () => editor.markers,
       onDidChangeWorkspaceFolders: () => ({ dispose() {} }),
       createFileSystemWatcher: (pattern: string | { base: string; pattern: string }) => ({
-        onDidCreate() {},
+        onDidCreate(listener: (uri: vscode.Uri) => void) {
+          if (typeof pattern === 'string') editor.added = listener;
+        },
         onDidDelete(listener: (uri: vscode.Uri) => void) {
           editor.remove.set(typeof pattern === 'string' ? 'workspace' : pattern.base, listener);
           if (typeof pattern !== 'string') editor.patterns.set(pattern.base, pattern.pattern);
@@ -57,7 +61,8 @@ vi.mock('vscode', async (original) => {
 });
 
 it('publishes saved compiler ranges for nested and standalone APIs and clears resolved problems', async () => {
-  const temp = await realpath(await mkdtemp(join(tmpdir(), 'srijika-backend-problems-')));
+  const parent = await realpath(await mkdtemp(join(tmpdir(), 'srijika-backend-problems-')));
+  const temp = join(parent, 'build', 'service');
   let controller: vscode.Disposable | undefined;
   try {
     editor.root = temp;
@@ -72,11 +77,16 @@ it('publishes saved compiler ranges for nested and standalone APIs and clears re
         Array.from({ length: 29 }, (_, i) => 'export const v' + i + ' = 0;').join('\r\n'),
       );
     }
-    editor.markers = roots.map((root) => vscode.Uri.file(join(root, config)));
+    editor.markers = [vscode.Uri.file(join(temp, config))];
     controller = registerBackendDiagnostics({
       appendLine: vi.fn(),
     } as unknown as vscode.OutputChannel);
     for (const root of roots) {
+      if (root !== temp) {
+        const added = vscode.Uri.file(join(root, config));
+        editor.markers.push(added);
+        editor.added!(added);
+      }
       const file = join(root, path);
       await vi.waitFor(() =>
         expect(editor.problems.get(file)?.[0]).toMatchObject({
@@ -109,6 +119,6 @@ it('publishes saved compiler ranges for nested and standalone APIs and clears re
     await vi.waitFor(() => expect(editor.problems.has(nestedFile)).toBe(false));
   } finally {
     controller?.dispose();
-    await rm(temp, { recursive: true, force: true });
+    await rm(parent, { recursive: true, force: true });
   }
 });

@@ -137,7 +137,14 @@ export function registerBackendDiagnostics(output: vscode.OutputChannel): vscode
     timer = setTimeout(() => void discover(), 150);
   };
   markers.onDidCreate(async (uri) => {
-    if (uri.fsPath.split(sep).some((part) => ignored.has(part))) return;
+    const folder = vscode.workspace.getWorkspaceFolder(uri);
+    if (
+      !folder ||
+      relative(folder.uri.fsPath, uri.fsPath)
+        .split(sep)
+        .some((part) => ignored.has(part))
+    )
+      return;
     if (basename(uri.fsPath) === marker) return rescan();
     try {
       if ((await vscode.workspace.fs.stat(uri)).type === vscode.FileType.Directory) rescan();
