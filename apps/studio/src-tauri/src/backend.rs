@@ -21,7 +21,7 @@ fn name(value: &str) -> bool {
             .bytes()
             .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'_' || c == b'-')
 }
-fn arguments(request: EditRequest) -> Result<Vec<String>, String> {
+fn arguments(request: EditRequest) -> Result<(String, Vec<String>), String> {
     if !Path::new(&request.project_path).is_absolute()
         || !name(&request.resource)
         || !name(&request.operation)
@@ -36,7 +36,7 @@ fn arguments(request: EditRequest) -> Result<Vec<String>, String> {
     let mut args = vec![
         "backend".into(),
         mode.into(),
-        request.project_path,
+        "--studio-root".into(),
         "--resource".into(),
         request.resource,
         "--operation".into(),
@@ -57,13 +57,31 @@ fn arguments(request: EditRequest) -> Result<Vec<String>, String> {
         }
         args.extend(["--plan-id".into(), id]);
     }
-    Ok(args)
+    Ok((request.project_path, args))
 }
+#[cfg(windows)]
+fn cli_command() -> Result<Command, String> {
+    let path = std::env::var_os("PATH").unwrap_or_default();
+    std::env::split_paths(&path)
+        .filter(|dir| dir.is_absolute())
+        .flat_map(|dir| [dir.join("srijika.exe"), dir.join("srijika.cmd")])
+        .find(|file| file.is_file())
+        .map(Command::new)
+        .ok_or_else(|| "Install the Srijika CLI and add it to PATH.".to_string())
+}
+
+#[cfg(not(windows))]
+fn cli_command() -> Result<Command, String> {
+    Ok(Command::new("srijika"))
+}
+
 #[tauri::command]
 pub async fn edit_backend_operation(request: EditRequest) -> Result<Value, String> {
-    let args = arguments(request)?;
+    let (project, args) = arguments(request)?;
     tauri::async_runtime::spawn_blocking(move || {
-        let output = Command::new("srijika")
+        // The Windows package-manager shim only receives validated tokens.
+        let output = cli_command()?
+            .env("SRIJIKA_STUDIO_PROJECT_ROOT", project)
             .args(args)
             .stdin(Stdio::null())
             .output()
