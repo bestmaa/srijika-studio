@@ -15,7 +15,7 @@ await build({
   platform: 'node',
   format: 'esm',
   target: 'node22',
-  external: ['typescript'],
+  external: ['typescript', 'pg'],
   banner: { js: '#!/usr/bin/env node' },
   sourcemap: true,
   minify: false,

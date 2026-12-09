@@ -226,3 +226,4 @@ export type {
   BackendField,
   BackendOperation,
 } from './backend/model.js';
+export { planBackendMigration, runBackendMigrations } from './backend/migrations.js';
