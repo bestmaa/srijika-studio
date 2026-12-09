@@ -3,18 +3,86 @@ title: Build a backend with PostgreSQL or PGlite
 description: Create an API, choose local or server PostgreSQL, and connect an admin and independent dashboards.
 ---
 
-## Start with a database and one resource
+## Choose where your data lives
 
-Use Node.js 22.23.4 or newer and pnpm 11.18.0 for the generated workspace. Run the CLI directly from npm. The examples below use Bash.
+Use PostgreSQL from day one if you have a server or hosted database, or if several API processes need to share records. Choose PGlite for development on one machine without a database service. Both run the same resource declarations and migrations.
+
+- [Start a new project directly on PostgreSQL](#start-directly-on-postgresql)
+- [Start a new project locally with PGlite](#start-locally-with-pglite)
+- [Move an existing PGlite project and its records to PostgreSQL](#move-an-existing-pglite-project-to-postgresql)
+
+Use Node.js 22.23.4 or newer and pnpm 11.18.0. Run the Bash examples from the parent directory of the new or existing `shop` workspace. The two new-project examples are alternatives. Omit `--apps admin,seller` for an API-only project.
+
+## Start directly on PostgreSQL
+
+1. Create a database named `shop` in your PostgreSQL provider's dashboard and copy its connection URI. For a self-managed server, a role with database creation privileges can run `createdb -h localhost -U shop_owner -W shop`. Srijika creates schemas and tables **inside** this database.
+2. For a single-role setup, use the database owner's URL below. Replace the example credentials, host and database with yours. Keep any TLS options from the provider's URL. Export it in the shell that runs the CLI and configure it in the deployed API's environment.
+
+```sh
+export DATABASE_URL='postgresql://shop_owner:PASSWORD@HOST:5432/shop'
+unset MIGRATION_DATABASE_URL
+npx @srijika/cli backend workspace create shop --database postgres --apps admin,seller
+npx @srijika/cli backend check shop/apps/api
+npx @srijika/cli backend migrate plan shop/apps/api
+```
+
+3. Review the generated `up.sql` and `schema.json` under `shop/apps/api/migrations/srijika/000001/`, then apply the migration and inspect the server.
+
+```sh
+npx @srijika/cli backend migrate apply shop/apps/api
+npx @srijika/cli backend migrate inspect shop/apps/api
+```
+
+On a fresh starter, inspection shows `000001` in `applied` and an empty `pending` list. Continue to [run the API](#run-an-api-and-choose-its-consumers). If production uses separate application and migration roles, follow the [role and grant example](/reference/backend_database_setup/#use-separate-postgresql-roles) before serving requests.
+
+## Start locally with PGlite
 
 ```sh
 npx @srijika/cli backend workspace create shop --database pglite --apps admin,seller
 npx @srijika/cli backend check shop/apps/api
 npx @srijika/cli backend migrate plan shop/apps/api
 npx @srijika/cli backend migrate apply shop/apps/api
+npx @srijika/cli backend migrate inspect shop/apps/api
 ```
 
-Leave off `--apps` for an API-only service. Omit `--database` in an interactive terminal to choose during setup. PGlite runs in the API process and saves records in `apps/api/.srijika/local-db/data`. It requires no database account or server URL. To start on a shared PostgreSQL server, select `--database postgres` and set `DATABASE_URL` before applying migrations. For a separate migration role, set `MIGRATION_DATABASE_URL` to the **same database**. Provision the database and give the runtime role its table permissions.
+PGlite stores records in `shop/apps/api/.srijika/local-db/data` and uses one process at a time. You can [run the API](#run-an-api-and-choose-its-consumers) locally and move the same project later.
+
+## Move an existing PGlite project to PostgreSQL
+
+1. If the local API already has orders, save the ID of a known order so you can verify it after the move. Stop the API and any other local writers. Work with the original API directory that owns the local data. Leave its driver set to `pglite`. Plan any outstanding schema edits, review the SQL, then apply and inspect the **local** migrations:
+
+```sh
+npx @srijika/cli backend migrate plan shop/apps/api
+npx @srijika/cli backend migrate apply shop/apps/api
+npx @srijika/cli backend migrate inspect shop/apps/api
+```
+
+2. When `pending` is empty, provision a PostgreSQL destination. Both managed schemas, `srijika_data` and `srijika_meta`, must be absent. Running a separate PostgreSQL `migrate apply` on the destination first would create them and block the transfer. Set your destination URL and run the transfer from the existing project:
+
+```sh
+export DATABASE_URL='postgresql://shop_owner:PASSWORD@HOST:5432/shop'
+unset MIGRATION_DATABASE_URL
+npx @srijika/cli backend promote shop/apps/api
+```
+
+3. Check the reported `rows` counts and `migrations` count. For example, a starter with one saved order and one migration returns `{"driver":"postgres","rows":{"orders":"1"},"migrations":1}`. After verifying the transfer, the CLI writes `"driver": "postgres"` to `shop/apps/api/srijika.database.json`. Check the selection and inspect the **server** history:
+
+```sh
+cat shop/apps/api/srijika.database.json
+npx @srijika/cli backend migrate inspect shop/apps/api
+```
+
+4. Confirm the same applied versions and an empty `pending` list. Set `DATABASE_URL` on the deployed API, deploy the updated selection file and restart the API. From a terminal with the same read token, look up the order you saved before the move. Replace the example ID with yours and use your API's origin if it runs elsewhere.
+
+```sh
+ORDER_ID='your-saved-order-uuid'
+curl -fsS -H "Authorization: Bearer $ORDERS_READ_TOKEN" \
+  "http://127.0.0.1:3000/api/orders/$ORDER_ID"
+```
+
+Confirm that the ID and fields match the original record. The local copy remains at its pre-transfer state. See [database setup and recovery](/reference/backend_database_setup/) for separate roles and interrupted transfers.
+
+## What the workspace contains
 
 ```text
 shop/
@@ -38,7 +106,7 @@ Review the file, old and new fragments, and affected tests. Repeat the command u
 
 ## Run an API and choose its consumers
 
-The starter accepts separate reader and editor tokens. Set `ORDERS_READ_TOKEN` and `ORDERS_EDIT_TOKEN` to distinct secrets in the API environment. Start the service from the directory containing `shop`:
+Set `ORDERS_READ_TOKEN` and `ORDERS_EDIT_TOKEN` to distinct secrets in the API environment. Keep the same token values across the restart when moving an existing API. For PostgreSQL, make `DATABASE_URL` available to the API process. Start the service from the directory containing `shop`:
 
 ```sh
 npx @srijika/cli backend serve shop/apps/api --port 3000
@@ -57,17 +125,6 @@ Run `pnpm install` inside `shop`. Give the seller process `API_ORIGIN` and its s
 To enable the admin, set `SRIJIKA_ADMIN_ENABLED=true` on both processes and restart the API. On the admin process set `API_ORIGIN=http://127.0.0.1:3000` and `SRIJIKA_ADMIN_HOST=localhost:3001`. From `shop`, run `pnpm --filter admin dev --port 3001` and open `http://localhost:3001/admin`. The admin signs in as its operator and receives the controls and fields permitted by the API. Disabling the admin leaves the service and seller dashboard operational.
 
 Deploy each app independently. For one hostname, route the reserved admin prefix to the admin, the API prefix to the backend, and each dashboard prefix to its own app. For a dedicated admin hostname set its host and root mount in the workspace manifest, rebuild the app and update ingress. Keep credentials in server-side environment variables.
-
-## Move local records to PostgreSQL
-
-Stop local writers and apply every pending local migration. Provide a PostgreSQL destination with no Srijika-managed schemas. Set the runtime and optional migration URLs, then run:
-
-```sh
-npx @srijika/cli backend promote shop/apps/api
-npx @srijika/cli backend migrate inspect shop/apps/api
-```
-
-Promotion restores the two managed schemas in a transaction, verifies table row counts and migration checksums, and then changes the project selection to PostgreSQL. The local data directory is retained. Review the transfer result and restart the API against the server. The [database guide](/reference/backend_database_setup/) covers permissions and interrupted transfers.
 
 ## Business logic, impact and tools
 

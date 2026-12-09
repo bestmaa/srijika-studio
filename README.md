@@ -7,15 +7,18 @@ Srijika Studio is a code-first React application studio. Restricted, typed sourc
 
 ## Build an API and optional dashboards
 
-Use the published CLI with Node.js 22.23.4 or newer. PGlite lets a developer create a persistent local database without provisioning a server. Select PostgreSQL at setup to work with a shared database. Both drivers use the same resource declarations, SQL migrations and API.
+Use the published CLI with Node.js 22.23.4 or newer. For a new project on PostgreSQL, provision a database, copy its connection URL and run:
 
 ```sh
-npx @srijika/cli backend workspace create shop --database pglite --apps admin,seller
+export DATABASE_URL='postgresql://shop_owner:PASSWORD@HOST:5432/shop'
+unset MIGRATION_DATABASE_URL
+npx @srijika/cli backend workspace create shop --database postgres --apps admin,seller
 npx @srijika/cli backend migrate plan shop/apps/api
 npx @srijika/cli backend migrate apply shop/apps/api
+npx @srijika/cli backend migrate inspect shop/apps/api
 ```
 
-Omit `--apps` to generate an API-only project. Set the starter's distinct reader and editor tokens before serving the API. To use PostgreSQL from the beginning, choose `--database postgres` and supply `DATABASE_URL`. To move a populated local project later, stop writers and run `backend promote shop/apps/api` against a clean PostgreSQL destination. [Database setup and transfer](docs/BACKEND_DATABASE_SETUP.md)
+For local development, choose `--database pglite` at workspace creation. For an existing PGlite workspace, `backend promote` transfers rows and migration history to a clean PostgreSQL destination. Omit `--apps` for an API-only service. [PostgreSQL setup](docs/BACKEND_DATABASE_SETUP.md#start-directly-on-postgresql) · [Local-to-server transfer](docs/BACKEND_DATABASE_SETUP.md#move-a-populated-pglite-project-to-postgresql)
 
 | What you want to build                                                      | Guide                                                                                                                    |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
