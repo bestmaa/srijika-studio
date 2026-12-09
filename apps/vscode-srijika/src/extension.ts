@@ -44,6 +44,7 @@ import {
   type SrijikaOwnershipCreationPlan,
 } from './ownership-creation';
 import { upgradedSrijikaPortableValidator } from './portable-validator-sync';
+import { openBackendImpact } from './backend-impact-view';
 import { SrijikaProjectArchitecturePanel } from './project-architecture-panel';
 import { SrijikaStructureTreeItem, SrijikaStructureTreeProvider } from './structure-view';
 import { SrijikaMigrationViewProvider } from './migration-view';
@@ -1717,6 +1718,15 @@ export function activate(context: vscode.ExtensionContext): void {
     showSetup,
     importExistingReactProject,
     openMigrationArchitecture,
+    vscode.commands.registerCommand('srijika.openBackendImpact', async () => {
+      try {
+        await openBackendImpact();
+      } catch (error) {
+        await vscode.window.showErrorMessage(
+          error instanceof Error ? error.message : 'Cannot open backend connections.',
+        );
+      }
+    }),
     openProjectArchitecture,
     addOwnershipCapability,
     refreshStructure,

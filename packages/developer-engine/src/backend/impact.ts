@@ -151,7 +151,7 @@ export function traceImpact(
   graph: BackendImpactGraph,
   id: string,
   direction: 'upstream' | 'downstream',
-  options: { limit?: number; offset?: number; revision?: string } = {},
+  options: { limit?: number; offset?: number; revision?: string; app?: string } = {},
 ) {
   if (options.revision && options.revision !== graph.revision)
     throw new Error('Stale graph revision.');
@@ -188,7 +188,10 @@ export function traceImpact(
       queue.push(next);
     }
   }
-  const items = queue.slice(offset + 1, offset + 1 + limit).map((key) => {
+  const reachable = queue
+    .slice(1)
+    .filter((key) => !options.app || nodes.get(key)?.app === options.app);
+  const items = reachable.slice(offset, offset + limit).map((key) => {
     const path: ImpactEdge[] = [];
     let next = key;
     while (prev.has(next)) {
@@ -202,8 +205,8 @@ export function traceImpact(
     revision: graph.revision,
     id,
     direction,
-    total: queue.length - 1,
-    nextOffset: offset + items.length < queue.length - 1 ? offset + items.length : null,
+    total: reachable.length,
+    nextOffset: offset + items.length < reachable.length ? offset + items.length : null,
     items,
   };
 }

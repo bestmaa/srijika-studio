@@ -1,4 +1,6 @@
+import { graphPage } from './graph-page.js';
 export const adminTemplates: Readonly<Record<string, string>> = {
+  'app/graph-view/page.jsx': graphPage,
   'lib/session.js': String.raw`import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { createClient } from '@workspace/api-client';
@@ -22,6 +24,7 @@ export async function session(credential) {
     headers: requestHeaders,
     fetch: (url, opts) => fetch(url, { ...opts, redirect: 'error', cache: 'no-store' }),
   });
+  let canExplore=false;
   async function capabilities(resource, id) {
     const url = new URL('/api/_admin/capabilities', baseUrl);
     if (resource) url.searchParams.set('resource', resource);
@@ -30,9 +33,17 @@ export async function session(credential) {
     if (res.status === 404) notFound();
     if (res.status === 403) return null;
     if (!res.ok) throw new Error('Administration service unavailable.');
-    return (await res.json()).resources;
+    const data=await res.json();
+    canExplore=data.canExplore;
+    return data.resources;
   }
-  return { client, capabilities, authenticated: Boolean(auth) };
+  async function graph(){
+    const res=await fetch(new URL('/api/_admin/graph',baseUrl),{headers:requestHeaders,cache:'no-store',redirect:'error'});
+    if(res.status===403 || res.status===404)notFound();
+    if(!res.ok)throw new Error('Connections unavailable.');
+    return res.json();
+  }
+  return { client, capabilities, graph,canExploreGraph:()=>canExplore, authenticated: Boolean(auth) };
 }
 `,
   'lib/actions.js': String.raw`'use server';
@@ -280,7 +291,7 @@ export const dynamic = 'force-dynamic';
 export default async function Admin({ params, searchParams }) {
   const [resource, id, ...rest] = (await params).segments ?? [];
   if (rest.length) notFound();
-  const { client, capabilities, authenticated } = await session();
+  const { client, capabilities, authenticated,canExploreGraph } = await session();
   const resources = await capabilities(resource, id);
   if (!resources)
     return (
@@ -326,6 +337,7 @@ export default async function Admin({ params, searchParams }) {
     <main>
       <header>
         <Link href="/">Administration</Link>
+        {canExploreGraph()&&<Link href="/graph-view">Connections</Link>}
         <form action={logout}>
           <button>Sign out</button>
         </form>

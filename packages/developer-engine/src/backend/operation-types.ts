@@ -22,7 +22,10 @@ export interface ActionContext {
   db: Pick<SqlConnection, 'query'>;
 }
 export interface RuntimeBindings {
-  admin?: { allow: (actor: unknown) => boolean | Promise<boolean> };
+  admin?: {
+    graphApps?: (actor: unknown) => readonly string[] | false | Promise<readonly string[] | false>;
+    allow: (actor: unknown) => boolean | Promise<boolean>;
+  };
   authenticate: (request: Request) => unknown;
   policies: Record<string, (call: Readonly<Call>) => Promise<Scope | false> | Scope | false>;
   actions?: Record<string, (context: ActionContext) => Promise<Row>>;
