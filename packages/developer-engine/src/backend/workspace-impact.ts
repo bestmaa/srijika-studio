@@ -1,4 +1,5 @@
 import ts from 'typescript';
+import { readGateways, gatewayFile, externalDependencies } from './gateway-contract.js';
 import { join } from 'node:path';
 import {
   SrijikaProjectFileSystem,
@@ -239,6 +240,39 @@ export async function loadBackendImpact(start: string, index = new BackendImpact
         ':' +
         digest((await apiFs.readText(f.relativePath, 256 * 1024)).source),
     );
+  const gateways = await readGateways(root, model);
+  if (gateways.size) hashes.push(digest((await apiFs.readText(gatewayFile, 256 * 1024)).source));
+  for (const [name, g] of gateways) {
+    const id = 'gateway/' + name,
+      loc = sourceAt(prefix + gatewayFile);
+    part.nodes.push({ id, kind: 'gateway', label: name, location: loc });
+    for (const call of g.operations) {
+      const [r, op] = call.split('.');
+      part.edges.push({
+        from: r + '/operation/' + op,
+        to: id,
+        reason: 'May call typed gateway',
+        location: loc,
+      });
+    }
+    const dependencies = g.manifest ? await externalDependencies(apiFs, g.manifest) : ['opaque'];
+    const where = g.manifest ? sourceAt(prefix + g.manifest) : loc;
+    for (const dependency of dependencies) {
+      const ext = 'external/' + name + '/' + dependency;
+      part.nodes.push({
+        id: ext,
+        kind: 'external',
+        label: dependency === 'opaque' ? 'External implementation' : dependency,
+        location: where,
+      });
+      part.edges.push({
+        from: id,
+        to: ext,
+        reason: g.manifest ? 'Declared external dependency' : 'Opaque external implementation',
+        location: where,
+      });
+    }
+  }
   if (ws) hashes.push(JSON.stringify(ws.workspace));
   let previous: DatabaseSchema = {};
   for (const migration of await readMigrations(root)) {
