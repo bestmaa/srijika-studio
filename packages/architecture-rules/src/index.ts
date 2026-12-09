@@ -18,6 +18,7 @@ export {
   SRIJIKA_STRUCTURE_CREATION_MATRIX,
 } from './creation';
 export {
+  collectImportReferences,
   classifySrijikaArchitectureCapability,
   classifySrijikaArchitecturePath,
   validateSrijikaArchitecture,

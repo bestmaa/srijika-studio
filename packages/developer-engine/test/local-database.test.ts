@@ -2,12 +2,13 @@ import { execFileSync } from 'node:child_process';
 import { mkdtemp, mkdir, writeFile, rm, realpath } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import {
   databaseDriver,
   initializeBackend,
   openBackendDatabase,
   openServerDatabase,
+  openLocalDatabase,
 } from '../src/backend/database.js';
 import { planBackendMigration, runBackendMigrations } from '../src/backend/migrations.js';
 import { promoteLocalDatabase } from '../src/backend/promote.js';
@@ -104,17 +105,42 @@ it.skipIf(!bin)(
         await expect(promoteLocalDatabase(root, url)).rejects.toThrow('clean database');
         expect(await databaseDriver(root)).toBe('pglite');
         await db.query('DROP SCHEMA srijika_data');
-        expect((await promoteLocalDatabase(root, url)).rows).toEqual({
+        await db.query('CREATE DATABASE other_store');
+        await db.query('CREATE ROLE storefront LOGIN');
+        vi.stubEnv('MIGRATION_DATABASE_URL', url);
+        vi.stubEnv('DATABASE_URL', url.replace('/postgres?', '/other_store?'));
+        await expect(promoteLocalDatabase(root)).rejects.toThrow('same PostgreSQL database');
+        expect(await databaseDriver(root)).toBe('pglite');
+        expect((await db.query("SELECT to_regnamespace('srijika_data') AS restored")).rows).toEqual(
+          [{ restored: null }],
+        );
+        vi.stubEnv('DATABASE_URL', undefined);
+        await expect(promoteLocalDatabase(root)).rejects.toThrow('DATABASE_URL');
+        expect(await databaseDriver(root)).toBe('pglite');
+        vi.stubEnv('DATABASE_URL', url.replace('postgres@', 'storefront@'));
+        expect((await promoteLocalDatabase(root)).rows).toEqual({
           customers: '1',
           orders: '1',
         });
         expect(await databaseDriver(root)).toBe('postgres');
+        await expect(openLocalDatabase(root)).rejects.toThrow('driver changed');
         expect((await db.query('SELECT id,customer,note FROM srijika_data.orders')).rows).toEqual([
           row,
         ]);
+        await db.query('GRANT USAGE ON SCHEMA srijika_data TO storefront');
+        await db.query('GRANT SELECT ON ALL TABLES IN SCHEMA srijika_data TO storefront');
+        const runtime = await openBackendDatabase(root, 'runtime');
+        try {
+          expect(
+            (await runtime.query('SELECT id,customer,note FROM srijika_data.orders')).rows,
+          ).toEqual([row]);
+        } finally {
+          await runtime.close();
+        }
         expect((await runBackendMigrations(root, 'inspect', url)).pending).toEqual([]);
         await expect(db.query('DELETE FROM srijika_data.customers')).rejects.toThrow();
       } finally {
+        vi.unstubAllEnvs();
         await db.close();
       }
     } finally {
