@@ -5080,7 +5080,7 @@ async function executeBoundedGate(
       const ansiEscapeSequence = new RegExp(String.raw`\u001B\[[0-?]*[ -/]*[@-~]`, 'gu');
       const plainOutput = output.replace(ansiEscapeSequence, '');
       const observedTests =
-        /# tests\s+([0-9]+)/u.exec(plainOutput)?.[1] ??
+        /(?:^|\n)(?:#|ℹ) pass\s+([0-9]+)(?:\s|$)/u.exec(plainOutput)?.[1] ??
         /Tests\s*:\s*([0-9]+)\s+passed/iu.exec(plainOutput)?.[1] ??
         /Tests\s+([0-9]+)\s+passed/iu.exec(plainOutput)?.[1] ??
         /(?:^|\n)\s*([0-9]+)\s+passed(?:\s|$)/iu.exec(plainOutput)?.[1];
