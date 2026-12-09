@@ -29,6 +29,14 @@ const normalizeBrand = (value) =>
 await rm(destinationDirectory, { recursive: true, force: true });
 await mkdir(destinationDirectory, { recursive: true });
 
+const imageDirectory = join(sourceDirectory, 'images');
+const imageTarget = join(destinationDirectory, 'images');
+await mkdir(imageTarget, { recursive: true });
+for (const image of await readdir(imageDirectory, { withFileTypes: true })) {
+  if (image.isFile() && /\.(?:png|jpg|webp)$/iu.test(image.name))
+    await copyFile(join(imageDirectory, image.name), join(imageTarget, image.name));
+}
+
 const entries = (await readdir(sourceDirectory, { withFileTypes: true }))
   .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
   .sort((left, right) => left.name.localeCompare(right.name));
@@ -39,7 +47,18 @@ for (const entry of entries) {
   const heading = source.match(/^#\s+(.+)$/m)?.[1]?.trim();
   const title = titleOverrides.get(entry.name) ?? heading ?? basename(entry.name, '.md');
   const description = `Canonical engineering reference for ${title}.`;
-  const withoutFirstHeading = source.replace(/^#\s+.+\r?\n+/, '');
+  const linked = entry.name.startsWith('BACKEND_')
+    ? source
+        .replace(
+          /\]\((BACKEND_[A-Z_]+)\.md\)/gu,
+          (_match, name) => '](../' + String(name).toLowerCase() + '/)',
+        )
+        .replace(
+          /\]\(\.\.\/((?:tests|packages)\/[^)]+)\)/gu,
+          '](https://github.com/bestmaa/srijika-studio/blob/main/$1)',
+        )
+    : source;
+  const withoutFirstHeading = linked.replace(/^#\s+.+\r?\n+/, '');
   const frontmatter = [
     '---',
     `title: ${escapeYaml(title)}`,
