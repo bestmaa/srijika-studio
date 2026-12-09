@@ -43,7 +43,9 @@ The generated Vitest suite checks the owner manifest and source paths even in a 
 up entirely of visual components. The browser suite starts Next on port 4175 by
 default. Set `SRIJIKA_NEXT_TEST_PORT` to choose another port. The harness inherits
 the application's TypeScript or JavaScript configuration so its imports can use
-the same path aliases as the application.
+the same path aliases as the application. The npm integration fixture uses npm
+11.15.0 for a fresh install. With npm 10.9.9 the dependency resolver can exit
+with `edgesOut` while installing Vitest, before the harness starts.
 
 When a Next owner requires props, add an entry to
 `tests/srijika-next/owner-fixtures.ts`. The generated `OwnerFixtures` type

@@ -100,7 +100,7 @@ jobs:
         if: matrix.node == '24'
         env:
           SRIJIKA_RUN_OWNER_VERIFICATION_SMOKE: '1'
-        run: pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/owner-verification-smoke.test.ts
+        run: npm exec --yes --package=npm@11.15.0 -- pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/owner-verification-smoke.test.ts
 
       - name: Build public packages
         run: pnpm release:build
