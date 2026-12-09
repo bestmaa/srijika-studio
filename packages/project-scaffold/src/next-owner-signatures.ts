@@ -45,6 +45,21 @@ export function nextOwnerSignatures(
   );
   const checker = program.getTypeChecker();
   const empty = checker.getTypeAtLocation(program.getSourceFile(emptyName)!.statements[0]!);
+  function hasUnknownBase(type: ts.Type, seen: Set<ts.Type>): boolean {
+    if (type.flags & ts.TypeFlags.Any) return true;
+    if (seen.has(type)) return false;
+    seen.add(type);
+    if (type.isUnionOrIntersection()) return type.types.some((part) => hasUnknownBase(part, seen));
+    for (const declaration of type.symbol?.declarations ?? []) {
+      if (!ts.isInterfaceDeclaration(declaration)) continue;
+      for (const clause of declaration.heritageClauses ?? []) {
+        for (const base of clause.types) {
+          if (hasUnknownBase(checker.getTypeAtLocation(base), seen)) return true;
+        }
+      }
+    }
+    return false;
+  }
   return (entry: string, symbolName: string) => {
     const source = program.getSourceFile('/' + entry);
     const module = source && checker.getSymbolAtLocation(source);
@@ -65,12 +80,10 @@ export function nextOwnerSignatures(
     const canRenderEmpty = signatures?.some((signature) => {
       const argument = signature.parameters[0];
       if (!argument) return true;
-      const decl = argument.valueDeclaration;
-      if (decl && ts.isParameter(decl) && (decl.questionToken || decl.initializer)) return true;
       if (!owner) return false;
       const props = checker.getTypeOfSymbolAtLocation(argument, owner);
-      // Unresolved external prop types need an explicit fixture.
-      return !(props.flags & ts.TypeFlags.Any) && checker.isTypeAssignableTo(empty, props);
+      // JSX passes an object even when every attribute is omitted.
+      return checker.isTypeAssignableTo(empty, props) && !hasUnknownBase(props, new Set());
     });
     return { client, fixtureRequired: !canRenderEmpty };
   };

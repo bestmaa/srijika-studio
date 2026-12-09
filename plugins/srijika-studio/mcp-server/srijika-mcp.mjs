@@ -238447,6 +238447,21 @@ function nextOwnerSignatures(entries, sources, aliases) {
   );
   const checker = program.getTypeChecker();
   const empty = checker.getTypeAtLocation(program.getSourceFile(emptyName).statements[0]);
+  function hasUnknownBase(type, seen) {
+    if (type.flags & import_typescript8.default.TypeFlags.Any) return true;
+    if (seen.has(type)) return false;
+    seen.add(type);
+    if (type.isUnionOrIntersection()) return type.types.some((part) => hasUnknownBase(part, seen));
+    for (const declaration of type.symbol?.declarations ?? []) {
+      if (!import_typescript8.default.isInterfaceDeclaration(declaration)) continue;
+      for (const clause of declaration.heritageClauses ?? []) {
+        for (const base of clause.types) {
+          if (hasUnknownBase(checker.getTypeAtLocation(base), seen)) return true;
+        }
+      }
+    }
+    return false;
+  }
   return (entry, symbolName) => {
     const source = program.getSourceFile("/" + entry);
     const module = source && checker.getSymbolAtLocation(source);
@@ -238464,11 +238479,9 @@ function nextOwnerSignatures(entries, sources, aliases) {
     const canRenderEmpty = signatures?.some((signature) => {
       const argument = signature.parameters[0];
       if (!argument) return true;
-      const decl = argument.valueDeclaration;
-      if (decl && import_typescript8.default.isParameter(decl) && (decl.questionToken || decl.initializer)) return true;
       if (!owner) return false;
       const props = checker.getTypeOfSymbolAtLocation(argument, owner);
-      return !(props.flags & import_typescript8.default.TypeFlags.Any) && checker.isTypeAssignableTo(empty, props);
+      return checker.isTypeAssignableTo(empty, props) && !hasUnknownBase(props, /* @__PURE__ */ new Set());
     });
     return { client, fixtureRequired: !canRenderEmpty };
   };
