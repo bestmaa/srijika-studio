@@ -2,6 +2,11 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## 0.8.0 - 2026-12-09
+
+- Show saved backend compiler diagnostics in Problems for standalone APIs and service workspaces.
+- Explore backend connections and preview operation policy changes in the editor.
+
 ## 0.7.1 - 2026-10-15
 
 - Updated coordinated release references alongside the CLI launcher patch.

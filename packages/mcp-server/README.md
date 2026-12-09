@@ -14,6 +14,11 @@ plugin does not depend on an ancestor repository `node_modules` directory.
 npx -y @srijika/mcp-server --project /absolute/path/to/project
 ```
 
+For a service workspace, pass the directory containing `srijika.workspace.json`
+or the API directory containing `srijika.database.json`. The server exposes
+`srijika_backend_inspect` for graph queries, `srijika_backend_plan` for the
+source diff and affected tests, and `srijika_backend_apply` for a reviewed plan ID.
+
 In a monorepo, run one server per declared application root. The generated root
 `.mcp.json` names them `srijika-<project-id>` and passes a different explicit
 `--project` value to each process. Aggregate discovery, architecture, and

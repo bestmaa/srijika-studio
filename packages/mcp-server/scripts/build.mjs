@@ -23,6 +23,7 @@ await Promise.all([
   mkdir(pluginOutputDirectory, { recursive: true }),
 ]);
 const sharedBuild = {
+  absWorkingDir: fileURLToPath(new URL('../../../', import.meta.url)),
   bundle: true,
   platform: 'node',
   format: 'esm',

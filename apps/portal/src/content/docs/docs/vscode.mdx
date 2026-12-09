@@ -9,6 +9,13 @@ VS Code can be the complete working surface for a Srijika application. Desktop
 Studio is optional: project creation, source editing, architecture checks, the
 real Vite runtime, and MCP all work without it.
 
+## Backend projects
+
+Open an API directory or its service workspace. Saved schema and ownership
+errors from the backend compiler appear in Problems. Run **Srijika: Explore
+Backend Connections** to trace a field to a dashboard, or **Srijika: Edit
+Backend Operation** to preview and apply a resource change.
+
 ## Create and open a project
 
 For mobile applications, follow [React Native + Expo](/docs/react-native/).
@@ -326,7 +333,7 @@ Changing runtime never changes the project's package manager or lockfile.
 ## Connect Codex or another MCP client
 
 Generated `.vscode/mcp.json` starts the pinned
-`@srijika/mcp-server@0.7.1` process with `${workspaceFolder}` as the project.
+`@srijika/mcp-server@0.8.0` process with `${workspaceFolder}` as the project.
 The MCP server can inspect, validate, preview scaffold plans, and atomically
 apply approved Feature/Slot/Part and shared-owner structure without Desktop
 Studio.
