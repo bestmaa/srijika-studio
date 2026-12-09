@@ -4,7 +4,7 @@ import { dirname, isAbsolute, parse, relative, resolve } from 'node:path';
 import type { NativeScaffoldOptions } from './types.js';
 
 export const NATIVE_EXPO_TOOLCHAIN = Object.freeze({
-  expo: '57.0.28',
+  expo: '57.0.34',
   react: '19.2.3',
   reactNative: '0.86.3',
   typescript: '6.0.3',
@@ -61,7 +61,14 @@ export function createNativeProjectFileMap(
       },
     }),
     'pnpm-lock.yaml': lockfileSource,
-    'pnpm-workspace.yaml': "packages:\n  - '.'\nallowBuilds:\n  '@expo/ngrok-bin': true\n",
+    'pnpm-workspace.yaml': `packages:
+  - '.'
+allowBuilds:
+  '@expo/ngrok-bin': true
+overrides:
+  '@expo/ngrok>uuid': 11.1.1
+  '@expo/fingerprint>minimatch': 11.0.11
+`,
     'srijika.config.json': json({
       sourceOfTruth: 'tsx',
       entry: 'src/features/home/Home.ui.tsx',

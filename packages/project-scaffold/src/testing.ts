@@ -357,7 +357,7 @@ export function buildSrijikaViteTestAdapterPlan(
         version: '1.62.1',
         reason: 'Owner behavior, visual, trace, and screenshot evidence.',
       },
-      { name: 'vitest', version: '4.1.10', reason: 'Owner unit and component tests.' },
+      { name: 'vitest', version: '4.1.12', reason: 'Owner unit and component tests.' },
     ],
     evidence: {
       vitestJson: 'test-results/srijika/vitest.json',

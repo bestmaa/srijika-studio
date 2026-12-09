@@ -59,8 +59,26 @@ describe('Native scaffold and ownership checks', () => {
     expect(manifest.dependencies).not.toHaveProperty('react-native-web');
     expect(manifest.scripts['start']).toContain('--go --lan');
     expect(manifest.scripts['start:tunnel']).toContain('--go --tunnel');
-    expect(await readFile(join(root, 'pnpm-lock.yaml'), 'utf8')).toContain('lockfileVersion:');
   });
+
+  it('accepts the shipped lockfile and scoped overrides in a frozen install plan', async () => {
+    const cwd = await project();
+    const cli = process.env['npm_execpath'];
+    const args = [
+      'install',
+      '--lockfile-only',
+      '--frozen-lockfile',
+      '--offline',
+      '--ignore-scripts',
+      '--config.trust-lockfile=true',
+    ];
+    // Check manifest consistency offline without fetching package metadata or tarballs.
+    await execute(cli ? process.execPath : 'pnpm', cli ? [cli, ...args] : args, {
+      cwd,
+      shell: !cli && process.platform === 'win32',
+      timeout: 30000,
+    });
+  }, 35000);
 
   it('keeps source checks read-only and rejects behavior in UI', async () => {
     const root = await project();

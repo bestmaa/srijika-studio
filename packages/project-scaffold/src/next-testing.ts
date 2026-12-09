@@ -440,7 +440,7 @@ it('maps each owner to its project source files', () => {
         version: playwrightVersion,
         reason: 'Match the Axe and Playwright page types.',
       },
-      { name: 'vitest', version: '4.1.10', reason: 'Framework-neutral runtime unit tests.' },
+      { name: 'vitest', version: '4.1.12', reason: 'Framework-neutral runtime unit tests.' },
     ],
     evidence: {
       vitestJson: 'test-results/srijika-next/vitest.json',

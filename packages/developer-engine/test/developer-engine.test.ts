@@ -879,7 +879,7 @@ describe('incremental architecture index', () => {
       devDependencies: {
         '@axe-core/playwright': '4.12.1',
         '@playwright/test': '1.62.1',
-        vitest: '4.1.10',
+        vitest: '4.1.12',
       },
     });
     await expect(
