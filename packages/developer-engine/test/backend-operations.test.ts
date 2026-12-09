@@ -41,6 +41,7 @@ it('runs selected, scoped operations and a handwritten cancellation over HTTP an
     const api = await createBackendHttpApp(root, model, {
       authenticate: (req) =>
         req.headers.get('authorization') === 'Bearer test-session' ? 'river' : null,
+      admin: { allow: (actor) => actor === 'river' },
       policies: {
         own: (call) =>
           call.actor === 'river'
@@ -76,6 +77,19 @@ it('runs selected, scoped operations and a handwritten cancellation over HTTP an
       expect(created.status).toBe(201);
       const { data } = (await created.json()) as { data: { id: string; note: string } };
       const path = base + '/' + data.id;
+      const capabilityUrl = new URL('/api/_admin/capabilities', base);
+      expect((await fetch(capabilityUrl)).status).toBe(403);
+      capabilityUrl.searchParams.set('resource', 'orders');
+      capabilityUrl.searchParams.set('id', data.id);
+      const metadata = await fetch(capabilityUrl, { headers });
+      expect(metadata.headers.get('cache-control')).toContain('no-store');
+      const body = await metadata.text();
+      expect(body).toContain('cancel');
+      expect(body).not.toContain('internal');
+      expect(body).not.toContain('customer');
+      capabilityUrl.searchParams.set('id', '00000000-0000-0000-0000-000000000000');
+      const absent = await (await fetch(capabilityUrl, { headers })).text();
+      expect(absent).not.toContain('cancel');
       expect(((await (await fetch(path, { headers })).json()) as { data: unknown }).data).toEqual({
         id: data.id,
         note: 'hello',

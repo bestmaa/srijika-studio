@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { adminCapabilities } from './admin.js';
 import { bodyLimit } from 'hono/body-limit';
 import { pathToFileURL } from 'node:url';
 import { join, resolve } from 'node:path';
@@ -26,6 +27,23 @@ export async function createBackendHttpApp(
       ? c.json({ error: error.message }, error.status)
       : c.json({ error: 'Operation failed.' }, 500),
   );
+  if (bindings.admin)
+    app.get('/api/_admin/capabilities', async (c) => {
+      c.header('cache-control', 'private, no-store');
+      const actor = await bindings.authenticate(c.req.raw);
+      if (actor == null || !(await bindings.admin!.allow(actor)))
+        return c.json({ error: 'Administration access required.' }, 403);
+      const resource = c.req.query('resource');
+      const id = c.req.query('id');
+      if (
+        (id && (!resource || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu.test(id))) ||
+        (resource && !model.resources.some((r) => r.id === resource))
+      )
+        return c.json({ error: 'Unknown record or resource.' }, 404);
+      return c.json(
+        await adminCapabilities(model, bindings, actor, service.withinRecordScope, resource, id),
+      );
+    });
   for (const resource of model.resources)
     for (const [name, op] of Object.entries(resource.operations)) {
       app.on(op.method, op.path, async (c) => {

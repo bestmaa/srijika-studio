@@ -140,6 +140,7 @@ Full-workspace Rust checks include the Tauri shell and therefore require the nat
 
 ## Documentation
 
+- [Generated admin setup and permissions](docs/BACKEND_ADMIN.md)
 - [API, admin and dashboard workspaces](docs/BACKEND_WORKSPACE.md)
 - [Backend database setup, local PGlite and PostgreSQL cutover](docs/BACKEND_DATABASE_SETUP.md)
 - [Proposed backend feature and workspace structure](docs/BACKEND_ARCHITECTURE.md)

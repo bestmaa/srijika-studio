@@ -1,5 +1,6 @@
 import { lstat, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import ts from 'typescript';
+import { adminTemplates } from './admin-templates.js';
 import { basename, dirname, isAbsolute, relative, join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import {
@@ -84,7 +85,7 @@ async function writeFiles(root: string, files: Record<string, string>) {
 }
 
 function dashboardFiles(app: ServiceApp): Record<string, string> {
-  return {
+  const files: Record<string, string> = {
     'package.json': json({
       name: app.id,
       private: true,
@@ -106,6 +107,21 @@ function dashboardFiles(app: ServiceApp): Record<string, string> {
       app.id +
       '</h1><ul>{data.map(order=><li key={order.id}>{order.note ?? order.id}</li>)}</ul></main>;\n}\n',
   };
+  if (app.kind === 'admin') {
+    delete files['app/page.jsx'];
+    Object.assign(files, adminTemplates);
+    files['next.config.mjs'] = [
+      "import {readFileSync} from 'node:fs';",
+      "const workspace=JSON.parse(readFileSync(new URL('../../srijika.workspace.json',import.meta.url),'utf8'));",
+      "const admin=workspace.apps.find(app=>app.id==='admin');",
+      'const mount=admin.mount;',
+      "if(!/^\\/(?:[a-z0-9-]+(?:\\/[a-z0-9-]+)*)?$/.test(mount)||workspace.apps.some(a=>a.id!==admin.id&&a.host===admin.host&&a.mount===mount))throw new Error('Invalid or conflicting admin mount.');",
+      "const basePath=mount==='/'?'':mount;",
+      'export default {basePath,env:{NEXT_PUBLIC_ADMIN_BASE:basePath}};',
+      '',
+    ].join('\n');
+  }
+  return files;
 }
 
 export async function createServiceWorkspace(
@@ -145,7 +161,7 @@ export async function createServiceWorkspace(
       'apps/api/src/features/orders/orders.resource.ts':
         "export default {\n  id: 'orders',\n  fields: {id:{type:'uuid',primary:true},note:{type:'text',writable:true,filter:true,sort:true}},\n  operations:{list:{policy:'reader'},read:{policy:'reader'},create:{policy:'editor'},update:{policy:'editor'}},\n} as const;\n",
       'apps/api/srijika.server.mjs':
-        "import {timingSafeEqual} from 'node:crypto';\nfunction matches(left,right){if(!right)return false;const a=Buffer.from(left),b=Buffer.from(right);return a.length===b.length && timingSafeEqual(a,b);}\nexport default {\n authenticate(req){const token=req.headers.get('authorization')??'';\n if(process.env.ORDERS_EDIT_TOKEN && matches(token,'Bearer '+process.env.ORDERS_EDIT_TOKEN))return 'editor';\n if(process.env.ORDERS_READ_TOKEN && matches(token,'Bearer '+process.env.ORDERS_READ_TOKEN))return 'reader';return null;},\n policies:{reader:({actor})=>actor?{}:false,editor:({actor})=>actor==='editor'?{}:false}\n};\n",
+        "import {timingSafeEqual} from 'node:crypto';\nfunction matches(left,right){if(!right)return false;const a=Buffer.from(left),b=Buffer.from(right);return a.length===b.length && timingSafeEqual(a,b);}\nexport default {\n authenticate(req){const token=req.headers.get('authorization')??'';\n if(process.env.ORDERS_EDIT_TOKEN && matches(token,'Bearer '+process.env.ORDERS_EDIT_TOKEN))return 'editor';\n if(process.env.ORDERS_READ_TOKEN && matches(token,'Bearer '+process.env.ORDERS_READ_TOKEN))return 'reader';return null;},\n admin:process.env.SRIJIKA_ADMIN_ENABLED==='true'?{allow:actor=>actor==='editor'||actor==='reader'}:undefined,\n policies:{reader:({actor})=>actor?{}:false,editor:({actor})=>actor==='editor'?{}:false}\n};\n",
     });
     const api = join(tmp, 'apps/api');
     await initializeBackend(api, driver);
