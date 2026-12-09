@@ -256,4 +256,9 @@ export {
 } from './backend/impact.js';
 export { loadBackendImpact } from './backend/workspace-impact.js';
 
-export {applyBackendEdit,planBackendEdit,queryBackend,type BackendEdit} from './backend/authoring.js';
+export {
+  applyBackendEdit,
+  planBackendEdit,
+  queryBackend,
+  type BackendEdit,
+} from './backend/authoring.js';
