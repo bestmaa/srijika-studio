@@ -12,7 +12,7 @@ import {
   type RuntimeBindings,
 } from './operation-types.js';
 
-function queryParts(resource: BackendResource, scope: Scope, call: Call) {
+export function queryParts(resource: BackendResource, scope: Scope, call: Call) {
   const values: unknown[] = [];
   function bind(value: unknown) {
     values.push(value);

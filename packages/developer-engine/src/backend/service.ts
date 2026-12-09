@@ -1,7 +1,9 @@
 import { databaseDriver, openLocalDatabase, type SqlConnection } from './database.js';
 import type { BackendModel } from './model.js';
 import { OperationError, type Call, type RuntimeBindings } from './operation-types.js';
-import { executeOperation } from './execute.js';
+import { table } from './postgres-plan.js';
+import { type Scope } from './operation-types.js';
+import { executeOperation, queryParts } from './execute.js';
 
 type SessionWork<T> = (db: SqlConnection) => Promise<T>;
 async function databaseSessions(root: string) {
@@ -77,6 +79,20 @@ export async function createBackendService(
   const db = await databaseSessions(root);
   return {
     close: db.close,
+    async withinRecordScope(this: void, call: Call, scope: Scope) {
+      const resource = resources.get(call.resource);
+      if (!resource || !call.id) return false;
+      const q = queryParts(resource, scope, call);
+      return db.run(
+        async (conn) =>
+          (
+            await conn.query(
+              'SELECT 1 FROM ' + table(resource.id) + q.condition + ' LIMIT 1',
+              q.values,
+            )
+          ).rows.length > 0,
+      );
+    },
     async execute(call: Call) {
       const resource = resources.get(call.resource);
       if (!resource || !Object.hasOwn(resource.operations, call.operation))

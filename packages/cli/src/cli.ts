@@ -1268,10 +1268,19 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       if (parsed.positionals[0] === 'serve') {
         assertKnownOptions(parsed, ['port']);
         if (parsed.positionals.length > 2) throw new Error('Expected one API directory.');
-        await serveBackend(
+        const server = await serveBackend(
           parsed.positionals[1] ?? process.cwd(),
           Number(stringOption(parsed, 'port') ?? 3000),
         );
+        const stop = () => {
+          server.close();
+        };
+        process.once('SIGINT', stop);
+        process.once('SIGTERM', stop);
+        server.once('close', () => {
+          process.off('SIGINT', stop);
+          process.off('SIGTERM', stop);
+        });
         return 0;
       }
       if (parsed.positionals[0] === 'init' || parsed.positionals[0] === 'promote') {
