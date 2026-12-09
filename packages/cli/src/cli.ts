@@ -19,6 +19,8 @@ import {
   formatSrijikaCommand,
   formatSrijikaUiDiagnostic,
   inspectBackend,
+  planBackendMigration,
+  runBackendMigrations,
   inspectSrijikaProject,
   inspectSrijikaWorkspace,
   initializeSrijikaWorkspace,
@@ -78,6 +80,7 @@ const HELP = `Srijika CLI ${SRIJIKA_CLI_VERSION}
 
 Usage:
   srijika backend check [directory] [--json]
+  srijika backend migrate <inspect|plan|apply> [directory] [--rename orders.old=new] [--dry-run]
   srijika create [directory] [--name package-name] [--display-name "App Name"]
                  [--react-query] [--no-install] [--no-vscode] [--no-extension] [--no-studio]
   srijika init [directory] [--name package-name] [--display-name "App Name"] [--react-query] [--install]
@@ -1187,6 +1190,26 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
   }
   switch (command) {
     case 'backend': {
+      if (parsed.positionals[0] === 'migrate') {
+        const [, mode, root = process.cwd()] = parsed.positionals;
+        assertKnownOptions(parsed, mode === 'plan' ? ['json', 'rename', 'dry-run'] : ['json']);
+        if (
+          parsed.positionals.length > 3 ||
+          !(mode === 'plan' || mode === 'inspect' || mode === 'apply')
+        ) {
+          throw new Error('Expected backend migrate <inspect|plan|apply> [directory].');
+        }
+        const rename = stringOption(parsed, 'rename');
+        const output =
+          mode === 'plan'
+            ? await planBackendMigration(root, {
+                ...(rename && { rename }),
+                dryRun: booleanOption(parsed, 'dry-run'),
+              })
+            : await runBackendMigrations(root, mode);
+        console.log(JSON.stringify(output, null, 2));
+        return 0;
+      }
       assertKnownOptions(parsed, ['json']);
       const [operation, root = process.cwd()] = parsed.positionals;
       if (operation !== 'check' || parsed.positionals.length > 2) {
