@@ -19,6 +19,7 @@ import {
   formatSrijikaCommand,
   formatSrijikaUiDiagnostic,
   inspectBackend,
+  exportBackend,
   serveBackend,
   initializeBackend,
   promoteLocalDatabase,
@@ -82,6 +83,7 @@ export const SRIJIKA_CLI_VERSION = '0.7.1';
 const HELP = `Srijika CLI ${SRIJIKA_CLI_VERSION}
 
 Usage:
+  srijika backend export [directory] [--previous contract.json]
   srijika backend serve [directory] [--port 3000]
   srijika backend init [directory] [--database pglite|postgres]
   srijika backend promote [directory]
@@ -1196,6 +1198,16 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
   }
   switch (command) {
     case 'backend': {
+      if (parsed.positionals[0] === 'export') {
+        assertKnownOptions(parsed, ['previous', 'json']);
+        if (parsed.positionals.length > 2) throw new Error('Expected one API directory.');
+        const output = await exportBackend(
+          parsed.positionals[1] ?? process.cwd(),
+          stringOption(parsed, 'previous'),
+        );
+        console.log(JSON.stringify(output, null, 2));
+        return output.breakingChanges.length ? 1 : 0;
+      }
       if (parsed.positionals[0] === 'serve') {
         assertKnownOptions(parsed, ['port']);
         if (parsed.positionals.length > 2) throw new Error('Expected one API directory.');
