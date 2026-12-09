@@ -1,0 +1,85 @@
+---
+title: Build a backend with PostgreSQL or PGlite
+description: Create an API, choose local or server PostgreSQL, and connect an admin and independent dashboards.
+---
+
+## Start with a database and one resource
+
+Use Node.js 22.23.4 or newer and pnpm 11.18.0 with a Srijika source checkout that includes `backend workspace`. From its root install the workspace and build the CLI. The examples below use Bash.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm cli:build
+pnpm srijika backend workspace create shop --database pglite --apps admin,seller
+pnpm srijika backend check shop/apps/api
+pnpm srijika backend migrate plan shop/apps/api
+pnpm srijika backend migrate apply shop/apps/api
+```
+
+Leave off `--apps` for an API-only service. Omit `--database` in an interactive terminal to choose during setup. PGlite runs in the API process and saves records in `apps/api/.srijika/local-db/data`. It requires no database account or server URL. To start on a shared PostgreSQL server, select `--database postgres` and set `DATABASE_URL` before applying migrations. For a separate migration role, set `MIGRATION_DATABASE_URL` to the **same database**. Provision the database and give the runtime role its table permissions.
+
+```text
+shop/
+  apps/api/src/features/orders/orders.resource.ts
+  apps/api/srijika.database.json
+  apps/api/srijika.server.mjs
+  apps/api/migrations/srijika/
+  apps/admin/
+  apps/seller/
+  packages/api-client/
+  srijika.workspace.json
+```
+
+The Orders declaration defines fields, selectable operations and their named policies. The starter enables list, read, create and update. To enable delete or change the policy on another operation, preview the edit with the CLI. Use a policy bound in `srijika.server.mjs`.
+
+```sh
+pnpm srijika backend plan shop --resource orders --operation delete --policy editor --enabled true
+```
+
+Review the file, old and new fragments, and affected tests. Repeat the command using `backend apply` and `--plan-id` with the returned ID. A stale ID requires a new preview. Inspect and apply migrations after column changes. Commit the numbered SQL and schema snapshot before deploying.
+
+## Run an API and choose its consumers
+
+The starter accepts separate reader and editor tokens. Set `ORDERS_READ_TOKEN` and `ORDERS_EDIT_TOKEN` to distinct secrets in the API environment. Start the service from the source checkout:
+
+```sh
+pnpm srijika backend serve shop/apps/api --port 3000
+```
+
+The Node.js HTTP adapter uses Hono. API policy checks also apply when server code calls the service directly. An independent frontend can consume HTTP routes such as `GET /api/orders?limit=20` with its own authentication. From another terminal, export its schema, OpenAPI description and typed Fetch client:
+
+```sh
+pnpm srijika backend export shop/apps/api
+```
+
+The command reports an immutable directory containing four public artifacts. Copy them into the consuming project or distribute them as a package. A co-located dashboard imports `@workspace/api-client`. After changing published operations, refresh the files in `packages/api-client` from the export before rebuilding the dashboard.
+
+Run `pnpm install` inside `shop`. Give the seller process `API_ORIGIN` and its server-side read credential, then run `pnpm --filter seller dev --port 3002`. Open `http://localhost:3002/seller`. Add more dashboards with `pnpm srijika backend workspace add shop --app support` from the original checkout.
+
+To enable the admin, set `SRIJIKA_ADMIN_ENABLED=true` on both processes and restart the API. On the admin process set `API_ORIGIN=http://127.0.0.1:3000` and `SRIJIKA_ADMIN_HOST=localhost:3001`. From `shop`, run `pnpm --filter admin dev --port 3001` and open `http://localhost:3001/admin`. The admin signs in as its operator and receives the controls and fields permitted by the API. Disabling the admin leaves the service and seller dashboard operational.
+
+Deploy each app independently. For one hostname, route the reserved admin prefix to the admin, the API prefix to the backend, and each dashboard prefix to its own app. For a dedicated admin hostname set its host and root mount in the workspace manifest, rebuild the app and update ingress. Keep credentials in server-side environment variables.
+
+## Move local records to PostgreSQL
+
+Stop local writers and apply every pending local migration. Provide a PostgreSQL destination with no Srijika-managed schemas. Set the runtime and optional migration URLs, then run:
+
+```sh
+pnpm srijika backend promote shop/apps/api
+pnpm srijika backend migrate inspect shop/apps/api
+```
+
+Promotion restores the two managed schemas in a transaction, verifies table row counts and migration checksums, and then changes the project selection to PostgreSQL. The local data directory is retained. Review the transfer result and restart the API against the server. The [database guide](/reference/backend_database_setup/) covers permissions and interrupted transfers.
+
+## Business logic, impact and tools
+
+The backend compiler reads TypeScript syntax and validates ownership boundaries, declared types and references, operation policies and the 28-meaningful-line limit on authored backend TypeScript files. Split fields into owner-local groups as resources grow. Implement custom operations under their owning feature and bind the handwritten action on the server. An authorized action receives the principal, locked row, input, transaction and its declared gateways. A local binary or an HTTP service can implement calculations in another language using a versioned JSON contract.
+
+```sh
+pnpm srijika backend inspect shop --search orders
+pnpm srijika backend impact shop --node orders/field/note --direction downstream
+```
+
+Use **Explore Backend Connections** in VS Code to inspect paths, open source lines and switch direction. In the admin, **Connections** shows the graph permitted for that operator. Set `SRIJIKA_PROJECT_ROOT` when launching the MCP server to use the same inspection, revision-bound plan and apply operations. In desktop Studio choose **Projects → Backend operations** to enable operations through a reviewed change.
+
+The [Orders reference](/reference/backend_orders_reference/) includes a custom cancellation, a C shipping worker, concurrent writes, PostgreSQL migrations and browser verification. The [gateway guide](/reference/backend_gateways/) documents the protocol for connecting your own implementation.
