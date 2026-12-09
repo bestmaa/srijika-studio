@@ -309,6 +309,12 @@ importers:
 
   packages/cli:
     dependencies:
+      '@electric-sql/pglite':
+        specifier: 0.6.2
+        version: 0.6.2
+      '@electric-sql/pglite-tools':
+        specifier: 0.5.2
+        version: 0.5.2(@electric-sql/pglite@0.6.2)
       pg:
         specifier: 8.20.0
         version: 8.20.0
@@ -395,6 +401,12 @@ importers:
 
   packages/developer-engine:
     dependencies:
+      '@electric-sql/pglite':
+        specifier: 0.6.2
+        version: 0.6.2
+      '@electric-sql/pglite-tools':
+        specifier: 0.5.2
+        version: 0.5.2(@electric-sql/pglite@0.6.2)
       '@srijika/architecture-rules':
         specifier: workspace:*
         version: link:../architecture-rules
@@ -563,6 +575,14 @@ importers:
         version: 4.1.10(@types/node@26.1.2)(@vitest/coverage-v8@4.1.10)(happy-dom@20.11.13)(jsdom@30.0.1)(vite@8.2.0(@types/node@26.1.2)(esbuild@0.28.2)(sass@1.105.1)(tsx@4.22.4)(yaml@2.9.0))
 
 packages:
+
+  '@electric-sql/pglite-tools@0.5.2':
+    resolution: {integrity: sha512-zFyDlR7Tp6gJLz2X0ccZTKi1bCJQKmhRFXJgcy9CARCAzDyNJYQkRBfTHBmZX0Iqc6uZf2FBrNUzBmGYHNQyBQ==}
+    peerDependencies:
+      '@electric-sql/pglite': 0.6.2
+
+  '@electric-sql/pglite@0.6.2':
+    resolution: {integrity: sha512-YsK+TkngVxQ203VMfHSJYiIYMkHsLVVSRvzxead0DC9EiMePMNUZ701kloy1iPdsUtLXo+UPorguqfC5UKTn2Q==}
 
   '@adobe/css-tools@4.5.0':
     resolution: {integrity: sha512-6OzddxPio9UiWTCemp4N8cYLV2ZN1ncRnV1cVGtve7dhPOtRkleRyx32GQCYSwDYgaHU3USMm84tNsvKzRCa1Q==}
@@ -6514,6 +6534,12 @@ packages:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
 
 snapshots:
+
+  '@electric-sql/pglite-tools@0.5.2(@electric-sql/pglite@0.6.2)':
+    dependencies:
+      '@electric-sql/pglite': 0.6.2
+
+  '@electric-sql/pglite@0.6.2': {}
 
   '@adobe/css-tools@4.5.0': {}
 

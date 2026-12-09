@@ -15,7 +15,7 @@ await build({
   platform: 'node',
   format: 'esm',
   target: 'node22',
-  external: ['typescript', 'pg'],
+  external: ['typescript', 'pg', '@electric-sql/pglite', '@electric-sql/pglite-tools/*'],
   banner: { js: '#!/usr/bin/env node' },
   sourcemap: true,
   minify: false,

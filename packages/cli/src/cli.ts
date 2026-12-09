@@ -19,6 +19,8 @@ import {
   formatSrijikaCommand,
   formatSrijikaUiDiagnostic,
   inspectBackend,
+  initializeBackend,
+  promoteLocalDatabase,
   planBackendMigration,
   runBackendMigrations,
   inspectSrijikaProject,
@@ -79,6 +81,8 @@ export const SRIJIKA_CLI_VERSION = '0.7.1';
 const HELP = `Srijika CLI ${SRIJIKA_CLI_VERSION}
 
 Usage:
+  srijika backend init [directory] [--database pglite|postgres]
+  srijika backend promote [directory]
   srijika backend check [directory] [--json]
   srijika backend migrate <inspect|plan|apply> [directory] [--rename orders.old=new] [--dry-run]
   srijika create [directory] [--name package-name] [--display-name "App Name"]
@@ -1190,6 +1194,34 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
   }
   switch (command) {
     case 'backend': {
+      if (parsed.positionals[0] === 'init' || parsed.positionals[0] === 'promote') {
+        const [operation, root = process.cwd()] = parsed.positionals;
+        assertKnownOptions(parsed, operation === 'init' ? ['database', 'json'] : ['json']);
+        if (parsed.positionals.length > 2) throw new Error('Expected one API directory.');
+        if (operation === 'promote') {
+          console.log(JSON.stringify(await promoteLocalDatabase(root)));
+          return 0;
+        }
+        let driver = stringOption(parsed, 'database');
+        if (!driver && stdin.isTTY) {
+          const prompt = createInterface({ input: stdin, output: stdout });
+          try {
+            driver =
+              (
+                await prompt.question(
+                  'Database: local PGlite or PostgreSQL server? [pglite/postgres] (pglite): ',
+                )
+              ).trim() || 'pglite';
+          } finally {
+            prompt.close();
+          }
+        }
+        driver ??= 'pglite';
+        if (driver !== 'pglite' && driver !== 'postgres')
+          throw new Error('Choose pglite or postgres.');
+        console.log(JSON.stringify(await initializeBackend(root, driver)));
+        return 0;
+      }
       if (parsed.positionals[0] === 'migrate') {
         const [, mode, root = process.cwd()] = parsed.positionals;
         assertKnownOptions(parsed, mode === 'plan' ? ['json', 'rename', 'dry-run'] : ['json']);

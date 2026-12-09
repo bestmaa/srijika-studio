@@ -227,3 +227,5 @@ export type {
   BackendOperation,
 } from './backend/model.js';
 export { planBackendMigration, runBackendMigrations } from './backend/migrations.js';
+export { initializeBackend, openBackendDatabase } from './backend/database.js';
+export { promoteLocalDatabase } from './backend/promote.js';

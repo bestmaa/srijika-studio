@@ -1,5 +1,7 @@
 # PostgreSQL migrations
 
+For local PGlite, the initial driver selection and transfer to PostgreSQL, see [database setup](BACKEND_DATABASE_SETUP.md).
+
 Build the repository CLI with `pnpm cli:build`. Point it at the API app containing the [resource declarations](BACKEND_COMPILER.md). Planning uses files and works offline.
 
 ```sh
