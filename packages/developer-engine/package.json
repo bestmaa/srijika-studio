@@ -20,7 +20,9 @@
     "typescript": "6.0.3",
     "pg": "8.20.0",
     "@electric-sql/pglite": "0.6.2",
-    "@electric-sql/pglite-tools": "0.5.2"
+    "@electric-sql/pglite-tools": "0.5.2",
+    "hono": "4.13.16",
+    "@hono/node-server": "2.1.6"
   },
   "optionalDependencies": {
     "playwright": "1.62.1"

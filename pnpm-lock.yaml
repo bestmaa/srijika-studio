@@ -322,6 +322,12 @@ importers:
       '@electric-sql/pglite-tools':
         specifier: 0.5.2
         version: 0.5.2(@electric-sql/pglite@0.6.2)
+      '@hono/node-server':
+        specifier: 2.1.6
+        version: 2.1.6(hono@4.13.16)
+      hono:
+        specifier: 4.13.16
+        version: 4.13.16
       pg:
         specifier: 8.20.0
         version: 8.20.0
@@ -414,6 +420,9 @@ importers:
       '@electric-sql/pglite-tools':
         specifier: 0.5.2
         version: 0.5.2(@electric-sql/pglite@0.6.2)
+      '@hono/node-server':
+        specifier: 2.1.6
+        version: 2.1.6(hono@4.13.16)
       '@srijika/architecture-rules':
         specifier: workspace:*
         version: link:../architecture-rules
@@ -423,6 +432,9 @@ importers:
       '@srijika/tsx-compiler':
         specifier: workspace:*
         version: link:../tsx-compiler
+      hono:
+        specifier: 4.13.16
+        version: 4.13.16
       pg:
         specifier: 8.20.0
         version: 8.20.0
