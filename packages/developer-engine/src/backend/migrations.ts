@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
+import { openBackendDatabase } from './database.js';
 import { inspectBackend } from './compiler.js';
 import { databaseSchema, planDatabase, type DatabaseSchema } from './postgres-plan.js';
 
@@ -73,20 +74,10 @@ export async function planBackendMigration(
 export async function runBackendMigrations(
   root: string,
   mode: 'inspect' | 'apply',
-  connectionString = process.env['MIGRATION_DATABASE_URL'] || process.env['DATABASE_URL'],
+  connectionString?: string,
 ) {
-  if (!connectionString) throw new Error('Set MIGRATION_DATABASE_URL or DATABASE_URL.');
   const migrations = await readMigrations(root);
-  const { Client } = await import('pg');
-  let client: InstanceType<typeof Client>;
-  try {
-    client = new Client({ connectionString, connectionTimeoutMillis: 10000 });
-    await client.connect();
-  } catch {
-    throw new Error(
-      'Could not connect to the migration database. Check the server and migration credentials.',
-    );
-  }
+  const client = await openBackendDatabase(root, 'migration', connectionString);
   try {
     await client.query('BEGIN');
     if (mode === 'apply') {
@@ -114,7 +105,7 @@ export async function runBackendMigrations(
     const pending = migrations.slice(recorded.length);
     if (mode === 'apply')
       for (const migration of pending) {
-        await client.query(migration.sql);
+        await client.script(migration.sql);
         await client.query('INSERT INTO srijika_meta.migrations (id, checksum) VALUES ($1,$2)', [
           migration.id,
           migration.checksum,
@@ -131,7 +122,7 @@ export async function runBackendMigrations(
       throw error;
     throw migrationFailure(error);
   } finally {
-    await client.end();
+    await client.close();
   }
 }
 

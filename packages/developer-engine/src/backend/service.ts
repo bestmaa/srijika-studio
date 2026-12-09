@@ -1,0 +1,112 @@
+import { databaseDriver, openLocalDatabase, type SqlConnection } from './database.js';
+import type { BackendModel } from './model.js';
+import { OperationError, type Call, type RuntimeBindings } from './operation-types.js';
+import { executeOperation } from './execute.js';
+
+type SessionWork<T> = (db: SqlConnection) => Promise<T>;
+async function databaseSessions(root: string) {
+  if ((await databaseDriver(root)) === 'pglite') {
+    const { db, close } = await openLocalDatabase(root);
+    let queue = Promise.resolve();
+    const local: SqlConnection = {
+      query: (sql, args) => db.query(sql, args),
+      script: async (sql) => {
+        await db.exec(sql);
+      },
+      close,
+    };
+    return {
+      async run<T>(work: SessionWork<T>) {
+        const result = queue.then(() => work(local));
+        queue = result.then(
+          () => undefined,
+          () => undefined,
+        );
+        return result;
+      },
+      close: async () => {
+        await queue;
+        await close();
+      },
+    };
+  }
+  const url = process.env['DATABASE_URL'];
+  if (!url) throw new Error('Set DATABASE_URL for the application role.');
+  const { Pool } = await import('pg');
+  const pool = new Pool({ connectionString: url, connectionTimeoutMillis: 10000 });
+  return {
+    async run<T>(work: SessionWork<T>) {
+      const client = await pool.connect();
+      try {
+        return await work({
+          query: (sql, args) => client.query(sql, args),
+          script: async (sql) => {
+            await client.query(sql);
+          },
+          close: () => Promise.resolve(),
+        });
+      } finally {
+        client.release();
+      }
+    },
+    close: () => pool.end(),
+  };
+}
+
+export async function createBackendService(
+  root: string,
+  model: BackendModel,
+  bindings: RuntimeBindings,
+) {
+  if (typeof bindings.authenticate !== 'function')
+    throw new Error('Configure an authentication function.');
+  const resources = new Map(model.resources.map((r) => [r.id, r]));
+  for (const resource of resources.values())
+    for (const [name, op] of Object.entries(resource.operations)) {
+      if (
+        !Object.hasOwn(bindings.policies, op.policy) ||
+        typeof bindings.policies[op.policy] !== 'function'
+      )
+        throw new Error('Missing named policy: ' + op.policy);
+      if (
+        !['list', 'read', 'create', 'update', 'delete'].includes(name) &&
+        typeof bindings.actions?.[resource.id + '.' + name] !== 'function'
+      )
+        throw new Error('Missing action: ' + resource.id + '.' + name);
+    }
+  const db = await databaseSessions(root);
+  return {
+    close: db.close,
+    async execute(call: Call) {
+      const resource = resources.get(call.resource);
+      if (!resource || !Object.hasOwn(resource.operations, call.operation))
+        throw new OperationError(404, 'Unknown operation.');
+      const op = resource.operations[call.operation]!;
+      const scope = await bindings.policies[op.policy]!(call);
+      if (!scope || typeof scope !== 'object')
+        throw new OperationError(403, 'Operation forbidden.');
+      if (op.path.includes('/:id') !== (call.id !== undefined))
+        throw new OperationError(400, 'Invalid record identifier.');
+      return db.run(async (conn) => {
+        await conn.query('BEGIN');
+        try {
+          const result = await executeOperation(conn, resource, call, scope, bindings);
+          await conn.query('COMMIT');
+          return result;
+        } catch (error) {
+          await conn.query('ROLLBACK');
+          if (
+            error instanceof Error &&
+            'code' in error &&
+            ['23503', '23505', '23514'].includes(String(error.code))
+          )
+            throw conflict();
+          throw error;
+        }
+      });
+    },
+  };
+}
+function conflict() {
+  return new OperationError(409, 'The operation conflicts with existing data.');
+}

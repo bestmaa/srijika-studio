@@ -1,0 +1,130 @@
+import { rename, writeFile, unlink } from 'node:fs/promises';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { SrijikaProjectFileSystem } from '../project-filesystem.js';
+import {
+  configFile,
+  databaseDriver,
+  openLocalDatabase,
+  openServerDatabase,
+  type SqlConnection,
+} from './database.js';
+import { readMigrations } from './migrations.js';
+
+interface HistoryRow extends Record<string, unknown> {
+  id: string;
+  checksum: string;
+}
+const historySql = 'SELECT id, checksum FROM srijika_meta.migrations ORDER BY id';
+const tableSql =
+  "SELECT tablename AS name FROM pg_catalog.pg_tables WHERE schemaname='srijika_data' ORDER BY tablename";
+function countSql(name: string) {
+  return 'SELECT count(*)::text AS count FROM srijika_data."' + name.replaceAll('"', '""') + '"';
+}
+
+async function verifyRuntimeTarget(migration: SqlConnection, runtimeUrl: string) {
+  // Transaction advisory locks are local to a database, including behind pooled connection URLs.
+  const key = randomBytes(8).readBigInt64BE().toString();
+  await migration.query('SELECT pg_advisory_xact_lock($1::bigint)', [key]);
+  const runtime = await openServerDatabase(runtimeUrl);
+  try {
+    const { rows } = await runtime.query<{ acquired: boolean }>(
+      'SELECT pg_try_advisory_xact_lock($1::bigint) AS acquired',
+      [key],
+    );
+    if (rows[0]?.acquired !== false)
+      throw new Error(
+        'The destination and runtime URLs must connect to the same PostgreSQL database.',
+      );
+  } finally {
+    await runtime.close();
+  }
+}
+
+export async function promoteLocalDatabase(root: string, destinationUrl?: string) {
+  const runtimeUrl = process.env['DATABASE_URL'] || destinationUrl;
+  if (!runtimeUrl)
+    throw new Error('Set DATABASE_URL for the runtime before transferring local data.');
+  const url = destinationUrl || process.env['MIGRATION_DATABASE_URL'] || runtimeUrl;
+  if ((await databaseDriver(root)) !== 'pglite')
+    throw new Error('Select a local PGlite project to transfer.');
+  const fs = await SrijikaProjectFileSystem.open(root);
+  const original = (await fs.readText(configFile, 4096)).source;
+  const migrations = await readMigrations(root);
+  if (!migrations.length) throw new Error('Plan and apply the local migrations first.');
+  const expected = migrations.map(({ id, checksum }) => ({ id, checksum }));
+  const local = await openLocalDatabase(root);
+  try {
+    const history = (await local.db.query<HistoryRow>(historySql)).rows;
+    if (JSON.stringify(history) !== JSON.stringify(expected))
+      throw new Error(
+        'Apply outstanding local migrations and resolve any history conflict before transfer.',
+      );
+    const names = (await local.db.query<{ name: string }>(tableSql)).rows.map((r) => r.name);
+    const counts = new Map<string, string>();
+    for (const name of names)
+      counts.set(name, (await local.db.query<{ count: string }>(countSql(name))).rows[0]!.count);
+    const { pgDump } = await import('@electric-sql/pglite-tools/pg_dump');
+    const dump = await pgDump({
+      pg: local.db,
+      args: ['--schema=srijika_data', '--schema=srijika_meta', '--no-owner', '--no-privileges'],
+    });
+    const remote = await openServerDatabase(url);
+    const pending = fs.resolve(configFile + '.' + randomUUID() + '.tmp');
+    let committed = false;
+    try {
+      await remote.query('BEGIN');
+      await remote.query("SELECT pg_advisory_xact_lock(hashtext('srijika.backend.migrations'))");
+      if (runtimeUrl !== url) await verifyRuntimeTarget(remote, runtimeUrl);
+      const occupied = await remote.query(
+        "SELECT 1 FROM pg_namespace WHERE nspname IN ('srijika_data','srijika_meta')",
+      );
+      if (occupied.rows.length)
+        throw new Error(
+          'The destination already contains managed schemas. Choose a clean database.',
+        );
+      await remote.script(await dump.text());
+      const restored = (await remote.query<HistoryRow>(historySql)).rows;
+      if (JSON.stringify(restored) !== JSON.stringify(history))
+        throw new Error('Restored migration history differs.');
+      for (const [name, count] of counts) {
+        if ((await remote.query<{ count: string }>(countSql(name))).rows[0]?.count !== count)
+          throw new Error('Restored row count differs for ' + name + '.');
+      }
+      if ((await fs.readText(configFile, 4096)).source !== original)
+        throw new Error('The database selection changed during transfer.');
+      await writeFile(pending, JSON.stringify({ version: 1, driver: 'postgres' }, null, 2) + '\n', {
+        flag: 'wx',
+      });
+      await remote.query('COMMIT');
+      committed = true;
+      await rename(pending, fs.resolve(configFile));
+      return { driver: 'postgres', rows: Object.fromEntries(counts), migrations: history.length };
+    } catch (e) {
+      if (!committed) await remote.query('ROLLBACK').catch(() => undefined);
+      throw transferError(e, committed);
+    } finally {
+      try {
+        await unlink(pending).catch(() => undefined);
+      } finally {
+        await remote.close();
+      }
+    }
+  } finally {
+    await local.close();
+  }
+}
+
+// Keep connection details and source row values out of diagnostics.
+function transferError(e: unknown, committed: boolean): Error {
+  if (committed)
+    return new Error(
+      'PostgreSQL was verified and committed. Finish cutover by setting driver to postgres in ' +
+        configFile +
+        '.',
+    );
+  if (e instanceof Error && /^(The destination|Restored |The database selection)/u.test(e.message))
+    return e;
+  return new Error(
+    'PostgreSQL could not complete the transfer. Check destination privileges and version compatibility.',
+  );
+}
