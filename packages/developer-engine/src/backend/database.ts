@@ -75,6 +75,8 @@ export async function openLocalDatabase(root: string) {
   }
   try {
     await lock.writeFile(String(process.pid) + '\n');
+    if ((await databaseDriver(root)) !== 'pglite')
+      throw new Error('The database driver changed. Reopen the project with the selected driver.');
     await ensureDirectory(fs, '.srijika/local-db/data');
     const { PGlite } = await import('@electric-sql/pglite');
     const db = await PGlite.create(join(local, 'data'));

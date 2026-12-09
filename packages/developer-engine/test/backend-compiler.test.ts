@@ -74,3 +74,37 @@ it('rejects private imports and duplicate paths', () => {
   ]);
   expect(result.diagnostics.map((d) => d.code)).toEqual(['backend/import', 'backend/path']);
 });
+
+it.each([
+  "export const load = () => import('../orders/operations/cancel/cancel.action');",
+  "import cancel = require('../orders/operations/cancel/cancel.action');",
+  "export type Cancel = typeof import('../orders/operations/cancel/cancel.action');",
+  "export const load = () => require('../orders/operations/cancel/cancel.action');",
+])('validates owner boundaries for literal module references', (source) => {
+  const path = 'src/features/billing/invoice.ts';
+  expect(compileBackend([{ path, source }]).diagnostics).toEqual([
+    expect.objectContaining({ file: path, code: 'backend/import', line: 1 }),
+  ]);
+});
+
+it('requires shared entry points and rejects cycles across shared capabilities', () => {
+  const source = (path: string, contents: string) => ({ path: 'src/' + path, source: contents });
+  const fee = source('shared/fees/index.ts', "export * from './fee';");
+  const privateFee = source('shared/fees/fee.ts', 'export const fee = 1;');
+  const totals = source('shared/totals/index.ts', "export { fee } from '../fees';");
+  const feature = source(
+    'features/orders/cost.ts',
+    "export { fee } from '../../shared/totals/index.js';",
+  );
+  expect(compileBackend([fee, privateFee, totals, feature]).diagnostics).toEqual([]);
+  const deep = { ...feature, source: "export { fee } from '../../shared/fees/fee';" };
+  expect(compileBackend([fee, privateFee, deep]).diagnostics).toEqual([
+    expect.objectContaining({ file: feature.path, code: 'backend/import' }),
+  ]);
+  const cyclic = { ...privateFee, source: "export { fee } from '../totals';" };
+  const cycles = compileBackend([fee, cyclic, totals]).diagnostics;
+  expect(cycles.map((diagnostic) => diagnostic.code)).toEqual(['backend/shared-cycle']);
+  expect(cycles[0]?.message).toContain('fees');
+  const typeOnly = { ...privateFee, source: "export type { Fee } from '../totals';" };
+  expect(compileBackend([fee, typeOnly, totals]).diagnostics).toEqual([]);
+});

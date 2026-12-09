@@ -48,6 +48,17 @@ async function project(mode: 'http' | 'native', timeoutMs = 1500) {
 afterEach(async () => {
   for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
 });
+it('rejects gateway modes and scalar types that are not JSON strings', async () => {
+  const { root } = await project('http');
+  const path = join(root, 'srijika.gateways.json');
+  const source = await readFile(path, 'utf8');
+  for (const type of ['"http"', '"integer"']) {
+    await writeFile(path, source.replace(type, '[' + type + ']'));
+    const result = await inspectBackend(root);
+    expect(result.model).toBeNull();
+    expect(result.diagnostics).toContainEqual(expect.objectContaining({ code: 'backend/gateway' }));
+  }
+});
 it('validates HTTP frames, cancellation, admission limits and closed runtimes', async () => {
   const { root, model } = await project('http', 250);
   let started!: () => void;
