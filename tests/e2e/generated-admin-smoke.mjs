@@ -105,6 +105,9 @@ try {
   await page.getByRole('link', { name: 'Administration', exact: true }).click();
   await page.getByRole('link', { name: 'orders', exact: true }).focus();
   await page.keyboard.press('Enter');
+  await page.getByRole('textbox', { name: 'Filter by note' }).fill(initialNote);
+  await page.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp('filter'));
   await page.getByRole('textbox', { name: 'note', exact: true }).fill(initialNote);
   await page.getByRole('button', { name: 'create', exact: true }).click();
   await expect(page.getByRole('cell', { name: initialNote })).toBeVisible();

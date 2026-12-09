@@ -48,6 +48,16 @@ jobs:
       - name: Verify package contracts
         run: pnpm test:packages
 
+      - name: Verify Orders across PostgreSQL and generated apps
+        env:
+          SRIJIKA_RUN_BACKEND_REFERENCE: '1'
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: |
+          export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
+          test -x "$SRIJIKA_TEST_POSTGRES_BIN/initdb"
+          pnpm cli:build
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-reference.test.ts test/local-database.test.ts test/backend-migrations.test.ts
+
       - name: Verify Rust cores
         run: pnpm check:rust
 
