@@ -29,6 +29,14 @@ const normalizeBrand = (value) =>
 await rm(destinationDirectory, { recursive: true, force: true });
 await mkdir(destinationDirectory, { recursive: true });
 
+const imageDirectory = join(sourceDirectory, 'images');
+const imageTarget = join(destinationDirectory, 'images');
+await mkdir(imageTarget, { recursive: true });
+for (const image of await readdir(imageDirectory, { withFileTypes: true })) {
+  if (image.isFile() && /\.(?:png|jpg|webp)$/iu.test(image.name))
+    await copyFile(join(imageDirectory, image.name), join(imageTarget, image.name));
+}
+
 const entries = (await readdir(sourceDirectory, { withFileTypes: true }))
   .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
   .sort((left, right) => left.name.localeCompare(right.name));
