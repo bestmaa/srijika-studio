@@ -17,6 +17,7 @@
     "@srijika/architecture-rules": "workspace:*",
     "@srijika/project-scaffold": "workspace:*",
     "@srijika/tsx-compiler": "workspace:*",
+    "semver": "7.8.5",
     "typescript": "6.0.3",
     "pg": "8.20.0",
     "@electric-sql/pglite": "0.6.2",
@@ -29,7 +30,8 @@
   },
   "devDependencies": {
     "@types/node": "26.1.2",
-    "vitest": "4.1.10",
+    "@types/semver": "7.8.0",
+    "vitest": "4.1.12",
     "@types/pg": "8.20.0"
   }
 }

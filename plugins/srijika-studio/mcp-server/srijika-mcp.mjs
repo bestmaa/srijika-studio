@@ -53,9 +53,9 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/code.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/code.js
 var require_code = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/code.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/code.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.regexpCode = exports.getEsmExportName = exports.getProperty = exports.safeStringify = exports.stringify = exports.strConcat = exports.addCodeArg = exports.str = exports._ = exports.nil = exports._Code = exports.Name = exports.IDENTIFIER = exports._CodeOrName = void 0;
@@ -207,9 +207,9 @@ var require_code = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/scope.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/scope.js
 var require_scope = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/scope.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/scope.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.ValueScope = exports.ValueScopeName = exports.Scope = exports.varKinds = exports.UsedValueState = void 0;
@@ -352,9 +352,9 @@ var require_scope = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/index.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/index.js
 var require_codegen = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/index.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/codegen/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.or = exports.and = exports.not = exports.CodeGen = exports.operators = exports.varKinds = exports.ValueScopeName = exports.ValueScope = exports.Scope = exports.Name = exports.regexpCode = exports.stringify = exports.getProperty = exports.nil = exports.strConcat = exports.str = exports._ = void 0;
@@ -1072,9 +1072,9 @@ var require_codegen = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/util.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/util.js
 var require_util = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/util.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/util.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.checkStrictMode = exports.getErrorPath = exports.Type = exports.useFunc = exports.setEvaluated = exports.evaluatedPropsToName = exports.mergeEvaluated = exports.eachItem = exports.unescapeJsonPointer = exports.escapeJsonPointer = exports.escapeFragment = exports.unescapeFragment = exports.schemaRefOrVal = exports.schemaHasRulesButRef = exports.schemaHasRules = exports.checkUnknownRules = exports.alwaysValidSchema = exports.toHash = void 0;
@@ -1239,9 +1239,9 @@ var require_util = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/names.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/names.js
 var require_names = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/names.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/names.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -1278,9 +1278,9 @@ var require_names = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/errors.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/errors.js
 var require_errors = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/errors.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/errors.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.extendErrors = exports.resetErrorsCount = exports.reportExtraError = exports.reportError = exports.keyword$DataError = exports.keywordError = void 0;
@@ -1400,9 +1400,9 @@ var require_errors = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/boolSchema.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/boolSchema.js
 var require_boolSchema = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/boolSchema.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/boolSchema.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.boolOrEmptySchema = exports.topBoolOrEmptySchema = void 0;
@@ -1451,9 +1451,9 @@ var require_boolSchema = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/rules.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/rules.js
 var require_rules = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/rules.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/rules.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getRules = exports.isJSONType = void 0;
@@ -1482,9 +1482,9 @@ var require_rules = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/applicability.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/applicability.js
 var require_applicability = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/applicability.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/applicability.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.shouldUseRule = exports.shouldUseGroup = exports.schemaHasRulesForType = void 0;
@@ -1505,9 +1505,9 @@ var require_applicability = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/dataType.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/dataType.js
 var require_dataType = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/dataType.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/dataType.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.reportTypeError = exports.checkDataTypes = exports.checkDataType = exports.coerceAndCheckDataType = exports.getJSONTypes = exports.getSchemaTypes = exports.DataType = void 0;
@@ -1537,8 +1537,8 @@ var require_dataType = __commonJS({
       return types;
     }
     exports.getSchemaTypes = getSchemaTypes;
-    function getJSONTypes(ts22) {
-      const types = Array.isArray(ts22) ? ts22 : ts22 ? [ts22] : [];
+    function getJSONTypes(ts23) {
+      const types = Array.isArray(ts23) ? ts23 : ts23 ? [ts23] : [];
       if (types.every(rules_1.isJSONType))
         return types;
       throw new Error("type must be JSONType or JSONType[]: " + types.join(","));
@@ -1689,9 +1689,9 @@ var require_dataType = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/defaults.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/defaults.js
 var require_defaults = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/defaults.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/defaults.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.assignDefaults = void 0;
@@ -1726,9 +1726,9 @@ var require_defaults = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/code.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/code.js
 var require_code2 = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/code.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/code.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateUnion = exports.validateArray = exports.usePattern = exports.callValidateCode = exports.schemaProperties = exports.allSchemaProperties = exports.noPropertyInData = exports.propertyInData = exports.isOwnProperty = exports.hasPropFunc = exports.reportMissingProp = exports.checkMissingProp = exports.checkReportMissingProp = void 0;
@@ -1859,9 +1859,9 @@ var require_code2 = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/keyword.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/keyword.js
 var require_keyword = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/keyword.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/keyword.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateKeywordUsage = exports.validSchemaType = exports.funcKeywordCode = exports.macroKeywordCode = void 0;
@@ -1977,9 +1977,9 @@ var require_keyword = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/subschema.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/subschema.js
 var require_subschema = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/subschema.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/subschema.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.extendSubschemaMode = exports.extendSubschemaData = exports.getSubschema = void 0;
@@ -2060,9 +2060,9 @@ var require_subschema = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/fast-deep-equal@3.1.3/node_modules/fast-deep-equal/index.js
+// node_modules/.pnpm/fast-deep-equal@3.1.3/node_modules/fast-deep-equal/index.js
 var require_fast_deep_equal = __commonJS({
-  "../../node_modules/.pnpm/fast-deep-equal@3.1.3/node_modules/fast-deep-equal/index.js"(exports, module) {
+  "node_modules/.pnpm/fast-deep-equal@3.1.3/node_modules/fast-deep-equal/index.js"(exports, module) {
     "use strict";
     module.exports = function equal(a, b) {
       if (a === b) return true;
@@ -2095,9 +2095,9 @@ var require_fast_deep_equal = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/json-schema-traverse@1.0.0/node_modules/json-schema-traverse/index.js
+// node_modules/.pnpm/json-schema-traverse@1.0.0/node_modules/json-schema-traverse/index.js
 var require_json_schema_traverse = __commonJS({
-  "../../node_modules/.pnpm/json-schema-traverse@1.0.0/node_modules/json-schema-traverse/index.js"(exports, module) {
+  "node_modules/.pnpm/json-schema-traverse@1.0.0/node_modules/json-schema-traverse/index.js"(exports, module) {
     "use strict";
     var traverse = module.exports = function(schema, opts, cb) {
       if (typeof opts == "function") {
@@ -2183,9 +2183,9 @@ var require_json_schema_traverse = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/resolve.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/resolve.js
 var require_resolve = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/resolve.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/resolve.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getSchemaRefs = exports.resolveUrl = exports.normalizeId = exports._getFullPath = exports.getFullPath = exports.inlineRef = void 0;
@@ -2339,9 +2339,9 @@ var require_resolve = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/index.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/index.js
 var require_validate = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/index.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/validate/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.getData = exports.KeywordCxt = exports.validateFunctionCode = void 0;
@@ -2580,18 +2580,18 @@ var require_validate = __commonJS({
       });
       narrowSchemaTypes(it, types);
     }
-    function checkMultipleTypes(it, ts22) {
-      if (ts22.length > 1 && !(ts22.length === 2 && ts22.includes("null"))) {
+    function checkMultipleTypes(it, ts23) {
+      if (ts23.length > 1 && !(ts23.length === 2 && ts23.includes("null"))) {
         strictTypesError(it, "use allowUnionTypes to allow union type keyword");
       }
     }
-    function checkKeywordTypes(it, ts22) {
+    function checkKeywordTypes(it, ts23) {
       const rules = it.self.RULES.all;
       for (const keyword in rules) {
         const rule = rules[keyword];
         if (typeof rule == "object" && (0, applicability_1.shouldUseRule)(it.schema, rule)) {
           const { type } = rule.definition;
-          if (type.length && !type.some((t) => hasApplicableType(ts22, t))) {
+          if (type.length && !type.some((t) => hasApplicableType(ts23, t))) {
             strictTypesError(it, `missing type "${type.join(",")}" for keyword "${keyword}"`);
           }
         }
@@ -2600,18 +2600,18 @@ var require_validate = __commonJS({
     function hasApplicableType(schTs, kwdT) {
       return schTs.includes(kwdT) || kwdT === "number" && schTs.includes("integer");
     }
-    function includesType(ts22, t) {
-      return ts22.includes(t) || t === "integer" && ts22.includes("number");
+    function includesType(ts23, t) {
+      return ts23.includes(t) || t === "integer" && ts23.includes("number");
     }
     function narrowSchemaTypes(it, withTypes) {
-      const ts22 = [];
+      const ts23 = [];
       for (const t of it.dataTypes) {
         if (includesType(withTypes, t))
-          ts22.push(t);
+          ts23.push(t);
         else if (withTypes.includes("integer") && t === "number")
-          ts22.push("integer");
+          ts23.push("integer");
       }
-      it.dataTypes = ts22;
+      it.dataTypes = ts23;
     }
     function strictTypesError(it, msg) {
       const schemaPath = it.schemaEnv.baseId + it.errSchemaPath;
@@ -2847,9 +2847,9 @@ var require_validate = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/validation_error.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/validation_error.js
 var require_validation_error = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/validation_error.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/validation_error.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var ValidationError = class extends Error {
@@ -2863,9 +2863,9 @@ var require_validation_error = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/ref_error.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/ref_error.js
 var require_ref_error = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/ref_error.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/ref_error.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var resolve_1 = require_resolve();
@@ -2880,9 +2880,9 @@ var require_ref_error = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/index.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/index.js
 var require_compile = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/index.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/compile/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.resolveSchema = exports.getCompilingSchema = exports.resolveRef = exports.compileSchema = exports.SchemaEnv = void 0;
@@ -3104,9 +3104,9 @@ var require_compile = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/refs/data.json
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/refs/data.json
 var require_data = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/refs/data.json"(exports, module) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/refs/data.json"(exports, module) {
     module.exports = {
       $id: "https://raw.githubusercontent.com/ajv-validator/ajv/master/lib/refs/data.json#",
       description: "Meta-schema for $data reference (JSON AnySchema extension proposal)",
@@ -3123,9 +3123,9 @@ var require_data = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/lib/utils.js
+// node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/lib/utils.js
 var require_utils = __commonJS({
-  "../../node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/lib/utils.js"(exports, module) {
+  "node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/lib/utils.js"(exports, module) {
     "use strict";
     var isUUID = RegExp.prototype.test.bind(/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/iu);
     var isIPv4 = RegExp.prototype.test.bind(/^(?:(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]\d|\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d{2}|[1-9]\d|\d)$/u);
@@ -3657,9 +3657,9 @@ var require_utils = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/lib/schemes.js
+// node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/lib/schemes.js
 var require_schemes = __commonJS({
-  "../../node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/lib/schemes.js"(exports, module) {
+  "node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/lib/schemes.js"(exports, module) {
     "use strict";
     var { isUUID } = require_utils();
     var URN_REG = /^([\da-z][\d\-a-z]{0,31}):((?:[\w!$'()*+,\-./:;=@]|%[\da-f]{2})+)$/iu;
@@ -3868,9 +3868,9 @@ var require_schemes = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/index.js
+// node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/index.js
 var require_fast_uri = __commonJS({
-  "../../node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/index.js"(exports, module) {
+  "node_modules/.pnpm/fast-uri@3.1.9/node_modules/fast-uri/index.js"(exports, module) {
     "use strict";
     var { normalizeIPv6, removeDotSegments, removeDotSegmentsRelative, recomposeAuthority, normalizePercentEncoding, normalizePathEncoding, serializePathEncoding, normalizeQueryFragmentEncoding, encodeQuery, encodeFragment, reescapeHostDelimiters, isIPv4, nonSimpleDomain } = require_utils();
     var { SCHEMES, getSchemeHandler } = require_schemes();
@@ -4298,9 +4298,9 @@ var require_fast_uri = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/uri.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/uri.js
 var require_uri = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/uri.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/uri.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var uri = require_fast_uri();
@@ -4309,9 +4309,9 @@ var require_uri = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/core.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/core.js
 var require_core = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/core.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/core.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = void 0;
@@ -4920,9 +4920,9 @@ var require_core = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/id.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/id.js
 var require_id = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/id.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/id.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var def = {
@@ -4935,9 +4935,9 @@ var require_id = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/ref.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/ref.js
 var require_ref = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/ref.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/ref.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.callRef = exports.getValidate = void 0;
@@ -5057,9 +5057,9 @@ var require_ref = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/index.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/index.js
 var require_core2 = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/index.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/core/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var id_1 = require_id();
@@ -5078,9 +5078,9 @@ var require_core2 = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitNumber.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitNumber.js
 var require_limitNumber = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitNumber.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitNumber.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5110,9 +5110,9 @@ var require_limitNumber = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/multipleOf.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/multipleOf.js
 var require_multipleOf = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/multipleOf.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/multipleOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5138,9 +5138,9 @@ var require_multipleOf = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/ucs2length.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/ucs2length.js
 var require_ucs2length = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/ucs2length.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     function ucs2length(str) {
@@ -5164,9 +5164,9 @@ var require_ucs2length = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitLength.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitLength.js
 var require_limitLength = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitLength.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitLength.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5196,9 +5196,9 @@ var require_limitLength = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/pattern.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/pattern.js
 var require_pattern = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/pattern.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/pattern.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -5233,9 +5233,9 @@ var require_pattern = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitProperties.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitProperties.js
 var require_limitProperties = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitProperties.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5262,9 +5262,9 @@ var require_limitProperties = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/required.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/required.js
 var require_required = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/required.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/required.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -5344,9 +5344,9 @@ var require_required = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitItems.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitItems.js
 var require_limitItems = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitItems.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/limitItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5373,9 +5373,9 @@ var require_limitItems = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/equal.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/equal.js
 var require_equal = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/equal.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/runtime/equal.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var equal = require_fast_deep_equal();
@@ -5384,9 +5384,9 @@ var require_equal = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/uniqueItems.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/uniqueItems.js
 var require_uniqueItems = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/uniqueItems.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/uniqueItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var dataType_1 = require_dataType();
@@ -5451,9 +5451,9 @@ var require_uniqueItems = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/const.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/const.js
 var require_const = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/const.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/const.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5480,9 +5480,9 @@ var require_const = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/enum.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/enum.js
 var require_enum = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/enum.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/enum.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5529,9 +5529,9 @@ var require_enum = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/index.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/index.js
 var require_validation = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/index.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/validation/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var limitNumber_1 = require_limitNumber();
@@ -5567,9 +5567,9 @@ var require_validation = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/additionalItems.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/additionalItems.js
 var require_additionalItems = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/additionalItems.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/additionalItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateAdditionalItems = void 0;
@@ -5620,9 +5620,9 @@ var require_additionalItems = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/items.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/items.js
 var require_items = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/items.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/items.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateTuple = void 0;
@@ -5677,9 +5677,9 @@ var require_items = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/prefixItems.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/prefixItems.js
 var require_prefixItems = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/prefixItems.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/prefixItems.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var items_1 = require_items();
@@ -5694,9 +5694,9 @@ var require_prefixItems = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/items2020.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/items2020.js
 var require_items2020 = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/items2020.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/items2020.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5729,9 +5729,9 @@ var require_items2020 = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/contains.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/contains.js
 var require_contains = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/contains.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/contains.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5823,9 +5823,9 @@ var require_contains = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/dependencies.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/dependencies.js
 var require_dependencies = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/dependencies.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/dependencies.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.validateSchemaDeps = exports.validatePropertyDeps = exports.error = void 0;
@@ -5917,9 +5917,9 @@ var require_dependencies = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/propertyNames.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/propertyNames.js
 var require_propertyNames = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/propertyNames.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/propertyNames.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -5960,9 +5960,9 @@ var require_propertyNames = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js
 var require_additionalProperties = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/additionalProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6066,9 +6066,9 @@ var require_additionalProperties = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/properties.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/properties.js
 var require_properties = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/properties.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/properties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var validate_1 = require_validate();
@@ -6124,9 +6124,9 @@ var require_properties = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/patternProperties.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/patternProperties.js
 var require_patternProperties = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/patternProperties.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/patternProperties.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6198,9 +6198,9 @@ var require_patternProperties = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/not.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/not.js
 var require_not = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/not.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/not.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6229,9 +6229,9 @@ var require_not = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/anyOf.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/anyOf.js
 var require_anyOf = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/anyOf.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/anyOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var code_1 = require_code2();
@@ -6246,9 +6246,9 @@ var require_anyOf = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/oneOf.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/oneOf.js
 var require_oneOf = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/oneOf.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/oneOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6304,9 +6304,9 @@ var require_oneOf = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/allOf.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/allOf.js
 var require_allOf = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/allOf.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/allOf.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6331,9 +6331,9 @@ var require_allOf = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/if.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/if.js
 var require_if = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/if.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/if.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6400,9 +6400,9 @@ var require_if = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/thenElse.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/thenElse.js
 var require_thenElse = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/thenElse.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/thenElse.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var util_1 = require_util();
@@ -6418,9 +6418,9 @@ var require_thenElse = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/index.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/index.js
 var require_applicator = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/index.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/applicator/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var additionalItems_1 = require_additionalItems();
@@ -6466,9 +6466,9 @@ var require_applicator = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/format/format.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/format/format.js
 var require_format = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/format/format.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/format/format.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6556,9 +6556,9 @@ var require_format = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/format/index.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/format/index.js
 var require_format2 = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/format/index.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/format/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var format_1 = require_format();
@@ -6567,9 +6567,9 @@ var require_format2 = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/metadata.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/metadata.js
 var require_metadata = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/metadata.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/metadata.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.contentVocabulary = exports.metadataVocabulary = void 0;
@@ -6590,9 +6590,9 @@ var require_metadata = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/draft7.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/draft7.js
 var require_draft7 = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/draft7.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/draft7.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var core_1 = require_core2();
@@ -6612,9 +6612,9 @@ var require_draft7 = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/discriminator/types.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/discriminator/types.js
 var require_types = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/discriminator/types.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/discriminator/types.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.DiscrError = void 0;
@@ -6626,9 +6626,9 @@ var require_types = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/discriminator/index.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/discriminator/index.js
 var require_discriminator = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/discriminator/index.js"(exports) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/vocabularies/discriminator/index.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var codegen_1 = require_codegen();
@@ -6731,9 +6731,9 @@ var require_discriminator = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/refs/json-schema-draft-07.json
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/refs/json-schema-draft-07.json
 var require_json_schema_draft_07 = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/refs/json-schema-draft-07.json"(exports, module) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/refs/json-schema-draft-07.json"(exports, module) {
     module.exports = {
       $schema: "http://json-schema.org/draft-07/schema#",
       $id: "http://json-schema.org/draft-07/schema#",
@@ -6888,9 +6888,9 @@ var require_json_schema_draft_07 = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/ajv.js
+// node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/ajv.js
 var require_ajv = __commonJS({
-  "../../node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/ajv.js"(exports, module) {
+  "node_modules/.pnpm/ajv@8.20.0/node_modules/ajv/dist/ajv.js"(exports, module) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.MissingRefError = exports.ValidationError = exports.CodeGen = exports.Name = exports.nil = exports.stringify = exports.str = exports._ = exports.KeywordCxt = exports.Ajv = void 0;
@@ -6958,9 +6958,9 @@ var require_ajv = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/formats.js
+// node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/formats.js
 var require_formats = __commonJS({
-  "../../node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/formats.js"(exports) {
+  "node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/formats.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatNames = exports.fastFormats = exports.fullFormats = void 0;
@@ -7161,9 +7161,9 @@ var require_formats = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/limit.js
+// node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/limit.js
 var require_limit = __commonJS({
-  "../../node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/limit.js"(exports) {
+  "node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/limit.js"(exports) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatLimitDefinition = void 0;
@@ -7233,9 +7233,9 @@ var require_limit = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/index.js
+// node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/index.js
 var require_dist = __commonJS({
-  "../../node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/index.js"(exports, module) {
+  "node_modules/.pnpm/ajv-formats@3.0.1_ajv@8.20.0/node_modules/ajv-formats/dist/index.js"(exports, module) {
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     var formats_1 = require_formats();
@@ -7275,7 +7275,7 @@ var require_dist = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/guard/value.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/guard/value.mjs
 var value_exports = {};
 __export(value_exports, {
   HasPropertyKey: () => HasPropertyKey,
@@ -7344,11 +7344,11 @@ function IsUndefined(value) {
   return value === void 0;
 }
 var init_value = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/guard/value.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/guard/value.mjs"() {
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/clone/value.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/clone/value.mjs
 function ArrayType(value) {
   return value.map((value2) => Visit(value2));
 }
@@ -7378,30 +7378,30 @@ function Clone(value) {
   return Visit(value);
 }
 var init_value2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/clone/value.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/clone/value.mjs"() {
     init_value();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/clone/type.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/clone/type.mjs
 function CloneType(schema, options) {
   return options === void 0 ? Clone(schema) : Clone({ ...options, ...schema });
 }
 var init_type = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/clone/type.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/clone/type.mjs"() {
     init_value2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/clone/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/clone/index.mjs
 var init_clone = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/clone/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/clone/index.mjs"() {
     init_type();
     init_value2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/guard/guard.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/guard/guard.mjs
 function IsObject2(value) {
   return value !== null && typeof value === "object";
 }
@@ -7415,21 +7415,21 @@ function IsNumber2(value) {
   return typeof value === "number";
 }
 var init_guard = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/guard/guard.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/guard/guard.mjs"() {
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/guard/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/guard/index.mjs
 var init_guard2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/guard/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/guard/index.mjs"() {
     init_guard();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/system/policy.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/system/policy.mjs
 var TypeSystemPolicy;
 var init_policy = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/system/policy.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/system/policy.mjs"() {
     init_guard2();
     (function(TypeSystemPolicy2) {
       TypeSystemPolicy2.InstanceMode = "default";
@@ -7463,7 +7463,7 @@ var init_policy = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/create/immutable.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/create/immutable.mjs
 function ImmutableArray(value) {
   return globalThis.Object.freeze(value).map((value2) => Immutable(value2));
 }
@@ -7490,12 +7490,12 @@ function Immutable(value) {
   return IsArray(value) ? ImmutableArray(value) : IsDate(value) ? ImmutableDate(value) : IsUint8Array(value) ? ImmutableUint8Array(value) : IsRegExp(value) ? ImmutableRegExp(value) : IsObject(value) ? ImmutableObject(value) : value;
 }
 var init_immutable = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/create/immutable.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/create/immutable.mjs"() {
     init_value();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/create/type.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/create/type.mjs
 function CreateType(schema, options) {
   const result = options !== void 0 ? { ...options, ...schema } : schema;
   switch (TypeSystemPolicy.InstanceMode) {
@@ -7508,24 +7508,24 @@ function CreateType(schema, options) {
   }
 }
 var init_type2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/create/type.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/create/type.mjs"() {
     init_policy();
     init_immutable();
     init_value2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/create/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/create/index.mjs
 var init_create = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/create/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/create/index.mjs"() {
     init_type2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/error/error.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/error/error.mjs
 var TypeBoxError;
 var init_error = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/error/error.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/error/error.mjs"() {
     TypeBoxError = class extends Error {
       constructor(message) {
         super(message);
@@ -7534,17 +7534,17 @@ var init_error = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/error/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/error/index.mjs
 var init_error2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/error/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/error/index.mjs"() {
     init_error();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/symbols/symbols.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/symbols/symbols.mjs
 var TransformKind, ReadonlyKind, OptionalKind, Hint, Kind;
 var init_symbols = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/symbols/symbols.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/symbols/symbols.mjs"() {
     TransformKind = /* @__PURE__ */ Symbol.for("TypeBox.Transform");
     ReadonlyKind = /* @__PURE__ */ Symbol.for("TypeBox.Readonly");
     OptionalKind = /* @__PURE__ */ Symbol.for("TypeBox.Optional");
@@ -7553,14 +7553,14 @@ var init_symbols = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/symbols/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/symbols/index.mjs
 var init_symbols2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/symbols/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/symbols/index.mjs"() {
     init_symbols();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/guard/kind.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/guard/kind.mjs
 function IsReadonly(value) {
   return IsObject(value) && value[ReadonlyKind] === "Readonly";
 }
@@ -7691,13 +7691,13 @@ function IsSchema(value) {
   return IsAny(value) || IsArgument(value) || IsArray3(value) || IsBoolean2(value) || IsBigInt2(value) || IsAsyncIterator2(value) || IsComputed(value) || IsConstructor(value) || IsDate2(value) || IsFunction2(value) || IsInteger(value) || IsIntersect(value) || IsIterator2(value) || IsLiteral(value) || IsMappedKey(value) || IsMappedResult(value) || IsNever(value) || IsNot(value) || IsNull2(value) || IsNumber3(value) || IsObject3(value) || IsPromise(value) || IsRecord(value) || IsRef(value) || IsRegExp2(value) || IsString2(value) || IsSymbol2(value) || IsTemplateLiteral(value) || IsThis(value) || IsTuple(value) || IsUndefined3(value) || IsUnion(value) || IsUint8Array2(value) || IsUnknown(value) || IsUnsafe(value) || IsVoid(value) || IsKind(value);
 }
 var init_kind = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/guard/kind.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/guard/kind.mjs"() {
     init_value();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/guard/type.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/guard/type.mjs
 var type_exports = {};
 __export(type_exports, {
   IsAny: () => IsAny2,
@@ -7951,7 +7951,7 @@ function IsSchema2(value) {
 }
 var TypeGuardUnknownTypeError, KnownTypes;
 var init_type3 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/guard/type.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/guard/type.mjs"() {
     init_value();
     init_symbols2();
     init_error2();
@@ -7997,32 +7997,32 @@ var init_type3 = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/guard/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/guard/index.mjs
 var init_guard3 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/guard/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/guard/index.mjs"() {
     init_kind();
     init_type3();
     init_value();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/helpers/helpers.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/helpers/helpers.mjs
 var init_helpers = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/helpers/helpers.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/helpers/helpers.mjs"() {
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/helpers/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/helpers/index.mjs
 var init_helpers2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/helpers/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/helpers/index.mjs"() {
     init_helpers();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/patterns/patterns.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/patterns/patterns.mjs
 var PatternBoolean, PatternNumber, PatternString, PatternNever, PatternBooleanExact, PatternNumberExact, PatternStringExact, PatternNeverExact;
 var init_patterns = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/patterns/patterns.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/patterns/patterns.mjs"() {
     PatternBoolean = "(true|false)";
     PatternNumber = "(0|[1-9][0-9]*)";
     PatternString = "(.*)";
@@ -8034,34 +8034,34 @@ var init_patterns = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/patterns/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/patterns/index.mjs
 var init_patterns2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/patterns/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/patterns/index.mjs"() {
     init_patterns();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/registry/format.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/registry/format.mjs
 var init_format = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/registry/format.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/registry/format.mjs"() {
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/registry/type.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/registry/type.mjs
 var init_type4 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/registry/type.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/registry/type.mjs"() {
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/registry/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/registry/index.mjs
 var init_registry = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/registry/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/registry/index.mjs"() {
     init_format();
     init_type4();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/sets/set.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/sets/set.mjs
 function SetIncludes(T, S) {
   return T.includes(S);
 }
@@ -8086,108 +8086,108 @@ function SetUnionMany(T) {
   return Acc;
 }
 var init_set = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/sets/set.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/sets/set.mjs"() {
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/sets/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/sets/index.mjs
 var init_sets = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/sets/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/sets/index.mjs"() {
     init_set();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/any/any.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/any/any.mjs
 function Any(options) {
   return CreateType({ [Kind]: "Any" }, options);
 }
 var init_any = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/any/any.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/any/any.mjs"() {
     init_create();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/any/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/any/index.mjs
 var init_any2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/any/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/any/index.mjs"() {
     init_any();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/array/array.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/array/array.mjs
 function Array2(items, options) {
   return CreateType({ [Kind]: "Array", type: "array", items }, options);
 }
 var init_array = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/array/array.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/array/array.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/array/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/array/index.mjs
 var init_array2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/array/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/array/index.mjs"() {
     init_array();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/argument/argument.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/argument/argument.mjs
 function Argument(index) {
   return CreateType({ [Kind]: "Argument", index });
 }
 var init_argument = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/argument/argument.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/argument/argument.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/argument/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/argument/index.mjs
 var init_argument2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/argument/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/argument/index.mjs"() {
     init_argument();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/async-iterator/async-iterator.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/async-iterator/async-iterator.mjs
 function AsyncIterator(items, options) {
   return CreateType({ [Kind]: "AsyncIterator", type: "AsyncIterator", items }, options);
 }
 var init_async_iterator = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/async-iterator/async-iterator.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/async-iterator/async-iterator.mjs"() {
     init_symbols2();
     init_type2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/async-iterator/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/async-iterator/index.mjs
 var init_async_iterator2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/async-iterator/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/async-iterator/index.mjs"() {
     init_async_iterator();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/computed/computed.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/computed/computed.mjs
 function Computed(target, parameters, options) {
   return CreateType({ [Kind]: "Computed", target, parameters }, options);
 }
 var init_computed = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/computed/computed.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/computed/computed.mjs"() {
     init_create();
     init_symbols();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/computed/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/computed/index.mjs
 var init_computed2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/computed/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/computed/index.mjs"() {
     init_computed();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/discard/discard.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/discard/discard.mjs
 function DiscardKey(value, key) {
   const { [key]: _, ...rest } = value;
   return rest;
@@ -8196,42 +8196,42 @@ function Discard(value, keys2) {
   return keys2.reduce((acc, key) => DiscardKey(acc, key), value);
 }
 var init_discard = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/discard/discard.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/discard/discard.mjs"() {
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/discard/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/discard/index.mjs
 var init_discard2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/discard/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/discard/index.mjs"() {
     init_discard();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/never/never.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/never/never.mjs
 function Never(options) {
   return CreateType({ [Kind]: "Never", not: {} }, options);
 }
 var init_never = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/never/never.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/never/never.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/never/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/never/index.mjs
 var init_never2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/never/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/never/index.mjs"() {
     init_never();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/mapped/mapped-key.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/mapped/mapped-key.mjs
 var init_mapped_key = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/mapped/mapped-key.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/mapped/mapped-key.mjs"() {
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/mapped/mapped-result.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/mapped/mapped-result.mjs
 function MappedResult(properties) {
   return CreateType({
     [Kind]: "MappedResult",
@@ -8239,60 +8239,60 @@ function MappedResult(properties) {
   });
 }
 var init_mapped_result = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/mapped/mapped-result.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/mapped/mapped-result.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/constructor/constructor.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/constructor/constructor.mjs
 function Constructor(parameters, returns, options) {
   return CreateType({ [Kind]: "Constructor", type: "Constructor", parameters, returns }, options);
 }
 var init_constructor = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/constructor/constructor.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/constructor/constructor.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/constructor/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/constructor/index.mjs
 var init_constructor2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/constructor/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/constructor/index.mjs"() {
     init_constructor();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/function/function.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/function/function.mjs
 function Function2(parameters, returns, options) {
   return CreateType({ [Kind]: "Function", type: "Function", parameters, returns }, options);
 }
 var init_function = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/function/function.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/function/function.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/function/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/function/index.mjs
 var init_function2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/function/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/function/index.mjs"() {
     init_function();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/union-create.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/union-create.mjs
 function UnionCreate(T, options) {
   return CreateType({ [Kind]: "Union", anyOf: T }, options);
 }
 var init_union_create = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/union-create.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/union-create.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/union-evaluated.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/union-evaluated.mjs
 function IsUnionOptional(types) {
   return types.some((type) => IsOptional(type));
 }
@@ -8310,7 +8310,7 @@ function UnionEvaluated(T, options) {
   return T.length === 1 ? CreateType(T[0], options) : T.length === 0 ? Never(options) : ResolveUnion(T, options);
 }
 var init_union_evaluated = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/union-evaluated.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/union-evaluated.mjs"() {
     init_type2();
     init_symbols2();
     init_discard2();
@@ -8321,34 +8321,34 @@ var init_union_evaluated = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/union-type.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/union-type.mjs
 var init_union_type = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/union-type.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/union-type.mjs"() {
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/union.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/union.mjs
 function Union(types, options) {
   return types.length === 0 ? Never(options) : types.length === 1 ? CreateType(types[0], options) : UnionCreate(types, options);
 }
 var init_union = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/union.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/union.mjs"() {
     init_never2();
     init_type2();
     init_union_create();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/index.mjs
 var init_union2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/union/index.mjs"() {
     init_union_evaluated();
     init_union_type();
     init_union();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/parse.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/parse.mjs
 function Unescape(pattern) {
   return pattern.replace(/\\\$/g, "$").replace(/\\\*/g, "*").replace(/\\\^/g, "^").replace(/\\\|/g, "|").replace(/\\\(/g, "(").replace(/\\\)/g, ")");
 }
@@ -8471,14 +8471,14 @@ function TemplateLiteralParseExact(pattern) {
 }
 var TemplateLiteralParserError;
 var init_parse = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/parse.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/parse.mjs"() {
     init_error2();
     TemplateLiteralParserError = class extends TypeBoxError {
     };
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/finite.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/finite.mjs
 function IsNumberExpression(expression) {
   return expression.type === "or" && expression.expr.length === 2 && expression.expr[0].type === "const" && expression.expr[0].const === "0" && expression.expr[1].type === "const" && expression.expr[1].const === "[1-9][0-9]*";
 }
@@ -8499,7 +8499,7 @@ function IsTemplateLiteralFinite(schema) {
 }
 var TemplateLiteralFiniteError;
 var init_finite = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/finite.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/finite.mjs"() {
     init_parse();
     init_error2();
     TemplateLiteralFiniteError = class extends TypeBoxError {
@@ -8507,7 +8507,7 @@ var init_finite = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/generate.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/generate.mjs
 function* GenerateReduce(buffer) {
   if (buffer.length === 1)
     return yield* buffer[0];
@@ -8538,7 +8538,7 @@ function TemplateLiteralGenerate(schema) {
 }
 var TemplateLiteralGenerateError;
 var init_generate = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/generate.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/generate.mjs"() {
     init_finite();
     init_parse();
     init_error2();
@@ -8547,7 +8547,7 @@ var init_generate = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/literal/literal.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/literal/literal.mjs
 function Literal(value, options) {
   return CreateType({
     [Kind]: "Literal",
@@ -8556,92 +8556,92 @@ function Literal(value, options) {
   }, options);
 }
 var init_literal = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/literal/literal.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/literal/literal.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/literal/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/literal/index.mjs
 var init_literal2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/literal/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/literal/index.mjs"() {
     init_literal();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/boolean/boolean.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/boolean/boolean.mjs
 function Boolean2(options) {
   return CreateType({ [Kind]: "Boolean", type: "boolean" }, options);
 }
 var init_boolean = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/boolean/boolean.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/boolean/boolean.mjs"() {
     init_symbols2();
     init_create();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/boolean/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/boolean/index.mjs
 var init_boolean2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/boolean/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/boolean/index.mjs"() {
     init_boolean();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/bigint/bigint.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/bigint/bigint.mjs
 function BigInt2(options) {
   return CreateType({ [Kind]: "BigInt", type: "bigint" }, options);
 }
 var init_bigint = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/bigint/bigint.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/bigint/bigint.mjs"() {
     init_symbols2();
     init_create();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/bigint/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/bigint/index.mjs
 var init_bigint2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/bigint/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/bigint/index.mjs"() {
     init_bigint();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/number/number.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/number/number.mjs
 function Number2(options) {
   return CreateType({ [Kind]: "Number", type: "number" }, options);
 }
 var init_number = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/number/number.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/number/number.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/number/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/number/index.mjs
 var init_number2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/number/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/number/index.mjs"() {
     init_number();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/string/string.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/string/string.mjs
 function String2(options) {
   return CreateType({ [Kind]: "String", type: "string" }, options);
 }
 var init_string = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/string/string.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/string/string.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/string/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/string/index.mjs
 var init_string2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/string/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/string/index.mjs"() {
     init_string();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/syntax.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/syntax.mjs
 function* FromUnion(syntax) {
   const trim = syntax.trim().replace(/"|'/g, "");
   return trim === "boolean" ? yield Boolean2() : trim === "number" ? yield Number2() : trim === "bigint" ? yield BigInt2() : trim === "string" ? yield String2() : yield (() => {
@@ -8678,7 +8678,7 @@ function TemplateLiteralSyntax(syntax) {
   return [...FromSyntax(syntax)];
 }
 var init_syntax = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/syntax.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/syntax.mjs"() {
     init_literal2();
     init_boolean2();
     init_bigint2();
@@ -8689,7 +8689,7 @@ var init_syntax = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/pattern.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/pattern.mjs
 function Escape(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -8703,7 +8703,7 @@ function TemplateLiteralPattern(kinds) {
 }
 var TemplateLiteralPatternError;
 var init_pattern = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/pattern.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/pattern.mjs"() {
     init_patterns2();
     init_symbols2();
     init_error2();
@@ -8713,27 +8713,27 @@ var init_pattern = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/union.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/union.mjs
 function TemplateLiteralToUnion(schema) {
   const R = TemplateLiteralGenerate(schema);
   const L = R.map((S) => Literal(S));
   return UnionEvaluated(L);
 }
 var init_union3 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/union.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/union.mjs"() {
     init_union2();
     init_literal2();
     init_generate();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/template-literal.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/template-literal.mjs
 function TemplateLiteral(unresolved, options) {
   const pattern = IsString(unresolved) ? TemplateLiteralPattern(TemplateLiteralSyntax(unresolved)) : TemplateLiteralPattern(unresolved);
   return CreateType({ [Kind]: "TemplateLiteral", type: "string", pattern }, options);
 }
 var init_template_literal = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/template-literal.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/template-literal.mjs"() {
     init_type2();
     init_syntax();
     init_pattern();
@@ -8742,9 +8742,9 @@ var init_template_literal = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/index.mjs
 var init_template_literal2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/index.mjs"() {
     init_finite();
     init_generate();
     init_syntax();
@@ -8755,7 +8755,7 @@ var init_template_literal2 = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/indexed-property-keys.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/indexed-property-keys.mjs
 function FromTemplateLiteral(templateLiteral) {
   const keys2 = TemplateLiteralGenerate(templateLiteral);
   return keys2.map((key) => key.toString());
@@ -8773,13 +8773,13 @@ function IndexPropertyKeys(type) {
   return [...new Set(IsTemplateLiteral(type) ? FromTemplateLiteral(type) : IsUnion(type) ? FromUnion2(type.anyOf) : IsLiteral(type) ? FromLiteral(type.const) : IsNumber3(type) ? ["[number]"] : IsInteger(type) ? ["[number]"] : [])];
 }
 var init_indexed_property_keys = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/indexed-property-keys.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/indexed-property-keys.mjs"() {
     init_template_literal2();
     init_kind();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/indexed-from-mapped-result.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/indexed-from-mapped-result.mjs
 function FromProperties(type, properties, options) {
   const result = {};
   for (const K2 of Object.getOwnPropertyNames(properties)) {
@@ -8795,14 +8795,14 @@ function IndexFromMappedResult(type, mappedResult, options) {
   return MappedResult(properties);
 }
 var init_indexed_from_mapped_result = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/indexed-from-mapped-result.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/indexed-from-mapped-result.mjs"() {
     init_mapped2();
     init_indexed_property_keys();
     init_indexed2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/indexed.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/indexed.mjs
 function FromRest(types, key) {
   return types.map((type) => IndexFromPropertyKey(type, key));
 }
@@ -8850,7 +8850,7 @@ function Index(type, key, options) {
   return CreateType(IsSchema(key) ? FromSchema(type, IndexPropertyKeys(key)) : FromSchema(type, key), options);
 }
 var init_indexed = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/indexed.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/indexed.mjs"() {
     init_type2();
     init_error2();
     init_computed2();
@@ -8864,7 +8864,7 @@ var init_indexed = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/indexed-from-mapped-key.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/indexed-from-mapped-key.mjs
 function MappedIndexPropertyKey(type, key, options) {
   return { [key]: Index(type, [key], Clone(options)) };
 }
@@ -8881,16 +8881,16 @@ function IndexFromMappedKey(type, mappedKey, options) {
   return MappedResult(properties);
 }
 var init_indexed_from_mapped_key = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/indexed-from-mapped-key.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/indexed-from-mapped-key.mjs"() {
     init_indexed();
     init_mapped2();
     init_value2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/index.mjs
 var init_indexed2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/indexed/index.mjs"() {
     init_indexed_from_mapped_key();
     init_indexed_from_mapped_result();
     init_indexed_property_keys();
@@ -8898,25 +8898,25 @@ var init_indexed2 = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/iterator/iterator.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/iterator/iterator.mjs
 function Iterator(items, options) {
   return CreateType({ [Kind]: "Iterator", type: "Iterator", items }, options);
 }
 var init_iterator = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/iterator/iterator.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/iterator/iterator.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/iterator/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/iterator/index.mjs
 var init_iterator2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/iterator/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/iterator/index.mjs"() {
     init_iterator();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/object/object.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/object/object.mjs
 function RequiredArray(properties) {
   return globalThis.Object.keys(properties).filter((key) => !IsOptional(properties[key]));
 }
@@ -8927,7 +8927,7 @@ function _Object_(properties, options) {
 }
 var Object2;
 var init_object = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/object/object.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/object/object.mjs"() {
     init_type2();
     init_symbols2();
     init_kind();
@@ -8935,32 +8935,32 @@ var init_object = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/object/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/object/index.mjs
 var init_object2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/object/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/object/index.mjs"() {
     init_object();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/promise/promise.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/promise/promise.mjs
 function Promise2(item, options) {
   return CreateType({ [Kind]: "Promise", type: "Promise", item }, options);
 }
 var init_promise = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/promise/promise.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/promise/promise.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/promise/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/promise/index.mjs
 var init_promise2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/promise/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/promise/index.mjs"() {
     init_promise();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly/readonly.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly/readonly.mjs
 function RemoveReadonly(schema) {
   return CreateType(Discard(schema, [ReadonlyKind]));
 }
@@ -8975,7 +8975,7 @@ function Readonly(schema, enable) {
   return IsMappedResult(schema) ? ReadonlyFromMappedResult(schema, F) : ReadonlyWithFlag(schema, F);
 }
 var init_readonly = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly/readonly.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly/readonly.mjs"() {
     init_type2();
     init_symbols2();
     init_discard2();
@@ -8984,7 +8984,7 @@ var init_readonly = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly/readonly-from-mapped-result.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly/readonly-from-mapped-result.mjs
 function FromProperties2(K, F) {
   const Acc = {};
   for (const K2 of globalThis.Object.getOwnPropertyNames(K))
@@ -8999,39 +8999,39 @@ function ReadonlyFromMappedResult(R, F) {
   return MappedResult(P);
 }
 var init_readonly_from_mapped_result = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly/readonly-from-mapped-result.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly/readonly-from-mapped-result.mjs"() {
     init_mapped2();
     init_readonly();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly/index.mjs
 var init_readonly2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly/index.mjs"() {
     init_readonly_from_mapped_result();
     init_readonly();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/tuple/tuple.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/tuple/tuple.mjs
 function Tuple(types, options) {
   return CreateType(types.length > 0 ? { [Kind]: "Tuple", type: "array", items: types, additionalItems: false, minItems: types.length, maxItems: types.length } : { [Kind]: "Tuple", type: "array", minItems: types.length, maxItems: types.length }, options);
 }
 var init_tuple = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/tuple/tuple.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/tuple/tuple.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/tuple/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/tuple/index.mjs
 var init_tuple2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/tuple/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/tuple/index.mjs"() {
     init_tuple();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/mapped/mapped.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/mapped/mapped.mjs
 function FromMappedResult3(K, P) {
   return K in P ? FromSchemaType(K, P[K]) : MappedResult(P);
 }
@@ -9086,7 +9086,7 @@ function Mapped(key, map, options) {
   return Object2(R, options);
 }
 var init_mapped = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/mapped/mapped.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/mapped/mapped.mjs"() {
     init_symbols2();
     init_discard2();
     init_array2();
@@ -9109,16 +9109,16 @@ var init_mapped = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/mapped/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/mapped/index.mjs
 var init_mapped2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/mapped/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/mapped/index.mjs"() {
     init_mapped_key();
     init_mapped_result();
     init_mapped();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/optional/optional.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/optional/optional.mjs
 function RemoveOptional(schema) {
   return CreateType(Discard(schema, [OptionalKind]));
 }
@@ -9133,7 +9133,7 @@ function Optional(schema, enable) {
   return IsMappedResult(schema) ? OptionalFromMappedResult(schema, F) : OptionalWithFlag(schema, F);
 }
 var init_optional = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/optional/optional.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/optional/optional.mjs"() {
     init_type2();
     init_symbols2();
     init_discard2();
@@ -9142,7 +9142,7 @@ var init_optional = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/optional/optional-from-mapped-result.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/optional/optional-from-mapped-result.mjs
 function FromProperties4(P, F) {
   const Acc = {};
   for (const K2 of globalThis.Object.getOwnPropertyNames(P))
@@ -9157,35 +9157,35 @@ function OptionalFromMappedResult(R, F) {
   return MappedResult(P);
 }
 var init_optional_from_mapped_result = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/optional/optional-from-mapped-result.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/optional/optional-from-mapped-result.mjs"() {
     init_mapped2();
     init_optional();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/optional/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/optional/index.mjs
 var init_optional2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/optional/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/optional/index.mjs"() {
     init_optional_from_mapped_result();
     init_optional();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/intersect-create.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/intersect-create.mjs
 function IntersectCreate(T, options = {}) {
   const allObjects = T.every((schema) => IsObject3(schema));
   const clonedUnevaluatedProperties = IsSchema(options.unevaluatedProperties) ? { unevaluatedProperties: options.unevaluatedProperties } : {};
   return CreateType(options.unevaluatedProperties === false || IsSchema(options.unevaluatedProperties) || allObjects ? { ...clonedUnevaluatedProperties, [Kind]: "Intersect", type: "object", allOf: T } : { ...clonedUnevaluatedProperties, [Kind]: "Intersect", allOf: T }, options);
 }
 var init_intersect_create = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/intersect-create.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/intersect-create.mjs"() {
     init_type2();
     init_symbols2();
     init_kind();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/intersect-evaluated.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/intersect-evaluated.mjs
 function IsIntersectOptional(types) {
   return types.every((left) => IsOptional(left));
 }
@@ -9208,7 +9208,7 @@ function IntersectEvaluated(types, options = {}) {
   return ResolveIntersect(types, options);
 }
 var init_intersect_evaluated = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/intersect-evaluated.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/intersect-evaluated.mjs"() {
     init_symbols2();
     init_type2();
     init_discard2();
@@ -9219,13 +9219,13 @@ var init_intersect_evaluated = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/intersect-type.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/intersect-type.mjs
 var init_intersect_type = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/intersect-type.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/intersect-type.mjs"() {
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/intersect.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/intersect.mjs
 function Intersect(types, options) {
   if (types.length === 1)
     return CreateType(types[0], options);
@@ -9236,7 +9236,7 @@ function Intersect(types, options) {
   return IntersectCreate(types, options);
 }
 var init_intersect = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/intersect.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/intersect.mjs"() {
     init_type2();
     init_never2();
     init_intersect_create();
@@ -9244,16 +9244,16 @@ var init_intersect = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/index.mjs
 var init_intersect2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/index.mjs"() {
     init_intersect_evaluated();
     init_intersect_type();
     init_intersect();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/ref/ref.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/ref/ref.mjs
 function Ref(...args) {
   const [$ref, options] = typeof args[0] === "string" ? [args[0], args[1]] : [args[0].$id, args[1]];
   if (typeof $ref !== "string")
@@ -9261,21 +9261,21 @@ function Ref(...args) {
   return CreateType({ [Kind]: "Ref", $ref }, options);
 }
 var init_ref = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/ref/ref.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/ref/ref.mjs"() {
     init_error2();
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/ref/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/ref/index.mjs
 var init_ref2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/ref/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/ref/index.mjs"() {
     init_ref();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/awaited/awaited.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/awaited/awaited.mjs
 function FromComputed(target, parameters) {
   return Computed("Awaited", [Computed(target, parameters)]);
 }
@@ -9298,7 +9298,7 @@ function Awaited(type, options) {
   return CreateType(IsComputed(type) ? FromComputed(type.target, type.parameters) : IsIntersect(type) ? FromIntersect2(type.allOf) : IsUnion(type) ? FromUnion4(type.anyOf) : IsPromise(type) ? FromPromise(type.item) : IsRef(type) ? FromRef(type.$ref) : type, options);
 }
 var init_awaited = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/awaited/awaited.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/awaited/awaited.mjs"() {
     init_type2();
     init_computed2();
     init_intersect2();
@@ -9308,14 +9308,14 @@ var init_awaited = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/awaited/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/awaited/index.mjs
 var init_awaited2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/awaited/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/awaited/index.mjs"() {
     init_awaited();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/keyof-property-keys.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/keyof-property-keys.mjs
 function FromRest4(types) {
   const result = [];
   for (const L of types)
@@ -9354,14 +9354,14 @@ function KeyOfPropertyKeys(type) {
 }
 var includePatternProperties;
 var init_keyof_property_keys = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/keyof-property-keys.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/keyof-property-keys.mjs"() {
     init_sets();
     init_kind();
     includePatternProperties = false;
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/keyof.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/keyof.mjs
 function FromComputed2(target, parameters) {
   return Computed("KeyOf", [Computed(target, parameters)]);
 }
@@ -9381,7 +9381,7 @@ function KeyOf(type, options) {
   return IsComputed(type) ? FromComputed2(type.target, type.parameters) : IsRef(type) ? FromRef2(type.$ref) : IsMappedResult(type) ? KeyOfFromMappedResult(type, options) : KeyOfFromType(type, options);
 }
 var init_keyof = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/keyof.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/keyof.mjs"() {
     init_type2();
     init_literal2();
     init_number2();
@@ -9394,7 +9394,7 @@ var init_keyof = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/keyof-from-mapped-result.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/keyof-from-mapped-result.mjs
 function FromProperties6(properties, options) {
   const result = {};
   for (const K2 of globalThis.Object.getOwnPropertyNames(properties))
@@ -9409,22 +9409,22 @@ function KeyOfFromMappedResult(mappedResult, options) {
   return MappedResult(properties);
 }
 var init_keyof_from_mapped_result = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/keyof-from-mapped-result.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/keyof-from-mapped-result.mjs"() {
     init_mapped2();
     init_keyof();
     init_value2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/keyof-property-entries.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/keyof-property-entries.mjs
 var init_keyof_property_entries = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/keyof-property-entries.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/keyof-property-entries.mjs"() {
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/index.mjs
 var init_keyof2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/index.mjs"() {
     init_keyof_from_mapped_result();
     init_keyof_property_entries();
     init_keyof_property_keys();
@@ -9432,7 +9432,7 @@ var init_keyof2 = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/composite/composite.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/composite/composite.mjs
 function CompositeKeys(T) {
   const Acc = [];
   for (const L of T)
@@ -9462,7 +9462,7 @@ function Composite(T, options) {
   return R;
 }
 var init_composite = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/composite/composite.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/composite/composite.mjs"() {
     init_intersect2();
     init_indexed2();
     init_keyof2();
@@ -9472,122 +9472,122 @@ var init_composite = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/composite/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/composite/index.mjs
 var init_composite2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/composite/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/composite/index.mjs"() {
     init_composite();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/date/date.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/date/date.mjs
 function Date2(options) {
   return CreateType({ [Kind]: "Date", type: "Date" }, options);
 }
 var init_date = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/date/date.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/date/date.mjs"() {
     init_symbols2();
     init_type2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/date/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/date/index.mjs
 var init_date2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/date/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/date/index.mjs"() {
     init_date();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/null/null.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/null/null.mjs
 function Null(options) {
   return CreateType({ [Kind]: "Null", type: "null" }, options);
 }
 var init_null = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/null/null.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/null/null.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/null/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/null/index.mjs
 var init_null2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/null/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/null/index.mjs"() {
     init_null();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/symbol/symbol.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/symbol/symbol.mjs
 function Symbol2(options) {
   return CreateType({ [Kind]: "Symbol", type: "symbol" }, options);
 }
 var init_symbol = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/symbol/symbol.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/symbol/symbol.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/symbol/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/symbol/index.mjs
 var init_symbol2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/symbol/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/symbol/index.mjs"() {
     init_symbol();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/undefined/undefined.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/undefined/undefined.mjs
 function Undefined(options) {
   return CreateType({ [Kind]: "Undefined", type: "undefined" }, options);
 }
 var init_undefined = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/undefined/undefined.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/undefined/undefined.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/undefined/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/undefined/index.mjs
 var init_undefined2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/undefined/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/undefined/index.mjs"() {
     init_undefined();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/uint8array/uint8array.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/uint8array/uint8array.mjs
 function Uint8Array2(options) {
   return CreateType({ [Kind]: "Uint8Array", type: "Uint8Array" }, options);
 }
 var init_uint8array = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/uint8array/uint8array.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/uint8array/uint8array.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/uint8array/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/uint8array/index.mjs
 var init_uint8array2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/uint8array/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/uint8array/index.mjs"() {
     init_uint8array();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/unknown/unknown.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/unknown/unknown.mjs
 function Unknown(options) {
   return CreateType({ [Kind]: "Unknown" }, options);
 }
 var init_unknown = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/unknown/unknown.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/unknown/unknown.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/unknown/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/unknown/index.mjs
 var init_unknown2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/unknown/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/unknown/index.mjs"() {
     init_unknown();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/const/const.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/const/const.mjs
 function FromArray3(T) {
   return T.map((L) => FromValue(L, false));
 }
@@ -9607,7 +9607,7 @@ function Const(T, options) {
   return CreateType(FromValue(T, true), options);
 }
 var init_const = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/const/const.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/const/const.mjs"() {
     init_any2();
     init_bigint2();
     init_date2();
@@ -9626,33 +9626,33 @@ var init_const = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/const/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/const/index.mjs
 var init_const2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/const/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/const/index.mjs"() {
     init_const();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/constructor-parameters/constructor-parameters.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/constructor-parameters/constructor-parameters.mjs
 function ConstructorParameters(schema, options) {
   return IsConstructor(schema) ? Tuple(schema.parameters, options) : Never(options);
 }
 var init_constructor_parameters = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/constructor-parameters/constructor-parameters.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/constructor-parameters/constructor-parameters.mjs"() {
     init_tuple2();
     init_never2();
     init_kind();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/constructor-parameters/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/constructor-parameters/index.mjs
 var init_constructor_parameters2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/constructor-parameters/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/constructor-parameters/index.mjs"() {
     init_constructor_parameters();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/enum/enum.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/enum/enum.mjs
 function Enum(item, options) {
   if (IsUndefined(item))
     throw new Error("Enum undefined or empty");
@@ -9662,7 +9662,7 @@ function Enum(item, options) {
   return Union(anyOf, { ...options, [Hint]: "Enum" });
 }
 var init_enum = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/enum/enum.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/enum/enum.mjs"() {
     init_literal2();
     init_symbols2();
     init_union2();
@@ -9670,14 +9670,14 @@ var init_enum = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/enum/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/enum/index.mjs
 var init_enum2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/enum/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/enum/index.mjs"() {
     init_enum();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends-check.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends-check.mjs
 function IntoBooleanResult(result) {
   return result === ExtendsResult.False ? result : ExtendsResult.True;
 }
@@ -9921,7 +9921,7 @@ function ExtendsCheck(left, right) {
 }
 var ExtendsResolverError, ExtendsResult;
 var init_extends_check = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends-check.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends-check.mjs"() {
     init_any2();
     init_function2();
     init_number2();
@@ -9942,7 +9942,7 @@ var init_extends_check = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends-from-mapped-result.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends-from-mapped-result.mjs
 function FromProperties8(P, Right, True, False, options) {
   const Acc = {};
   for (const K2 of globalThis.Object.getOwnPropertyNames(P))
@@ -9957,14 +9957,14 @@ function ExtendsFromMappedResult(Left, Right, True, False, options) {
   return MappedResult(P);
 }
 var init_extends_from_mapped_result = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends-from-mapped-result.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends-from-mapped-result.mjs"() {
     init_mapped2();
     init_extends();
     init_value2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends.mjs
 function ExtendsResolve(left, right, trueType, falseType) {
   const R = ExtendsCheck(left, right);
   return R === ExtendsResult.Union ? Union([trueType, falseType]) : R === ExtendsResult.True ? trueType : falseType;
@@ -9973,7 +9973,7 @@ function Extends(L, R, T, F, options) {
   return IsMappedResult(L) ? ExtendsFromMappedResult(L, R, T, F, options) : IsMappedKey(L) ? CreateType(ExtendsFromMappedKey(L, R, T, F, options)) : CreateType(ExtendsResolve(L, R, T, F), options);
 }
 var init_extends = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends.mjs"() {
     init_type2();
     init_union2();
     init_extends_check();
@@ -9983,7 +9983,7 @@ var init_extends = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends-from-mapped-key.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends-from-mapped-key.mjs
 function FromPropertyKey(K, U, L, R, options) {
   return {
     [K]: Extends(Literal(K), U, L, R, Clone(options))
@@ -10002,7 +10002,7 @@ function ExtendsFromMappedKey(T, U, L, R, options) {
   return MappedResult(P);
 }
 var init_extends_from_mapped_key = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends-from-mapped-key.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends-from-mapped-key.mjs"() {
     init_mapped2();
     init_literal2();
     init_extends();
@@ -10010,15 +10010,15 @@ var init_extends_from_mapped_key = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends-undefined.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends-undefined.mjs
 var init_extends_undefined = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends-undefined.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends-undefined.mjs"() {
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/index.mjs
 var init_extends2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/index.mjs"() {
     init_extends_check();
     init_extends_from_mapped_key();
     init_extends_from_mapped_result();
@@ -10027,18 +10027,18 @@ var init_extends2 = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/exclude/exclude-from-template-literal.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/exclude/exclude-from-template-literal.mjs
 function ExcludeFromTemplateLiteral(L, R) {
   return Exclude(TemplateLiteralToUnion(L), R);
 }
 var init_exclude_from_template_literal = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/exclude/exclude-from-template-literal.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/exclude/exclude-from-template-literal.mjs"() {
     init_exclude();
     init_template_literal2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/exclude/exclude.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/exclude/exclude.mjs
 function ExcludeRest(L, R) {
   const excluded = L.filter((inner) => ExtendsCheck(inner, R) === ExtendsResult.False);
   return excluded.length === 1 ? excluded[0] : Union(excluded);
@@ -10051,7 +10051,7 @@ function Exclude(L, R, options = {}) {
   return CreateType(IsUnion(L) ? ExcludeRest(L.anyOf, R) : ExtendsCheck(L, R) !== ExtendsResult.False ? Never() : L, options);
 }
 var init_exclude = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/exclude/exclude.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/exclude/exclude.mjs"() {
     init_type2();
     init_union2();
     init_never2();
@@ -10062,7 +10062,7 @@ var init_exclude = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/exclude/exclude-from-mapped-result.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/exclude/exclude-from-mapped-result.mjs
 function FromProperties9(P, U) {
   const Acc = {};
   for (const K2 of globalThis.Object.getOwnPropertyNames(P))
@@ -10077,33 +10077,33 @@ function ExcludeFromMappedResult(R, T) {
   return MappedResult(P);
 }
 var init_exclude_from_mapped_result = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/exclude/exclude-from-mapped-result.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/exclude/exclude-from-mapped-result.mjs"() {
     init_mapped2();
     init_exclude();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/exclude/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/exclude/index.mjs
 var init_exclude2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/exclude/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/exclude/index.mjs"() {
     init_exclude_from_mapped_result();
     init_exclude_from_template_literal();
     init_exclude();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extract/extract-from-template-literal.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extract/extract-from-template-literal.mjs
 function ExtractFromTemplateLiteral(L, R) {
   return Extract(TemplateLiteralToUnion(L), R);
 }
 var init_extract_from_template_literal = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extract/extract-from-template-literal.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extract/extract-from-template-literal.mjs"() {
     init_extract();
     init_template_literal2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extract/extract.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extract/extract.mjs
 function ExtractRest(L, R) {
   const extracted = L.filter((inner) => ExtendsCheck(inner, R) !== ExtendsResult.False);
   return extracted.length === 1 ? extracted[0] : Union(extracted);
@@ -10116,7 +10116,7 @@ function Extract(L, R, options) {
   return CreateType(IsUnion(L) ? ExtractRest(L.anyOf, R) : ExtendsCheck(L, R) !== ExtendsResult.False ? L : Never(), options);
 }
 var init_extract = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extract/extract.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extract/extract.mjs"() {
     init_type2();
     init_union2();
     init_never2();
@@ -10127,7 +10127,7 @@ var init_extract = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extract/extract-from-mapped-result.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extract/extract-from-mapped-result.mjs
 function FromProperties10(P, T) {
   const Acc = {};
   for (const K2 of globalThis.Object.getOwnPropertyNames(P))
@@ -10142,59 +10142,59 @@ function ExtractFromMappedResult(R, T) {
   return MappedResult(P);
 }
 var init_extract_from_mapped_result = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extract/extract-from-mapped-result.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extract/extract-from-mapped-result.mjs"() {
     init_mapped2();
     init_extract();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extract/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extract/index.mjs
 var init_extract2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extract/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extract/index.mjs"() {
     init_extract_from_mapped_result();
     init_extract_from_template_literal();
     init_extract();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/instance-type/instance-type.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/instance-type/instance-type.mjs
 function InstanceType(schema, options) {
   return IsConstructor(schema) ? CreateType(schema.returns, options) : Never(options);
 }
 var init_instance_type = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/instance-type/instance-type.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/instance-type/instance-type.mjs"() {
     init_type2();
     init_never2();
     init_kind();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/instance-type/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/instance-type/index.mjs
 var init_instance_type2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/instance-type/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/instance-type/index.mjs"() {
     init_instance_type();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly-optional/readonly-optional.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly-optional/readonly-optional.mjs
 function ReadonlyOptional(schema) {
   return Readonly(Optional(schema));
 }
 var init_readonly_optional = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly-optional/readonly-optional.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly-optional/readonly-optional.mjs"() {
     init_readonly2();
     init_optional2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly-optional/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly-optional/index.mjs
 var init_readonly_optional2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly-optional/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly-optional/index.mjs"() {
     init_readonly_optional();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/record/record.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/record/record.mjs
 function RecordCreateFromPattern(pattern, T, options) {
   return CreateType({ [Kind]: "Record", type: "object", patternProperties: { [pattern]: T } }, options);
 }
@@ -10249,7 +10249,7 @@ function RecordValue2(type) {
   return type.patternProperties[RecordPattern(type)];
 }
 var init_record = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/record/record.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/record/record.mjs"() {
     init_type2();
     init_symbols2();
     init_never2();
@@ -10265,14 +10265,14 @@ var init_record = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/record/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/record/index.mjs
 var init_record2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/record/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/record/index.mjs"() {
     init_record();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/instantiate/instantiate.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/instantiate/instantiate.mjs
 function FromConstructor2(args, type) {
   type.parameters = FromTypes(args, type.parameters);
   type.returns = FromType(args, type.returns);
@@ -10347,7 +10347,7 @@ function Instantiate(type, args) {
   return FromType(args, CloneType(type));
 }
 var init_instantiate = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/instantiate/instantiate.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/instantiate/instantiate.mjs"() {
     init_type();
     init_unknown2();
     init_readonly_optional2();
@@ -10360,32 +10360,32 @@ var init_instantiate = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/instantiate/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/instantiate/index.mjs
 var init_instantiate2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/instantiate/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/instantiate/index.mjs"() {
     init_instantiate();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/integer/integer.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/integer/integer.mjs
 function Integer(options) {
   return CreateType({ [Kind]: "Integer", type: "integer" }, options);
 }
 var init_integer = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/integer/integer.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/integer/integer.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/integer/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/integer/index.mjs
 var init_integer2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/integer/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/integer/index.mjs"() {
     init_integer();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/intrinsic-from-mapped-key.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/intrinsic-from-mapped-key.mjs
 function MappedIntrinsicPropertyKey(K, M, options) {
   return {
     [K]: Intrinsic(Literal(K), M, Clone(options))
@@ -10405,7 +10405,7 @@ function IntrinsicFromMappedKey(T, M, options) {
   return MappedResult(P);
 }
 var init_intrinsic_from_mapped_key = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/intrinsic-from-mapped-key.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/intrinsic-from-mapped-key.mjs"() {
     init_mapped2();
     init_intrinsic();
     init_literal2();
@@ -10413,7 +10413,7 @@ var init_intrinsic_from_mapped_key = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/intrinsic.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/intrinsic.mjs
 function ApplyUncapitalize(value) {
   const [first, rest] = [value.slice(0, 1), value.slice(1)];
   return [first.toLowerCase(), rest].join("");
@@ -10458,7 +10458,7 @@ function Intrinsic(schema, mode, options = {}) {
   );
 }
 var init_intrinsic = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/intrinsic.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/intrinsic.mjs"() {
     init_type2();
     init_template_literal2();
     init_intrinsic_from_mapped_key();
@@ -10468,49 +10468,49 @@ var init_intrinsic = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/capitalize.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/capitalize.mjs
 function Capitalize(T, options = {}) {
   return Intrinsic(T, "Capitalize", options);
 }
 var init_capitalize = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/capitalize.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/capitalize.mjs"() {
     init_intrinsic();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/lowercase.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/lowercase.mjs
 function Lowercase(T, options = {}) {
   return Intrinsic(T, "Lowercase", options);
 }
 var init_lowercase = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/lowercase.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/lowercase.mjs"() {
     init_intrinsic();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/uncapitalize.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/uncapitalize.mjs
 function Uncapitalize(T, options = {}) {
   return Intrinsic(T, "Uncapitalize", options);
 }
 var init_uncapitalize = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/uncapitalize.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/uncapitalize.mjs"() {
     init_intrinsic();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/uppercase.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/uppercase.mjs
 function Uppercase(T, options = {}) {
   return Intrinsic(T, "Uppercase", options);
 }
 var init_uppercase = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/uppercase.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/uppercase.mjs"() {
     init_intrinsic();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/index.mjs
 var init_intrinsic2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intrinsic/index.mjs"() {
     init_capitalize();
     init_intrinsic_from_mapped_key();
     init_intrinsic();
@@ -10520,7 +10520,7 @@ var init_intrinsic2 = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/omit/omit-from-mapped-result.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/omit/omit-from-mapped-result.mjs
 function FromProperties12(properties, propertyKeys, options) {
   const result = {};
   for (const K2 of globalThis.Object.getOwnPropertyNames(properties))
@@ -10535,14 +10535,14 @@ function OmitFromMappedResult(mappedResult, propertyKeys, options) {
   return MappedResult(properties);
 }
 var init_omit_from_mapped_result = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/omit/omit-from-mapped-result.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/omit/omit-from-mapped-result.mjs"() {
     init_mapped2();
     init_omit();
     init_value2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/omit/omit.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/omit/omit.mjs
 function FromIntersect6(types, propertyKeys) {
   return types.map((type) => OmitResolve(type, propertyKeys));
 }
@@ -10576,7 +10576,7 @@ function Omit(type, key, options) {
   return IsMappedResult(type) ? OmitFromMappedResult(type, propertyKeys, options) : IsMappedKey(key) ? OmitFromMappedKey(type, key, options) : isTypeRef && isKeyRef ? Computed("Omit", [type, typeKey], options) : !isTypeRef && isKeyRef ? Computed("Omit", [type, typeKey], options) : isTypeRef && !isKeyRef ? Computed("Omit", [type, typeKey], options) : CreateType({ ...OmitResolve(type, propertyKeys), ...options });
 }
 var init_omit = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/omit/omit.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/omit/omit.mjs"() {
     init_type2();
     init_discard();
     init_symbols();
@@ -10593,7 +10593,7 @@ var init_omit = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/omit/omit-from-mapped-key.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/omit/omit-from-mapped-key.mjs
 function FromPropertyKey2(type, key, options) {
   return { [key]: Omit(type, [key], Clone(options)) };
 }
@@ -10610,23 +10610,23 @@ function OmitFromMappedKey(type, mappedKey, options) {
   return MappedResult(properties);
 }
 var init_omit_from_mapped_key = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/omit/omit-from-mapped-key.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/omit/omit-from-mapped-key.mjs"() {
     init_mapped2();
     init_omit();
     init_value2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/omit/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/omit/index.mjs
 var init_omit2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/omit/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/omit/index.mjs"() {
     init_omit_from_mapped_key();
     init_omit_from_mapped_result();
     init_omit();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/pick/pick-from-mapped-result.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/pick/pick-from-mapped-result.mjs
 function FromProperties14(properties, propertyKeys, options) {
   const result = {};
   for (const K2 of globalThis.Object.getOwnPropertyNames(properties))
@@ -10641,14 +10641,14 @@ function PickFromMappedResult(mappedResult, propertyKeys, options) {
   return MappedResult(properties);
 }
 var init_pick_from_mapped_result = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/pick/pick-from-mapped-result.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/pick/pick-from-mapped-result.mjs"() {
     init_mapped2();
     init_pick();
     init_value2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/pick/pick.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/pick/pick.mjs
 function FromIntersect7(types, propertyKeys) {
   return types.map((type) => PickResolve(type, propertyKeys));
 }
@@ -10682,7 +10682,7 @@ function Pick(type, key, options) {
   return IsMappedResult(type) ? PickFromMappedResult(type, propertyKeys, options) : IsMappedKey(key) ? PickFromMappedKey(type, key, options) : isTypeRef && isKeyRef ? Computed("Pick", [type, typeKey], options) : !isTypeRef && isKeyRef ? Computed("Pick", [type, typeKey], options) : isTypeRef && !isKeyRef ? Computed("Pick", [type, typeKey], options) : CreateType({ ...PickResolve(type, propertyKeys), ...options });
 }
 var init_pick = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/pick/pick.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/pick/pick.mjs"() {
     init_type2();
     init_discard();
     init_computed2();
@@ -10699,7 +10699,7 @@ var init_pick = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/pick/pick-from-mapped-key.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/pick/pick-from-mapped-key.mjs
 function FromPropertyKey3(type, key, options) {
   return {
     [key]: Pick(type, [key], Clone(options))
@@ -10718,23 +10718,23 @@ function PickFromMappedKey(type, mappedKey, options) {
   return MappedResult(properties);
 }
 var init_pick_from_mapped_key = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/pick/pick-from-mapped-key.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/pick/pick-from-mapped-key.mjs"() {
     init_mapped2();
     init_pick();
     init_value2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/pick/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/pick/index.mjs
 var init_pick2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/pick/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/pick/index.mjs"() {
     init_pick_from_mapped_key();
     init_pick_from_mapped_result();
     init_pick();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/partial/partial.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/partial/partial.mjs
 function FromComputed3(target, parameters) {
   return Computed("Partial", [Computed(target, parameters)]);
 }
@@ -10775,7 +10775,7 @@ function Partial(type, options) {
   }
 }
 var init_partial = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/partial/partial.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/partial/partial.mjs"() {
     init_type2();
     init_computed2();
     init_optional2();
@@ -10790,7 +10790,7 @@ var init_partial = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/partial/partial-from-mapped-result.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/partial/partial-from-mapped-result.mjs
 function FromProperties17(K, options) {
   const Acc = {};
   for (const K2 of globalThis.Object.getOwnPropertyNames(K))
@@ -10805,22 +10805,22 @@ function PartialFromMappedResult(R, options) {
   return MappedResult(P);
 }
 var init_partial_from_mapped_result = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/partial/partial-from-mapped-result.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/partial/partial-from-mapped-result.mjs"() {
     init_mapped2();
     init_partial();
     init_value2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/partial/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/partial/index.mjs
 var init_partial2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/partial/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/partial/index.mjs"() {
     init_partial_from_mapped_result();
     init_partial();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/required/required.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/required/required.mjs
 function FromComputed4(target, parameters) {
   return Computed("Required", [Computed(target, parameters)]);
 }
@@ -10861,7 +10861,7 @@ function Required(type, options) {
   }
 }
 var init_required = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/required/required.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/required/required.mjs"() {
     init_type2();
     init_computed2();
     init_object2();
@@ -10875,7 +10875,7 @@ var init_required = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/required/required-from-mapped-result.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/required/required-from-mapped-result.mjs
 function FromProperties19(P, options) {
   const Acc = {};
   for (const K2 of globalThis.Object.getOwnPropertyNames(P))
@@ -10890,21 +10890,21 @@ function RequiredFromMappedResult(R, options) {
   return MappedResult(P);
 }
 var init_required_from_mapped_result = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/required/required-from-mapped-result.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/required/required-from-mapped-result.mjs"() {
     init_mapped2();
     init_required();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/required/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/required/index.mjs
 var init_required2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/required/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/required/index.mjs"() {
     init_required_from_mapped_result();
     init_required();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/module/compute.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/module/compute.mjs
 function DereferenceParameters(moduleProperties, types) {
   return types.map((type) => {
     return IsRef(type) ? Dereference(moduleProperties, type.$ref) : FromType2(moduleProperties, type);
@@ -11000,7 +11000,7 @@ function ComputeModuleProperties(moduleProperties) {
   }, {});
 }
 var init_compute = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/module/compute.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/module/compute.mjs"() {
     init_create();
     init_clone();
     init_discard2();
@@ -11027,13 +11027,13 @@ var init_compute = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/module/module.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/module/module.mjs
 function Module(properties) {
   return new TModule(properties);
 }
 var TModule;
 var init_module = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/module/module.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/module/module.mjs"() {
     init_create();
     init_symbols2();
     init_compute();
@@ -11058,51 +11058,51 @@ var init_module = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/module/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/module/index.mjs
 var init_module2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/module/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/module/index.mjs"() {
     init_module();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/not/not.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/not/not.mjs
 function Not(type, options) {
   return CreateType({ [Kind]: "Not", not: type }, options);
 }
 var init_not = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/not/not.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/not/not.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/not/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/not/index.mjs
 var init_not2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/not/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/not/index.mjs"() {
     init_not();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/parameters/parameters.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/parameters/parameters.mjs
 function Parameters(schema, options) {
   return IsFunction2(schema) ? Tuple(schema.parameters, options) : Never();
 }
 var init_parameters = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/parameters/parameters.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/parameters/parameters.mjs"() {
     init_tuple2();
     init_never2();
     init_kind();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/parameters/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/parameters/index.mjs
 var init_parameters2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/parameters/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/parameters/index.mjs"() {
     init_parameters();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/recursive/recursive.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/recursive/recursive.mjs
 function Recursive(callback, options = {}) {
   if (IsUndefined(options.$id))
     options.$id = `T${Ordinal++}`;
@@ -11112,7 +11112,7 @@ function Recursive(callback, options = {}) {
 }
 var Ordinal;
 var init_recursive = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/recursive/recursive.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/recursive/recursive.mjs"() {
     init_type();
     init_type2();
     init_value();
@@ -11121,34 +11121,34 @@ var init_recursive = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/recursive/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/recursive/index.mjs
 var init_recursive2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/recursive/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/recursive/index.mjs"() {
     init_recursive();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/regexp/regexp.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/regexp/regexp.mjs
 function RegExp2(unresolved, options) {
   const expr = IsString(unresolved) ? new globalThis.RegExp(unresolved) : unresolved;
   return CreateType({ [Kind]: "RegExp", type: "RegExp", source: expr.source, flags: expr.flags }, options);
 }
 var init_regexp = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/regexp/regexp.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/regexp/regexp.mjs"() {
     init_type2();
     init_value();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/regexp/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/regexp/index.mjs
 var init_regexp2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/regexp/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/regexp/index.mjs"() {
     init_regexp();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/rest/rest.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/rest/rest.mjs
 function RestResolve(T) {
   return IsIntersect(T) ? T.allOf : IsUnion(T) ? T.anyOf : IsTuple(T) ? T.items ?? [] : [];
 }
@@ -11156,77 +11156,77 @@ function Rest(T) {
   return RestResolve(T);
 }
 var init_rest = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/rest/rest.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/rest/rest.mjs"() {
     init_kind();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/rest/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/rest/index.mjs
 var init_rest2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/rest/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/rest/index.mjs"() {
     init_rest();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/return-type/return-type.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/return-type/return-type.mjs
 function ReturnType(schema, options) {
   return IsFunction2(schema) ? CreateType(schema.returns, options) : Never(options);
 }
 var init_return_type = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/return-type/return-type.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/return-type/return-type.mjs"() {
     init_type2();
     init_never2();
     init_kind();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/return-type/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/return-type/index.mjs
 var init_return_type2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/return-type/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/return-type/index.mjs"() {
     init_return_type();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/schema/anyschema.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/schema/anyschema.mjs
 var init_anyschema = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/schema/anyschema.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/schema/anyschema.mjs"() {
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/schema/schema.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/schema/schema.mjs
 var init_schema = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/schema/schema.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/schema/schema.mjs"() {
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/schema/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/schema/index.mjs
 var init_schema2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/schema/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/schema/index.mjs"() {
     init_anyschema();
     init_schema();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/static/static.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/static/static.mjs
 var init_static = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/static/static.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/static/static.mjs"() {
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/static/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/static/index.mjs
 var init_static2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/static/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/static/index.mjs"() {
     init_static();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/transform/transform.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/transform/transform.mjs
 function Transform(schema) {
   return new TransformDecodeBuilder(schema);
 }
 var TransformDecodeBuilder, TransformEncodeBuilder;
 var init_transform = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/transform/transform.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/transform/transform.mjs"() {
     init_symbols2();
     init_kind();
     TransformDecodeBuilder = class {
@@ -11259,50 +11259,50 @@ var init_transform = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/transform/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/transform/index.mjs
 var init_transform2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/transform/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/transform/index.mjs"() {
     init_transform();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/unsafe/unsafe.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/unsafe/unsafe.mjs
 function Unsafe(options = {}) {
   return CreateType({ [Kind]: options[Kind] ?? "Unsafe" }, options);
 }
 var init_unsafe = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/unsafe/unsafe.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/unsafe/unsafe.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/unsafe/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/unsafe/index.mjs
 var init_unsafe2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/unsafe/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/unsafe/index.mjs"() {
     init_unsafe();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/void/void.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/void/void.mjs
 function Void(options) {
   return CreateType({ [Kind]: "Void", type: "void" }, options);
 }
 var init_void = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/void/void.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/void/void.mjs"() {
     init_type2();
     init_symbols2();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/void/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/void/index.mjs
 var init_void2 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/void/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/void/index.mjs"() {
     init_void();
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/type/type.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/type/type.mjs
 var type_exports3 = {};
 __export(type_exports3, {
   Any: () => Any,
@@ -11369,7 +11369,7 @@ __export(type_exports3, {
   Void: () => Void
 });
 var init_type5 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/type/type.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/type/type.mjs"() {
     init_any2();
     init_argument2();
     init_array2();
@@ -11432,18 +11432,18 @@ var init_type5 = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/type/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/type/index.mjs
 var Type;
 var init_type6 = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/type/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/type/index.mjs"() {
     init_type5();
     Type = type_exports3;
   }
 });
 
-// ../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/index.mjs
+// node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/index.mjs
 var init_esm = __esm({
-  "../../node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/index.mjs"() {
+  "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/index.mjs"() {
     init_clone();
     init_create();
     init_error2();
@@ -11518,10 +11518,10 @@ var init_esm = __esm({
   }
 });
 
-// ../contracts/src/schemas.ts
+// packages/contracts/src/schemas.ts
 var FORMAT_VERSION, IdentifierSchema, JavaScriptIdentifierSchema, ComponentIdSchema, NodeIdSchema, SymbolIdSchema, ValueTypeSchema, ValueShapeSchema, EventSignatureSchema, InstancePropValueTypeSchema, InstancePropSpecSchema, NormalizedEventSourceSchema, InstanceEventSpecSchema, LiteralValueSchema, ValueExpressionSchema, EventArgumentMappingSchema, LengthSchema, SpacingSchema, StylePropertiesSchema, StyleDeclarationSchema, ElementNodeSchema, TextNodeSchema, ExpressionNodeSchema, FragmentNodeSchema, IfNodeSchema, RepeatNodeSchema, SlotNodeSchema, UiNodeSchema, SymbolDeclarationSchema, PublicPropSchema, UiDocumentSchema, SrijikaProjectSchema;
 var init_schemas = __esm({
-  "../contracts/src/schemas.ts"() {
+  "packages/contracts/src/schemas.ts"() {
     "use strict";
     init_esm();
     FORMAT_VERSION = 1;
@@ -12138,7 +12138,7 @@ var init_schemas = __esm({
   }
 });
 
-// ../contracts/src/factories.ts
+// packages/contracts/src/factories.ts
 function createElementNode(id, componentId, name2, overrides = {}) {
   return {
     kind: "element",
@@ -12158,7 +12158,7 @@ function createElementNode(id, componentId, name2, overrides = {}) {
 }
 var literal2, visibleExpression, defaultStyle;
 var init_factories = __esm({
-  "../contracts/src/factories.ts"() {
+  "packages/contracts/src/factories.ts"() {
     "use strict";
     init_schemas();
     literal2 = (value) => ({
@@ -12172,7 +12172,7 @@ var init_factories = __esm({
   }
 });
 
-// ../contracts/src/instance-extensions.ts
+// packages/contracts/src/instance-extensions.ts
 function normalizedInstanceEventPort(eventName) {
   return portsByName.get(eventName);
 }
@@ -12187,7 +12187,7 @@ function createInstanceEventSpec(eventName) {
 }
 var noPayload, stringPayload, keyPayload, NORMALIZED_INSTANCE_EVENT_PORTS, portsByName;
 var init_instance_extensions = __esm({
-  "../contracts/src/instance-extensions.ts"() {
+  "packages/contracts/src/instance-extensions.ts"() {
     "use strict";
     noPayload = () => ({ payload: null });
     stringPayload = () => ({
@@ -12259,24 +12259,24 @@ var init_instance_extensions = __esm({
   }
 });
 
-// ../contracts/src/page-definition.ts
+// packages/contracts/src/page-definition.ts
 var init_page_definition = __esm({
-  "../contracts/src/page-definition.ts"() {
+  "packages/contracts/src/page-definition.ts"() {
     "use strict";
   }
 });
 
-// ../contracts/src/repetition.ts
+// packages/contracts/src/repetition.ts
 var init_repetition = __esm({
-  "../contracts/src/repetition.ts"() {
+  "packages/contracts/src/repetition.ts"() {
     "use strict";
   }
 });
 
-// ../contracts/src/responsive.ts
+// packages/contracts/src/responsive.ts
 var SRIJIKA_NAMED_BREAKPOINTS, NAMED_BREAKPOINT_ALIASES;
 var init_responsive = __esm({
-  "../contracts/src/responsive.ts"() {
+  "packages/contracts/src/responsive.ts"() {
     "use strict";
     SRIJIKA_NAMED_BREAKPOINTS = {
       mobile: { kind: "max", width: 639 },
@@ -12293,17 +12293,17 @@ var init_responsive = __esm({
   }
 });
 
-// ../contracts/src/validation.ts
+// packages/contracts/src/validation.ts
 var init_validation = __esm({
-  "../contracts/src/validation.ts"() {
+  "packages/contracts/src/validation.ts"() {
     "use strict";
     init_schemas();
   }
 });
 
-// ../contracts/src/index.ts
+// packages/contracts/src/index.ts
 var init_src = __esm({
-  "../contracts/src/index.ts"() {
+  "packages/contracts/src/index.ts"() {
     "use strict";
     init_factories();
     init_instance_extensions();
@@ -12315,23 +12315,23 @@ var init_src = __esm({
   }
 });
 
-// ../component-registry/src/compatibility.ts
+// packages/component-registry/src/compatibility.ts
 var init_compatibility = __esm({
-  "../component-registry/src/compatibility.ts"() {
+  "packages/component-registry/src/compatibility.ts"() {
     "use strict";
   }
 });
 
-// ../component-registry/src/analyzer.ts
+// packages/component-registry/src/analyzer.ts
 var init_analyzer = __esm({
-  "../component-registry/src/analyzer.ts"() {
+  "packages/component-registry/src/analyzer.ts"() {
     "use strict";
     init_src();
     init_compatibility();
   }
 });
 
-// ../component-registry/src/framework.ts
+// packages/component-registry/src/framework.ts
 function allowedPreviewProps(manifest) {
   const common = ["className", "style", "ariaLabel"];
   if (manifest.preview.kind === "container") {
@@ -12401,7 +12401,7 @@ function createFrameworkComponentRegistry(projectComponents = []) {
 }
 var SRIJIKA_NEXT_FRAMEWORK_ADAPTER, identifierPattern, componentIdPattern, packageSpecifierPattern, projectSpecifierPattern, MAX_ADAPTER_COMPONENTS, MAX_PROJECT_COMPONENTS, MAX_REGISTRY_COMPONENTS, MAX_PROPS, FrameworkComponentRegistry, nextLink, nextImage, NEXT_APP_ROUTER_ADAPTER_V1;
 var init_framework = __esm({
-  "../component-registry/src/framework.ts"() {
+  "packages/component-registry/src/framework.ts"() {
     "use strict";
     SRIJIKA_NEXT_FRAMEWORK_ADAPTER = "srijika.next-app-router";
     identifierPattern = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
@@ -12533,32 +12533,32 @@ var init_framework = __esm({
   }
 });
 
-// ../component-registry/src/types.ts
+// packages/component-registry/src/types.ts
 var init_types = __esm({
-  "../component-registry/src/types.ts"() {
+  "packages/component-registry/src/types.ts"() {
     "use strict";
   }
 });
 
-// ../component-registry/src/registry.ts
+// packages/component-registry/src/registry.ts
 var init_registry2 = __esm({
-  "../component-registry/src/registry.ts"() {
+  "packages/component-registry/src/registry.ts"() {
     "use strict";
     init_types();
   }
 });
 
-// ../component-registry/src/repetition.ts
+// packages/component-registry/src/repetition.ts
 var init_repetition2 = __esm({
-  "../component-registry/src/repetition.ts"() {
+  "packages/component-registry/src/repetition.ts"() {
     "use strict";
     init_src();
   }
 });
 
-// ../component-registry/src/index.ts
+// packages/component-registry/src/index.ts
 var init_src2 = __esm({
-  "../component-registry/src/index.ts"() {
+  "packages/component-registry/src/index.ts"() {
     "use strict";
     init_analyzer();
     init_compatibility();
@@ -12569,9 +12569,9 @@ var init_src2 = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/base64.js
+// node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/base64.js
 var require_base64 = __commonJS({
-  "../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/base64.js"(exports) {
+  "node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/base64.js"(exports) {
     var intToCharMap = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".split("");
     exports.encode = function(number3) {
       if (0 <= number3 && number3 < intToCharMap.length) {
@@ -12610,9 +12610,9 @@ var require_base64 = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/base64-vlq.js
+// node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/base64-vlq.js
 var require_base64_vlq = __commonJS({
-  "../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/base64-vlq.js"(exports) {
+  "node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/base64-vlq.js"(exports) {
     var base642 = require_base64();
     var VLQ_BASE_SHIFT = 5;
     var VLQ_BASE = 1 << VLQ_BASE_SHIFT;
@@ -12664,9 +12664,9 @@ var require_base64_vlq = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/util.js
+// node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/util.js
 var require_util2 = __commonJS({
-  "../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/util.js"(exports) {
+  "node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/util.js"(exports) {
     function getArg(aArgs, aName, aDefaultValue) {
       if (aName in aArgs) {
         return aArgs[aName];
@@ -12965,9 +12965,9 @@ var require_util2 = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/array-set.js
+// node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/array-set.js
 var require_array_set = __commonJS({
-  "../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/array-set.js"(exports) {
+  "node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/array-set.js"(exports) {
     var util2 = require_util2();
     var has = Object.prototype.hasOwnProperty;
     var hasNativeMap = typeof Map !== "undefined";
@@ -13035,9 +13035,9 @@ var require_array_set = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/mapping-list.js
+// node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/mapping-list.js
 var require_mapping_list = __commonJS({
-  "../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/mapping-list.js"(exports) {
+  "node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/mapping-list.js"(exports) {
     var util2 = require_util2();
     function generatedPositionAfter(mappingA, mappingB) {
       var lineA = mappingA.generatedLine;
@@ -13074,9 +13074,9 @@ var require_mapping_list = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/source-map-generator.js
+// node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/source-map-generator.js
 var require_source_map_generator = __commonJS({
-  "../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/source-map-generator.js"(exports) {
+  "node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/source-map-generator.js"(exports) {
     var base64VLQ = require_base64_vlq();
     var util2 = require_util2();
     var ArraySet = require_array_set().ArraySet;
@@ -13350,9 +13350,9 @@ var require_source_map_generator = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/binary-search.js
+// node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/binary-search.js
 var require_binary_search = __commonJS({
-  "../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/binary-search.js"(exports) {
+  "node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/binary-search.js"(exports) {
     exports.GREATEST_LOWER_BOUND = 1;
     exports.LEAST_UPPER_BOUND = 2;
     function recursiveSearch(aLow, aHigh, aNeedle, aHaystack, aCompare, aBias) {
@@ -13406,9 +13406,9 @@ var require_binary_search = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/quick-sort.js
+// node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/quick-sort.js
 var require_quick_sort = __commonJS({
-  "../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/quick-sort.js"(exports) {
+  "node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/quick-sort.js"(exports) {
     function swap(ary, x, y) {
       var temp = ary[x];
       ary[x] = ary[y];
@@ -13441,9 +13441,9 @@ var require_quick_sort = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/source-map-consumer.js
+// node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/source-map-consumer.js
 var require_source_map_consumer = __commonJS({
-  "../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/source-map-consumer.js"(exports) {
+  "node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/source-map-consumer.js"(exports) {
     var util2 = require_util2();
     var binarySearch = require_binary_search();
     var ArraySet = require_array_set().ArraySet;
@@ -14042,9 +14042,9 @@ var require_source_map_consumer = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/source-node.js
+// node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/source-node.js
 var require_source_node = __commonJS({
-  "../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/source-node.js"(exports) {
+  "node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/lib/source-node.js"(exports) {
     var SourceMapGenerator = require_source_map_generator().SourceMapGenerator;
     var util2 = require_util2();
     var REGEX_NEWLINE = /(\r?\n)/;
@@ -14307,18 +14307,18 @@ var require_source_node = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/source-map.js
+// node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/source-map.js
 var require_source_map = __commonJS({
-  "../../node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/source-map.js"(exports) {
+  "node_modules/.pnpm/source-map@0.6.1/node_modules/source-map/source-map.js"(exports) {
     exports.SourceMapGenerator = require_source_map_generator().SourceMapGenerator;
     exports.SourceMapConsumer = require_source_map_consumer().SourceMapConsumer;
     exports.SourceNode = require_source_node().SourceNode;
   }
 });
 
-// ../../node_modules/.pnpm/buffer-from@1.1.2/node_modules/buffer-from/index.js
+// node_modules/.pnpm/buffer-from@1.1.2/node_modules/buffer-from/index.js
 var require_buffer_from = __commonJS({
-  "../../node_modules/.pnpm/buffer-from@1.1.2/node_modules/buffer-from/index.js"(exports, module) {
+  "node_modules/.pnpm/buffer-from@1.1.2/node_modules/buffer-from/index.js"(exports, module) {
     var toString = Object.prototype.toString;
     var isModern = typeof Buffer !== "undefined" && typeof Buffer.alloc === "function" && typeof Buffer.allocUnsafe === "function" && typeof Buffer.from === "function";
     function isArrayBuffer(input) {
@@ -14365,9 +14365,9 @@ var require_buffer_from = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/source-map-support@0.5.21/node_modules/source-map-support/source-map-support.js
+// node_modules/.pnpm/source-map-support@0.5.21/node_modules/source-map-support/source-map-support.js
 var require_source_map_support = __commonJS({
-  "../../node_modules/.pnpm/source-map-support@0.5.21/node_modules/source-map-support/source-map-support.js"(exports, module) {
+  "node_modules/.pnpm/source-map-support@0.5.21/node_modules/source-map-support/source-map-support.js"(exports, module) {
     var SourceMapConsumer = require_source_map().SourceMapConsumer;
     var path = __require("path");
     var fs;
@@ -14835,10 +14835,10 @@ var require_source_map_support = __commonJS({
   }
 });
 
-// ../../node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js
+// node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js
 var require_typescript = __commonJS({
-  "../../node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js"(exports, module) {
-    var ts22 = {};
+  "node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js"(exports, module) {
+    var ts23 = {};
     ((module2) => {
       "use strict";
       var __defProp2 = Object.defineProperty;
@@ -226357,9 +226357,9 @@ Additional information: BADCLIENT: Bad error code, ${badCode} not found in range
         };
       }
     })({ get exports() {
-      return ts22;
+      return ts23;
     }, set exports(v) {
-      ts22 = v;
+      ts23 = v;
       if (typeof module !== "undefined" && module.exports) {
         module.exports = v;
       }
@@ -226367,10 +226367,10 @@ Additional information: BADCLIENT: Bad error code, ${badCode} not found in range
   }
 });
 
-// ../architecture-rules/src/types.ts
+// packages/architecture-rules/src/types.ts
 var SRIJIKA_ARCHITECTURE_PROFILE, SRIJIKA_BROWNFIELD_ADOPTION_PROFILE, SRIJIKA_NEXT_FRAMEWORK_PROFILE;
 var init_types2 = __esm({
-  "../architecture-rules/src/types.ts"() {
+  "packages/architecture-rules/src/types.ts"() {
     "use strict";
     SRIJIKA_ARCHITECTURE_PROFILE = "feature-slot-part-v1";
     SRIJIKA_BROWNFIELD_ADOPTION_PROFILE = "brownfield-ownership-v1";
@@ -226378,7 +226378,7 @@ var init_types2 = __esm({
   }
 });
 
-// ../architecture-rules/src/config.ts
+// packages/architecture-rules/src/config.ts
 function validatedRelativePath(value, field, maximumSegments) {
   if (!value || value.includes("\0") || value.includes("\\") || value.startsWith("/") || value.endsWith("/") || /^[A-Za-z]:/.test(value)) {
     throw new Error(`${field} must be a normalized project-relative path.`);
@@ -227071,7 +227071,7 @@ function parseSrijikaTypeScriptPathAliases(source) {
 }
 var import_typescript, DEFAULT_SRIJIKA_ARCHITECTURE, MAX_ARCHITECTURE_ROOT_SEGMENTS, MAX_BROWNFIELD_PATHS, MAX_FRAMEWORK_COMPONENTS, MAX_FRAMEWORK_COMPONENT_PROPS, frameworkIdentifierPattern, frameworkComponentIdPattern, PROJECT_ARCHITECTURE_STRING_FIELDS;
 var init_config = __esm({
-  "../architecture-rules/src/config.ts"() {
+  "packages/architecture-rules/src/config.ts"() {
     "use strict";
     import_typescript = __toESM(require_typescript(), 1);
     init_types2();
@@ -227113,7 +227113,7 @@ var init_config = __esm({
   }
 });
 
-// ../architecture-rules/src/creation.ts
+// packages/architecture-rules/src/creation.ts
 function normalizeSrijikaRelativePath(value) {
   return value.trim().replaceAll("\\", "/").replace(/^\/+|\/+$/g, "");
 }
@@ -227197,7 +227197,7 @@ function srijikaStructureCreationActionsForOwner(owner) {
 }
 var SRIJIKA_OWNER_NAME_PATTERN, SRIJIKA_STRUCTURE_CREATION_MATRIX, SRIJIKA_OWNER_FILE_CONTRACT, SRIJIKA_SHARED_FILE_CONTRACT;
 var init_creation = __esm({
-  "../architecture-rules/src/creation.ts"() {
+  "packages/architecture-rules/src/creation.ts"() {
     "use strict";
     init_config();
     SRIJIKA_OWNER_NAME_PATTERN = /^[A-Z][A-Za-z0-9]{0,63}$/;
@@ -227279,7 +227279,7 @@ var init_creation = __esm({
   }
 });
 
-// ../architecture-rules/src/source-lines.ts
+// packages/architecture-rules/src/source-lines.ts
 function isCommentLikeNode(node2) {
   return node2.kind >= ts2.SyntaxKind.FirstJSDocNode && node2.kind <= ts2.SyntaxKind.LastJSDocNode;
 }
@@ -227311,13 +227311,13 @@ function meaningfulSourceLines(sourceFile4, root) {
 }
 var ts2;
 var init_source_lines = __esm({
-  "../architecture-rules/src/source-lines.ts"() {
+  "packages/architecture-rules/src/source-lines.ts"() {
     "use strict";
     ts2 = __toESM(require_typescript(), 1);
   }
 });
 
-// ../architecture-rules/src/validator.ts
+// packages/architecture-rules/src/validator.ts
 function normalizePath(value) {
   const normalized2 = value.replaceAll("\\", "/").replace(/\/{2,}/g, "/");
   if (/^[A-Za-z]:\//.test(normalized2)) {
@@ -229502,7 +229502,7 @@ ${targetSource}`);
 }
 var import_typescript2, sourceExtensions, runtimeCapabilityRank, UI_FUNCTION_MEANINGFUL_LINE_LIMIT, UI_FILE_MEANINGFUL_LINE_LIMIT, UI_CONTRACT_MEMBER_LIMIT;
 var init_validator = __esm({
-  "../architecture-rules/src/validator.ts"() {
+  "packages/architecture-rules/src/validator.ts"() {
     "use strict";
     init_source_lines();
     import_typescript2 = __toESM(require_typescript(), 1);
@@ -229521,7 +229521,7 @@ var init_validator = __esm({
   }
 });
 
-// ../architecture-rules/src/testing.ts
+// packages/architecture-rules/src/testing.ts
 function normalizePath2(value) {
   const raw = value.trim().replaceAll("\\", "/");
   const absolute = raw.startsWith("/");
@@ -229856,7 +229856,7 @@ function affectedSrijikaTestPlan(contract, changedFileNames) {
 }
 var import_typescript3, SRIJIKA_TEST_CONTRACT_VERSION, SOURCE_EXTENSION_PATTERN;
 var init_testing = __esm({
-  "../architecture-rules/src/testing.ts"() {
+  "packages/architecture-rules/src/testing.ts"() {
     "use strict";
     import_typescript3 = __toESM(require_typescript(), 1);
     init_config();
@@ -229867,7 +229867,7 @@ var init_testing = __esm({
   }
 });
 
-// ../architecture-rules/src/adoption.ts
+// packages/architecture-rules/src/adoption.ts
 function normalizedPath(value) {
   return normalizeSrijikaRelativePath(value).replaceAll(/\/{2,}/gu, "/");
 }
@@ -230190,7 +230190,7 @@ function planSrijikaBrownfieldAdoption(files, config2, options = {}) {
 }
 var import_typescript4, SRIJIKA_BROWNFIELD_PLAN_VERSION;
 var init_adoption = __esm({
-  "../architecture-rules/src/adoption.ts"() {
+  "packages/architecture-rules/src/adoption.ts"() {
     "use strict";
     import_typescript4 = __toESM(require_typescript(), 1);
     init_creation();
@@ -230200,7 +230200,7 @@ var init_adoption = __esm({
   }
 });
 
-// ../architecture-rules/src/payload-next.ts
+// packages/architecture-rules/src/payload-next.ts
 function normalizePath3(relativePath) {
   return relativePath.replaceAll("\\", "/").replace(/^\.\//u, "").replace(/\/{2,}/gu, "/");
 }
@@ -230333,7 +230333,7 @@ function analyzeSrijikaPayloadNextProfile(options) {
 }
 var import_typescript5, SRIJIKA_PAYLOAD_NEXT_PROFILE_VERSION, PAYLOAD_SERVER_MODULES, DATABASE_SERVER_MODULES;
 var init_payload_next = __esm({
-  "../architecture-rules/src/payload-next.ts"() {
+  "packages/architecture-rules/src/payload-next.ts"() {
     "use strict";
     import_typescript5 = __toESM(require_typescript(), 1);
     SRIJIKA_PAYLOAD_NEXT_PROFILE_VERSION = "srijika-payload-next-v1";
@@ -230357,9 +230357,9 @@ var init_payload_next = __esm({
   }
 });
 
-// ../architecture-rules/src/index.ts
+// packages/architecture-rules/src/index.ts
 var init_src3 = __esm({
-  "../architecture-rules/src/index.ts"() {
+  "packages/architecture-rules/src/index.ts"() {
     "use strict";
     init_config();
     init_creation();
@@ -230372,7 +230372,7 @@ var init_src3 = __esm({
   }
 });
 
-// ../developer-engine/src/project-filesystem.ts
+// packages/developer-engine/src/project-filesystem.ts
 import { constants } from "node:fs";
 import { lstat, open as open2, opendir, realpath } from "node:fs/promises";
 import { isAbsolute, relative, resolve as resolve2 } from "node:path";
@@ -230395,7 +230395,7 @@ function normalizedRelativePath(root, target, label) {
 }
 var SRIJIKA_IGNORED_PROJECT_DIRECTORIES, pathKey, isMissingPathError, SrijikaProjectFileSystem;
 var init_project_filesystem = __esm({
-  "../developer-engine/src/project-filesystem.ts"() {
+  "packages/developer-engine/src/project-filesystem.ts"() {
     "use strict";
     SRIJIKA_IGNORED_PROJECT_DIRECTORIES = /* @__PURE__ */ new Set([
       ".git",
@@ -230646,7 +230646,7 @@ var init_project_filesystem = __esm({
   }
 });
 
-// ../developer-engine/src/project.ts
+// packages/developer-engine/src/project.ts
 import { dirname, join, parse as parse3, resolve as resolve3 } from "node:path";
 function recordValue(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? value : null;
@@ -230747,7 +230747,7 @@ async function inspectSrijikaProject(projectRoot) {
 }
 var MAX_PACKAGE_JSON_BYTES, MAX_ARCHITECTURE_CONFIG_BYTES, MAX_TSCONFIG_BYTES, MAX_ENTRY_SOURCE_BYTES, LOCKFILES;
 var init_project = __esm({
-  "../developer-engine/src/project.ts"() {
+  "packages/developer-engine/src/project.ts"() {
     "use strict";
     init_src3();
     init_project_filesystem();
@@ -230765,7 +230765,7 @@ var init_project = __esm({
   }
 });
 
-// ../developer-engine/src/architecture.ts
+// packages/developer-engine/src/architecture.ts
 import { relative as relative2, resolve as resolve4 } from "node:path";
 import { performance as performance2 } from "node:perf_hooks";
 async function checkSrijikaArchitecture(projectRoot) {
@@ -230773,7 +230773,7 @@ async function checkSrijikaArchitecture(projectRoot) {
 }
 var SOURCE_PATTERN, MAX_SOURCE_BYTES, MAX_SOURCE_FILES, MAX_SOURCE_TOTAL_BYTES, MAX_SCAN_ENTRIES, MAX_SCAN_DIRECTORIES, MAX_SCAN_DEPTH, SrijikaArchitectureIndex;
 var init_architecture = __esm({
-  "../developer-engine/src/architecture.ts"() {
+  "packages/developer-engine/src/architecture.ts"() {
     "use strict";
     init_src3();
     init_project();
@@ -230884,7 +230884,7 @@ var init_architecture = __esm({
   }
 });
 
-// ../architecture-rules/src/portable.ts
+// packages/architecture-rules/src/portable.ts
 function createSrijikaArchitectureValidatorScript(architecture = {}) {
   const config2 = resolveSrijikaArchitectureConfig(architecture);
   return [
@@ -230912,11 +230912,11 @@ function createSrijikaArchitectureValidatorScript(architecture = {}) {
 }
 var portableMain;
 var init_portable = __esm({
-  "../architecture-rules/src/portable.ts"() {
+  "packages/architecture-rules/src/portable.ts"() {
     "use strict";
     init_config();
     portableMain = async function portableMain2(runtime, projectRoot, rawConfig) {
-      const { fs, fsConstants, path, ts: ts22 } = runtime;
+      const { fs, fsConstants, path, ts: ts23 } = runtime;
       const MAX_CONFIG_BYTES = 64 * 1024;
       const MAX_TSCONFIG_BYTES3 = 1024 * 1024;
       const MAX_SOURCE_BYTES4 = 4 * 1024 * 1024;
@@ -231409,10 +231409,10 @@ var init_portable = __esm({
         return result;
       }
       function parseTypeScriptAliases(source) {
-        const parsed = ts22.parseConfigFileTextToJson("tsconfig.json", source);
+        const parsed = ts23.parseConfigFileTextToJson("tsconfig.json", source);
         if (parsed.error) {
           throw new Error(
-            `tsconfig.json is not valid JSONC: ${ts22.flattenDiagnosticMessageText(parsed.error.messageText, " ")}`
+            `tsconfig.json is not valid JSONC: ${ts23.flattenDiagnosticMessageText(parsed.error.messageText, " ")}`
           );
         }
         const root = record4(parsed.config);
@@ -231615,12 +231615,12 @@ var init_portable = __esm({
       }
       function scriptKindForFile2(fileName) {
         const normalized2 = fileName.toLowerCase();
-        if (normalized2.endsWith(".tsx")) return ts22.ScriptKind.TSX;
-        if (normalized2.endsWith(".jsx")) return ts22.ScriptKind.JSX;
+        if (normalized2.endsWith(".tsx")) return ts23.ScriptKind.TSX;
+        if (normalized2.endsWith(".jsx")) return ts23.ScriptKind.JSX;
         if (normalized2.endsWith(".js") || normalized2.endsWith(".mjs") || normalized2.endsWith(".cjs")) {
-          return ts22.ScriptKind.JS;
+          return ts23.ScriptKind.JS;
         }
-        return ts22.ScriptKind.TS;
+        return ts23.ScriptKind.TS;
       }
       function clean(value) {
         return value.replaceAll("\\", "/").replace(/\/{2,}/g, "/");
@@ -231892,7 +231892,7 @@ var init_portable = __esm({
       const uiFileMeaningfulLineLimit = 300;
       const uiContractMemberLimit = 16;
       function isCommentLikeNode3(node2) {
-        return node2.kind >= ts22.SyntaxKind.FirstJSDocNode && node2.kind <= ts22.SyntaxKind.LastJSDocNode;
+        return node2.kind >= ts23.SyntaxKind.FirstJSDocNode && node2.kind <= ts23.SyntaxKind.LastJSDocNode;
       }
       function countMeaningfulLines3(sourceFile4, root) {
         const lines = /* @__PURE__ */ new Set();
@@ -231903,7 +231903,7 @@ var init_portable = __esm({
             for (const child of children) visit2(child);
             return;
           }
-          if (node2.kind === ts22.SyntaxKind.EndOfFileToken) return;
+          if (node2.kind === ts23.SyntaxKind.EndOfFileToken) return;
           const start = node2.getStart(sourceFile4);
           const end = node2.getEnd();
           if (end <= start) return;
@@ -231925,7 +231925,7 @@ var init_portable = __esm({
       function exportedOwnerUiFunction2(sourceFile4, owner) {
         const expectedName = `${pascalName3(owner)}UI`;
         return sourceFile4.statements.find(
-          (statement) => ts22.isFunctionDeclaration(statement) && statement.name?.text === expectedName && statement.modifiers?.some((modifier) => modifier.kind === ts22.SyntaxKind.ExportKeyword) === true
+          (statement) => ts23.isFunctionDeclaration(statement) && statement.name?.text === expectedName && statement.modifiers?.some((modifier) => modifier.kind === ts23.SyntaxKind.ExportKeyword) === true
         ) ?? null;
       }
       function resolve17(origin, specifier) {
@@ -232014,10 +232014,10 @@ var init_portable = __esm({
         layouts.set(key, layout);
       }
       function layoutSpan(file) {
-        const sourceFile4 = ts22.createSourceFile(
+        const sourceFile4 = ts23.createSourceFile(
           file.fileName,
           file.source,
-          ts22.ScriptTarget.Latest,
+          ts23.ScriptTarget.Latest,
           true,
           scriptKindForFile2(file.fileName)
         );
@@ -232093,42 +232093,42 @@ var init_portable = __esm({
         }
       }
       function isTypeOnlyModuleReference2(node2) {
-        if (ts22.isImportDeclaration(node2)) {
+        if (ts23.isImportDeclaration(node2)) {
           const clause = node2.importClause;
           if (!clause) return false;
           if (clause.isTypeOnly) return true;
-          return !clause.name && !!clause.namedBindings && ts22.isNamedImports(clause.namedBindings) && clause.namedBindings.elements.length > 0 && clause.namedBindings.elements.every((element) => element.isTypeOnly);
+          return !clause.name && !!clause.namedBindings && ts23.isNamedImports(clause.namedBindings) && clause.namedBindings.elements.length > 0 && clause.namedBindings.elements.every((element) => element.isTypeOnly);
         }
-        if (ts22.isExportDeclaration(node2)) {
+        if (ts23.isExportDeclaration(node2)) {
           if (node2.isTypeOnly) return true;
-          return !!node2.exportClause && ts22.isNamedExports(node2.exportClause) && node2.exportClause.elements.length > 0 && node2.exportClause.elements.every((element) => element.isTypeOnly);
+          return !!node2.exportClause && ts23.isNamedExports(node2.exportClause) && node2.exportClause.elements.length > 0 && node2.exportClause.elements.every((element) => element.isTypeOnly);
         }
-        if (ts22.isImportEqualsDeclaration(node2)) return node2.isTypeOnly;
+        if (ts23.isImportEqualsDeclaration(node2)) return node2.isTypeOnly;
         return false;
       }
       function isPassiveTypesStatement2(statement) {
-        if (ts22.isInterfaceDeclaration(statement) || ts22.isTypeAliasDeclaration(statement)) return true;
-        if (ts22.isImportDeclaration(statement)) return isTypeOnlyModuleReference2(statement);
-        if (ts22.isExportDeclaration(statement)) {
-          if (!statement.moduleSpecifier && statement.exportClause && ts22.isNamedExports(statement.exportClause)) {
+        if (ts23.isInterfaceDeclaration(statement) || ts23.isTypeAliasDeclaration(statement)) return true;
+        if (ts23.isImportDeclaration(statement)) return isTypeOnlyModuleReference2(statement);
+        if (ts23.isExportDeclaration(statement)) {
+          if (!statement.moduleSpecifier && statement.exportClause && ts23.isNamedExports(statement.exportClause)) {
             return statement.exportClause.elements.length === 0 || isTypeOnlyModuleReference2(statement);
           }
           return isTypeOnlyModuleReference2(statement);
         }
-        return ts22.isEmptyStatement(statement);
+        return ts23.isEmptyStatement(statement);
       }
       function passiveTypesReferenceViolations2(statement) {
         const violations = [];
         function inspect(node2) {
-          if (ts22.isTypeQueryNode(node2)) {
+          if (ts23.isTypeQueryNode(node2)) {
             violations.push(node2.exprName);
             return;
           }
-          if (ts22.isComputedPropertyName(node2)) {
+          if (ts23.isComputedPropertyName(node2)) {
             violations.push(node2.expression);
             return;
           }
-          ts22.forEachChild(node2, inspect);
+          ts23.forEachChild(node2, inspect);
         }
         inspect(statement);
         return violations;
@@ -232168,11 +232168,11 @@ var init_portable = __esm({
       }
       function isJsxTagReference2(node2) {
         let current = node2;
-        while (ts22.isPropertyAccessExpression(current.parent) && current.parent.expression === current) {
+        while (ts23.isPropertyAccessExpression(current.parent) && current.parent.expression === current) {
           current = current.parent;
         }
         const parent = current.parent;
-        return (ts22.isJsxOpeningElement(parent) || ts22.isJsxClosingElement(parent) || ts22.isJsxSelfClosingElement(parent)) && parent.tagName === current;
+        return (ts23.isJsxOpeningElement(parent) || ts23.isJsxClosingElement(parent) || ts23.isJsxSelfClosingElement(parent)) && parent.tagName === current;
       }
       function forbiddenUiModule2(targetFileName) {
         const normalized2 = clean(targetFileName);
@@ -232197,12 +232197,12 @@ var init_portable = __esm({
       function isPresentationalExternalImport2(sourceFile4, moduleNode) {
         if (isPresentationalAssetSpecifier2(moduleNode.text)) return true;
         const declaration = moduleNode.parent;
-        if (!ts22.isImportDeclaration(declaration) || !declaration.importClause) return false;
+        if (!ts23.isImportDeclaration(declaration) || !declaration.importClause) return false;
         const clause = declaration.importClause;
         const bindings = [];
         if (clause.name) bindings.push(clause.name);
         if (clause.namedBindings) {
-          if (ts22.isNamespaceImport(clause.namedBindings)) bindings.push(clause.namedBindings.name);
+          if (ts23.isNamespaceImport(clause.namedBindings)) bindings.push(clause.namedBindings.name);
           else {
             for (const element of clause.namedBindings.elements) {
               if (!element.isTypeOnly) bindings.push(element.name);
@@ -232213,11 +232213,11 @@ var init_portable = __esm({
         for (const binding of bindings) {
           let inspect2 = function(node2) {
             if (!rendererOnly || node2 === declaration) return;
-            if (ts22.isIdentifier(node2) && node2.text === binding.text) {
+            if (ts23.isIdentifier(node2) && node2.text === binding.text) {
               references += 1;
               if (!isJsxTagReference2(node2)) rendererOnly = false;
             }
-            ts22.forEachChild(node2, inspect2);
+            ts23.forEachChild(node2, inspect2);
           };
           var inspect = inspect2;
           let references = 0;
@@ -232233,13 +232233,13 @@ var init_portable = __esm({
         }
         if (moduleNode.text !== "react") return false;
         const declaration = moduleNode.parent;
-        if (!ts22.isImportDeclaration(declaration)) return false;
+        if (!ts23.isImportDeclaration(declaration)) return false;
         const clause = declaration.importClause;
         if (!clause) return true;
         const bindings = [];
         if (clause.name) bindings.push(clause.name);
         if (clause.namedBindings) {
-          if (ts22.isNamespaceImport(clause.namedBindings)) bindings.push(clause.namedBindings.name);
+          if (ts23.isNamespaceImport(clause.namedBindings)) bindings.push(clause.namedBindings.name);
           else {
             for (const element of clause.namedBindings.elements) {
               if (!element.isTypeOnly) bindings.push(element.name);
@@ -232249,13 +232249,13 @@ var init_portable = __esm({
         for (const binding of bindings) {
           let inspect2 = function(node2) {
             if (!safe || node2 === declaration) return;
-            if (ts22.isIdentifier(node2) && node2.text === binding.text) {
+            if (ts23.isIdentifier(node2) && node2.text === binding.text) {
               if (isJsxTagReference2(node2)) return;
               let access2 = node2;
-              while (ts22.isPropertyAccessExpression(access2.parent) && access2.parent.expression === access2) {
+              while (ts23.isPropertyAccessExpression(access2.parent) && access2.parent.expression === access2) {
                 access2 = access2.parent;
               }
-              if (ts22.isCallExpression(access2.parent) && access2.parent.expression === access2) {
+              if (ts23.isCallExpression(access2.parent) && access2.parent.expression === access2) {
                 const name2 = propertyAccessPath2(access2)?.at(-1);
                 if (name2 && (name2 === "use" || /^use[A-Z0-9]/.test(name2) || name2 === "createElement" || name2 === "cloneElement")) {
                   return;
@@ -232263,7 +232263,7 @@ var init_portable = __esm({
               }
               safe = false;
             }
-            ts22.forEachChild(node2, inspect2);
+            ts23.forEachChild(node2, inspect2);
           };
           var inspect = inspect2;
           let safe = true;
@@ -232283,12 +232283,12 @@ var init_portable = __esm({
         };
       }
       function propertyAccessPath2(expression) {
-        if (ts22.isIdentifier(expression)) return [expression.text];
-        if (ts22.isPropertyAccessExpression(expression)) {
+        if (ts23.isIdentifier(expression)) return [expression.text];
+        if (ts23.isPropertyAccessExpression(expression)) {
           const parent = propertyAccessPath2(expression.expression);
           return parent ? [...parent, expression.name.text] : null;
         }
-        if (ts22.isElementAccessExpression(expression) && expression.argumentExpression && (ts22.isStringLiteralLike(expression.argumentExpression) || ts22.isNumericLiteral(expression.argumentExpression))) {
+        if (ts23.isElementAccessExpression(expression) && expression.argumentExpression && (ts23.isStringLiteralLike(expression.argumentExpression) || ts23.isNumericLiteral(expression.argumentExpression))) {
           const parent = propertyAccessPath2(expression.expression);
           return parent ? [...parent, expression.argumentExpression.text] : null;
         }
@@ -232296,8 +232296,8 @@ var init_portable = __esm({
       }
       function isTypePosition2(node2) {
         let current = node2;
-        while (current && !ts22.isStatement(current)) {
-          if (ts22.isTypeNode(current)) return true;
+        while (current && !ts23.isStatement(current)) {
+          if (ts23.isTypeNode(current)) return true;
           current = current.parent;
         }
         return false;
@@ -232305,21 +232305,21 @@ var init_portable = __esm({
       function isStandaloneRuntimeIdentifier2(node2) {
         const parent = node2.parent;
         if (isTypePosition2(node2)) return false;
-        if (ts22.isPropertyAccessExpression(parent) && parent.name === node2 || ts22.isPropertyAssignment(parent) && parent.name === node2 || ts22.isBindingElement(parent) && (parent.name === node2 || parent.propertyName === node2) || ts22.isVariableDeclaration(parent) && parent.name === node2 || ts22.isParameter(parent) && parent.name === node2 || ts22.isFunctionDeclaration(parent) && parent.name === node2 || ts22.isFunctionExpression(parent) && parent.name === node2 || ts22.isClassDeclaration(parent) && parent.name === node2 || ts22.isClassExpression(parent) && parent.name === node2 || ts22.isInterfaceDeclaration(parent) && parent.name === node2 || ts22.isTypeAliasDeclaration(parent) && parent.name === node2 || ts22.isTypeParameterDeclaration(parent) && parent.name === node2 || ts22.isPropertySignature(parent) && parent.name === node2 || ts22.isMethodSignature(parent) && parent.name === node2 || ts22.isImportClause(parent) && parent.name === node2 || ts22.isJsxAttribute(parent) && parent.name === node2 || ts22.isMethodDeclaration(parent) && parent.name === node2 || ts22.isPropertyDeclaration(parent) && parent.name === node2 || ts22.isGetAccessorDeclaration(parent) && parent.name === node2 || ts22.isSetAccessorDeclaration(parent) && parent.name === node2 || ts22.isImportEqualsDeclaration(parent) && parent.name === node2 || ts22.isModuleDeclaration(parent) && parent.name === node2 || ts22.isEnumMember(parent) && parent.name === node2 || ts22.isImportSpecifier(parent) || ts22.isExportSpecifier(parent) || ts22.isNamespaceImport(parent) || isJsxTagReference2(node2)) {
+        if (ts23.isPropertyAccessExpression(parent) && parent.name === node2 || ts23.isPropertyAssignment(parent) && parent.name === node2 || ts23.isBindingElement(parent) && (parent.name === node2 || parent.propertyName === node2) || ts23.isVariableDeclaration(parent) && parent.name === node2 || ts23.isParameter(parent) && parent.name === node2 || ts23.isFunctionDeclaration(parent) && parent.name === node2 || ts23.isFunctionExpression(parent) && parent.name === node2 || ts23.isClassDeclaration(parent) && parent.name === node2 || ts23.isClassExpression(parent) && parent.name === node2 || ts23.isInterfaceDeclaration(parent) && parent.name === node2 || ts23.isTypeAliasDeclaration(parent) && parent.name === node2 || ts23.isTypeParameterDeclaration(parent) && parent.name === node2 || ts23.isPropertySignature(parent) && parent.name === node2 || ts23.isMethodSignature(parent) && parent.name === node2 || ts23.isImportClause(parent) && parent.name === node2 || ts23.isJsxAttribute(parent) && parent.name === node2 || ts23.isMethodDeclaration(parent) && parent.name === node2 || ts23.isPropertyDeclaration(parent) && parent.name === node2 || ts23.isGetAccessorDeclaration(parent) && parent.name === node2 || ts23.isSetAccessorDeclaration(parent) && parent.name === node2 || ts23.isImportEqualsDeclaration(parent) && parent.name === node2 || ts23.isModuleDeclaration(parent) && parent.name === node2 || ts23.isEnumMember(parent) && parent.name === node2 || ts23.isImportSpecifier(parent) || ts23.isExportSpecifier(parent) || ts23.isNamespaceImport(parent) || isJsxTagReference2(node2)) {
           return false;
         }
         return true;
       }
       function outermostPropertyAccess2(expression) {
         let current = expression;
-        while ((ts22.isPropertyAccessExpression(current.parent) || ts22.isElementAccessExpression(current.parent)) && current.parent.expression === current) {
+        while ((ts23.isPropertyAccessExpression(current.parent) || ts23.isElementAccessExpression(current.parent)) && current.parent.expression === current) {
           current = current.parent;
         }
         return current;
       }
       function isCoveredByRuntimePropertyAccess2(identifier4, runtimeNames) {
         let current = identifier4;
-        while ((ts22.isPropertyAccessExpression(current.parent) || ts22.isElementAccessExpression(current.parent)) && current.parent.expression === current) {
+        while ((ts23.isPropertyAccessExpression(current.parent) || ts23.isElementAccessExpression(current.parent)) && current.parent.expression === current) {
           current = current.parent;
           const terminalName = propertyAccessPath2(current)?.at(-1);
           if (terminalName !== void 0 && runtimeNames.has(terminalName)) return true;
@@ -232332,7 +232332,7 @@ var init_portable = __esm({
       }
       function isDirectInvocationTarget2(identifier4) {
         const parent = identifier4.parent;
-        return (ts22.isCallExpression(parent) || ts22.isNewExpression(parent)) && parent.expression === identifier4;
+        return (ts23.isCallExpression(parent) || ts23.isNewExpression(parent)) && parent.expression === identifier4;
       }
       for (const file of files) {
         let reportUiRuntimeReference2 = function(node2, name2) {
@@ -232364,9 +232364,9 @@ var init_portable = __esm({
             "SRIJIKA-ARCH-LOGIC-RUNTIME-CONCERN"
           );
         }, visit2 = function(node2) {
-          if (ts22.isCallExpression(node2) && (node2.expression.kind === ts22.SyntaxKind.ImportKeyword || ts22.isIdentifier(node2.expression) && node2.expression.text === "require")) {
+          if (ts23.isCallExpression(node2) && (node2.expression.kind === ts23.SyntaxKind.ImportKeyword || ts23.isIdentifier(node2.expression) && node2.expression.text === "require")) {
             const argument = node2.arguments[0];
-            if (!argument || !ts22.isStringLiteralLike(argument)) {
+            if (!argument || !ts23.isStringLiteralLike(argument)) {
               report(
                 "SRIJIKA4119",
                 file.fileName,
@@ -232380,16 +232380,16 @@ var init_portable = __esm({
           }
           let moduleNode = null;
           let moduleTypeOnly = false;
-          if ((ts22.isImportDeclaration(node2) || ts22.isExportDeclaration(node2)) && node2.moduleSpecifier && ts22.isStringLiteralLike(node2.moduleSpecifier)) {
+          if ((ts23.isImportDeclaration(node2) || ts23.isExportDeclaration(node2)) && node2.moduleSpecifier && ts23.isStringLiteralLike(node2.moduleSpecifier)) {
             moduleNode = node2.moduleSpecifier;
             moduleTypeOnly = isTypeOnlyModuleReference2(node2);
-          } else if (ts22.isImportEqualsDeclaration(node2) && ts22.isExternalModuleReference(node2.moduleReference) && node2.moduleReference.expression && ts22.isStringLiteralLike(node2.moduleReference.expression)) {
+          } else if (ts23.isImportEqualsDeclaration(node2) && ts23.isExternalModuleReference(node2.moduleReference) && node2.moduleReference.expression && ts23.isStringLiteralLike(node2.moduleReference.expression)) {
             moduleNode = node2.moduleReference.expression;
             moduleTypeOnly = isTypeOnlyModuleReference2(node2);
-          } else if (ts22.isImportTypeNode(node2) && ts22.isLiteralTypeNode(node2.argument) && ts22.isStringLiteralLike(node2.argument.literal)) {
+          } else if (ts23.isImportTypeNode(node2) && ts23.isLiteralTypeNode(node2.argument) && ts23.isStringLiteralLike(node2.argument.literal)) {
             moduleNode = node2.argument.literal;
             moduleTypeOnly = true;
-          } else if (ts22.isCallExpression(node2) && node2.arguments.length > 0 && node2.arguments[0] !== void 0 && ts22.isStringLiteralLike(node2.arguments[0]) && (node2.expression.kind === ts22.SyntaxKind.ImportKeyword || ts22.isIdentifier(node2.expression) && node2.expression.text === "require")) {
+          } else if (ts23.isCallExpression(node2) && node2.arguments.length > 0 && node2.arguments[0] !== void 0 && ts23.isStringLiteralLike(node2.arguments[0]) && (node2.expression.kind === ts23.SyntaxKind.ImportKeyword || ts23.isIdentifier(node2.expression) && node2.expression.text === "require")) {
             moduleNode = node2.arguments[0];
           }
           if (moduleNode) {
@@ -232397,7 +232397,7 @@ var init_portable = __esm({
             const uiRuntimeImport = isUi && !moduleTypeOnly;
             const sharedUiRuntimeImport = origin.kind === "shared-ui" && !moduleTypeOnly;
             if (isPresentationalAssetSpecifier2(moduleNode.text)) {
-              ts22.forEachChild(node2, visit2);
+              ts23.forEachChild(node2, visit2);
               return;
             }
             const targetName = resolve17(file.fileName, moduleNode.text);
@@ -232412,7 +232412,7 @@ var init_portable = __esm({
                 "error",
                 "SRIJIKA-ARCH-UNRESOLVED-PROJECT-ALIAS"
               );
-              ts22.forEachChild(node2, visit2);
+              ts23.forEachChild(node2, visit2);
               return;
             }
             const projectLocalImport = moduleNode.text.startsWith(".") || moduleNode.text.startsWith("src/");
@@ -232426,7 +232426,7 @@ var init_portable = __esm({
                 "error",
                 "SRIJIKA-ARCH-UNRESOLVED-PROJECT-IMPORT"
               );
-              ts22.forEachChild(node2, visit2);
+              ts23.forEachChild(node2, visit2);
               return;
             }
             if (!targetName) {
@@ -232694,10 +232694,10 @@ ${targetSource}`);
               }
             }
           }
-          if (isUi && ts22.isCallExpression(node2)) {
+          if (isUi && ts23.isCallExpression(node2)) {
             const accessPath = propertyAccessPath2(node2.expression);
             const name2 = accessPath?.at(-1);
-            const importedIdentifier = ts22.isIdentifier(node2.expression) && importedHookNames.has(node2.expression.text);
+            const importedIdentifier = ts23.isIdentifier(node2.expression) && importedHookNames.has(node2.expression.text);
             if (name2 && (name2 === "use" || /^use[A-Z0-9]/.test(name2)) && !importedIdentifier) {
               report(
                 "SRIJIKA4101",
@@ -232708,53 +232708,53 @@ ${targetSource}`);
               );
             }
           }
-          if (isLogic && ts22.isCallExpression(node2)) {
+          if (isLogic && ts23.isCallExpression(node2)) {
             const accessPath = propertyAccessPath2(node2.expression);
             const name2 = accessPath?.at(-1);
             if (name2 && (name2 === "use" || /^use[A-Z0-9]/.test(name2) || queryLifecycleNames.has(name2) || logicTransportNames.has(name2))) {
               reportLogicRuntimeReference2(node2.expression, accessPath?.join(".") ?? name2);
             }
-          } else if (isLogic && ts22.isNewExpression(node2)) {
+          } else if (isLogic && ts23.isNewExpression(node2)) {
             const accessPath = propertyAccessPath2(node2.expression);
             const name2 = accessPath?.at(-1);
             if (name2 && (queryRuntimeConstructors.has(name2) || logicTransportNames.has(name2))) {
               reportLogicRuntimeReference2(node2.expression, accessPath?.join(".") ?? name2);
             }
           }
-          if (isUi && ts22.isIdentifier(node2) && browserRuntimeNames.has(node2.text)) {
+          if (isUi && ts23.isIdentifier(node2) && browserRuntimeNames.has(node2.text)) {
             if (isStandaloneRuntimeIdentifier2(node2)) reportUiRuntimeReference2(node2, node2.text);
-          } else if (isUi && ts22.isIdentifier(node2) && browserGlobals2.has(node2.text)) {
+          } else if (isUi && ts23.isIdentifier(node2) && browserGlobals2.has(node2.text)) {
             if (isStandaloneRuntimeIdentifier2(node2) && !isCoveredByRuntimePropertyAccess2(node2, browserRuntimeNames)) {
               reportUiRuntimeReference2(node2, node2.text);
             }
-          } else if (isUi && !isTypePosition2(node2) && (ts22.isPropertyAccessExpression(node2) || ts22.isElementAccessExpression(node2))) {
+          } else if (isUi && !isTypePosition2(node2) && (ts23.isPropertyAccessExpression(node2) || ts23.isElementAccessExpression(node2))) {
             const accessPath = propertyAccessPath2(node2);
             const name2 = accessPath?.at(-1);
             if (accessPath && name2 && browserRuntimeNames.has(name2) && browserGlobals2.has(accessPath[0] ?? "")) {
               reportUiRuntimeReference2(node2, name2);
             }
           }
-          if (isLogic && ts22.isIdentifier(node2) && logicTransportNames.has(node2.text)) {
+          if (isLogic && ts23.isIdentifier(node2) && logicTransportNames.has(node2.text)) {
             if (isStandaloneRuntimeIdentifier2(node2) && !isDirectInvocationTarget2(node2)) {
               reportLogicRuntimeReference2(node2, node2.text);
             }
-          } else if (isLogic && ts22.isIdentifier(node2) && logicBrowserGlobals.has(node2.text)) {
+          } else if (isLogic && ts23.isIdentifier(node2) && logicBrowserGlobals.has(node2.text)) {
             if (isStandaloneRuntimeIdentifier2(node2) && !isCoveredByStaticPropertyAccess2(node2)) {
               reportLogicRuntimeReference2(node2, node2.text);
             }
-          } else if (isLogic && !isTypePosition2(node2) && (ts22.isPropertyAccessExpression(node2) || ts22.isElementAccessExpression(node2))) {
+          } else if (isLogic && !isTypePosition2(node2) && (ts23.isPropertyAccessExpression(node2) || ts23.isElementAccessExpression(node2))) {
             const accessPath = propertyAccessPath2(node2);
             if (accessPath && logicBrowserGlobals.has(accessPath[0] ?? "")) {
               reportLogicRuntimeReference2(node2, accessPath.join("."));
             }
           }
-          ts22.forEachChild(node2, visit2);
+          ts23.forEachChild(node2, visit2);
         };
         var reportUiRuntimeReference = reportUiRuntimeReference2, reportLogicRuntimeReference = reportLogicRuntimeReference2, visit = visit2;
-        const sourceFile4 = ts22.createSourceFile(
+        const sourceFile4 = ts23.createSourceFile(
           file.fileName,
           file.source,
-          ts22.ScriptTarget.Latest,
+          ts23.ScriptTarget.Latest,
           true,
           scriptKindForFile2(file.fileName)
         );
@@ -232829,9 +232829,9 @@ ${targetSource}`);
         }
         if (isUi) {
           for (const statement of sourceFile4.statements) {
-            if (!ts22.isImportDeclaration(statement) || !statement.importClause) continue;
+            if (!ts23.isImportDeclaration(statement) || !statement.importClause) continue;
             const clause = statement.importClause;
-            const modulePath = ts22.isStringLiteralLike(statement.moduleSpecifier) ? statement.moduleSpecifier.text : "";
+            const modulePath = ts23.isStringLiteralLike(statement.moduleSpecifier) ? statement.moduleSpecifier.text : "";
             const architectureHookTarget = forbiddenUiModule2(modulePath) !== null && resolve17(file.fileName, modulePath) !== null;
             if (clause.name && (clause.name.text === "use" || /^use[A-Z0-9]/.test(clause.name.text))) {
               importedHookNames.add(clause.name.text);
@@ -232845,7 +232845,7 @@ ${targetSource}`);
                 );
               }
             }
-            if (!clause.namedBindings || !ts22.isNamedImports(clause.namedBindings)) continue;
+            if (!clause.namedBindings || !ts23.isNamedImports(clause.namedBindings)) continue;
             for (const element of clause.namedBindings.elements) {
               const importedName = element.propertyName?.text ?? element.name.text;
               if (importedName !== "use" && !/^use[A-Z0-9]/.test(importedName)) continue;
@@ -233064,9 +233064,9 @@ ${targetSource}`);
             const fileLines = countMeaningfulLines3(sourceFile4, sourceFile4);
             const functionLines = countMeaningfulLines3(sourceFile4, component);
             const parameterType = component.parameters[0]?.type;
-            const contractName = parameterType && ts22.isTypeReferenceNode(parameterType) && ts22.isIdentifier(parameterType.typeName) ? parameterType.typeName.text : null;
+            const contractName = parameterType && ts23.isTypeReferenceNode(parameterType) && ts23.isIdentifier(parameterType.typeName) ? parameterType.typeName.text : null;
             const contract = contractName ? sourceFile4.statements.find(
-              (statement) => ts22.isInterfaceDeclaration(statement) && statement.name.text === contractName
+              (statement) => ts23.isInterfaceDeclaration(statement) && statement.name.text === contractName
             ) : void 0;
             const contractMembers = contract?.members.length ?? 0;
             const breaches = [];
@@ -233215,10 +233215,10 @@ ${targetSource}`);
         const connectorSignals = recommendationSignals2(sourceFor2(connectorFileName));
         const storeSignals = recommendationSignals2(sourceFor2(storeFileName));
         const warningSpanFor = (fileName) => {
-          const sourceFile4 = ts22.createSourceFile(
+          const sourceFile4 = ts23.createSourceFile(
             fileName,
             sourceFor2(fileName),
-            ts22.ScriptTarget.Latest,
+            ts23.ScriptTarget.Latest,
             true,
             scriptKindForFile2(fileName)
           );
@@ -233336,10 +233336,10 @@ ${targetSource}`);
   }
 });
 
-// ../project-scaffold/src/generated-pnpm-lockfile.ts
+// packages/project-scaffold/src/generated-pnpm-lockfile.ts
 var GENERATED_PNPM_LOCKFILE_WITH_REACT_QUERY, REACT_QUERY_LOCKFILE_SECTIONS, removeRequiredLockfileSection, GENERATED_PNPM_LOCKFILE;
 var init_generated_pnpm_lockfile = __esm({
-  "../project-scaffold/src/generated-pnpm-lockfile.ts"() {
+  "packages/project-scaffold/src/generated-pnpm-lockfile.ts"() {
     "use strict";
     GENERATED_PNPM_LOCKFILE_WITH_REACT_QUERY = String.raw`lockfileVersion: '9.0'
 
@@ -233369,7 +233369,7 @@ importers:
         version: 8.0.1
       '@rolldown/plugin-babel':
         specifier: 0.2.3
-        version: 0.2.3(@babel/core@8.0.1)(rolldown@1.2.3)(vite@8.2.0)
+        version: 0.2.3(@babel/core@8.0.1)(rolldown@1.2.19)(vite@8.2.4)
       '@types/babel__core':
         specifier: 7.20.5
         version: 7.20.5
@@ -233381,7 +233381,7 @@ importers:
         version: 19.2.4(@types/react@19.2.18)
       '@vitejs/plugin-react':
         specifier: 6.0.5
-        version: 6.0.5(@rolldown/plugin-babel@0.2.3(@babel/core@8.0.1)(rolldown@1.2.3)(vite@8.2.0))(babel-plugin-react-compiler@1.0.0)(vite@8.2.0)
+        version: 6.0.5(@rolldown/plugin-babel@0.2.3(@babel/core@8.0.1)(rolldown@1.2.19)(vite@8.2.4))(babel-plugin-react-compiler@1.0.0)(vite@8.2.4)
       babel-plugin-react-compiler:
         specifier: 1.0.0
         version: 1.0.0
@@ -233389,18 +233389,10 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
       vite:
-        specifier: 8.2.0
-        version: 8.2.0
+        specifier: 8.2.4
+        version: 8.2.4
 
 packages:
-
-  '@tanstack/query-core@5.101.4':
-    resolution: {integrity: sha512-gNwcvOJcRbLWPOLG/2OBm+zM+Yv+MKsXKEOWC57USuZDEsI71hEErQsiEGx5wX9rzWWkfwM0fVSPoiIFSsxfiw==}
-
-  '@tanstack/react-query@5.101.4':
-    resolution: {integrity: sha512-yRg2pfOCxIs4ZJW3XYYHU/WgtD04FHSnfHlpRT7h7pR77hwkdRG4wxbKe4aq6P0RvXUTBSQpQeadS1SUYUe+KA==}
-    peerDependencies:
-      react: ^18 || ^19
 
   '@babel/code-frame@8.0.0':
     resolution: {integrity: sha512-dYYg153EyN2Ekbqw2zAsbd6/JR+9N2SEoC7YV2GyyqMM7x9bLDTjBD6XBhSMLH0wtIVyJj03jWNriQhaN+eoCw==}
@@ -233476,6 +233468,15 @@ packages:
     resolution: {integrity: sha512-eY+Yn3dCqTGmyiq2QRU66lA5FL8lqqqvecHt0fF3uHONIa7ToYsaCiWV8lOKqAs0Rb2SjixiKFROngnulPtt2g==}
     engines: {node: ^22.18.0 || >=24.11.0}
 
+  '@emnapi/core@2.0.0-beta.2':
+    resolution: {integrity: sha512-MzCVoWtcg4Pm2B3je5mMvYMvj3MmBKw+fU7vbsJc9/iT8ip6/eYIHo/Dsm/mr+wsHB6SEyJDuxB09Yy6r/8+4A==}
+
+  '@emnapi/runtime@2.0.0-beta.2':
+    resolution: {integrity: sha512-JcrSPzPvZuNZvJqPTF9Fw25LbOJ8avzFVlaf2grmH4Cku0oGP47tRgqPZadcfj3YoZMHkFVnCYFbQM8I+i5QEw==}
+
+  '@emnapi/wasi-threads@2.2.0':
+    resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
+
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
 
@@ -233489,95 +233490,113 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@oxc-project/types@0.143.0':
-    resolution: {integrity: sha512-u6JZdLBTLotrNC9Vd6vPssINdzcCzleKAH6EJKImQb7GtYvX5keN2dxkoK44stCc4tffE6QQRtZTXVSzsLUlWA==}
+  '@napi-rs/wasm-runtime@1.2.6':
+    resolution: {integrity: sha512-mRyDmEw9/fCDXCGfL1sbgIw/GUK0PVxRW4YwgPN61F3LQ+fSyoBFarJVzgGyhF6kRzEQZ0FejDqm4WLXSeqQmw==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
+    peerDependencies:
+      '@emnapi/core': ^1.7.1 || 2.0.0-beta.2
+      '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2
 
-  '@rolldown/binding-android-arm64@1.2.3':
-    resolution: {integrity: sha512-zrJtHDcaZJ1Fp7xf4hNl+7seH9Cn/N5TwLYkhgXREtBwAd/jaqW3uqeHxpDugJLVICWg4eW44kOQEGJ1r6jCGw==}
+  '@oxc-project/types@0.156.0':
+    resolution: {integrity: sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw==}
+
+  '@rolldown/binding-android-arm-eabi@1.2.19':
+    resolution: {integrity: sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+    cpu: [arm]
+    os: [android]
+
+  '@rolldown/binding-android-arm64@1.2.19':
+    resolution: {integrity: sha512-hOombrTJ+szt2ciEzS7oCA78lMPBgF5UMQWCJIyNfnrI7GLl8HYoFqCnpL2gcPOaXMqryGCU5ExdQKyDDcC+yA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [android]
 
-  '@rolldown/binding-darwin-arm64@1.2.3':
-    resolution: {integrity: sha512-ieIiibVCp0tX7TLu2cafoNPv8wJyYi01ekXpbf8q2j7F4rGAhhXb/eQh7ge9DRBY78GwmRQtvjZDux7EDbA8kA==}
+  '@rolldown/binding-darwin-arm64@1.2.19':
+    resolution: {integrity: sha512-XoMA2pwCKGTQzUjPgtRwkedH4WmXhdIPKT6l6oOxd1PUbNodGI6DcBekgN7EC//+x3pfBYX/qL1gNmZAqivw5g==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [darwin]
 
-  '@rolldown/binding-darwin-x64@1.2.3':
-    resolution: {integrity: sha512-Zh9tCon19eDXJoihx0rqKhMUlMYqzwj3aPsSuHmI4RWZh62dWUL+DJN4C5YQya5TcQBJU/Fe8+rY0jhXTQITqA==}
+  '@rolldown/binding-darwin-x64@1.2.19':
+    resolution: {integrity: sha512-zo8EsSSwMZCY/e+fRnGaX02YGgvJD0yvhNi/9hpGPA2MJ9ZF8dPCw75UGfpI6OpQ/myR/dIYmogRvqiZD0TrXg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [darwin]
 
-  '@rolldown/binding-freebsd-x64@1.2.3':
-    resolution: {integrity: sha512-nGbJWewA1wrXXZiQhjAT5rhibGfns5ZNkDVqxsO6zJ3f3YvpoDNNmGMSbbhLuXKjNScaBJVOAboztAWVespQMg==}
+  '@rolldown/binding-freebsd-x64@1.2.19':
+    resolution: {integrity: sha512-O8ISAOfI1nj7AuBPd30FSF47z7f7lzlk5poQVGgiikvQuGEBFYvW8ki+UEnT+YJPnNGjQzn304klt4O9FUE7mA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [freebsd]
 
-  '@rolldown/binding-linux-arm-gnueabihf@1.2.3':
-    resolution: {integrity: sha512-QNniJr5Kml0kDEB98jiDOJjXNroxIIi0IXIbdYzY26Xt1pVbeP62+KnoIZLwirOymX/0jDk/2gI/bNUv7A7OIw==}
+  '@rolldown/binding-linux-arm-gnueabihf@1.2.19':
+    resolution: {integrity: sha512-/lYCba5NO0yq4S0jGMH8QTBtkvQxoXjoQWzF5BcWp9MjB9jxVRD1GQDNofkVjcOj30DWyhLIN/4Oe60JKzaONw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm]
     os: [linux]
 
-  '@rolldown/binding-linux-arm64-gnu@1.2.3':
-    resolution: {integrity: sha512-TkqEAcmmvH3I/q4114NB4RVt6241Dao48pF45uLcFGrwAaIn0iITgTAKP/dLjbN0R4buJjGb91+UHSoFmpgIWw==}
+  '@rolldown/binding-linux-arm64-gnu@1.2.19':
+    resolution: {integrity: sha512-pm/apFMBnSbFb3O6nG5pHO1iqHhZrjGDFEjSm+ot9J17XXPvH9L90y5h+jgfHCE+Qdlsvy8qKEcU4VKxgjD+vA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
     libc: [glibc]
 
-  '@rolldown/binding-linux-arm64-musl@1.2.3':
-    resolution: {integrity: sha512-NHqjnxpsndf4MPymxteFAWHHfkTL8HjWh1KB7z23ofZ6QO2euONuxDXjat69dKZRALnGypg8k8SsK8vZJoXv1Q==}
+  '@rolldown/binding-linux-arm64-musl@1.2.19':
+    resolution: {integrity: sha512-K1SmQp3FFichn8oqrNIwvFoZ5wcvjC7goBzpaMNvLf9FZc+QB/QvLmnpJZgAAGHiD980tP8FZZnXk2K94rvlxg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
     libc: [musl]
 
-  '@rolldown/binding-linux-ppc64-gnu@1.2.3':
-    resolution: {integrity: sha512-6tbrbwfz5GB9DQ4Jwo6hy9v+vR31xZlvzZ6n5Xut6Hhx5PvrA9q/HsK8KMaYQp063iqZGXwNvZtYNLD7EM/x0w==}
+  '@rolldown/binding-linux-ppc64-gnu@1.2.19':
+    resolution: {integrity: sha512-I0xwD57jP/3A7+5UPZin2w8Y7XHEmEM5zqpYZOcQ45MlNW6tUJUziymV3yRr7rL4vwyfEcRsRksC4a7Kc08p5Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ppc64]
     os: [linux]
     libc: [glibc]
 
-  '@rolldown/binding-linux-s390x-gnu@1.2.3':
-    resolution: {integrity: sha512-oyuXxXmoZHjXC917IAPFAAv4wWAa0cM9afk8nx1+9/jNNOX1uPf8yDA6p7G0RypOfw/X0PQt5IfoquY1um+zSg==}
+  '@rolldown/binding-linux-s390x-gnu@1.2.19':
+    resolution: {integrity: sha512-BrtEHT24SNXj9HiXqy+s/kXiSiQGt6EKCPUlRirAoIioVxKGnbXBUEkbZASAei7iZJB0/Ynm+0JP00Ipx7AnSw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [s390x]
     os: [linux]
     libc: [glibc]
 
-  '@rolldown/binding-linux-x64-gnu@1.2.3':
-    resolution: {integrity: sha512-TytMwF2KVGqP2tgd0I1OY0PAv78dZRAYcF5ssDzjM34SUXCED3uXvSd5+lHoC0bTD6eEdFz7LdQNCO1y0oVk9w==}
+  '@rolldown/binding-linux-x64-gnu@1.2.19':
+    resolution: {integrity: sha512-rm75/9DkHKeU2WnA8w4X94WGYgLlDCFCfkQC+4bguVJmC/jvDRv2B+2wLOYhyE0fVuv7//Ckk39OoOufyCu76Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
     libc: [glibc]
 
-  '@rolldown/binding-linux-x64-musl@1.2.3':
-    resolution: {integrity: sha512-/E9m3qstrJFVPoULV25mVQblSNExY2+kBsYe4sy0Tn0yOOgJ8wZbZt3KnRbF/XeU2Gl1STKUQnDNTqhIE5MD4A==}
+  '@rolldown/binding-linux-x64-musl@1.2.19':
+    resolution: {integrity: sha512-irh/4+iYFM4GAzpluDErgjz89bj6NDtqqMAG/6O1LG38Ed3NpyebzCpcVNkFW8uhy+/3/BocUvnXDR33CXWe9A==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
     libc: [musl]
 
-  '@rolldown/binding-openharmony-arm64@1.2.3':
-    resolution: {integrity: sha512-Kr0OcsoQI816i6HOl3vFHpd1K0eZyh76zgfj4c1nTyaTsd5r2Mj1lwM4R90y/qaCfmTn9eHy0SKwi98eitRxug==}
+  '@rolldown/binding-openharmony-arm64@1.2.19':
+    resolution: {integrity: sha512-+KWTWNoPt+CfSq94CiceWu3yPE+QzkaG+phPyz9G60tmZLwfQkcA4AeksafzvJAw4pvg1mcd5a1TkUqVv0s4JA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [openharmony]
 
-  '@rolldown/binding-win32-arm64-msvc@1.2.3':
-    resolution: {integrity: sha512-hOtMwTqnME+/gJcH/PCZ0wn0zPUjiWOgkHpxbSJpfGKMezHltx1S7/k1SitzVa7Ww2cqrDDaFbZEhcJZO8o+Jw==}
+  '@rolldown/binding-wasm32-wasi@1.2.19':
+    resolution: {integrity: sha512-7EH+skOsl5qpWnK0vzamgJFhOv1cwxQpsxm8tI883K9fur5c27p8q87fzEO6BbBPabA2/+s/zR63/pLc137iOg==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=23.5.0}
+    cpu: [wasm32]
+
+  '@rolldown/binding-win32-arm64-msvc@1.2.19':
+    resolution: {integrity: sha512-3Q1Yg1Q7tEvBWoZf5rFvG/GKZQPgwfru+p4wBajDfJFBs0SHCpL++dfTjW9gyAKd1T7ZpIYvdaUax7Pa/IhFVQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [win32]
 
-  '@rolldown/binding-win32-x64-msvc@1.2.3':
-    resolution: {integrity: sha512-ekcqMMkI2PlhYnfzQnB/cEdYUVVJViWvoUyLrbzgDoi3Snfc1mVBwdnc306ufA5ejy8JSPjT2RlW1nQSjW7efg==}
+  '@rolldown/binding-win32-x64-msvc@1.2.19':
+    resolution: {integrity: sha512-y/sqRRc6d7hECzOFc5n3LSeqctmIp9mMjY1Kq4s14uLPd/LZ4z7i1zrW6fMtp2mPeuQIC4e6ULMcwQzMomqQag==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
@@ -233601,6 +233620,17 @@ packages:
 
   '@rolldown/pluginutils@1.0.1':
     resolution: {integrity: sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw==}
+
+  '@tanstack/query-core@5.101.4':
+    resolution: {integrity: sha512-gNwcvOJcRbLWPOLG/2OBm+zM+Yv+MKsXKEOWC57USuZDEsI71hEErQsiEGx5wX9rzWWkfwM0fVSPoiIFSsxfiw==}
+
+  '@tanstack/react-query@5.101.4':
+    resolution: {integrity: sha512-yRg2pfOCxIs4ZJW3XYYHU/WgtD04FHSnfHlpRT7h7pR77hwkdRG4wxbKe4aq6P0RvXUTBSQpQeadS1SUYUe+KA==}
+    peerDependencies:
+      react: ^18 || ^19
+
+  '@tybys/wasm-util@0.10.5':
+    resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
 
   '@types/babel__core@7.20.5':
     resolution: {integrity: sha512-qoQprZvz5wQFJwMDqeseRXWv3rqMvhgpbXFfVyWhbx9X47POIA6i/+dXefEmZKoAgOaTdaIgNSMqMIU61yRyzA==}
@@ -233790,8 +233820,8 @@ packages:
     resolution: {integrity: sha512-4pfM1Ff0x50o0tQwb5ucw/RzNyD0/YJME6IVcStalZuMWxdt3sR3huStTtxz4PUmvZfRguvDejasvQ2kifR11g==}
     engines: {node: 20 || >=22}
 
-  nanoid@3.3.17:
-    resolution: {integrity: sha512-xQLf0A3HOMlgHq0n247/LRuAOYmB7dXJ/DvAxGvsSBij45XtBSmQycu+F8ODbHwns/XyFZagyL1+J0Offw1E0g==}
+  nanoid@3.3.20:
+    resolution: {integrity: sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==}
     engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
     hasBin: true
 
@@ -233823,8 +233853,8 @@ packages:
     resolution: {integrity: sha512-PWaYA1L/q9u2u7xYQi+Y3L3Yfnie7XyLeaJICV1MGD6LprsBxcAqGjYyr0eY3p+QdsA+x/Irkt4Qif8D63+Sbw==}
     engines: {node: '>=0.10.0'}
 
-  rolldown@1.2.3:
-    resolution: {integrity: sha512-rn9wpmxplLf7NLNyCk9FyWh3FM43DbY8jOzCdEPzH7uflhTftRbCEpqi6Ly2osgoU8OwObtmavMbWLaWy4LX7A==}
+  rolldown@1.2.19:
+    resolution: {integrity: sha512-QIiV1J9d0pzN4jeeTH4sjPy0AZ6cAy2cG0ExeoE1+U8Rvj+hR3gYkokx0YbeUNGlZqiQJJ2utcETe0oKXwzsuA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
@@ -233836,13 +233866,16 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  source-map-js@1.2.1:
-    resolution: {integrity: sha512-UXWMKhLOwVKb728IUtQPXxfYU+usdybtUrK/8uGE8CQMvrhOpwvzDBwj0QhSL7MQc7vIsISBG8VQ8+IDQxpfQA==}
-    engines: {node: '>=0.10.0'}
+  source-map-js@1.3.0:
+    resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
+    engines: {node: '>=6.0.0'}
 
   tinyglobby@0.2.17:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
     engines: {node: '>=12.0.0'}
+
+  tslib@2.9.1:
+    resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
 
   typescript@6.0.3:
     resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
@@ -233855,13 +233888,13 @@ packages:
     peerDependencies:
       browserslist: '>= 4.21.0'
 
-  vite@8.2.0:
-    resolution: {integrity: sha512-pn+CFpM0lwDeKwmOq1ZaBK/9sjorZcgqxki6MbY/jPEVd9vichIlmlD4HmQ5wdP5EgqQCFRaACBxMC7uEGc6lQ==}
+  vite@8.2.4:
+    resolution: {integrity: sha512-lfauXnrf2x0p+UoA+wXh0dgFWnUjCyG6Js95KBkgaCwUU9k0DAHI4W6Q0WCx+h+5g+Alce1y4Zi2QjjK0UvGBw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
       '@types/node': ^20.19.0 || >=22.12.0
-      '@vitejs/devtools': ^0.4.0
+      '@vitejs/devtools': ^0.4.0 || ^0.5.0
       esbuild: ^0.27.0 || ^0.28.0
       jiti: '>=1.21.0'
       less: ^4.0.0
@@ -233917,13 +233950,6 @@ packages:
         optional: true
 
 snapshots:
-
-  '@tanstack/query-core@5.101.4': {}
-
-  '@tanstack/react-query@5.101.4(react@19.2.8)':
-    dependencies:
-      '@tanstack/query-core': 5.101.4
-      react: 19.2.8
 
   '@babel/code-frame@8.0.0':
     dependencies:
@@ -234019,6 +234045,22 @@ snapshots:
       '@babel/helper-string-parser': 8.0.0
       '@babel/helper-validator-identifier': 8.0.4
 
+  '@emnapi/core@2.0.0-beta.2':
+    dependencies:
+      '@emnapi/wasi-threads': 2.2.0
+      tslib: 2.9.1
+    optional: true
+
+  '@emnapi/runtime@2.0.0-beta.2':
+    dependencies:
+      tslib: 2.9.1
+    optional: true
+
+  '@emnapi/wasi-threads@2.2.0':
+    dependencies:
+      tslib: 2.9.1
+    optional: true
+
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
       '@jridgewell/sourcemap-codec': 1.5.5
@@ -234033,59 +234075,88 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
-  '@oxc-project/types@0.143.0': {}
-
-  '@rolldown/binding-android-arm64@1.2.3':
+  '@napi-rs/wasm-runtime@1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)':
+    dependencies:
+      '@emnapi/core': 2.0.0-beta.2
+      '@emnapi/runtime': 2.0.0-beta.2
+      '@tybys/wasm-util': 0.10.5
     optional: true
 
-  '@rolldown/binding-darwin-arm64@1.2.3':
+  '@oxc-project/types@0.156.0': {}
+
+  '@rolldown/binding-android-arm-eabi@1.2.19':
     optional: true
 
-  '@rolldown/binding-darwin-x64@1.2.3':
+  '@rolldown/binding-android-arm64@1.2.19':
     optional: true
 
-  '@rolldown/binding-freebsd-x64@1.2.3':
+  '@rolldown/binding-darwin-arm64@1.2.19':
     optional: true
 
-  '@rolldown/binding-linux-arm-gnueabihf@1.2.3':
+  '@rolldown/binding-darwin-x64@1.2.19':
     optional: true
 
-  '@rolldown/binding-linux-arm64-gnu@1.2.3':
+  '@rolldown/binding-freebsd-x64@1.2.19':
     optional: true
 
-  '@rolldown/binding-linux-arm64-musl@1.2.3':
+  '@rolldown/binding-linux-arm-gnueabihf@1.2.19':
     optional: true
 
-  '@rolldown/binding-linux-ppc64-gnu@1.2.3':
+  '@rolldown/binding-linux-arm64-gnu@1.2.19':
     optional: true
 
-  '@rolldown/binding-linux-s390x-gnu@1.2.3':
+  '@rolldown/binding-linux-arm64-musl@1.2.19':
     optional: true
 
-  '@rolldown/binding-linux-x64-gnu@1.2.3':
+  '@rolldown/binding-linux-ppc64-gnu@1.2.19':
     optional: true
 
-  '@rolldown/binding-linux-x64-musl@1.2.3':
+  '@rolldown/binding-linux-s390x-gnu@1.2.19':
     optional: true
 
-  '@rolldown/binding-openharmony-arm64@1.2.3':
+  '@rolldown/binding-linux-x64-gnu@1.2.19':
     optional: true
 
-  '@rolldown/binding-win32-arm64-msvc@1.2.3':
+  '@rolldown/binding-linux-x64-musl@1.2.19':
     optional: true
 
-  '@rolldown/binding-win32-x64-msvc@1.2.3':
+  '@rolldown/binding-openharmony-arm64@1.2.19':
     optional: true
 
-  '@rolldown/plugin-babel@0.2.3(@babel/core@8.0.1)(rolldown@1.2.3)(vite@8.2.0)':
+  '@rolldown/binding-wasm32-wasi@1.2.19':
+    dependencies:
+      '@emnapi/core': 2.0.0-beta.2
+      '@emnapi/runtime': 2.0.0-beta.2
+      '@napi-rs/wasm-runtime': 1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)
+    optional: true
+
+  '@rolldown/binding-win32-arm64-msvc@1.2.19':
+    optional: true
+
+  '@rolldown/binding-win32-x64-msvc@1.2.19':
+    optional: true
+
+  '@rolldown/plugin-babel@0.2.3(@babel/core@8.0.1)(rolldown@1.2.19)(vite@8.2.4)':
     dependencies:
       '@babel/core': 8.0.1
       picomatch: 4.0.5
-      rolldown: 1.2.3
+      rolldown: 1.2.19
     optionalDependencies:
-      vite: 8.2.0
+      vite: 8.2.4
 
   '@rolldown/pluginutils@1.0.1': {}
+
+  '@tanstack/query-core@5.101.4': {}
+
+  '@tanstack/react-query@5.101.4(react@19.2.8)':
+    dependencies:
+      '@tanstack/query-core': 5.101.4
+      react: 19.2.8
+
+  '@tybys/wasm-util@0.10.5':
+    dependencies:
+      tslib: 2.9.1
+    optional: true
 
   '@types/babel__core@7.20.5':
     dependencies:
@@ -234120,12 +234191,12 @@ snapshots:
     dependencies:
       csstype: 3.2.3
 
-  '@vitejs/plugin-react@6.0.5(@rolldown/plugin-babel@0.2.3(@babel/core@8.0.1)(rolldown@1.2.3)(vite@8.2.0))(babel-plugin-react-compiler@1.0.0)(vite@8.2.0)':
+  '@vitejs/plugin-react@6.0.5(@rolldown/plugin-babel@0.2.3(@babel/core@8.0.1)(rolldown@1.2.19)(vite@8.2.4))(babel-plugin-react-compiler@1.0.0)(vite@8.2.4)':
     dependencies:
       '@rolldown/pluginutils': 1.0.1
-      vite: 8.2.0
+      vite: 8.2.4
     optionalDependencies:
-      '@rolldown/plugin-babel': 0.2.3(@babel/core@8.0.1)(rolldown@1.2.3)(vite@8.2.0)
+      '@rolldown/plugin-babel': 0.2.3(@babel/core@8.0.1)(rolldown@1.2.19)(vite@8.2.4)
       babel-plugin-react-compiler: 1.0.0
 
   babel-plugin-react-compiler@1.0.0:
@@ -234224,7 +234295,7 @@ snapshots:
 
   lru-cache@11.5.2: {}
 
-  nanoid@3.3.17: {}
+  nanoid@3.3.20: {}
 
   node-releases@2.0.53: {}
 
@@ -234236,9 +234307,9 @@ snapshots:
 
   postcss@8.5.26:
     dependencies:
-      nanoid: 3.3.17
+      nanoid: 3.3.20
       picocolors: 1.1.1
-      source-map-js: 1.2.1
+      source-map-js: 1.3.0
 
   react-dom@19.2.8(react@19.2.8):
     dependencies:
@@ -234247,36 +234318,41 @@ snapshots:
 
   react@19.2.8: {}
 
-  rolldown@1.2.3:
+  rolldown@1.2.19:
     dependencies:
-      '@oxc-project/types': 0.143.0
+      '@oxc-project/types': 0.156.0
       '@rolldown/pluginutils': 1.0.1
     optionalDependencies:
-      '@rolldown/binding-android-arm64': 1.2.3
-      '@rolldown/binding-darwin-arm64': 1.2.3
-      '@rolldown/binding-darwin-x64': 1.2.3
-      '@rolldown/binding-freebsd-x64': 1.2.3
-      '@rolldown/binding-linux-arm-gnueabihf': 1.2.3
-      '@rolldown/binding-linux-arm64-gnu': 1.2.3
-      '@rolldown/binding-linux-arm64-musl': 1.2.3
-      '@rolldown/binding-linux-ppc64-gnu': 1.2.3
-      '@rolldown/binding-linux-s390x-gnu': 1.2.3
-      '@rolldown/binding-linux-x64-gnu': 1.2.3
-      '@rolldown/binding-linux-x64-musl': 1.2.3
-      '@rolldown/binding-openharmony-arm64': 1.2.3
-      '@rolldown/binding-win32-arm64-msvc': 1.2.3
-      '@rolldown/binding-win32-x64-msvc': 1.2.3
+      '@rolldown/binding-android-arm-eabi': 1.2.19
+      '@rolldown/binding-android-arm64': 1.2.19
+      '@rolldown/binding-darwin-arm64': 1.2.19
+      '@rolldown/binding-darwin-x64': 1.2.19
+      '@rolldown/binding-freebsd-x64': 1.2.19
+      '@rolldown/binding-linux-arm-gnueabihf': 1.2.19
+      '@rolldown/binding-linux-arm64-gnu': 1.2.19
+      '@rolldown/binding-linux-arm64-musl': 1.2.19
+      '@rolldown/binding-linux-ppc64-gnu': 1.2.19
+      '@rolldown/binding-linux-s390x-gnu': 1.2.19
+      '@rolldown/binding-linux-x64-gnu': 1.2.19
+      '@rolldown/binding-linux-x64-musl': 1.2.19
+      '@rolldown/binding-openharmony-arm64': 1.2.19
+      '@rolldown/binding-wasm32-wasi': 1.2.19
+      '@rolldown/binding-win32-arm64-msvc': 1.2.19
+      '@rolldown/binding-win32-x64-msvc': 1.2.19
 
   scheduler@0.27.0: {}
 
   semver@7.8.5: {}
 
-  source-map-js@1.2.1: {}
+  source-map-js@1.3.0: {}
 
   tinyglobby@0.2.17:
     dependencies:
       fdir: 6.5.0(picomatch@4.0.5)
       picomatch: 4.0.5
+
+  tslib@2.9.1:
+    optional: true
 
   typescript@6.0.3: {}
 
@@ -234286,12 +234362,12 @@ snapshots:
       escalade: 3.2.0
       picocolors: 1.1.1
 
-  vite@8.2.0:
+  vite@8.2.4:
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.5
       postcss: 8.5.26
-      rolldown: 1.2.3
+      rolldown: 1.2.19
       tinyglobby: 0.2.17
     optionalDependencies:
       fsevents: 2.3.3
@@ -234337,10 +234413,10 @@ snapshots:
   }
 });
 
-// ../project-scaffold/src/templates.ts
+// packages/project-scaffold/src/templates.ts
 var DEFAULT_PROJECT_NAME, DEFAULT_DISPLAY_NAME, DEFAULT_VSCODE_EXTENSION_ID, PACKAGE_MANAGER, NODE_ENGINE, TOOLCHAIN_PROFILE, TOOLCHAIN_VERSION, SRIJIKA_ARCHITECTURE, versions, NPM_PACKAGE_NAME_PATTERN, VSCODE_EXTENSION_ID_PATTERN, sourceFile, jsonFile, escapeHtml, requireText, resolveOptions, createSrijikaProjectFileMap;
 var init_templates = __esm({
-  "../project-scaffold/src/templates.ts"() {
+  "packages/project-scaffold/src/templates.ts"() {
     "use strict";
     init_portable();
     init_generated_pnpm_lockfile();
@@ -234377,7 +234453,7 @@ var init_templates = __esm({
       reactTypes: "19.2.18",
       tanstackReactQuery: "5.101.4",
       typescript: "6.0.3",
-      vite: "8.2.0",
+      vite: "8.2.4",
       zustand: "5.0.14"
     });
     NPM_PACKAGE_NAME_PATTERN = /^(?![._-])[a-z0-9][a-z0-9._-]*$/;
@@ -236500,7 +236576,7 @@ export default defineConfig({
   }
 });
 
-// ../project-scaffold/src/next-live-preview.ts
+// packages/project-scaffold/src/next-live-preview.ts
 function createSrijikaNextLivePreviewFileMap(appRoot) {
   const instrumentationPath = appRoot === "src/app" ? "src/instrumentation-client.ts" : "instrumentation-client.ts";
   return Object.freeze({
@@ -236611,14 +236687,14 @@ if (process.env.NODE_ENV === 'development' && window.parent !== window) {
 }
 var sourceFile2;
 var init_next_live_preview = __esm({
-  "../project-scaffold/src/next-live-preview.ts"() {
+  "packages/project-scaffold/src/next-live-preview.ts"() {
     "use strict";
     sourceFile2 = (source) => `${source.trim()}
 `;
   }
 });
 
-// ../project-scaffold/src/next-templates.ts
+// packages/project-scaffold/src/next-templates.ts
 function createSrijikaNextProjectFileMap(options) {
   if (!SAFE_PACKAGE_VERSION.test(options.nextVersion)) {
     throw new TypeError("nextVersion must be a bounded registry package version.");
@@ -236782,7 +236858,7 @@ out
 }
 var SAFE_PACKAGE_VERSION, sourceFile3, jsonFile2;
 var init_next_templates = __esm({
-  "../project-scaffold/src/next-templates.ts"() {
+  "packages/project-scaffold/src/next-templates.ts"() {
     "use strict";
     init_templates();
     init_next_live_preview();
@@ -236794,12 +236870,12 @@ var init_next_templates = __esm({
   }
 });
 
-// ../project-scaffold/src/writer.ts
+// packages/project-scaffold/src/writer.ts
 import { lstat as lstat2, mkdir, readdir, writeFile } from "node:fs/promises";
 import { dirname as dirname2, isAbsolute as isAbsolute2, parse as parse4, relative as relative3, resolve as resolve5 } from "node:path";
 var isMissingPathError2, inspectTarget, destinationFor, writeProjectFileMap, writeSrijikaProject, writeSrijikaNextProject;
 var init_writer = __esm({
-  "../project-scaffold/src/writer.ts"() {
+  "packages/project-scaffold/src/writer.ts"() {
     "use strict";
     init_templates();
     init_next_templates();
@@ -236866,7 +236942,7 @@ var init_writer = __esm({
   }
 });
 
-// ../project-scaffold/src/ownership.ts
+// packages/project-scaffold/src/ownership.ts
 function targetForOwner(owner) {
   return {
     level: owner.level,
@@ -237620,7 +237696,7 @@ function buildSrijikaOwnershipCreationPlan(input) {
 }
 var import_typescript6, ACTION_ROLE;
 var init_ownership = __esm({
-  "../project-scaffold/src/ownership.ts"() {
+  "packages/project-scaffold/src/ownership.ts"() {
     "use strict";
     init_src3();
     import_typescript6 = __toESM(require_typescript(), 1);
@@ -237659,7 +237735,7 @@ var init_ownership = __esm({
   }
 });
 
-// ../project-scaffold/src/ownership-writer.ts
+// packages/project-scaffold/src/ownership-writer.ts
 import { randomBytes } from "node:crypto";
 import { link, lstat as lstat3, mkdir as mkdir2, open as open3, readFile as readFile2, realpath as realpath2, rename, rm, unlink } from "node:fs/promises";
 import { dirname as dirname3, isAbsolute as isAbsolute3, relative as relative4, resolve as resolve6 } from "node:path";
@@ -237899,12 +237975,12 @@ async function applySrijikaOwnershipCreationPlan(projectRoot, plan, options = {}
   });
 }
 var init_ownership_writer = __esm({
-  "../project-scaffold/src/ownership-writer.ts"() {
+  "packages/project-scaffold/src/ownership-writer.ts"() {
     "use strict";
   }
 });
 
-// ../project-scaffold/src/testing.ts
+// packages/project-scaffold/src/testing.ts
 function ownerSlug(ownerId) {
   return ownerId.replace(/[:/]+/gu, "--").replace(/[^A-Za-z0-9-]+/gu, "-").replace(/^-+|-+$/gu, "").toLowerCase();
 }
@@ -238183,7 +238259,7 @@ export default defineConfig({
         version: "1.62.1",
         reason: "Owner behavior, visual, trace, and screenshot evidence."
       },
-      { name: "vitest", version: "4.1.10", reason: "Owner unit and component tests." }
+      { name: "vitest", version: "4.1.12", reason: "Owner unit and component tests." }
     ],
     evidence: {
       vitestJson: "test-results/srijika/vitest.json",
@@ -238193,7 +238269,7 @@ export default defineConfig({
 }
 var SRIJIKA_VITE_TEST_ADAPTER_VERSION, SRIJIKA_GENERATED_TEST_HEADER, generatedHeader;
 var init_testing2 = __esm({
-  "../project-scaffold/src/testing.ts"() {
+  "packages/project-scaffold/src/testing.ts"() {
     "use strict";
     SRIJIKA_VITE_TEST_ADAPTER_VERSION = "srijika-vite-tests-v1";
     SRIJIKA_GENERATED_TEST_HEADER = "/* Generated by Srijika. Re-run the test synchronizer instead of editing this file. */";
@@ -238201,10 +238277,10 @@ var init_testing2 = __esm({
   }
 });
 
-// ../project-scaffold/src/next-app.ts
+// packages/project-scaffold/src/next-app.ts
 var import_typescript7, SRIJIKA_GENERATED_NEXT_ROUTE_HEADER;
 var init_next_app = __esm({
-  "../project-scaffold/src/next-app.ts"() {
+  "packages/project-scaffold/src/next-app.ts"() {
     "use strict";
     init_src3();
     import_typescript7 = __toESM(require_typescript(), 1);
@@ -238212,7 +238288,7 @@ var init_next_app = __esm({
   }
 });
 
-// ../project-scaffold/src/test-writer.ts
+// packages/project-scaffold/src/test-writer.ts
 import { lstat as lstat4, readFile as readFile3 } from "node:fs/promises";
 import { isAbsolute as isAbsolute4, relative as relative5, resolve as resolve7 } from "node:path";
 function destinationFor3(root, relativePath) {
@@ -238310,7 +238386,7 @@ async function applySrijikaNextTestAdapterPlan(projectRoot, plan) {
   return applySrijikaTestAdapterPlan(projectRoot, plan);
 }
 var init_test_writer = __esm({
-  "../project-scaffold/src/test-writer.ts"() {
+  "packages/project-scaffold/src/test-writer.ts"() {
     "use strict";
     init_ownership_writer();
     init_testing2();
@@ -238318,7 +238394,7 @@ var init_test_writer = __esm({
   }
 });
 
-// ../project-scaffold/src/test-package-writer.ts
+// packages/project-scaffold/src/test-package-writer.ts
 import { lstat as lstat5, readFile as readFile4 } from "node:fs/promises";
 import { isAbsolute as isAbsolute5, resolve as resolve8 } from "node:path";
 function record2(value, field) {
@@ -238413,14 +238489,102 @@ async function applySrijikaTestPackagePlan(projectRoot, plan) {
 }
 var MAX_PACKAGE_JSON_BYTES2;
 var init_test_package_writer = __esm({
-  "../project-scaffold/src/test-package-writer.ts"() {
+  "packages/project-scaffold/src/test-package-writer.ts"() {
     "use strict";
     init_ownership_writer();
     MAX_PACKAGE_JSON_BYTES2 = 1024 * 1024;
   }
 });
 
-// ../project-scaffold/src/next-testing.ts
+// packages/project-scaffold/src/next-owner-signatures.ts
+function nextOwnerSignatures(entries, sources, aliases) {
+  const emptyName = "/__srijika_empty_fixture.d.ts";
+  const files = new Map(Object.entries(sources).map(([name2, source]) => ["/" + name2, source]));
+  files.set(emptyName, "type EmptyFixture = {};");
+  const options = {
+    noLib: true,
+    types: [],
+    strict: true,
+    allowJs: true,
+    jsx: import_typescript8.default.JsxEmit.Preserve,
+    module: import_typescript8.default.ModuleKind.ESNext,
+    moduleResolution: import_typescript8.default.ModuleResolutionKind.Bundler,
+    paths: Object.fromEntries(
+      Object.entries(aliases).map(([name2, target]) => [
+        name2.endsWith("/") ? name2 + "*" : name2,
+        ["/" + target + (name2.endsWith("/") ? "/*" : "")]
+      ])
+    )
+  };
+  const host = {
+    ...import_typescript8.default.createCompilerHost(options),
+    getCurrentDirectory: () => "/",
+    getCanonicalFileName: (name2) => name2,
+    directoryExists: () => true,
+    getDirectories: () => [],
+    realpath: (name2) => name2,
+    fileExists: (name2) => files.has(name2),
+    readFile: (name2) => files.get(name2),
+    getSourceFile(name2, target) {
+      const text = files.get(name2);
+      return text === void 0 ? void 0 : import_typescript8.default.createSourceFile(name2, text, target, true);
+    }
+  };
+  const program = import_typescript8.default.createProgram(
+    [emptyName, ...entries.map((name2) => "/" + name2)],
+    options,
+    host
+  );
+  const checker = program.getTypeChecker();
+  const empty = checker.getTypeAtLocation(program.getSourceFile(emptyName).statements[0]);
+  function hasUnknownBase(type, seen) {
+    if (type.flags & import_typescript8.default.TypeFlags.Any) return true;
+    if (seen.has(type)) return false;
+    seen.add(type);
+    if (type.isUnionOrIntersection()) return type.types.some((part) => hasUnknownBase(part, seen));
+    for (const declaration of type.symbol?.declarations ?? []) {
+      if (!import_typescript8.default.isInterfaceDeclaration(declaration)) continue;
+      for (const clause of declaration.heritageClauses ?? []) {
+        for (const base of clause.types) {
+          if (hasUnknownBase(checker.getTypeAtLocation(base), seen)) return true;
+        }
+      }
+    }
+    return false;
+  }
+  return (entry, symbolName) => {
+    const source = program.getSourceFile("/" + entry);
+    const module = source && checker.getSymbolAtLocation(source);
+    const symbol = module && checker.getExportsOfModule(module).find((item) => item.name === symbolName);
+    const target = symbol && (symbol.flags & import_typescript8.default.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol);
+    const owner = target?.valueDeclaration;
+    const signatures = owner && checker.getTypeOfSymbolAtLocation(target, owner).getCallSignatures();
+    const client = [source, owner?.getSourceFile()].some((file) => {
+      for (const stmt of file?.statements ?? []) {
+        if (!import_typescript8.default.isExpressionStatement(stmt) || !import_typescript8.default.isStringLiteral(stmt.expression)) break;
+        if (stmt.expression.text === "use client") return true;
+      }
+      return false;
+    });
+    const canRenderEmpty = signatures?.some((signature) => {
+      const argument = signature.parameters[0];
+      if (!argument) return true;
+      if (!owner) return false;
+      const props = checker.getTypeOfSymbolAtLocation(argument, owner);
+      return checker.isTypeAssignableTo(empty, props) && !hasUnknownBase(props, /* @__PURE__ */ new Set());
+    });
+    return { client, fixtureRequired: !canRenderEmpty };
+  };
+}
+var import_typescript8;
+var init_next_owner_signatures = __esm({
+  "packages/project-scaffold/src/next-owner-signatures.ts"() {
+    "use strict";
+    import_typescript8 = __toESM(require_typescript(), 1);
+  }
+});
+
+// packages/project-scaffold/src/next-testing.ts
 function ownerSlug2(ownerId) {
   return ownerId.replace(/[:/]+/gu, "--").replace(/[^A-Za-z0-9-]+/gu, "-").replace(/^-+|-+$/gu, "").toLowerCase();
 }
@@ -238445,24 +238609,47 @@ function visualEntry2(owner) {
 function visualSymbol2(owner) {
   return `${owner.name}${owner.capabilities.includes("connector") ? "Connector" : "UI"}`;
 }
-function nextHarnessPage(owners) {
-  const imports = owners.map((owner, index) => {
-    const entry = visualEntry2(owner);
-    return `import { ${visualSymbol2(owner)} as Owner${index} } from '${relativeModuleSpecifier3("tests/srijika-next/harness/app/page.tsx", entry.fileName)}';`;
-  }).join("\n");
-  const entries = owners.map(
-    (owner, index) => `  '${owner.id}': Owner${index} as ComponentType<Record<string, unknown>>,`
-  ).join("\n");
+function fixtureTypes(owners) {
+  const members2 = owners.map((owner) => {
+    const file = visualEntry2(owner).fileName;
+    const path = relativeModuleSpecifier3(testRoot + "/owner-fixture-types.generated.ts", file);
+    return `  '${owner.id}'?: ComponentProps<typeof import('${path}').${visualSymbol2(owner)}> & object;`;
+  });
   return `${SRIJIKA_GENERATED_TEST_HEADER}
-import type { ComponentType } from 'react';
+${owners.length ? "import type { ComponentProps } from 'react';" : ""}
+export type OwnerFixtures = Readonly<{
+${members2.join("\n")}
+}>;
+`;
+}
+function previewRegistry(owners, file) {
+  const imports = owners.map(({ owner }, index) => {
+    const path = relativeModuleSpecifier3(file, visualEntry2(owner).fileName);
+    return `import { ${visualSymbol2(owner)} as Owner${index} } from '${path}';`;
+  });
+  const entries = owners.map(
+    ({ owner, fixtureRequired }, index) => `  '${owner.id}': (props) => renderOwner('${owner.id}', Owner${index} as unknown as PreviewComponent, ${fixtureRequired}, props),`
+  );
+  return `import type { ReactNode } from 'react';
+${owners.length ? "import { renderOwner, type PreviewComponent } from './owner-preview';" : ""}
+${imports.join("\n")}
 
-${imports}
-import { ownerFixtures } from '../../owner-fixtures';
-
-const owners: Readonly<Record<string, ComponentType<Record<string, unknown>>>> = {
-${entries}
+const owners: Readonly<Record<string, (props: object | undefined) => ReactNode>> = {
+${entries.join("\n")}
 };
-
+`;
+}
+function nextHarnessPage(owners) {
+  const path = testRoot + "/harness/app/page.tsx";
+  return `${SRIJIKA_GENERATED_TEST_HEADER}
+import ClientOwners from './client-owners';
+import { ownerFixtures } from '../../owner-fixtures';
+import { fixtureFor } from './owner-preview';
+const clientIds = new Set<string>(${JSON.stringify(owners.filter((item) => item.client).map((item) => item.owner.id))});
+${previewRegistry(
+    owners.filter((item) => !item.client),
+    path
+  )}
 export const dynamic = 'force-dynamic';
 
 export default async function SrijikaOwnerHarnessPage({
@@ -238471,13 +238658,27 @@ export default async function SrijikaOwnerHarnessPage({
   searchParams: Promise<{ owner?: string }>;
 }) {
   const ownerId = (await searchParams).owner ?? '';
-  const Owner = owners[ownerId];
-  if (!Owner) return <main data-srijika-test-owner={ownerId}>Unknown Srijika owner</main>;
-  return (
-    <main data-srijika-test-owner={ownerId}>
-      <Owner {...(ownerFixtures[ownerId] ?? {})} />
-    </main>
-  );
+  if (Object.prototype.hasOwnProperty.call(owners, ownerId)) return owners[ownerId]!(fixtureFor(ownerFixtures, ownerId));
+  if (clientIds.has(ownerId)) return <ClientOwners ownerId={ownerId} fallback={fixtureFor(ownerFixtures, ownerId)} />;
+  return <main>Unknown Srijika owner</main>;
+}
+`;
+}
+function clientOwners(owners) {
+  const path = testRoot + "/harness/app/client-owners.tsx";
+  return `${SRIJIKA_GENERATED_TEST_HEADER}
+'use client';
+import { clientFixtures } from '../../owner-client-fixtures';
+import { fixtureFor } from './owner-preview';
+${previewRegistry(
+    owners.filter((item) => item.client),
+    path
+  )}
+export default function ClientOwners({ ownerId, fallback }: { ownerId: string; fallback: object | undefined }) {
+  if (Object.prototype.hasOwnProperty.call(owners, ownerId)) {
+    return owners[ownerId]!(fixtureFor(clientFixtures, ownerId) ?? fallback);
+  }
+  return <main>Unknown Srijika owner</main>;
 }
 `;
 }
@@ -238493,6 +238694,8 @@ async function openOwner(page: Page) {
   await page.goto(ownerUrl);
   const boundary = page.locator('[data-srijika-test-owner="${owner.id}"]').first();
   await expect(boundary).toBeVisible();
+  test.skip(await boundary.getAttribute('data-srijika-missing-fixture') !== null,
+    'Add fixture props for ${owner.id} in tests/srijika-next/owner-fixtures.ts or owner-client-fixtures.ts.');
   expect(errors).toEqual([]);
   return boundary;
 }
@@ -238532,11 +238735,26 @@ ${assertions}
 }
 function buildSrijikaNextTestAdapterPlan(contract, options = {}) {
   const packageManager = options.packageManager ?? "pnpm";
+  const execNext = {
+    npm: "npm exec -- next",
+    pnpm: "pnpm exec next",
+    yarn: "yarn run next",
+    bun: "bun x next"
+  }[packageManager];
   const port = options.port ?? 4175;
   if (!Number.isSafeInteger(port) || port < 1024 || port > 65535) {
     throw new Error("The Srijika Next test port must be an integer from 1024 through 65535.");
   }
   const visualOwners = contract.owners.filter((owner) => owner.capabilities.includes("ui"));
+  const signature = options.sources && nextOwnerSignatures(
+    visualOwners.map((owner) => visualEntry2(owner).fileName),
+    options.sources,
+    options.aliases ?? {}
+  );
+  const previews = visualOwners.map((owner) => ({
+    owner,
+    ...signature ? signature(visualEntry2(owner).fileName, visualSymbol2(owner)) : { client: false, fixtureRequired: null }
+  }));
   const files = [
     {
       relativePath: "tests/srijika-next/contract.generated.json",
@@ -238546,8 +238764,28 @@ function buildSrijikaNextTestAdapterPlan(contract, options = {}) {
     },
     {
       relativePath: "tests/srijika-next/owner-fixtures.ts",
-      source: "export const ownerFixtures: Readonly<Record<string, Record<string, unknown>>> = {};\n",
+      source: "import type { OwnerFixtures } from './owner-fixture-types.generated';\nexport const ownerFixtures: OwnerFixtures = {};\n",
       mode: "create-only"
+    },
+    {
+      relativePath: "tests/srijika-next/owner-client-fixtures.ts",
+      source: "import type { OwnerFixtures } from './owner-fixture-types.generated';\nexport const clientFixtures: OwnerFixtures = {};\n",
+      mode: "create-only"
+    },
+    {
+      relativePath: "tests/srijika-next/owner-fixture-types.generated.ts",
+      source: fixtureTypes(visualOwners),
+      mode: "generated"
+    },
+    {
+      relativePath: "tests/srijika-next/harness/app/owner-preview.tsx",
+      source: ownerPreview,
+      mode: "generated"
+    },
+    {
+      relativePath: "tests/srijika-next/harness/app/client-owners.tsx",
+      source: clientOwners(previews),
+      mode: "generated"
     },
     {
       relativePath: "tests/srijika-next/harness/app/layout.tsx",
@@ -238559,7 +238797,7 @@ export default function Layout({ children }: { children: ReactNode }) { return <
     },
     {
       relativePath: "tests/srijika-next/harness/app/page.tsx",
-      source: nextHarnessPage(visualOwners),
+      source: nextHarnessPage(previews),
       mode: "generated"
     },
     {
@@ -238568,7 +238806,7 @@ export default function Layout({ children }: { children: ReactNode }) { return <
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const directory = path.dirname(fileURLToPath(import.meta.url));
-export default { turbopack: { root: path.resolve(directory, '../../..') } };
+export default { ${options.projectConfig ? "typescript: { tsconfigPath: 'tsconfig.srijika.json' }, " : ""}turbopack: { root: path.resolve(directory, '../../..') } };
 `,
       mode: "generated"
     },
@@ -238586,11 +238824,49 @@ export default defineConfig({ test: { environment: 'node', include: ['tests/srij
 import { defineConfig, devices } from '@playwright/test';
 const port = Number(process.env['SRIJIKA_NEXT_TEST_PORT'] ?? ${port});
 const projectRoot = process.cwd();
-export default defineConfig({ testDir: './owners', testMatch: '**/*.spec.ts', outputDir: '../../test-results/srijika-next/browser-artifacts', reporter: [['list'], ['json', { outputFile: '../../test-results/srijika-next/playwright.json' }]], fullyParallel: true, use: { baseURL: \`http://127.0.0.1:\${port}\`, trace: 'retain-on-failure', screenshot: 'only-on-failure' }, projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } }], webServer: { cwd: projectRoot, command: '${packageManager} exec next dev tests/srijika-next/harness --hostname 127.0.0.1 --port ' + port, url: \`http://127.0.0.1:\${port}\`, reuseExistingServer: !process.env['CI'], timeout: 120_000 } });
+export default defineConfig({ testDir: './owners', testMatch: '**/*.spec.ts', outputDir: '../../test-results/srijika-next/browser-artifacts', reporter: [['list'], ['json', { outputFile: '../../test-results/srijika-next/playwright.json' }]], fullyParallel: true, use: { baseURL: \`http://127.0.0.1:\${port}\`, trace: 'retain-on-failure', screenshot: 'only-on-failure' }, projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } }], webServer: { cwd: projectRoot, command: '${execNext} dev tests/srijika-next/harness --hostname 127.0.0.1 --port ' + port, url: \`http://127.0.0.1:\${port}\`, reuseExistingServer: !process.env['CI'], timeout: 120_000 } });
 `,
       mode: "generated"
     }
   ];
+  if (options.projectConfig) {
+    const config2 = {
+      extends: "../../../" + options.projectConfig,
+      compilerOptions: {
+        noEmit: true,
+        jsx: "react-jsx",
+        incremental: true,
+        plugins: [{ name: "next" }]
+      },
+      include: ["next-env.d.ts", ".next/types/**/*.ts", ".next/dev/types/**/*.ts", "app/**/*.tsx"],
+      exclude: ["node_modules"]
+    };
+    files.push({
+      relativePath: "tests/srijika-next/harness/tsconfig.srijika.json",
+      source: SRIJIKA_GENERATED_TEST_HEADER + "\n" + JSON.stringify(config2, null, 2) + "\n",
+      mode: "generated"
+    });
+  }
+  files.push({
+    relativePath: "tests/srijika-next/owners/contract.unit.test.ts",
+    source: `${SRIJIKA_GENERATED_TEST_HEADER}
+import { readFileSync, statSync } from 'node:fs';
+import { expect, it } from 'vitest';
+
+interface Owner { id: string; files: { fileName: string }[] }
+const { owners } = JSON.parse(readFileSync(new URL('../contract.generated.json', import.meta.url), 'utf8')) as { owners: Owner[] };
+
+it('maps each owner to its project source files', () => {
+  expect(owners.map(({ id }) => id)).toEqual(${JSON.stringify(contract.owners.map(({ id }) => id))});
+  expect(new Set(owners.map(({ id }) => id)).size).toBe(owners.length);
+  for (const owner of owners) {
+    expect(owner.files.length, owner.id).toBeGreaterThan(0);
+    for (const { fileName } of owner.files) expect(statSync(fileName).isFile(), fileName).toBe(true);
+  }
+});
+`,
+    mode: "generated"
+  });
   const artifacts = [];
   for (const owner of contract.owners) {
     const slug = ownerSlug2(owner.id);
@@ -238644,8 +238920,13 @@ export default defineConfig({ testDir: './owners', testMatch: '**/*.spec.ts', ou
     },
     devDependencies: [
       { name: "@axe-core/playwright", version: "4.12.1", reason: "Owner WCAG evidence." },
-      { name: "@playwright/test", version: "1.62.1", reason: "Real App Router evidence." },
-      { name: "vitest", version: "4.1.10", reason: "Framework-neutral runtime unit tests." }
+      { name: "@playwright/test", version: playwrightVersion, reason: "Real App Router evidence." },
+      {
+        name: "playwright-core",
+        version: playwrightVersion,
+        reason: "Match the Axe and Playwright page types."
+      },
+      { name: "vitest", version: "4.1.12", reason: "Framework-neutral runtime unit tests." }
     ],
     evidence: {
       vitestJson: "test-results/srijika-next/vitest.json",
@@ -238653,16 +238934,35 @@ export default defineConfig({ testDir: './owners', testMatch: '**/*.spec.ts', ou
     }
   };
 }
-var SRIJIKA_NEXT_TEST_ADAPTER_VERSION;
+var SRIJIKA_NEXT_TEST_ADAPTER_VERSION, testRoot, playwrightVersion, ownerPreview;
 var init_next_testing = __esm({
-  "../project-scaffold/src/next-testing.ts"() {
+  "packages/project-scaffold/src/next-testing.ts"() {
     "use strict";
     init_testing2();
+    init_next_owner_signatures();
     SRIJIKA_NEXT_TEST_ADAPTER_VERSION = "srijika-next-tests-v1";
+    testRoot = "tests/srijika-next";
+    playwrightVersion = "1.62.1";
+    ownerPreview = `${SRIJIKA_GENERATED_TEST_HEADER}
+import type { ComponentType } from 'react';
+export type PreviewComponent = ComponentType<Record<string, unknown>>;
+export function fixtureFor(fixtures: Readonly<Partial<Record<string, object>>>, id: string) {
+  return Object.prototype.hasOwnProperty.call(fixtures, id) ? fixtures[id] : undefined;
+}
+
+export function renderOwner(id: string, Owner: PreviewComponent, required: boolean | null, props: object | undefined) {
+  if (!props && (required ?? (Owner.length > 0))) {
+    return <main data-srijika-test-owner={id} data-srijika-missing-fixture>
+      Add fixture props for {id} in tests/srijika-next/owner-fixtures.ts or owner-client-fixtures.ts.
+    </main>;
+  }
+  return <main data-srijika-test-owner={id}><Owner {...(props ?? {})} /></main>;
+}
+`;
   }
 });
 
-// ../project-scaffold/src/evidence.ts
+// packages/project-scaffold/src/evidence.ts
 function normalized(value) {
   return value.replaceAll("\\", "/");
 }
@@ -238783,15 +239083,15 @@ function buildSrijikaTestEvidenceManifest(contract, adapter, options = {}) {
 }
 var SRIJIKA_TEST_EVIDENCE_VERSION;
 var init_evidence = __esm({
-  "../project-scaffold/src/evidence.ts"() {
+  "packages/project-scaffold/src/evidence.ts"() {
     "use strict";
     SRIJIKA_TEST_EVIDENCE_VERSION = "srijika-test-evidence-v1";
   }
 });
 
-// ../project-scaffold/src/index.ts
+// packages/project-scaffold/src/index.ts
 var init_src4 = __esm({
-  "../project-scaffold/src/index.ts"() {
+  "packages/project-scaffold/src/index.ts"() {
     "use strict";
     init_templates();
     init_next_templates();
@@ -238808,7 +239108,7 @@ var init_src4 = __esm({
   }
 });
 
-// ../tsx-compiler/src/intrinsics.ts
+// packages/tsx-compiler/src/intrinsics.ts
 function srijikaIntrinsicAttribute(tag, name2) {
   return SRIJIKA_INTRINSIC_ATTRIBUTES.find(
     (attribute) => attribute.name === name2 && (!attribute.tags || attribute.tags.includes(tag))
@@ -238816,7 +239116,7 @@ function srijikaIntrinsicAttribute(tag, name2) {
 }
 var SRIJIKA_INTRINSIC_ATTRIBUTES, SRIJIKA_INTRINSIC_EVENTS;
 var init_intrinsics = __esm({
-  "../tsx-compiler/src/intrinsics.ts"() {
+  "packages/tsx-compiler/src/intrinsics.ts"() {
     "use strict";
     init_src();
     SRIJIKA_INTRINSIC_ATTRIBUTES = [
@@ -238875,9 +239175,9 @@ var init_intrinsics = __esm({
   }
 });
 
-// ../tsx-compiler/src/policy.ts
+// packages/tsx-compiler/src/policy.ts
 function isCommentLikeNode2(node2) {
-  return node2.kind >= ts9.SyntaxKind.FirstJSDocNode && node2.kind <= ts9.SyntaxKind.LastJSDocNode;
+  return node2.kind >= ts10.SyntaxKind.FirstJSDocNode && node2.kind <= ts10.SyntaxKind.LastJSDocNode;
 }
 function countMeaningfulLines2(sourceFile4, root) {
   const lines = /* @__PURE__ */ new Set();
@@ -238888,7 +239188,7 @@ function countMeaningfulLines2(sourceFile4, root) {
       for (const child of children) visit(child);
       return;
     }
-    if (node2.kind === ts9.SyntaxKind.EndOfFileToken) return;
+    if (node2.kind === ts10.SyntaxKind.EndOfFileToken) return;
     const start = node2.getStart(sourceFile4);
     const end = node2.getEnd();
     if (end <= start) return;
@@ -238905,11 +239205,11 @@ function countMeaningfulLines2(sourceFile4, root) {
   visit(root);
   return lines.size;
 }
-var ts9, SRIJIKA_UI_COMPLEXITY_POLICY;
+var ts10, SRIJIKA_UI_COMPLEXITY_POLICY;
 var init_policy2 = __esm({
-  "../tsx-compiler/src/policy.ts"() {
+  "packages/tsx-compiler/src/policy.ts"() {
     "use strict";
-    ts9 = __toESM(require_typescript(), 1);
+    ts10 = __toESM(require_typescript(), 1);
     SRIJIKA_UI_COMPLEXITY_POLICY = Object.freeze({
       maxComponentMeaningfulLines: 200,
       maxFileMeaningfulLines: 300,
@@ -238918,7 +239218,7 @@ var init_policy2 = __esm({
   }
 });
 
-// ../tsx-compiler/src/compiler.ts
+// packages/tsx-compiler/src/compiler.ts
 function mergeShapes(shapes) {
   const first = shapes[0];
   if (!first) return { kind: "unknown" };
@@ -238956,32 +239256,32 @@ function mergeShapes(shapes) {
   return first;
 }
 function isNullishType(node2) {
-  return node2.kind === ts10.SyntaxKind.UndefinedKeyword || ts10.isLiteralTypeNode(node2) && node2.literal.kind === ts10.SyntaxKind.NullKeyword;
+  return node2.kind === ts11.SyntaxKind.UndefinedKeyword || ts11.isLiteralTypeNode(node2) && node2.literal.kind === ts11.SyntaxKind.NullKeyword;
 }
 function hasModifier(node2, kind) {
-  return ts10.canHaveModifiers(node2) && (ts10.getModifiers(node2)?.some((modifier) => modifier.kind === kind) ?? false);
+  return ts11.canHaveModifiers(node2) && (ts11.getModifiers(node2)?.some((modifier) => modifier.kind === kind) ?? false);
 }
 function isTypeOnlyImportDeclaration(statement) {
   const clause = statement.importClause;
   if (!clause) return false;
   if (clause.isTypeOnly) return true;
-  return !clause.name && !!clause.namedBindings && ts10.isNamedImports(clause.namedBindings) && clause.namedBindings.elements.every((element) => element.isTypeOnly);
+  return !clause.name && !!clause.namedBindings && ts11.isNamedImports(clause.namedBindings) && clause.namedBindings.elements.every((element) => element.isTypeOnly);
 }
 function isPassiveTypeModuleStatement(statement) {
-  if (ts10.isImportDeclaration(statement)) return isTypeOnlyImportDeclaration(statement);
-  if (ts10.isInterfaceDeclaration(statement) || ts10.isTypeAliasDeclaration(statement)) return true;
-  if (ts10.isExportDeclaration(statement)) {
+  if (ts11.isImportDeclaration(statement)) return isTypeOnlyImportDeclaration(statement);
+  if (ts11.isInterfaceDeclaration(statement) || ts11.isTypeAliasDeclaration(statement)) return true;
+  if (ts11.isExportDeclaration(statement)) {
     if (statement.isTypeOnly) return true;
-    return !statement.moduleSpecifier && !!statement.exportClause && ts10.isNamedExports(statement.exportClause) && statement.exportClause.elements.length === 0;
+    return !statement.moduleSpecifier && !!statement.exportClause && ts11.isNamedExports(statement.exportClause) && statement.exportClause.elements.length === 0;
   }
-  return ts10.isEmptyStatement(statement);
+  return ts11.isEmptyStatement(statement);
 }
 function containsTypeQuery(node2) {
-  if (ts10.isTypeQueryNode(node2)) return true;
+  if (ts11.isTypeQueryNode(node2)) return true;
   return node2.getChildren().some(containsTypeQuery);
 }
 function propertyName(node2) {
-  if (ts10.isIdentifier(node2) || ts10.isStringLiteral(node2) || ts10.isNumericLiteral(node2)) {
+  if (ts11.isIdentifier(node2) || ts11.isStringLiteral(node2) || ts11.isNumericLiteral(node2)) {
     return node2.text;
   }
   return null;
@@ -239092,30 +239392,30 @@ function normalizeJsxText(value) {
 }
 function unwrapExpression(expression) {
   let current = expression;
-  while (ts10.isParenthesizedExpression(current) || ts10.isAsExpression(current) || ts10.isTypeAssertionExpression(current) || ts10.isNonNullExpression(current) || ts10.isSatisfiesExpression(current)) {
+  while (ts11.isParenthesizedExpression(current) || ts11.isAsExpression(current) || ts11.isTypeAssertionExpression(current) || ts11.isNonNullExpression(current) || ts11.isSatisfiesExpression(current)) {
     current = current.expression;
   }
   return current;
 }
 function isJsxRenderable(node2) {
-  return ts10.isJsxElement(node2) || ts10.isJsxSelfClosingElement(node2) || ts10.isJsxFragment(node2);
+  return ts11.isJsxElement(node2) || ts11.isJsxSelfClosingElement(node2) || ts11.isJsxFragment(node2);
 }
 function compileSrijikaTsx(fileName, source, options = {}) {
   return new SrijikaTsxCompiler(fileName, source, options).compile();
 }
 function srijikaTypeOnlyModuleSpecifiers(source) {
-  const sourceFile4 = ts10.createSourceFile(
+  const sourceFile4 = ts11.createSourceFile(
     "Srijika.ui.tsx",
     source,
-    ts10.ScriptTarget.Latest,
+    ts11.ScriptTarget.Latest,
     true,
-    ts10.ScriptKind.TSX
+    ts11.ScriptKind.TSX
   );
   return Object.freeze(
     [
       ...new Set(
         sourceFile4.statements.flatMap((statement) => {
-          if (!ts10.isImportDeclaration(statement) || !ts10.isStringLiteral(statement.moduleSpecifier) || !/^\.\.?\//.test(statement.moduleSpecifier.text) || !statement.importClause?.namedBindings || !ts10.isNamedImports(statement.importClause.namedBindings) || !(statement.importClause.isTypeOnly || statement.importClause.namedBindings.elements.some((element) => element.isTypeOnly))) {
+          if (!ts11.isImportDeclaration(statement) || !ts11.isStringLiteral(statement.moduleSpecifier) || !/^\.\.?\//.test(statement.moduleSpecifier.text) || !statement.importClause?.namedBindings || !ts11.isNamedImports(statement.importClause.namedBindings) || !(statement.importClause.isTypeOnly || statement.importClause.namedBindings.elements.some((element) => element.isTypeOnly))) {
             return [];
           }
           return [statement.moduleSpecifier.text];
@@ -239124,14 +239424,14 @@ function srijikaTypeOnlyModuleSpecifiers(source) {
     ].sort((left, right) => left.localeCompare(right))
   );
 }
-var ts10, tagDefinitions, SRIJIKA_INTRINSIC_TAGS, intrinsicTags, forbiddenPathSegments, binaryOperators, SrijikaTsxCompiler;
+var ts11, tagDefinitions, SRIJIKA_INTRINSIC_TAGS, intrinsicTags, forbiddenPathSegments, binaryOperators, SrijikaTsxCompiler;
 var init_compiler = __esm({
-  "../tsx-compiler/src/compiler.ts"() {
+  "packages/tsx-compiler/src/compiler.ts"() {
     "use strict";
     init_src();
     init_src2();
     init_src3();
-    ts10 = __toESM(require_typescript(), 1);
+    ts11 = __toESM(require_typescript(), 1);
     init_intrinsics();
     init_policy2();
     tagDefinitions = {
@@ -239165,21 +239465,21 @@ var init_compiler = __esm({
     intrinsicTags = SRIJIKA_INTRINSIC_TAGS.join(", ");
     forbiddenPathSegments = /* @__PURE__ */ new Set(["__proto__", "prototype", "constructor"]);
     binaryOperators = /* @__PURE__ */ new Map([
-      [ts10.SyntaxKind.EqualsEqualsToken, "equals"],
-      [ts10.SyntaxKind.EqualsEqualsEqualsToken, "equals"],
-      [ts10.SyntaxKind.ExclamationEqualsToken, "notEquals"],
-      [ts10.SyntaxKind.ExclamationEqualsEqualsToken, "notEquals"],
-      [ts10.SyntaxKind.GreaterThanToken, "greaterThan"],
-      [ts10.SyntaxKind.GreaterThanEqualsToken, "greaterThanOrEqual"],
-      [ts10.SyntaxKind.LessThanToken, "lessThan"],
-      [ts10.SyntaxKind.LessThanEqualsToken, "lessThanOrEqual"],
-      [ts10.SyntaxKind.AmpersandAmpersandToken, "and"],
-      [ts10.SyntaxKind.BarBarToken, "or"],
-      [ts10.SyntaxKind.QuestionQuestionToken, "coalesce"],
-      [ts10.SyntaxKind.PlusToken, "add"],
-      [ts10.SyntaxKind.MinusToken, "subtract"],
-      [ts10.SyntaxKind.AsteriskToken, "multiply"],
-      [ts10.SyntaxKind.SlashToken, "divide"]
+      [ts11.SyntaxKind.EqualsEqualsToken, "equals"],
+      [ts11.SyntaxKind.EqualsEqualsEqualsToken, "equals"],
+      [ts11.SyntaxKind.ExclamationEqualsToken, "notEquals"],
+      [ts11.SyntaxKind.ExclamationEqualsEqualsToken, "notEquals"],
+      [ts11.SyntaxKind.GreaterThanToken, "greaterThan"],
+      [ts11.SyntaxKind.GreaterThanEqualsToken, "greaterThanOrEqual"],
+      [ts11.SyntaxKind.LessThanToken, "lessThan"],
+      [ts11.SyntaxKind.LessThanEqualsToken, "lessThanOrEqual"],
+      [ts11.SyntaxKind.AmpersandAmpersandToken, "and"],
+      [ts11.SyntaxKind.BarBarToken, "or"],
+      [ts11.SyntaxKind.QuestionQuestionToken, "coalesce"],
+      [ts11.SyntaxKind.PlusToken, "add"],
+      [ts11.SyntaxKind.MinusToken, "subtract"],
+      [ts11.SyntaxKind.AsteriskToken, "multiply"],
+      [ts11.SyntaxKind.SlashToken, "divide"]
     ]);
     SrijikaTsxCompiler = class {
       #sourceFile;
@@ -239203,12 +239503,12 @@ var init_compiler = __esm({
       #externalDiagnosticAnchor = null;
       #needsPropsInterface = false;
       constructor(fileName, source, options) {
-        this.#sourceFile = ts10.createSourceFile(
+        this.#sourceFile = ts11.createSourceFile(
           fileName,
           source,
-          ts10.ScriptTarget.Latest,
+          ts11.ScriptTarget.Latest,
           true,
-          ts10.ScriptKind.TSX
+          ts11.ScriptKind.TSX
         );
         this.#options = options;
         this.#frameworkRegistry = createFrameworkComponentRegistry(options.projectComponents);
@@ -239217,12 +239517,12 @@ var init_compiler = __esm({
           this.#resolvedTypeModules.set(module.specifier, {
             fileName: module.fileName,
             ...module.hash ? { hash: module.hash } : {},
-            sourceFile: ts10.createSourceFile(
+            sourceFile: ts11.createSourceFile(
               module.fileName,
               module.source,
-              ts10.ScriptTarget.Latest,
+              ts11.ScriptTarget.Latest,
               true,
-              ts10.ScriptKind.TS
+              ts11.ScriptKind.TS
             )
           });
         }
@@ -239234,7 +239534,7 @@ var init_compiler = __esm({
           const end = start + (diagnostic2.length ?? 1);
           this.#addDiagnostic(
             "SRIJIKA0001",
-            ts10.flattenDiagnosticMessageText(diagnostic2.messageText, "\n"),
+            ts11.flattenDiagnosticMessageText(diagnostic2.messageText, "\n"),
             start,
             end
           );
@@ -239243,7 +239543,7 @@ var init_compiler = __esm({
         this.#readFrameworkImports();
         this.#validateFileComplexity();
         const components = this.#sourceFile.statements.filter(
-          (statement) => ts10.isFunctionDeclaration(statement) && hasModifier(statement, ts10.SyntaxKind.ExportKeyword)
+          (statement) => ts11.isFunctionDeclaration(statement) && hasModifier(statement, ts11.SyntaxKind.ExportKeyword)
         );
         if (components.length === 0) {
           this.#addDiagnostic(
@@ -239301,7 +239601,7 @@ var init_compiler = __esm({
       }
       #readFrameworkImports() {
         for (const statement of this.#sourceFile.statements) {
-          if (ts10.isExpressionStatement(statement) && ts10.isStringLiteral(statement.expression)) {
+          if (ts11.isExpressionStatement(statement) && ts11.isStringLiteral(statement.expression)) {
             this.#directives.push(statement.expression.text);
             continue;
           }
@@ -239311,7 +239611,7 @@ var init_compiler = __esm({
           this.#frameworkRegistry.components().map((component) => component.moduleSpecifier)
         );
         for (const statement of this.#sourceFile.statements) {
-          if (!ts10.isImportDeclaration(statement) || !ts10.isStringLiteral(statement.moduleSpecifier)) {
+          if (!ts11.isImportDeclaration(statement) || !ts11.isStringLiteral(statement.moduleSpecifier)) {
             continue;
           }
           const moduleSpecifier = statement.moduleSpecifier.text;
@@ -239319,7 +239619,7 @@ var init_compiler = __esm({
           const nextModule = moduleSpecifier === "next" || moduleSpecifier.startsWith("next/");
           const clause = statement.importClause;
           const serverModule = classifySrijikaPayloadServerModule(moduleSpecifier);
-          const hasRuntimeBinding = !clause || !clause.isTypeOnly && (Boolean(clause.name) || clause.namedBindings !== void 0 && (ts10.isNamespaceImport(clause.namedBindings) || clause.namedBindings.elements.some((element) => !element.isTypeOnly)));
+          const hasRuntimeBinding = !clause || !clause.isTypeOnly && (Boolean(clause.name) || clause.namedBindings !== void 0 && (ts11.isNamespaceImport(clause.namedBindings) || clause.namedBindings.elements.some((element) => !element.isTypeOnly)));
           if (serverModule && hasRuntimeBinding) {
             const concern = serverModule === "payload" ? "Payload Local API" : "database access";
             this.#addDiagnostic(
@@ -239349,14 +239649,14 @@ var init_compiler = __esm({
             );
           }
           const bindings = clause.namedBindings;
-          if (bindings && ts10.isNamespaceImport(bindings) && (registeredModule || nextModule)) {
+          if (bindings && ts11.isNamespaceImport(bindings) && (registeredModule || nextModule)) {
             this.#addDiagnostic(
               "SRIJIKA5001",
               `Namespace import from ${moduleSpecifier} is not supported. Use an explicitly registered component export.`,
               bindings
             );
           }
-          if (bindings && ts10.isNamedImports(bindings)) {
+          if (bindings && ts11.isNamedImports(bindings)) {
             for (const element of bindings.elements) {
               if (element.isTypeOnly) continue;
               const exportName = element.propertyName?.text ?? element.name.text;
@@ -239372,11 +239672,11 @@ var init_compiler = __esm({
           }
         }
         const visitDynamicImport = (node2) => {
-          if (ts10.isCallExpression(node2) && node2.arguments.length === 1) {
+          if (ts11.isCallExpression(node2) && node2.arguments.length === 1) {
             const argument = node2.arguments[0];
-            const dynamicImport = node2.expression.kind === ts10.SyntaxKind.ImportKeyword;
-            const requireCall = ts10.isIdentifier(node2.expression) && node2.expression.text === "require";
-            if ((dynamicImport || requireCall) && argument && ts10.isStringLiteralLike(argument) && (registeredModules.has(argument.text) || argument.text === "next" || argument.text.startsWith("next/"))) {
+            const dynamicImport = node2.expression.kind === ts11.SyntaxKind.ImportKeyword;
+            const requireCall = ts11.isIdentifier(node2.expression) && node2.expression.text === "require";
+            if ((dynamicImport || requireCall) && argument && ts11.isStringLiteralLike(argument) && (registeredModules.has(argument.text) || argument.text === "next" || argument.text.startsWith("next/"))) {
               this.#addDiagnostic(
                 "SRIJIKA5002",
                 `Dynamic ${dynamicImport ? "import" : "require"} of ${argument.text} cannot be proven safe. Use a static registered import.`,
@@ -239384,7 +239684,7 @@ var init_compiler = __esm({
               );
             }
           }
-          ts10.forEachChild(node2, visitDynamicImport);
+          ts11.forEachChild(node2, visitDynamicImport);
         };
         visitDynamicImport(this.#sourceFile);
       }
@@ -239540,7 +239840,7 @@ var init_compiler = __esm({
         const parameter = component.parameters[0];
         if (!parameter) return;
         this.#propsParameter = parameter;
-        if (!ts10.isIdentifier(parameter.name)) {
+        if (!ts11.isIdentifier(parameter.name)) {
           this.#addDiagnostic(
             "SRIJIKA1003",
             "Destructured props are not supported. Use one named props parameter.",
@@ -239553,7 +239853,7 @@ var init_compiler = __esm({
           this.#needsPropsInterface = true;
           return;
         }
-        if (!ts10.isTypeReferenceNode(parameter.type) || !ts10.isIdentifier(parameter.type.typeName)) {
+        if (!ts11.isTypeReferenceNode(parameter.type) || !ts11.isIdentifier(parameter.type.typeName)) {
           this.#needsPropsInterface = true;
           this.#addDiagnostic(
             "SRIJIKA1003",
@@ -239564,7 +239864,7 @@ var init_compiler = __esm({
         }
         const interfaceName = parameter.type.typeName.text;
         let declaration = this.#sourceFile.statements.find(
-          (statement) => ts10.isInterfaceDeclaration(statement) && statement.name.text === interfaceName
+          (statement) => ts11.isInterfaceDeclaration(statement) && statement.name.text === interfaceName
         );
         if (!declaration) {
           const imported = this.#resolveImportedPropsInterface(interfaceName, parameter.type);
@@ -239590,7 +239890,7 @@ var init_compiler = __esm({
             declaration.heritageClauses[0] ?? declaration
           );
         }
-        const topLevelMembers = declaration.members.filter(ts10.isPropertySignature);
+        const topLevelMembers = declaration.members.filter(ts11.isPropertySignature);
         if (topLevelMembers.length > SRIJIKA_UI_COMPLEXITY_POLICY.maxTopLevelContractMembers) {
           this.#addDiagnostic(
             "SRIJIKA3003",
@@ -239599,7 +239899,7 @@ var init_compiler = __esm({
           );
         }
         for (const member of declaration.members) {
-          if (!ts10.isPropertySignature(member) || !member.name) {
+          if (!ts11.isPropertySignature(member) || !member.name) {
             this.#addDiagnostic(
               "SRIJIKA1005",
               "Only property declarations are allowed in a Srijika props interface.",
@@ -239644,7 +239944,7 @@ var init_compiler = __esm({
       #resolveImportedPropsInterface(localName, anchor2) {
         const matches = [];
         for (const statement of this.#sourceFile.statements) {
-          if (!ts10.isImportDeclaration(statement) || !ts10.isStringLiteral(statement.moduleSpecifier) || !statement.importClause?.namedBindings || !ts10.isNamedImports(statement.importClause.namedBindings)) {
+          if (!ts11.isImportDeclaration(statement) || !ts11.isStringLiteral(statement.moduleSpecifier) || !statement.importClause?.namedBindings || !ts11.isNamedImports(statement.importClause.namedBindings)) {
             continue;
           }
           for (const element of statement.importClause.namedBindings.elements) {
@@ -239702,7 +240002,7 @@ var init_compiler = __esm({
           return null;
         }
         const declarations = module.sourceFile.statements.filter(
-          (statement) => ts10.isInterfaceDeclaration(statement) && statement.name.text === imported.importedName && hasModifier(statement, ts10.SyntaxKind.ExportKeyword)
+          (statement) => ts11.isInterfaceDeclaration(statement) && statement.name.text === imported.importedName && hasModifier(statement, ts11.SyntaxKind.ExportKeyword)
         );
         if (declarations.length !== 1) {
           this.#addDiagnostic(
@@ -239725,8 +240025,8 @@ var init_compiler = __esm({
       }
       #eventSignature(node2) {
         let type = node2;
-        while (ts10.isParenthesizedTypeNode(type)) type = type.type;
-        if (!ts10.isFunctionTypeNode(type)) return null;
+        while (ts11.isParenthesizedTypeNode(type)) type = type.type;
+        if (!ts11.isFunctionTypeNode(type)) return null;
         if (type.parameters.length > 1) {
           this.#addDiagnostic(
             "SRIJIKA1005",
@@ -239734,12 +240034,12 @@ var init_compiler = __esm({
             type.parameters[1] ?? type
           );
         }
-        if (type.type.kind !== ts10.SyntaxKind.VoidKeyword) {
+        if (type.type.kind !== ts11.SyntaxKind.VoidKeyword) {
           this.#addDiagnostic("SRIJIKA1005", "A Srijika event callback must return void.", type.type);
         }
         const parameter = type.parameters[0];
         if (!parameter) return { payload: null };
-        if (!ts10.isIdentifier(parameter.name) || !parameter.type) {
+        if (!ts11.isIdentifier(parameter.name) || !parameter.type) {
           this.#addDiagnostic(
             "SRIJIKA1005",
             "A normalized event payload needs a named parameter with an explicit type.",
@@ -239756,15 +240056,15 @@ var init_compiler = __esm({
       }
       #parseType(node2, resolving = /* @__PURE__ */ new Set()) {
         switch (node2.kind) {
-          case ts10.SyntaxKind.StringKeyword:
+          case ts11.SyntaxKind.StringKeyword:
             return { kind: "string" };
-          case ts10.SyntaxKind.NumberKeyword:
+          case ts11.SyntaxKind.NumberKeyword:
             return { kind: "number" };
-          case ts10.SyntaxKind.BooleanKeyword:
+          case ts11.SyntaxKind.BooleanKeyword:
             return { kind: "boolean" };
-          case ts10.SyntaxKind.UnknownKeyword:
+          case ts11.SyntaxKind.UnknownKeyword:
             return { kind: "unknown" };
-          case ts10.SyntaxKind.AnyKeyword:
+          case ts11.SyntaxKind.AnyKeyword:
             this.#addDiagnostic(
               "SRIJIKA1005",
               "`any` disables contract safety. Prefer `unknown` and narrow it before use.",
@@ -239775,18 +240075,18 @@ var init_compiler = __esm({
           default:
             break;
         }
-        if (ts10.isParenthesizedTypeNode(node2)) return this.#parseType(node2.type, resolving);
-        if (ts10.isTypeOperatorNode(node2)) return this.#parseType(node2.type, resolving);
-        if (ts10.isArrayTypeNode(node2)) {
+        if (ts11.isParenthesizedTypeNode(node2)) return this.#parseType(node2.type, resolving);
+        if (ts11.isTypeOperatorNode(node2)) return this.#parseType(node2.type, resolving);
+        if (ts11.isArrayTypeNode(node2)) {
           return { kind: "array", item: this.#parseType(node2.elementType, resolving) };
         }
-        if (ts10.isTupleTypeNode(node2)) {
+        if (ts11.isTupleTypeNode(node2)) {
           return {
             kind: "array",
             item: mergeShapes(
               node2.elements.map((element) => {
-                if (ts10.isNamedTupleMember(element)) return this.#parseType(element.type, resolving);
-                if (ts10.isOptionalTypeNode(element) || ts10.isRestTypeNode(element)) {
+                if (ts11.isNamedTupleMember(element)) return this.#parseType(element.type, resolving);
+                if (ts11.isOptionalTypeNode(element) || ts11.isRestTypeNode(element)) {
                   return this.#parseType(element.type, resolving);
                 }
                 return this.#parseType(element, resolving);
@@ -239794,7 +240094,7 @@ var init_compiler = __esm({
             )
           };
         }
-        if (ts10.isTypeReferenceNode(node2)) {
+        if (ts11.isTypeReferenceNode(node2)) {
           const sourceFile4 = node2.getSourceFile();
           const name2 = node2.typeName.getText(sourceFile4);
           if ((name2 === "Array" || name2 === "ReadonlyArray") && node2.typeArguments?.length === 1) {
@@ -239805,10 +240105,10 @@ var init_compiler = __esm({
           }
           if (resolving.has(name2)) return { kind: "unknown" };
           const interfaceDeclaration = sourceFile4.statements.find(
-            (statement) => ts10.isInterfaceDeclaration(statement) && statement.name.text === name2
+            (statement) => ts11.isInterfaceDeclaration(statement) && statement.name.text === name2
           );
           const typeAliasDeclaration = sourceFile4.statements.find(
-            (statement) => ts10.isTypeAliasDeclaration(statement) && statement.name.text === name2
+            (statement) => ts11.isTypeAliasDeclaration(statement) && statement.name.text === name2
           );
           if (interfaceDeclaration || typeAliasDeclaration) {
             const nextResolving = new Set(resolving).add(name2);
@@ -239819,27 +240119,27 @@ var init_compiler = __esm({
           }
           return { kind: "unknown" };
         }
-        if (ts10.isTypeLiteralNode(node2)) {
+        if (ts11.isTypeLiteralNode(node2)) {
           return this.#parseObjectMembers(node2.members, resolving);
         }
-        if (ts10.isUnionTypeNode(node2)) {
+        if (ts11.isUnionTypeNode(node2)) {
           const nonNullish = node2.types.filter((type) => !isNullishType(type));
           return mergeShapes(
             nonNullish.map(
-              (type) => ts10.isLiteralTypeNode(type) ? this.#literalTypeShape(type.literal) : this.#parseType(type, resolving)
+              (type) => ts11.isLiteralTypeNode(type) ? this.#literalTypeShape(type.literal) : this.#parseType(type, resolving)
             )
           );
         }
-        if (ts10.isIntersectionTypeNode(node2)) {
+        if (ts11.isIntersectionTypeNode(node2)) {
           return mergeShapes(node2.types.map((type) => this.#parseType(type, resolving)));
         }
-        if (ts10.isLiteralTypeNode(node2)) return this.#literalTypeShape(node2.literal);
+        if (ts11.isLiteralTypeNode(node2)) return this.#literalTypeShape(node2.literal);
         return { kind: "unknown" };
       }
       #parseObjectMembers(members2, resolving) {
         const fields = {};
         for (const member of members2) {
-          if (!ts10.isPropertySignature(member) || !member.name) {
+          if (!ts11.isPropertySignature(member) || !member.name) {
             this.#addDiagnostic(
               "SRIJIKA1005",
               "Nested Srijika object types may contain only properties.",
@@ -239878,25 +240178,25 @@ var init_compiler = __esm({
         return { kind: "object", fields, additionalProperties: false };
       }
       #literalTypeShape(literalNode) {
-        if (ts10.isStringLiteral(literalNode)) return { kind: "string" };
-        if (ts10.isNumericLiteral(literalNode)) return { kind: "number" };
-        if (literalNode.kind === ts10.SyntaxKind.TrueKeyword || literalNode.kind === ts10.SyntaxKind.FalseKeyword) {
+        if (ts11.isStringLiteral(literalNode)) return { kind: "string" };
+        if (ts11.isNumericLiteral(literalNode)) return { kind: "number" };
+        if (literalNode.kind === ts11.SyntaxKind.TrueKeyword || literalNode.kind === ts11.SyntaxKind.FalseKeyword) {
           return { kind: "boolean" };
         }
         return { kind: "unknown" };
       }
       #isReactNodeType(node2) {
-        if (!ts10.isTypeReferenceNode(node2)) return false;
+        if (!ts11.isTypeReferenceNode(node2)) return false;
         const typeName = node2.typeName.getText(node2.getSourceFile());
         return typeName === "ReactNode" || typeName === "React.ReactNode";
       }
       #findReturn(component) {
         const body = component.body;
         if (!body) return null;
-        const returns = body.statements.filter(ts10.isReturnStatement);
+        const returns = body.statements.filter(ts11.isReturnStatement);
         for (const statement of body.statements) {
-          if (ts10.isReturnStatement(statement)) continue;
-          if (ts10.isExpressionStatement(statement) && ts10.isStringLiteral(statement.expression)) {
+          if (ts11.isReturnStatement(statement)) continue;
+          if (ts11.isExpressionStatement(statement) && ts11.isStringLiteral(statement.expression)) {
             continue;
           }
           this.#addDiagnostic(
@@ -239916,7 +240216,7 @@ var init_compiler = __esm({
         return returns[0];
       }
       #compileRenderable(renderable, requestedId) {
-        if (ts10.isJsxFragment(renderable)) {
+        if (ts11.isJsxFragment(renderable)) {
           const id2 = stableNodeId(requestedId);
           const children2 = this.#compileChildren(renderable.children, id2);
           this.#recordNode(
@@ -239930,7 +240230,7 @@ var init_compiler = __esm({
           );
           return [id2];
         }
-        const opening = ts10.isJsxElement(renderable) ? renderable.openingElement : renderable;
+        const opening = ts11.isJsxElement(renderable) ? renderable.openingElement : renderable;
         const tag = opening.tagName.getText(this.#sourceFile);
         const definition = tagDefinitions[tag];
         const frameworkBinding = this.#frameworkImports.get(tag);
@@ -239946,7 +240246,7 @@ var init_compiler = __esm({
           return [];
         }
         const id = stableNodeId(requestedId);
-        const children = ts10.isJsxElement(renderable) ? renderable.children : [];
+        const children = ts11.isJsxElement(renderable) ? renderable.children : [];
         const node2 = this.#createElement(id, tag, definition, children);
         this.#compileAttributes(node2, tag, definition, opening.attributes);
         this.#recordNode(node2, renderable);
@@ -239954,8 +240254,8 @@ var init_compiler = __esm({
       }
       #compileFrameworkRenderable(renderable, requestedId, binding) {
         const id = stableNodeId(requestedId);
-        const opening = ts10.isJsxElement(renderable) ? renderable.openingElement : renderable;
-        const sourceChildren = ts10.isJsxElement(renderable) ? renderable.children : [];
+        const opening = ts11.isJsxElement(renderable) ? renderable.openingElement : renderable;
+        const sourceChildren = ts11.isJsxElement(renderable) ? renderable.children : [];
         let node2;
         switch (binding.manifest.preview.kind) {
           case "container": {
@@ -239985,7 +240285,7 @@ var init_compiler = __esm({
             break;
         }
         const meaningfulChildren = sourceChildren.some(
-          (child) => !ts10.isJsxText(child) || normalizeJsxText(child.text).length > 0
+          (child) => !ts11.isJsxText(child) || normalizeJsxText(child.text).length > 0
         );
         if (binding.manifest.children === "required" && !meaningfulChildren) {
           this.#addDiagnostic(
@@ -240010,7 +240310,7 @@ var init_compiler = __esm({
         const seen = /* @__PURE__ */ new Set();
         const instanceProps = {};
         for (const attribute of attributes.properties) {
-          if (ts10.isJsxSpreadAttribute(attribute)) {
+          if (ts11.isJsxSpreadAttribute(attribute)) {
             this.#addDiagnostic(
               "SRIJIKA5002",
               `Spread props on ${manifest.displayName} are not statically provable. Pass registered props explicitly.`,
@@ -240150,7 +240450,7 @@ var init_compiler = __esm({
         let outputIndex = 0;
         for (const child of children) {
           const childBase = `${parentId}_${outputIndex}`;
-          if (ts10.isJsxText(child)) {
+          if (ts11.isJsxText(child)) {
             const value = normalizeJsxText(child.text);
             if (!value) continue;
             const id = stableNodeId(`${childBase}_text`);
@@ -240159,7 +240459,7 @@ var init_compiler = __esm({
             outputIndex += 1;
             continue;
           }
-          if (ts10.isJsxExpression(child)) {
+          if (ts11.isJsxExpression(child)) {
             if (!child.expression) continue;
             const ids2 = this.#compileStructuralExpression(child.expression, childBase);
             result.push(...ids2);
@@ -240195,7 +240495,7 @@ var init_compiler = __esm({
             return [id2];
           }
         }
-        if (ts10.isBinaryExpression(value) && value.operatorToken.kind === ts10.SyntaxKind.AmpersandAmpersandToken) {
+        if (ts11.isBinaryExpression(value) && value.operatorToken.kind === ts11.SyntaxKind.AmpersandAmpersandToken) {
           const id2 = stableNodeId(`${requestedId}_if`);
           const condition = this.#compileExpression(value.left, "boolean");
           const whenTrue = this.#compileBranch(value.right, `${id2}_true`);
@@ -240212,7 +240512,7 @@ var init_compiler = __esm({
           );
           return [id2];
         }
-        if (ts10.isConditionalExpression(value)) {
+        if (ts11.isConditionalExpression(value)) {
           const id2 = stableNodeId(`${requestedId}_if`);
           const condition = this.#compileExpression(value.condition, "boolean");
           const whenTrue = this.#compileBranch(value.whenTrue, `${id2}_true`);
@@ -240230,7 +240530,7 @@ var init_compiler = __esm({
           );
           return [id2];
         }
-        if (value.kind === ts10.SyntaxKind.NullKeyword || value.kind === ts10.SyntaxKind.FalseKeyword || ts10.isIdentifier(value) && value.text === "undefined") {
+        if (value.kind === ts11.SyntaxKind.NullKeyword || value.kind === ts11.SyntaxKind.FalseKeyword || ts11.isIdentifier(value) && value.text === "undefined") {
           return [];
         }
         const id = stableNodeId(`${requestedId}_expression`);
@@ -240248,7 +240548,7 @@ var init_compiler = __esm({
       #compileBranch(expression, requestedId) {
         const value = unwrapExpression(expression);
         if (isJsxRenderable(value)) return this.#compileRenderable(value, requestedId);
-        if (value.kind === ts10.SyntaxKind.NullKeyword || value.kind === ts10.SyntaxKind.FalseKeyword || ts10.isIdentifier(value) && value.text === "undefined") {
+        if (value.kind === ts11.SyntaxKind.NullKeyword || value.kind === ts11.SyntaxKind.FalseKeyword || ts11.isIdentifier(value) && value.text === "undefined") {
           return [];
         }
         const id = stableNodeId(`${requestedId}_expression`);
@@ -240266,12 +240566,12 @@ var init_compiler = __esm({
       #compileLeafContent(children, expected) {
         const parts = [];
         for (const child of children) {
-          if (ts10.isJsxText(child)) {
+          if (ts11.isJsxText(child)) {
             const value = normalizeJsxText(child.text);
             if (value) parts.push(value);
             continue;
           }
-          if (ts10.isJsxExpression(child)) {
+          if (ts11.isJsxExpression(child)) {
             if (child.expression) parts.push(this.#compileExpression(child.expression, expected));
             continue;
           }
@@ -240300,7 +240600,7 @@ var init_compiler = __esm({
       #compileAttributes(node2, tag, definition, attributes) {
         const instanceProps = {};
         for (const attribute of attributes.properties) {
-          if (ts10.isJsxSpreadAttribute(attribute)) {
+          if (ts11.isJsxSpreadAttribute(attribute)) {
             this.#addDiagnostic(
               "SRIJIKA2002",
               "JSX spread attributes are not allowed in Srijika UI files.",
@@ -240385,7 +240685,7 @@ var init_compiler = __esm({
       #safeInstanceAttributeType(tag, name2, attribute) {
         if (/^(?:aria|data)-[a-z][a-z0-9_.:-]*$/.test(name2)) {
           if (!attribute.initializer) return "boolean";
-          if (ts10.isJsxExpression(attribute.initializer) && attribute.initializer.expression && (attribute.initializer.expression.kind === ts10.SyntaxKind.TrueKeyword || attribute.initializer.expression.kind === ts10.SyntaxKind.FalseKeyword)) {
+          if (ts11.isJsxExpression(attribute.initializer) && attribute.initializer.expression && (attribute.initializer.expression.kind === ts11.SyntaxKind.TrueKeyword || attribute.initializer.expression.kind === ts11.SyntaxKind.FalseKeyword)) {
             return "boolean";
           }
           return "string";
@@ -240407,7 +240707,7 @@ var init_compiler = __esm({
           }
           return literal2(true);
         }
-        if (ts10.isStringLiteral(initializer3)) {
+        if (ts11.isStringLiteral(initializer3)) {
           if (expected === "event") {
             this.#addDiagnostic(
               "SRIJIKA2003",
@@ -240418,7 +240718,7 @@ var init_compiler = __esm({
           }
           return literal2(initializer3.text);
         }
-        if (!ts10.isJsxExpression(initializer3)) {
+        if (!ts11.isJsxExpression(initializer3)) {
           this.#addDiagnostic(
             "SRIJIKA2003",
             "A JSX element cannot be used directly as an attribute value.",
@@ -240453,18 +240753,18 @@ var init_compiler = __esm({
       #isNormalizedInputValueBridge(attribute, expression) {
         const name2 = attribute.name.getText(this.#sourceFile);
         if (name2 !== "onChange" && name2 !== "onInput") return false;
-        if (!ts10.isArrowFunction(expression) || expression.parameters.length !== 1) return false;
+        if (!ts11.isArrowFunction(expression) || expression.parameters.length !== 1) return false;
         const parameter = expression.parameters[0];
-        if (!parameter || !ts10.isIdentifier(parameter.name) || !ts10.isCallExpression(expression.body))
+        if (!parameter || !ts11.isIdentifier(parameter.name) || !ts11.isCallExpression(expression.body))
           return false;
         if (expression.body.arguments.length !== 1) return false;
         const callback = this.#referencePath(unwrapExpression(expression.body.expression));
         if (!callback || callback.length !== 1) return false;
         const argument = unwrapExpression(expression.body.arguments[0]);
-        if (!ts10.isPropertyAccessExpression(argument) || argument.name.text !== "value") return false;
-        if (!ts10.isPropertyAccessExpression(argument.expression) || argument.expression.name.text !== "target")
+        if (!ts11.isPropertyAccessExpression(argument) || argument.name.text !== "value") return false;
+        if (!ts11.isPropertyAccessExpression(argument.expression) || argument.expression.name.text !== "target")
           return false;
-        return ts10.isIdentifier(argument.expression.expression) && argument.expression.expression.text === parameter.name.text;
+        return ts11.isIdentifier(argument.expression.expression) && argument.expression.expression.text === parameter.name.text;
       }
       #eventAttributeQuickFixes(attribute) {
         const attributeName = attribute.name.getText(this.#sourceFile);
@@ -240529,23 +240829,23 @@ var init_compiler = __esm({
         if (referencePath) {
           return this.#referenceExpression(referencePath, expected, value);
         }
-        if (ts10.isStringLiteral(value) || ts10.isNoSubstitutionTemplateLiteral(value)) {
+        if (ts11.isStringLiteral(value) || ts11.isNoSubstitutionTemplateLiteral(value)) {
           return literal2(value.text);
         }
-        if (ts10.isNumericLiteral(value)) return literal2(Number(value.text));
-        if (value.kind === ts10.SyntaxKind.TrueKeyword) return literal2(true);
-        if (value.kind === ts10.SyntaxKind.FalseKeyword) return literal2(false);
-        if (value.kind === ts10.SyntaxKind.NullKeyword) return literal2(null);
-        if (ts10.isIdentifier(value) && value.text === "undefined") return literal2(null);
-        if (ts10.isPrefixUnaryExpression(value)) {
-          if (value.operator === ts10.SyntaxKind.ExclamationToken) {
+        if (ts11.isNumericLiteral(value)) return literal2(Number(value.text));
+        if (value.kind === ts11.SyntaxKind.TrueKeyword) return literal2(true);
+        if (value.kind === ts11.SyntaxKind.FalseKeyword) return literal2(false);
+        if (value.kind === ts11.SyntaxKind.NullKeyword) return literal2(null);
+        if (ts11.isIdentifier(value) && value.text === "undefined") return literal2(null);
+        if (ts11.isPrefixUnaryExpression(value)) {
+          if (value.operator === ts11.SyntaxKind.ExclamationToken) {
             return {
               kind: "unary",
               operator: "not",
               operand: this.#compileExpression(value.operand, "boolean")
             };
           }
-          if (value.operator === ts10.SyntaxKind.MinusToken) {
+          if (value.operator === ts11.SyntaxKind.MinusToken) {
             return {
               kind: "unary",
               operator: "negate",
@@ -240553,7 +240853,7 @@ var init_compiler = __esm({
             };
           }
         }
-        if (ts10.isBinaryExpression(value)) {
+        if (ts11.isBinaryExpression(value)) {
           const operator = binaryOperators.get(value.operatorToken.kind);
           if (operator) {
             const booleanOperator = operator === "and" || operator === "or";
@@ -240572,7 +240872,7 @@ var init_compiler = __esm({
             };
           }
         }
-        if (ts10.isConditionalExpression(value)) {
+        if (ts11.isConditionalExpression(value)) {
           return {
             kind: "conditional",
             condition: this.#compileExpression(value.condition, "boolean"),
@@ -240580,7 +240880,7 @@ var init_compiler = __esm({
             whenFalse: this.#compileExpression(value.whenFalse, expected)
           };
         }
-        if (ts10.isTemplateExpression(value)) {
+        if (ts11.isTemplateExpression(value)) {
           const parts = [value.head.text];
           for (const span of value.templateSpans) {
             parts.push(this.#compileExpression(span.expression));
@@ -240599,30 +240899,30 @@ var init_compiler = __esm({
       }
       #literalExpression(expression) {
         const value = unwrapExpression(expression);
-        if (ts10.isStringLiteral(value) || ts10.isNoSubstitutionTemplateLiteral(value)) {
+        if (ts11.isStringLiteral(value) || ts11.isNoSubstitutionTemplateLiteral(value)) {
           return { ok: true, value: value.text };
         }
-        if (ts10.isNumericLiteral(value)) return { ok: true, value: Number(value.text) };
-        if (value.kind === ts10.SyntaxKind.TrueKeyword) return { ok: true, value: true };
-        if (value.kind === ts10.SyntaxKind.FalseKeyword) return { ok: true, value: false };
-        if (value.kind === ts10.SyntaxKind.NullKeyword) return { ok: true, value: null };
-        if (ts10.isPrefixUnaryExpression(value) && value.operator === ts10.SyntaxKind.MinusToken && ts10.isNumericLiteral(value.operand)) {
+        if (ts11.isNumericLiteral(value)) return { ok: true, value: Number(value.text) };
+        if (value.kind === ts11.SyntaxKind.TrueKeyword) return { ok: true, value: true };
+        if (value.kind === ts11.SyntaxKind.FalseKeyword) return { ok: true, value: false };
+        if (value.kind === ts11.SyntaxKind.NullKeyword) return { ok: true, value: null };
+        if (ts11.isPrefixUnaryExpression(value) && value.operator === ts11.SyntaxKind.MinusToken && ts11.isNumericLiteral(value.operand)) {
           return { ok: true, value: -Number(value.operand.text) };
         }
-        if (ts10.isArrayLiteralExpression(value)) {
+        if (ts11.isArrayLiteralExpression(value)) {
           const entries = [];
           for (const element of value.elements) {
-            if (ts10.isSpreadElement(element)) return { ok: false };
+            if (ts11.isSpreadElement(element)) return { ok: false };
             const entry = this.#literalExpression(element);
             if (!entry.ok) return { ok: false };
             entries.push(entry.value);
           }
           return { ok: true, value: entries };
         }
-        if (ts10.isObjectLiteralExpression(value)) {
+        if (ts11.isObjectLiteralExpression(value)) {
           const entries = {};
           for (const property of value.properties) {
-            if (!ts10.isPropertyAssignment(property)) return { ok: false };
+            if (!ts11.isPropertyAssignment(property)) return { ok: false };
             const name2 = propertyName(property.name);
             if (!name2 || forbiddenPathSegments.has(name2)) return { ok: false };
             const entry = this.#literalExpression(property.initializer);
@@ -240637,11 +240937,11 @@ var init_compiler = __esm({
         if (!this.#propsName) return null;
         const path = [];
         let current = expression;
-        while (ts10.isPropertyAccessExpression(current)) {
+        while (ts11.isPropertyAccessExpression(current)) {
           path.unshift(current.name.text);
           current = current.expression;
         }
-        if (!ts10.isIdentifier(current) || current.text !== this.#propsName || path.length === 0) {
+        if (!ts11.isIdentifier(current) || current.text !== this.#propsName || path.length === 0) {
           return null;
         }
         return path;
@@ -240795,12 +241095,12 @@ ${indentation}${first}: ${suggestedType === "event" ? "() => void" : renderShape
         let container = root;
         for (const segment of path) {
           const member = container.members.find(
-            (candidate) => ts10.isPropertySignature(candidate) && candidate.name !== void 0 && propertyName(candidate.name) === segment
+            (candidate) => ts11.isPropertySignature(candidate) && candidate.name !== void 0 && propertyName(candidate.name) === segment
           );
           if (!member?.type) return null;
           let type = member.type;
-          while (ts10.isParenthesizedTypeNode(type)) type = type.type;
-          if (!ts10.isTypeLiteralNode(type)) return null;
+          while (ts11.isParenthesizedTypeNode(type)) type = type.type;
+          if (!ts11.isTypeLiteralNode(type)) return null;
           container = type;
         }
         return container;
@@ -240842,7 +241142,7 @@ ${lines.join("\n")}
 }
 
 `;
-        const edits = ts10.isIdentifier(this.#propsParameter.name) ? [
+        const edits = ts11.isIdentifier(this.#propsParameter.name) ? [
           {
             start: this.#component.getStart(this.#sourceFile),
             end: this.#component.getStart(this.#sourceFile),
@@ -240915,8 +241215,8 @@ ${lines.join("\n")}
         return type;
       }
       #renderableName(renderable) {
-        if (ts10.isJsxFragment(renderable)) return "fragment";
-        const opening = ts10.isJsxElement(renderable) ? renderable.openingElement : renderable;
+        if (ts11.isJsxFragment(renderable)) return "fragment";
+        const opening = ts11.isJsxElement(renderable) ? renderable.openingElement : renderable;
         return opening.tagName.getText(this.#sourceFile).toLowerCase();
       }
       #recordNode(node2, source) {
@@ -240954,16 +241254,16 @@ ${lines.join("\n")}
   }
 });
 
-// ../tsx-compiler/src/next-boundary.ts
+// packages/tsx-compiler/src/next-boundary.ts
 function isIdentifierReference(node2) {
   const parent = node2.parent;
-  if (ts11.isPropertyAccessExpression(parent) && parent.name === node2) return false;
-  if (ts11.isPropertyAssignment(parent) && parent.name === node2) return false;
-  if (ts11.isMethodDeclaration(parent) && parent.name === node2) return false;
-  if (ts11.isPropertyDeclaration(parent) && parent.name === node2) return false;
-  if (ts11.isVariableDeclaration(parent) && parent.name === node2) return false;
-  if (ts11.isParameter(parent) && parent.name === node2) return false;
-  if ((ts11.isFunctionDeclaration(parent) || ts11.isFunctionExpression(parent) || ts11.isClassDeclaration(parent) || ts11.isClassExpression(parent) || ts11.isInterfaceDeclaration(parent) || ts11.isTypeAliasDeclaration(parent)) && parent.name === node2) {
+  if (ts12.isPropertyAccessExpression(parent) && parent.name === node2) return false;
+  if (ts12.isPropertyAssignment(parent) && parent.name === node2) return false;
+  if (ts12.isMethodDeclaration(parent) && parent.name === node2) return false;
+  if (ts12.isPropertyDeclaration(parent) && parent.name === node2) return false;
+  if (ts12.isVariableDeclaration(parent) && parent.name === node2) return false;
+  if (ts12.isParameter(parent) && parent.name === node2) return false;
+  if ((ts12.isFunctionDeclaration(parent) || ts12.isFunctionExpression(parent) || ts12.isClassDeclaration(parent) || ts12.isClassExpression(parent) || ts12.isInterfaceDeclaration(parent) || ts12.isTypeAliasDeclaration(parent)) && parent.name === node2) {
     return false;
   }
   return true;
@@ -240998,17 +241298,17 @@ function serializableContract(entry) {
   return visit(entry.valueShape);
 }
 function staticallyNonSerializable(expression) {
-  if (ts11.isArrowFunction(expression) || ts11.isFunctionExpression(expression)) return true;
-  if (ts11.isNewExpression(expression) || ts11.isClassExpression(expression)) return true;
-  if (ts11.isBigIntLiteral(expression)) return true;
-  if (ts11.isObjectLiteralExpression(expression)) {
+  if (ts12.isArrowFunction(expression) || ts12.isFunctionExpression(expression)) return true;
+  if (ts12.isNewExpression(expression) || ts12.isClassExpression(expression)) return true;
+  if (ts12.isBigIntLiteral(expression)) return true;
+  if (ts12.isObjectLiteralExpression(expression)) {
     return expression.properties.some(
-      (property) => !ts11.isPropertyAssignment(property) || staticallyNonSerializable(property.initializer)
+      (property) => !ts12.isPropertyAssignment(property) || staticallyNonSerializable(property.initializer)
     );
   }
-  if (ts11.isArrayLiteralExpression(expression)) {
+  if (ts12.isArrayLiteralExpression(expression)) {
     return expression.elements.some(
-      (element) => ts11.isSpreadElement(element) || staticallyNonSerializable(element)
+      (element) => ts12.isSpreadElement(element) || staticallyNonSerializable(element)
     );
   }
   return false;
@@ -241017,12 +241317,12 @@ function resolvedComponentKey(specifier, exportName) {
   return `${specifier}\0${exportName}`;
 }
 function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
-  const sourceFile4 = ts11.createSourceFile(
+  const sourceFile4 = ts12.createSourceFile(
     fileName,
     source,
-    ts11.ScriptTarget.Latest,
+    ts12.ScriptTarget.Latest,
     true,
-    fileName.toLowerCase().endsWith("x") ? ts11.ScriptKind.TSX : ts11.ScriptKind.TS
+    fileName.toLowerCase().endsWith("x") ? ts12.ScriptKind.TSX : ts12.ScriptKind.TS
   );
   const diagnostics = [];
   const add = (code, message, node2) => {
@@ -241038,11 +241338,11 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
   for (const diagnostic2 of syntaxDiagnostics) {
     const start = diagnostic2.start ?? 0;
     const anchor2 = sourceFile4.getChildAt(Math.min(start, Math.max(0, sourceFile4.end - 1)));
-    add("SRIJIKA0001", ts11.flattenDiagnosticMessageText(diagnostic2.messageText, "\n"), anchor2);
+    add("SRIJIKA0001", ts12.flattenDiagnosticMessageText(diagnostic2.messageText, "\n"), anchor2);
   }
   const directives = [];
   for (const statement of sourceFile4.statements) {
-    if (ts11.isExpressionStatement(statement) && ts11.isStringLiteral(statement.expression)) {
+    if (ts12.isExpressionStatement(statement) && ts12.isStringLiteral(statement.expression)) {
       directives.push(statement.expression.text);
       continue;
     }
@@ -241059,13 +241359,13 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
   );
   const uiBindings = /* @__PURE__ */ new Map();
   for (const statement of sourceFile4.statements) {
-    if (!ts11.isImportDeclaration(statement) || !ts11.isStringLiteral(statement.moduleSpecifier)) {
+    if (!ts12.isImportDeclaration(statement) || !ts12.isStringLiteral(statement.moduleSpecifier)) {
       continue;
     }
     const moduleSpecifier = statement.moduleSpecifier.text;
     const clause = statement.importClause;
     if (!clause || clause.isTypeOnly) continue;
-    const hasRuntimeBinding = Boolean(clause.name) || clause.namedBindings !== void 0 && (ts11.isNamespaceImport(clause.namedBindings) || clause.namedBindings.elements.some((element) => !element.isTypeOnly));
+    const hasRuntimeBinding = Boolean(clause.name) || clause.namedBindings !== void 0 && (ts12.isNamespaceImport(clause.namedBindings) || clause.namedBindings.elements.some((element) => !element.isTypeOnly));
     const serverModule = classifySrijikaPayloadServerModule(moduleSpecifier);
     if (boundary === "client" && serverModule && hasRuntimeBinding) {
       const concern = serverModule === "payload" ? "Payload Local API" : "database access";
@@ -241082,7 +241382,7 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
       const resolved = uiByKey.get(resolvedComponentKey(moduleSpecifier, "default"));
       if (resolved) uiBindings.set(clause.name.text, resolved);
     }
-    if (clause.namedBindings && ts11.isNamedImports(clause.namedBindings)) {
+    if (clause.namedBindings && ts12.isNamedImports(clause.namedBindings)) {
       for (const element of clause.namedBindings.elements) {
         if (element.isTypeOnly) continue;
         const importedName = element.propertyName?.text ?? element.name.text;
@@ -241093,21 +241393,21 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
         if (resolved) uiBindings.set(element.name.text, resolved);
       }
     }
-    if (moduleSpecifier === "react" && clause.namedBindings && ts11.isNamespaceImport(clause.namedBindings)) {
+    if (moduleSpecifier === "react" && clause.namedBindings && ts12.isNamespaceImport(clause.namedBindings)) {
       reactNamespaceBindings.add(clause.namedBindings.name.text);
     }
   }
   const visit = (node2) => {
     if (boundary === "server") {
-      if (ts11.isCallExpression(node2)) {
-        if (ts11.isIdentifier(node2.expression) && hookBindings.has(node2.expression.text)) {
+      if (ts12.isCallExpression(node2)) {
+        if (ts12.isIdentifier(node2.expression) && hookBindings.has(node2.expression.text)) {
           add(
             "SRIJIKA5004",
             `${node2.expression.text} is client behavior in a Server Component. Add "use client" at the boundary or move the behavior to a Connector/Hook.`,
             node2.expression
           );
         }
-        if (ts11.isPropertyAccessExpression(node2.expression) && ts11.isIdentifier(node2.expression.expression) && reactNamespaceBindings.has(node2.expression.expression.text) && reactClientHooks.has(node2.expression.name.text)) {
+        if (ts12.isPropertyAccessExpression(node2.expression) && ts12.isIdentifier(node2.expression.expression) && reactNamespaceBindings.has(node2.expression.expression.text) && reactClientHooks.has(node2.expression.name.text)) {
           add(
             "SRIJIKA5004",
             `${node2.expression.getText(sourceFile4)} is client behavior in a Server Component. Add "use client" at the boundary or move it to a Connector/Hook.`,
@@ -241115,14 +241415,14 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
           );
         }
       }
-      if (ts11.isIdentifier(node2) && browserGlobals.has(node2.text) && isIdentifierReference(node2)) {
+      if (ts12.isIdentifier(node2) && browserGlobals.has(node2.text) && isIdentifierReference(node2)) {
         add(
           "SRIJIKA5004",
           `${node2.text} is a browser API in a Server Component. Move it behind a client Connector/Hook.`,
           node2
         );
       }
-      if (ts11.isJsxAttribute(node2) && /^on[A-Z]/.test(node2.name.getText(sourceFile4))) {
+      if (ts12.isJsxAttribute(node2) && /^on[A-Z]/.test(node2.name.getText(sourceFile4))) {
         add(
           "SRIJIKA5004",
           `${node2.name.getText(sourceFile4)} is client behavior in a Server Component. Move the interactive subtree behind a "use client" boundary.`,
@@ -241130,9 +241430,9 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
         );
       }
     }
-    if (ts11.isCallExpression(node2) && node2.arguments.length === 1) {
+    if (ts12.isCallExpression(node2) && node2.arguments.length === 1) {
       const argument = node2.arguments[0];
-      if (argument && ts11.isStringLiteralLike(argument) && (node2.expression.kind === ts11.SyntaxKind.ImportKeyword || ts11.isIdentifier(node2.expression) && node2.expression.text === "require") && (argument.text === "next/link" || argument.text === "next/image")) {
+      if (argument && ts12.isStringLiteralLike(argument) && (node2.expression.kind === ts12.SyntaxKind.ImportKeyword || ts12.isIdentifier(node2.expression) && node2.expression.text === "require") && (argument.text === "next/link" || argument.text === "next/image")) {
         add(
           "SRIJIKA5002",
           `Dynamic loading of ${argument.text} is unsupported. Use the registered static primitive import.`,
@@ -241140,13 +241440,13 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
         );
       }
     }
-    if (boundary === "server" && (ts11.isJsxElement(node2) || ts11.isJsxSelfClosingElement(node2))) {
-      const opening = ts11.isJsxElement(node2) ? node2.openingElement : node2;
+    if (boundary === "server" && (ts12.isJsxElement(node2) || ts12.isJsxSelfClosingElement(node2))) {
+      const opening = ts12.isJsxElement(node2) ? node2.openingElement : node2;
       const resolved = uiBindings.get(opening.tagName.getText(sourceFile4));
       if (resolved) {
         const contract = new Map(resolved.contract.map((entry) => [entry.name, entry]));
         for (const attribute of opening.attributes.properties) {
-          if (ts11.isJsxSpreadAttribute(attribute)) {
+          if (ts12.isJsxSpreadAttribute(attribute)) {
             add(
               "SRIJIKA5005",
               `Spread props into ${resolved.componentName} cannot prove a serializable Server Component boundary. Pass typed props explicitly.`,
@@ -241165,7 +241465,7 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
             continue;
           }
           const initializer3 = attribute.initializer;
-          if (initializer3 && ts11.isJsxExpression(initializer3) && initializer3.expression && staticallyNonSerializable(initializer3.expression)) {
+          if (initializer3 && ts12.isJsxExpression(initializer3) && initializer3.expression && staticallyNonSerializable(initializer3.expression)) {
             add(
               "SRIJIKA5005",
               `Prop ${name2} passed into ${resolved.componentName} contains a non-serializable value.`,
@@ -241175,7 +241475,7 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
         }
       }
     }
-    ts11.forEachChild(node2, visit);
+    ts12.forEachChild(node2, visit);
   };
   visit(sourceFile4);
   const unique = /* @__PURE__ */ new Map();
@@ -241198,11 +241498,11 @@ function analyzeSrijikaNextBoundary(fileName, source, options = {}) {
     )
   });
 }
-var ts11, reactClientHooks, nextClientHooks, browserGlobals;
+var ts12, reactClientHooks, nextClientHooks, browserGlobals;
 var init_next_boundary = __esm({
-  "../tsx-compiler/src/next-boundary.ts"() {
+  "packages/tsx-compiler/src/next-boundary.ts"() {
     "use strict";
-    ts11 = __toESM(require_typescript(), 1);
+    ts12 = __toESM(require_typescript(), 1);
     init_src3();
     reactClientHooks = /* @__PURE__ */ new Set([
       "useActionState",
@@ -241242,21 +241542,21 @@ var init_next_boundary = __esm({
   }
 });
 
-// ../tsx-compiler/src/writer.ts
-var ts12;
+// packages/tsx-compiler/src/writer.ts
+var ts13;
 var init_writer2 = __esm({
-  "../tsx-compiler/src/writer.ts"() {
+  "packages/tsx-compiler/src/writer.ts"() {
     "use strict";
-    ts12 = __toESM(require_typescript(), 1);
+    ts13 = __toESM(require_typescript(), 1);
     init_src();
     init_intrinsics();
     init_policy2();
   }
 });
 
-// ../tsx-compiler/src/index.ts
+// packages/tsx-compiler/src/index.ts
 var init_src5 = __esm({
-  "../tsx-compiler/src/index.ts"() {
+  "packages/tsx-compiler/src/index.ts"() {
     "use strict";
     init_compiler();
     init_intrinsics();
@@ -241266,7 +241566,7 @@ var init_src5 = __esm({
   }
 });
 
-// ../developer-engine/src/ui-diagnostics.ts
+// packages/developer-engine/src/ui-diagnostics.ts
 import { createHash } from "node:crypto";
 import { posix as posix2, relative as relative6 } from "node:path";
 function isUiPath(fileName, uiSuffix) {
@@ -241335,16 +241635,16 @@ function compactRoots(roots) {
   );
 }
 function resolvedRouteUiComponents(routePath, source, compiledByPath, aliases = {}) {
-  const sourceFile4 = import_typescript8.default.createSourceFile(
+  const sourceFile4 = import_typescript9.default.createSourceFile(
     routePath,
     source,
-    import_typescript8.default.ScriptTarget.Latest,
+    import_typescript9.default.ScriptTarget.Latest,
     true,
-    import_typescript8.default.ScriptKind.TSX
+    import_typescript9.default.ScriptKind.TSX
   );
   const output = [];
   for (const statement of sourceFile4.statements) {
-    if (!import_typescript8.default.isImportDeclaration(statement) || !import_typescript8.default.isStringLiteral(statement.moduleSpecifier) || !statement.importClause || statement.importClause.isTypeOnly) {
+    if (!import_typescript9.default.isImportDeclaration(statement) || !import_typescript9.default.isStringLiteral(statement.moduleSpecifier) || !statement.importClause || statement.importClause.isTypeOnly) {
       continue;
     }
     const specifier = statement.moduleSpecifier.text;
@@ -241376,7 +241676,7 @@ function resolvedRouteUiComponents(routePath, source, compiledByPath, aliases = 
       });
     }
     const bindings = statement.importClause.namedBindings;
-    if (bindings && import_typescript8.default.isNamedImports(bindings)) {
+    if (bindings && import_typescript9.default.isNamedImports(bindings)) {
       for (const element of bindings.elements) {
         if (element.isTypeOnly) continue;
         const exportName = element.propertyName?.text ?? element.name.text;
@@ -241511,11 +241811,11 @@ async function checkSrijikaUiDiagnostics(projectRoot) {
 function formatSrijikaUiDiagnostic(diagnostic2) {
   return diagnosticSummary(diagnostic2);
 }
-var import_typescript8, MAX_UI_FILES, MAX_SCAN_ENTRIES2, MAX_SCAN_DIRECTORIES2, MAX_SCAN_DEPTH2, MAX_UI_BYTES, MAX_TOTAL_UI_BYTES;
+var import_typescript9, MAX_UI_FILES, MAX_SCAN_ENTRIES2, MAX_SCAN_DIRECTORIES2, MAX_SCAN_DEPTH2, MAX_UI_BYTES, MAX_TOTAL_UI_BYTES;
 var init_ui_diagnostics = __esm({
-  "../developer-engine/src/ui-diagnostics.ts"() {
+  "packages/developer-engine/src/ui-diagnostics.ts"() {
     "use strict";
-    import_typescript8 = __toESM(require_typescript(), 1);
+    import_typescript9 = __toESM(require_typescript(), 1);
     init_src3();
     init_src5();
     init_project();
@@ -241529,7 +241829,1155 @@ var init_ui_diagnostics = __esm({
   }
 });
 
-// ../developer-engine/src/react-migration-browser-parity.ts
+// node_modules/.pnpm/semver@7.8.5/node_modules/semver/internal/lrucache.js
+var require_lrucache = __commonJS({
+  "node_modules/.pnpm/semver@7.8.5/node_modules/semver/internal/lrucache.js"(exports, module) {
+    "use strict";
+    var LRUCache = class {
+      constructor() {
+        this.max = 1e3;
+        this.map = /* @__PURE__ */ new Map();
+      }
+      get(key) {
+        const value = this.map.get(key);
+        if (value === void 0) {
+          return void 0;
+        } else {
+          this.map.delete(key);
+          this.map.set(key, value);
+          return value;
+        }
+      }
+      delete(key) {
+        return this.map.delete(key);
+      }
+      set(key, value) {
+        const deleted = this.delete(key);
+        if (!deleted && value !== void 0) {
+          if (this.map.size >= this.max) {
+            const firstKey = this.map.keys().next().value;
+            this.delete(firstKey);
+          }
+          this.map.set(key, value);
+        }
+        return this;
+      }
+    };
+    module.exports = LRUCache;
+  }
+});
+
+// node_modules/.pnpm/semver@7.8.5/node_modules/semver/internal/parse-options.js
+var require_parse_options = __commonJS({
+  "node_modules/.pnpm/semver@7.8.5/node_modules/semver/internal/parse-options.js"(exports, module) {
+    "use strict";
+    var looseOption = Object.freeze({ loose: true });
+    var emptyOpts = Object.freeze({});
+    var parseOptions = (options) => {
+      if (!options) {
+        return emptyOpts;
+      }
+      if (typeof options !== "object") {
+        return looseOption;
+      }
+      return options;
+    };
+    module.exports = parseOptions;
+  }
+});
+
+// node_modules/.pnpm/semver@7.8.5/node_modules/semver/internal/constants.js
+var require_constants = __commonJS({
+  "node_modules/.pnpm/semver@7.8.5/node_modules/semver/internal/constants.js"(exports, module) {
+    "use strict";
+    var SEMVER_SPEC_VERSION = "2.0.0";
+    var MAX_LENGTH = 256;
+    var MAX_SAFE_INTEGER = Number.MAX_SAFE_INTEGER || /* istanbul ignore next */
+    9007199254740991;
+    var MAX_SAFE_COMPONENT_LENGTH = 16;
+    var MAX_SAFE_BUILD_LENGTH = MAX_LENGTH - 6;
+    var RELEASE_TYPES = [
+      "major",
+      "premajor",
+      "minor",
+      "preminor",
+      "patch",
+      "prepatch",
+      "prerelease"
+    ];
+    module.exports = {
+      MAX_LENGTH,
+      MAX_SAFE_COMPONENT_LENGTH,
+      MAX_SAFE_BUILD_LENGTH,
+      MAX_SAFE_INTEGER,
+      RELEASE_TYPES,
+      SEMVER_SPEC_VERSION,
+      FLAG_INCLUDE_PRERELEASE: 1,
+      FLAG_LOOSE: 2
+    };
+  }
+});
+
+// node_modules/.pnpm/semver@7.8.5/node_modules/semver/internal/debug.js
+var require_debug = __commonJS({
+  "node_modules/.pnpm/semver@7.8.5/node_modules/semver/internal/debug.js"(exports, module) {
+    "use strict";
+    var debug = typeof process === "object" && process.env && process.env.NODE_DEBUG && /\bsemver\b/i.test(process.env.NODE_DEBUG) ? (...args) => console.error("SEMVER", ...args) : () => {
+    };
+    module.exports = debug;
+  }
+});
+
+// node_modules/.pnpm/semver@7.8.5/node_modules/semver/internal/re.js
+var require_re = __commonJS({
+  "node_modules/.pnpm/semver@7.8.5/node_modules/semver/internal/re.js"(exports, module) {
+    "use strict";
+    var {
+      MAX_SAFE_COMPONENT_LENGTH,
+      MAX_SAFE_BUILD_LENGTH,
+      MAX_LENGTH
+    } = require_constants();
+    var debug = require_debug();
+    exports = module.exports = {};
+    var re = exports.re = [];
+    var safeRe = exports.safeRe = [];
+    var src = exports.src = [];
+    var safeSrc = exports.safeSrc = [];
+    var t = exports.t = {};
+    var R = 0;
+    var LETTERDASHNUMBER = "[a-zA-Z0-9-]";
+    var safeRegexReplacements = [
+      ["\\s", 1],
+      ["\\d", MAX_LENGTH],
+      [LETTERDASHNUMBER, MAX_SAFE_BUILD_LENGTH]
+    ];
+    var makeSafeRegex = (value) => {
+      for (const [token, max] of safeRegexReplacements) {
+        value = value.split(`${token}*`).join(`${token}{0,${max}}`).split(`${token}+`).join(`${token}{1,${max}}`);
+      }
+      return value;
+    };
+    var createToken = (name2, value, isGlobal) => {
+      const safe = makeSafeRegex(value);
+      const index = R++;
+      debug(name2, index, value);
+      t[name2] = index;
+      src[index] = value;
+      safeSrc[index] = safe;
+      re[index] = new RegExp(value, isGlobal ? "g" : void 0);
+      safeRe[index] = new RegExp(safe, isGlobal ? "g" : void 0);
+    };
+    createToken("NUMERICIDENTIFIER", "0|[1-9]\\d*");
+    createToken("NUMERICIDENTIFIERLOOSE", "\\d+");
+    createToken("NONNUMERICIDENTIFIER", `\\d*[a-zA-Z-]${LETTERDASHNUMBER}*`);
+    createToken("MAINVERSION", `(${src[t.NUMERICIDENTIFIER]})\\.(${src[t.NUMERICIDENTIFIER]})\\.(${src[t.NUMERICIDENTIFIER]})`);
+    createToken("MAINVERSIONLOOSE", `(${src[t.NUMERICIDENTIFIERLOOSE]})\\.(${src[t.NUMERICIDENTIFIERLOOSE]})\\.(${src[t.NUMERICIDENTIFIERLOOSE]})`);
+    createToken("PRERELEASEIDENTIFIER", `(?:${src[t.NONNUMERICIDENTIFIER]}|${src[t.NUMERICIDENTIFIER]})`);
+    createToken("PRERELEASEIDENTIFIERLOOSE", `(?:${src[t.NONNUMERICIDENTIFIER]}|${src[t.NUMERICIDENTIFIERLOOSE]})`);
+    createToken("PRERELEASE", `(?:-(${src[t.PRERELEASEIDENTIFIER]}(?:\\.${src[t.PRERELEASEIDENTIFIER]})*))`);
+    createToken("PRERELEASELOOSE", `(?:-?(${src[t.PRERELEASEIDENTIFIERLOOSE]}(?:\\.${src[t.PRERELEASEIDENTIFIERLOOSE]})*))`);
+    createToken("BUILDIDENTIFIER", `${LETTERDASHNUMBER}+`);
+    createToken("BUILD", `(?:\\+(${src[t.BUILDIDENTIFIER]}(?:\\.${src[t.BUILDIDENTIFIER]})*))`);
+    createToken("FULLPLAIN", `v?${src[t.MAINVERSION]}${src[t.PRERELEASE]}?${src[t.BUILD]}?`);
+    createToken("FULL", `^${src[t.FULLPLAIN]}$`);
+    createToken("LOOSEPLAIN", `[v=\\s]*${src[t.MAINVERSIONLOOSE]}${src[t.PRERELEASELOOSE]}?${src[t.BUILD]}?`);
+    createToken("LOOSE", `^${src[t.LOOSEPLAIN]}$`);
+    createToken("GTLT", "((?:<|>)?=?)");
+    createToken("XRANGEIDENTIFIERLOOSE", `${src[t.NUMERICIDENTIFIERLOOSE]}|x|X|\\*`);
+    createToken("XRANGEIDENTIFIER", `${src[t.NUMERICIDENTIFIER]}|x|X|\\*`);
+    createToken("XRANGEPLAIN", `[v=\\s]*(${src[t.XRANGEIDENTIFIER]})(?:\\.(${src[t.XRANGEIDENTIFIER]})(?:\\.(${src[t.XRANGEIDENTIFIER]})(?:${src[t.PRERELEASE]})?${src[t.BUILD]}?)?)?`);
+    createToken("XRANGEPLAINLOOSE", `[v=\\s]*(${src[t.XRANGEIDENTIFIERLOOSE]})(?:\\.(${src[t.XRANGEIDENTIFIERLOOSE]})(?:\\.(${src[t.XRANGEIDENTIFIERLOOSE]})(?:${src[t.PRERELEASELOOSE]})?${src[t.BUILD]}?)?)?`);
+    createToken("XRANGE", `^${src[t.GTLT]}\\s*${src[t.XRANGEPLAIN]}$`);
+    createToken("XRANGELOOSE", `^${src[t.GTLT]}\\s*${src[t.XRANGEPLAINLOOSE]}$`);
+    createToken("COERCEPLAIN", `${"(^|[^\\d])(\\d{1,"}${MAX_SAFE_COMPONENT_LENGTH}})(?:\\.(\\d{1,${MAX_SAFE_COMPONENT_LENGTH}}))?(?:\\.(\\d{1,${MAX_SAFE_COMPONENT_LENGTH}}))?`);
+    createToken("COERCE", `${src[t.COERCEPLAIN]}(?:$|[^\\d])`);
+    createToken("COERCEFULL", src[t.COERCEPLAIN] + `(?:${src[t.PRERELEASE]})?(?:${src[t.BUILD]})?(?:$|[^\\d])`);
+    createToken("COERCERTL", src[t.COERCE], true);
+    createToken("COERCERTLFULL", src[t.COERCEFULL], true);
+    createToken("LONETILDE", "(?:~>?)");
+    createToken("TILDETRIM", `(\\s*)${src[t.LONETILDE]}\\s+`, true);
+    exports.tildeTrimReplace = "$1~";
+    createToken("TILDE", `^${src[t.LONETILDE]}${src[t.XRANGEPLAIN]}$`);
+    createToken("TILDELOOSE", `^${src[t.LONETILDE]}${src[t.XRANGEPLAINLOOSE]}$`);
+    createToken("LONECARET", "(?:\\^)");
+    createToken("CARETTRIM", `(\\s*)${src[t.LONECARET]}\\s+`, true);
+    exports.caretTrimReplace = "$1^";
+    createToken("CARET", `^${src[t.LONECARET]}${src[t.XRANGEPLAIN]}$`);
+    createToken("CARETLOOSE", `^${src[t.LONECARET]}${src[t.XRANGEPLAINLOOSE]}$`);
+    createToken("COMPARATORLOOSE", `^${src[t.GTLT]}\\s*(${src[t.LOOSEPLAIN]})$|^$`);
+    createToken("COMPARATOR", `^${src[t.GTLT]}\\s*(${src[t.FULLPLAIN]})$|^$`);
+    createToken("COMPARATORTRIM", `(\\s*)${src[t.GTLT]}\\s*(${src[t.LOOSEPLAIN]}|${src[t.XRANGEPLAIN]})`, true);
+    exports.comparatorTrimReplace = "$1$2$3";
+    createToken("HYPHENRANGE", `^\\s*(${src[t.XRANGEPLAIN]})\\s+-\\s+(${src[t.XRANGEPLAIN]})\\s*$`);
+    createToken("HYPHENRANGELOOSE", `^\\s*(${src[t.XRANGEPLAINLOOSE]})\\s+-\\s+(${src[t.XRANGEPLAINLOOSE]})\\s*$`);
+    createToken("STAR", "(<|>)?=?\\s*\\*");
+    createToken("GTE0", "^\\s*>=\\s*0\\.0\\.0\\s*$");
+    createToken("GTE0PRE", "^\\s*>=\\s*0\\.0\\.0-0\\s*$");
+  }
+});
+
+// node_modules/.pnpm/semver@7.8.5/node_modules/semver/internal/identifiers.js
+var require_identifiers = __commonJS({
+  "node_modules/.pnpm/semver@7.8.5/node_modules/semver/internal/identifiers.js"(exports, module) {
+    "use strict";
+    var numeric = /^[0-9]+$/;
+    var compareIdentifiers = (a, b) => {
+      if (typeof a === "number" && typeof b === "number") {
+        return a === b ? 0 : a < b ? -1 : 1;
+      }
+      const anum = numeric.test(a);
+      const bnum = numeric.test(b);
+      if (anum && bnum) {
+        a = +a;
+        b = +b;
+      }
+      return a === b ? 0 : anum && !bnum ? -1 : bnum && !anum ? 1 : a < b ? -1 : 1;
+    };
+    var rcompareIdentifiers = (a, b) => compareIdentifiers(b, a);
+    module.exports = {
+      compareIdentifiers,
+      rcompareIdentifiers
+    };
+  }
+});
+
+// node_modules/.pnpm/semver@7.8.5/node_modules/semver/classes/semver.js
+var require_semver = __commonJS({
+  "node_modules/.pnpm/semver@7.8.5/node_modules/semver/classes/semver.js"(exports, module) {
+    "use strict";
+    var debug = require_debug();
+    var { MAX_LENGTH, MAX_SAFE_INTEGER } = require_constants();
+    var { safeRe: re, t } = require_re();
+    var parseOptions = require_parse_options();
+    var { compareIdentifiers } = require_identifiers();
+    var isPrereleaseIdentifier = (prerelease, identifier4) => {
+      const identifiers = identifier4.split(".");
+      if (identifiers.length > prerelease.length) {
+        return false;
+      }
+      for (let i = 0; i < identifiers.length; i++) {
+        if (compareIdentifiers(prerelease[i], identifiers[i]) !== 0) {
+          return false;
+        }
+      }
+      return true;
+    };
+    var SemVer = class _SemVer {
+      constructor(version2, options) {
+        options = parseOptions(options);
+        if (version2 instanceof _SemVer) {
+          if (version2.loose === !!options.loose && version2.includePrerelease === !!options.includePrerelease) {
+            return version2;
+          } else {
+            version2 = version2.version;
+          }
+        } else if (typeof version2 !== "string") {
+          throw new TypeError(`Invalid version. Must be a string. Got type "${typeof version2}".`);
+        }
+        if (version2.length > MAX_LENGTH) {
+          throw new TypeError(
+            `version is longer than ${MAX_LENGTH} characters`
+          );
+        }
+        debug("SemVer", version2, options);
+        this.options = options;
+        this.loose = !!options.loose;
+        this.includePrerelease = !!options.includePrerelease;
+        const m = version2.trim().match(options.loose ? re[t.LOOSE] : re[t.FULL]);
+        if (!m) {
+          throw new TypeError(`Invalid Version: ${version2}`);
+        }
+        this.raw = version2;
+        this.major = +m[1];
+        this.minor = +m[2];
+        this.patch = +m[3];
+        if (this.major > MAX_SAFE_INTEGER || this.major < 0) {
+          throw new TypeError("Invalid major version");
+        }
+        if (this.minor > MAX_SAFE_INTEGER || this.minor < 0) {
+          throw new TypeError("Invalid minor version");
+        }
+        if (this.patch > MAX_SAFE_INTEGER || this.patch < 0) {
+          throw new TypeError("Invalid patch version");
+        }
+        if (!m[4]) {
+          this.prerelease = [];
+        } else {
+          this.prerelease = m[4].split(".").map((id) => {
+            if (/^[0-9]+$/.test(id)) {
+              const num = +id;
+              if (num >= 0 && num < MAX_SAFE_INTEGER) {
+                return num;
+              }
+            }
+            return id;
+          });
+        }
+        this.build = m[5] ? m[5].split(".") : [];
+        this.format();
+      }
+      format() {
+        this.version = `${this.major}.${this.minor}.${this.patch}`;
+        if (this.prerelease.length) {
+          this.version += `-${this.prerelease.join(".")}`;
+        }
+        return this.version;
+      }
+      toString() {
+        return this.version;
+      }
+      compare(other) {
+        debug("SemVer.compare", this.version, this.options, other);
+        if (!(other instanceof _SemVer)) {
+          if (typeof other === "string" && other === this.version) {
+            return 0;
+          }
+          other = new _SemVer(other, this.options);
+        }
+        if (other.version === this.version) {
+          return 0;
+        }
+        return this.compareMain(other) || this.comparePre(other);
+      }
+      compareMain(other) {
+        if (!(other instanceof _SemVer)) {
+          other = new _SemVer(other, this.options);
+        }
+        if (this.major < other.major) {
+          return -1;
+        }
+        if (this.major > other.major) {
+          return 1;
+        }
+        if (this.minor < other.minor) {
+          return -1;
+        }
+        if (this.minor > other.minor) {
+          return 1;
+        }
+        if (this.patch < other.patch) {
+          return -1;
+        }
+        if (this.patch > other.patch) {
+          return 1;
+        }
+        return 0;
+      }
+      comparePre(other) {
+        if (!(other instanceof _SemVer)) {
+          other = new _SemVer(other, this.options);
+        }
+        if (this.prerelease.length && !other.prerelease.length) {
+          return -1;
+        } else if (!this.prerelease.length && other.prerelease.length) {
+          return 1;
+        } else if (!this.prerelease.length && !other.prerelease.length) {
+          return 0;
+        }
+        let i = 0;
+        do {
+          const a = this.prerelease[i];
+          const b = other.prerelease[i];
+          debug("prerelease compare", i, a, b);
+          if (a === void 0 && b === void 0) {
+            return 0;
+          } else if (b === void 0) {
+            return 1;
+          } else if (a === void 0) {
+            return -1;
+          } else if (a === b) {
+            continue;
+          } else {
+            return compareIdentifiers(a, b);
+          }
+        } while (++i);
+      }
+      compareBuild(other) {
+        if (!(other instanceof _SemVer)) {
+          other = new _SemVer(other, this.options);
+        }
+        let i = 0;
+        do {
+          const a = this.build[i];
+          const b = other.build[i];
+          debug("build compare", i, a, b);
+          if (a === void 0 && b === void 0) {
+            return 0;
+          } else if (b === void 0) {
+            return 1;
+          } else if (a === void 0) {
+            return -1;
+          } else if (a === b) {
+            continue;
+          } else {
+            return compareIdentifiers(a, b);
+          }
+        } while (++i);
+      }
+      // preminor will bump the version up to the next minor release, and immediately
+      // down to pre-release. premajor and prepatch work the same way.
+      inc(release, identifier4, identifierBase) {
+        if (release.startsWith("pre")) {
+          if (!identifier4 && identifierBase === false) {
+            throw new Error("invalid increment argument: identifier is empty");
+          }
+          if (identifier4) {
+            const match2 = `-${identifier4}`.match(this.options.loose ? re[t.PRERELEASELOOSE] : re[t.PRERELEASE]);
+            if (!match2 || match2[1] !== identifier4) {
+              throw new Error(`invalid identifier: ${identifier4}`);
+            }
+          }
+        }
+        switch (release) {
+          case "premajor":
+            this.prerelease.length = 0;
+            this.patch = 0;
+            this.minor = 0;
+            this.major++;
+            this.inc("pre", identifier4, identifierBase);
+            break;
+          case "preminor":
+            this.prerelease.length = 0;
+            this.patch = 0;
+            this.minor++;
+            this.inc("pre", identifier4, identifierBase);
+            break;
+          case "prepatch":
+            this.prerelease.length = 0;
+            this.inc("patch", identifier4, identifierBase);
+            this.inc("pre", identifier4, identifierBase);
+            break;
+          // If the input is a non-prerelease version, this acts the same as
+          // prepatch.
+          case "prerelease":
+            if (this.prerelease.length === 0) {
+              this.inc("patch", identifier4, identifierBase);
+            }
+            this.inc("pre", identifier4, identifierBase);
+            break;
+          case "release":
+            if (this.prerelease.length === 0) {
+              throw new Error(`version ${this.raw} is not a prerelease`);
+            }
+            this.prerelease.length = 0;
+            break;
+          case "major":
+            if (this.minor !== 0 || this.patch !== 0 || this.prerelease.length === 0) {
+              this.major++;
+            }
+            this.minor = 0;
+            this.patch = 0;
+            this.prerelease = [];
+            break;
+          case "minor":
+            if (this.patch !== 0 || this.prerelease.length === 0) {
+              this.minor++;
+            }
+            this.patch = 0;
+            this.prerelease = [];
+            break;
+          case "patch":
+            if (this.prerelease.length === 0) {
+              this.patch++;
+            }
+            this.prerelease = [];
+            break;
+          // This probably shouldn't be used publicly.
+          // 1.0.0 'pre' would become 1.0.0-0 which is the wrong direction.
+          case "pre": {
+            const base = Number(identifierBase) ? 1 : 0;
+            if (this.prerelease.length === 0) {
+              this.prerelease = [base];
+            } else {
+              let i = this.prerelease.length;
+              while (--i >= 0) {
+                if (typeof this.prerelease[i] === "number") {
+                  this.prerelease[i]++;
+                  i = -2;
+                }
+              }
+              if (i === -1) {
+                if (identifier4 === this.prerelease.join(".") && identifierBase === false) {
+                  throw new Error("invalid increment argument: identifier already exists");
+                }
+                this.prerelease.push(base);
+              }
+            }
+            if (identifier4) {
+              let prerelease = [identifier4, base];
+              if (identifierBase === false) {
+                prerelease = [identifier4];
+              }
+              if (isPrereleaseIdentifier(this.prerelease, identifier4)) {
+                const prereleaseBase = this.prerelease[identifier4.split(".").length];
+                if (isNaN(prereleaseBase)) {
+                  this.prerelease = prerelease;
+                }
+              } else {
+                this.prerelease = prerelease;
+              }
+            }
+            break;
+          }
+          default:
+            throw new Error(`invalid increment argument: ${release}`);
+        }
+        this.raw = this.format();
+        if (this.build.length) {
+          this.raw += `+${this.build.join(".")}`;
+        }
+        return this;
+      }
+    };
+    module.exports = SemVer;
+  }
+});
+
+// node_modules/.pnpm/semver@7.8.5/node_modules/semver/functions/compare.js
+var require_compare = __commonJS({
+  "node_modules/.pnpm/semver@7.8.5/node_modules/semver/functions/compare.js"(exports, module) {
+    "use strict";
+    var SemVer = require_semver();
+    var compare = (a, b, loose) => new SemVer(a, loose).compare(new SemVer(b, loose));
+    module.exports = compare;
+  }
+});
+
+// node_modules/.pnpm/semver@7.8.5/node_modules/semver/functions/eq.js
+var require_eq = __commonJS({
+  "node_modules/.pnpm/semver@7.8.5/node_modules/semver/functions/eq.js"(exports, module) {
+    "use strict";
+    var compare = require_compare();
+    var eq = (a, b, loose) => compare(a, b, loose) === 0;
+    module.exports = eq;
+  }
+});
+
+// node_modules/.pnpm/semver@7.8.5/node_modules/semver/functions/neq.js
+var require_neq = __commonJS({
+  "node_modules/.pnpm/semver@7.8.5/node_modules/semver/functions/neq.js"(exports, module) {
+    "use strict";
+    var compare = require_compare();
+    var neq = (a, b, loose) => compare(a, b, loose) !== 0;
+    module.exports = neq;
+  }
+});
+
+// node_modules/.pnpm/semver@7.8.5/node_modules/semver/functions/gt.js
+var require_gt = __commonJS({
+  "node_modules/.pnpm/semver@7.8.5/node_modules/semver/functions/gt.js"(exports, module) {
+    "use strict";
+    var compare = require_compare();
+    var gt = (a, b, loose) => compare(a, b, loose) > 0;
+    module.exports = gt;
+  }
+});
+
+// node_modules/.pnpm/semver@7.8.5/node_modules/semver/functions/gte.js
+var require_gte = __commonJS({
+  "node_modules/.pnpm/semver@7.8.5/node_modules/semver/functions/gte.js"(exports, module) {
+    "use strict";
+    var compare = require_compare();
+    var gte = (a, b, loose) => compare(a, b, loose) >= 0;
+    module.exports = gte;
+  }
+});
+
+// node_modules/.pnpm/semver@7.8.5/node_modules/semver/functions/lt.js
+var require_lt = __commonJS({
+  "node_modules/.pnpm/semver@7.8.5/node_modules/semver/functions/lt.js"(exports, module) {
+    "use strict";
+    var compare = require_compare();
+    var lt = (a, b, loose) => compare(a, b, loose) < 0;
+    module.exports = lt;
+  }
+});
+
+// node_modules/.pnpm/semver@7.8.5/node_modules/semver/functions/lte.js
+var require_lte = __commonJS({
+  "node_modules/.pnpm/semver@7.8.5/node_modules/semver/functions/lte.js"(exports, module) {
+    "use strict";
+    var compare = require_compare();
+    var lte = (a, b, loose) => compare(a, b, loose) <= 0;
+    module.exports = lte;
+  }
+});
+
+// node_modules/.pnpm/semver@7.8.5/node_modules/semver/functions/cmp.js
+var require_cmp = __commonJS({
+  "node_modules/.pnpm/semver@7.8.5/node_modules/semver/functions/cmp.js"(exports, module) {
+    "use strict";
+    var eq = require_eq();
+    var neq = require_neq();
+    var gt = require_gt();
+    var gte = require_gte();
+    var lt = require_lt();
+    var lte = require_lte();
+    var cmp = (a, op, b, loose) => {
+      switch (op) {
+        case "===":
+          if (typeof a === "object") {
+            a = a.version;
+          }
+          if (typeof b === "object") {
+            b = b.version;
+          }
+          return a === b;
+        case "!==":
+          if (typeof a === "object") {
+            a = a.version;
+          }
+          if (typeof b === "object") {
+            b = b.version;
+          }
+          return a !== b;
+        case "":
+        case "=":
+        case "==":
+          return eq(a, b, loose);
+        case "!=":
+          return neq(a, b, loose);
+        case ">":
+          return gt(a, b, loose);
+        case ">=":
+          return gte(a, b, loose);
+        case "<":
+          return lt(a, b, loose);
+        case "<=":
+          return lte(a, b, loose);
+        default:
+          throw new TypeError(`Invalid operator: ${op}`);
+      }
+    };
+    module.exports = cmp;
+  }
+});
+
+// node_modules/.pnpm/semver@7.8.5/node_modules/semver/classes/comparator.js
+var require_comparator = __commonJS({
+  "node_modules/.pnpm/semver@7.8.5/node_modules/semver/classes/comparator.js"(exports, module) {
+    "use strict";
+    var ANY = /* @__PURE__ */ Symbol("SemVer ANY");
+    var Comparator = class _Comparator {
+      static get ANY() {
+        return ANY;
+      }
+      constructor(comp, options) {
+        options = parseOptions(options);
+        if (comp instanceof _Comparator) {
+          if (comp.loose === !!options.loose) {
+            return comp;
+          } else {
+            comp = comp.value;
+          }
+        }
+        comp = comp.trim().split(/\s+/).join(" ");
+        debug("comparator", comp, options);
+        this.options = options;
+        this.loose = !!options.loose;
+        this.parse(comp);
+        if (this.semver === ANY) {
+          this.value = "";
+        } else {
+          this.value = this.operator + this.semver.version;
+        }
+        debug("comp", this);
+      }
+      parse(comp) {
+        const r = this.options.loose ? re[t.COMPARATORLOOSE] : re[t.COMPARATOR];
+        const m = comp.match(r);
+        if (!m) {
+          throw new TypeError(`Invalid comparator: ${comp}`);
+        }
+        this.operator = m[1] !== void 0 ? m[1] : "";
+        if (this.operator === "=") {
+          this.operator = "";
+        }
+        if (!m[2]) {
+          this.semver = ANY;
+        } else {
+          this.semver = new SemVer(m[2], this.options.loose);
+        }
+      }
+      toString() {
+        return this.value;
+      }
+      test(version2) {
+        debug("Comparator.test", version2, this.options.loose);
+        if (this.semver === ANY || version2 === ANY) {
+          return true;
+        }
+        if (typeof version2 === "string") {
+          try {
+            version2 = new SemVer(version2, this.options);
+          } catch (er) {
+            return false;
+          }
+        }
+        return cmp(version2, this.operator, this.semver, this.options);
+      }
+      intersects(comp, options) {
+        if (!(comp instanceof _Comparator)) {
+          throw new TypeError("a Comparator is required");
+        }
+        if (this.operator === "") {
+          if (this.value === "") {
+            return true;
+          }
+          return new Range(comp.value, options).test(this.value);
+        } else if (comp.operator === "") {
+          if (comp.value === "") {
+            return true;
+          }
+          return new Range(this.value, options).test(comp.semver);
+        }
+        options = parseOptions(options);
+        if (options.includePrerelease && (this.value === "<0.0.0-0" || comp.value === "<0.0.0-0")) {
+          return false;
+        }
+        if (!options.includePrerelease && (this.value.startsWith("<0.0.0") || comp.value.startsWith("<0.0.0"))) {
+          return false;
+        }
+        if (this.operator.startsWith(">") && comp.operator.startsWith(">")) {
+          return true;
+        }
+        if (this.operator.startsWith("<") && comp.operator.startsWith("<")) {
+          return true;
+        }
+        if (this.semver.version === comp.semver.version && this.operator.includes("=") && comp.operator.includes("=")) {
+          return true;
+        }
+        if (cmp(this.semver, "<", comp.semver, options) && this.operator.startsWith(">") && comp.operator.startsWith("<")) {
+          return true;
+        }
+        if (cmp(this.semver, ">", comp.semver, options) && this.operator.startsWith("<") && comp.operator.startsWith(">")) {
+          return true;
+        }
+        return false;
+      }
+    };
+    module.exports = Comparator;
+    var parseOptions = require_parse_options();
+    var { safeRe: re, t } = require_re();
+    var cmp = require_cmp();
+    var debug = require_debug();
+    var SemVer = require_semver();
+    var Range = require_range();
+  }
+});
+
+// node_modules/.pnpm/semver@7.8.5/node_modules/semver/classes/range.js
+var require_range = __commonJS({
+  "node_modules/.pnpm/semver@7.8.5/node_modules/semver/classes/range.js"(exports, module) {
+    "use strict";
+    var SPACE_CHARACTERS = /\s+/g;
+    var Range = class _Range {
+      constructor(range, options) {
+        options = parseOptions(options);
+        if (range instanceof _Range) {
+          if (range.loose === !!options.loose && range.includePrerelease === !!options.includePrerelease) {
+            return range;
+          } else {
+            return new _Range(range.raw, options);
+          }
+        }
+        if (range instanceof Comparator) {
+          this.raw = range.value;
+          this.set = [[range]];
+          this.formatted = void 0;
+          return this;
+        }
+        this.options = options;
+        this.loose = !!options.loose;
+        this.includePrerelease = !!options.includePrerelease;
+        this.raw = range.trim().replace(SPACE_CHARACTERS, " ");
+        this.set = this.raw.split("||").map((r) => this.parseRange(r.trim())).filter((c) => c.length);
+        if (!this.set.length) {
+          throw new TypeError(`Invalid SemVer Range: ${this.raw}`);
+        }
+        if (this.set.length > 1) {
+          const first = this.set[0];
+          this.set = this.set.filter((c) => !isNullSet(c[0]));
+          if (this.set.length === 0) {
+            this.set = [first];
+          } else if (this.set.length > 1) {
+            for (const c of this.set) {
+              if (c.length === 1 && isAny(c[0])) {
+                this.set = [c];
+                break;
+              }
+            }
+          }
+        }
+        this.formatted = void 0;
+      }
+      get range() {
+        if (this.formatted === void 0) {
+          this.formatted = "";
+          for (let i = 0; i < this.set.length; i++) {
+            if (i > 0) {
+              this.formatted += "||";
+            }
+            const comps = this.set[i];
+            for (let k = 0; k < comps.length; k++) {
+              if (k > 0) {
+                this.formatted += " ";
+              }
+              this.formatted += comps[k].toString().trim();
+            }
+          }
+        }
+        return this.formatted;
+      }
+      format() {
+        return this.range;
+      }
+      toString() {
+        return this.range;
+      }
+      parseRange(range) {
+        range = range.replace(BUILDSTRIPRE, "");
+        const memoOpts = (this.options.includePrerelease && FLAG_INCLUDE_PRERELEASE) | (this.options.loose && FLAG_LOOSE);
+        const memoKey = memoOpts + ":" + range;
+        const cached2 = cache.get(memoKey);
+        if (cached2) {
+          return cached2;
+        }
+        const loose = this.options.loose;
+        const hr = loose ? re[t.HYPHENRANGELOOSE] : re[t.HYPHENRANGE];
+        range = range.replace(hr, hyphenReplace(this.options.includePrerelease));
+        debug("hyphen replace", range);
+        range = range.replace(re[t.COMPARATORTRIM], comparatorTrimReplace);
+        debug("comparator trim", range);
+        range = range.replace(re[t.TILDETRIM], tildeTrimReplace);
+        debug("tilde trim", range);
+        range = range.replace(re[t.CARETTRIM], caretTrimReplace);
+        debug("caret trim", range);
+        let rangeList = range.split(" ").map((comp) => parseComparator(comp, this.options)).join(" ").split(/\s+/).map((comp) => replaceGTE0(comp, this.options));
+        if (loose) {
+          rangeList = rangeList.filter((comp) => {
+            debug("loose invalid filter", comp, this.options);
+            return !!comp.match(re[t.COMPARATORLOOSE]);
+          });
+        }
+        debug("range list", rangeList);
+        const rangeMap = /* @__PURE__ */ new Map();
+        const comparators = rangeList.map((comp) => new Comparator(comp, this.options));
+        for (const comp of comparators) {
+          if (isNullSet(comp)) {
+            return [comp];
+          }
+          rangeMap.set(comp.value, comp);
+        }
+        if (rangeMap.size > 1 && rangeMap.has("")) {
+          rangeMap.delete("");
+        }
+        const result = [...rangeMap.values()];
+        cache.set(memoKey, result);
+        return result;
+      }
+      intersects(range, options) {
+        if (!(range instanceof _Range)) {
+          throw new TypeError("a Range is required");
+        }
+        return this.set.some((thisComparators) => {
+          return isSatisfiable(thisComparators, options) && range.set.some((rangeComparators) => {
+            return isSatisfiable(rangeComparators, options) && thisComparators.every((thisComparator) => {
+              return rangeComparators.every((rangeComparator) => {
+                return thisComparator.intersects(rangeComparator, options);
+              });
+            });
+          });
+        });
+      }
+      // if ANY of the sets match ALL of its comparators, then pass
+      test(version2) {
+        if (!version2) {
+          return false;
+        }
+        if (typeof version2 === "string") {
+          try {
+            version2 = new SemVer(version2, this.options);
+          } catch (er) {
+            return false;
+          }
+        }
+        for (let i = 0; i < this.set.length; i++) {
+          if (testSet(this.set[i], version2, this.options)) {
+            return true;
+          }
+        }
+        return false;
+      }
+    };
+    module.exports = Range;
+    var LRU = require_lrucache();
+    var cache = new LRU();
+    var parseOptions = require_parse_options();
+    var Comparator = require_comparator();
+    var debug = require_debug();
+    var SemVer = require_semver();
+    var {
+      safeRe: re,
+      src,
+      t,
+      comparatorTrimReplace,
+      tildeTrimReplace,
+      caretTrimReplace
+    } = require_re();
+    var { FLAG_INCLUDE_PRERELEASE, FLAG_LOOSE } = require_constants();
+    var BUILDSTRIPRE = new RegExp(src[t.BUILD], "g");
+    var isNullSet = (c) => c.value === "<0.0.0-0";
+    var isAny = (c) => c.value === "";
+    var isSatisfiable = (comparators, options) => {
+      let result = true;
+      const remainingComparators = comparators.slice();
+      let testComparator = remainingComparators.pop();
+      while (result && remainingComparators.length) {
+        result = remainingComparators.every((otherComparator) => {
+          return testComparator.intersects(otherComparator, options);
+        });
+        testComparator = remainingComparators.pop();
+      }
+      return result;
+    };
+    var parseComparator = (comp, options) => {
+      comp = comp.replace(re[t.BUILD], "");
+      debug("comp", comp, options);
+      comp = replaceCarets(comp, options);
+      debug("caret", comp);
+      comp = replaceTildes(comp, options);
+      debug("tildes", comp);
+      comp = replaceXRanges(comp, options);
+      debug("xrange", comp);
+      comp = replaceStars(comp, options);
+      debug("stars", comp);
+      return comp;
+    };
+    var isX = (id) => !id || id.toLowerCase() === "x" || id === "*";
+    var invalidXRangeOrder = (M, m, p) => isX(M) && !isX(m) || isX(m) && p && !isX(p);
+    var replaceTildes = (comp, options) => {
+      return comp.trim().split(/\s+/).map((c) => replaceTilde(c, options)).join(" ");
+    };
+    var replaceTilde = (comp, options) => {
+      const r = options.loose ? re[t.TILDELOOSE] : re[t.TILDE];
+      const z = options.includePrerelease ? "-0" : "";
+      return comp.replace(r, (_, M, m, p, pr) => {
+        debug("tilde", comp, _, M, m, p, pr);
+        let ret;
+        if (isX(M)) {
+          ret = "";
+        } else if (isX(m)) {
+          ret = `>=${M}.0.0${z} <${+M + 1}.0.0-0`;
+        } else if (isX(p)) {
+          ret = `>=${M}.${m}.0${z} <${M}.${+m + 1}.0-0`;
+        } else if (pr) {
+          debug("replaceTilde pr", pr);
+          ret = `>=${M}.${m}.${p}-${pr} <${M}.${+m + 1}.0-0`;
+        } else {
+          ret = `>=${M}.${m}.${p} <${M}.${+m + 1}.0-0`;
+        }
+        debug("tilde return", ret);
+        return ret;
+      });
+    };
+    var replaceCarets = (comp, options) => {
+      return comp.trim().split(/\s+/).map((c) => replaceCaret(c, options)).join(" ");
+    };
+    var replaceCaret = (comp, options) => {
+      debug("caret", comp, options);
+      const r = options.loose ? re[t.CARETLOOSE] : re[t.CARET];
+      const z = options.includePrerelease ? "-0" : "";
+      return comp.replace(r, (_, M, m, p, pr) => {
+        debug("caret", comp, _, M, m, p, pr);
+        let ret;
+        if (isX(M)) {
+          ret = "";
+        } else if (isX(m)) {
+          ret = `>=${M}.0.0${z} <${+M + 1}.0.0-0`;
+        } else if (isX(p)) {
+          if (M === "0") {
+            ret = `>=${M}.${m}.0${z} <${M}.${+m + 1}.0-0`;
+          } else {
+            ret = `>=${M}.${m}.0${z} <${+M + 1}.0.0-0`;
+          }
+        } else if (pr) {
+          debug("replaceCaret pr", pr);
+          if (M === "0") {
+            if (m === "0") {
+              ret = `>=${M}.${m}.${p}-${pr} <${M}.${m}.${+p + 1}-0`;
+            } else {
+              ret = `>=${M}.${m}.${p}-${pr} <${M}.${+m + 1}.0-0`;
+            }
+          } else {
+            ret = `>=${M}.${m}.${p}-${pr} <${+M + 1}.0.0-0`;
+          }
+        } else {
+          debug("no pr");
+          if (M === "0") {
+            if (m === "0") {
+              ret = `>=${M}.${m}.${p} <${M}.${m}.${+p + 1}-0`;
+            } else {
+              ret = `>=${M}.${m}.${p} <${M}.${+m + 1}.0-0`;
+            }
+          } else {
+            ret = `>=${M}.${m}.${p} <${+M + 1}.0.0-0`;
+          }
+        }
+        debug("caret return", ret);
+        return ret;
+      });
+    };
+    var replaceXRanges = (comp, options) => {
+      debug("replaceXRanges", comp, options);
+      return comp.split(/\s+/).map((c) => replaceXRange(c, options)).join(" ");
+    };
+    var replaceXRange = (comp, options) => {
+      comp = comp.trim();
+      const r = options.loose ? re[t.XRANGELOOSE] : re[t.XRANGE];
+      return comp.replace(r, (ret, gtlt, M, m, p, pr) => {
+        debug("xRange", comp, ret, gtlt, M, m, p, pr);
+        if (invalidXRangeOrder(M, m, p)) {
+          return comp;
+        }
+        const xM = isX(M);
+        const xm = xM || isX(m);
+        const xp = xm || isX(p);
+        const anyX = xp;
+        if (gtlt === "=" && anyX) {
+          gtlt = "";
+        }
+        pr = options.includePrerelease ? "-0" : "";
+        if (xM) {
+          if (gtlt === ">" || gtlt === "<") {
+            ret = "<0.0.0-0";
+          } else {
+            ret = "*";
+          }
+        } else if (gtlt && anyX) {
+          if (xm) {
+            m = 0;
+          }
+          p = 0;
+          if (gtlt === ">") {
+            gtlt = ">=";
+            if (xm) {
+              M = +M + 1;
+              m = 0;
+              p = 0;
+            } else {
+              m = +m + 1;
+              p = 0;
+            }
+          } else if (gtlt === "<=") {
+            gtlt = "<";
+            if (xm) {
+              M = +M + 1;
+            } else {
+              m = +m + 1;
+            }
+          }
+          if (gtlt === "<") {
+            pr = "-0";
+          }
+          ret = `${gtlt + M}.${m}.${p}${pr}`;
+        } else if (xm) {
+          ret = `>=${M}.0.0${pr} <${+M + 1}.0.0-0`;
+        } else if (xp) {
+          ret = `>=${M}.${m}.0${pr} <${M}.${+m + 1}.0-0`;
+        }
+        debug("xRange return", ret);
+        return ret;
+      });
+    };
+    var replaceStars = (comp, options) => {
+      debug("replaceStars", comp, options);
+      return comp.trim().replace(re[t.STAR], "");
+    };
+    var replaceGTE0 = (comp, options) => {
+      debug("replaceGTE0", comp, options);
+      return comp.trim().replace(re[options.includePrerelease ? t.GTE0PRE : t.GTE0], "");
+    };
+    var hyphenReplace = (incPr) => ($0, from, fM, fm, fp, fpr, fb, to, tM, tm, tp, tpr) => {
+      if (isX(fM)) {
+        from = "";
+      } else if (isX(fm)) {
+        from = `>=${fM}.0.0${incPr ? "-0" : ""}`;
+      } else if (isX(fp)) {
+        from = `>=${fM}.${fm}.0${incPr ? "-0" : ""}`;
+      } else if (fpr) {
+        from = `>=${from}`;
+      } else {
+        from = `>=${from}${incPr ? "-0" : ""}`;
+      }
+      if (isX(tM)) {
+        to = "";
+      } else if (isX(tm)) {
+        to = `<${+tM + 1}.0.0-0`;
+      } else if (isX(tp)) {
+        to = `<${tM}.${+tm + 1}.0-0`;
+      } else if (tpr) {
+        to = `<=${tM}.${tm}.${tp}-${tpr}`;
+      } else if (incPr) {
+        to = `<${tM}.${tm}.${+tp + 1}-0`;
+      } else {
+        to = `<=${to}`;
+      }
+      return `${from} ${to}`.trim();
+    };
+    var testSet = (set, version2, options) => {
+      for (let i = 0; i < set.length; i++) {
+        if (!set[i].test(version2)) {
+          return false;
+        }
+      }
+      if (version2.prerelease.length && !options.includePrerelease) {
+        for (let i = 0; i < set.length; i++) {
+          debug(set[i].semver);
+          if (set[i].semver === Comparator.ANY) {
+            continue;
+          }
+          if (set[i].semver.prerelease.length > 0) {
+            const allowed = set[i].semver;
+            if (allowed.major === version2.major && allowed.minor === version2.minor && allowed.patch === version2.patch) {
+              return true;
+            }
+          }
+        }
+        return false;
+      }
+      return true;
+    };
+  }
+});
+
+// node_modules/.pnpm/semver@7.8.5/node_modules/semver/functions/satisfies.js
+var require_satisfies = __commonJS({
+  "node_modules/.pnpm/semver@7.8.5/node_modules/semver/functions/satisfies.js"(exports, module) {
+    "use strict";
+    var Range = require_range();
+    var satisfies2 = (version2, range, options) => {
+      try {
+        range = new Range(range, options);
+      } catch (er) {
+        return false;
+      }
+      return range.test(version2);
+    };
+    module.exports = satisfies2;
+  }
+});
+
+// packages/developer-engine/src/react-migration-test-dependencies.ts
+var import_satisfies;
+var init_react_migration_test_dependencies = __esm({
+  "packages/developer-engine/src/react-migration-test-dependencies.ts"() {
+    "use strict";
+    import_satisfies = __toESM(require_satisfies(), 1);
+  }
+});
+
+// packages/developer-engine/src/react-migration-browser-parity.ts
 var react_migration_browser_parity_exports = {};
 __export(react_migration_browser_parity_exports, {
   captureReactMigrationBrowserParity: () => captureReactMigrationBrowserParity,
@@ -242498,7 +243946,7 @@ async function loadReactMigrationBrowserParity(target) {
 }
 var MAX_ROUTES, MAX_VIEWPORTS, MAX_ROUTE_SOURCE_BYTES, MAX_ROUTE_SOURCE_TOTAL_BYTES, MAX_TARGET_FILES, MAX_TARGET_BYTES, MAX_SCREENSHOT_BYTES, MAX_CAPTURE_BYTES, MAX_DOM_ELEMENTS, MAX_DOM_TEXT_BYTES, NAVIGATION_TIMEOUT_MS, CAPTURE_TIMEOUT_MS, MAX_PIXEL_MISMATCH_RATIO, MAX_MEAN_PIXEL_DELTA, EVIDENCE_ROOT, LATEST_MANIFEST_PATH, defaultViewports;
 var init_react_migration_browser_parity = __esm({
-  "../developer-engine/src/react-migration-browser-parity.ts"() {
+  "packages/developer-engine/src/react-migration-browser-parity.ts"() {
     "use strict";
     init_project_filesystem();
     init_react_migration();
@@ -242526,7 +243974,7 @@ var init_react_migration_browser_parity = __esm({
   }
 });
 
-// ../developer-engine/src/react-migration.ts
+// packages/developer-engine/src/react-migration.ts
 import { createHash as createHash3, createHmac, randomBytes as randomBytes2, randomUUID as randomUUID2, timingSafeEqual } from "node:crypto";
 import { spawn as spawn3 } from "node:child_process";
 import { constants as constants3 } from "node:fs";
@@ -242729,20 +244177,20 @@ function packageNameForSpecifier(specifier) {
 }
 function importedSpecifiers(source) {
   const matches = /* @__PURE__ */ new Set();
-  const sourceFile4 = import_typescript10.default.createSourceFile(
+  const sourceFile4 = import_typescript11.default.createSourceFile(
     "migration-source.tsx",
     source,
-    import_typescript10.default.ScriptTarget.Latest,
+    import_typescript11.default.ScriptTarget.Latest,
     true,
-    import_typescript10.default.ScriptKind.TSX
+    import_typescript11.default.ScriptKind.TSX
   );
   const visit = (node2) => {
-    if ((import_typescript10.default.isImportDeclaration(node2) || import_typescript10.default.isExportDeclaration(node2)) && node2.moduleSpecifier && import_typescript10.default.isStringLiteral(node2.moduleSpecifier)) {
+    if ((import_typescript11.default.isImportDeclaration(node2) || import_typescript11.default.isExportDeclaration(node2)) && node2.moduleSpecifier && import_typescript11.default.isStringLiteral(node2.moduleSpecifier)) {
       matches.add(node2.moduleSpecifier.text);
-    } else if (import_typescript10.default.isCallExpression(node2) && node2.arguments.length === 1 && import_typescript10.default.isStringLiteral(node2.arguments[0]) && (node2.expression.kind === import_typescript10.default.SyntaxKind.ImportKeyword || import_typescript10.default.isIdentifier(node2.expression) && node2.expression.text === "require")) {
+    } else if (import_typescript11.default.isCallExpression(node2) && node2.arguments.length === 1 && import_typescript11.default.isStringLiteral(node2.arguments[0]) && (node2.expression.kind === import_typescript11.default.SyntaxKind.ImportKeyword || import_typescript11.default.isIdentifier(node2.expression) && node2.expression.text === "require")) {
       matches.add(node2.arguments[0].text);
     }
-    import_typescript10.default.forEachChild(node2, visit);
+    import_typescript11.default.forEachChild(node2, visit);
   };
   visit(sourceFile4);
   return Object.freeze([...matches].sort((left, right) => left.localeCompare(right)));
@@ -242795,7 +244243,7 @@ function sourceAliasesFromConfigs(configs) {
   for (const [configPath, source] of [...configs].sort(
     ([left], [right]) => left.localeCompare(right)
   )) {
-    const parsed = import_typescript10.default.parseConfigFileTextToJson(configPath, source);
+    const parsed = import_typescript11.default.parseConfigFileTextToJson(configPath, source);
     if (parsed.error || !parsed.config || typeof parsed.config !== "object") continue;
     const options = parsed.config.compilerOptions;
     if (!options || typeof options !== "object" || Array.isArray(options)) continue;
@@ -244136,15 +245584,15 @@ async function getReactMigrationStatus(targetDirectory) {
 }
 function exportedNames(sourcePath, source) {
   if (!sourceExtension.test(sourcePath)) return Object.freeze([]);
-  const file = import_typescript10.default.createSourceFile(sourcePath, source, import_typescript10.default.ScriptTarget.Latest, false);
+  const file = import_typescript11.default.createSourceFile(sourcePath, source, import_typescript11.default.ScriptTarget.Latest, false);
   const names = [];
   for (const statement of file.statements) {
-    const exported = import_typescript10.default.canHaveModifiers(statement) ? import_typescript10.default.getModifiers(statement)?.some((modifier) => modifier.kind === import_typescript10.default.SyntaxKind.ExportKeyword) : false;
+    const exported = import_typescript11.default.canHaveModifiers(statement) ? import_typescript11.default.getModifiers(statement)?.some((modifier) => modifier.kind === import_typescript11.default.SyntaxKind.ExportKeyword) : false;
     if (!exported) continue;
     const named = statement;
-    if (named.name && import_typescript10.default.isIdentifier(named.name)) {
+    if (named.name && import_typescript11.default.isIdentifier(named.name)) {
       names.push(named.name.text);
-    } else if (import_typescript10.default.isExportDeclaration(statement) && statement.exportClause && import_typescript10.default.isNamedExports(statement.exportClause)) {
+    } else if (import_typescript11.default.isExportDeclaration(statement) && statement.exportClause && import_typescript11.default.isNamedExports(statement.exportClause)) {
       names.push(...statement.exportClause.elements.map((element) => element.name.text));
     }
   }
@@ -246246,16 +247694,17 @@ async function finalizeReactMigration(request) {
   await writeSession(next);
   return next;
 }
-var import_typescript10, SESSION_VERSION, SESSION_PATH, EVIDENCE_KEY_PATH, MAX_FILES, MAX_ENTRIES, MAX_DIRECTORIES, MAX_DEPTH, MAX_FILE_BYTES, MAX_TOTAL_BYTES, MAX_PACKAGE_BYTES2, MAX_ADAPTER_MODULES, sha2562, pathKey2, sourceExtension, styleExtension, assetExtension, runtimeDataAssetExtension, configurationFilePattern, NEXT_ROUTE_FILE_PATTERN, NEXT_MIDDLEWARE_PATTERN, NEXT_RUNTIME_CONFIG_PATTERN, ADAPTER_PACKAGES, targetLockfilePaths, packageFieldForDependencyScope;
+var import_typescript11, SESSION_VERSION, SESSION_PATH, EVIDENCE_KEY_PATH, MAX_FILES, MAX_ENTRIES, MAX_DIRECTORIES, MAX_DEPTH, MAX_FILE_BYTES, MAX_TOTAL_BYTES, MAX_PACKAGE_BYTES2, MAX_ADAPTER_MODULES, sha2562, pathKey2, sourceExtension, styleExtension, assetExtension, runtimeDataAssetExtension, configurationFilePattern, NEXT_ROUTE_FILE_PATTERN, NEXT_MIDDLEWARE_PATTERN, NEXT_RUNTIME_CONFIG_PATTERN, ADAPTER_PACKAGES, targetLockfilePaths, packageFieldForDependencyScope;
 var init_react_migration = __esm({
-  "../developer-engine/src/react-migration.ts"() {
+  "packages/developer-engine/src/react-migration.ts"() {
     "use strict";
-    import_typescript10 = __toESM(require_typescript(), 1);
+    import_typescript11 = __toESM(require_typescript(), 1);
     init_src3();
     init_portable();
     init_src4();
     init_architecture();
     init_project();
+    init_react_migration_test_dependencies();
     init_project_filesystem();
     init_ui_diagnostics();
     SESSION_VERSION = 2;
@@ -246303,10 +247752,10 @@ var init_react_migration = __esm({
   }
 });
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 import process2 from "node:process";
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js
 var util_exports = {};
 __export(util_exports, {
   BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -247162,7 +248611,7 @@ function constantCatch(value) {
   return fn;
 }
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/core.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/core.js
 var _a;
 var _zodDesc = { value: void 0, enumerable: false };
 var _E = "captureStackTrace" in Error ? Error : null;
@@ -247280,7 +248729,7 @@ function config(newConfig) {
   return globalConfig;
 }
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/errors.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/errors.js
 function _getMessage() {
   const internals = this._zod;
   internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
@@ -247395,7 +248844,7 @@ function formatError(error2, mapper = (issue2) => issue2.message) {
   return fieldErrors;
 }
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/parse.js
 function finalizeParams(callee, params) {
   return { callee: params?.callee ?? callee, Err: params?.Err };
 }
@@ -247547,7 +248996,7 @@ var _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
   return _safeParseAsync(_Err)(schema, value, _ctx);
 };
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js
 var cuid = /^[cC][0-9a-z]{6,}$/;
 var cuid2 = /^[0-9a-z]+$/;
 var ulid = /^[0-7][0-9A-HJKMNP-TV-Za-hjkmnp-tv-z]{25}$/;
@@ -247606,7 +249055,7 @@ var _null = /^null$/i;
 var lowercase = /^[^A-Z]*$/;
 var uppercase = /^[^a-z]*$/;
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/checks.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   var _a3;
   inst._zod ?? (inst._zod = {});
@@ -247926,7 +249375,7 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
   };
 });
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/doc.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/doc.js
 var Doc = class {
   constructor(args = [], closed = {}) {
     this.content = [];
@@ -247967,14 +249416,14 @@ ${content.join("\n")}
   }
 };
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/versions.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/versions.js
 var version = {
   major: 4,
   minor: 6,
   patch: 7
 };
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   var _a3;
   inst ?? (inst = {});
@@ -249658,7 +251107,7 @@ function handleRefineResult(result, payload, input, inst) {
   }
 }
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/memoizer.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/memoizer.js
 var $ZodCyclicError = class extends Error {
   constructor() {
     super(`Cannot parse a reference cycle that closes through a transform`);
@@ -249932,7 +251381,7 @@ function isBackEdge(ctx, value) {
   return backEdges !== void 0 && isRef(value) && backEdges.has(value);
 }
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/en.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/locales/en.js
 var error = () => {
   const Sizable = {
     string: { unit: "characters", verb: "to have" },
@@ -250057,7 +251506,7 @@ function en_default() {
   };
 }
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/registries.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/registries.js
 var _a2;
 var $ZodRegistry = class {
   constructor() {
@@ -250105,7 +251554,7 @@ function registry() {
 (_a2 = globalThis).__zod_globalRegistry ?? (_a2.__zod_globalRegistry = registry());
 var globalRegistry = globalThis.__zod_globalRegistry;
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/api.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/api.js
 function snapshotChecks(def) {
   if (def.checks)
     def.checks = [...def.checks];
@@ -250632,7 +252081,7 @@ function _check(fn, params) {
   return ch;
 }
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/to-json-schema.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/to-json-schema.js
 function assignProps(target, ...sources) {
   for (const source of sources) {
     for (const key of Reflect.ownKeys(source)) {
@@ -251162,7 +252611,7 @@ var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) =
   return finalize(ctx, schema);
 };
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/json-schema-processors.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/json-schema-processors.js
 var narrowMin = (agg, key, value) => {
   if (agg[key] === void 0 || value > agg[key])
     agg[key] = value;
@@ -251910,7 +253359,7 @@ function toJSONSchema(input, params) {
   return finalize(ctx, input);
 }
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/errors.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/errors.js
 var _installedErrorProtos = /* @__PURE__ */ new WeakSet([Object.prototype, Error.prototype]);
 function _lazyMethod(proto, key, make) {
   Object.defineProperty(proto, key, {
@@ -251955,7 +253404,7 @@ var ZodRealError = /* @__PURE__ */ $constructor("ZodError", initializer2, void 0
   Parent: Error
 });
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/parse.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/parse.js
 var parse2 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse2 = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -251969,7 +253418,7 @@ var safeDecode = /* @__PURE__ */ _safeDecode(ZodRealError);
 var safeEncodeAsync = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
 var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/schemas.js
 function _ensureDefaultLocale() {
   if (!globalConfig.localeError)
     config(en_default());
@@ -252931,7 +254380,7 @@ function preprocess(fn, schema) {
   });
 }
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/iso.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/classic/iso.js
 var iso_exports = {};
 __export(iso_exports, {
   ZodISODate: () => ZodISODate,
@@ -252956,7 +254405,7 @@ function duration2(params) {
   return _isoDuration(ZodISODuration, params);
 }
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/types.js
 var LATEST_PROTOCOL_VERSION = "2025-11-25";
 var SUPPORTED_PROTOCOL_VERSIONS = [LATEST_PROTOCOL_VERSION, "2025-06-18", "2025-03-26", "2024-11-05", "2024-10-07"];
 var RELATED_TASK_META_KEY = "io.modelcontextprotocol/related-task";
@@ -254487,7 +255936,7 @@ var UrlElicitationRequiredError = class extends McpError {
   }
 };
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/stdio.js
 var STDIO_DEFAULT_MAX_BUFFER_SIZE = 10 * 1024 * 1024;
 var ReadBuffer = class {
   constructor(options) {
@@ -254524,7 +255973,7 @@ function serializeMessage(message) {
   return JSON.stringify(message) + "\n";
 }
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/stdio.js
 var StdioServerTransport = class {
   constructor(_stdin = process2.stdin, _stdout = process2.stdout, options) {
     this._stdin = _stdin;
@@ -254591,7 +256040,7 @@ var StdioServerTransport = class {
   }
 };
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/helpers/util.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/helpers/util.js
 var util;
 (function(util2) {
   util2.assertEqual = (_) => {
@@ -254725,7 +256174,7 @@ var getParsedType2 = (data) => {
   }
 };
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/ZodError.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/ZodError.js
 var ZodIssueCode = util.arrayToEnum([
   "invalid_type",
   "invalid_literal",
@@ -254854,7 +256303,7 @@ ZodError.create = (issues) => {
   return error2;
 };
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/locales/en.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/locales/en.js
 var errorMap = (issue2, _ctx) => {
   let message;
   switch (issue2.code) {
@@ -254957,13 +256406,13 @@ var errorMap = (issue2, _ctx) => {
 };
 var en_default2 = errorMap;
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/errors.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/errors.js
 var overrideErrorMap = en_default2;
 function getErrorMap() {
   return overrideErrorMap;
 }
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/helpers/parseUtil.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
   const { data, path, errorMaps, issueData } = params;
   const fullPath = [...path, ...issueData.path || []];
@@ -255072,14 +256521,14 @@ var isDirty = (x) => x.status === "dirty";
 var isValid = (x) => x.status === "valid";
 var isAsync = (x) => typeof Promise !== "undefined" && x instanceof Promise;
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/helpers/errorUtil.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/helpers/errorUtil.js
 var errorUtil;
 (function(errorUtil2) {
   errorUtil2.errToObj = (message) => typeof message === "string" ? { message } : message || {};
   errorUtil2.toString = (message) => typeof message === "string" ? message : message?.message;
 })(errorUtil || (errorUtil = {}));
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/types.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
   constructor(parent, value, path, key) {
     this._cachedPath = [];
@@ -258486,7 +259935,7 @@ var nullableType = ZodNullable2.create;
 var preprocessType = ZodEffects.createWithPreprocess;
 var pipelineType = ZodPipeline.create;
 
-// ../../node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/mini/schemas.js
+// node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/mini/schemas.js
 var ZodMiniType = /* @__PURE__ */ $constructor("ZodMiniType", (inst, def) => {
   if (!inst._zod)
     throw new Error("Uninitialized schema in ZodMiniType.");
@@ -258552,7 +260001,7 @@ function object2(shape2, params) {
   return new ZodMiniObject(def);
 }
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
 function isZ4Schema(s) {
   const schema = s;
   return !!schema._zod;
@@ -258712,12 +260161,12 @@ function getLiteralValue(schema) {
   return void 0;
 }
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/interfaces.js
 function isTerminal(status) {
   return status === "completed" || status === "failed" || status === "cancelled";
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/Options.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/Options.js
 var ignoreOverride = /* @__PURE__ */ Symbol("Let zodToJsonSchema decide on which parser to use");
 var defaultOptions = {
   name: void 0,
@@ -258751,7 +260200,7 @@ var getDefaultOptions = (options) => typeof options === "string" ? {
   ...options
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/Refs.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/Refs.js
 var getRefs = (options) => {
   const _options = getDefaultOptions(options);
   const currentPath = _options.name !== void 0 ? [..._options.basePath, _options.definitionPath, _options.name] : _options.basePath;
@@ -258772,7 +260221,7 @@ var getRefs = (options) => {
   };
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/errorMessages.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/errorMessages.js
 function addErrorMessage(res, key, errorMessage, refs) {
   if (!refs?.errorMessages)
     return;
@@ -258788,7 +260237,7 @@ function setResponseValueAndErrors(res, key, value, errorMessage, refs) {
   addErrorMessage(res, key, errorMessage, refs);
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
 var getRelativePath = (pathA, pathB) => {
   let i = 0;
   for (; i < pathA.length && i < pathB.length; i++) {
@@ -258798,7 +260247,7 @@ var getRelativePath = (pathA, pathB) => {
   return [(pathA.length - i).toString(), ...pathB.slice(i)].join("/");
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/any.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/any.js
 function parseAnyDef(refs) {
   if (refs.target !== "openAi") {
     return {};
@@ -258814,7 +260263,7 @@ function parseAnyDef(refs) {
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/array.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/array.js
 function parseArrayDef(def, refs) {
   const res = {
     type: "array"
@@ -258838,7 +260287,7 @@ function parseArrayDef(def, refs) {
   return res;
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
 function parseBigintDef(def, refs) {
   const res = {
     type: "integer",
@@ -258884,24 +260333,24 @@ function parseBigintDef(def, refs) {
   return res;
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
 function parseBooleanDef() {
   return {
     type: "boolean"
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
 function parseBrandedDef(_def, refs) {
   return parseDef(_def.type._def, refs);
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
 var parseCatchDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/date.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/date.js
 function parseDateDef(def, refs, overrideDateStrategy) {
   const strategy = overrideDateStrategy ?? refs.dateStrategy;
   if (Array.isArray(strategy)) {
@@ -258960,7 +260409,7 @@ var integerDateParser = (def, refs) => {
   return res;
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/default.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/default.js
 function parseDefaultDef(_def, refs) {
   return {
     ...parseDef(_def.innerType._def, refs),
@@ -258968,12 +260417,12 @@ function parseDefaultDef(_def, refs) {
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
 function parseEffectsDef(_def, refs) {
   return refs.effectStrategy === "input" ? parseDef(_def.schema._def, refs) : parseAnyDef(refs);
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
 function parseEnumDef(def) {
   return {
     type: "string",
@@ -258981,7 +260430,7 @@ function parseEnumDef(def) {
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
 var isJsonSchema7AllOfType = (type) => {
   if ("type" in type && type.type === "string")
     return false;
@@ -259023,7 +260472,7 @@ function parseIntersectionDef(def, refs) {
   } : void 0;
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
 function parseLiteralDef(def, refs) {
   const parsedType2 = typeof def.value;
   if (parsedType2 !== "bigint" && parsedType2 !== "number" && parsedType2 !== "boolean" && parsedType2 !== "string") {
@@ -259043,7 +260492,7 @@ function parseLiteralDef(def, refs) {
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/string.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/string.js
 var emojiRegex2 = void 0;
 var zodPatterns = {
   /**
@@ -259368,7 +260817,7 @@ function stringifyRegExpWithFlags(regex, refs) {
   return pattern;
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/record.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/record.js
 function parseRecordDef(def, refs) {
   if (refs.target === "openAi") {
     console.warn("Warning: OpenAI may not support records in schemas! Try an array of key-value pairs instead.");
@@ -259420,7 +260869,7 @@ function parseRecordDef(def, refs) {
   return schema;
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/map.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/map.js
 function parseMapDef(def, refs) {
   if (refs.mapStrategy === "record") {
     return parseRecordDef(def, refs);
@@ -259445,7 +260894,7 @@ function parseMapDef(def, refs) {
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
 function parseNativeEnumDef(def) {
   const object3 = def.values;
   const actualKeys = Object.keys(def.values).filter((key) => {
@@ -259459,7 +260908,7 @@ function parseNativeEnumDef(def) {
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/never.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/never.js
 function parseNeverDef(refs) {
   return refs.target === "openAi" ? void 0 : {
     not: parseAnyDef({
@@ -259469,7 +260918,7 @@ function parseNeverDef(refs) {
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/null.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/null.js
 function parseNullDef(refs) {
   return refs.target === "openApi3" ? {
     enum: ["null"],
@@ -259479,7 +260928,7 @@ function parseNullDef(refs) {
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/union.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/union.js
 var primitiveMappings = {
   ZodString: "string",
   ZodNumber: "number",
@@ -259547,7 +260996,7 @@ var asAnyOf = (def, refs) => {
   return anyOf.length ? { anyOf } : void 0;
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
 function parseNullableDef(def, refs) {
   if (["ZodString", "ZodNumber", "ZodBigInt", "ZodBoolean", "ZodNull"].includes(def.innerType._def.typeName) && (!def.innerType._def.checks || !def.innerType._def.checks.length)) {
     if (refs.target === "openApi3") {
@@ -259579,7 +261028,7 @@ function parseNullableDef(def, refs) {
   return base && { anyOf: [base, { type: "null" }] };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/number.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/number.js
 function parseNumberDef(def, refs) {
   const res = {
     type: "number"
@@ -259628,7 +261077,7 @@ function parseNumberDef(def, refs) {
   return res;
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/object.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/object.js
 function parseObjectDef(def, refs) {
   const forceOptionalIntoNullable = refs.target === "openAi";
   const result = {
@@ -259698,7 +261147,7 @@ function safeIsOptional(schema) {
   }
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
 var parseOptionalDef = (def, refs) => {
   if (refs.currentPath.toString() === refs.propertyPath?.toString()) {
     return parseDef(def.innerType._def, refs);
@@ -259717,7 +261166,7 @@ var parseOptionalDef = (def, refs) => {
   } : parseAnyDef(refs);
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
 var parsePipelineDef = (def, refs) => {
   if (refs.pipeStrategy === "input") {
     return parseDef(def.in._def, refs);
@@ -259737,12 +261186,12 @@ var parsePipelineDef = (def, refs) => {
   };
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
 function parsePromiseDef(def, refs) {
   return parseDef(def.type._def, refs);
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/set.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/set.js
 function parseSetDef(def, refs) {
   const items = parseDef(def.valueType._def, {
     ...refs,
@@ -259762,7 +261211,7 @@ function parseSetDef(def, refs) {
   return schema;
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
 function parseTupleDef(def, refs) {
   if (def.rest) {
     return {
@@ -259790,24 +261239,24 @@ function parseTupleDef(def, refs) {
   }
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
 function parseUndefinedDef(refs) {
   return {
     not: parseAnyDef(refs)
   };
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
 function parseUnknownDef(refs) {
   return parseAnyDef(refs);
 }
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
 var parseReadonlyDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/selectParser.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/selectParser.js
 var selectParser = (def, typeName, refs) => {
   switch (typeName) {
     case ZodFirstPartyTypeKind.ZodString:
@@ -259883,7 +261332,7 @@ var selectParser = (def, typeName, refs) => {
   }
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parseDef.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parseDef.js
 function parseDef(def, refs, forceResolution = false) {
   const seenItem = refs.seen.get(def);
   if (refs.override) {
@@ -259939,7 +261388,7 @@ var addMeta = (def, refs, jsonSchema) => {
   return jsonSchema;
 };
 
-// ../../node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
+// node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
 var zodToJsonSchema = (schema, options) => {
   const refs = getRefs(options);
   let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name3, schema2]) => ({
@@ -260001,7 +261450,7 @@ var zodToJsonSchema = (schema, options) => {
   return combined;
 };
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-json-schema-compat.js
 function mapMiniTarget(t) {
   if (!t)
     return "draft-7";
@@ -260043,7 +261492,7 @@ function parseWithCompat(schema, data) {
   return result.data;
 }
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/protocol.js
 var DEFAULT_REQUEST_TIMEOUT_MSEC = 6e4;
 var Protocol = class {
   constructor(_options) {
@@ -261020,7 +262469,7 @@ function mergeCapabilities(base, additional) {
   return result;
 }
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/validation/ajv-provider.js
 var import_ajv = __toESM(require_ajv(), 1);
 var import_ajv_formats = __toESM(require_dist(), 1);
 function createDefaultAjvInstance() {
@@ -261088,7 +262537,7 @@ var AjvJsonSchemaValidator = class {
   }
 };
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/server.js
 var ExperimentalServerTasks = class {
   constructor(_server) {
     this._server = _server;
@@ -261301,7 +262750,7 @@ var ExperimentalServerTasks = class {
   }
 };
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/helpers.js
 function assertToolsCallTaskCapability(requests, method, entityName) {
   if (!requests) {
     throw new Error(`${entityName} does not support task creation (required for ${method})`);
@@ -261336,7 +262785,7 @@ function assertClientRequestTaskCapability(requests, method, entityName) {
   }
 }
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/index.js
 var Server = class extends Protocol {
   /**
    * Initializes this server with the given name and version information.
@@ -261707,7 +263156,7 @@ var Server = class extends Protocol {
   }
 };
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
 var COMPLETABLE_SYMBOL = /* @__PURE__ */ Symbol.for("mcp.completable");
 function isCompletable(schema) {
   return !!schema && typeof schema === "object" && COMPLETABLE_SYMBOL in schema;
@@ -261721,7 +263170,7 @@ var McpZodTypeKind;
   McpZodTypeKind2["Completable"] = "McpCompletable";
 })(McpZodTypeKind || (McpZodTypeKind = {}));
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/shared/toolNameValidation.js
 var TOOL_NAME_REGEX = /^[A-Za-z0-9._-]{1,128}$/;
 function validateToolName(name2) {
   const warnings = [];
@@ -261779,7 +263228,7 @@ function validateAndWarnToolName(name2) {
   return result.isValid;
 }
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/mcp-server.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/experimental/tasks/mcp-server.js
 var ExperimentalMcpServerTasks = class {
   constructor(_mcpServer) {
     this._mcpServer = _mcpServer;
@@ -261794,7 +263243,7 @@ var ExperimentalMcpServerTasks = class {
   }
 };
 
-// ../../node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
+// node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/mcp.js
 function toolInputElementCount(value, max) {
   let count = 0;
   const stack = [value];
@@ -262635,20 +264084,20 @@ var EMPTY_COMPLETION_RESULT = {
   }
 };
 
-// src/server.ts
+// packages/mcp-server/src/server.ts
 import { randomUUID as randomUUID4 } from "node:crypto";
 
-// ../automation-protocol/src/diagnostics.ts
+// packages/automation-protocol/src/diagnostics.ts
 init_src2();
 init_src();
 
-// ../document-engine/src/commands.ts
+// packages/document-engine/src/commands.ts
 init_src();
 
-// ../document-engine/src/graph.ts
+// packages/document-engine/src/graph.ts
 init_src();
 
-// ../automation-protocol/src/version.ts
+// packages/automation-protocol/src/version.ts
 init_src();
 var PROTOCOL_VERSION = "1.0";
 var TOOL_VERSION = "0.3.1";
@@ -262775,10 +264224,10 @@ var CAPABILITIES = {
   }
 };
 
-// ../automation-protocol/src/read-model.ts
+// packages/automation-protocol/src/read-model.ts
 init_src2();
 
-// src/bridge-client.ts
+// packages/mcp-server/src/bridge-client.ts
 import { readFile, stat } from "node:fs/promises";
 import { homedir, platform } from "node:os";
 import { posix, resolve, win32 } from "node:path";
@@ -263083,22 +264532,22 @@ var SrijikaBridgeClient = class {
   }
 };
 
-// ../developer-engine/src/index.ts
+// packages/developer-engine/src/index.ts
 init_architecture();
 
-// ../developer-engine/src/doctor.ts
+// packages/developer-engine/src/doctor.ts
 init_project();
 
-// ../developer-engine/src/runtime.ts
+// packages/developer-engine/src/runtime.ts
 var WINDOWS = process.platform === "win32";
 
-// ../developer-engine/src/index.ts
+// packages/developer-engine/src/index.ts
 init_project();
 
-// ../developer-engine/src/next-adoption.ts
+// packages/developer-engine/src/next-adoption.ts
 init_src3();
 init_src4();
-var import_typescript9 = __toESM(require_typescript(), 1);
+var import_typescript10 = __toESM(require_typescript(), 1);
 init_architecture();
 init_project_filesystem();
 init_ui_diagnostics();
@@ -263116,13 +264565,13 @@ var LOCKFILES2 = Object.freeze([
   { manager: "bun", fileName: "bun.lockb", text: false }
 ]);
 
-// ../developer-engine/src/index.ts
+// packages/developer-engine/src/index.ts
 init_project_filesystem();
 
-// ../developer-engine/src/next-live-preview.ts
+// packages/developer-engine/src/next-live-preview.ts
 init_project_filesystem();
 
-// ../developer-engine/src/structure.ts
+// packages/developer-engine/src/structure.ts
 init_src3();
 init_src4();
 init_project();
@@ -263249,7 +264698,7 @@ async function scaffoldSrijikaStructure(request) {
   return Object.freeze({ root, plan, dryRun });
 }
 
-// ../developer-engine/src/testing.ts
+// packages/developer-engine/src/testing.ts
 init_src3();
 init_src4();
 init_project();
@@ -263276,7 +264725,7 @@ function packageExecArgs(manager, binary, args) {
 }
 function planSrijikaTestVerificationCommands(project2, framework) {
   const executable = packageManagerExecutable(project2.packageManager);
-  const testRoot = framework === "vite" ? "tests/srijika" : "tests/srijika-next";
+  const testRoot2 = framework === "vite" ? "tests/srijika" : "tests/srijika-next";
   return Object.freeze([
     {
       gate: "install",
@@ -263301,7 +264750,7 @@ function planSrijikaTestVerificationCommands(project2, framework) {
         packageExecArgs(project2.packageManager, "vitest", [
           "run",
           "--config",
-          `${testRoot}/vitest.config.ts`
+          `${testRoot2}/vitest.config.ts`
         ])
       ),
       cwd: project2.root,
@@ -263323,7 +264772,7 @@ function planSrijikaTestVerificationCommands(project2, framework) {
         packageExecArgs(project2.packageManager, "playwright", [
           "test",
           "--config",
-          `${testRoot}/playwright.config.ts`,
+          `${testRoot2}/playwright.config.ts`,
           "--update-snapshots=missing"
         ])
       ),
@@ -263396,11 +264845,32 @@ function projectRelativePath(root, value) {
   }
   return fromRoot;
 }
+async function contractScanRoots(fs, project2) {
+  const roots = [""];
+  const declared = project2.adoption?.managedRoots ?? [
+    project2.architecture?.featuresRoot,
+    project2.architecture?.sharedRoot
+  ];
+  for (const root of declared) {
+    if (!root) continue;
+    const segments = root.split("/");
+    if (!segments.some((segment) => SRIJIKA_IGNORED_PROJECT_DIRECTORIES.has(segment))) continue;
+    let nestedProject = false;
+    for (let length2 = 1; length2 <= segments.length; length2++) {
+      if (await fs.isRegularFile(segments.slice(0, length2).join("/") + "/srijika.config.json")) {
+        nestedProject = true;
+        break;
+      }
+    }
+    if (!nestedProject) roots.push(root);
+  }
+  return roots;
+}
 async function inspectSrijikaTestContractWithSources(request = {}) {
   const root = await findSrijikaProjectRoot(request.project ?? process.cwd());
   const project2 = await inspectSrijikaProject(root);
   const fileSystem = await SrijikaProjectFileSystem.open(root);
-  const files = await fileSystem.walkFiles([""], {
+  const files = await fileSystem.walkFiles(await contractScanRoots(fileSystem, project2), {
     maximumFiles: MAX_TEST_CONTRACT_FILES,
     maximumEntries: MAX_TEST_CONTRACT_ENTRIES,
     maximumDirectories: MAX_TEST_CONTRACT_DIRECTORIES,
@@ -263471,7 +264941,10 @@ async function planSrijikaNextTests(request = {}) {
     contract: inspected.contract,
     ...inspected.affected ? { affected: inspected.affected } : {},
     adapter: buildSrijikaNextTestAdapterPlan(inspected.contract, {
+      ...Object.hasOwn(inspected.sources, "tsconfig.json") ? { projectConfig: "tsconfig.json" } : Object.hasOwn(inspected.sources, "jsconfig.json") ? { projectConfig: "jsconfig.json" } : {},
       packageManager: request.packageManager ?? inspected.project.packageManager,
+      sources: inspected.sources,
+      ...inspected.project.aliases && { aliases: inspected.project.aliases },
       ...request.port === void 0 ? {} : { port: request.port }
     })
   };
@@ -263599,8 +265072,8 @@ async function verifySrijikaOwnerTests(request = {}) {
   let typecheckPassed = false;
   const reportFreshnessMillis = Date.now() - 1e3;
   let snapshotCount = await visualSnapshotCount(project2.root, framework);
-  const vitestRequired = synchronization.adapter.artifacts.some(
-    ({ relativePath }) => !relativePath.endsWith(".spec.ts")
+  const vitestRequired = synchronization.adapter.files.some(
+    ({ relativePath }) => relativePath.endsWith(".test.ts") || relativePath.endsWith(".test.tsx")
   );
   const playwrightRequired = synchronization.adapter.artifacts.some(
     ({ relativePath }) => relativePath.endsWith(".spec.ts")
@@ -263677,7 +265150,7 @@ async function verifySrijikaOwnerTests(request = {}) {
   };
 }
 
-// ../developer-engine/src/workspace.ts
+// packages/developer-engine/src/workspace.ts
 init_architecture();
 init_project();
 init_project_filesystem();
@@ -263707,12 +265180,12 @@ async function findSrijikaWorkspaceRoot(startDirectory = process.cwd()) {
   throw new Error(`No ${WORKSPACE_FILE} was found from ${resolve11(startDirectory)}.`);
 }
 
-// ../developer-engine/src/index.ts
+// packages/developer-engine/src/index.ts
 init_ui_diagnostics();
 init_react_migration();
 init_react_migration_browser_parity();
 
-// ../developer-engine/src/backend/gateway-contract.ts
+// packages/developer-engine/src/backend/gateway-contract.ts
 init_project_filesystem();
 var gatewayFile = "srijika.gateways.json";
 var name = /^[a-z][a-z0-9_-]{0,62}$/;
@@ -263767,12 +265240,12 @@ async function externalDependencies(fs, file) {
   return v["dependencies"];
 }
 
-// ../developer-engine/src/backend/ownership.ts
+// packages/developer-engine/src/backend/ownership.ts
 init_src3();
 import { posix as posix6 } from "node:path";
 
-// ../developer-engine/src/backend/declaration.ts
-var import_typescript11 = __toESM(require_typescript(), 1);
+// packages/developer-engine/src/backend/declaration.ts
+var import_typescript12 = __toESM(require_typescript(), 1);
 import { posix as posix5 } from "node:path";
 function location(node2) {
   const source = node2.getSourceFile();
@@ -263794,25 +265267,25 @@ var DeclarationError = class extends Error {
   node;
 };
 function unwrap(node2) {
-  if (import_typescript11.default.isParenthesizedExpression(node2)) return unwrap(node2.expression);
-  if (import_typescript11.default.isAsExpression(node2) && node2.type.getText() === "const") return unwrap(node2.expression);
+  if (import_typescript12.default.isParenthesizedExpression(node2)) return unwrap(node2.expression);
+  if (import_typescript12.default.isAsExpression(node2) && node2.type.getText() === "const") return unwrap(node2.expression);
   return node2;
 }
 function objectMembers(node2, spreads) {
   const result = /* @__PURE__ */ new Map();
   function append(expression, imports) {
     const value = unwrap(expression);
-    if (!import_typescript11.default.isObjectLiteralExpression(value))
+    if (!import_typescript12.default.isObjectLiteralExpression(value))
       throw new DeclarationError(value, "Expected a literal object.");
     for (const property of value.properties) {
-      if (import_typescript11.default.isSpreadAssignment(property) && import_typescript11.default.isIdentifier(property.expression)) {
+      if (import_typescript12.default.isSpreadAssignment(property) && import_typescript12.default.isIdentifier(property.expression)) {
         const fields = imports?.get(property.expression.text);
         if (!fields)
           throw new DeclarationError(property, "Expected an imported owner-local field group.");
         append(fields);
         continue;
       }
-      if (!import_typescript11.default.isPropertyAssignment(property) || !(import_typescript11.default.isIdentifier(property.name) || import_typescript11.default.isStringLiteral(property.name))) {
+      if (!import_typescript12.default.isPropertyAssignment(property) || !(import_typescript12.default.isIdentifier(property.name) || import_typescript12.default.isStringLiteral(property.name))) {
         throw new DeclarationError(property, "Use named literal properties.");
       }
       const key = property.name.text;
@@ -263826,12 +265299,12 @@ function objectMembers(node2, spreads) {
   return result;
 }
 function defaultValue(source) {
-  const exports = source.statements.filter(import_typescript11.default.isExportAssignment);
+  const exports = source.statements.filter(import_typescript12.default.isExportAssignment);
   if (exports.length !== 1 || exports[0]?.isExportEquals) {
     throw new DeclarationError(source, "Expected exactly one default export.");
   }
   for (const statement of source.statements) {
-    if (!import_typescript11.default.isExportAssignment(statement) && !import_typescript11.default.isImportDeclaration(statement)) {
+    if (!import_typescript12.default.isExportAssignment(statement) && !import_typescript12.default.isImportDeclaration(statement)) {
       throw new DeclarationError(
         statement,
         "Resource declarations accept imports and one literal default export."
@@ -263842,10 +265315,10 @@ function defaultValue(source) {
 }
 function resourceDeclaration(source, files) {
   const imports = /* @__PURE__ */ new Map();
-  for (const stmt of source.statements.filter(import_typescript11.default.isImportDeclaration)) {
+  for (const stmt of source.statements.filter(import_typescript12.default.isImportDeclaration)) {
     const local = stmt.importClause?.name;
     const spec = stmt.moduleSpecifier;
-    if (!local || stmt.importClause?.namedBindings || stmt.importClause?.isTypeOnly || !import_typescript11.default.isStringLiteral(spec) || !/^\.\/fields\/[a-z][a-z0-9-]*\.fields(?:\.js|\.ts)?$/u.test(spec.text)) {
+    if (!local || stmt.importClause?.namedBindings || stmt.importClause?.isTypeOnly || !import_typescript12.default.isStringLiteral(spec) || !/^\.\/fields\/[a-z][a-z0-9-]*\.fields(?:\.js|\.ts)?$/u.test(spec.text)) {
       throw new DeclarationError(
         stmt,
         "Use a default import from an owner-local fields directory."
@@ -263858,14 +265331,14 @@ function resourceDeclaration(source, files) {
     const group = files.get(target);
     if (!group || imports.has(local.text))
       throw new DeclarationError(stmt, "Missing or duplicate field group.");
-    if (group.statements.some(import_typescript11.default.isImportDeclaration))
+    if (group.statements.some(import_typescript12.default.isImportDeclaration))
       throw new DeclarationError(group, "Field groups must contain literal fields.");
     imports.set(local.text, defaultValue(group));
   }
   return { root: defaultValue(source), imports };
 }
 
-// ../developer-engine/src/backend/ownership.ts
+// packages/developer-engine/src/backend/ownership.ts
 function privateOwner(path) {
   return path.match(/^(src\/features\/[^/]+(?:\/operations\/[^/]+)?)(?:\/|$)/u)?.[1];
 }
@@ -263926,25 +265399,25 @@ function checkSharedCycles(shared, diagnostics) {
   for (const capability of shared.keys()) visit(capability);
 }
 
-// ../developer-engine/src/backend/compiler.ts
-var import_typescript13 = __toESM(require_typescript(), 1);
+// packages/developer-engine/src/backend/compiler.ts
+var import_typescript14 = __toESM(require_typescript(), 1);
 init_src3();
 init_project_filesystem();
 
-// ../developer-engine/src/backend/resource.ts
-var import_typescript12 = __toESM(require_typescript(), 1);
+// packages/developer-engine/src/backend/resource.ts
+var import_typescript13 = __toESM(require_typescript(), 1);
 
-// ../developer-engine/src/backend/model.ts
+// packages/developer-engine/src/backend/model.ts
 var fieldTypes = ["uuid", "text", "integer", "boolean", "timestamp"];
 
-// ../developer-engine/src/backend/resource.ts
+// packages/developer-engine/src/backend/resource.ts
 function required2(map, key, owner) {
   const node2 = map.get(key);
   if (!node2) throw new DeclarationError(owner, "Missing " + key + ".");
   return node2;
 }
 function literal3(node2) {
-  if (!import_typescript12.default.isStringLiteral(node2)) throw new DeclarationError(node2, "Expected a string literal.");
+  if (!import_typescript13.default.isStringLiteral(node2)) throw new DeclarationError(node2, "Expected a string literal.");
   return node2.text;
 }
 function keys(map, allowed) {
@@ -263963,10 +265436,10 @@ function readField(node2) {
   for (const flag of flags) {
     const value = props.get(flag);
     if (!value) continue;
-    if (value.kind !== import_typescript12.default.SyntaxKind.TrueKeyword && value.kind !== import_typescript12.default.SyntaxKind.FalseKeyword) {
+    if (value.kind !== import_typescript13.default.SyntaxKind.TrueKeyword && value.kind !== import_typescript13.default.SyntaxKind.FalseKeyword) {
       throw new DeclarationError(value, flag + " must be a boolean.");
     }
-    field[flag] = value.kind === import_typescript12.default.SyntaxKind.TrueKeyword;
+    field[flag] = value.kind === import_typescript13.default.SyntaxKind.TrueKeyword;
   }
   const reference = props.get("references");
   if (reference) field.references = literal3(reference);
@@ -264029,7 +265502,7 @@ function readResource(source, files, locations) {
   return { id, file: source.fileName, fields, operations };
 }
 
-// ../developer-engine/src/backend/compiler.ts
+// packages/developer-engine/src/backend/compiler.ts
 function compileBackend(sources) {
   const files = /* @__PURE__ */ new Map();
   const shared = /* @__PURE__ */ new Map();
@@ -264042,7 +265515,7 @@ function compileBackend(sources) {
   };
   const ordered = [...sources].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
   for (const input of ordered) {
-    const source = import_typescript13.default.createSourceFile(input.path, input.source, import_typescript13.default.ScriptTarget.Latest, true);
+    const source = import_typescript14.default.createSourceFile(input.path, input.source, import_typescript14.default.ScriptTarget.Latest, true);
     if (files.has(input.path))
       diagnostics.push({
         ...location(source),
@@ -264061,7 +265534,7 @@ function compileBackend(sources) {
         line: pos.line + 1,
         column: pos.character + 1,
         code: "backend/syntax",
-        message: import_typescript13.default.flattenDiagnosticMessageText(error2.messageText, "\n")
+        message: import_typescript14.default.flattenDiagnosticMessageText(error2.messageText, "\n")
       });
     }
     if (syntax.length) continue;
@@ -264150,14 +265623,14 @@ async function inspectBackend(root) {
   return result;
 }
 
-// ../developer-engine/src/backend/migrations.ts
+// packages/developer-engine/src/backend/migrations.ts
 import { createHash as createHash4 } from "node:crypto";
 init_project_filesystem();
 
-// ../developer-engine/src/backend/database.ts
+// packages/developer-engine/src/backend/database.ts
 init_project_filesystem();
 
-// ../developer-engine/src/backend/migrations.ts
+// packages/developer-engine/src/backend/migrations.ts
 async function readMigrations(root) {
   const fs = await SrijikaProjectFileSystem.open(root);
   const entries = await fs.readDirectory("migrations/srijika", { allowMissing: true });
@@ -264177,18 +265650,18 @@ async function readMigrations(root) {
   return migrations;
 }
 
-// ../developer-engine/src/backend/promote.ts
+// packages/developer-engine/src/backend/promote.ts
 init_project_filesystem();
 
-// ../../node_modules/.pnpm/hono@4.13.16/node_modules/hono/dist/request/constants.js
+// node_modules/.pnpm/hono@4.13.16/node_modules/hono/dist/request/constants.js
 var GET_MATCH_RESULT = /* @__PURE__ */ Symbol();
 
-// ../../node_modules/.pnpm/hono@4.13.16/node_modules/hono/dist/utils/buffer.js
+// node_modules/.pnpm/hono@4.13.16/node_modules/hono/dist/utils/buffer.js
 var bufferToFormData = (arrayBuffer, contentType) => {
   return new Response(arrayBuffer, { headers: { "Content-Type": contentType.replace(/^[^;]+/, (mediaType) => mediaType.toLowerCase()) } }).formData();
 };
 
-// ../../node_modules/.pnpm/hono@4.13.16/node_modules/hono/dist/utils/body.js
+// node_modules/.pnpm/hono@4.13.16/node_modules/hono/dist/utils/body.js
 var MAX_NESTED_OBJECTS = 1e4;
 var isRawRequest = (request) => "headers" in request;
 var parseBody = async (request, options = /* @__PURE__ */ Object.create(null)) => {
@@ -264252,7 +265725,7 @@ var throwNestingLimitExceeded = () => {
   throw new Error("Nesting limit exceeded");
 };
 
-// ../../node_modules/.pnpm/hono@4.13.16/node_modules/hono/dist/utils/url.js
+// node_modules/.pnpm/hono@4.13.16/node_modules/hono/dist/utils/url.js
 var tryDecode = (str, decoder) => {
   try {
     return decoder(str);
@@ -264326,7 +265799,7 @@ var getQueryParams = (url, key) => {
 };
 var decodeURIComponent_ = decodeURIComponent;
 
-// ../../node_modules/.pnpm/hono@4.13.16/node_modules/hono/dist/request.js
+// node_modules/.pnpm/hono@4.13.16/node_modules/hono/dist/request.js
 var HonoRequest = class {
   /**
   * `.raw` can get the raw Request object.
@@ -264596,18 +266069,18 @@ var HonoRequest = class {
   }
 };
 
-// ../../node_modules/.pnpm/hono@4.13.16/node_modules/hono/dist/router/utils.js
+// node_modules/.pnpm/hono@4.13.16/node_modules/hono/dist/router/utils.js
 var createNullObject = () => /* @__PURE__ */ Object.create(null);
 
-// ../../node_modules/.pnpm/hono@4.13.16/node_modules/hono/dist/router/trie-router/node.js
+// node_modules/.pnpm/hono@4.13.16/node_modules/hono/dist/router/trie-router/node.js
 var emptyParams = createNullObject();
 
-// ../developer-engine/src/backend/workspace-impact.ts
-var import_typescript15 = __toESM(require_typescript(), 1);
+// packages/developer-engine/src/backend/workspace-impact.ts
+var import_typescript16 = __toESM(require_typescript(), 1);
 init_project_filesystem();
 import { join as join5 } from "node:path";
 
-// ../developer-engine/src/backend/impact.ts
+// packages/developer-engine/src/backend/impact.ts
 import { createHash as createHash5 } from "node:crypto";
 var digest = (data) => createHash5("sha256").update(data).digest("hex");
 var compareText = (a, b) => a < b ? -1 : a > b ? 1 : 0;
@@ -264747,10 +266220,10 @@ function traceImpact(graph, id, direction, options = {}) {
   };
 }
 
-// ../developer-engine/src/backend/workspace.ts
-var import_typescript14 = __toESM(require_typescript(), 1);
+// packages/developer-engine/src/backend/workspace.ts
+var import_typescript15 = __toESM(require_typescript(), 1);
 
-// ../developer-engine/src/backend/graph-page.ts
+// packages/developer-engine/src/backend/graph-page.ts
 var graphPage = String.raw`import Link from 'next/link';
 import { session } from '../../lib/session';
 export const dynamic='force-dynamic';
@@ -264800,7 +266273,7 @@ export default async function Connections({searchParams}){
 }
 `;
 
-// ../developer-engine/src/backend/admin-templates.ts
+// packages/developer-engine/src/backend/admin-templates.ts
 var adminTemplates = {
   "app/graph-view/page.jsx": graphPage,
   "lib/session.js": String.raw`import { cookies, headers } from 'next/headers';
@@ -265302,14 +266775,14 @@ dd {
 `
 };
 
-// ../developer-engine/src/backend/workspace.ts
+// packages/developer-engine/src/backend/workspace.ts
 import { basename as basename2, dirname as dirname6, isAbsolute as isAbsolute10, relative as relative11, join as join4, resolve as resolve14 } from "node:path";
 init_project_filesystem();
 
-// ../developer-engine/src/backend/export.ts
+// packages/developer-engine/src/backend/export.ts
 init_project_filesystem();
 
-// ../developer-engine/src/backend/workspace.ts
+// packages/developer-engine/src/backend/workspace.ts
 var filename = "srijika.workspace.json";
 var namePattern = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
 var safeId = (id) => typeof id === "string" && namePattern.test(id) && id.length <= 64;
@@ -265361,7 +266834,7 @@ async function serviceWorkspaceAt(start) {
     });
     for (const file of files) {
       const source = (await fs.readText(file.relativePath, 1024 * 1024)).source;
-      for (const imp of import_typescript14.default.preProcessFile(source, true, true).importedFiles) {
+      for (const imp of import_typescript15.default.preProcessFile(source, true, true).importedFiles) {
         const name2 = imp.fileName;
         if (!name2.startsWith(".") && !isAbsolute10(name2)) continue;
         const path = relative11(
@@ -265378,25 +266851,25 @@ async function serviceWorkspaceAt(start) {
   return { root, workspace };
 }
 
-// ../developer-engine/src/backend/workspace-impact.ts
+// packages/developer-engine/src/backend/workspace-impact.ts
 function screenCalls(source, app, part, model) {
   const factories = /* @__PURE__ */ new Set(), clients = /* @__PURE__ */ new Set();
   for (const stmt of source.statements) {
-    if (!import_typescript15.default.isImportDeclaration(stmt) || !import_typescript15.default.isStringLiteral(stmt.moduleSpecifier) || stmt.moduleSpecifier.text !== "@workspace/api-client")
+    if (!import_typescript16.default.isImportDeclaration(stmt) || !import_typescript16.default.isStringLiteral(stmt.moduleSpecifier) || stmt.moduleSpecifier.text !== "@workspace/api-client")
       continue;
     const bindings = stmt.importClause?.namedBindings;
-    if (bindings && import_typescript15.default.isNamedImports(bindings)) {
+    if (bindings && import_typescript16.default.isNamedImports(bindings)) {
       for (const e of bindings.elements)
         if ((e.propertyName ?? e.name).text === "createClient") factories.add(e.name.text);
     }
   }
   function visit(n) {
-    if (import_typescript15.default.isVariableDeclaration(n) && import_typescript15.default.isIdentifier(n.name) && n.initializer && import_typescript15.default.isCallExpression(n.initializer) && import_typescript15.default.isIdentifier(n.initializer.expression) && factories.has(n.initializer.expression.text))
+    if (import_typescript16.default.isVariableDeclaration(n) && import_typescript16.default.isIdentifier(n.name) && n.initializer && import_typescript16.default.isCallExpression(n.initializer) && import_typescript16.default.isIdentifier(n.initializer.expression) && factories.has(n.initializer.expression.text))
       clients.add(n.name.text);
-    if (import_typescript15.default.isCallExpression(n) && import_typescript15.default.isPropertyAccessExpression(n.expression) && import_typescript15.default.isPropertyAccessExpression(n.expression.expression)) {
+    if (import_typescript16.default.isCallExpression(n) && import_typescript16.default.isPropertyAccessExpression(n.expression) && import_typescript16.default.isPropertyAccessExpression(n.expression.expression)) {
       const target = n.expression.expression, owner = target.expression;
       const resource = model.resources.find((r) => r.id === target.name.text);
-      if (import_typescript15.default.isIdentifier(owner) && clients.has(owner.text) && resource && Object.hasOwn(resource.operations, n.expression.name.text)) {
+      if (import_typescript16.default.isIdentifier(owner) && clients.has(owner.text) && resource && Object.hasOwn(resource.operations, n.expression.name.text)) {
         const loc = location(n.expression), id = "screen/" + app + "/" + source.fileName;
         part.nodes.push({
           id,
@@ -265413,7 +266886,7 @@ function screenCalls(source, app, part, model) {
         });
       }
     }
-    import_typescript15.default.forEachChild(n, visit);
+    import_typescript16.default.forEachChild(n, visit);
   }
   visit(source);
 }
@@ -265449,7 +266922,7 @@ async function frontendImpact(fs, app, model, part, hashes) {
     const { source } = await fs.readText(file.relativePath, 512 * 1024);
     hashes.push(file.relativePath + ":" + digest(source));
     screenCalls(
-      import_typescript15.default.createSourceFile(file.relativePath, source, import_typescript15.default.ScriptTarget.Latest, true),
+      import_typescript16.default.createSourceFile(file.relativePath, source, import_typescript16.default.ScriptTarget.Latest, true),
       app.id,
       part,
       model
@@ -265584,11 +267057,11 @@ async function loadBackendImpact(start, index = new BackendImpactIndex()) {
   };
 }
 
-// ../developer-engine/src/backend/gateways.ts
+// packages/developer-engine/src/backend/gateways.ts
 init_project_filesystem();
 
-// ../developer-engine/src/backend/authoring.ts
-var import_typescript16 = __toESM(require_typescript(), 1);
+// packages/developer-engine/src/backend/authoring.ts
+var import_typescript17 = __toESM(require_typescript(), 1);
 init_project_filesystem();
 import { randomUUID as randomUUID3 } from "node:crypto";
 import { open as open6, rename as rename4, unlink as unlink2 } from "node:fs/promises";
@@ -265621,20 +267094,20 @@ async function queryBackend(root, id, options = {}) {
 }
 function replaceProperty(obj, key, value) {
   const prop = obj.properties.find(
-    (p) => import_typescript16.default.isPropertyAssignment(p) && (import_typescript16.default.isIdentifier(p.name) || import_typescript16.default.isStringLiteral(p.name)) && p.name.text === key
+    (p) => import_typescript17.default.isPropertyAssignment(p) && (import_typescript17.default.isIdentifier(p.name) || import_typescript17.default.isStringLiteral(p.name)) && p.name.text === key
   );
-  if (prop && import_typescript16.default.isPropertyAssignment(prop)) {
+  if (prop && import_typescript17.default.isPropertyAssignment(prop)) {
     if (value !== void 0)
       return { start: prop.initializer.getStart(), end: prop.initializer.end, text: value };
-    const scanner = import_typescript16.default.createScanner(
-      import_typescript16.default.ScriptTarget.Latest,
+    const scanner = import_typescript17.default.createScanner(
+      import_typescript17.default.ScriptTarget.Latest,
       true,
-      import_typescript16.default.LanguageVariant.Standard,
+      import_typescript17.default.LanguageVariant.Standard,
       obj.getSourceFile().text,
       void 0,
       prop.end
     );
-    const comma = scanner.scan() === import_typescript16.default.SyntaxKind.CommaToken;
+    const comma = scanner.scan() === import_typescript17.default.SyntaxKind.CommaToken;
     return {
       start: prop.getStart(),
       end: comma ? scanner.getTextPos() : prop.end,
@@ -265661,7 +267134,7 @@ async function prepare(root, change) {
     const { source: source2 } = await fs.readText(f.relativePath, 256 * 1024);
     sources.set(
       f.relativePath,
-      import_typescript16.default.createSourceFile(f.relativePath, source2, import_typescript16.default.ScriptTarget.Latest, true)
+      import_typescript17.default.createSourceFile(f.relativePath, source2, import_typescript17.default.ScriptTarget.Latest, true)
     );
   }
   const resource = sources.get(
@@ -265674,7 +267147,7 @@ async function prepare(root, change) {
     if (!identifier2.test(change.field) || !fieldFlags.some((f) => f === change.flag) || change.operation || change.policy)
       throw new Error("Invalid field edit.");
     const field = objectMembers(props.get("fields"), decl.imports).get(change.field);
-    if (!field || !import_typescript16.default.isObjectLiteralExpression(field)) throw new Error("Unknown field.");
+    if (!field || !import_typescript17.default.isObjectLiteralExpression(field)) throw new Error("Unknown field.");
     target = field;
     focus = change.resource + "/field/" + change.field;
     edits = replaceProperty(field, change.flag, String(change.enabled));
@@ -265683,12 +267156,12 @@ async function prepare(root, change) {
     if (!op || !/^[a-z][a-z0-9-]{0,62}$/.test(op) || change.flag || change.enabled && (!change.policy || !/^[a-z][a-z0-9-]{0,62}$/.test(change.policy)))
       throw new Error("Provide an operation and a named policy when enabling it.");
     const operations = props.get("operations");
-    if (!operations || !import_typescript16.default.isObjectLiteralExpression(operations))
+    if (!operations || !import_typescript17.default.isObjectLiteralExpression(operations))
       throw new Error("Expected literal operations.");
     const existing = objectMembers(operations).get(op);
     target = operations;
     focus = existing ? change.resource + "/operation/" + op : change.resource;
-    if (existing && change.enabled && import_typescript16.default.isObjectLiteralExpression(existing))
+    if (existing && change.enabled && import_typescript17.default.isObjectLiteralExpression(existing))
       edits = replaceProperty(existing, "policy", JSON.stringify(change.policy));
     else
       edits = replaceProperty(
@@ -265766,7 +267239,7 @@ async function applyBackendEdit(root, change, planId) {
   }
 }
 
-// src/backend-tools.ts
+// packages/mcp-server/src/backend-tools.ts
 import { resolve as resolve15, join as join7 } from "node:path";
 import { existsSync } from "node:fs";
 import { realpath as realpath5 } from "node:fs/promises";
@@ -265876,7 +267349,7 @@ function registerBackendTools(server2, root) {
   );
 }
 
-// src/code-project.ts
+// packages/mcp-server/src/code-project.ts
 import { resolve as resolve16 } from "node:path";
 var MAX_PROJECT_FILES = 2e3;
 var MAX_PROJECT_ENTRIES = 16e3;
@@ -266010,10 +267483,10 @@ var SrijikaCodeProjectService = class {
   }
 };
 
-// src/documentation.ts
+// packages/mcp-server/src/documentation.ts
 init_creation();
 
-// src/react-migration-contract.ts
+// packages/mcp-server/src/react-migration-contract.ts
 var SRIJIKA_REACT_MIGRATION_TOOL_NAMES = {
   create: "srijika_create_react_migration",
   scanSource: "srijika_scan_react_migration_source",
@@ -266031,7 +267504,7 @@ var SRIJIKA_REACT_MIGRATION_TOOL_LIST = Object.values(
   SRIJIKA_REACT_MIGRATION_TOOL_NAMES
 );
 
-// src/documentation.ts
+// packages/mcp-server/src/documentation.ts
 var SRIJIKA_DOCUMENTATION = [
   {
     uri: "srijika://docs/protocol",
@@ -267020,7 +268493,7 @@ function registerSrijikaDocumentation(server2) {
   }
 }
 
-// src/react-migration.ts
+// packages/mcp-server/src/react-migration.ts
 import { createHash as createHash6 } from "node:crypto";
 import { access } from "node:fs/promises";
 import { join as join8 } from "node:path";
@@ -267273,7 +268746,7 @@ function compactSession(session) {
   };
 }
 
-// src/tool-schemas.ts
+// packages/mcp-server/src/tool-schemas.ts
 var nodeId = string2().min(1).max(128);
 var nodeReference = union([
   nodeId,
@@ -267686,7 +269159,7 @@ var toolInputs = {
   }
 };
 
-// src/server.ts
+// packages/mcp-server/src/server.ts
 var READ_ONLY = {
   readOnlyHint: true,
   destructiveHint: false,
@@ -268574,7 +270047,7 @@ function createSrijikaMcpServer(options = {}) {
   return server2;
 }
 
-// src/cli.ts
+// packages/mcp-server/src/cli.ts
 function projectArgument(arguments_) {
   for (let index = 0; index < arguments_.length; index += 1) {
     const argument = arguments_[index];

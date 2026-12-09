@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 
 import { verifySrijikaOwnerTests } from '../src/index.js';
+import { verifyRequiredNextFixtures } from './next-owner-fixture-smoke.js';
 
 const smoke = process.env['SRIJIKA_RUN_OWNER_VERIFICATION_SMOKE'] === '1' ? it : it.skip;
 
@@ -56,7 +57,7 @@ export function HomeConnector() {
               '@types/react': '19.2.18',
               '@types/react-dom': '19.2.4',
               typescript: '6.0.3',
-              vite: '8.2.0',
+              vite: '8.2.4',
             },
             srijika: { sourceOfTruth: 'tsx' },
           },
@@ -118,6 +119,16 @@ smoke(
     const root = await mkdtemp(join(tmpdir(), 'srijika-next-verification-'));
     try {
       await mkdir(join(root, 'src/features/home'), { recursive: true });
+      await mkdir(join(root, 'src/lib'), { recursive: true });
+      await writeFile(join(root, 'src/lib/header.ts'), "export const header = 'x-owner-test';\n");
+      await writeFile(
+        join(root, 'src/proxy.ts'),
+        `import { header } from '@/lib/header';
+export function proxy(request: Request) { if (request.headers.has(header)) return new Response('ok'); }
+`,
+      );
+      await mkdir(join(root, 'tests/srijika-next/harness'), { recursive: true });
+      await writeFile(join(root, 'tests/srijika-next/harness/tsconfig.json'), '{}\n');
       await writeFile(
         join(root, 'src/features/home/Home.ui.tsx'),
         `export function HomeUI() {
@@ -127,7 +138,7 @@ smoke(
       );
       await writeFile(
         join(root, 'src/features/home/Home.connector.tsx'),
-        `import { HomeUI } from './Home.ui';
+        `import { HomeUI } from '@/features/home/Home.ui';
 export async function HomeConnector() {
   await Promise.resolve();
   return <HomeUI />;
@@ -153,7 +164,7 @@ export async function HomeConnector() {
             name: 'srijika-next-verification',
             private: true,
             type: 'module',
-            packageManager: 'pnpm@11.18.0',
+            packageManager: 'npm@11.15.0',
             scripts: { dev: 'next dev' },
             dependencies: { next: '16.3.2', react: '19.2.8', 'react-dom': '19.2.8' },
             devDependencies: {
@@ -181,6 +192,7 @@ export async function HomeConnector() {
               module: 'esnext',
               moduleResolution: 'bundler',
               resolveJsonModule: true,
+              paths: { '@/*': ['./src/*'] },
               isolatedModules: true,
               jsx: 'preserve',
             },
@@ -199,11 +211,7 @@ export async function HomeConnector() {
           { name: 'install', status: 'passed' },
           { name: 'architecture', status: 'passed' },
           { name: 'typecheck', status: 'passed' },
-          {
-            name: 'vitest',
-            status: 'passed',
-            message: 'No Vitest artifacts are required by this owner contract.',
-          },
+          { name: 'vitest', status: 'passed', exitCode: 0 },
           { name: 'playwright-browser', status: 'passed' },
           { name: 'playwright', status: 'passed' },
         ],
@@ -214,6 +222,7 @@ export async function HomeConnector() {
           },
         },
       });
+      await verifyRequiredNextFixtures(root);
     } finally {
       await rm(root, { recursive: true, force: true });
     }

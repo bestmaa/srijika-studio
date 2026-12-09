@@ -68,7 +68,7 @@ const web = {
     srijika: { sourceOfTruth: 'tsx' },
     scripts: { dev: 'vite', build: 'vite build' },
     dependencies: { react: '19.2.8' },
-    devDependencies: { vite: '8.2.0' },
+    devDependencies: { vite: '8.2.4' },
   }),
   'tsconfig.json': json({ compilerOptions: { jsx: 'react-jsx', strict: true }, include: ['src'] }),
   'src/features/home/Home.ui.tsx':

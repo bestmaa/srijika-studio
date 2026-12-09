@@ -7,7 +7,7 @@ The checked-in workspace currently uses:
 - Node.js 22.23.4 or newer for the full workspace, including the documentation portal. The published CLI supports Node.js 22.13 or newer;
 - pnpm 11.18.0, pinned by `packageManager`;
 - TypeScript 6.0.3;
-- React 19.2.8 and Vite 8.2.0; and
+- React 19.2.8 and Vite 8.2.4; and
 - Rust 1.97.1, pinned by `rust-toolchain.toml`.
 
 Install the JavaScript workspace from WSL:
@@ -16,6 +16,12 @@ Install the JavaScript workspace from WSL:
 cd /path/to/srijika-studio
 pnpm install --frozen-lockfile
 ```
+
+Existing generated web projects have their own package manifests and lockfiles.
+For the React/Vite starter, update Vite to 8.2.4 and refresh the lockfile with
+the project's package manager. If the project uses the generated owner tests,
+update Vitest and any installed Vitest coverage provider together to 4.1.12.
+Run the project's build and owner tests after the update.
 
 The MVP does not bundle a Node sidecar or download alternate Node versions. A future toolchain manager may do that for generated-project compilation; the current editor uses the Node/pnpm installation in the development environment.
 

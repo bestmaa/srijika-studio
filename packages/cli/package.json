@@ -50,6 +50,6 @@
     "@srijika/project-scaffold": "workspace:*",
     "@types/node": "26.1.2",
     "esbuild": "0.28.2",
-    "vitest": "4.1.10"
+    "vitest": "4.1.12"
   }
 }
