@@ -35,10 +35,27 @@ export async function session(credential) {
   return { client, capabilities, authenticated: Boolean(auth) };
 }
 `,
+  'lib/record-input.js': String.raw`export function recordInput(operation, fields, original, form) {
+  const input = Object.create(null);
+  for (const [key, field] of Object.entries(fields)) {
+    if (!field.write || !form.has(key)) continue;
+    const raw = String(form.get(key));
+    const initial = Object.hasOwn(original, key) ? original[key] : null;
+    if (operation === 'update' && raw === String(initial ?? '')) continue;
+    if (raw === '') {
+      if (operation === 'update' && field.nullable) input[key] = null;
+      continue;
+    }
+    input[key] = field.type === 'integer' ? Number(raw) : field.type === 'boolean' ? raw === 'true' : raw;
+  }
+  return input;
+}
+`,
   'lib/actions.js': String.raw`'use server';
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { environment, session } from './session';
+import { recordInput } from './record-input';
 const cookie = 'srijika-admin-session';
 export async function login(previous, form) {
   const value = String(form.get('credential') ?? '');
@@ -60,7 +77,7 @@ export async function logout() {
   (await cookies()).set(cookie, '', { path: process.env.NEXT_PUBLIC_ADMIN_BASE || '/', maxAge: 0 });
   revalidatePath('/', 'layout');
 }
-export async function operate(resource, id, name, previous, form) {
+export async function operate(resource, id, name, original, previous, form) {
   if (![resource, name].every((v) => typeof v === 'string' && /^[a-z][a-z0-9_-]*$/.test(v)))
     return 'Unknown operation.';
   const { client, capabilities } = await session();
@@ -76,16 +93,8 @@ export async function operate(resource, id, name, previous, form) {
   try {
     let input = {};
     if (name === 'create' || name === 'update') {
-      for (const [key, field] of Object.entries(spec[name].fields)) {
-        if (!field.write || !form.has(key)) continue;
-        const raw = String(form.get(key));
-        if (raw === '') {
-          if (name === 'update' && field.nullable) input[key] = null;
-          continue;
-        }
-        input[key] =
-          field.type === 'integer' ? Number(raw) : field.type === 'boolean' ? raw === 'true' : raw;
-      }
+      input = recordInput(name, spec[name].fields, original, form);
+      if (name === 'update' && !Object.keys(input).length) return 'No changes to save.';
     } else {
       if (form.get('confirm') !== 'yes') return 'Confirm the operation.';
       if (name !== 'delete') input = JSON.parse(String(form.get('input') || '{}'));
@@ -136,7 +145,7 @@ export default function OperationForm({ resource, id, name, spec, record = {} })
     <section>
       <h2>{name}</h2>
       <FeedbackForm
-        action={operate.bind(null, resource, id, name)}
+        action={operate.bind(null, resource, id, name, record)}
         label={name === 'update' ? 'Save changes' : name}
       >
         {edit ? (
@@ -144,7 +153,7 @@ export default function OperationForm({ resource, id, name, spec, record = {} })
             <label key={key}>
               {key}
               {f.type === 'boolean' ? (
-                <select name={key} defaultValue={String(record[key] ?? '')} required={!f.nullable}>
+                <select name={key} defaultValue={String(record[key] ?? '')} required={!f.nullable && (name === 'create' || Object.hasOwn(record, key))}>
                   <option value="">Choose</option>
                   <option>true</option>
                   <option>false</option>
@@ -153,7 +162,7 @@ export default function OperationForm({ resource, id, name, spec, record = {} })
                 <input
                   name={key}
                   type={f.type === 'integer' ? 'number' : 'text'}
-                  required={!f.nullable}
+                  required={!f.nullable && (name === 'create' || Object.hasOwn(record, key))}
                   defaultValue={record[key] ?? ''}
                 />
               )}
