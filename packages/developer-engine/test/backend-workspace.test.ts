@@ -1,6 +1,7 @@
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { afterEach, expect, it } from 'vitest';
 import {
   type ServiceWorkspace,
@@ -57,4 +58,39 @@ it('adds a dashboard to a local API without replacing source or existing destina
   w.apps[1]!.mount = '/api';
   await writeFile(manifest, JSON.stringify(w));
   await expect(serviceWorkspaceAt(root)).rejects.toThrow('conflicting');
+});
+
+it('updates only edited fields while preserving masked and concurrently changed values', async () => {
+  const root = await destination();
+  await createServiceWorkspace(root, 'pglite', ['admin']);
+  const { recordInput } = (await import(
+    pathToFileURL(join(root, 'apps/admin/lib/record-input.js')).href
+  )) as {
+    recordInput: (
+      operation: string,
+      fields: Record<string, { type: string; write: boolean; nullable: boolean }>,
+      original: Record<string, unknown>,
+      form: FormData,
+    ) => Record<string, unknown>;
+  };
+  const text = { type: 'text', write: true, nullable: true };
+  const fields = { note: text, kept: text, masked: text, archived: { ...text, type: 'boolean' } };
+  const original = { note: 'first', kept: 'as shown', archived: false };
+  const form = new FormData();
+  form.set('note', 'edited');
+  form.set('kept', 'as shown');
+  form.set('masked', '');
+  form.set('archived', 'false');
+  expect(recordInput('update', fields, original, form)).toEqual({ note: 'edited' });
+  form.set('note', '');
+  form.set('masked', 'replacement');
+  expect(recordInput('update', fields, original, form)).toEqual({
+    note: null,
+    masked: 'replacement',
+  });
+  expect(recordInput('create', fields, {}, form)).toEqual({
+    kept: 'as shown',
+    masked: 'replacement',
+    archived: false,
+  });
 });
