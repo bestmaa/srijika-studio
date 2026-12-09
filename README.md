@@ -140,6 +140,7 @@ Full-workspace Rust checks include the Tauri shell and therefore require the nat
 
 ## Documentation
 
+- [Proposed backend feature and workspace structure](docs/BACKEND_ARCHITECTURE.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Generated admin and dashboard design](docs/GENERATED_ADMIN_DESIGN.md)
 - [CLI and fast runtime](docs/CLI_AND_FAST_RUNTIME.md)
