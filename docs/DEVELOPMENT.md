@@ -4,7 +4,7 @@
 
 The checked-in workspace currently uses:
 
-- Node.js 22.22.1 in the WSL development environment; `package.json` requires Node.js 22.13 or newer;
+- Node.js 22.23.4 or newer for the full workspace, including the documentation portal. The published CLI supports Node.js 22.13 or newer;
 - pnpm 11.18.0, pinned by `packageManager`;
 - TypeScript 6.0.3;
 - React 19.2.8 and Vite 8.2.0; and
