@@ -36,6 +36,37 @@ Shared owner. The smoke gate also compiles a generated thin `src/app` route with
 `next build`, so a passing generator syntax test alone is not accepted as
 framework evidence.
 
+Run `srijika tests sync . --framework next` after adding an owner. A newly
+adopted slot gets its own contract entry and browser spec. This also works when
+a declared ownership root sits under a directory such as `out/`.
+The generated Vitest suite checks the owner manifest and source paths even in a project made
+up entirely of visual components. The browser suite starts Next on port 4175 by
+default. Set `SRIJIKA_NEXT_TEST_PORT` to choose another port. The harness inherits
+the application's TypeScript or JavaScript configuration so its imports can use
+the same path aliases as the application. The npm integration fixture uses npm
+11.15.0 for a fresh install. With npm 10.9.9 the dependency resolver can exit
+with `edgesOut` while installing Vitest, before the harness starts.
+
+When a Next owner requires props, add an entry to
+`tests/srijika-next/owner-fixtures.ts`. The generated `OwnerFixtures` type
+checks each entry against that owner's exported component. Existing fixture
+files are preserved on sync. Keep callbacks for client owners in
+`tests/srijika-next/owner-client-fixtures.ts` so they execute in the client
+boundary. Existing serializable props can stay in the original fixture map.
+For example, in the client fixture file:
+
+```ts
+import type { OwnerFixtures } from './owner-fixture-types.generated';
+
+export const clientFixtures: OwnerFixtures = {
+  'shared-ui:confirm': { label: 'Confirm order', onConfirm: () => {} },
+};
+```
+
+Until a required fixture is present, Playwright skips that owner's rendering,
+visual and accessibility checks and its evidence reports `not-run`. Owners that
+accept empty props can run immediately.
+
 The CLI and MCP use the same engine contract:
 
 ```bash
