@@ -107,11 +107,11 @@ it.skipIf(!active)(
       await copyFile(join(api, 'srijika.server.mjs'), join(api, 'starter-policies.mjs'));
       for (const [src, dest] of [
         ['orders.resource.ts', sourceFile],
-        ['cancel.mjs', join(action, 'cancel.mjs')],
-        ['srijika.server.mjs', join(api, 'srijika.server.mjs')],
+        ['cancel.mjs.in', join(action, 'cancel.mjs')],
+        ['srijika.server.mjs.in', join(api, 'srijika.server.mjs')],
         ['srijika.gateways.json', join(api, 'srijika.gateways.json')],
         ['srijika.connections.json', join(shop, 'srijika.connections.json')],
-        ['consumer.test.mjs', join(shop, 'tests/consumer.test.mjs')],
+        ['consumer.test.mjs.in', join(shop, 'tests/consumer.test.mjs')],
       ] as const)
         await copyFile(join(files, src), dest);
       await writeFile(join(action, 'cancel.action.ts'), "export {cancel} from './cancel.mjs';\n");
