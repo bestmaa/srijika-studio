@@ -1,0 +1,292 @@
+import { lstat, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import ts from 'typescript';
+import { adminTemplates } from './admin-templates.js';
+import { basename, dirname, isAbsolute, relative, join, resolve } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import {
+  SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
+  SrijikaProjectFileSystem,
+} from '../project-filesystem.js';
+import { findSrijikaWorkspaceRoot } from '../workspace.js';
+import { inspectBackend } from './compiler.js';
+import { initializeBackend, type DatabaseDriver } from './database.js';
+import { exportBackend } from './export.js';
+
+export interface ServiceApp {
+  id: string;
+  kind: 'api' | 'admin' | 'next';
+  root: string;
+  host: string;
+  mount: string;
+  service?: string;
+}
+export interface ServiceWorkspace {
+  version: 2;
+  packageManager: 'pnpm';
+  apps: ServiceApp[];
+}
+const filename = 'srijika.workspace.json';
+const json = (v: unknown) => JSON.stringify(v, null, 2) + '\n';
+const namePattern = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u;
+const safeId = (id: string) => typeof id === 'string' && namePattern.test(id) && id.length <= 64;
+export function validateServiceWorkspace(w: ServiceWorkspace) {
+  if (
+    w.version !== 2 ||
+    w.packageManager !== 'pnpm' ||
+    !Array.isArray(w.apps) ||
+    w.apps.length > 128
+  )
+    throw new Error('Invalid service workspace.');
+  const ids = new Set<string>(),
+    mounts = new Set<string>();
+  for (const app of w.apps) {
+    if (
+      !safeId(app.id) ||
+      app.root !== 'apps/' + app.id ||
+      ids.has(app.id) ||
+      !['api', 'next', 'admin'].includes(app.kind)
+    )
+      throw new Error('Invalid or duplicate app identity.');
+    if (
+      !/^(?:[a-z0-9]+(?:[.-][a-z0-9]+)*)$/u.test(app.host) ||
+      !/^\/(?:[a-z0-9-]+(?:\/[a-z0-9-]+)*)?$/u.test(app.mount) ||
+      mounts.has(app.host + app.mount)
+    )
+      throw new Error('Invalid or conflicting host and mount.');
+    ids.add(app.id);
+    mounts.add(app.host + app.mount);
+  }
+  const apis = w.apps.filter((a) => a.kind === 'api');
+  if (
+    apis.length !== 1 ||
+    apis[0]!.mount !== '/api' ||
+    w.apps.some((a) => a.kind !== 'api' && a.service !== apis[0]!.id)
+  )
+    throw new Error('Each frontend must bind to the declared API.');
+}
+
+function frontend(id: string): ServiceApp {
+  if (!safeId(id) || id === 'api') throw new Error('Use a unique dashboard ID in kebab-case.');
+  return {
+    id,
+    kind: id === 'admin' ? 'admin' : 'next',
+    root: 'apps/' + id,
+    service: 'api',
+    host: 'localhost',
+    mount: id === 'storefront' ? '/' : '/' + id,
+  };
+}
+
+async function writeFiles(root: string, files: Record<string, string>) {
+  for (const [file, content] of Object.entries(files)) {
+    await mkdir(dirname(join(root, file)), { recursive: true });
+    await writeFile(join(root, file), content, { flag: 'wx' });
+  }
+}
+
+function dashboardFiles(app: ServiceApp): Record<string, string> {
+  const files: Record<string, string> = {
+    'package.json': json({
+      name: app.id,
+      private: true,
+      type: 'module',
+      scripts: { dev: 'next dev', build: 'next build', start: 'next start' },
+      dependencies: {
+        '@workspace/api-client': 'workspace:*',
+        next: '16.4.5',
+        react: '19.2.8',
+        'react-dom': '19.2.8',
+      },
+    }),
+    'next.config.mjs':
+      'export default { basePath: ' + JSON.stringify(app.mount === '/' ? '' : app.mount) + ' };\n',
+    'app/layout.jsx':
+      'export default function Layout({children}) { return <html lang="en"><body>{children}</body></html>; }\n',
+    'app/page.jsx':
+      "import { createClient } from '@workspace/api-client';\nexport const dynamic = 'force-dynamic';\nexport default async function Page(){\n  const client=createClient({baseUrl:process.env.API_ORIGIN ?? 'http://127.0.0.1:3000',headers:()=>({Authorization:'Bearer '+(process.env.ORDERS_READ_TOKEN??'')})});\n  const {data}=await client.orders.list();\n  return <main><h1>" +
+      app.id +
+      '</h1><ul>{data.map(order=><li key={order.id}>{order.note ?? order.id}</li>)}</ul></main>;\n}\n',
+  };
+  if (app.kind === 'admin') {
+    delete files['app/page.jsx'];
+    Object.assign(files, adminTemplates);
+    files['next.config.mjs'] = [
+      "import {readFileSync} from 'node:fs';",
+      "const workspace=JSON.parse(readFileSync(new URL('../../srijika.workspace.json',import.meta.url),'utf8'));",
+      "const admin=workspace.apps.find(app=>app.id==='admin');",
+      'const mount=admin.mount;',
+      "if(!/^\\/(?:[a-z0-9-]+(?:\\/[a-z0-9-]+)*)?$/.test(mount)||workspace.apps.some(a=>a.id!==admin.id&&a.host===admin.host&&a.mount===mount))throw new Error('Invalid or conflicting admin mount.');",
+      "const basePath=mount==='/'?'':mount;",
+      'export default {basePath,env:{NEXT_PUBLIC_ADMIN_BASE:basePath}};',
+      '',
+    ].join('\n');
+  }
+  return files;
+}
+
+export async function createServiceWorkspace(
+  target: string,
+  driver: DatabaseDriver,
+  frontends: string[],
+) {
+  const absolute = resolve(target);
+  const parent = await SrijikaProjectFileSystem.open(dirname(absolute));
+  await assertMissing(absolute);
+  const workspace: ServiceWorkspace = {
+    version: 2,
+    packageManager: 'pnpm',
+    apps: [
+      { id: 'api', kind: 'api', root: 'apps/api', host: 'localhost', mount: '/api' },
+      ...frontends.map(frontend),
+    ],
+  };
+  validateServiceWorkspace(workspace);
+  const tmp = await mkdtemp(join(parent.root, '.srijika-workspace-'));
+  try {
+    await writeFiles(tmp, {
+      [filename]: json(workspace),
+      'package.json': json({
+        name: 'service-workspace',
+        private: true,
+        packageManager: 'pnpm@11.18.0',
+      }),
+      'pnpm-workspace.yaml': "packages:\n  - 'apps/*'\n  - 'packages/*'\n",
+      '.gitignore': 'node_modules/\n.next/\n.srijika/\n.env\n.env.local\n',
+      'apps/api/package.json': json({
+        name: 'api',
+        private: true,
+        type: 'module',
+        scripts: { dev: 'srijika backend serve .', build: 'srijika backend check .' },
+      }),
+      'apps/api/src/features/orders/orders.resource.ts':
+        "export default {\n  id: 'orders',\n  fields: {id:{type:'uuid',primary:true},note:{type:'text',writable:true,filter:true,sort:true}},\n  operations:{list:{policy:'reader'},read:{policy:'reader'},create:{policy:'editor'},update:{policy:'editor'}},\n} as const;\n",
+      'apps/api/srijika.server.mjs':
+        "import {timingSafeEqual} from 'node:crypto';\nfunction matches(left,right){if(!right)return false;const a=Buffer.from(left),b=Buffer.from(right);return a.length===b.length && timingSafeEqual(a,b);}\nexport default {\n authenticate(req){const token=req.headers.get('authorization')??'';\n if(process.env.ORDERS_EDIT_TOKEN && matches(token,'Bearer '+process.env.ORDERS_EDIT_TOKEN))return 'editor';\n if(process.env.ORDERS_READ_TOKEN && matches(token,'Bearer '+process.env.ORDERS_READ_TOKEN))return 'reader';return null;},\n admin:process.env.SRIJIKA_ADMIN_ENABLED==='true'?{allow:actor=>actor==='editor'||actor==='reader'}:undefined,\n policies:{reader:({actor})=>actor?{}:false,editor:({actor})=>actor==='editor'?{}:false}\n};\n",
+    });
+    const api = join(tmp, 'apps/api');
+    await initializeBackend(api, driver);
+    const exported = await exportBackend(api);
+    const files: Record<string, string> = {
+      'package.json': json({
+        name: '@workspace/api-client',
+        private: true,
+        type: 'module',
+        exports: { '.': { types: './client.d.mts', import: './client.mjs' } },
+      }),
+    };
+    for (const name of exported.files)
+      files[name] = await readFile(join(api, exported.directory, name), 'utf8');
+    await writeFiles(join(tmp, 'packages/api-client'), files);
+    for (const app of workspace.apps.filter((a) => a.kind !== 'api'))
+      await writeFiles(join(tmp, app.root), dashboardFiles(app));
+    await assertMissing(absolute);
+    await rename(tmp, absolute);
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+  return { root: absolute, workspace };
+}
+
+async function assertMissing(path: string) {
+  try {
+    await lstat(path);
+  } catch (e) {
+    if (e instanceof Error && 'code' in e && e.code === 'ENOENT') return;
+    throw e;
+  }
+  throw new Error('Destination already exists: ' + basename(path));
+}
+
+export async function serviceWorkspaceAt(start: string) {
+  let root: string;
+  try {
+    root = await findSrijikaWorkspaceRoot(start);
+  } catch {
+    return null;
+  }
+  const fs = await SrijikaProjectFileSystem.open(root);
+  const workspace = JSON.parse(
+    (await fs.readText(filename, 256 * 1024)).source,
+  ) as ServiceWorkspace;
+  if (workspace.version !== 2) return null;
+  validateServiceWorkspace(workspace);
+  for (const app of workspace.apps) {
+    await fs.inspectDirectory(app.root);
+    await fs.inspectRegularFile(app.root + '/package.json');
+    if (app.kind === 'api') continue;
+    const manifest = JSON.parse(
+      (await fs.readText(app.root + '/package.json', 256 * 1024)).source,
+    ) as { dependencies?: Record<string, string> };
+    if (manifest.dependencies?.['@workspace/api-client'] !== 'workspace:*')
+      throw new Error('Missing public client dependency for ' + app.id + '.');
+    if (workspace.apps.some((other) => other.id in (manifest.dependencies ?? {})))
+      throw new Error('Apps must share their public client package.');
+    const files = await fs.walkFiles([app.root], {
+      maximumFiles: 4096,
+      ignoredDirectoryNames: SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
+      allowIgnoredDirectorySymlinks: true,
+      acceptFile: (name) => /\.[cm]?[jt]sx?$/u.test(name),
+    });
+    for (const file of files) {
+      const source = (await fs.readText(file.relativePath, 1024 * 1024)).source;
+      for (const imp of ts.preProcessFile(source, true, true).importedFiles) {
+        const name = imp.fileName;
+        if (!name.startsWith('.') && !isAbsolute(name)) continue;
+        const path = relative(
+          join(root, app.root),
+          resolve(dirname(file.absolutePath), name),
+        ).replaceAll('\\', '/');
+        if (path === '..' || path.startsWith('../') || isAbsolute(path))
+          throw new Error(
+            file.relativePath + ' must import shared code through a workspace package.',
+          );
+      }
+    }
+  }
+  return { root, workspace };
+}
+
+export async function checkServiceWorkspace(start: string) {
+  const entry = await serviceWorkspaceAt(start);
+  if (!entry) throw new Error('Expected a service workspace.');
+  const api = entry.workspace.apps.find((a) => a.kind === 'api')!;
+  return { ...entry, diagnostics: (await inspectBackend(join(entry.root, api.root))).diagnostics };
+}
+
+export async function addServiceDashboard(start: string, id: string) {
+  const entry = await serviceWorkspaceAt(start);
+  if (!entry) throw new Error('Expected a service workspace.');
+  const lock = join(entry.root, '.srijika-workspace.lock');
+  await writeFile(lock, String(process.pid), { flag: 'wx' });
+  try {
+    const current = await serviceWorkspaceAt(entry.root);
+    if (!current) throw new Error('Workspace changed.');
+    const app = frontend(id);
+    const updated: ServiceWorkspace = {
+      ...current.workspace,
+      apps: [...current.workspace.apps, app],
+    };
+    validateServiceWorkspace(updated);
+    const dest = join(entry.root, app.root);
+    await assertMissing(dest);
+    const tmp = await mkdtemp(join(entry.root, 'apps/.pending-'));
+    const pending = join(entry.root, '.workspace-' + randomUUID() + '.tmp');
+    try {
+      await writeFiles(tmp, dashboardFiles(app));
+      await writeFile(pending, json(updated), { flag: 'wx' });
+      await rename(tmp, dest);
+      try {
+        await rename(pending, join(entry.root, filename));
+      } catch (e) {
+        await rm(dest, { recursive: true, force: true });
+        throw e;
+      }
+    } finally {
+      await rm(tmp, { recursive: true, force: true });
+      await rm(pending, { force: true });
+    }
+    return updated;
+  } finally {
+    await rm(lock);
+  }
+}

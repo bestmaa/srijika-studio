@@ -232,3 +232,26 @@ export { promoteLocalDatabase } from './backend/promote.js';
 export { createBackendHttpApp, serveBackend } from './backend/http.js';
 export { createBackendService } from './backend/service.js';
 export { OperationError, type RuntimeBindings } from './backend/operation-types.js';
+export { exportBackend } from './backend/export.js';
+export {
+  publicContract,
+  openApi,
+  breakingChanges,
+  type PublicContract,
+} from './backend/public-contract.js';
+
+export {
+  createServiceWorkspace,
+  addServiceDashboard,
+  serviceWorkspaceAt,
+  checkServiceWorkspace,
+} from './backend/workspace.js';
+export {
+  BackendImpactIndex,
+  traceImpact,
+  type BackendImpactGraph,
+  type ImpactNode,
+  type ImpactPart,
+  type ImpactEdge,
+} from './backend/impact.js';
+export { loadBackendImpact } from './backend/workspace-impact.js';
