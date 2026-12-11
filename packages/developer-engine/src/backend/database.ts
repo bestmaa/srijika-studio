@@ -1,3 +1,4 @@
+import type { ActionDatabase } from './runtime-bindings.js';
 import { mkdir, open, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { connectSqlite } from './sqlite.js';
@@ -9,9 +10,7 @@ export function isDatabaseDriver(value: unknown): value is DatabaseDriver {
   return databaseDrivers.some((driver) => driver === value);
 }
 export const configFile = 'srijika.database.json';
-export interface SqlConnection {
-  readonly dialect?: 'sqlite';
-  query<T extends Record<string, unknown>>(sql: string, values?: unknown[]): Promise<{ rows: T[] }>;
+export interface SqlConnection extends ActionDatabase {
   script(sql: string): Promise<void>;
   close(): Promise<void>;
 }

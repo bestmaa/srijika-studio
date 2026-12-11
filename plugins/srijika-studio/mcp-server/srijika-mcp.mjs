@@ -234512,7 +234512,7 @@ dist
           mcpServers: {
             "srijika-project": {
               command: "npx",
-              args: ["-y", "@srijika/mcp-server@0.9.0", "--project", "."],
+              args: ["-y", "@srijika/mcp-server@0.9.1", "--project", "."],
               cwd: "."
             }
           }
@@ -234522,7 +234522,7 @@ dist
             "srijika-project": {
               type: "stdio",
               command: "npx",
-              args: ["-y", "@srijika/mcp-server@0.9.0", "--project", "${workspaceFolder}"]
+              args: ["-y", "@srijika/mcp-server@0.9.1", "--project", "${workspaceFolder}"]
             }
           }
         }),
@@ -234741,7 +234741,7 @@ Studio later requires no migration: open this same project folder.
           scripts: {
             dev: "vite",
             "validate:srijika": "node scripts/srijika-validate.mjs",
-            "mcp:srijika": "npx -y @srijika/mcp-server@0.9.0 --project .",
+            "mcp:srijika": "npx -y @srijika/mcp-server@0.9.1 --project .",
             build: "pnpm run validate:srijika && tsc -p tsconfig.json && vite build",
             preview: "vite preview",
             typecheck: "pnpm run validate:srijika && tsc -p tsconfig.json"
@@ -267078,6 +267078,9 @@ async function loadBackendImpact(start, index = new BackendImpactIndex()) {
     graph: index.update(model, prefix, part, digest(hashes.sort().join("\n")))
   };
 }
+
+// packages/developer-engine/src/backend/http.ts
+init_project_filesystem();
 
 // packages/developer-engine/src/backend/gateways.ts
 init_project_filesystem();

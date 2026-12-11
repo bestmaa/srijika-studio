@@ -7,7 +7,7 @@ import {
   SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
   SrijikaProjectFileSystem,
 } from '../project-filesystem.js';
-import { findSrijikaWorkspaceRoot } from '../workspace.js';
+import { SRIJIKA_PACKAGE_VERSION, findSrijikaWorkspaceRoot } from '../workspace.js';
 import { inspectBackend } from './compiler.js';
 import { initializeBackend, type DatabaseDriver } from './database.js';
 import { exportBackend } from './export.js';
@@ -150,18 +150,67 @@ export async function createServiceWorkspace(
         private: true,
         packageManager: 'pnpm@11.18.0',
       }),
-      'pnpm-workspace.yaml': "packages:\n  - 'apps/*'\n  - 'packages/*'\n",
+      'pnpm-workspace.yaml': `packages:\n  - 'apps/*'\n  - 'packages/*'\nminimumReleaseAgeExclude:\n  - '@srijika/cli@${SRIJIKA_PACKAGE_VERSION}'\n`,
       '.gitignore': 'node_modules/\n.next/\n.srijika/\n.env\n.env.local\n',
       'apps/api/package.json': json({
         name: 'api',
         private: true,
         type: 'module',
-        scripts: { dev: 'srijika backend serve .', build: 'srijika backend check .' },
+        scripts: {
+          dev: 'srijika backend serve .',
+          build: 'srijika backend check . && tsc --noEmit',
+        },
+        devDependencies: {
+          '@srijika/cli': SRIJIKA_PACKAGE_VERSION,
+          '@types/node': '22.19.21',
+          typescript: '6.0.3',
+        },
+      }),
+      'apps/api/tsconfig.json': json({
+        compilerOptions: {
+          target: 'ES2023',
+          module: 'NodeNext',
+          types: ['node'],
+          strict: true,
+          exactOptionalPropertyTypes: true,
+          noUncheckedIndexedAccess: true,
+          erasableSyntaxOnly: true,
+          allowImportingTsExtensions: true,
+          noEmit: true,
+          verbatimModuleSyntax: true,
+        },
+        include: ['srijika.server.ts', 'src'],
       }),
       'apps/api/src/features/orders/orders.resource.ts':
         "export default {\n  id: 'orders',\n  fields: {id:{type:'uuid',primary:true},note:{type:'text',writable:true,filter:true,sort:true}},\n  operations:{list:{policy:'reader'},read:{policy:'reader'},create:{policy:'editor'},update:{policy:'editor'}},\n} as const;\n",
-      'apps/api/srijika.server.mjs':
-        "import {timingSafeEqual} from 'node:crypto';\nfunction matches(left,right){if(!right)return false;const a=Buffer.from(left),b=Buffer.from(right);return a.length===b.length && timingSafeEqual(a,b);}\nexport default {\n authenticate(req){const token=req.headers.get('authorization')??'';\n if(process.env.ORDERS_EDIT_TOKEN && matches(token,'Bearer '+process.env.ORDERS_EDIT_TOKEN))return 'editor';\n if(process.env.ORDERS_READ_TOKEN && matches(token,'Bearer '+process.env.ORDERS_READ_TOKEN))return 'reader';return null;},\n admin:process.env.SRIJIKA_ADMIN_ENABLED==='true'?{allow:actor=>actor==='editor'||actor==='reader',graphApps:actor=>actor==='editor'?['admin','seller','storefront']:false}:undefined,\n policies:{reader:({actor})=>actor?{}:false,editor:({actor})=>actor==='editor'?{}:false}\n};\n",
+      'apps/api/srijika.server.ts': `import { timingSafeEqual } from 'node:crypto';
+import type { RuntimeBindings } from '@srijika/cli/backend';
+
+function matches(left: string, right: string) {
+  const a = Buffer.from(left);
+  const b = Buffer.from(right);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+export default {
+  authenticate(req) {
+    const token = req.headers.get('authorization') ?? '';
+    if (process.env.ORDERS_EDIT_TOKEN && matches(token, 'Bearer ' + process.env.ORDERS_EDIT_TOKEN)) return 'editor';
+    if (process.env.ORDERS_READ_TOKEN && matches(token, 'Bearer ' + process.env.ORDERS_READ_TOKEN)) return 'reader';
+    return null;
+  },
+  ...(process.env.SRIJIKA_ADMIN_ENABLED === 'true' && {
+    admin: {
+      allow: (actor: unknown) => actor === 'editor' || actor === 'reader',
+      graphApps: (actor: unknown) => actor === 'editor' ? ['admin', 'seller', 'storefront'] as const : false as const,
+    },
+  }),
+  policies: {
+    reader: ({ actor }) => actor ? {} : false,
+    editor: ({ actor }) => actor === 'editor' ? {} : false,
+  },
+} satisfies RuntimeBindings;
+`,
     });
     const api = join(tmp, 'apps/api');
     await initializeBackend(api, driver);

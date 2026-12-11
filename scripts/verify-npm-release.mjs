@@ -26,7 +26,7 @@ const releasePackages = [
     name: '@srijika/cli',
     binName: 'srijika',
     binPath: 'dist/cli.mjs',
-    files: ['dist/cli.mjs'],
+    files: ['dist/cli.mjs', 'dist/backend.d.ts'],
   },
   {
     directory: 'packages/mcp-server',

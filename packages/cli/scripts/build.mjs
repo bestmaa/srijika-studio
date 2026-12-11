@@ -1,4 +1,4 @@
-import { chmod, mkdir } from 'node:fs/promises';
+import { chmod, copyFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 import { build } from 'esbuild';
@@ -8,6 +8,10 @@ const outputDirectory = fileURLToPath(new URL('../dist/', import.meta.url));
 const outputFile = `${outputDirectory}cli.mjs`;
 
 await mkdir(outputDirectory, { recursive: true });
+await copyFile(
+  new URL('../../developer-engine/src/backend/runtime-bindings.ts', import.meta.url),
+  new URL('../dist/backend.d.ts', import.meta.url),
+);
 await build({
   entryPoints: [`${packageRoot}src/cli.ts`],
   outfile: outputFile,

@@ -1,4 +1,4 @@
-import starter from './starter-policies.mjs';
+import starter from './starter-policies.ts';
 import { cancel } from './src/features/orders/operations/cancel/cancel.mjs';
 export default {
   ...starter,
