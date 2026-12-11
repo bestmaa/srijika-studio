@@ -22,7 +22,7 @@ export interface ActionContext {
   actor: unknown;
   input: Row;
   row: Row;
-  db: Pick<SqlConnection, 'query'>;
+  db: Pick<SqlConnection, 'query' | 'dialect'>;
 }
 export interface RuntimeBindings {
   gateways?: Record<string, GatewayBinding>;

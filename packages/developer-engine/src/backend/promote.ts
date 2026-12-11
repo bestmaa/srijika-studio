@@ -8,12 +8,9 @@ import {
   openServerDatabase,
   type SqlConnection,
 } from './database.js';
-import { readMigrations } from './migrations.js';
+import { readMigrations, type HistoryRow, type Migration } from './migrations.js';
+import { openSqlitePromotionSource } from './sqlite-promotion.js';
 
-interface HistoryRow extends Record<string, unknown> {
-  id: string;
-  checksum: string;
-}
 const historySql = 'SELECT id, checksum FROM srijika_meta.migrations ORDER BY id';
 const tableSql =
   "SELECT tablename AS name FROM pg_catalog.pg_tables WHERE schemaname='srijika_data' ORDER BY tablename";
@@ -45,29 +42,19 @@ export async function promoteLocalDatabase(root: string, destinationUrl?: string
   if (!runtimeUrl)
     throw new Error('Set DATABASE_URL for the runtime before transferring local data.');
   const url = destinationUrl || process.env['MIGRATION_DATABASE_URL'] || runtimeUrl;
-  if ((await databaseDriver(root)) !== 'pglite')
-    throw new Error('Select a local PGlite project to transfer.');
+  const driver = await databaseDriver(root);
+  if (driver === 'postgres')
+    throw new Error('Select a local PGlite or SQLite project to transfer.');
   const fs = await SrijikaProjectFileSystem.open(root);
   const original = (await fs.readText(configFile, 4096)).source;
   const migrations = await readMigrations(root);
   if (!migrations.length) throw new Error('Plan and apply the local migrations first.');
   const expected = migrations.map(({ id, checksum }) => ({ id, checksum }));
-  const local = await openLocalDatabase(root);
+  const source =
+    driver === 'sqlite'
+      ? await openSqlitePromotionSource(root, migrations)
+      : await openPglitePromotionSource(root, expected);
   try {
-    const history = (await local.db.query<HistoryRow>(historySql)).rows;
-    if (JSON.stringify(history) !== JSON.stringify(expected))
-      throw new Error(
-        'Apply outstanding local migrations and resolve any history conflict before transfer.',
-      );
-    const names = (await local.db.query<{ name: string }>(tableSql)).rows.map((r) => r.name);
-    const counts = new Map<string, string>();
-    for (const name of names)
-      counts.set(name, (await local.db.query<{ count: string }>(countSql(name))).rows[0]!.count);
-    const { pgDump } = await import('@electric-sql/pglite-tools/pg_dump');
-    const dump = await pgDump({
-      pg: local.db,
-      args: ['--schema=srijika_data', '--schema=srijika_meta', '--no-owner', '--no-privileges'],
-    });
     const remote = await openServerDatabase(url);
     const pending = fs.resolve(configFile + '.' + randomUUID() + '.tmp');
     let committed = false;
@@ -82,11 +69,11 @@ export async function promoteLocalDatabase(root: string, destinationUrl?: string
         throw new Error(
           'The destination already contains managed schemas. Choose a clean database.',
         );
-      await remote.script(await dump.text());
+      await source.restore(remote);
       const restored = (await remote.query<HistoryRow>(historySql)).rows;
-      if (JSON.stringify(restored) !== JSON.stringify(history))
+      if (JSON.stringify(restored) !== JSON.stringify(expected))
         throw new Error('Restored migration history differs.');
-      for (const [name, count] of counts) {
+      for (const [name, count] of source.counts) {
         if ((await remote.query<{ count: string }>(countSql(name))).rows[0]?.count !== count)
           throw new Error('Restored row count differs for ' + name + '.');
       }
@@ -98,7 +85,11 @@ export async function promoteLocalDatabase(root: string, destinationUrl?: string
       await remote.query('COMMIT');
       committed = true;
       await rename(pending, fs.resolve(configFile));
-      return { driver: 'postgres', rows: Object.fromEntries(counts), migrations: history.length };
+      return {
+        driver: 'postgres',
+        rows: Object.fromEntries(source.counts),
+        migrations: expected.length,
+      };
     } catch (e) {
       if (!committed) await remote.query('ROLLBACK').catch(() => undefined);
       throw transferError(e, committed);
@@ -110,7 +101,40 @@ export async function promoteLocalDatabase(root: string, destinationUrl?: string
       }
     }
   } finally {
+    await source.close();
+  }
+}
+
+async function openPglitePromotionSource(
+  root: string,
+  expected: Pick<Migration, 'id' | 'checksum'>[],
+) {
+  const local = await openLocalDatabase(root);
+  try {
+    const history = (await local.db.query<HistoryRow>(historySql)).rows;
+    if (JSON.stringify(history) !== JSON.stringify(expected))
+      throw new Error(
+        'Apply outstanding local migrations and resolve any history conflict before transfer.',
+      );
+    const names = (await local.db.query<{ name: string }>(tableSql)).rows.map((row) => row.name);
+    const counts = new Map<string, string>();
+    for (const name of names)
+      counts.set(name, (await local.db.query<{ count: string }>(countSql(name))).rows[0]!.count);
+    const { pgDump } = await import('@electric-sql/pglite-tools/pg_dump');
+    const dump = await pgDump({
+      pg: local.db,
+      args: ['--schema=srijika_data', '--schema=srijika_meta', '--no-owner', '--no-privileges'],
+    });
+    return {
+      counts,
+      async restore(remote: SqlConnection) {
+        await remote.script(await dump.text());
+      },
+      close: local.close,
+    };
+  } catch (error) {
     await local.close();
+    throw error;
   }
 }
 

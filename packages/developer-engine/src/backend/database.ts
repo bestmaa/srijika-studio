@@ -1,10 +1,16 @@
 import { mkdir, open, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { connectSqlite } from './sqlite.js';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
 
-export type DatabaseDriver = 'pglite' | 'postgres';
+export const databaseDrivers = ['pglite', 'postgres', 'sqlite'] as const;
+export type DatabaseDriver = (typeof databaseDrivers)[number];
+export function isDatabaseDriver(value: unknown): value is DatabaseDriver {
+  return databaseDrivers.some((driver) => driver === value);
+}
 export const configFile = 'srijika.database.json';
 export interface SqlConnection {
+  readonly dialect?: 'sqlite';
   query<T extends Record<string, unknown>>(sql: string, values?: unknown[]): Promise<{ rows: T[] }>;
   script(sql: string): Promise<void>;
   close(): Promise<void>;
@@ -20,10 +26,12 @@ export async function databaseDriver(root: string): Promise<DatabaseDriver> {
     'version' in data &&
     data.version === 1 &&
     'driver' in data &&
-    (data.driver === 'pglite' || data.driver === 'postgres')
+    isDatabaseDriver(data.driver)
   )
     return data.driver;
-  throw new Error('Expected version 1 and driver pglite or postgres in ' + configFile + '.');
+  throw new Error(
+    'Expected version 1 and driver pglite, postgres or sqlite in ' + configFile + '.',
+  );
 }
 
 async function ensureDirectory(fs: SrijikaProjectFileSystem, path: string) {
@@ -52,7 +60,7 @@ export async function initializeBackend(root: string, driver: DatabaseDriver) {
   return { driver, created: true };
 }
 
-export async function openLocalDatabase(root: string) {
+async function lockLocalDatabase(root: string, driver: 'pglite' | 'sqlite') {
   const fs = await SrijikaProjectFileSystem.open(root);
   await ensureDirectory(fs, '.srijika');
   await ensureDirectory(fs, '.srijika/local-db');
@@ -75,8 +83,18 @@ export async function openLocalDatabase(root: string) {
   }
   try {
     await lock.writeFile(String(process.pid) + '\n');
-    if ((await databaseDriver(root)) !== 'pglite')
+    if ((await databaseDriver(root)) !== driver)
       throw new Error('The database driver changed. Reopen the project with the selected driver.');
+    return { local, fs, release };
+  } catch (e) {
+    await release();
+    throw e;
+  }
+}
+
+export async function openLocalDatabase(root: string) {
+  const { local, fs, release } = await lockLocalDatabase(root, 'pglite');
+  try {
     await ensureDirectory(fs, '.srijika/local-db/data');
     const { PGlite } = await import('@electric-sql/pglite');
     const db = await PGlite.create(join(local, 'data'));
@@ -93,6 +111,18 @@ export async function openLocalDatabase(root: string) {
   } catch (e) {
     await release();
     throw e;
+  }
+}
+
+export async function openSqliteDatabase(root: string) {
+  const { local, fs, release } = await lockLocalDatabase(root, 'sqlite');
+  try {
+    for (const file of ['data.sqlite', 'data.sqlite-journal', 'data.sqlite-wal', 'data.sqlite-shm'])
+      await fs.isRegularFile('.srijika/local-db/' + file);
+    return await connectSqlite(join(local, 'data.sqlite'), release);
+  } catch (error) {
+    await release();
+    throw error;
   }
 }
 
@@ -120,7 +150,9 @@ export async function openBackendDatabase(
   role: 'runtime' | 'migration',
   overrideUrl?: string,
 ): Promise<SqlConnection> {
-  if (!overrideUrl && (await databaseDriver(root)) === 'pglite') {
+  const driver = overrideUrl ? 'postgres' : await databaseDriver(root);
+  if (driver === 'sqlite') return openSqliteDatabase(root);
+  if (driver === 'pglite') {
     const { db, close } = await openLocalDatabase(root);
     return {
       query: (sql, args) => db.query(sql, args),

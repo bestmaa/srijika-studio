@@ -18,7 +18,7 @@ npx @srijika/cli backend migrate apply shop/apps/api
 npx @srijika/cli backend migrate inspect shop/apps/api
 ```
 
-For local development, choose `--database pglite` at workspace creation. For an existing PGlite workspace, `backend promote` transfers rows and migration history to a clean PostgreSQL destination. Omit `--apps` for an API-only service. [PostgreSQL setup](docs/BACKEND_DATABASE_SETUP.md#start-directly-on-postgresql) · [Local-to-server transfer](docs/BACKEND_DATABASE_SETUP.md#move-a-populated-pglite-project-to-postgresql)
+For local development, choose `--database pglite` or `--database sqlite` at workspace creation. For an existing local workspace, `backend promote` transfers rows and migration history to a clean PostgreSQL destination. Omit `--apps` for an API-only service. [PostgreSQL setup](docs/BACKEND_DATABASE_SETUP.md#start-directly-on-postgresql) · [SQLite setup](docs/BACKEND_DATABASE_SETUP.md#start-locally-with-sqlite) · [Local-to-server transfer](docs/BACKEND_DATABASE_SETUP.md#move-a-populated-sqlite-project-to-postgresql)
 
 | What you want to build                                                      | Guide                                                                                                                    |
 | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
