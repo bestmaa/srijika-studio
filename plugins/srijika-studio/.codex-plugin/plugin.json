@@ -1,6 +1,6 @@
 {
   "name": "srijika-studio",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "description": "Build, migrate, scaffold, inspect, validate, and run CLI-first Srijika React projects from Codex, with optional Studio visual tools.",
   "author": {
     "name": "Srijika Studio"
