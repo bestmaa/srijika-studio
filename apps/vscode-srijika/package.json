@@ -2,7 +2,7 @@
   "name": "srijika-language-support",
   "displayName": "Srijika Language Support",
   "description": "Live diagnostics and quick fixes for code-first Srijika .ui.tsx files.",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "publisher": "srijika",
   "license": "Apache-2.0",
@@ -103,8 +103,8 @@
       },
       {
         "command": "srijika.addOwnershipCapability",
-        "title": "Srijika: Add Strict Feature / Shared Owner\u2026",
-        "shortTitle": "Add Strict Owner\u2026",
+        "title": "Srijika: Add Strict Feature / Shared Owner…",
+        "shortTitle": "Add Strict Owner…",
         "category": "Srijika",
         "icon": "$(add)"
       },

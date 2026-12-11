@@ -236,7 +236,7 @@ each application:
   "mcpServers": {
     "srijika-storefront": {
       "command": "npx",
-      "args": ["-y", "@srijika/mcp-server@0.8.0", "--project", "apps/storefront"],
+      "args": ["-y", "@srijika/mcp-server@0.9.0", "--project", "apps/storefront"],
       "cwd": "."
     }
   }
