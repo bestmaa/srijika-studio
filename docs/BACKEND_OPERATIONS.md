@@ -4,15 +4,36 @@ The selected operations in a resource declaration define the HTTP contract. A li
 
 List requests accept equality filters as `filter.<field>`, a sortable field with an optional leading minus for descending order, and a limit from 1 to 100 with a nonnegative offset. Filters and sort fields require both declared capability and read permission. Project policies resolve an authenticated actor into a record scope and optional lists of readable and writable fields. Every operation requires a bound policy, including direct service calls. A custom action runs inside the transaction after its record has been authorized and locked. Its business logic owns input validation and the state transition.
 
-Run `pnpm srijika backend serve apps/api` after applying migrations. The app supplies `srijika.server.mjs`, whose default export has an `authenticate(request)` function, a `policies` registry and an `actions` registry keyed by `resource.operation`. For a read-only resource, a policy can return `{ where: { customer: actor.customer } }` after validating the user's identity, or `false` to deny the operation. Keep secrets in the server process. Supply complete role and field rules for the application's own identities.
+Run `pnpm srijika backend serve apps/api` after applying migrations. The app supplies `srijika.server.ts`, whose default export has an `authenticate(request)` function, a `policies` registry and an `actions` registry keyed by `resource.operation`. For a read-only resource, a policy can return `{ where: { customer: actor.customer } }` after validating the user's identity, or `false` to deny the operation. Keep secrets in the server process. Supply complete role and field rules for the application's own identities.
 
 The runtime reuses a local PGlite connection or checks out a PostgreSQL connection from a pool per operation. Hono maps HTTP to the same execution interface used for direct calls. A custom action receives its locked row, input, actor and transaction connection. Return its updated record for the normal field projection. Use server-owned columns for state controlled by these actions. External side effects belong after commit, with an idempotent delivery record when required.
+
+## TypeScript server bindings
+
+New service workspaces include strict TypeScript bindings and a type check in the API build. For an existing project, install `@srijika/cli@0.9.1` in the API package, use ESM (`"type": "module"`), and rename the bindings file to `srijika.server.ts`. The CLI checks this file first. Only when it is absent does the CLI load `srijika.server.mjs`. A broken TypeScript file stops startup.
+
+```ts
+import type { RuntimeBindings } from '@srijika/cli/backend';
+
+export default {
+  authenticate(request) {
+    const key = process.env.ORDERS_READ_TOKEN;
+    return key && request.headers.get('authorization') === 'Bearer ' + key ? 'reader' : null;
+  },
+  policies: {
+    reader: ({ actor }) => (actor === 'reader' ? {} : false),
+    editor: () => false,
+  },
+} satisfies RuntimeBindings;
+```
+
+The example permits authenticated reads and denies edits. Use Node 22.23.4 or later for development. On Node 22.13–22.17 use `NODE_OPTIONS=--experimental-strip-types`. Use erasable syntax, explicit file extensions for relative imports and type-only imports for declarations. Node strips types when loading the file. Run `pnpm --dir apps/api build` to check the generated API before serving.
 
 ## Write a custom HTTP adapter
 
 The CLI's `backend serve` uses Hono on Node.js. To make an existing Express or Fastify server the API host, you can implement an adapter in a source checkout of Srijika. The shared service is exported from the private `@srijika/developer-engine` workspace package. Standalone applications can call the running API over HTTP. To share a typed client with those applications, [export it from your Srijika workspace](BACKEND_PUBLIC_API.md).
 
-Apply the workspace migrations before starting your server. Load the API project's compiled model using `inspectBackend(apiRoot)` and its runtime bindings from `srijika.server.mjs`. Create one service with `createBackendService(apiRoot, model, bindings)` and close it when the server shuts down. The service handles CRUD, database transactions, field access, policies and custom actions.
+Apply the workspace migrations before starting your server. Load the API project's compiled model using `inspectBackend(apiRoot)` and its runtime bindings from `srijika.server.ts`. Create one service with `createBackendService(apiRoot, model, bindings)` and close it when the server shuts down. The service handles CRUD, database transactions, field access, policies and custom actions.
 
 This example connects the generated Orders list to a handler that receives a standard Fetch `Request`. Place this code in a package in the Srijika checkout and add `"@srijika/developer-engine": "workspace:*"` to its dependencies. The workspace package exports TypeScript source. Run the server with a TypeScript-aware loader such as `tsx` or bundle the workspace package into the server build. With `tsx` installed in your server package, run `pnpm exec tsx ./server.ts` from that package.
 

@@ -98,17 +98,26 @@ it.skipIf(!active)(
       const at = performance.now();
       await createServiceWorkspace(shop, 'postgres', ['admin', 'seller']);
       times['scaffoldMs'] = performance.now() - at;
+      // Check the starter against the local release before the package is published.
+      const manifest = join(api, 'package.json');
+      const pkg = JSON.parse(await readFile(manifest, 'utf8')) as {
+        devDependencies: Record<string, string>;
+      };
+      pkg.devDependencies['@srijika/cli'] = 'link:' + join(repo, 'packages/cli');
+      await writeFile(manifest, JSON.stringify(pkg));
+      await run('pnpm', ['install', '--ignore-scripts'], { cwd: shop });
+      await run('pnpm', ['--filter', 'api', 'exec', 'tsc', '--noEmit'], { cwd: shop });
       const feature = join(api, 'src/features/orders'),
         action = join(feature, 'operations/cancel'),
         sourceFile = join(feature, 'orders.resource.ts');
       await mkdir(action, { recursive: true });
       await mkdir(join(shop, 'tests'));
       await mkdir(join(api, 'bin'));
-      await copyFile(join(api, 'srijika.server.mjs'), join(api, 'starter-policies.mjs'));
+      await copyFile(join(api, 'srijika.server.ts'), join(api, 'starter-policies.ts'));
       for (const [src, dest] of [
         ['orders.resource.ts', sourceFile],
         ['cancel.mjs.in', join(action, 'cancel.mjs')],
-        ['srijika.server.mjs.in', join(api, 'srijika.server.mjs')],
+        ['srijika.server.ts.in', join(api, 'srijika.server.ts')],
         ['srijika.gateways.json', join(api, 'srijika.gateways.json')],
         ['srijika.connections.json', join(shop, 'srijika.connections.json')],
         ['consumer.test.mjs.in', join(shop, 'tests/consumer.test.mjs')],
@@ -202,7 +211,6 @@ it.skipIf(!active)(
       samples.sort((a, b) => a - b);
       times['readP50Ms'] = samples[12]!;
       times['readP95Ms'] = samples[23]!;
-      await run('pnpm', ['install', '--ignore-scripts'], { cwd: shop });
       for (const app of ['admin', 'seller'])
         await run('pnpm', ['--filter', app, 'build'], {
           cwd: shop,

@@ -101,7 +101,7 @@ Confirm that the ID and fields match the original record. The local copy remains
 shop/
   apps/api/src/features/orders/orders.resource.ts
   apps/api/srijika.database.json
-  apps/api/srijika.server.mjs
+  apps/api/srijika.server.ts
   apps/api/migrations/srijika/
   apps/admin/
   apps/seller/
@@ -109,7 +109,9 @@ shop/
   srijika.workspace.json
 ```
 
-The Orders declaration defines fields, selectable operations and their named policies. The starter enables list, read, create and update. To enable delete or change the policy on another operation, preview the edit with the CLI. Use a policy bound in `srijika.server.mjs`.
+The CLI loads `srijika.server.ts` first. Older projects with only `srijika.server.mjs` continue to work. If the TypeScript file fails to load, startup stops. Use `import type { RuntimeBindings } from '@srijika/cli/backend'` and check the default export with `satisfies RuntimeBindings`. Use Node 22.23.4 or newer for the starter and run `pnpm --dir apps/api build` for strict type checking.
+
+The Orders declaration defines fields, selectable operations and their named policies. The starter enables list, read, create and update. To enable delete or change the policy on another operation, preview the edit with the CLI. Use a policy bound in `srijika.server.ts`.
 
 ```sh
 npx @srijika/cli backend plan shop --resource orders --operation delete --policy editor --enabled true

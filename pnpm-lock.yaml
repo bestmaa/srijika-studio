@@ -411,7 +411,7 @@ importers:
   packages/create-srijika:
     dependencies:
       '@srijika/cli':
-        specifier: 0.9.0
+        specifier: 0.9.1
         version: link:../cli
 
   packages/developer-engine:

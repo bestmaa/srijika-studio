@@ -1,39 +1,7 @@
-import type { GatewayCall, GatewayBinding } from './gateway-contract.js';
-import type { SqlConnection } from './database.js';
 import type { BackendResource } from './model.js';
 
-export type Row = Record<string, unknown>;
-export interface Scope {
-  where?: Row;
-  readable?: readonly string[];
-  writable?: readonly string[];
-}
-export interface Call {
-  resource: string;
-  operation: string;
-  actor: unknown;
-  id?: string;
-  input?: unknown;
-  query?: URLSearchParams;
-  signal?: AbortSignal;
-}
-export interface ActionContext {
-  gateway: GatewayCall;
-  actor: unknown;
-  input: Row;
-  row: Row;
-  db: Pick<SqlConnection, 'query' | 'dialect'>;
-}
-export interface RuntimeBindings {
-  gateways?: Record<string, GatewayBinding>;
-  admin?: {
-    graphApps?: (actor: unknown) => readonly string[] | false | Promise<readonly string[] | false>;
-    allow: (actor: unknown) => boolean | Promise<boolean>;
-  };
-  authenticate: (request: Request) => unknown;
-  policies: Record<string, (call: Readonly<Call>) => Promise<Scope | false> | Scope | false>;
-  actions?: Record<string, (context: ActionContext) => Promise<Row>>;
-}
+import type { Row, Scope } from './runtime-bindings.js';
+export type { Row, Scope, Call, ActionContext, RuntimeBindings } from './runtime-bindings.js';
 export class OperationError extends Error {
   constructor(
     readonly status: 400 | 403 | 404 | 409 | 502 | 503 | 504,

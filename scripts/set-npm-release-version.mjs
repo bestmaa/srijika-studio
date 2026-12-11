@@ -51,8 +51,8 @@ const replacements = [
   })),
   {
     path: 'packages/developer-engine/src/workspace.ts',
-    pattern: /const MCP_SERVER_VERSION = '[^']+';/,
-    replacement: `const MCP_SERVER_VERSION = '${version}';`,
+    pattern: /const SRIJIKA_PACKAGE_VERSION = '[^']+';/,
+    replacement: `const SRIJIKA_PACKAGE_VERSION = '${version}';`,
   },
   {
     path: 'packages/create-srijika/test/create-srijika.test.mjs',

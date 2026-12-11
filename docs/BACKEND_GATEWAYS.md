@@ -20,7 +20,7 @@ Declare the boundary in the API directory. This example assumes an Orders resour
 
 Save this as `srijika.gateways.json`. Required property names and scalar types are checked on input and output. Supported types are `integer` (a safe JSON integer), `boolean` and `text`. Each frame is limited to 64 KiB and each text field to 16 KiB. The compiler inspects declarations without launching a worker or making a network request.
 
-In `srijika.server.mjs`, bind the gateway to a deployment endpoint. For a native worker, place the compiled executable in the API directory tree and select it by Node platform and architecture. The path must resolve to a regular file in that tree. No shell command is accepted. For an HTTP service, change the declaration's mode to `http` and use the HTTP binding below in its place.
+In `srijika.server.ts`, bind the gateway to a deployment endpoint. For a native worker, place the compiled executable in the API directory tree and select it by Node platform and architecture. The path must resolve to a regular file in that tree. No shell command is accepted. For an HTTP service, change the declaration's mode to `http` and use the HTTP binding below in its place.
 
 ```js
 const nativeShipping = {

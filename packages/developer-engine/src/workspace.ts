@@ -25,7 +25,7 @@ const WORKSPACE_SCAN_FILES = 512;
 const WORKSPACE_SCAN_ENTRIES = 65_536;
 const WORKSPACE_SCAN_DIRECTORIES = 8_192;
 const WORKSPACE_SCAN_DEPTH = 12;
-const MCP_SERVER_VERSION = '0.9.0';
+export const SRIJIKA_PACKAGE_VERSION = '0.9.1';
 
 export type SrijikaWorkspaceFramework = 'vite' | 'next';
 
@@ -409,7 +409,7 @@ function workspaceArtifacts(manifest: SrijikaWorkspaceManifest): Readonly<Record
       `srijika-${project.id}`,
       {
         command: 'npx',
-        args: ['-y', `@srijika/mcp-server@${MCP_SERVER_VERSION}`, '--project', project.root],
+        args: ['-y', `@srijika/mcp-server@${SRIJIKA_PACKAGE_VERSION}`, '--project', project.root],
         cwd: '.',
       },
     ]),

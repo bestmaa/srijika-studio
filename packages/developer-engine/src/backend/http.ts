@@ -4,7 +4,8 @@ import { operatorGraph } from './operator-graph.js';
 import { adminCapabilities } from './admin.js';
 import { bodyLimit } from 'hono/body-limit';
 import { pathToFileURL } from 'node:url';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
+import { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import { inspectBackend } from './compiler.js';
 import type { BackendModel } from './model.js';
 import { OperationError, type RuntimeBindings } from './operation-types.js';
@@ -109,6 +110,46 @@ export async function createBackendHttpApp(
   return { app, ...service };
 }
 
+export async function loadRuntimeBindings(project: string): Promise<RuntimeBindings> {
+  const fs = await SrijikaProjectFileSystem.open(project);
+  for (const name of ['srijika.server.ts', 'srijika.server.mjs']) {
+    if (!(await fs.isRegularFile(name))) continue;
+    const url = pathToFileURL(fs.resolve(name));
+    const entry: unknown = await import(url.href).catch((error: unknown) => {
+      if (
+        name.endsWith('.ts') &&
+        error instanceof Error &&
+        'code' in error &&
+        error.code === 'ERR_UNKNOWN_FILE_EXTENSION' &&
+        error.message.includes(fs.resolve(name))
+      ) {
+        throw new Error(
+          'Use Node 22.18+ or enable --experimental-strip-types for srijika.server.ts.',
+          { cause: error },
+        );
+      }
+      throw error;
+    });
+    if (
+      !entry ||
+      typeof entry !== 'object' ||
+      !('default' in entry) ||
+      !entry.default ||
+      typeof entry.default !== 'object' ||
+      !('authenticate' in entry.default) ||
+      !('policies' in entry.default) ||
+      typeof entry.default.authenticate !== 'function' ||
+      !entry.default.policies ||
+      typeof entry.default.policies !== 'object'
+    )
+      throw new Error(
+        name + ' must default-export runtime bindings with authenticate and policies.',
+      );
+    return entry.default as RuntimeBindings;
+  }
+  throw new Error('Expected srijika.server.ts or srijika.server.mjs in ' + project);
+}
+
 export async function serveBackend(root: string, port = 3000) {
   const project = resolve(root);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('Invalid port.');
@@ -117,10 +158,8 @@ export async function serveBackend(root: string, port = 3000) {
     throw new Error(
       compiled.diagnostics.map((d) => d.file + ':' + d.line + ' ' + d.message).join('\n'),
     );
-  const module = (await import(pathToFileURL(join(project, 'srijika.server.mjs')).href)) as {
-    default: RuntimeBindings;
-  };
-  const { app, close } = await createBackendHttpApp(project, compiled.model, module.default);
+  const bindings = await loadRuntimeBindings(project);
+  const { app, close } = await createBackendHttpApp(project, compiled.model, bindings);
   const { serve } = await import('@hono/node-server');
   try {
     const server = serve({ fetch: app.fetch, port, hostname: process.env['HOST'] ?? '127.0.0.1' });

@@ -13,9 +13,7 @@ export interface GatewayContract {
   concurrency: number;
   manifest?: string;
 }
-export type GatewayBinding =
-  { url: string; headers?: Record<string, string> } | { executables: Record<string, string> };
-export type GatewayCall = (name: string, input: Row) => Promise<Row>;
+export type { GatewayBinding, GatewayCall } from './runtime-bindings.js';
 export const gatewayFile = 'srijika.gateways.json';
 export const maxFrame = 65536;
 const name = /^[a-z][a-z0-9_-]{0,62}$/;

@@ -1,11 +1,14 @@
 {
   "name": "@srijika/cli",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Fast, ownership-aware Srijika project CLI with Vite HMR and optional Bun turbo mode.",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
-    ".": "./dist/cli.mjs"
+    ".": "./dist/cli.mjs",
+    "./backend": {
+      "types": "./dist/backend.d.ts"
+    }
   },
   "bin": {
     "srijika": "dist/cli.mjs"

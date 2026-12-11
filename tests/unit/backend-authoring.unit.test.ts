@@ -47,7 +47,7 @@ it('uses one bounded inspection and reviewed edit across CLI and MCP', async () 
     const first = await planBackendEdit(root, change);
     const preview = await client.callTool({ name: 'srijika_backend_plan', arguments: { change } });
     expect(preview.structuredContent?.['result']).toEqual(first);
-    const config = join(root, 'apps/api/srijika.server.mjs'),
+    const config = join(root, 'apps/api/srijika.server.ts'),
       original = await readFile(config, 'utf8');
     const file = join(root, 'apps/api/src/features/orders/orders.resource.ts');
     await writeFile(file, (await readFile(file, 'utf8')) + '\n');

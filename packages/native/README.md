@@ -50,10 +50,10 @@ Install the stable Native CLI from npm without a repository checkout:
 npm exec --yes --package=@srijika/native@latest -- srijika-native create my-mobile
 ```
 
-The stable release also provides `srijika-native-0.9.0.tgz` on its GitHub Release:
+The stable release also provides `srijika-native-0.9.1.tgz` on its GitHub Release:
 
 ```bash
-npm exec --yes --package=https://github.com/bestmaa/srijika-studio/releases/download/v0.9.0/srijika-native-0.9.0.tgz -- srijika-native create my-mobile
+npm exec --yes --package=https://github.com/bestmaa/srijika-studio/releases/download/v0.9.1/srijika-native-0.9.1.tgz -- srijika-native create my-mobile
 ```
 
 Generated apps include a self-contained

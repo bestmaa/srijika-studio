@@ -132,7 +132,8 @@ try {
   assert.ok(
     !publicGraph.includes('src/features') &&
       !publicGraph.includes('policy/') &&
-      !publicGraph.includes('srijika.server.mjs'),
+      !publicGraph.includes('srijika.server.mjs') &&
+      !publicGraph.includes('srijika.server.ts'),
   );
   await read.goto(detail);
   await expect(read.getByText(finalNote, { exact: true })).toBeVisible();
