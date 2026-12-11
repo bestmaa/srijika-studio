@@ -126,6 +126,10 @@ To enable the admin, set `SRIJIKA_ADMIN_ENABLED=true` on both processes and rest
 
 Deploy each app independently. For one hostname, route the reserved admin prefix to the admin, the API prefix to the backend, and each dashboard prefix to its own app. For a dedicated admin hostname set its host and root mount in the workspace manifest, rebuild the app and update ingress. Keep credentials in server-side environment variables.
 
+## Use another HTTP framework
+
+`backend serve` runs Hono. An Express or Fastify app can call that service over HTTP with the exported client. If you want your own server to host the Srijika routes, [write a custom HTTP adapter in a source checkout](/reference/backend_operations/#write-a-custom-http-adapter). The example uses the core service from the private `@srijika/developer-engine` workspace package and shows how to pass the authenticated actor, query parameters and cancellation signal.
+
 ## Business logic, impact and tools
 
 The backend compiler reads TypeScript syntax and validates ownership boundaries, declared types and references, operation policies and the 28-meaningful-line limit on authored backend TypeScript files. Split fields into owner-local groups as resources grow. Implement custom operations under their owning feature and bind the handwritten action on the server. An authorized action receives the principal, locked row, input, transaction and its declared gateways. A local binary or an HTTP service can implement calculations in another language using a versioned JSON contract.
