@@ -41,3 +41,14 @@ it('reports missing entries and never masks a failed TypeScript import', async (
     await rm(root, { recursive: true, force: true });
   }
 });
+
+it('rejects incomplete bindings before opening the database', async () => {
+  const root = await directory();
+  try {
+    await writeFile(join(root, 'srijika.server.ts'), 'export default { policies: {} };');
+    await writeFile(join(root, 'srijika.server.mjs'), legacy);
+    await expect(loadRuntimeBindings(root)).rejects.toThrow('authenticate and policies');
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

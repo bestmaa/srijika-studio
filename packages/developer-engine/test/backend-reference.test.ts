@@ -100,7 +100,9 @@ it.skipIf(!active)(
       times['scaffoldMs'] = performance.now() - at;
       // Check the starter against the local release before the package is published.
       const manifest = join(api, 'package.json');
-      const pkg = JSON.parse(await readFile(manifest, 'utf8'));
+      const pkg = JSON.parse(await readFile(manifest, 'utf8')) as {
+        devDependencies: Record<string, string>;
+      };
       pkg.devDependencies['@srijika/cli'] = 'link:' + join(repo, 'packages/cli');
       await writeFile(manifest, JSON.stringify(pkg));
       await run('pnpm', ['install', '--ignore-scripts'], { cwd: shop });

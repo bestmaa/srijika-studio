@@ -115,7 +115,7 @@ export async function loadRuntimeBindings(project: string): Promise<RuntimeBindi
   for (const name of ['srijika.server.ts', 'srijika.server.mjs']) {
     if (!(await fs.isRegularFile(name))) continue;
     const url = pathToFileURL(fs.resolve(name));
-    const entry: { default?: RuntimeBindings } = await import(url.href).catch((error: unknown) => {
+    const entry: unknown = await import(url.href).catch((error: unknown) => {
       if (
         name.endsWith('.ts') &&
         error instanceof Error &&
@@ -131,7 +131,13 @@ export async function loadRuntimeBindings(project: string): Promise<RuntimeBindi
       throw error;
     });
     if (
+      !entry ||
+      typeof entry !== 'object' ||
+      !('default' in entry) ||
       !entry.default ||
+      typeof entry.default !== 'object' ||
+      !('authenticate' in entry.default) ||
+      !('policies' in entry.default) ||
       typeof entry.default.authenticate !== 'function' ||
       !entry.default.policies ||
       typeof entry.default.policies !== 'object'
@@ -139,7 +145,7 @@ export async function loadRuntimeBindings(project: string): Promise<RuntimeBindi
       throw new Error(
         name + ' must default-export runtime bindings with authenticate and policies.',
       );
-    return entry.default;
+    return entry.default as RuntimeBindings;
   }
   throw new Error('Expected srijika.server.ts or srijika.server.mjs in ' + project);
 }
