@@ -19,7 +19,13 @@ function sqliteValue(resource: BackendResource, key: string, value: unknown) {
   const type = resource.fields[key]?.type;
   if (value.includes('\0'))
     throw new OperationError(400, 'Text fields cannot contain NUL characters.');
-  if (type === 'timestamp') return new Date(value).toISOString();
+  if (type === 'timestamp') {
+    const fraction = /T\d{2}:\d{2}:\d{2}\.(\d+)/u.exec(value)?.[1] ?? '';
+    if (fraction.length > 6)
+      throw new OperationError(400, 'SQLite timestamps support up to six fractional digits.');
+    const base = new Date(value).toISOString().slice(0, -5);
+    return base + '.' + fraction.padEnd(6, '0') + 'Z';
+  }
   if (type === 'uuid') return value.toLowerCase();
   return value;
 }
@@ -147,10 +153,12 @@ export async function executeOperation(
   function normalizeRow(row: Row) {
     if (db.dialect !== 'sqlite') return row;
     return Object.fromEntries(
-      Object.entries(row).map(([key, value]) => [
-        key,
-        resource.fields[key]?.type === 'boolean' && typeof value === 'number' ? value === 1 : value,
-      ]),
+      Object.entries(row).map(([key, value]) => {
+        const type = resource.fields[key]?.type;
+        if (type === 'boolean' && typeof value === 'number') return [key, value === 1];
+        if (type === 'timestamp' && typeof value === 'string') return [key, new Date(value)];
+        return [key, value];
+      }),
     );
   }
   const projectRow = (row: Row) => project(resource, scope, normalizeRow(row));

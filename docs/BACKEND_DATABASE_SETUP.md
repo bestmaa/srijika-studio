@@ -91,7 +91,7 @@ npx @srijika/cli backend migrate inspect shop/apps/api
 
 3. Compare the reported row counts and migration count. The transfer copies existing UUIDs and validates foreign keys when PostgreSQL accepts the records. The CLI changes the project selection to `postgres` after committing the transfer. The local copy remains available. Verify no migrations are pending, set the runtime URL on the API, restart it and read a known record by its original ID.
 
-PostgreSQL builds the managed schemas from the companion migration scripts. The copied SQLite rows replace any data that those scripts insert into managed tables. Review any handwritten PostgreSQL migrations so they can run on a clean destination. The transfer copies the managed resource tables. Provision project-owned objects separately. Stop writers through verification and keep the SQLite file as a cutover backup. Use the recovery steps below if the PostgreSQL commit succeeds and the local configuration update is interrupted.
+PostgreSQL builds the managed schemas from the companion migration scripts. The copied SQLite rows replace any data that those scripts insert into managed tables. Review handwritten PostgreSQL migrations so they can run on a clean destination. Apply PostgreSQL user triggers in a later migration so record copying cannot run their effects twice. The transfer copies the managed resource tables. Provision project-owned objects separately. Stop writers through verification and keep the SQLite file as a cutover backup. Use the recovery steps below if the PostgreSQL commit succeeds and the local configuration update is interrupted.
 
 ## Move a populated PGlite project to PostgreSQL
 

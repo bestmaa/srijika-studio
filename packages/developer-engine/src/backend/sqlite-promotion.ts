@@ -32,6 +32,7 @@ export async function openSqlitePromotionSource(root: string, migrations: Migrat
       counts,
       async restore(remote: SqlConnection) {
         await applyPostgresHistory(remote, migrations);
+        await ensureCopyCompatible(remote);
         await deferForeignKeys(remote, schema, true);
         // The SQLite snapshot is authoritative, including changes to migration seed data.
         if (counts.size)
@@ -103,6 +104,18 @@ async function applyPostgresHistory(remote: SqlConnection, migrations: Migration
       migration.checksum,
     ]);
   }
+}
+
+async function ensureCopyCompatible(remote: SqlConnection) {
+  const { rows } = await remote.query(
+    'SELECT 1 FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid ' +
+      'JOIN pg_namespace n ON n.oid = c.relnamespace ' +
+      "WHERE n.nspname = 'srijika_data' AND NOT t.tgisinternal AND t.tgenabled <> 'D' LIMIT 1",
+  );
+  if (rows.length)
+    throw new Error(
+      'The destination migrations install active user triggers. Move trigger creation to a migration after cutover.',
+    );
 }
 
 async function deferForeignKeys(remote: SqlConnection, schema: DatabaseSchema, defer: boolean) {

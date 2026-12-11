@@ -12,7 +12,7 @@ const definition = (field: string, extra = '') =>
   "export default {id:'orders',fields:{id:{type:'uuid',primary:true}," +
   field +
   ":{type:'text',writable:true,unique:true},ready:{type:'boolean',writable:true,filter:true}," +
-  "placed:{type:'timestamp',writable:true,filter:true}" +
+  "placed:{type:'timestamp',writable:true,unique:true,filter:true}" +
   extra +
   "},operations:{list:{policy:'staff'},read:{policy:'staff'},create:{policy:'staff'}," +
   "update:{policy:'staff'},delete:{policy:'staff'}}};";
@@ -69,6 +69,18 @@ it('serves a file-backed SQLite resource, preserves rows through a rename, and c
       expect((await send('PATCH', '/api/orders/' + orderId, { ready: false })).status).toBe(200);
       const list = await send('GET', '/api/orders?filter.ready=false&limit=1');
       expect(((await list.json()) as { data: unknown }).data).toEqual([{ ...data, ready: false }]);
+      for (const suffix of ['001', '002']) {
+        const placed = '2030-01-02T03:04:05.123' + suffix + 'Z';
+        const note = 'Table ' + suffix;
+        expect((await send('POST', '/api/orders', { note, placed })).status).toBe(201);
+        const result = await send(
+          'GET',
+          '/api/orders?' + new URLSearchParams({ 'filter.placed': placed }).toString(),
+        );
+        const match = (await result.json()) as { data: { note: string; id: string }[] };
+        expect(match.data.map((value) => value.note)).toEqual([note]);
+        expect((await send('DELETE', '/api/orders/' + match.data[0]!.id)).status).toBe(204);
+      }
       const disposable = await send('POST', '/api/orders', { note: 'Test check' });
       const disposableId = ((await disposable.json()) as { data: { id: string } }).data.id;
       expect((await send('DELETE', '/api/orders/' + disposableId)).status).toBe(204);
