@@ -26,6 +26,7 @@ import {
   exportBackend,
   serveBackend,
   initializeBackend,
+  isDatabaseDriver,
   promoteLocalDatabase,
   planBackendMigration,
   runBackendMigrations,
@@ -83,7 +84,7 @@ import {
   SRIJIKA_VSCODE_EXTENSION_ID,
 } from './vscode.js';
 
-export const SRIJIKA_CLI_VERSION = '0.8.0';
+export const SRIJIKA_CLI_VERSION = '0.9.0';
 
 const HELP = `Srijika CLI ${SRIJIKA_CLI_VERSION}
 
@@ -91,11 +92,11 @@ Usage:
   srijika backend inspect [directory] [--search term]
   srijika backend impact [directory] --node id [--direction upstream|downstream]
   srijika backend <plan|apply> [directory] --resource id --operation name --enabled true|false [--policy name] [--plan-id id]
-  srijika backend workspace create <directory> [--apps admin,storefront,seller] [--database pglite|postgres]
+  srijika backend workspace create <directory> [--apps admin,storefront,seller] [--database pglite|postgres|sqlite]
   srijika backend workspace add <directory> --app <name>
   srijika backend export [directory] [--previous contract.json]
   srijika backend serve [directory] [--port 3000]
-  srijika backend init [directory] [--database pglite|postgres]
+  srijika backend init [directory] [--database pglite|postgres|sqlite]
   srijika backend promote [directory]
   srijika backend check [directory] [--json]
   srijika backend migrate <inspect|plan|apply> [directory] [--rename orders.old=new] [--dry-run]
@@ -493,23 +494,19 @@ async function runTests(parsed: ParsedArguments): Promise<number> {
     : 0;
 }
 
-async function selectDatabase(parsed: ParsedArguments): Promise<'pglite' | 'postgres'> {
+async function selectDatabase(parsed: ParsedArguments) {
   let driver = stringOption(parsed, 'database');
   if (!driver && stdin.isTTY) {
     const prompt = createInterface({ input: stdin, output: stdout });
     try {
       driver =
-        (
-          await prompt.question(
-            'Database: local PGlite or PostgreSQL server? [pglite/postgres] (pglite): ',
-          )
-        ).trim() || 'pglite';
+        (await prompt.question('Database [pglite/postgres/sqlite] (pglite): ')).trim() || 'pglite';
     } finally {
       prompt.close();
     }
   }
   driver ??= 'pglite';
-  if (driver !== 'pglite' && driver !== 'postgres') throw new Error('Choose pglite or postgres.');
+  if (!isDatabaseDriver(driver)) throw new Error('Choose pglite, postgres or sqlite.');
   return driver;
 }
 

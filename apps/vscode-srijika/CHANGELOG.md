@@ -2,6 +2,10 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## 0.9.0 - 2026-12-11
+
+- Verify backend declarations and inspect connections in SQLite workspaces with the shared compiler.
+
 ## 0.8.0 - 2026-12-09
 
 - Show saved backend compiler diagnostics in Problems for standalone APIs and service workspaces.

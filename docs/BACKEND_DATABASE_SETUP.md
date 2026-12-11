@@ -1,6 +1,27 @@
 # Choose a database
 
-PGlite runs embedded PostgreSQL in the API process and persists data in a project directory. Start here if you have Node.js and no database server. Choose PostgreSQL if your team already shares a database or your deployment needs multiple server processes. Both choices use the same resource declarations and versioned SQL migrations.
+PGlite runs embedded PostgreSQL in the API process and persists data in a project directory. Start here if you have Node.js and no database server. Choose PostgreSQL if your team already shares a database or your deployment needs multiple server processes. SQLite is also available when development requires a persistent SQLite file. The three drivers use the same resource declarations.
+
+## Start locally with SQLite
+
+Use the supported Node.js 22.23.4 or newer runtime. From the directory that will contain the new project, run these commands:
+
+```sh
+npx @srijika/cli backend workspace create shop --database sqlite
+npx @srijika/cli backend check shop/apps/api
+npx @srijika/cli backend migrate plan shop/apps/api
+```
+
+Review `sqlite.sql` for the local database and its companion `up.sql` for PostgreSQL in `shop/apps/api/migrations/srijika/000001/`. Commit both scripts and `schema.json` together. The SQLite history checks the pair so the PostgreSQL recipe stays tied to the local data it will receive.
+
+```sh
+npx @srijika/cli backend migrate apply shop/apps/api
+npx @srijika/cli backend migrate inspect shop/apps/api
+```
+
+The CLI writes `shop/apps/api/.srijika/local-db/data.sqlite` and ignores the local database directory in Git. Set the starter API tokens as below and use the same `backend serve` command. Stop the API before migrating or copying the local file for backup. Keep the numbered migrations and database file together when restoring.
+
+Resource types map to SQLite STRICT tables. The service converts booleans and timestamps at the API boundary. Custom actions that use raw SQL receive `db.dialect === 'sqlite'` on this driver and access a resource such as Orders at `srijika_data_orders`. Keep raw SQL portable or provide SQL for both drivers. A schema change can rebuild a SQLite table. Generated replacements stop when the table has custom columns, indexes or triggers. Use an explicit migration that preserves those objects. Review both plans and add any required backfill before applying them.
 
 ## Start directly on PostgreSQL
 
@@ -54,7 +75,23 @@ npx @srijika/cli backend migrate inspect shop/apps/api
 
 Local storage lives under `shop/apps/api/.srijika/local-db/data`. The enclosing directory has its own Git ignore file. One process owns a local database at a time. Stop the development server before running a separate migration or transfer command. Following an unclean shutdown, inspect the PID in `.srijika/local-db/owner.lock`. After verifying the owning process has exited, remove the stale lock and reopen the project.
 
-For an existing empty API directory, use `npx @srijika/cli backend init apps/api --database postgres` or `--database pglite`, then add the [Orders declaration](BACKEND_COMPILER.md). Setup creates `src/features` and `srijika.database.json`. Omitting the flag prompts in an interactive terminal and defaults to PGlite in a noninteractive invocation. An existing API without a selection file keeps the original PostgreSQL migration behavior.
+For an existing empty API directory, use `npx @srijika/cli backend init apps/api --database postgres` or the local choices `--database sqlite` and `--database pglite`, then add the [Orders declaration](BACKEND_COMPILER.md). Setup creates `src/features` and `srijika.database.json`. Omitting the flag prompts in an interactive terminal and defaults to PGlite in a noninteractive invocation. An existing API without a selection file keeps the original PostgreSQL migration behavior.
+
+## Move a populated SQLite project to PostgreSQL
+
+1. Stop the API and any other local writers. Back up `.srijika/local-db/data.sqlite` and keep the original `sqlite` selection. Run `backend migrate plan`, review the paired scripts, then run `backend migrate apply` and `backend migrate inspect` against the original API directory. Confirm `pending` is empty.
+2. Provision a PostgreSQL database with neither managed schema, `srijika_data` and `srijika_meta`. The transfer uses `up.sql` to create the PostgreSQL schema and migration history. Set both URLs as above when you use separate roles.
+
+```sh
+export DATABASE_URL='postgresql://shop_owner:PASSWORD@HOST:5432/shop'
+unset MIGRATION_DATABASE_URL
+npx @srijika/cli backend promote shop/apps/api
+npx @srijika/cli backend migrate inspect shop/apps/api
+```
+
+3. Compare the reported row counts and migration count. The transfer copies existing UUIDs and validates foreign keys when PostgreSQL accepts the records. The CLI changes the project selection to `postgres` after committing the transfer. The local copy remains available. Verify no migrations are pending, set the runtime URL on the API, restart it and read a known record by its original ID.
+
+PostgreSQL builds the managed schemas from the companion migration scripts. The copied SQLite rows replace any data that those scripts insert into managed tables. Review handwritten PostgreSQL migrations so they can run on a clean destination. Apply PostgreSQL user triggers in a later migration so record copying cannot run their effects twice. The transfer copies the managed resource tables. Provision project-owned objects separately. Stop writers through verification and keep the SQLite file as a cutover backup. Use the recovery steps below if the PostgreSQL commit succeeds and the local configuration update is interrupted.
 
 ## Move a populated PGlite project to PostgreSQL
 
@@ -86,4 +123,4 @@ npx @srijika/cli backend migrate inspect shop/apps/api
 
 An occupied target is rejected before restore. A failed SQL restore rolls back its transaction and leaves the local selection in place. If PostgreSQL committed but the configuration write failed, verify the destination and set the driver to `postgres` in the selection file. An interrupted connection around commit can leave the result uncertain. Inspect the destination before retrying. Once new writes land on the server, the retained local copy represents the earlier cutover point.
 
-The transfer loads a logical SQL dump into memory. For a large database, provision memory for the dump and test the transfer on the intended PostgreSQL version. Project-owned extensions and objects outside the two managed schemas require separate deployment. See the [PGlite filesystem](https://pglite.dev/docs/filesystems) and [SQL dump](https://pglite.dev/docs/pglite-tools) references.
+The PGlite transfer loads a logical SQL dump into memory. For a large database, provision memory for the dump and test the transfer on the intended PostgreSQL version. Project-owned extensions and objects outside the two managed schemas require separate deployment. See the [PGlite filesystem](https://pglite.dev/docs/filesystems) and [SQL dump](https://pglite.dev/docs/pglite-tools) references.

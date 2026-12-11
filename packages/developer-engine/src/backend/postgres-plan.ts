@@ -41,7 +41,7 @@ export function identifier(name: string) {
 export function table(name: string) {
   return '"srijika_data".' + identifier(name);
 }
-function constraint(kind: string, name: string, field: string) {
+export function constraint(kind: string, name: string, field: string) {
   return identifier(
     kind +
       '_' +

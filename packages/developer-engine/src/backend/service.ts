@@ -1,23 +1,15 @@
 import { createGateways } from './gateways.js';
-import { databaseDriver, openLocalDatabase, type SqlConnection } from './database.js';
+import { databaseDriver, openBackendDatabase, type SqlConnection } from './database.js';
 import type { BackendModel } from './model.js';
 import { OperationError, type Call, type RuntimeBindings } from './operation-types.js';
-import { table } from './postgres-plan.js';
 import { type Scope } from './operation-types.js';
-import { executeOperation, queryParts } from './execute.js';
+import { backendTable, executeOperation, queryParts } from './execute.js';
 
 type SessionWork<T> = (db: SqlConnection) => Promise<T>;
 async function databaseSessions(root: string) {
-  if ((await databaseDriver(root)) === 'pglite') {
-    const { db, close } = await openLocalDatabase(root);
+  if ((await databaseDriver(root)) !== 'postgres') {
+    const local = await openBackendDatabase(root, 'runtime');
     let queue = Promise.resolve();
-    const local: SqlConnection = {
-      query: (sql, args) => db.query(sql, args),
-      script: async (sql) => {
-        await db.exec(sql);
-      },
-      close,
-    };
     return {
       async run<T>(work: SessionWork<T>) {
         const result = queue.then(() => work(local));
@@ -29,7 +21,7 @@ async function databaseSessions(root: string) {
       },
       close: async () => {
         await queue;
-        await close();
+        await local.close();
       },
     };
   }
@@ -87,16 +79,17 @@ export async function createBackendService(
     async withinRecordScope(this: void, call: Call, scope: Scope) {
       const resource = resources.get(call.resource);
       if (!resource || !call.id) return false;
-      const q = queryParts(resource, scope, call);
-      return db.run(
-        async (conn) =>
+      return db.run(async (conn) => {
+        const q = queryParts(resource, scope, call, conn.dialect);
+        return (
           (
             await conn.query(
-              'SELECT 1 FROM ' + table(resource.id) + q.condition + ' LIMIT 1',
+              'SELECT 1 FROM ' + backendTable(conn, resource.id) + q.condition + ' LIMIT 1',
               q.values,
             )
-          ).rows.length > 0,
-      );
+          ).rows.length > 0
+        );
+      });
     },
     async execute(call: Call) {
       const resource = resources.get(call.resource);
@@ -109,7 +102,7 @@ export async function createBackendService(
       if (op.path.includes('/:id') !== (call.id !== undefined))
         throw new OperationError(400, 'Invalid record identifier.');
       return db.run(async (conn) => {
-        await conn.query('BEGIN');
+        await conn.query(conn.dialect === 'sqlite' ? 'BEGIN IMMEDIATE' : 'BEGIN');
         try {
           const result = await executeOperation(
             conn,
@@ -128,6 +121,14 @@ export async function createBackendService(
             error instanceof Error &&
             'code' in error &&
             ['23503', '23505', '23514'].includes(String(error.code))
+          )
+            throw conflict();
+          if (
+            conn.dialect === 'sqlite' &&
+            error instanceof Error &&
+            'errcode' in error &&
+            typeof error.errcode === 'number' &&
+            (error.errcode & 255) === 19
           )
             throw conflict();
           throw error;

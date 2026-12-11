@@ -2,6 +2,7 @@ import type { GatewayCall } from './gateway-contract.js';
 import type { SqlConnection } from './database.js';
 import type { BackendResource } from './model.js';
 import { identifier, table } from './postgres-plan.js';
+import { sqliteTable } from './sqlite.js';
 import {
   asRow,
   fieldValue,
@@ -13,7 +14,32 @@ import {
   type RuntimeBindings,
 } from './operation-types.js';
 
-export function queryParts(resource: BackendResource, scope: Scope, call: Call) {
+function sqliteValue(resource: BackendResource, key: string, value: unknown) {
+  if (typeof value !== 'string') return value;
+  const type = resource.fields[key]?.type;
+  if (value.includes('\0'))
+    throw new OperationError(400, 'Text fields cannot contain NUL characters.');
+  if (type === 'timestamp') {
+    const fraction = /T\d{2}:\d{2}:\d{2}\.(\d+)/u.exec(value)?.[1] ?? '';
+    if (fraction.length > 6)
+      throw new OperationError(400, 'SQLite timestamps support up to six fractional digits.');
+    const base = new Date(value).toISOString().slice(0, -5);
+    return base + '.' + fraction.padEnd(6, '0') + 'Z';
+  }
+  if (type === 'uuid') return value.toLowerCase();
+  return value;
+}
+
+export function backendTable(db: SqlConnection, name: string) {
+  return db.dialect === 'sqlite' ? sqliteTable(name) : table(name);
+}
+
+export function queryParts(
+  resource: BackendResource,
+  scope: Scope,
+  call: Call,
+  dialect?: SqlConnection['dialect'],
+) {
   const values: unknown[] = [];
   function bind(value: unknown) {
     values.push(value);
@@ -21,7 +47,8 @@ export function queryParts(resource: BackendResource, scope: Scope, call: Call) 
   }
   const where: string[] = [];
   function equal(key: string, value: unknown) {
-    const normalized = fieldValue(resource, key, value);
+    const checked = fieldValue(resource, key, value);
+    const normalized = dialect === 'sqlite' ? sqliteValue(resource, key, checked) : checked;
     where.push(identifier(key) + (normalized === null ? ' IS NULL' : ' = ' + bind(normalized)));
   }
   for (const [key, value] of Object.entries(scope.where ?? {})) equal(key, value);
@@ -59,6 +86,7 @@ export function queryParts(resource: BackendResource, scope: Scope, call: Call) 
       sort =
         identifier(field) +
         (raw.startsWith('-') ? ' DESC' : ' ASC') +
+        (dialect === 'sqlite' ? (raw.startsWith('-') ? ' NULLS FIRST' : ' NULLS LAST') : '') +
         (field === 'id' ? '' : ', "id" ASC');
       continue;
     }
@@ -117,8 +145,23 @@ export async function executeOperation(
   bindings: RuntimeBindings,
   gateway: GatewayCall,
 ) {
-  const q = queryParts(resource, scope, call);
-  const target = table(resource.id);
+  const q = queryParts(resource, scope, call, db.dialect);
+  const target = backendTable(db, resource.id);
+  function writeValue(key: string, value: unknown) {
+    return db.dialect === 'sqlite' ? sqliteValue(resource, key, value) : value;
+  }
+  function normalizeRow(row: Row) {
+    if (db.dialect !== 'sqlite') return row;
+    return Object.fromEntries(
+      Object.entries(row).map(([key, value]) => {
+        const type = resource.fields[key]?.type;
+        if (type === 'boolean' && typeof value === 'number') return [key, value === 1];
+        if (type === 'timestamp' && typeof value === 'string') return [key, new Date(value)];
+        return [key, value];
+      }),
+    );
+  }
+  const projectRow = (row: Row) => project(resource, scope, normalizeRow(row));
   const op = call.operation;
   if (op === 'list') {
     const rows = (
@@ -136,7 +179,7 @@ export async function executeOperation(
       )
     ).rows;
     return {
-      data: rows.slice(0, q.limit).map((row) => project(resource, scope, row)),
+      data: rows.slice(0, q.limit).map(projectRow),
       page: { limit: q.limit, offset: q.offset, hasMore: rows.length > q.limit },
     };
   }
@@ -151,19 +194,25 @@ export async function executeOperation(
         ')'
       : ' DEFAULT VALUES';
     const row = (
-      await db.query('INSERT INTO ' + target + insert + ' RETURNING *', Object.values(input))
+      await db.query(
+        'INSERT INTO ' + target + insert + ' RETURNING *',
+        keys.map((key) => writeValue(key, input[key])),
+      )
     ).rows[0]!;
-    return { data: project(resource, scope, row) };
+    return { data: projectRow(row) };
   }
   if (!call.id) throw new OperationError(400, 'A record identifier is required.');
   const row = (
     await db.query(
-      'SELECT * FROM ' + target + q.condition + (op === 'read' ? '' : ' FOR UPDATE'),
+      'SELECT * FROM ' +
+        target +
+        q.condition +
+        (op === 'read' || db.dialect === 'sqlite' ? '' : ' FOR UPDATE'),
       q.values,
     )
   ).rows[0];
   if (!row) throw new OperationError(404, 'Record not found.');
-  if (op === 'read') return { data: project(resource, scope, row) };
+  if (op === 'read') return { data: projectRow(row) };
   if (op === 'delete') {
     await db.query('DELETE FROM ' + target + q.condition, q.values);
     return {};
@@ -171,7 +220,7 @@ export async function executeOperation(
   if (op === 'update') {
     const values = writeValues(resource, scope, asRow(call.input), false);
     const assignments = Object.entries(values).map(
-      ([key, value]) => identifier(key) + ' = ' + q.bind(value),
+      ([key, value]) => identifier(key) + ' = ' + q.bind(writeValue(key, value)),
     );
     if (!assignments.length) throw new OperationError(400, 'Provide at least one writable field.');
     const changed = (
@@ -180,7 +229,7 @@ export async function executeOperation(
         q.values,
       )
     ).rows[0]!;
-    return { data: project(resource, scope, changed) };
+    return { data: projectRow(changed) };
   }
   const action = bindings.actions?.[resource.id + '.' + op];
   if (!action) throw new Error('Missing action implementation.');
@@ -188,7 +237,13 @@ export async function executeOperation(
     data: project(
       resource,
       scope,
-      await action({ db, row, gateway, input: asRow(call.input ?? {}), actor: call.actor }),
+      await action({
+        db,
+        row: normalizeRow(row),
+        gateway,
+        input: asRow(call.input ?? {}),
+        actor: call.actor,
+      }),
     ),
   };
 }
