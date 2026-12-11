@@ -7,3 +7,44 @@ List requests accept equality filters as `filter.<field>`, a sortable field with
 Run `pnpm srijika backend serve apps/api` after applying migrations. The app supplies `srijika.server.mjs`, whose default export has an `authenticate(request)` function, a `policies` registry and an `actions` registry keyed by `resource.operation`. For a read-only resource, a policy can return `{ where: { customer: actor.customer } }` after validating the user's identity, or `false` to deny the operation. Keep secrets in the server process. Supply complete role and field rules for the application's own identities.
 
 The runtime reuses a local PGlite connection or checks out a PostgreSQL connection from a pool per operation. Hono maps HTTP to the same execution interface used for direct calls. A custom action receives its locked row, input, actor and transaction connection. Return its updated record for the normal field projection. Use server-owned columns for state controlled by these actions. External side effects belong after commit, with an idempotent delivery record when required.
+
+## Write a custom HTTP adapter
+
+The CLI's `backend serve` uses Hono on Node.js. To make an existing Express or Fastify server the API host, you can implement an adapter in a source checkout of Srijika. The shared service is exported from the private `@srijika/developer-engine` workspace package. Standalone applications can call the running API over HTTP. To share a typed client with those applications, [export it from your Srijika workspace](BACKEND_PUBLIC_API.md).
+
+Apply the workspace migrations before starting your server. Load the API project's compiled model using `inspectBackend(apiRoot)` and its runtime bindings from `srijika.server.mjs`. Create one service with `createBackendService(apiRoot, model, bindings)` and close it when the server shuts down. The service handles CRUD, database transactions, field access, policies and custom actions.
+
+This example connects the generated Orders list to a handler that receives a standard Fetch `Request`. Place this code in a package in the Srijika checkout and add `"@srijika/developer-engine": "workspace:*"` to its dependencies. The workspace package exports TypeScript source. Run the server with a TypeScript-aware loader such as `tsx` or bundle the workspace package into the server build. With `tsx` installed in your server package, run `pnpm exec tsx ./server.ts` from that package.
+
+```ts
+import {
+  createBackendService,
+  inspectBackend,
+  type RuntimeBindings,
+} from '@srijika/developer-engine';
+
+export async function connectOrders(apiRoot: string, bindings: RuntimeBindings) {
+  const { model } = await inspectBackend(apiRoot);
+  if (!model) throw new Error('Run srijika backend check and fix the diagnostics.');
+  const service = await createBackendService(apiRoot, model, bindings);
+
+  return {
+    async list(request: Request) {
+      return service.execute({
+        resource: 'orders',
+        operation: 'list',
+        actor: await bindings.authenticate(request),
+        query: new URL(request.url).searchParams,
+        signal: request.signal,
+      });
+    },
+    close: service.close,
+  };
+}
+```
+
+Register the list handler on `GET /api/orders`. Convert the framework's request to a Fetch `Request` with its URL, headers and cancellation signal so the configured authentication can resolve the actor. Send the result as JSON with status 200. When the service throws `OperationError`, use its status and public message. Return a generic 500 for unexpected errors.
+
+To mount every declared operation, register each resource operation's HTTP method and path from the compiled model. Pass the route ID, validated JSON body and query parameters to `service.execute` as applicable. Match the published response shapes and status codes, including 201 for create and 204 with an empty body for delete. Apply a request body limit and use the core's policies for field and record access. For the generated admin, wire its capability and graph routes with the same authentication and permissions.
+
+Use the [Hono implementation](https://github.com/bestmaa/srijika-studio/blob/v0.8.0/packages/developer-engine/src/backend/http.ts) as the reference for request mapping, error responses, admin routes and database shutdown.
