@@ -41803,22 +41803,22 @@ ${lanes.join("\n")}
         function updateComputedPropertyName(node2, expression) {
           return node2.expression !== expression ? update(createComputedPropertyName(expression), node2) : node2;
         }
-        function createTypeParameterDeclaration(modifiers, name2, constraint, defaultType) {
+        function createTypeParameterDeclaration(modifiers, name2, constraint2, defaultType) {
           const node2 = createBaseDeclaration(
             169
             /* TypeParameter */
           );
           node2.modifiers = asNodeArray(modifiers);
           node2.name = asName(name2);
-          node2.constraint = constraint;
+          node2.constraint = constraint2;
           node2.default = defaultType;
           node2.transformFlags = 1;
           node2.expression = void 0;
           node2.jsDoc = void 0;
           return node2;
         }
-        function updateTypeParameterDeclaration(node2, modifiers, name2, constraint, defaultType) {
-          return node2.modifiers !== modifiers || node2.name !== name2 || node2.constraint !== constraint || node2.default !== defaultType ? update(createTypeParameterDeclaration(modifiers, name2, constraint, defaultType), node2) : node2;
+        function updateTypeParameterDeclaration(node2, modifiers, name2, constraint2, defaultType) {
+          return node2.modifiers !== modifiers || node2.name !== name2 || node2.constraint !== constraint2 || node2.default !== defaultType ? update(createTypeParameterDeclaration(modifiers, name2, constraint2, defaultType), node2) : node2;
         }
         function createParameterDeclaration(modifiers, dotDotDotToken, name2, questionToken, type, initializer3) {
           const node2 = createBaseDeclaration(
@@ -44124,14 +44124,14 @@ ${lanes.join("\n")}
           node2.comment = comment;
           return node2;
         }
-        function createJSDocTemplateTag(tagName, constraint, typeParameters, comment) {
+        function createJSDocTemplateTag(tagName, constraint2, typeParameters, comment) {
           const node2 = createBaseJSDocTag(346, tagName ?? createIdentifier("template"), comment);
-          node2.constraint = constraint;
+          node2.constraint = constraint2;
           node2.typeParameters = createNodeArray(typeParameters);
           return node2;
         }
-        function updateJSDocTemplateTag(node2, tagName = getDefaultTagName(node2), constraint, typeParameters, comment) {
-          return node2.tagName !== tagName || node2.constraint !== constraint || node2.typeParameters !== typeParameters || node2.comment !== comment ? update(createJSDocTemplateTag(tagName, constraint, typeParameters, comment), node2) : node2;
+        function updateJSDocTemplateTag(node2, tagName = getDefaultTagName(node2), constraint2, typeParameters, comment) {
+          return node2.tagName !== tagName || node2.constraint !== constraint2 || node2.typeParameters !== typeParameters || node2.comment !== comment ? update(createJSDocTemplateTag(tagName, constraint2, typeParameters, comment), node2) : node2;
         }
         function createJSDocTypedefTag(tagName, typeExpression, fullName, comment) {
           const node2 = createBaseJSDocTagDeclaration(347, tagName ?? createIdentifier("typedef"), comment);
@@ -52189,14 +52189,14 @@ ${lanes.join("\n")}
             true
           );
           const name2 = parseIdentifier();
-          let constraint;
+          let constraint2;
           let expression;
           if (parseOptional(
             96
             /* ExtendsKeyword */
           )) {
             if (isStartOfType() || !isStartOfExpression()) {
-              constraint = parseType();
+              constraint2 = parseType();
             } else {
               expression = parseUnaryExpressionOrHigher();
             }
@@ -52205,7 +52205,7 @@ ${lanes.join("\n")}
             64
             /* EqualsToken */
           ) ? parseType() : void 0;
-          const node2 = factory2.createTypeParameterDeclaration(modifiers, name2, constraint, defaultType);
+          const node2 = factory2.createTypeParameterDeclaration(modifiers, name2, constraint2, defaultType);
           node2.expression = expression;
           return finishNode(node2, pos);
         }
@@ -53033,21 +53033,21 @@ ${lanes.join("\n")}
             96
             /* ExtendsKeyword */
           )) {
-            const constraint = disallowConditionalTypesAnd(parseType);
+            const constraint2 = disallowConditionalTypesAnd(parseType);
             if (inDisallowConditionalTypesContext() || token() !== 58) {
-              return constraint;
+              return constraint2;
             }
           }
         }
         function parseTypeParameterOfInferType() {
           const pos = getNodePos();
           const name2 = parseIdentifier();
-          const constraint = tryParse(tryParseConstraintOfInferType);
+          const constraint2 = tryParse(tryParseConstraintOfInferType);
           const node2 = factory2.createTypeParameterDeclaration(
             /*modifiers*/
             void 0,
             name2,
-            constraint
+            constraint2
           );
           return finishNode(node2, pos);
         }
@@ -57945,9 +57945,9 @@ ${lanes.join("\n")}
               return createNodeArray(typeParameters, pos);
             }
             function parseTemplateTag(start2, tagName, indent3, indentText) {
-              const constraint = token() === 19 ? parseJSDocTypeExpression() : void 0;
+              const constraint2 = token() === 19 ? parseJSDocTypeExpression() : void 0;
               const typeParameters = parseTemplateTagTypeParameters();
-              return finishNode(factory2.createJSDocTemplateTag(tagName, constraint, typeParameters, parseTrailingTagComments(start2, getNodePos(), indent3, indentText)), start2);
+              return finishNode(factory2.createJSDocTemplateTag(tagName, constraint2, typeParameters, parseTrailingTagComments(start2, getNodePos(), indent3, indentText)), start2);
             }
             function parseOptionalJsdoc(t) {
               if (token() === t) {
@@ -74950,16 +74950,16 @@ ${lanes.join("\n")}
               if (type.flags & 524288 && contains(context.inferTypeParameters, type)) {
                 context.approximateLength += symbolName(type.symbol).length + 6;
                 let constraintNode;
-                const constraint = getConstraintOfTypeParameter(type);
-                if (constraint) {
+                const constraint2 = getConstraintOfTypeParameter(type);
+                if (constraint2) {
                   const inferredConstraint = getInferredTypeParameterConstraint(
                     type,
                     /*omitTypeReferences*/
                     true
                   );
-                  if (!(inferredConstraint && isTypeIdenticalTo(constraint, inferredConstraint))) {
+                  if (!(inferredConstraint && isTypeIdenticalTo(constraint2, inferredConstraint))) {
                     context.approximateLength += 9;
-                    constraintNode = constraint && typeToTypeNodeHelper(constraint, context);
+                    constraintNode = constraint2 && typeToTypeNodeHelper(constraint2, context);
                   }
                 }
                 return factory.createInferTypeNode(typeParameterToDeclarationWithConstraint(type, context, constraintNode));
@@ -76397,8 +76397,8 @@ ${lanes.join("\n")}
           function typeToTypeNodeHelperWithPossibleReusableTypeNode(type, typeNode, context) {
             return !canPossiblyExpandType(type, context) && typeNode && getTypeFromTypeNode2(context, typeNode) === type && syntacticNodeBuilder.tryReuseExistingTypeNode(context, typeNode) || typeToTypeNodeHelper(type, context);
           }
-          function typeParameterToDeclaration(type, context, constraint = getConstraintOfTypeParameter(type)) {
-            const constraintNode = constraint && typeToTypeNodeHelperWithPossibleReusableTypeNode(constraint, getConstraintDeclaration(type), context);
+          function typeParameterToDeclaration(type, context, constraint2 = getConstraintOfTypeParameter(type)) {
+            const constraintNode = constraint2 && typeToTypeNodeHelperWithPossibleReusableTypeNode(constraint2, getConstraintDeclaration(type), context);
             return typeParameterToDeclarationWithConstraint(type, context, constraintNode);
           }
           function typePredicateToTypePredicateNodeHelper(typePredicate, context) {
@@ -81084,8 +81084,8 @@ ${lanes.join("\n")}
             return true;
           }
           if (type.flags & 34078720) {
-            const constraint = getBaseConstraintOfType(type);
-            return !!constraint && isMixinConstructorType(constraint);
+            const constraint2 = getBaseConstraintOfType(type);
+            return !!constraint2 && isMixinConstructorType(constraint2);
           }
           return false;
         }
@@ -81137,11 +81137,11 @@ ${lanes.join("\n")}
             if (!(baseConstructorType.flags & 1) && baseConstructorType !== nullWideningType && !isConstructorType(baseConstructorType)) {
               const err = error22(baseTypeNode.expression, Diagnostics.Type_0_is_not_a_constructor_function_type, typeToString(baseConstructorType));
               if (baseConstructorType.flags & 524288) {
-                const constraint = getConstraintFromTypeParameter(baseConstructorType);
+                const constraint2 = getConstraintFromTypeParameter(baseConstructorType);
                 let ctorReturn = unknownType2;
-                if (constraint) {
+                if (constraint2) {
                   const ctorSig = getSignaturesOfType(
-                    constraint,
+                    constraint2,
                     1
                     /* Construct */
                   );
@@ -81287,9 +81287,9 @@ ${lanes.join("\n")}
         }
         function isValidBaseType(type) {
           if (type.flags & 524288) {
-            const constraint = getBaseConstraintOfType(type);
-            if (constraint) {
-              return isValidBaseType(constraint);
+            const constraint2 = getBaseConstraintOfType(type);
+            if (constraint2) {
+              return isValidBaseType(constraint2);
             }
           }
           return !!(type.flags & (1048576 | 131072 | 1) && !isGenericMappedType(type) || type.flags & 268435456 && every(type.types, isValidBaseType));
@@ -81528,8 +81528,8 @@ ${lanes.join("\n")}
           return false;
         }
         function isThislessTypeParameter(node2) {
-          const constraint = getEffectiveConstraintOfTypeParameter(node2);
-          return !constraint || isThislessType(constraint);
+          const constraint2 = getEffectiveConstraintOfTypeParameter(node2);
+          return !constraint2 || isThislessType(constraint2);
         }
         function isThislessVariableLikeDeclaration(node2) {
           const typeNode = getEffectiveTypeAnnotationNode(node2);
@@ -82487,11 +82487,11 @@ ${lanes.join("\n")}
           return instantiateType(instantiable, createTypeMapper([type.indexType, type.objectType], [getNumberLiteralType(0), createTupleType([replacement])]));
         }
         function getLimitedConstraint(type) {
-          const constraint = getConstraintTypeFromMappedType(type.mappedType);
-          if (!(constraint.flags & 134217728 || constraint.flags & 268435456)) {
+          const constraint2 = getConstraintTypeFromMappedType(type.mappedType);
+          if (!(constraint2.flags & 134217728 || constraint2.flags & 268435456)) {
             return;
           }
-          const origin = constraint.flags & 134217728 ? constraint.origin : constraint;
+          const origin = constraint2.flags & 134217728 ? constraint2.origin : constraint2;
           if (!origin || !(origin.flags & 268435456)) {
             return;
           }
@@ -82543,11 +82543,11 @@ ${lanes.join("\n")}
           if (type.flags & 67108864) {
             if (type.root.isDistributive) {
               const checkType = type.checkType;
-              const constraint = getLowerBoundOfKeyType(checkType);
-              if (constraint !== checkType) {
+              const constraint2 = getLowerBoundOfKeyType(checkType);
+              if (constraint2 !== checkType) {
                 return getConditionalTypeInstantiation(
                   type,
-                  prependTypeMapping(type.root.checkType, constraint, type.mapper),
+                  prependTypeMapping(type.root.checkType, constraint2, type.mapper),
                   /*forConstraint*/
                   false
                 );
@@ -82718,8 +82718,8 @@ ${lanes.join("\n")}
               type.modifiersType = instantiateType(getTypeFromTypeNode(getConstraintDeclarationForMappedType(type).type), type.mapper);
             } else {
               const declaredType = getTypeFromMappedTypeNode(type.declaration);
-              const constraint = getConstraintTypeFromMappedType(declaredType);
-              const extendedConstraint = constraint && constraint.flags & 524288 ? getConstraintOfTypeParameter(constraint) : constraint;
+              const constraint2 = getConstraintTypeFromMappedType(declaredType);
+              const extendedConstraint = constraint2 && constraint2.flags & 524288 ? getConstraintOfTypeParameter(constraint2) : constraint2;
               type.modifiersType = extendedConstraint && extendedConstraint.flags & 2097152 ? instantiateType(extendedConstraint.type, type.mapper) : unknownType2;
             }
           }
@@ -82748,12 +82748,12 @@ ${lanes.join("\n")}
         }
         function isGenericMappedType(type) {
           if (getObjectFlags(type) & 32) {
-            const constraint = getConstraintTypeFromMappedType(type);
-            if (isGenericIndexType(constraint)) {
+            const constraint2 = getConstraintTypeFromMappedType(type);
+            if (isGenericIndexType(constraint2)) {
               return true;
             }
             const nameType = getNameTypeFromMappedType(type);
-            if (nameType && isGenericIndexType(instantiateType(nameType, makeUnaryTypeMapper(getTypeParameterFromMappedType(type), constraint)))) {
+            if (nameType && isGenericIndexType(instantiateType(nameType, makeUnaryTypeMapper(getTypeParameterFromMappedType(type), constraint2)))) {
               return true;
             }
           }
@@ -82935,11 +82935,11 @@ ${lanes.join("\n")}
               /*writing*/
               false
             );
-            const constraint = simplified === type.checkType ? getConstraintOfType(simplified) : simplified;
-            if (constraint && constraint !== type.checkType) {
+            const constraint2 = simplified === type.checkType ? getConstraintOfType(simplified) : simplified;
+            if (constraint2 && constraint2 !== type.checkType) {
               const instantiated = getConditionalTypeInstantiation(
                 type,
-                prependTypeMapping(type.root.checkType, constraint, type.mapper),
+                prependTypeMapping(type.root.checkType, constraint2, type.mapper),
                 /*forConstraint*/
                 true
               );
@@ -82963,12 +82963,12 @@ ${lanes.join("\n")}
           let hasDisjointDomainType = false;
           for (const t of types) {
             if (t.flags & 132644864) {
-              let constraint = getConstraintOfType(t);
-              while (constraint && constraint.flags & (524288 | 2097152 | 67108864)) {
-                constraint = getConstraintOfType(constraint);
+              let constraint2 = getConstraintOfType(t);
+              while (constraint2 && constraint2.flags & (524288 | 2097152 | 67108864)) {
+                constraint2 = getConstraintOfType(constraint2);
               }
-              if (constraint) {
-                constraints = append(constraints, constraint);
+              if (constraint2) {
+                constraints = append(constraints, constraint2);
                 if (targetIsUnion) {
                   constraints = append(constraints, t);
                 }
@@ -82999,8 +82999,8 @@ ${lanes.join("\n")}
         }
         function getBaseConstraintOfType(type) {
           if (type.flags & (117964800 | 402653184 | 4194304 | 8388608) || isGenericTupleType(type)) {
-            const constraint = getResolvedBaseConstraint(type);
-            return constraint !== noConstraintType && constraint !== circularConstraintType ? constraint : void 0;
+            const constraint2 = getResolvedBaseConstraint(type);
+            return constraint2 !== noConstraintType && constraint2 !== circularConstraintType ? constraint2 : void 0;
           }
           return type.flags & 2097152 ? stringNumberSymbolType : void 0;
         }
@@ -83058,8 +83058,8 @@ ${lanes.join("\n")}
           }
           function computeBaseConstraint(t) {
             if (t.flags & 524288) {
-              const constraint = getConstraintFromTypeParameter(t);
-              return t.isThisType || !constraint ? constraint : getBaseConstraint(constraint);
+              const constraint2 = getConstraintFromTypeParameter(t);
+              return t.isThisType || !constraint2 ? constraint2 : getBaseConstraint(constraint2);
             }
             if (t.flags & 402653184) {
               const types = t.types;
@@ -83100,8 +83100,8 @@ ${lanes.join("\n")}
               return constraints.length === types.length ? getTemplateLiteralType(t.texts, constraints) : stringType2;
             }
             if (t.flags & 8388608) {
-              const constraint = getBaseConstraint(t.type);
-              return constraint && constraint !== t.type ? getStringMappingType(t.symbol, constraint) : stringType2;
+              const constraint2 = getBaseConstraint(t.type);
+              return constraint2 && constraint2 !== t.type ? getStringMappingType(t.symbol, constraint2) : stringType2;
             }
             if (t.flags & 33554432) {
               if (isMappedTypeGenericIndexedAccess(t)) {
@@ -83113,16 +83113,16 @@ ${lanes.join("\n")}
               return baseIndexedAccess && getBaseConstraint(baseIndexedAccess);
             }
             if (t.flags & 67108864) {
-              const constraint = getConstraintFromConditionalType(t);
-              return constraint && getBaseConstraint(constraint);
+              const constraint2 = getConstraintFromConditionalType(t);
+              return constraint2 && getBaseConstraint(constraint2);
             }
             if (t.flags & 16777216) {
               return getBaseConstraint(getSubstitutionIntersection(t));
             }
             if (isGenericTupleType(t)) {
               const newElements = map(getElementTypes(t), (v, i) => {
-                const constraint = v.flags & 524288 && t.target.elementFlags[i] & 8 && getBaseConstraint(v) || v;
-                return constraint !== v && everyType(constraint, (c) => isArrayOrTupleType(c) && !isGenericTupleType(c)) ? constraint : v;
+                const constraint2 = v.flags & 524288 && t.target.elementFlags[i] & 8 && getBaseConstraint(v) || v;
+                return constraint2 !== v && everyType(constraint2, (c) => isArrayOrTupleType(c) && !isGenericTupleType(c)) ? constraint2 : v;
               });
               return createTupleType(newElements, t.target.elementFlags, t.target.readonly, t.target.labeledElementDeclarations);
             }
@@ -84240,9 +84240,9 @@ ${lanes.join("\n")}
                             return getEffectiveTypeArgumentAtIndex(typeReference, typeParameters, index2);
                           })
                         );
-                        const constraint = instantiateType(declaredConstraint, mapper);
-                        if (constraint !== typeParameter) {
-                          inferences = append(inferences, constraint);
+                        const constraint2 = instantiateType(declaredConstraint, mapper);
+                        if (constraint2 !== typeParameter) {
+                          inferences = append(inferences, constraint2);
                         }
                       }
                     }
@@ -84608,11 +84608,11 @@ ${lanes.join("\n")}
         function isNoInferType(type) {
           return !!(type.flags & 16777216 && type.constraint.flags & 2);
         }
-        function getSubstitutionType(baseType, constraint) {
-          return constraint.flags & 3 || constraint === baseType || baseType.flags & 1 ? baseType : getOrCreateSubstitutionType(baseType, constraint);
+        function getSubstitutionType(baseType, constraint2) {
+          return constraint2.flags & 3 || constraint2 === baseType || baseType.flags & 1 ? baseType : getOrCreateSubstitutionType(baseType, constraint2);
         }
-        function getOrCreateSubstitutionType(baseType, constraint) {
-          const id = `${getTypeId(baseType)}>${getTypeId(constraint)}`;
+        function getOrCreateSubstitutionType(baseType, constraint2) {
+          const id = `${getTypeId(baseType)}>${getTypeId(constraint2)}`;
           const cached2 = substitutionTypes.get(id);
           if (cached2) {
             return cached2;
@@ -84622,7 +84622,7 @@ ${lanes.join("\n")}
             /* Substitution */
           );
           result.baseType = baseType;
-          result.constraint = constraint;
+          result.constraint = constraint2;
           substitutionTypes.set(id, result);
           return result;
         }
@@ -84644,17 +84644,17 @@ ${lanes.join("\n")}
               covariant = !covariant;
             }
             if ((covariant || type.flags & 34078720) && parent2.kind === 195 && node2 === parent2.trueType) {
-              const constraint = getImpliedConstraint(type, parent2.checkType, parent2.extendsType);
-              if (constraint) {
-                constraints = append(constraints, constraint);
+              const constraint2 = getImpliedConstraint(type, parent2.checkType, parent2.extendsType);
+              if (constraint2) {
+                constraints = append(constraints, constraint2);
               }
             } else if (type.flags & 524288 && parent2.kind === 201 && !parent2.nameType && node2 === parent2.type) {
               const mappedType = getTypeFromTypeNode(parent2);
               if (getTypeParameterFromMappedType(mappedType) === getActualTypeVariable(type)) {
                 const typeParameter = getHomomorphicTypeVariable(mappedType);
                 if (typeParameter) {
-                  const constraint = getConstraintOfTypeParameter(typeParameter);
-                  if (constraint && everyType(constraint, isArrayOrTupleType)) {
+                  const constraint2 = getConstraintOfTypeParameter(typeParameter);
+                  if (constraint2 && everyType(constraint2, isArrayOrTupleType)) {
                     constraints = append(constraints, getUnionType([numberType2, numericStringType]));
                   }
                 }
@@ -85677,8 +85677,8 @@ ${lanes.join("\n")}
                 }
               }
             }
-            const constraint = getBaseConstraintOfType(typeVariable);
-            if (everyType(constraint, (t) => containsType(primitives, t))) {
+            const constraint2 = getBaseConstraintOfType(typeVariable);
+            if (everyType(constraint2, (t) => containsType(primitives, t))) {
               let i = types.length;
               while (i > 0) {
                 i--;
@@ -86047,13 +86047,13 @@ ${lanes.join("\n")}
             const typeVariable = typeSet[typeVarIndex];
             const primitiveType = typeSet[1 - typeVarIndex];
             if (typeVariable.flags & 34078720 && (primitiveType.flags & (12713980 | 131072) && !isGenericStringLikeType(primitiveType) || includes & 67108864)) {
-              const constraint = getBaseConstraintOfType(typeVariable);
-              if (constraint && everyType(constraint, (t) => !!(t.flags & (12713980 | 131072)) || isEmptyAnonymousObjectType(t))) {
-                if (isTypeStrictSubtypeOf(constraint, primitiveType)) {
+              const constraint2 = getBaseConstraintOfType(typeVariable);
+              if (constraint2 && everyType(constraint2, (t) => !!(t.flags & (12713980 | 131072)) || isEmptyAnonymousObjectType(t))) {
+                if (isTypeStrictSubtypeOf(constraint2, primitiveType)) {
                   return typeVariable;
                 }
-                if (!(constraint.flags & 134217728 && someType(constraint, (c) => isTypeStrictSubtypeOf(c, primitiveType)))) {
-                  if (!isTypeStrictSubtypeOf(primitiveType, constraint)) {
+                if (!(constraint2.flags & 134217728 && someType(constraint2, (c) => isTypeStrictSubtypeOf(c, primitiveType)))) {
+                  if (!isTypeStrictSubtypeOf(primitiveType, constraint2)) {
                     return neverType2;
                   }
                 }
@@ -86448,8 +86448,8 @@ ${lanes.join("\n")}
             return some(type.types, isJSLiteralType);
           }
           if (type.flags & 132644864) {
-            const constraint = getResolvedBaseConstraint(type);
-            return constraint !== type && isJSLiteralType(constraint);
+            const constraint2 = getResolvedBaseConstraint(type);
+            return constraint2 !== type && isJSLiteralType(constraint2);
           }
           return false;
         }
@@ -87889,12 +87889,12 @@ ${lanes.join("\n")}
           function instantiateConstituent(t) {
             if (t.flags & (3 | 117964800 | 1048576 | 268435456) && t !== wildcardType && !isErrorType(t)) {
               if (!type.declaration.nameType) {
-                let constraint;
+                let constraint2;
                 if (isArrayType(t) || t.flags & 1 && findResolutionCycleStartIndex(
                   typeVariable,
                   4
                   /* ImmediateBaseConstraint */
-                ) < 0 && (constraint = getConstraintOfTypeParameter(typeVariable)) && everyType(constraint, isArrayOrTupleType)) {
+                ) < 0 && (constraint2 = getConstraintOfTypeParameter(typeVariable)) && everyType(constraint2, isArrayOrTupleType)) {
                   return instantiateMappedArrayType(t, type, prependTypeMapping(typeVariable, t, mapper));
                 }
                 if (isTupleType(t)) {
@@ -89449,14 +89449,14 @@ ${lanes.join("\n")}
             }
             const targetFlags = target2.flags & 33554432 && !(source2.flags & 33554432) ? target2.objectType.flags : target2.flags;
             if (targetFlags & 524288 && target2 !== markerSuperTypeForCheck && target2 !== markerSubTypeForCheck) {
-              const constraint = getBaseConstraintOfType(target2);
+              const constraint2 = getBaseConstraintOfType(target2);
               let needsOriginalSource;
-              if (constraint && (isTypeAssignableTo(generalizedSource, constraint) || (needsOriginalSource = isTypeAssignableTo(source2, constraint)))) {
+              if (constraint2 && (isTypeAssignableTo(generalizedSource, constraint2) || (needsOriginalSource = isTypeAssignableTo(source2, constraint2)))) {
                 reportError(
                   Diagnostics._0_is_assignable_to_the_constraint_of_type_1_but_1_could_be_instantiated_with_a_different_subtype_of_constraint_2,
                   needsOriginalSource ? sourceType : generalizedSourceType,
                   targetType,
-                  typeToString(constraint)
+                  typeToString(constraint2)
                 );
               } else {
                 errorInfo = void 0;
@@ -90270,10 +90270,10 @@ ${lanes.join("\n")}
             let result2 = structuredTypeRelatedToWorker(source2, target2, reportErrors2, intersectionState, saveErrorInfo);
             if (relation !== identityRelation) {
               if (!result2 && (source2.flags & 268435456 || source2.flags & 524288 && target2.flags & 134217728)) {
-                const constraint = getEffectiveConstraintOfIntersection(source2.flags & 268435456 ? source2.types : [source2], !!(target2.flags & 134217728));
-                if (constraint && everyType(constraint, (c) => c !== source2)) {
+                const constraint2 = getEffectiveConstraintOfIntersection(source2.flags & 268435456 ? source2.types : [source2], !!(target2.flags & 134217728));
+                if (constraint2 && everyType(constraint2, (c) => c !== source2)) {
                   result2 = isRelatedTo(
-                    constraint,
+                    constraint2,
                     target2,
                     1,
                     /*reportErrors*/
@@ -90519,11 +90519,11 @@ ${lanes.join("\n")}
                 }
               }
               if (relation === comparableRelation && sourceFlags & 524288) {
-                let constraint = getConstraintOfTypeParameter(source2);
-                if (constraint) {
-                  while (constraint && someType(constraint, (c) => !!(c.flags & 524288))) {
+                let constraint2 = getConstraintOfTypeParameter(source2);
+                if (constraint2) {
+                  while (constraint2 && someType(constraint2, (c) => !!(c.flags & 524288))) {
                     if (result2 = isRelatedTo(
-                      constraint,
+                      constraint2,
                       target2,
                       1,
                       /*reportErrors*/
@@ -90531,7 +90531,7 @@ ${lanes.join("\n")}
                     )) {
                       return result2;
                     }
-                    constraint = getConstraintOfTypeParameter(constraint);
+                    constraint2 = getConstraintOfTypeParameter(constraint2);
                   }
                 }
                 return 0;
@@ -90554,10 +90554,10 @@ ${lanes.join("\n")}
                   return result2;
                 }
               } else {
-                const constraint = getSimplifiedTypeOrConstraint(targetType);
-                if (constraint) {
+                const constraint2 = getSimplifiedTypeOrConstraint(targetType);
+                if (constraint2) {
                   if (isRelatedTo(source2, getIndexType(
-                    constraint,
+                    constraint2,
                     target2.indexFlags | 4
                     /* NoReducibleCheck */
                   ), 2, reportErrors2) === -1) {
@@ -90597,14 +90597,14 @@ ${lanes.join("\n")}
                 const baseIndexType = getBaseConstraintOfType(indexType) || indexType;
                 if (!isGenericObjectType(baseObjectType) && !isGenericIndexType(baseIndexType)) {
                   const accessFlags = 4 | (baseObjectType !== objectType2 ? 2 : 0);
-                  const constraint = getIndexedAccessTypeOrUndefined(baseObjectType, baseIndexType, accessFlags);
-                  if (constraint) {
+                  const constraint2 = getIndexedAccessTypeOrUndefined(baseObjectType, baseIndexType, accessFlags);
+                  if (constraint2) {
                     if (reportErrors2 && originalErrorInfo) {
                       resetErrorInfo(saveErrorInfo);
                     }
                     if (result2 = isRelatedTo(
                       source2,
-                      constraint,
+                      constraint2,
                       2,
                       reportErrors2,
                       /*headMessage*/
@@ -90720,9 +90720,9 @@ ${lanes.join("\n")}
             }
             if (sourceFlags & 34078720) {
               if (!(sourceFlags & 33554432 && targetFlags & 33554432)) {
-                const constraint = getConstraintOfType(source2) || unknownType2;
+                const constraint2 = getConstraintOfType(source2) || unknownType2;
                 if (result2 = isRelatedTo(
-                  constraint,
+                  constraint2,
                   target2,
                   1,
                   /*reportErrors*/
@@ -90733,10 +90733,10 @@ ${lanes.join("\n")}
                 )) {
                   return result2;
                 } else if (result2 = isRelatedTo(
-                  getTypeWithThisArgument(constraint, source2),
+                  getTypeWithThisArgument(constraint2, source2),
                   target2,
                   1,
-                  reportErrors2 && constraint !== unknownType2 && !(targetFlags & sourceFlags & 524288),
+                  reportErrors2 && constraint2 !== unknownType2 && !(targetFlags & sourceFlags & 524288),
                   /*headMessage*/
                   void 0,
                   intersectionState
@@ -90767,8 +90767,8 @@ ${lanes.join("\n")}
               }
             } else if (sourceFlags & 4194304 && !(targetFlags & 1048576)) {
               if (!(targetFlags & 4194304)) {
-                const constraint = getBaseConstraintOfType(source2);
-                if (constraint && constraint !== source2 && (result2 = isRelatedTo(constraint, target2, 1, reportErrors2))) {
+                const constraint2 = getBaseConstraintOfType(source2);
+                if (constraint2 && constraint2 !== source2 && (result2 = isRelatedTo(constraint2, target2, 1, reportErrors2))) {
                   return result2;
                 }
               }
@@ -90781,8 +90781,8 @@ ${lanes.join("\n")}
                   return result2;
                 }
               } else {
-                const constraint = getBaseConstraintOfType(source2);
-                if (constraint && (result2 = isRelatedTo(constraint, target2, 1, reportErrors2))) {
+                const constraint2 = getBaseConstraintOfType(source2);
+                if (constraint2 && (result2 = isRelatedTo(constraint2, target2, 1, reportErrors2))) {
                   return result2;
                 }
               }
@@ -90882,9 +90882,9 @@ ${lanes.join("\n")}
                   return 0;
                 }
               } else if (isGenericTupleType(source2) && isTupleType(target2) && !isGenericTupleType(target2)) {
-                const constraint = getBaseConstraintOrType(source2);
-                if (constraint !== source2) {
-                  return isRelatedTo(constraint, target2, 1, reportErrors2);
+                const constraint2 = getBaseConstraintOrType(source2);
+                if (constraint2 !== source2) {
+                  return isRelatedTo(constraint2, target2, 1, reportErrors2);
                 }
               } else if ((relation === subtypeRelation || relation === strictSubtypeRelation) && isEmptyObjectType(target2) && getObjectFlags(target2) & 8192 && !isEmptyObjectType(source2)) {
                 return 0;
@@ -91740,9 +91740,9 @@ ${lanes.join("\n")}
             return !!forEach(type.types, typeCouldHaveTopLevelSingletonTypes);
           }
           if (type.flags & 132644864) {
-            const constraint = getConstraintOfType(type);
-            if (constraint && constraint !== type) {
-              return typeCouldHaveTopLevelSingletonTypes(constraint);
+            const constraint2 = getConstraintOfType(type);
+            if (constraint2 && constraint2 !== type) {
+              return typeCouldHaveTopLevelSingletonTypes(constraint2);
             }
           }
           return isUnitType(type) || !!(type.flags & 4194304) || !!(type.flags & 8388608);
@@ -92948,31 +92948,31 @@ ${lanes.join("\n")}
             indexInfos
           );
         }
-        function inferTypeForHomomorphicMappedType(source, target, constraint) {
-          const cacheKey = source.id + "," + target.id + "," + constraint.id;
+        function inferTypeForHomomorphicMappedType(source, target, constraint2) {
+          const cacheKey = source.id + "," + target.id + "," + constraint2.id;
           if (reverseHomomorphicMappedCache.has(cacheKey)) {
             return reverseHomomorphicMappedCache.get(cacheKey);
           }
-          const type = createReverseMappedType(source, target, constraint);
+          const type = createReverseMappedType(source, target, constraint2);
           reverseHomomorphicMappedCache.set(cacheKey, type);
           return type;
         }
         function isPartiallyInferableType(type) {
           return !(getObjectFlags(type) & 262144) || isObjectLiteralType2(type) && some(getPropertiesOfType(type), (prop) => isPartiallyInferableType(getTypeOfSymbol(prop))) || isTupleType(type) && some(getElementTypes(type), isPartiallyInferableType);
         }
-        function createReverseMappedType(source, target, constraint) {
+        function createReverseMappedType(source, target, constraint2) {
           if (!(getIndexInfoOfType(source, stringType2) || getPropertiesOfType(source).length !== 0 && isPartiallyInferableType(source))) {
             return void 0;
           }
           if (isArrayType(source)) {
-            const elementType = inferReverseMappedType(getTypeArguments(source)[0], target, constraint);
+            const elementType = inferReverseMappedType(getTypeArguments(source)[0], target, constraint2);
             if (!elementType) {
               return void 0;
             }
             return createArrayType(elementType, isReadonlyArrayType(source));
           }
           if (isTupleType(source)) {
-            const elementTypes = map(getElementTypes(source), (t) => inferReverseMappedType(t, target, constraint));
+            const elementTypes = map(getElementTypes(source), (t) => inferReverseMappedType(t, target, constraint2));
             if (!every(elementTypes, (t) => !!t)) {
               return void 0;
             }
@@ -92986,7 +92986,7 @@ ${lanes.join("\n")}
           );
           reversed.source = source;
           reversed.mappedType = target;
-          reversed.constraintType = constraint;
+          reversed.constraintType = constraint2;
           return reversed;
         }
         function getTypeOfReverseMappedSymbol(symbol) {
@@ -92996,15 +92996,15 @@ ${lanes.join("\n")}
           }
           return links.type;
         }
-        function inferReverseMappedTypeWorker(sourceType, target, constraint) {
-          const typeParameter = getIndexedAccessType(constraint.type, getTypeParameterFromMappedType(target));
+        function inferReverseMappedTypeWorker(sourceType, target, constraint2) {
+          const typeParameter = getIndexedAccessType(constraint2.type, getTypeParameterFromMappedType(target));
           const templateType = getTemplateTypeFromMappedType(target);
           const inference = createInferenceInfo(typeParameter);
           inferTypes([inference], sourceType, templateType);
           return getWidenedType(getTypeFromInference(inference) || unknownType2);
         }
-        function inferReverseMappedType(source, target, constraint) {
-          const cacheKey = source.id + "," + target.id + "," + constraint.id;
+        function inferReverseMappedType(source, target, constraint2) {
+          const cacheKey = source.id + "," + target.id + "," + constraint2.id;
           if (reverseMappedCache.has(cacheKey)) {
             return reverseMappedCache.get(cacheKey) || unknownType2;
           }
@@ -93015,7 +93015,7 @@ ${lanes.join("\n")}
           if (isDeeplyNestedType(target, reverseMappedTargetStack, reverseMappedTargetStack.length, 2)) reverseExpandingFlags |= 2;
           let type;
           if (reverseExpandingFlags !== 3) {
-            type = inferReverseMappedTypeWorker(source, target, constraint);
+            type = inferReverseMappedTypeWorker(source, target, constraint2);
           }
           reverseMappedSourceStack.pop();
           reverseMappedTargetStack.pop();
@@ -93633,9 +93633,9 @@ ${lanes.join("\n")}
                 const target2 = types[i];
                 if (source2.flags & 1024 && target2.flags & 34078720) {
                   const inferenceContext = getInferenceInfoForType(target2);
-                  const constraint = inferenceContext ? getBaseConstraintOfType(inferenceContext.typeParameter) : void 0;
-                  if (constraint && !isTypeAny(constraint)) {
-                    const constraintTypes = constraint.flags & 134217728 ? constraint.types : [constraint];
+                  const constraint2 = inferenceContext ? getBaseConstraintOfType(inferenceContext.typeParameter) : void 0;
+                  if (constraint2 && !isTypeAny(constraint2)) {
+                    const constraintTypes = constraint2.flags & 134217728 ? constraint2.types : [constraint2];
                     let allTypeFlags = reduceLeft(constraintTypes, (flags2, t) => flags2 | t.flags, 0);
                     if (!(allTypeFlags & 32)) {
                       const str = source2.value;
@@ -93729,17 +93729,17 @@ ${lanes.join("\n")}
                         }
                       } else if (elementFlags[startLength] & 8 && elementFlags[startLength + 1] & 4) {
                         const param = (_a3 = getInferenceInfoForType(elementTypes[startLength])) == null ? void 0 : _a3.typeParameter;
-                        const constraint = param && getBaseConstraintOfType(param);
-                        if (constraint && isTupleType(constraint) && !(constraint.target.combinedFlags & 12)) {
-                          const impliedArity = constraint.target.fixedLength;
+                        const constraint2 = param && getBaseConstraintOfType(param);
+                        if (constraint2 && isTupleType(constraint2) && !(constraint2.target.combinedFlags & 12)) {
+                          const impliedArity = constraint2.target.fixedLength;
                           inferFromTypes(sliceTupleType(source, startLength, sourceArity - (startLength + impliedArity)), elementTypes[startLength]);
                           inferFromTypes(getElementTypeOfSliceOfTupleType(source, startLength + impliedArity, endLength), elementTypes[startLength + 1]);
                         }
                       } else if (elementFlags[startLength] & 4 && elementFlags[startLength + 1] & 8) {
                         const param = (_b = getInferenceInfoForType(elementTypes[startLength + 1])) == null ? void 0 : _b.typeParameter;
-                        const constraint = param && getBaseConstraintOfType(param);
-                        if (constraint && isTupleType(constraint) && !(constraint.target.combinedFlags & 12)) {
-                          const impliedArity = constraint.target.fixedLength;
+                        const constraint2 = param && getBaseConstraintOfType(param);
+                        if (constraint2 && isTupleType(constraint2) && !(constraint2.target.combinedFlags & 12)) {
+                          const impliedArity = constraint2.target.fixedLength;
                           const endIndex = sourceArity - getEndElementCount(
                             target.target,
                             3
@@ -93869,9 +93869,9 @@ ${lanes.join("\n")}
           return !!(s.flags & 1048576 && t.flags & 1048576 && s.symbol && s.symbol === t.symbol || s.aliasSymbol && s.aliasTypeArguments && s.aliasSymbol === t.aliasSymbol);
         }
         function hasPrimitiveConstraint(type) {
-          const constraint = getConstraintOfTypeParameter(type);
-          return !!constraint && maybeTypeOfKind(
-            constraint.flags & 67108864 ? getDefaultConstraintOfConditionalType(constraint) : constraint,
+          const constraint2 = getConstraintOfTypeParameter(type);
+          return !!constraint2 && maybeTypeOfKind(
+            constraint2.flags & 67108864 ? getDefaultConstraintOfConditionalType(constraint2) : constraint2,
             12713980 | 2097152 | 4194304 | 8388608
             /* StringMapping */
           );
@@ -93935,9 +93935,9 @@ ${lanes.join("\n")}
               inferredType = getTypeFromInference(inference);
             }
             inference.inferredType = inferredType || getDefaultTypeArgumentType(!!(context.flags & 2));
-            const constraint = getConstraintOfTypeParameter(inference.typeParameter);
-            if (constraint) {
-              const instantiatedConstraint = instantiateType(constraint, context.nonFixingMapper);
+            const constraint2 = getConstraintOfTypeParameter(inference.typeParameter);
+            if (constraint2) {
+              const instantiatedConstraint = instantiateType(constraint2, context.nonFixingMapper);
               if (inferredType) {
                 const constraintWithThis = getTypeWithThisArgument(instantiatedConstraint, inferredType);
                 if (!context.compareTypes(inferredType, constraintWithThis)) {
@@ -98043,13 +98043,13 @@ ${lanes.join("\n")}
             /* Type */
           ) >= 0);
         }
-        function isExcludedMappedPropertyName(constraint, propertyNameType) {
-          if (constraint.flags & 67108864) {
-            const type = constraint;
+        function isExcludedMappedPropertyName(constraint2, propertyNameType) {
+          if (constraint2.flags & 67108864) {
+            const type = constraint2;
             return !!(getReducedType(getTrueTypeFromConditionalType(type)).flags & 262144) && getActualTypeVariable(getFalseTypeFromConditionalType(type)) === getActualTypeVariable(type.checkType) && isTypeAssignableTo(propertyNameType, type.extendsType);
           }
-          if (constraint.flags & 268435456) {
-            return some(constraint.types, (t) => isExcludedMappedPropertyName(t, propertyNameType));
+          if (constraint2.flags & 268435456) {
+            return some(constraint2.types, (t) => isExcludedMappedPropertyName(t, propertyNameType));
           }
           return false;
         }
@@ -98109,11 +98109,11 @@ ${lanes.join("\n")}
         }
         function getIndexedMappedTypeSubstitutedTypeOfContextualType(type, name2, nameType) {
           const propertyNameType = nameType || getStringLiteralType(unescapeLeadingUnderscores(name2));
-          const constraint = getConstraintTypeFromMappedType(type);
-          if (type.nameType && isExcludedMappedPropertyName(type.nameType, propertyNameType) || isExcludedMappedPropertyName(constraint, propertyNameType)) {
+          const constraint2 = getConstraintTypeFromMappedType(type);
+          if (type.nameType && isExcludedMappedPropertyName(type.nameType, propertyNameType) || isExcludedMappedPropertyName(constraint2, propertyNameType)) {
             return;
           }
-          const constraintOfConstraint = getBaseConstraintOfType(constraint) || constraint;
+          const constraintOfConstraint = getBaseConstraintOfType(constraint2) || constraint2;
           if (!isTypeAssignableTo(propertyNameType, constraintOfConstraint)) {
             return;
           }
@@ -101214,8 +101214,8 @@ ${lanes.join("\n")}
           let mapper;
           for (let i = 0; i < typeArgumentNodes.length; i++) {
             Debug.assert(typeParameters[i] !== void 0, "Should not call checkTypeArguments with too many type arguments");
-            const constraint = getConstraintOfTypeParameter(typeParameters[i]);
-            if (constraint) {
+            const constraint2 = getConstraintOfTypeParameter(typeParameters[i]);
+            if (constraint2) {
               const errorInfo = reportErrors2 && headMessage ? (() => chainDiagnosticMessages(
                 /*details*/
                 void 0,
@@ -101228,7 +101228,7 @@ ${lanes.join("\n")}
               const typeArgument = typeArgumentTypes[i];
               if (!checkTypeAssignableTo(
                 typeArgument,
-                getTypeWithThisArgument(instantiateType(constraint, mapper), typeArgument),
+                getTypeWithThisArgument(instantiateType(constraint2, mapper), typeArgument),
                 reportErrors2 ? typeArgumentNodes[i] : void 0,
                 typeArgumentHeadMessage,
                 errorInfo
@@ -103362,10 +103362,10 @@ ${lanes.join("\n")}
                   return result3;
                 }
               } else if (type2.flags & 117964800) {
-                const constraint = getBaseConstraintOfType(type2);
-                if (constraint) {
-                  const instantiated = getInstantiatedTypePart(constraint);
-                  if (instantiated !== constraint) {
+                const constraint2 = getBaseConstraintOfType(type2);
+                if (constraint2) {
+                  const instantiated = getInstantiatedTypePart(constraint2);
+                  if (instantiated !== constraint2) {
                     return instantiated;
                   }
                 }
@@ -106322,9 +106322,9 @@ ${lanes.join("\n")}
               return some(types, (t) => isLiteralOfContextualType(candidateType, t));
             }
             if (contextualType.flags & 117964800) {
-              const constraint = getBaseConstraintOfType(contextualType) || unknownType2;
+              const constraint2 = getBaseConstraintOfType(contextualType) || unknownType2;
               return maybeTypeOfKind(
-                constraint,
+                constraint2,
                 32
                 /* String */
               ) && maybeTypeOfKind(
@@ -106332,7 +106332,7 @@ ${lanes.join("\n")}
                 1024
                 /* StringLiteral */
               ) || maybeTypeOfKind(
-                constraint,
+                constraint2,
                 64
                 /* Number */
               ) && maybeTypeOfKind(
@@ -106340,7 +106340,7 @@ ${lanes.join("\n")}
                 2048
                 /* NumberLiteral */
               ) || maybeTypeOfKind(
-                constraint,
+                constraint2,
                 128
                 /* BigInt */
               ) && maybeTypeOfKind(
@@ -106348,14 +106348,14 @@ ${lanes.join("\n")}
                 4096
                 /* BigIntLiteral */
               ) || maybeTypeOfKind(
-                constraint,
+                constraint2,
                 512
                 /* ESSymbol */
               ) && maybeTypeOfKind(
                 candidateType,
                 16384
                 /* UniqueESSymbol */
-              ) || isLiteralOfContextualType(candidateType, constraint);
+              ) || isLiteralOfContextualType(candidateType, constraint2);
             }
             return !!(contextualType.flags & (1024 | 2097152 | 4194304 | 8388608) && maybeTypeOfKind(
               candidateType,
@@ -107410,15 +107410,15 @@ ${lanes.join("\n")}
           let mapper;
           let result = true;
           for (let i = 0; i < typeParameters.length; i++) {
-            const constraint = getConstraintOfTypeParameter(typeParameters[i]);
-            if (constraint) {
+            const constraint2 = getConstraintOfTypeParameter(typeParameters[i]);
+            if (constraint2) {
               if (!typeArguments) {
                 typeArguments = getEffectiveTypeArguments2(node2, typeParameters);
                 mapper = createTypeMapper(typeParameters, typeArguments);
               }
               result = result && checkTypeAssignableTo(
                 typeArguments[i],
-                instantiateType(constraint, mapper),
+                instantiateType(constraint2, mapper),
                 node2.typeArguments[i],
                 Diagnostics.Type_0_does_not_satisfy_the_constraint_1
               );
@@ -107565,9 +107565,9 @@ ${lanes.join("\n")}
               const typeParameters = getTypeParametersForTypeReferenceOrImport(node2.parent);
               if (!typeParameters) return void 0;
               const relevantTypeParameter = typeParameters[typeArgumentPosition];
-              const constraint = getConstraintOfTypeParameter(relevantTypeParameter);
-              return constraint && instantiateType(
-                constraint,
+              const constraint2 = getConstraintOfTypeParameter(relevantTypeParameter);
+              return constraint2 && instantiateType(
+                constraint2,
                 createTypeMapper(typeParameters, getEffectiveTypeArguments2(node2.parent, typeParameters))
               );
             }
@@ -110833,8 +110833,8 @@ ${lanes.join("\n")}
               if (source.name.escapedText !== target.symbol.escapedName) {
                 return false;
               }
-              const constraint = getEffectiveConstraintOfTypeParameter(source);
-              const sourceConstraint = constraint && getTypeFromTypeNode(constraint);
+              const constraint2 = getEffectiveConstraintOfTypeParameter(source);
+              const sourceConstraint = constraint2 && getTypeFromTypeNode(constraint2);
               const targetConstraint = getConstraintOfTypeParameter(target);
               if (sourceConstraint && targetConstraint && !isTypeIdenticalTo(sourceConstraint, targetConstraint)) {
                 return false;
@@ -172522,7 +172522,7 @@ interface Symbol {
         );
         const templates = [];
         forEach(typeParameters, (typeParameter) => {
-          const constraint = getEffectiveConstraintOfTypeParameter(typeParameter);
+          const constraint2 = getEffectiveConstraintOfTypeParameter(typeParameter);
           const parameter = factory.createTypeParameterDeclaration(
             /*modifiers*/
             void 0,
@@ -172530,7 +172530,7 @@ interface Symbol {
           );
           const template = factory.createJSDocTemplateTag(
             factory.createIdentifier("template"),
-            constraint && cast(constraint, isJSDocTypeExpression),
+            constraint2 && cast(constraint2, isJSDocTypeExpression),
             [parameter]
           );
           templates.push(template);
@@ -177844,9 +177844,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         getTypeParameterAtPosition(pos) {
           const type = this.checker.getParameterType(this, pos);
           if (type.isIndexType() && isThisTypeParameter(type.type)) {
-            const constraint = type.type.getConstraint();
-            if (constraint) {
-              return this.checker.getIndexType(constraint);
+            const constraint2 = type.type.getConstraint();
+            if (constraint2) {
+              return this.checker.getIndexType(constraint2);
             }
           }
           return type;
@@ -183833,9 +183833,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           if (!info) {
             return void 0;
           }
-          const { name: name2, constraint } = info;
+          const { name: name2, constraint: constraint2 } = info;
           const changes = ts_textChanges_exports.ChangeTracker.with(context, (t) => doChange13(t, sourceFile4, info));
-          return [createCodeFixAction(fixId16, changes, [Diagnostics.Convert_0_to_1_in_0, constraint, name2], fixId16, Diagnostics.Convert_all_type_literals_to_mapped_type)];
+          return [createCodeFixAction(fixId16, changes, [Diagnostics.Convert_0_to_1_in_0, constraint2, name2], fixId16, Diagnostics.Convert_all_type_literals_to_mapped_type)];
         },
         fixIds: [fixId16],
         getAllCodeActions: (context) => codeFixAll(context, errorCodes17, (changes, diag2) => {
@@ -183859,7 +183859,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return void 0;
       }
-      function doChange13(changes, sourceFile4, { container, typeNode, constraint, name: name2 }) {
+      function doChange13(changes, sourceFile4, { container, typeNode, constraint: constraint2, name: name2 }) {
         changes.replaceNode(
           sourceFile4,
           container,
@@ -183870,7 +183870,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               /*modifiers*/
               void 0,
               name2,
-              factory.createTypeReferenceNode(constraint)
+              factory.createTypeReferenceNode(constraint2)
             ),
             /*nameType*/
             void 0,
@@ -185657,16 +185657,16 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           if (isMappedTypeNode(declaration.parent)) return;
           const token = getTokenAtPosition(sourceFile4, span.start);
           const checker = program.getTypeChecker();
-          const constraint = tryGetConstraintType(checker, token) || tryGetConstraintFromDiagnosticMessage(related.messageText);
-          return { constraint, declaration, token };
+          const constraint2 = tryGetConstraintType(checker, token) || tryGetConstraintFromDiagnosticMessage(related.messageText);
+          return { constraint: constraint2, declaration, token };
         }
         return void 0;
       }
       function addMissingConstraint(changes, program, preferences, host, sourceFile4, info) {
-        const { declaration, constraint } = info;
+        const { declaration, constraint: constraint2 } = info;
         const checker = program.getTypeChecker();
-        if (isString(constraint)) {
-          changes.insertText(sourceFile4, declaration.name.end, ` extends ${constraint}`);
+        if (isString(constraint2)) {
+          changes.insertText(sourceFile4, declaration.name.end, ` extends ${constraint2}`);
         } else {
           const scriptTarget = getEmitScriptTarget(program.getCompilerOptions());
           const tracker = getNoopSymbolTrackerWithResolver({ program, host });
@@ -185674,7 +185674,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           const typeNode = typeToAutoImportableTypeNode(
             checker,
             importAdder,
-            constraint,
+            constraint2,
             /*contextNode*/
             void 0,
             scriptTarget,
@@ -185698,8 +185698,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
       }
       function tryGetConstraintFromDiagnosticMessage(messageText) {
-        const [, constraint] = flattenDiagnosticMessageText3(messageText, "\n", 0).match(/`extends (.*)`/) || [];
-        return constraint;
+        const [, constraint2] = flattenDiagnosticMessageText3(messageText, "\n", 0).match(/`extends (.*)`/) || [];
+        return constraint2;
       }
       function tryGetConstraintType(checker, node2) {
         if (isTypeNode(node2.parent)) {
@@ -191131,12 +191131,12 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         if (importAdder) {
           if (typeParameters) {
             const newTypeParameters = sameMap(typeParameters, (typeParameterDecl) => {
-              let constraint = typeParameterDecl.constraint;
+              let constraint2 = typeParameterDecl.constraint;
               let defaultType = typeParameterDecl.default;
-              if (constraint) {
-                const importableReference = tryGetAutoImportableReferenceFromTypeNode(constraint, scriptTarget);
+              if (constraint2) {
+                const importableReference = tryGetAutoImportableReferenceFromTypeNode(constraint2, scriptTarget);
                 if (importableReference) {
-                  constraint = importableReference.typeNode;
+                  constraint2 = importableReference.typeNode;
                   importSymbols(importAdder, importableReference.symbols);
                 }
               }
@@ -191151,7 +191151,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
                 typeParameterDecl,
                 typeParameterDecl.modifiers,
                 typeParameterDecl.name,
-                constraint,
+                constraint2,
                 defaultType
               );
             });
@@ -196680,8 +196680,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function getConstraintOfTypeArgumentProperty(node2, checker) {
         if (!node2) return void 0;
         if (isTypeNode(node2)) {
-          const constraint = checker.getTypeArgumentConstraint(node2);
-          if (constraint) return constraint;
+          const constraint2 = checker.getTypeArgumentConstraint(node2);
+          if (constraint2) return constraint2;
         }
         const t = getConstraintOfTypeArgumentProperty(node2.parent, checker);
         if (!t) return void 0;
@@ -234512,7 +234512,7 @@ dist
           mcpServers: {
             "srijika-project": {
               command: "npx",
-              args: ["-y", "@srijika/mcp-server@0.8.0", "--project", "."],
+              args: ["-y", "@srijika/mcp-server@0.9.0", "--project", "."],
               cwd: "."
             }
           }
@@ -234522,7 +234522,7 @@ dist
             "srijika-project": {
               type: "stdio",
               command: "npx",
-              args: ["-y", "@srijika/mcp-server@0.8.0", "--project", "${workspaceFolder}"]
+              args: ["-y", "@srijika/mcp-server@0.9.0", "--project", "${workspaceFolder}"]
             }
           }
         }),
@@ -234741,7 +234741,7 @@ Studio later requires no migration: open this same project folder.
           scripts: {
             dev: "vite",
             "validate:srijika": "node scripts/srijika-validate.mjs",
-            "mcp:srijika": "npx -y @srijika/mcp-server@0.8.0 --project .",
+            "mcp:srijika": "npx -y @srijika/mcp-server@0.9.0 --project .",
             build: "pnpm run validate:srijika && tsc -p tsconfig.json && vite build",
             preview: "vite preview",
             typecheck: "pnpm run validate:srijika && tsc -p tsconfig.json"
@@ -252348,9 +252348,9 @@ function foldObjects(members2) {
   } else {
     const constraints = [];
     for (const object3 of objects) {
-      const constraint = undeclaredConstraint(object3);
-      if (constraint && !constraints.some((seen) => JSON.stringify(seen) === JSON.stringify(constraint)))
-        constraints.push(constraint);
+      const constraint2 = undeclaredConstraint(object3);
+      if (constraint2 && !constraints.some((seen) => JSON.stringify(seen) === JSON.stringify(constraint2)))
+        constraints.push(constraint2);
     }
     if (constraints.length === 1)
       folded.additionalProperties = constraints[0];
@@ -265630,6 +265630,15 @@ init_project_filesystem();
 // packages/developer-engine/src/backend/database.ts
 init_project_filesystem();
 
+// packages/developer-engine/src/backend/sqlite-plan.ts
+var uuidDefault = [
+  "hex(randomblob(4))",
+  "hex(randomblob(2))",
+  "'4' || substr(hex(randomblob(2)), 2)",
+  "substr('89ab', (random() & 3) + 1, 1) || substr(hex(randomblob(2)), 2)",
+  "hex(randomblob(6))"
+].join(" || '-' || ");
+
 // packages/developer-engine/src/backend/migrations.ts
 async function readMigrations(root) {
   const fs = await SrijikaProjectFileSystem.open(root);
@@ -265645,7 +265654,20 @@ async function readMigrations(root) {
     const { source: sql } = await fs.readText(dir + "/up.sql", 2 * 1024 * 1024);
     const schema = JSON.parse(json2);
     const checksum = createHash4("sha256").update(json2).update("\0").update(sql).digest("hex");
-    migrations.push({ id: e.name, schema, sql, checksum });
+    const sqlitePath = dir + "/sqlite.sql";
+    const sqlite = await fs.isRegularFile(sqlitePath) ? (await fs.readText(sqlitePath, 2 * 1024 * 1024)).source : void 0;
+    migrations.push({
+      id: e.name,
+      schema,
+      sql,
+      checksum,
+      ...sqlite !== void 0 && {
+        sqlite: {
+          sql: sqlite,
+          checksum: createHash4("sha256").update(checksum).update("\0").update(sqlite).digest("hex")
+        }
+      }
+    });
   }
   return migrations;
 }
