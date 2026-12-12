@@ -118,3 +118,19 @@ boolean `owner`. Changing a role replaces its permissions for all members.
 Use the exported `Permission` and `Grant` types from the owned policy file
 to build a custom matrix. An external identity's stable ID must map to an
 active account, or supply a custom `authorize` callback to `createModules`.
+
+## Activity history
+
+`srijika add audit` includes roles. The router records successful module
+POSTs with a target in the same transaction. Store only an actor ID, event
+name, subject ID, UTC timestamp and correlation ID. Pass opaque identifiers
+to `record(db, actor, event, subject, correlation)` in a custom action.
+Reuse the correlation ID to deduplicate retries. Keep credentials, session
+values and request bodies out of all five fields.
+
+Require `audit.read` globally for `GET audit/list?event=roles.assign`,
+`GET audit/export` or the optional `/modules/audit` page. Filter by actor,
+event, subject or correlation to see the latest 1,000 matching rows.
+The export is a JSON download with the same allowlist. To retain only the
+last 90 days, review and back up the timeline, then POST `{"days":90}`
+to `audit/purge` with global `audit.purge`. This deletion is permanent.

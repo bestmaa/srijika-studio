@@ -1,9 +1,10 @@
+import { pathToFileURL } from 'node:url';
 import { appendFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
-import { initializeBackend } from '../src/backend/database.js';
+import { initializeBackend, type SqlConnection } from '../src/backend/database.js';
 import { planBackendMigration, runBackendMigrations } from '../src/backend/migrations.js';
 import { createBackendHttpApp, loadRuntimeBindings } from '../src/backend/http.js';
 import { inspectBackend } from '../src/backend/compiler.js';
@@ -197,6 +198,58 @@ it('uses the same permission matrix for role changes and department reassignment
     ]);
     await call('auth/active', { username: 'staff', active: false });
     expect((await send('roles/matrix', worker)).status).toBe(401);
+  } finally {
+    await api.close();
+  }
+}, 30000);
+
+it('records committed changes, excludes failed writes and payloads, scopes exports and limits retention', async () => {
+  const { api, owner, worker, send, call, root, server } = await start('audit');
+  try {
+    const op = 'roles/department';
+    const data = { name: 'front-desk' };
+    await call(op, data);
+    expect((await send(op, owner, data)).status).toBe(409);
+    expect((await send('audit/list', worker)).status).toBe(403);
+    expect((await send('audit/export', worker)).status).toBe(403);
+    expect(await call<Result[]>('audit/list?event=roles.department')).toHaveLength(1);
+    const events = await (await send('audit/export', owner)).text();
+    expect(events).not.toMatch(/password|setupValue|verifier|front-desk|cookie/);
+    const { record } = (await import(
+      pathToFileURL(join(root, 'src/shared/modules/audit/events.ts')).href
+    )) as {
+      record: (
+        db: SqlConnection,
+        actor: string,
+        event: string,
+        subject: string,
+        key: string,
+      ) => Promise<void>;
+    };
+    const previous = server.modules!;
+    server.modules = async (_request, db) => {
+      const insert = () => record(db as SqlConnection, 'manager', 'manual', 'receipt', 'job-1');
+      await insert();
+      await insert();
+      await db.query('UPDATE srijika_data_activity SET created=$1 WHERE correlation=$2', [
+        '2000-01-01T00:00:00Z',
+        'job-1',
+      ]);
+      return Response.json(null, { status: _request.url.endsWith('rollback') ? 409 : 200 });
+    };
+    expect((await send('audit/rollback', owner, {})).status).toBe(409);
+    const handler = server.modules;
+    server.modules = previous;
+    expect(await call<Result[]>('audit/list?event=manual')).toHaveLength(0);
+    server.modules = handler;
+    expect((await send('audit/commit', owner, {})).status).toBe(200);
+    server.modules = previous;
+    expect(await call<Result[]>('audit/list?event=manual')).toHaveLength(1);
+
+    expect((await send('audit/purge', owner, { days: 0 })).status).toBe(400);
+    await call('audit/purge', { days: 1 });
+    expect(await call<Result[]>('audit/list?event=audit.purge')).toHaveLength(1);
+    expect(await call<Result[]>('audit/list?event=manual')).toHaveLength(0);
   } finally {
     await api.close();
   }
