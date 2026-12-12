@@ -61,7 +61,12 @@
     "onView:srijika.structure",
     "onView:srijika.migration",
     "onCommand:srijika.openBackendImpact",
-    "onCommand:srijika.editBackendOperation"
+    "onCommand:srijika.editBackendOperation",
+    "workspaceContains:**/srijika.browser.json",
+    "workspaceContains:srijika.workspace.json",
+    "onCommand:srijika.chooseCheckProfile",
+    "onCommand:srijika.focusContext",
+    "onCommand:srijika.previewModule"
   ],
   "contributes": {
     "commands": [
@@ -163,6 +168,21 @@
       {
         "command": "srijika.editBackendOperation",
         "title": "Srijika: Edit Backend Operation",
+        "category": "Srijika"
+      },
+      {
+        "command": "srijika.chooseCheckProfile",
+        "title": "Srijika: Choose Check Profile",
+        "category": "Srijika"
+      },
+      {
+        "command": "srijika.focusContext",
+        "title": "Srijika: Focus Change Context",
+        "category": "Srijika"
+      },
+      {
+        "command": "srijika.previewModule",
+        "title": "Srijika: Preview Module Changes",
         "category": "Srijika"
       }
     ],
@@ -302,6 +322,17 @@
           ],
           "default": "lan",
           "description": "Expo Go phone connection. Choose tunnel for WSL or blocked LAN access."
+        },
+        "srijika.checkProfile": {
+          "type": "string",
+          "enum": [
+            "all",
+            "code",
+            "visual"
+          ],
+          "default": "all",
+          "scope": "resource",
+          "description": "React checks for this folder. Browser, native and backend projects use their own checks."
         }
       }
     }

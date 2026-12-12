@@ -54,7 +54,7 @@ export async function run(): Promise<void> {
     'unsaved Native diagnostic',
   );
   assert.equal(
-    findings(uiUri).some((diagnostic) => diagnostic.source === 'Srijika'),
+    findings(uiUri).some((diagnostic) => diagnostic.source === 'Srijika Visual'),
     false,
     'Web compiler diagnosed Native source',
   );
@@ -113,7 +113,7 @@ export async function run(): Promise<void> {
     'Native profile failure',
   );
   assert.equal(
-    findings(uiUri).some((diagnostic) => diagnostic.source === 'Srijika'),
+    findings(uiUri).some((diagnostic) => diagnostic.source === 'Srijika Visual'),
     false,
     'Invalid Native profile fell back to web compiler',
   );
@@ -139,6 +139,22 @@ export async function run(): Promise<void> {
     false,
   );
 
+  const commands = await vscode.commands.getCommands(true);
+  for (const name of ['focusContext', 'previewModule', 'chooseCheckProfile'])
+    assert.ok(commands.includes('srijika.' + name), 'Missing editor command ' + name);
+  const config = vscode.workspace.getConfiguration('srijika', nextUri);
+  const boundary = () =>
+    findings(nextUri).some(
+      (diagnostic) => diagnostic.source === 'Srijika Visual' && diagnostic.code === 'SRIJIKA5004',
+    );
+  assert.ok(boundary(), 'Expected a visual diagnostic at the Next boundary');
+  await config.update('checkProfile', 'code', vscode.ConfigurationTarget.WorkspaceFolder);
+  await waitFor(() => !boundary(), 'code profile hides visual diagnostics');
+  assert.equal(vscode.workspace.getConfiguration('srijika', webUri).get('checkProfile'), 'all');
+  await config.update('checkProfile', 'visual', vscode.ConfigurationTarget.WorkspaceFolder);
+  await waitFor(boundary, 'visual profile restores diagnostics');
+  await config.update('checkProfile', undefined, vscode.ConfigurationTarget.WorkspaceFolder);
+
   const report = {
     status: 'passed',
     checks: [
@@ -150,6 +166,8 @@ export async function run(): Promise<void> {
       'invalid Native profile isolation',
       'React compiler',
       'Next server boundary',
+      'Context and module command registration',
+      'Folder-specific profile switching',
     ],
   };
   const reportPath =

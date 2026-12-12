@@ -44,6 +44,8 @@ import {
   type SrijikaOwnershipCreationPlan,
 } from './ownership-creation';
 import { upgradedSrijikaPortableValidator } from './portable-validator-sync';
+import { selectedChecks, chooseCheckProfile } from './check-profile';
+import { registerProjectContext } from './project-context';
 import { registerBackendDiagnostics } from './backend-diagnostics';
 import { editBackendOperation } from './backend-edit';
 import { openBackendImpact } from './backend-impact-view';
@@ -59,7 +61,7 @@ import {
   openSafeSrijikaWorkspace,
 } from './safe-workspace-files';
 
-const DIAGNOSTIC_SOURCE = 'Srijika';
+const DIAGNOSTIC_SOURCE = 'Srijika Visual';
 const ARCHITECTURE_DIAGNOSTIC_SOURCE = 'Srijika Architecture';
 const UI_FILE_SUFFIX = '.ui.tsx';
 const MAX_ARCHITECTURE_CONFIG_BYTES = 64 * 1024;
@@ -483,7 +485,8 @@ export function activate(context: vscode.ExtensionContext): void {
         entry: authoritativeEntry,
         ...(adoption ? { adoption } : {}),
       });
-      const diagnostics = architectureResult.diagnostics;
+      const profile = selectedChecks(folder.uri);
+      const diagnostics = profile.code ? architectureResult.diagnostics : [];
       if (architectureResult.adoption) {
         const { summary, status } = architectureResult.adoption;
         if (status === 'blocked') blockedWorkspaces += 1;
@@ -518,7 +521,8 @@ export function activate(context: vscode.ExtensionContext): void {
         nextDiagnostics.set(key, entry);
       }
       for (const sourceFile of files) {
-        if (!isSrijikaUiSourcePath(sourceFile.fileName, architecture.uiSuffix)) continue;
+        if (!profile.visual || !isSrijikaUiSourcePath(sourceFile.fileName, architecture.uiSuffix))
+          continue;
         if (
           architectureResult.adoption &&
           !architectureResult.adoption.strictFiles.some(
@@ -655,6 +659,11 @@ export function activate(context: vscode.ExtensionContext): void {
       compilations.delete(document.uri.toString());
       return undefined;
     }
+    if (!selectedChecks(document.uri).visual) {
+      collection.delete(document.uri);
+      compilations.delete(document.uri.toString());
+      return undefined;
+    }
     const uiDocument = isConfiguredSrijikaUiDocument(document);
     const nextBoundaryDocument = isConfiguredNextBoundaryDocument(document);
     if (!uiDocument && !nextBoundaryDocument) {
@@ -734,6 +743,12 @@ export function activate(context: vscode.ExtensionContext): void {
     await nativeProjectsReady;
     const document = vscode.window.activeTextEditor?.document;
     if (document && nativeController.checkCurrentFile(document)) return;
+    if (document && !selectedChecks(document.uri).visual) {
+      void vscode.window.showInformationMessage(
+        'Visual checks are off. Choose the all or visual check profile first.',
+      );
+      return;
+    }
     if (
       !document ||
       (!isConfiguredSrijikaUiDocument(document) && !isConfiguredNextBoundaryDocument(document))
@@ -1709,6 +1724,17 @@ export function activate(context: vscode.ExtensionContext): void {
     collection,
     architectureCollection,
     registerBackendDiagnostics(output),
+    registerBackendDiagnostics(output, 'srijika.browser.json'),
+    registerProjectContext(),
+    vscode.commands.registerCommand('srijika.chooseCheckProfile', chooseCheckProfile),
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (!event.affectsConfiguration('srijika.checkProfile')) return;
+      collection.clear();
+      architectureCollection.clear();
+      compilations.clear();
+      for (const document of vscode.workspace.textDocuments) validateOpenDocument(document);
+      scheduleArchitectureCheck(0);
+    }),
     nativeController,
     output,
     structureProvider,
