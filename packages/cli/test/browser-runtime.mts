@@ -169,6 +169,60 @@ async function scene(page: Page, source: boolean) {
   assert.equal(await page.getByRole('button').count(), 0);
 }
 
+async function play(page: Page, source: boolean) {
+  const menu = page.locator('#level');
+  const status = page.locator('#status');
+  const ready = () => menu.locator('option[value="harbor"]').waitFor({ state: 'attached' });
+  await page.locator('canvas').waitFor();
+  await ready();
+  assert.equal(await menu.inputValue(), 'harbor');
+  await page.keyboard.press('ArrowUp');
+  await page.locator('#restart').click();
+  assert.match(await status.innerText(), /Moves 0/);
+  const key = { U: 'Up', R: 'Right', D: 'Down' } as const;
+  for (const moves of ['URRRRD', 'DDUURRRRDD', 'DDRRRRUUDD']) {
+    for (const move of moves) {
+      const direction = key[move as keyof typeof key];
+      if (source) await page.keyboard.press('Arrow' + direction);
+      else await page.getByRole('button', { name: direction, exact: true }).tap();
+    }
+  }
+  assert.equal(await status.innerText(), 'Trail complete!');
+  assert.equal(await menu.inputValue(), 'twilight');
+  await page.reload();
+  await ready();
+  assert.equal(await page.locator('option:enabled').count(), 3);
+  await menu.selectOption('summit');
+  assert.equal(await menu.inputValue(), 'summit');
+  await page.evaluate(() =>
+    localStorage.setItem('trail:' + location.pathname, JSON.stringify(['prior-summit', 'unknown'])),
+  );
+  await page.reload();
+  await ready();
+  assert.deepEqual(await page.locator('option:enabled').allTextContents(), ['harbor', 'summit']);
+  await page.route('**/assets/harbor.json', (route) => route.abort());
+  await page.reload();
+  await page.getByText(/Check level assets/).waitFor();
+  assert(await menu.isDisabled());
+}
+
+async function addLevel(project: string) {
+  const file = join(project, 'public/levels.json');
+  const raw = await readFile(file, 'utf8');
+  const levels = JSON.parse(raw) as { id: string; legacyIds?: string[] }[];
+  levels[1]!.legacyIds = ['prior-summit'];
+  await writeFile(file, JSON.stringify(levels));
+  const args = ['add', 'level', 'twilight', '--project', project, '--json'];
+  const preview = JSON.parse(run(...args, '--dry-run')) as { affectedLevels: string[] };
+  assert.deepEqual(preview.affectedLevels, ['summit', 'twilight']);
+  assert.equal(await readFile(file, 'utf8'), JSON.stringify(levels));
+  run(...args);
+  execFileSync(process.execPath, ['--test', 'tests/harbor.test.mjs'], {
+    cwd: project,
+    timeout: 30000,
+  });
+}
+
 async function measure(page: Page) {
   return page.evaluate(() => {
     const files = [
@@ -192,7 +246,7 @@ try {
   const address = server.address();
   assert(address && typeof address === 'object');
   const origin = 'http://127.0.0.1:' + address.port;
-  for (const name of ['vanilla', 'three']) {
+  for (const name of ['vanilla', 'three', 'phaser']) {
     const project = join(root, name);
     run('create', project, '--template', name, '--bundle');
     run('check', project, '--code');
@@ -205,6 +259,7 @@ try {
       await checkWatch(project);
       await writeFile(join(project, 'public/invalid.json'), '{}');
     }
+    if (name === 'phaser') await addLevel(project);
     for (const folder of ['public', 'dist']) {
       if (folder === 'dist' || name !== 'vanilla') {
         if (folder === 'public' || name === 'vanilla')
@@ -221,6 +276,7 @@ try {
       const page = await browser.newPage({
         viewport: { width: 390, height: 844 },
         reducedMotion: 'reduce',
+        hasTouch: true,
         deviceScaleFactor: name === 'three' ? 3 : 1,
       });
       const errors: string[] = [];
@@ -238,6 +294,7 @@ try {
         await vanilla(page, folder === 'public');
       }
       if (name === 'three') await scene(page, folder === 'public');
+      if (name === 'phaser') await play(page, folder === 'public');
       assert.deepEqual(errors, []);
       await page.close();
     }

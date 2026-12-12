@@ -215,7 +215,10 @@ it('reads previous starter markers and enables grid levels independently of the 
     join(root, 'srijika.browser.json'),
     JSON.stringify({ version: 1, levels: 'grid-v1' }),
   );
-  await writeFile(join(root, manifest), browserFiles('phaser')[manifest] ?? '');
+  await writeFile(
+    join(root, manifest),
+    JSON.stringify([{ id: 'start', start: 0, goal: 4, walls: [], lights: [2], next: null }]),
+  );
   expect(await runSrijikaCli(args)).toBe(0);
   expect(await runSrijikaCli(['check', root])).toBe(0);
 });
@@ -388,4 +391,76 @@ it('resolves the local Three.js import map and defers the optional controls', ()
     "await import('three/addons/",
   );
   expect(files.get('public/index.html')).not.toContain('https://');
+});
+
+it('links a level to its slot, assets, next board and focused tests', async () => {
+  const root = await project('phaser');
+  const report = await inspectBrowserProject(root);
+  expect(report.edges).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        from: 'public/levels.json',
+        to: 'level:harbor',
+        kind: 'level',
+        line: 3,
+      }),
+      expect.objectContaining({ from: 'level:harbor', to: 'level:summit', kind: 'next' }),
+      expect.objectContaining({
+        from: 'level:harbor',
+        to: 'public/assets/harbor.json',
+        kind: 'asset',
+      }),
+      expect.objectContaining({
+        from: 'level:harbor',
+        to: 'public/src/features/trail/slots/harbor/behavior.js',
+        kind: 'behavior',
+      }),
+      expect.objectContaining({ from: 'tests/harbor.test.mjs', to: 'level:harbor', kind: 'test' }),
+    ]),
+  );
+  const file = join(root, 'public/assets/harbor.json');
+  await writeFile(file, 'not json');
+  expect(
+    (await inspectBrowserProject(root)).diagnostics.some((d) =>
+      d.message.includes('Invalid JSON asset'),
+    ),
+  ).toBe(true);
+  await rm(file);
+  const result = await inspectBrowserProject(root);
+  expect(result.diagnostics.some((d) => d.message.includes('Missing dependency for harbor'))).toBe(
+    true,
+  );
+  const original = await readFile(join(root, manifest), 'utf8');
+  await expect(runSrijikaCli(['add', 'level', 'dusk', '--project', root])).rejects.toThrow(
+    'Resolve the project check',
+  );
+  expect(await readFile(join(root, manifest), 'utf8')).toBe(original);
+});
+
+it('rejects ambiguous saves, duplicate JSON keys, out-of-project assets and a private level behavior', () => {
+  const text = browserFiles('phaser')[manifest] ?? '';
+  expect(() => readLevels(text.replace('"id": "harbor"', '"id":"a","id":"harbor"'))).toThrow(
+    'Duplicate level key',
+  );
+  const [first, second] = readLevels(text);
+  if (!first || !second) throw new Error('Expected a complete sample.');
+  const attempt = (change: Partial<typeof first>) =>
+    readLevels(JSON.stringify([{ ...first, ...change }, second]));
+  expect(() => attempt({ legacyIds: ['summit'] })).toThrow('conflicts');
+  expect(() => attempt({ legacyIds: ['old', 'old'] })).toThrow('duplicate legacy');
+  expect(() => attempt({ assets: ['assets/../bad.png'] })).toThrow('assets/');
+  expect(() => attempt({ behavior: 'src/features/trail/slots/summit/behavior.js' })).toThrow(
+    'slot for harbor',
+  );
+  expect(() => readLevels(JSON.stringify([{ ...first, next: undefined }, second]))).toThrow(
+    'Missing next',
+  );
+  expect(
+    readLevels(
+      JSON.stringify([
+        { ...second, next: first.id },
+        { ...first, next: null },
+      ]),
+    ).map((l) => l.id),
+  ).toEqual(['summit', 'harbor']);
 });
