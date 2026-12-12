@@ -15,6 +15,7 @@ import {
   browserTemplateName as templateName,
   appendBrowserLevel as appendLevel,
   browserConfig,
+  readBrowserLevels,
   inspectBrowser,
   browserManifest as manifest,
   browserProfile as profile,
@@ -60,11 +61,14 @@ export async function addLevel(parsed: ParsedArguments) {
   const fs = await SrijikaProjectFileSystem.open(stringOption(parsed, 'project') ?? process.cwd());
   const config = await profile(fs);
   if (!config.grid) throw new Error('Expected a grid-v1 level manifest.');
+  const read = async () => (await fs.readText(manifest, 262144)).source;
+  const before = await read();
   const check = await inspectBrowser(fs, config);
   if (check.diagnostics.length)
     throw new Error('Resolve the project check first: ' + check.diagnostics[0]?.message);
-  const read = async () => (await fs.readText(manifest, 262144)).source;
-  const before = await read();
+  if ((await read()) !== before)
+    throw new Error('The level manifest changed. Retry with the current file.');
+  const previous = readBrowserLevels(before).at(-1)!.id;
   const after = appendLevel(before, id);
   if (Buffer.byteLength(after) > 262144) throw new Error('Level manifest exceeds 256 KiB.');
   const dryRun = booleanOption(parsed, 'dry-run');
@@ -81,7 +85,16 @@ export async function addLevel(parsed: ParsedArguments) {
   }
   if (booleanOption(parsed, 'json'))
     console.log(
-      JSON.stringify({ dryRun, id, updated: [manifest], levels: JSON.parse(after) as unknown }),
+      JSON.stringify({
+        dryRun,
+        id,
+        updated: [manifest],
+        affectedLevels: [previous, id],
+        tests: check.edges
+          .filter((edge) => edge.kind === 'test' && edge.to === 'level:' + previous)
+          .map((edge) => edge.from),
+        levels: readBrowserLevels(after),
+      }),
     );
   else console.log((dryRun ? 'Would append ' : 'Appended ') + id + ' to ' + manifest);
   return 0;

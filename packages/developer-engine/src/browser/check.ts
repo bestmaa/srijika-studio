@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { posix } from 'node:path';
 import ts from 'typescript';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
-import { readLevels } from './levels.js';
+import { levelEdges } from './levels.js';
 import { libraries, parseProfile, withoutMaps, type BrowserProfile } from './libraries.js';
 
 export const browserConfig = 'srijika.browser.json';
@@ -92,7 +92,7 @@ export function validate(files: Map<string, string>, config: BrowserProfile) {
     assets.document(file, source);
     if (file === manifest && config.grid) {
       try {
-        readLevels(source);
+        levelEdges(source, file, files, graph, diagnostics);
       } catch (error) {
         diagnostics.push({ file, line: 1, message: String(error) });
       }
@@ -169,6 +169,18 @@ export function validate(files: Map<string, string>, config: BrowserProfile) {
     }
     dependencies.set(file, edges);
   }
+  for (const edge of graph)
+    if (
+      edge.kind === 'behavior' &&
+      files.has(edge.to) &&
+      !graph.some((link) => link.kind === 'import' && link.to === edge.to)
+    ) {
+      diagnostics.push({
+        file: manifest,
+        line: edge.line,
+        message: 'Import ' + edge.to + ' from its owning feature and register the behavior.',
+      });
+    }
   const seen = new Set<string>(),
     active = new Set<string>();
   function visit(file: string) {
@@ -219,7 +231,11 @@ export async function inspectBrowser(fs: SrijikaProjectFileSystem, config: Brows
   ].sort()) {
     if (path.endsWith('/srijika.browser.json') || path.endsWith('/srijika.config.json'))
       throw new Error('Nested project ' + path + '. Check each app from its own root.');
-    if (!acceptFile(posix.basename(path)) && path !== 'package.json') {
+    if (
+      !acceptFile(posix.basename(path)) &&
+      path !== 'package.json' &&
+      !(config.grid && path.startsWith('public/assets/') && path.endsWith('.json'))
+    ) {
       files.set(path, '');
       continue;
     }

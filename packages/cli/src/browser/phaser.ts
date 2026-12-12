@@ -13,9 +13,44 @@ export const gamePanel = `
 </nav>`;
 
 export const gameFiles = {
+  'public/assets/harbor.json': '{ "light": "#ffcb63" }',
+  'public/src/features/trail/slots/harbor/behavior.js': `export function customize([palette]) {
+  if (!/^#[0-9a-f]{6}$/i.test(palette?.light)) throw new Error('Expected a six-digit light color.');
+  return { light: parseInt(palette.light.slice(1), 16) };
+}`,
+  'tests/harbor.test.mjs': `import { customize } from '../public/src/features/trail/slots/harbor/behavior.js';
+const { light } = customize([{ light: '#ffcb63' }]);
+if (light !== 0xffcb63) throw new Error('Unexpected Harbor light.');`,
+  'public/src/features/trail/prepare.js': `import { customize } from './slots/harbor/behavior.js';
+
+const behaviors = new Map([['src/features/trail/slots/harbor/behavior.js', customize]]);
+async function readAsset(path) {
+  if (!/^assets\\/(?:[\\w-]+\\/)*[\\w-][\\w.-]*$/.test(path)) throw new Error('Invalid asset path.');
+  const response = await fetch('./' + path);
+  if (!response.ok) throw new Error('Missing level asset ' + path);
+  return response.json();
+}
+export async function prepare(levels) {
+  for (const level of levels) {
+    const assets = await Promise.all((level.assets ?? []).map(readAsset));
+    if (!level.behavior) continue;
+    const run = behaviors.get(level.behavior);
+    if (!run) throw new Error('Register the behavior for ' + level.id);
+    level.style = run(assets);
+  }
+}`,
   'public/levels.json': JSON.stringify(
     [
-      { id: 'harbor', start: 5, goal: 9, lights: [2], walls: [6, 8], next: 'summit' },
+      {
+        id: 'harbor',
+        start: 5,
+        goal: 9,
+        lights: [2],
+        walls: [6, 8],
+        next: 'summit',
+        assets: ['assets/harbor.json'],
+        behavior: 'src/features/trail/slots/harbor/behavior.js',
+      },
       { id: 'summit', start: 0, goal: 14, lights: [10, 4], walls: [6, 8], next: null },
     ],
     null,
@@ -31,6 +66,9 @@ try {
   if (!response.ok) throw new Error(hint);
   const levels = await response.json();
   if (!Array.isArray(levels) || !levels.length) throw new Error(hint);
+  hint = 'Check level assets and registered behaviors. Run srijika check.';
+  const { prepare } = await import('./features/trail/prepare.js');
+  await prepare(levels);
   hint = 'The game could not start. Check the browser console.';
   new Phaser.Game({
     type: Phaser.CANVAS, width: 600, height: 360, parent: 'stage',
@@ -74,8 +112,8 @@ export function message(state) {
       brush.lineStyle(3,0x68e3bd).lineBetween(x-8,y,x+8,y);
     }
     if (scene.lights.has(i)) {
-      brush.fillStyle(0xffcb63,0.12).fillCircle(x,y,36);
-      brush.fillStyle(0xffcb63).fillPoints([{x,y:y-24},{x:x+16,y},{x,y:y+24},{x:x-16,y}],true);
+      brush.fillStyle(scene.level.style?.light ?? 0xffcb63,0.12).fillCircle(x,y,36);
+      brush.fillStyle(scene.level.style?.light ?? 0xffcb63).fillPoints([{x,y:y-24},{x:x+16,y},{x,y:y+24},{x:x-16,y}],true);
     }
     if (i === scene.cell) {
       brush.fillStyle(0x86caff,0.22).fillCircle(x,y,34);
@@ -105,7 +143,11 @@ export function restore(levels) {
   const unlocked = new Set([levels[0].id]);
   try {
     const saved = JSON.parse(localStorage.getItem(key));
-    for (const level of levels) if (saved?.includes(level.id)) unlocked.add(level.id);
+    if (!Array.isArray(saved)) return unlocked;
+    for (const level of levels) {
+      const ids = [level.id, ...(level.legacyIds ?? [])];
+      if (ids.some(id => saved.includes(id))) unlocked.add(level.id);
+    }
   } catch { /* Continue in memory when storage is unavailable. */ }
   return unlocked;
 }

@@ -119,6 +119,7 @@ apps under a nested URL. It records request count, uncompressed response
 body bytes, transferred bytes including browser-reported overhead, and
 direct runtime package count. Favicon and later user interactions are excluded.
 These sample values are for the preview fixtures with an empty cache.
+The Phaser fixture includes a third level and a saved-progress alias.
 
 | Starter  | Delivery | Requests | Body bytes | Transfer bytes | Runtime packages |
 | -------- | -------- | -------: | ---------: | -------------: | ---------------: |
@@ -126,6 +127,8 @@ These sample values are for the preview fixtures with an empty cache.
 | Vanilla  | Bundled  |        3 |      2,832 |          3,732 |                0 |
 | Three.js | Static   |        8 |    726,237 |        728,637 |                1 |
 | Three.js | Bundled  |        5 |    495,341 |        496,841 |                1 |
+| Phaser   | Static   |       13 |  1,206,261 |      1,210,161 |                1 |
+| Phaser   | Bundled  |        8 |  1,204,109 |      1,206,509 |                1 |
 
 Reproduce the report after building the repository CLI and installing Chromium
 with `pnpm exec playwright install chromium`.
@@ -343,7 +346,8 @@ Move the blue orb with arrow keys or the four on-screen buttons. Collect all
 gold lights and reach the mint gate. On **Harbor**, move up, right four times,
 then down. This unlocks **Summit**. Restart resets the current board. Unlocked
 level IDs persist in local storage when available. Reload starts on the first
-board and lets you select previously unlocked levels.
+board and lets you select previously unlocked levels. Reaching the final gate
+with every light collected shows **Trail complete!**
 
 One [Phaser scene](https://phaser.io/oss/docs/phaser/concepts/scenes) runs
 each board. Level changes replace data while the scene keeps the same controls.
@@ -352,13 +356,17 @@ each board. Level changes replace data while the scene keeps the same controls.
 trail/
   srijika.browser.json
   tools/vendor.mjs
+  tests/harbor.test.mjs
   public/
     index.html
     style.css
     levels.json
+    assets/harbor.json
     src/
       main.js
       features/trail/
+        slots/harbor/behavior.js
+        prepare.js     load local data and apply registered behaviors
         scene.js       start a board and coordinate turns
         input.js       bind keys and buttons, detach on shutdown
         rules.js       check moves and collect lights
@@ -376,10 +384,15 @@ srijika add level twilight
 srijika check . --json
 ```
 
-The first command prints the proposed level list without writing. The second
+The preview prints the proposed manifest, the two IDs in `affectedLevels`
+and any matching tests for the old final board. It leaves your files alone.
+Check the preview and commit your edits before applying. The second command
 links the previous final level to `twilight` and sets the new final level's
 `next` to `null`. Reload and complete Summit to unlock Twilight.
-The resulting route is **harbor → summit → twilight**.
+The resulting route is **harbor → summit → twilight**. The generator validates
+the current project and replaces only the manifest. It preserves custom fields,
+formats the JSON and puts boards in play order. To undo it before further
+edits, restore the saved version of `public/levels.json`.
 
 To customize a board, edit its entry in `public/levels.json`. Here is Harbor.
 
@@ -390,7 +403,9 @@ To customize a board, edit its entry in `public/levels.json`. Here is Harbor.
   "goal": 9,
   "lights": [2],
   "walls": [6, 8],
-  "next": "summit"
+  "next": "summit",
+  "assets": ["assets/harbor.json"],
+  "behavior": "src/features/trail/slots/harbor/behavior.js"
 }
 ```
 
@@ -400,6 +415,63 @@ ID beginning with a letter. Keep IDs stable to retain unlocks. The first entry
 selects the opening level, then each `next` selects the following board.
 Keep exactly one final board. The checker rejects duplicates, cycles, missing
 targets, disconnected boards and walls that make a light or the gate unreachable.
+
+### Reorder boards and preserve unlocks
+
+1. Leave Harbor first. Set Harbor's `next` to `"twilight"`, Twilight's to
+   `"summit"` and Summit's to `null`. Changing the remaining array order
+   alone only affects the level picker.
+2. Save all three changes together, run `srijika check .` and reload. Play
+   **Harbor → Twilight → Summit**. Restart a board and confirm its lights
+   return and the move count resets.
+3. For a rename, change the board's `id` and every incoming `next`. For
+   example, if Summit used to be called `prior-summit`, give the current
+   Summit entry `"legacyIds": ["prior-summit"]`. Keep earlier aliases for
+   players returning after multiple releases. Rename any matching slot,
+   behavior path, registration and test as well.
+
+Each current and former ID must be unique across the manifest. On the same
+origin and URL path, `progress.js` restores recognized unlocks by ID, translates
+aliases and drops unknown IDs. The first board stays open. With storage
+disabled, progress lasts for the current session.
+
+### Add a level asset or behavior
+
+The level graph is independent of Phaser. Another renderer can opt into the
+same five-by-three rules by adding `"levels": "grid-v1"` to the version 1
+browser marker and providing `public/levels.json`. Choose how your renderer
+loads the referenced assets. Omit both optional fields for a data-only level.
+
+In Lumen Trail, edit `public/assets/harbor.json` to change the light color,
+for example to `{"light":"#ff9955"}`. This starter reads JSON over HTTP.
+`prepare.js` passes asset values in manifest order to the registered
+`customize` function. Harbor checks the six-digit color before rendering it.
+For a new behavior, create `slots/<id>/behavior.js` in the trail feature,
+import it in `prepare.js` and register the exact manifest path in the
+`behaviors` map. Keep level-specific code in that slot. Put common movement
+rules in `rules.js` or reusable code under `public/src/shared/<name>/`.
+The manifest chooses among registered functions and never supplies executable code.
+
+```sh
+node --test tests/harbor.test.mjs
+srijika check . --json
+srijika context level:harbor --json
+```
+
+Before reordering, the `architecture.edges` list contains these relationships.
+
+```text
+public/levels.json  --level-->     level:harbor
+level:harbor        --next-->      level:summit
+level:harbor        --asset-->     public/assets/harbor.json
+level:harbor        --behavior-->  public/src/features/trail/slots/harbor/behavior.js
+tests/harbor.test.mjs --test-->    level:harbor
+```
+
+The context report includes the manifest location and related tests. Name
+them `tests/<id>.test.mjs` or `tests/<id>.test.js` so the checker can link them.
+Duplicate keys, missing files, invalid JSON and a behavior in the wrong slot
+are check errors. Run the game to exercise the behavior's data validation.
 
 ## Enforce the 28-line rule
 
@@ -450,7 +522,9 @@ If a scene or game reports missing modules, run `npm install` and
 `npm run vendor` in the starter directory, then reload. A game with no
 level data disables its controls. Check that `public/levels.json` is present
 and served from the same directory as `index.html`. Run `srijika check .`
-before publishing. The checker accepts a fresh starter before its vendor
+before publishing. If startup reports missing level assets, verify the paths
+under `public/assets/`, their HTTP responses and the registry in `prepare.js`.
+The checker accepts a fresh starter before its vendor
 files are installed. A browser smoke test verifies the deployed files.
 
 ## Deploy a static site
