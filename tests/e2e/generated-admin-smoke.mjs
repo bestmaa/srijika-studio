@@ -125,7 +125,7 @@ try {
     .focus();
   await page.keyboard.press('Enter');
   await page.getByText('Filters & sorting').click();
-  await page.getByRole('textbox', { name: 'Filter by note' }).fill(initialNote);
+  await page.getByRole('textbox', { name: 'Filter by Note' }).fill(initialNote);
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect(page).toHaveURL(new RegExp('filter'));
   await page.getByRole('textbox', { name: 'note', exact: true }).fill(initialNote);
@@ -167,11 +167,17 @@ try {
     true,
   );
   await read.goto(web + mount + '/orders');
+  await read.setViewportSize({ width: 320, height: 740 });
+  await expect(read.locator('tbody')).toBeVisible();
+  assert.equal(
+    await read.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    true,
+  );
   await read.getByRole('button', { name: 'Open menu' }).click();
   await expect(read.getByRole('dialog')).toBeVisible();
   await read.keyboard.press('Escape');
   await read.getByText('Filters & sorting').click();
-  await read.getByRole('textbox', { name: 'Filter by note' }).fill('Missing order');
+  await read.getByRole('textbox', { name: 'Filter by Note' }).fill('Missing order');
   await read.getByRole('button', { name: 'Apply' }).click();
   await expect(read.getByText('No records found.')).toBeVisible();
   assert.equal(

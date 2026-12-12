@@ -266991,7 +266991,7 @@ export default function RecordTable({
 }
 `,
   "components/Records.jsx": String.raw`import RecordTable from './RecordTable';
-import Symbol from './Symbol';
+import Symbol, { title } from './Symbol';
 import Link from 'next/link';
 import { listQuery } from '../lib/list-query';
 export default async function Records({ resource, spec, client, query }) {
@@ -267036,7 +267036,7 @@ export default async function Records({ resource, spec, client, query }) {
             .filter(([, f]) => f.filter)
             .map(([k]) => (
               <label key={k}>
-                Filter by {k}
+                Filter by {title(k)}
                 <input
                   name={'filter.' + k}
                   defaultValue={query['filter.' + k] ?? ''}
@@ -267052,10 +267052,10 @@ export default async function Records({ resource, spec, client, query }) {
                   .filter(([, f]) => f.sort)
                   .flatMap(([k]) => [
                     <option key={k} value={k}>
-                      {k} ascending
+                      {title(k)} ascending
                     </option>,
                     <option key={'-' + k} value={'-' + k}>
-                      {k} descending
+                      {title(k)} descending
                     </option>,
                   ])}
               </select>
@@ -268501,6 +268501,8 @@ dt {
     display: block;
   }
   .table-wrap thead {
+    display: block;
+    width: 1px;
     position: absolute;
     clip-path: inset(50%);
     height: 1px;

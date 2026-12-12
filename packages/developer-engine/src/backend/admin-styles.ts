@@ -870,6 +870,8 @@ dt {
     display: block;
   }
   .table-wrap thead {
+    display: block;
+    width: 1px;
     position: absolute;
     clip-path: inset(50%);
     height: 1px;
