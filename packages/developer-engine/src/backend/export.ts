@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import { inspectBackend } from './compiler.js';
-import { clientDeclarations, clientModule } from './client-artifact.js';
+import { clientArtifacts, databaseTypes } from './client-artifact.js';
 import {
   publicContract,
   openApi,
@@ -22,8 +22,7 @@ export async function exportBackend(root: string, previous?: string) {
   const files: Record<string, string> = {
     'contract.json': json(contract),
     'openapi.json': json(openApi(contract)),
-    'client.mjs': clientModule(contract),
-    'client.d.mts': clientDeclarations(contract),
+    ...clientArtifacts(contract),
   };
   const hash = createHash('sha256');
   for (const [name, text] of Object.entries(files)) hash.update(name + '\0' + text + '\0');
@@ -35,7 +34,26 @@ export async function exportBackend(root: string, previous?: string) {
         contract,
       )
     : [];
-  const parent = '.srijika/generated/contracts';
+  const directory = await publish(fs, 'contracts', revision, files);
+  const types = databaseTypes(result.model);
+  const privateRevision = createHash('sha256').update(types).digest('hex');
+  const serverDirectory = await publish(fs, 'database', privateRevision, { 'rows.ts': types });
+  return {
+    revision,
+    directory,
+    serverDirectory,
+    files: Object.keys(files),
+    breakingChanges: changes,
+  };
+}
+
+async function publish(
+  fs: SrijikaProjectFileSystem,
+  kind: string,
+  revision: string,
+  files: Record<string, string>,
+) {
+  const parent = '.srijika/generated/' + kind;
   for (const dir of ['.srijika', '.srijika/generated', parent]) {
     try {
       await mkdir(fs.resolve(dir));
@@ -67,5 +85,5 @@ export async function exportBackend(root: string, previous?: string) {
   } finally {
     await rm(staging, { recursive: true, force: true });
   }
-  return { revision, directory: dir, files: Object.keys(files), breakingChanges: changes };
+  return dir;
 }

@@ -1,0 +1,94 @@
+---
+title: Typed resources and independent clients
+description: Export database rows, validation functions, typed clients and OpenAPI from one service definition.
+---
+
+## Choose the audience
+
+Use a source build with Node 22.23.4 or later and pnpm 11.18.0 as described
+in [database setup](/docs/backend-setup/). Keep the v0.9.1 export until you
+have compared the new contract and tested the consuming applications.
+
+In an initialized API create `src/features/orders/orders.resource.ts`.
+
+```ts
+export default {
+  id: 'orders',
+  fields: {
+    id: { type: 'uuid', primary: true },
+    note: { type: 'text', required: true, writable: true, filter: true },
+    parent: { type: 'uuid', references: 'orders.id' },
+    internal: { type: 'text', private: true },
+  },
+  operations: {
+    list: { policy: 'staff' },
+    read: { policy: 'staff' },
+    create: { policy: 'staff' },
+    cancel: { policy: 'staff', input: { reason: { type: 'text', required: true } } },
+  },
+} as const;
+```
+
+Create `src/features/orders/operations/cancel/cancel.action.ts` to own the action.
+For a minimal contract test export `const actionName = 'cancel'` there.
+In `srijika.server.ts` register a staff policy and an `actions['orders.cancel']`
+handler. The handler receives the authorized row, validated input and
+transaction. Implement the cancellation in that transaction and return the
+updated row. Existing actions without an input schema accept a JSON object.
+For a read-only operation omit all mutations from the declaration.
+
+```sh
+srijika backend check
+srijika backend export
+```
+
+| Output location   | Contents                                                              | Who should receive it |
+| ----------------- | --------------------------------------------------------------------- | --------------------- |
+| `directory`       | Public JSON contract, OpenAPI, client.ts, client.mjs and client.d.mts | API consumers         |
+| `serverDirectory` | rows.ts with `DatabaseRows['orders']`, including private columns      | Server only           |
+
+The public `Resources['orders']` entry describes the full public row, create
+input, nonempty update, query, action inputs and relation targets. For example,
+`Resources['orders']['actions']['cancel']` requires a text reason.
+Use `decodeRow('orders', value)` for a full public row. API envelopes return
+partial rows because a policy can withhold fields. Missing and nullable are
+different. A missing field can be hidden, while null is accepted only on
+nullable fields. Keep database-driver conversions at the storage boundary.
+
+## Plain browser client
+
+Copy `client.mjs` to your application. From an ES module on the same origin run
+
+```js
+import { createClient, ApiError } from './client.mjs';
+const client = createClient({ baseUrl: location.origin });
+const controller = new AbortController();
+try {
+  const result = await client.orders.list({
+    query: { 'filter.note': 'window', limit: 10, offset: 0 },
+    signal: controller.signal,
+  });
+  console.log(result.data, result.page.hasMore);
+} catch (error) {
+  if (error instanceof ApiError) console.log(error.status);
+  else throw error;
+}
+```
+
+Call `controller.abort()` when leaving the page. For a separate origin configure
+the API base URL and its allowed origins. Supply your application's authentication
+through the client's headers callback or a custom Fetch implementation. The
+client checks inputs, pagination, filters and responses. `decodeInput`,
+`decodeResponse` and `decodeError` expose the same validators. A malformed
+payload throws a TypeError. HTTP errors carry a status.
+
+## Review changes in CI
+
+Commit a copy of `contract.json` as `contracts/previous.json` in the API.
+Run `srijika backend export --previous contracts/previous.json` after a field
+rename. An incompatible result exits unsuccessfully and lists affected
+operations. Check the OpenAPI paths, run strict consumer typechecking and
+exercise server requests before replacing the baseline. Copy the immutable
+export to a new branch to edit it, then review a diff on the next upgrade.
+Keep generated output and the old client together until a rollback is no
+longer needed. A database rename also needs a separate migration.

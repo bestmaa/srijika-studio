@@ -133,7 +133,7 @@ The Node.js HTTP adapter uses Hono. API policy checks also apply when server cod
 npx @srijika/cli backend export shop/apps/api
 ```
 
-The command reports an immutable directory containing four public artifacts. Copy them into the consuming project or distribute them as a package. A co-located dashboard imports `@workspace/api-client`. After changing published operations, refresh the files in `packages/api-client` from the export before rebuilding the dashboard.
+The command reports an immutable directory containing public artifacts. Copy them into the consuming project or distribute them as a package. A co-located dashboard imports `@workspace/api-client`. After changing published operations, refresh the files in `packages/api-client` from the export before rebuilding the dashboard.
 
 Run `pnpm install` inside `shop`. Give the seller process `API_ORIGIN` and its server-side read credential, then run `pnpm --filter seller dev --port 3002`. Open `http://localhost:3002/seller`. Add more dashboards with `npx @srijika/cli backend workspace add shop --app support` from the original checkout.
 

@@ -15,6 +15,7 @@ export interface BackendField {
 
 export interface BackendOperation {
   policy: string;
+  input?: Record<string, Pick<BackendField, 'type' | 'required'>>;
   method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   path: string;
 }
