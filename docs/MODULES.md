@@ -1,6 +1,6 @@
 # Editable service modules
 
-These source-preview commands require a CLI build that lists module names under `add`.
+Run `srijika help` with CLI 0.10.0 to see module names under `add`.
 Use Node 22.18+ for direct TypeScript imports. Keep server source and lock files
 under version control. Stop the local API before running database setup.
 
@@ -38,24 +38,15 @@ import { modules } from './src/shared/modules/index.ts';
 export default { authenticate, policies, modules };
 ```
 
-### Match the preview runtime and types
+### Upgrade an existing workspace
 
-A workspace generated with the 0.9.1 version pin installs the released
-`@srijika/cli/backend` declarations. They lack the `modules` property, so a
-server using `satisfies RuntimeBindings` can report TS2353. During the preview,
-copy `packages/cli/dist/backend.d.ts` from the same source build into
-`apps/api/backend.d.ts`. In `apps/api/srijika.server.ts` replace the existing
-type import with the local one.
-
-```ts
-import type { RuntimeBindings } from './backend.d.ts';
-```
-
-Run the matching built CLI from `apps/api` for setup and serving. The 0.9.1
-workspace dev script still invokes the released CLI, which does not mount
-the module routes. After upgrading to a package that supports modules, restore
-the import from `@srijika/cli/backend` and remove the temporary declaration.
-Keep the module registration in the server.
+In an existing workspace run `pnpm --filter api add -D -E @srijika/cli@0.10.0`.
+Keep `import type { RuntimeBindings } from '@srijika/cli/backend'` in the API
+server. If you copied a preview declaration into your project, switch back
+to that package import and remove the temporary declaration. Keep the
+module registration. Run the API type check before restarting the service.
+A TS2353 error for `modules` usually indicates the workspace still uses
+the 0.9.1 declarations. Verify with `pnpm --filter api exec srijika --version`.
 
 The module router has its own identity provider. Installing a module never
 grants access to an existing resource. The default module handler runs in

@@ -5,26 +5,23 @@ description: Choose a release, check a project, install service modules, trace d
 
 ## Choose your version
 
-| Build                  | What to use                                                                                            | Prerequisites                                                                                               |
-| ---------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| Published 0.9.1        | [Backend and database guide](/docs/backend/), migration plan and apply, client export, declared impact | Node 22.13 or newer. Use 22.23.4 for direct TypeScript loading.                                             |
-| Repository preview     | Database setup, validated clients and hooks, context, modules, check profiles and browser templates    | Tested with Node 22.23.4 and pnpm 11.18.0. Build from the same checkout as these guides.                    |
-| Editor and MCP preview | [Check profiles and previews](/docs/context/#check-profiles-and-change-context-in-vs-code)             | Build the corresponding extension and server from source. Check their capabilities separately from the CLI. |
+| Build                 | What to use                                                                                            | Prerequisites                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Previous 0.9.1        | [Backend and database guide](/docs/backend/), migration plan and apply, client export, declared impact | Node 22.13 or newer. Use 22.23.4 for direct TypeScript loading.   |
+| CLI 0.10.0            | Database setup, validated clients and hooks, context, modules, check profiles and browser templates    | Tested with Node 22.23.4 and pnpm 11.18.0.                        |
+| Editor and MCP 0.10.0 | [Check profiles and previews](/docs/context/#check-profiles-and-change-context-in-vs-code)             | Install Srijika Language Support and use the matching MCP server. |
 
-The source build can still print 0.9.1. Look for `backend setup`, `context`
-and `--template` in its help. From the repository root in a POSIX shell run
+Install the CLI in your development environment and confirm the version.
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm --filter @srijika/cli build
-CLI="$PWD/packages/cli/dist/cli.mjs"
-srijika() { node "$CLI" "$@"; }
+npm install --global @srijika/cli@0.10.0
+srijika --version
 srijika help
 ```
 
-Use this shell for the rest of the examples. On Windows you can substitute
-`node C:\path\to\packages\cli\dist\cli.mjs` for `srijika`. Start each
-standalone guide in its own empty directory. Local examples need no remote account.
+You can also replace `srijika` with `npx --yes @srijika/cli@0.10.0` in
+the examples. Start each standalone guide in its own empty directory.
+Local examples need no remote account.
 
 ## Build a service and check its consumers
 
@@ -78,9 +75,8 @@ as the application needs them. Omit `--ui` for API-only use.
 
 Use [the VS Code workflow](/docs/context/#check-profiles-and-change-context-in-vs-code)
 for [#92](https://github.com/bestmaa/srijika-studio/issues/92).
-For [#93](https://github.com/bestmaa/srijika-studio/issues/93), build with
-`pnpm --filter @srijika/mcp-server build`. Configure your stdio client to run
-`node /absolute/path/to/packages/mcp-server/dist/cli.mjs --project /absolute/path/to/shop`.
+For [#93](https://github.com/bestmaa/srijika-studio/issues/93), configure your stdio client to run
+`npx --yes @srijika/mcp-server@0.10.0 --project /absolute/path/to/shop`.
 Try `srijika_context` with `{"selector":"orders","limit":3}`, then
 `srijika_preview` with `{"kind":"module","module":"auth","app":"api"}`.
 The [tool reference](https://github.com/bestmaa/srijika-studio/blob/main/packages/mcp-server/README.md)
@@ -88,7 +84,7 @@ covers paging, plan IDs, checks and compatibility. Review and apply in the CLI.
 
 ## Browser projects and games
 
-Try the [source preview for vanilla JavaScript, Three.js and Phaser](/docs/browser-games/).
+Try the [guide to vanilla JavaScript, Three.js and Phaser](/docs/browser-games/).
 The work is split into [browser ownership](https://github.com/bestmaa/srijika-studio/issues/94),
 [a static DOM starter](https://github.com/bestmaa/srijika-studio/issues/95),
 [a 3D starter](https://github.com/bestmaa/srijika-studio/issues/96),
@@ -96,7 +92,7 @@ The work is split into [browser ownership](https://github.com/bestmaa/srijika-st
 [a playable Phaser template](https://github.com/bestmaa/srijika-studio/issues/99)
 and [level progression](https://github.com/bestmaa/srijika-studio/issues/100).
 
-The preview supports [library imports](https://github.com/bestmaa/srijika-studio/issues/103)
+The CLI supports [library imports](https://github.com/bestmaa/srijika-studio/issues/103)
 and [plain JavaScript in React](https://github.com/bestmaa/srijika-studio/issues/104).
 Use a [package or import map](/docs/browser-games/#bring-your-own-javascript-library)
 or [connect a JavaScript module to a typed UI](/docs/browser-games/#combine-react-and-plain-javascript).

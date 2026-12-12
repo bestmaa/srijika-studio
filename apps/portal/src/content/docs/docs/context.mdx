@@ -5,12 +5,12 @@ description: Follow source dependencies, custom routes and tests, then check dia
 
 ## Compatibility and recovery
 
-| Stage               | Guidance                                                                                                                                             |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Version             | [Repository preview](/docs/code-first-plan/#choose-your-version) with Node 22.23.4 and pnpm 11.18.0. The published CLI 0.9.1 predates this workflow. |
-| Prerequisites       | Open a project or workspace root. Install matching editor or server builds only if using those tools.                                                |
-| Migration           | Regenerate diagrams after changes. For old clients keep the existing backend impact commands.                                                        |
-| Errors and rollback | An unknown selector can mean a rename. Start from the current file and reset paging. Restore the previous diagram with its source revision.          |
+| Stage               | Guidance                                                                                                                                    |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Version             | [Srijika CLI 0.10.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.                |
+| Prerequisites       | Open a project or workspace root. Install matching editor or server builds only if using those tools.                                       |
+| Migration           | Regenerate diagrams after changes. For old clients keep the existing backend impact commands.                                               |
+| Errors and rollback | An unknown selector can mean a rename. Start from the current file and reset paging. Restore the previous diagram with its source revision. |
 
 Use a CLI whose help lists `srijika context`. The 0.9.1 release predates this
 workflow. These commands read project files without running your application.
