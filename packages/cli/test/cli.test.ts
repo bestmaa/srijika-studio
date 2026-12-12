@@ -224,6 +224,74 @@ describe('architecture watch roots', () => {
   });
 });
 
+describe('project check modes', () => {
+  async function check(args: string[]) {
+    const lines: string[] = [];
+    const previous = console.log;
+    console.log = (...values: unknown[]) => lines.push(values.join(' '));
+    try {
+      const status = await runSrijikaCli(['check', ...args]);
+      return { status, output: lines.join('\n') };
+    } finally {
+      console.log = previous;
+    }
+  }
+
+  it('checks generated React ownership independently of visual compatibility', async () => {
+    const root = await project();
+    const ui = join(root, 'src/features/home/Home.ui.tsx');
+    const source = await readFile(ui, 'utf8');
+    await writeFile(ui, source.replace('<header ', '<select /><header '));
+
+    const code = await check(['--code', root, '--json']);
+    expect(code.status).toBe(0);
+    expect(JSON.parse(code.output)).toMatchObject({ architecture: { diagnostics: [] }, ui: null });
+    const visual = await check([root, '--visual', '--json']);
+    expect(visual.status).toBe(1);
+    const report = JSON.parse(visual.output) as {
+      architecture: unknown;
+      ui: { diagnostics: { code: string }[] };
+    };
+    expect(report.architecture).toBeNull();
+    expect(report.ui.diagnostics).toContainEqual(expect.objectContaining({ code: 'SRIJIKA2001' }));
+
+    for (const flags of [[], ['--all']]) {
+      const both = await check([root, ...flags, '--json']);
+      expect(both.status).toBe(1);
+      expect(JSON.parse(both.output)).toMatchObject({
+        architecture: { diagnostics: [] },
+        ui: { diagnostics: report.ui.diagnostics },
+      });
+    }
+  });
+
+  it('keeps architecture failures visible in code mode and names skipped checks', async () => {
+    const root = await project();
+    const ui = join(root, 'src/features/home/Home.ui.tsx');
+    await writeFile(ui, "import './home.logic';\n" + (await readFile(ui, 'utf8')));
+    await writeFile(join(root, 'src/features/home/home.logic.ts'), 'export {};\n');
+    const code = await check([root, '--code']);
+    expect(code.status).toBe(1);
+    expect(code.output).toContain('SRIJIKA-ARCH-UI-RUNTIME-IMPORT');
+    expect(code.output).toContain('Visual check skipped');
+    const visual = await check(['--visual', '--project', root]);
+    expect(visual.status).toBe(0);
+    expect(visual.output).toContain('Architecture check skipped');
+    expect((await check([root])).status).toBe(1);
+  });
+
+  it('rejects conflicting modes and values before scanning', async () => {
+    for (const flags of [
+      ['--code', '--visual'],
+      ['--all', '--code'],
+      ['--visual', '--all'],
+    ]) {
+      await expect(check(flags)).rejects.toThrow('Choose only one');
+    }
+    await expect(check(['--code=false'])).rejects.toThrow('--code does not accept a value');
+  });
+});
+
 describe('brownfield adoption commands', () => {
   it('reports partial coverage without failing strict adopted-owner checks', async () => {
     const root = await project();
