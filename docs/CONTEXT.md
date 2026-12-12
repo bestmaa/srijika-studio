@@ -29,7 +29,14 @@ each reachable node once. The shortest path wins.
 The scanner resolves relative imports and explicit `compilerOptions.paths`
 entries from workspace and app tsconfig.json or jsconfig.json. It recognizes
 typed client calls, local literal Fetch paths and named HTTP registrations
-such as `app.get('/summary/:id', handler)`. It conservatively treats a handler
+such as `app.get('/summary/:id', handler)`. A router constructed with
+`new Hono()` can use a custom variable name, including when the Hono import
+is aliased. In workspace apps, keep the named `createClient` and `createHooks`
+imports from relative `client` and `hooks` modules when copying generated
+exports. Calls like `hooks.orders.useList()` then point to the enabled list
+operation. The scanner follows local factory variables within the same file.
+
+It conservatively treats a handler
 file importing a resource as depending on its fields. Dynamic URLs, custom
 wrappers, inherited path mappings and runtime router prefixes may require
 manual links. Only unambiguous local matches create an automatic route edge.

@@ -64,31 +64,55 @@ function summarize(file: string, text: string, hash: string, backend: boolean): 
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const links: Link[] = [];
   const clients = new Set<string>(),
-    factories = new Set<string>();
+    hooks = new Set<string>(),
+    routers = new Set<string>();
+  const factories = new Set<string>(),
+    hookFactories = new Set<string>(),
+    constructors = new Set<string>();
   for (const { node, specifier } of collectImportReferences(source))
     links.push({ kind: 'import', target: specifier, at: symbolAt(node) });
   for (const stmt of source.statements) {
     if (
       !ts.isImportDeclaration(stmt) ||
       !ts.isStringLiteral(stmt.moduleSpecifier) ||
-      stmt.moduleSpecifier.text !== '@workspace/api-client'
+      stmt.importClause?.isTypeOnly
     )
       continue;
+    const module = stmt.moduleSpecifier.text;
     const bindings = stmt.importClause?.namedBindings;
-    if (bindings && ts.isNamedImports(bindings))
-      for (const e of bindings.elements)
-        if ((e.propertyName ?? e.name).text === 'createClient') factories.add(e.name.text);
+    if (!bindings || !ts.isNamedImports(bindings)) continue;
+    const local = module.startsWith('./') || module.startsWith('../');
+    for (const e of bindings.elements) {
+      if (e.isTypeOnly) continue;
+      const name = (e.propertyName ?? e.name).text;
+      if (name === 'Hono' && module === 'hono') constructors.add(e.name.text);
+      if (
+        name === 'createClient' &&
+        (module === '@workspace/api-client' || (local && /\/client(?:\.[cm]?[jt]s)?$/.test(module)))
+      )
+        factories.add(e.name.text);
+      if (
+        name === 'createHooks' &&
+        (module === '@workspace/api-client/hooks' ||
+          (local && /\/hooks(?:\.[cm]?[jt]s)?$/.test(module)))
+      )
+        hookFactories.add(e.name.text);
+    }
   }
   function visit(n: ts.Node) {
-    if (
-      ts.isVariableDeclaration(n) &&
-      ts.isIdentifier(n.name) &&
-      n.initializer &&
-      ts.isCallExpression(n.initializer) &&
-      ts.isIdentifier(n.initializer.expression) &&
-      factories.has(n.initializer.expression.text)
-    )
-      clients.add(n.name.text);
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer) {
+      const init = n.initializer;
+      if (
+        ts.isNewExpression(init) &&
+        ts.isIdentifier(init.expression) &&
+        constructors.has(init.expression.text)
+      )
+        routers.add(n.name.text);
+      if (ts.isCallExpression(init) && ts.isIdentifier(init.expression)) {
+        if (factories.has(init.expression.text)) clients.add(n.name.text);
+        if (hookFactories.has(init.expression.text)) hooks.add(n.name.text);
+      }
+    }
     if (ts.isCallExpression(n)) {
       const expr = n.expression;
       const name = ts.isPropertyAccessExpression(expr)
@@ -99,12 +123,20 @@ function summarize(file: string, text: string, hash: string, backend: boolean): 
       const [first, second] = n.arguments;
       if (ts.isPropertyAccessExpression(expr) && ts.isPropertyAccessExpression(expr.expression)) {
         const target = expr.expression;
-        if (ts.isIdentifier(target.expression) && clients.has(target.expression.text))
-          links.push({
-            kind: 'operation',
-            target: target.name.text + '/client/' + name,
-            at: symbolAt(expr),
-          });
+        if (ts.isIdentifier(target.expression)) {
+          const receiver = target.expression.text;
+          const operation = clients.has(receiver)
+            ? name
+            : hooks.has(receiver) && /^use[A-Z]/.test(name)
+              ? name.charAt(3).toLowerCase() + name.slice(4)
+              : undefined;
+          if (operation)
+            links.push({
+              kind: 'operation',
+              target: target.name.text + '/client/' + operation,
+              at: symbolAt(expr),
+            });
+        }
       }
       const method = name === 'fetch' ? requestMethod(second) : name.toUpperCase();
       const registration =
@@ -113,7 +145,8 @@ function summarize(file: string, text: string, hash: string, backend: boolean): 
         verbs.has(name.toUpperCase()) &&
         !!first &&
         !!second &&
-        expr.expression.getText().match(/(?:^|\.)(?:app|api|server|router|routes|hono)$/i);
+        ((ts.isIdentifier(expr.expression) && routers.has(expr.expression.text)) ||
+          expr.expression.getText().match(/(?:^|\.)(?:app|api|server|router|routes|hono)$/i));
       if (registration || name === 'fetch') {
         const path =
           first && ts.isStringLiteralLike(first) ? first.text.split(/[?#]/)[0] : undefined;

@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { it, expect } from 'vitest';
 import { createServiceWorkspace } from '../src/backend/workspace.js';
+import { focusImpact } from '../src/backend/context.js';
+import { exportBackend } from '../src/backend/export.js';
 import { loadBackendImpact } from '../src/backend/workspace-impact.js';
 import { BackendImpactIndex, traceImpact } from '../src/backend/impact.js';
 
@@ -22,9 +24,9 @@ it('links two UIs and their tests to a custom route and a changing column', asyn
       handler,
       [
         "import orders from './orders.resource.js';",
-        "import {Hono} from 'hono';",
-        'const app=new Hono();',
-        "app.get('/summary/:id', c=>c.json(orders.fields.note));",
+        "import {Hono as Router} from 'hono';",
+        'const summary=new Router();',
+        "summary.get('/summary/:id', c=>c.json(orders.fields.note));",
       ].join('\n'),
     );
     for (const app of ['cashier', 'kitchen']) {
@@ -47,6 +49,14 @@ it('links two UIs and their tests to a custom route and a changing column', asyn
     const first = (await loadBackendImpact(root, index)).graph;
     expect(first).toEqual((await loadBackendImpact(root, index)).graph);
     expect(JSON.stringify(first)).not.toContain('not-for-output');
+    const review = focusImpact(first, 'orders/field/note', {
+      bytes: 90000,
+      limit: 100,
+    });
+    expect(review.tests).toEqual([
+      'file/apps/cashier/test/table.spec.ts',
+      'file/apps/kitchen/test/table.spec.ts',
+    ]);
     const affected = traceImpact(first, 'orders/field/note', 'downstream', { limit: 100 });
     for (const app of ['cashier', 'kitchen']) {
       const hit = affected.items.find(
@@ -99,6 +109,57 @@ it('separates uncertain requests and supports explicit connections with cycles',
     const items = traceImpact(connected, 'orders/field/note', 'downstream').items;
     expect(items.filter((i) => i.node.id === id)).toHaveLength(1);
     expect(items.some((i) => i.node.id === 'file/' + file)).toBe(true);
+  } finally {
+    await rm(parent, { recursive: true, force: true });
+  }
+});
+
+it('traces copied browser clients and generated React hooks to enabled operations and tests', async () => {
+  const parent = await realpath(await mkdtemp(join(tmpdir(), 'consumer-context-')));
+  const root = join(parent, 'shop');
+  try {
+    await createServiceWorkspace(root, 'sqlite', ['cashier', 'kitchen']);
+    const api = join(root, 'apps/api');
+    const contract = await exportBackend(api, undefined, { react: true });
+    const read = (name: string) => readFile(join(api, contract.directory, name), 'utf8');
+    const browser = join(root, 'apps/kitchen/app'),
+      react = join(root, 'apps/cashier/app');
+    await writeFile(join(browser, 'client.mjs'), await read('client.mjs'));
+    await writeFile(
+      join(browser, 'queue.mjs'),
+      "import {createClient as connect} from './client.mjs'; const service=connect({baseUrl:location.origin}); export const queue=()=>service.orders.list();",
+    );
+    await writeFile(join(react, 'client.ts'), await read('client.ts'));
+    await writeFile(join(react, 'hooks.ts'), await read('hooks.ts'));
+    await writeFile(
+      join(react, 'useOrders.ts'),
+      [
+        "import {createClient} from './client.js';",
+        "import {createHooks as bind} from './hooks.js';",
+        'const client=createClient({baseUrl:location.origin});',
+        'const orders=bind(client);',
+        'export function useOrders(){return orders.orders.useList()}',
+      ].join('\n'),
+    );
+    await writeFile(join(react, 'useOrders.test.ts'), "import './useOrders';");
+    await writeFile(
+      join(react, 'other.ts'),
+      "import {createHooks} from 'another-package'; const other=createHooks(); other.orders.useList();",
+    );
+    const { graph } = await loadBackendImpact(root);
+    const files = traceImpact(graph, 'orders/field/note', 'downstream', {
+      limit: 100,
+    }).items.map((h) => h.node.id);
+    expect(files).toContain('file/apps/kitchen/app/queue.mjs');
+    expect(files).toContain('file/apps/cashier/app/useOrders.test.ts');
+    expect(files).not.toContain('file/apps/cashier/app/other.ts');
+    expect(
+      graph.edges.find(
+        (edge) =>
+          edge.from === 'screen/cashier/apps/cashier/app/useOrders.ts' &&
+          edge.to === 'orders/client/list',
+      )?.location.line,
+    ).toBe(5);
   } finally {
     await rm(parent, { recursive: true, force: true });
   }
