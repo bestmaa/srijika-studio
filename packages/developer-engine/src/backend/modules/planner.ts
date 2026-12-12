@@ -134,7 +134,8 @@ export async function planInstall(
   }
   const { sql, warnings } = planDatabase(before, next);
   const migration = {
-    command: 'srijika backend setup ' + (prefix.slice(0, -1) || '.'),
+    directory: api,
+    command: 'srijika backend setup .',
     resources,
     driver,
     sql: driver === 'sqlite' ? planSqlite(before, next) : sql,

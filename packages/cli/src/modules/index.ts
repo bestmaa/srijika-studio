@@ -34,7 +34,12 @@ export async function runModules(parsed: ParsedArguments): Promise<number> {
       console.log('Repeat this command without --dry-run and add --plan-id ' + plan.planId);
     if (blocked) console.log('Resolve collisions and local changes before applying.');
     if (plan.migration.sql.length)
-      console.log('Review database changes separately with ' + plan.migration.command);
+      console.log(
+        'Review database changes separately. From ' +
+          plan.migration.directory +
+          ' run ' +
+          plan.migration.command,
+      );
   }
   return blocked ? 1 : 0;
 }
