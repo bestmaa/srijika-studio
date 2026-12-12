@@ -1,6 +1,6 @@
 # Editable service modules
 
-Run `srijika help` with CLI 0.10.0 to see module names under `add`.
+Run `srijika help` with CLI 0.10.1 to see module names under `add`.
 Use Node 22.18+ for direct TypeScript imports. Keep server source and lock files
 under version control. Stop the local API before running database setup.
 
@@ -40,7 +40,7 @@ export default { authenticate, policies, modules };
 
 ### Upgrade an existing workspace
 
-In an existing workspace run `pnpm --filter api add -D -E @srijika/cli@0.10.0`.
+In an existing workspace run `pnpm --filter api add -D -E @srijika/cli@0.10.1`.
 Keep `import type { RuntimeBindings } from '@srijika/cli/backend'` in the API
 server. If you copied a preview declaration into your project, switch back
 to that package import and remove the temporary declaration. Keep the

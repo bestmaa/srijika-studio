@@ -2,6 +2,10 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## 0.10.1 - 2026-12-12
+
+- Align workspace tooling with the CLI that scaffolds the new resource directory, search and record views. Existing admin files stay in place.
+
 ## 0.10.0 - 2026-12-12
 
 - Choose the check profile per workspace folder and inspect browser diagnostics.
