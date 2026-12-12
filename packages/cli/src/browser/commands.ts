@@ -1,0 +1,131 @@
+import { watch } from 'node:fs';
+import { mkdir, writeFile, rename, unlink } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { dirname, resolve } from 'node:path';
+import { SrijikaProjectFileSystem } from '@srijika/developer-engine';
+import {
+  assertKnownOptions,
+  booleanOption,
+  stringOption,
+  type ParsedArguments,
+} from '../arguments.js';
+import { browserFiles, templateName } from './templates.js';
+import { appendLevel } from './levels.js';
+import { browserConfig, inspectBrowser, manifest, profile, validate } from './check.js';
+
+export async function createBrowser(parsed: ParsedArguments, directory: string) {
+  assertKnownOptions(parsed, ['template', 'json', 'no-install', 'no-open']);
+  const kind = templateName(stringOption(parsed, 'template'));
+  const files = browserFiles(kind);
+  const result = validate(new Map(Object.entries(files)), kind);
+  if (result.diagnostics.length) throw new Error(JSON.stringify(result.diagnostics));
+  const root = resolve(directory);
+  await SrijikaProjectFileSystem.open(dirname(root));
+  await mkdir(root);
+  for (const [name, text] of Object.entries(files)) {
+    const path = resolve(root, name);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, text.trimEnd() + '\n', { flag: 'wx' });
+  }
+  if (booleanOption(parsed, 'json'))
+    console.log(JSON.stringify({ root, template: kind, files: Object.keys(files) }));
+  else
+    console.log(
+      'Created ' +
+        kind +
+        ' project in ' +
+        root +
+        '. ' +
+        (kind === 'vanilla' ? '' : 'Run npm install and npm run vendor there. ') +
+        'Serve public/ over HTTP. See README.md.',
+    );
+  return 0;
+}
+
+export async function addLevel(parsed: ParsedArguments) {
+  assertKnownOptions(parsed, ['project', 'json', 'dry-run']);
+  const [, id, ...extra] = parsed.positionals;
+  if (!id || extra.length) throw new Error('Provide exactly one level ID.');
+  const fs = await SrijikaProjectFileSystem.open(stringOption(parsed, 'project') ?? process.cwd());
+  if ((await profile(fs)) !== 'phaser') throw new Error('Expected a Phaser project.');
+  const check = await inspectBrowser(fs, 'phaser');
+  if (check.diagnostics.length)
+    throw new Error('Resolve the project check first: ' + check.diagnostics[0]?.message);
+  const read = async () => (await fs.readText(manifest, 262144)).source;
+  const before = await read();
+  const after = appendLevel(before, id);
+  if (Buffer.byteLength(after) > 262144) throw new Error('Level manifest exceeds 256 KiB.');
+  const dryRun = booleanOption(parsed, 'dry-run');
+  if (!dryRun) {
+    const temp = fs.resolve(manifest + '.' + randomUUID() + '.tmp');
+    await writeFile(temp, after, { flag: 'wx' });
+    try {
+      if ((await read()) !== before)
+        throw new Error('The level manifest changed. Retry with the current file.');
+      await rename(temp, fs.resolve(manifest));
+    } finally {
+      await unlink(temp).catch(() => undefined);
+    }
+  }
+  if (booleanOption(parsed, 'json'))
+    console.log(
+      JSON.stringify({ dryRun, id, updated: [manifest], levels: JSON.parse(after) as unknown }),
+    );
+  else console.log((dryRun ? 'Would append ' : 'Appended ') + id + ' to ' + manifest);
+  return 0;
+}
+
+export async function checkBrowser(parsed: ParsedArguments, root: string) {
+  assertKnownOptions(parsed, ['project', 'json', 'watch', 'code', 'all', 'visual']);
+  if (parsed.positionals.length > 1) throw new Error('Provide one project path.');
+  const modes = ['code', 'all', 'visual'].filter((flag) => booleanOption(parsed, flag));
+  if (modes.length > 1) throw new Error('Choose only one of --code, --visual or --all.');
+  if (modes.includes('visual'))
+    throw new Error('Browser projects do not have a TSX v1 visual surface.');
+  const fs = await SrijikaProjectFileSystem.open(root);
+  const json = booleanOption(parsed, 'json');
+  const scan = async () => {
+    const report = await inspectBrowser(fs, await profile(fs));
+    if (json) console.log(JSON.stringify({ architecture: report, ui: null }));
+    else {
+      for (const issue of report.diagnostics)
+        console.log(issue.file + ':' + issue.line + ' ' + issue.message);
+      console.log(
+        report.template +
+          ' browser project, ' +
+          report.checkedFiles +
+          ' source modules, ' +
+          report.diagnostics.length +
+          ' errors. Visual editing unavailable.',
+      );
+    }
+    return report.diagnostics.length ? 1 : 0;
+  };
+  if (!booleanOption(parsed, 'watch')) return scan();
+  await scan();
+  await new Promise<void>((done, reject) => {
+    let timer: NodeJS.Timeout | undefined;
+    const watcher = watch(fs.root, { recursive: true }, (_, path) => {
+      if (path && (path.startsWith('node_modules') || path.startsWith('.git/'))) return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        void scan().catch((error: unknown) => console.error(String(error)));
+      }, 90);
+    });
+    function stop() {
+      if (timer) clearTimeout(timer);
+      watcher.close();
+      process.off('SIGTERM', stop);
+      process.off('SIGINT', stop);
+      done();
+    }
+    watcher.once('error', (error) => {
+      reject(error);
+      stop();
+    });
+    process.once('SIGTERM', stop);
+    process.once('SIGINT', stop);
+  });
+  return 0;
+}
+export { browserConfig };

@@ -1,0 +1,192 @@
+---
+title: Vanilla JavaScript, Three.js and Phaser
+description: Create browser-native projects, keep scripts within 28 lines, and add playable levels to a Phaser puzzle.
+---
+
+These templates are a **source preview**. The published 0.9.1 CLI predates them.
+Check `srijika help` for `--template` and `add level` before following this guide.
+For a checkout containing the preview, run the following from the repository root
+with Node 22.23.4 or newer and pnpm 11.18.0.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter @srijika/cli build
+node packages/cli/dist/cli.mjs help
+```
+
+The examples below use `srijika` for that built CLI. You can replace it with
+`node /absolute/path/to/packages/cli/dist/cli.mjs` in any working directory.
+
+## Choose a starter
+
+| Template  | Result                                                | Browser dependencies        |
+| --------- | ----------------------------------------------------- | --------------------------- |
+| `vanilla` | Night Lights, a DOM interaction                       | None                        |
+| `three`   | Orbit Study, a lit 3D sculpture with pause and resume | Local Three.js modules      |
+| `phaser`  | Lumen Trail, a grid puzzle with two playable levels   | Local Phaser 3 distribution |
+
+All three serve static HTML, CSS and JavaScript. There is no JSX transform,
+React runtime or bundling step. The engine templates copy a pinned dependency
+and its license once. Each starter gets a new directory and a
+`srijika.browser.json` marker. Use a separate directory for a React app or API.
+
+## Start with the DOM
+
+```sh
+srijika create lights --template vanilla
+cd lights
+srijika check .
+python3 -m http.server 8080 --bind 127.0.0.1 --directory public
+```
+
+Open [the local page](http://127.0.0.1:8080/) and add five lights. Select
+**Start over** to reset. No package installation is needed inside this project.
+Stop the server before reusing the port. Any static HTTP server works.
+
+To connect a public resource later, export the [backend contract](/docs/backend/).
+Put the request in an owned feature module. For a same-origin deployment
+with public read access, a module can export a function like this.
+
+```js
+export async function listItems(signal) {
+  const response = await fetch('./api/items', { signal });
+  if (!response.ok) throw new Error('Unable to load items');
+  const { data } = await response.json();
+  if (!Array.isArray(data)) throw new Error('Expected a list');
+  return data;
+}
+```
+
+Configure the API path for your deployment. The preview server only serves files.
+Keep database URLs and server credentials in the service.
+
+## Render a 3D scene
+
+```sh
+srijika create orbit --template three
+cd orbit
+npm install
+npm run vendor
+srijika check .
+python3 -m http.server 8080 --bind 127.0.0.1 --directory public
+```
+
+The [Three.js modules](https://threejs.org/manual/en/installation.html) are local to
+`public/vendor`. The sculpture feature separates camera, light, mesh and renderer
+setup in `view.js` from motion and resizing in `motion.js`. The starter respects
+reduced motion, pauses while hidden and caps the pixel ratio at two.
+A browser without WebGL 2 shows a fallback. When adding new geometry, materials
+or textures, [dispose of their resources](https://threejs.org/manual/en/cleanup.html)
+when leaving the scene.
+
+## Play Lumen Trail
+
+```sh
+srijika create trail --template phaser
+cd trail
+npm install
+npm run vendor
+srijika check .
+python3 -m http.server 8080 --bind 127.0.0.1 --directory public
+```
+
+![Lumen Trail shows a blue orb, a gold light, a mint gate, a level picker and four direction buttons.](/lumen-trail.png)
+
+Move the blue orb with arrow keys or the four on-screen buttons. Collect all
+gold lights and reach the mint gate. On **Harbor**, move up, right four times,
+then down. This unlocks **Summit**. Restart resets the current board. Unlocked
+level IDs persist in local storage when available. Reload starts on the first
+board and lets you select previously unlocked levels.
+
+One [Phaser scene](https://phaser.io/oss/docs/phaser/concepts/scenes) runs
+each board. Level changes replace data while the scene keeps the same controls.
+
+```text
+trail/
+  srijika.browser.json
+  tools/vendor.mjs
+  public/
+    index.html
+    style.css
+    levels.json
+    src/
+      main.js
+      features/trail/
+        scene.js       start a board and coordinate turns
+        input.js       bind keys and buttons, detach on shutdown
+        rules.js       check moves and collect lights
+        board.js       draw the board
+        progress.js    remember unlocked levels
+```
+
+## Add the third level
+
+From the game directory, use a second terminal to preview the manifest change.
+
+```sh
+srijika add level twilight --dry-run --json
+srijika add level twilight
+srijika check . --json
+```
+
+The first command prints the proposed level list without writing. The second
+links the previous final level to `twilight` and sets the new final level's
+`next` to `null`. Reload and complete Summit to unlock Twilight.
+The resulting route is **harbor → summit → twilight**.
+
+To customize a board, edit its entry in `public/levels.json`. Here is Harbor.
+
+```json
+{
+  "id": "harbor",
+  "start": 5,
+  "goal": 9,
+  "lights": [2],
+  "walls": [6, 8],
+  "next": "summit"
+}
+```
+
+Tiles use zero-based indices in row order, from 0 to 14. The status bar counts
+from one for players. Each tile can serve only one purpose. Use a unique lowercase
+ID beginning with a letter. Keep IDs stable to retain unlocks. The first entry
+selects the opening level, then each `next` selects the following board.
+Keep exactly one final board. The checker rejects duplicates, cycles, missing
+targets, disconnected boards and walls that make a light or the gate unreachable.
+
+## Enforce the 28-line rule
+
+Run `srijika check .` locally and in CI before deploying. The checker reads files
+from disk, including unreferenced scripts. It exits unsuccessfully on a violation.
+An editor can still save a draft. The limit is enforced at validation time.
+
+- Keep each authored JavaScript file at **28 physical lines or fewer**.
+  Blank lines and comments count. A final newline does not add another line.
+  Windows and Unix line endings count the same way.
+- Keep browser startup in `public/src/main.js`. Place scripts in
+  `public/src/features/<name>/`, then use `slots/<name>/parts/<name>/`
+  for nested responsibilities. Use lowercase names with hyphens.
+- A feature can call its own modules and direct child slots. A slot can call
+  its own modules and direct child parts. Move cross-feature behavior into
+  `public/src/shared/<name>/`. Use literal relative imports with extensions.
+- An oversized file reports line 29. Extract one responsibility, such as
+  the move rules, into a sibling module. Adding arbitrary folders or inline
+  JavaScript produces diagnostics.
+- HTML, CSS, JSON level data and assets are separate from the script limit.
+  Only pinned engine files with matching content are exempt in the vendor directory.
+
+Use `srijika check . --watch` while editing. A regular JSON check lists
+imports and reports `ui: null` because browser templates have no TSX visual
+surface. Existing React and backend projects keep their own checks.
+
+## Deploy a static site
+
+Publish only the contents of `public/` with JavaScript and JSON MIME types.
+Use HTTP even for a local preview. If a canvas is missing, verify the engine
+files and rerun `npm run vendor` in the game or 3D project. Keep the copied license.
+The vendor directory is ignored by Git, so repeat this step in a clean CI build.
+Use the browser network panel to measure transferred bytes separately for each
+template. A zero-build project still downloads its engine when the scene starts.
+
+See the [code-first implementation plan](/docs/code-first-plan/) for
+future work on browser diagnostics, level tooling and shared services.
