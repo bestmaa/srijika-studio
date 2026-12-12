@@ -94,3 +94,33 @@ it('updates only edited fields while preserving masked and concurrently changed 
     archived: false,
   });
 });
+
+it('matches generated admin arguments to strict operation and query types', async () => {
+  const root = await destination();
+  await createServiceWorkspace(root, 'sqlite', ['admin']);
+  const load = (name: string) =>
+    import(pathToFileURL(join(root, 'apps/admin/lib', name + '.js')).href) as Promise<
+      Record<string, (...args: unknown[]) => unknown>
+    >;
+  const args = (await load('record-input'))['operationArgs']!;
+  const input = { note: 'dock' };
+  expect(args('create', '', input)).toEqual({ input });
+  expect(args('delete', 'one', {})).toEqual({ id: 'one' });
+  expect(args('update', 'one', input)).toEqual({ id: 'one', input });
+  const query = (await load('list-query'))['listQuery']!;
+  const params = new URLSearchParams(
+    'filter.open=false&filter.qty=4&offset=20&limit=10&sort=-qty&other=text',
+  );
+  expect(
+    query(params, {
+      open: { type: 'boolean', filter: true },
+      qty: { type: 'integer', filter: true, sort: true },
+    }),
+  ).toEqual({
+    'filter.open': false,
+    'filter.qty': 4,
+    offset: 20,
+    limit: 10,
+    sort: '-qty',
+  });
+});
