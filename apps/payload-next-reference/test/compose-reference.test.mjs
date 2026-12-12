@@ -6,6 +6,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { requireMigrationSuccess } from '../deploy/migration-result.mjs';
+
+assert.throws(() => requireMigrationSuccess(''), /without a verified migration/u);
+assert.throws(
+  () => requireMigrationSuccess('Error running migration\nSrijika migration verified.'),
+  /without a verified migration/u,
+);
+requireMigrationSuccess('Srijika migration verified.\n');
+
 const appRoot = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const composeFile = path.join(appRoot, 'compose.yaml');
 
@@ -86,7 +95,7 @@ try {
     'The baseline must create the posts table before its slug index.',
   );
   const runtime = await readFile(path.join(appRoot, 'deploy/container-runtime.mjs'), 'utf8');
-  assert.match(runtime, /Error running migration/u);
+  assert.match(runtime, /requireMigrationSuccess\(output\)/u);
   assert.match(runtime, /process\.setuid\('node'\)/u);
 
   if (process.env.SRIJIKA_RUN_COMPOSE_SMOKE === '1') {
@@ -167,6 +176,32 @@ try {
       assert.equal(response.status, 200);
       assert.deepEqual(await response.json(), { status: 'ready' });
     } finally {
+      try {
+        const id = run([...composeArguments, 'ps', '-a', '-q', 'web'], smokeEnvironment, {
+          capture: true,
+        }).trim();
+        if (id) {
+          const history = JSON.parse(
+            run(['inspect', '--format', '{{json .State.Health.Log}}', id], smokeEnvironment, {
+              capture: true,
+            }),
+          );
+          for (const probe of history ?? []) {
+            const status = probe.Output.match(
+              /Health endpoint returned \d{3}|Readiness timed out|fetch failed|Health check exceeded timeout/iu,
+            );
+            console.log(
+              'Web readiness',
+              probe.Start,
+              probe.End,
+              probe.ExitCode,
+              status?.[0] ?? (probe.ExitCode === 0 ? 'ready' : 'unavailable'),
+            );
+          }
+        }
+      } catch {
+        console.log('No web health history available.');
+      }
       try {
         run([...composeArguments, 'ps', '--all'], smokeEnvironment);
         run([...composeArguments, 'logs', '--no-color', 'migrate', 'web'], smokeEnvironment);
