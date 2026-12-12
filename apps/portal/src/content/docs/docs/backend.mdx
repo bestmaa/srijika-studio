@@ -141,6 +141,28 @@ To enable the admin, set `SRIJIKA_ADMIN_ENABLED=true` on both processes and rest
 
 Deploy each app independently. For one hostname, route the reserved admin prefix to the admin, the API prefix to the backend, and each dashboard prefix to its own app. For a dedicated admin hostname set its host and root mount in the workspace manifest, rebuild the app and update ingress. Keep credentials in server-side environment variables.
 
+## Browse resources and records
+
+![Resource directory with editable and read-only resources](/admin-overview.png)
+
+Press **/** on Overview to focus resource search. Type a name, filter by access or switch between grid and list. Counts reflect the resources and fields available to the current account. Editable means at least one action is available. The API checks each record and action separately.
+
+Open a resource to browse records. **Search this page** matches text in the current page's visible fields. Use **Filters & sorting** for exact field filters across pages, sort order and page size. **Reset filters** returns to the first page. Open a linked name or ID for details. Select a shortened ID to expand it. Use **New record** or **Save changes** where permitted.
+
+![Records, field filters and create form](/admin-records.png)
+
+On a phone, open the menu in the header to navigate or sign out. The theme button remembers the light or dark preference in this browser.
+
+### Upgrade a customized admin
+
+Updating the CLI leaves existing workspaces intact. Commit or back up the admin first. Generate a separate reference workspace from a directory outside your project.
+
+```sh
+npx --yes @srijika/cli@0.10.1 backend workspace create admin-reference --database sqlite --apps admin
+```
+
+Compare the two `apps/admin` folders. Merge the generated pages, `app/admin.css`, layout and components. Keep your custom routes, `components/Customize.jsx`, sign-in code and API bindings. Pass project links through the `extra` prop on `Workspace`. Keep the original workspace manifest and database. Run `pnpm --filter admin build` in your workspace and check both read-only and editing accounts before deploying.
+
 ## Use another HTTP framework
 
 `backend serve` runs Hono. An Express or Fastify app can call that service over HTTP with the exported client. If you want your own server to host the Srijika routes, [write a custom HTTP adapter in a source checkout](/reference/backend_operations/#write-a-custom-http-adapter). The example uses the core service from the private `@srijika/developer-engine` workspace package and shows how to pass the authenticated actor, query parameters and cancellation signal.

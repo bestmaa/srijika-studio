@@ -9,6 +9,28 @@ Create a [service workspace](BACKEND_WORKSPACE.md) with `--apps admin`. Plan and
 3. Run `pnpm --filter admin dev --port 3001` from the workspace root. With the host set to `localhost:3001`, visit `http://localhost:3001/admin`. The API defaults to port 3000. For production run the app's build and start scripts.
 4. To change the mount, edit the admin entry in `srijika.workspace.json`, check the workspace, rebuild the admin and update the ingress. To use a dedicated hostname, change the host and use `/` as its mount. An invalid mount or an exact collision on the same host fails validation. Disabling the admin returns HTTP 404 for its pages. In an API-only deployment omit the admin process.
 
+## Browse resources and records
+
+![Resource directory with editable and read-only resources](../apps/portal/public/admin-overview.png)
+
+Press **/** on Overview to focus resource search. Type a name, filter by access or switch between grid and list. Counts reflect the resources and fields available to the current account. Editable means at least one action is available. The API checks each record and action separately.
+
+Open a resource to browse records. **Search this page** matches text in the current page's visible fields. Use **Filters & sorting** for exact field filters across pages, sort order and page size. **Reset filters** returns to the first page. Open a linked name or ID for details. Select a shortened ID to expand it. Use **New record** or **Save changes** where permitted.
+
+![Records, field filters and create form](../apps/portal/public/admin-records.png)
+
+On a phone, open the menu in the header to navigate or sign out. The theme button remembers the light or dark preference in this browser.
+
+### Upgrade a customized admin
+
+Updating the CLI leaves existing workspaces intact. Commit or back up the admin first. Generate a separate reference workspace from a directory outside your project.
+
+```sh
+npx --yes @srijika/cli@0.10.1 backend workspace create admin-reference --database sqlite --apps admin
+```
+
+Compare the two `apps/admin` folders. Merge the generated pages, `app/admin.css`, layout and components. Keep your custom routes, `components/Customize.jsx`, sign-in code and API bindings. Pass project links through the `extra` prop on `Workspace`. Keep the original workspace manifest and database. Run `pnpm --filter admin build` in your workspace and check both read-only and editing accounts before deploying.
+
 ## Orders workflow
 
 Open **orders**. Filter and sort using the fields declared by the resource and allowed for the current operation. Filters and pagination are part of the URL. Follow an ID to view the record. A reader can inspect the order. An editor can create an order and edit its note. A declared delete or custom operation appears on the detail page with explicit confirmation. For a custom operation enter its documented JSON input.
