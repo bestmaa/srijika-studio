@@ -3,6 +3,8 @@ import { constants } from 'node:fs';
 import { access, mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+import { requireMigrationSuccess } from './migration-result.mjs';
+
 const mode = process.argv[2] ?? 'serve';
 const runtimeRoot = process.cwd();
 const uploadsDirectory = process.env.PAYLOAD_UPLOADS_DIR ?? path.join(runtimeRoot, 'media');
@@ -75,10 +77,14 @@ function dropRuntimePrivileges() {
 
 async function runChild(modulePath, argumentsToChild, { inspectOutput = false } = {}) {
   await access(modulePath, constants.R_OK);
-  const child = spawn(process.execPath, [modulePath, ...argumentsToChild], {
-    env: process.env,
-    stdio: inspectOutput ? ['inherit', 'pipe', 'pipe'] : 'inherit',
-  });
+  const child = spawn(
+    process.execPath,
+    [...(inspectOutput ? ['--import', 'tsx'] : []), modulePath, ...argumentsToChild],
+    {
+      env: process.env,
+      stdio: inspectOutput ? ['inherit', 'pipe', 'pipe'] : 'inherit',
+    },
+  );
   let inspectedOutput = '';
   if (inspectOutput) {
     for (const [stream, destination] of [
@@ -102,7 +108,7 @@ async function runChild(modulePath, argumentsToChild, { inspectOutput = false } 
   process.once('SIGTERM', () => forward('SIGTERM'));
   const result = await new Promise((resolve, reject) => {
     child.once('error', reject);
-    child.once('exit', (code, signal) => resolve({ code, signal }));
+    child.once('close', (code, signal) => resolve({ code, signal }));
   });
   if (forcedStop) clearTimeout(forcedStop);
   if (result.code !== 0 || result.signal) {
@@ -122,6 +128,10 @@ async function healthcheck() {
       signal: controller.signal,
     });
     if (!response.ok) throw new Error(`Health endpoint returned ${response.status}.`);
+  } catch (error) {
+    if (controller.signal.aborted)
+      throw new Error('Readiness timed out after 3000 ms.', { cause: error });
+    throw error;
   } finally {
     clearTimeout(timeout);
   }
@@ -173,16 +183,10 @@ try {
   } else if (mode === 'identity') {
     console.log(`${process.getuid?.() ?? 'unknown'}:${process.getgid?.() ?? 'unknown'}`);
   } else if (mode === 'migrate') {
-    const output = await runChild(
-      path.join(runtimeRoot, 'node_modules/payload/bin.js'),
-      ['migrate'],
-      {
-        inspectOutput: true,
-      },
-    );
-    if (output.includes('Error running migration')) {
-      throw new Error('Payload reported a migration failure without a failing process exit code.');
-    }
+    const output = await runChild(path.join(runtimeRoot, 'src/server/migrate.ts'), [], {
+      inspectOutput: true,
+    });
+    requireMigrationSuccess(output);
   } else if (mode === 'serve') {
     await runChild(path.join(runtimeRoot, 'node_modules/next/dist/bin/next'), [
       'start',
