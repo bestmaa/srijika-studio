@@ -119,6 +119,7 @@ Usage:
   srijika add behavior-hook <Behavior> --in <owner-folder>
   srijika add store-slice <Concern> --in <owner-folder>
   srijika check [project] [--code|--visual|--all] [--watch] [--json]
+  srijika check <directory> --code [--check-js] [--json]
     --code     Check architecture and ownership only. Run tsc separately.
     --visual   Check visual TSX v1 compatibility only.
     --all      Check both layers (default).

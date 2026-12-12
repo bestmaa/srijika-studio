@@ -263,3 +263,4 @@ export {
   queryBackend,
   type BackendEdit,
 } from './backend/authoring.js';
+export * from './browser/index.js';

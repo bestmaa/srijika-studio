@@ -60,6 +60,54 @@ export async function listItems(signal) {
 Configure the API path for your deployment. The preview server only serves files.
 Keep database URLs and server credentials in the service.
 
+## Adopt an existing browser project
+
+Keep each app at its own root. For example, `apps/shop/` and `apps/board/` can use
+different libraries and separate `srijika.browser.json` markers. A marker inside
+another browser project is rejected. Move the nested app to a sibling directory.
+Do not add a browser marker to an existing React project.
+
+1. Commit your current source. Add `{"version":1}` in `srijika.browser.json` at your app root.
+2. Load `./src/main.js` from `public/index.html` with a module script.
+   Move event handlers out of HTML. Return a cleanup callback for listeners.
+   Night Lights uses an `AbortController` and keeps its listener when the page
+   enters the back/forward cache.
+3. Put app logic in `public/src/features/<name>/`. Move reusable modules into
+   `public/src/shared/<name>/`. Put local assets below `public/` and tests in
+   `tests/<name>.test.mjs`. Use relative imports with extensions.
+4. Run `srijika check . --code --json`. Review `architecture.edges` and
+   `architecture.diagnostics`. A revision changes when checked source changes.
+   You can undo adoption by reverting your file moves and deleting the marker.
+
+| Input                                                                          | What the checker sees                                 |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| Literal imports, exports and dynamic imports                                   | Owner edges, missing files, circular paths            |
+| Local HTML sources, stylesheets, CSS `url()`, `new URL(path, import.meta.url)` | Asset references and missing files                    |
+| Literal calls to `addEventListener`, `removeEventListener` and `fetch`         | Event names, request paths and relative file requests |
+| Computed event names, dynamic API URLs, third-party code                       | Exercise the actual application in a browser          |
+
+The scanner reads supported patterns without executing app code. It does not
+simulate HTML parsing, custom loaders or runtime requests.
+
+### Check types without rewriting JavaScript
+
+Run `srijika check . --check-js` for an optional strict pass using TypeScript
+and JSDoc. To use the same pass by default, set `"checkJs": true` alongside
+`"version": 1` in the marker. Add annotations to plain JavaScript functions.
+
+```js
+/** @param {number} count */
+export function increment(count) {
+  return count + 1;
+}
+```
+
+A call such as `increment('one')` will produce a type diagnostic. The pass
+uses checked local modules and standard browser types. For package
+declarations, engine globals or custom TypeScript options, run the project's
+own typecheck separately. External imports can report missing types under
+`--check-js`. Disable the optional pass by removing the property.
+
 ## Bring your own JavaScript library
 
 Start with `--template vanilla` for a DOM project, visualization, game or custom SDK.
@@ -282,6 +330,24 @@ An editor can still save a draft. The limit is enforced at validation time.
 Use `srijika check . --watch` while editing. A regular JSON check lists
 imports and reports `ui: null` because browser templates have no TSX visual
 surface. Existing React and backend projects keep their own checks.
+
+For a 29-line `scene.js`, move input handling to a sibling `input.js`, export
+`controls`, and add `import { controls } from './input.js';` to the scene.
+The CLI and editor use the same project-relative location and owner, for
+example `public/src/features/trail/scene.js:29 [features/trail]`.
+
+From a checkout that contains the preview, run the following CI step after
+installing workspace dependencies. Replace the final path with your app root.
+
+```yaml
+- name: Validate app source
+  run: |
+    pnpm --filter @srijika/cli build
+    node packages/cli/dist/cli.mjs check apps/shop --code --json
+```
+
+A failed check exits with a nonzero status. The same limit applies before
+the generator writes any starter files, including helper scripts.
 
 ## Recover a missing dependency
 

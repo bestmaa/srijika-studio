@@ -1,15 +1,19 @@
 import { createHash } from 'node:crypto';
 import { writeSrijikaProject } from '@srijika/project-scaffold';
-import { checkSrijikaArchitecture } from '@srijika/developer-engine';
+import { inspectBrowserProject, checkSrijikaArchitecture } from '@srijika/developer-engine';
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 
-import { validate, manifest } from '../src/browser/check.js';
-import { readLevels } from '../src/browser/levels.js';
-import { parseProfile } from '../src/browser/libraries.js';
-import { browserFiles } from '../src/browser/templates.js';
+import {
+  validateBrowserFiles as validate,
+  browserManifest as manifest,
+  readBrowserLevels as readLevels,
+  parseBrowserProfile as parseProfile,
+} from '@srijika/developer-engine';
+import * as templates from '../src/browser/templates.js';
+const { browserFiles } = templates;
 import { runSrijikaCli } from '../src/cli.js';
 
 const roots: string[] = [];
@@ -124,7 +128,7 @@ it('resolves application-selected packages, subpaths, import maps and local modu
   );
   files.set(
     'public/index.html',
-    '<script type="importmap">{"imports":{"paint":"./src/features/lantern/lantern.js","models/":"https://example.org/shapes/"}}</script>',
+    '<script type="importmap">{"imports":{"paint":"./src/features/lantern/lantern.js","models/":"https://example.org/shapes/"}}</script><script type="module" src="./src/main.js"></script>',
   );
   files.set(
     'public/src/main.js',
@@ -229,3 +233,122 @@ it.each(['three', 'phaser'] as const)(
     ).toBe(true);
   },
 );
+
+it('reads DOM entry points, events and assets without executing scripts', async () => {
+  const root = await project('vanilla');
+  const report = await inspectBrowserProject(root);
+  expect(report.edges).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        from: 'public/index.html',
+        kind: 'entry',
+        to: 'public/src/main.js',
+      }),
+      expect.objectContaining({ kind: 'asset', to: 'public/style.css' }),
+      expect.objectContaining({ kind: 'event', to: 'event:click' }),
+    ]),
+  );
+  const path = join(root, 'public/src/features/lantern/logo.js');
+  await writeFile(
+    path,
+    "throw new Error('Do not execute');\nnew URL('./logo.svg', import.meta.url);",
+  );
+  const missing = await inspectBrowserProject(root);
+  expect(missing.diagnostics[0]?.message).toMatch(/Missing.*logo/);
+  expect(missing.diagnostics).toEqual([
+    expect.objectContaining({
+      line: 2,
+      owner: 'features/lantern',
+    }),
+  ]);
+  await writeFile(join(root, 'public/src/features/lantern/logo.svg'), '<svg/>');
+  const current = await inspectBrowserProject(root);
+  expect(current.diagnostics).toEqual([]);
+  expect(current.revision).not.toEqual(report.revision);
+  expect(current.revision).toBe((await inspectBrowserProject(root)).revision);
+  await writeFile(
+    join(root, 'public/style.css'),
+    "p { background:url('../../application/other.png'); }",
+  );
+  expect((await inspectBrowserProject(root)).diagnostics[0]?.message).toMatch(/out-of-project/);
+  await writeFile(
+    join(root, 'public/index.html'),
+    '<script type="module" src="./src/features/lantern/logo.js"></script>',
+  );
+  expect(
+    (await inspectBrowserProject(root)).diagnostics.some((d) =>
+      d.message.includes('Start scripts'),
+    ),
+  ).toBe(true);
+});
+
+it('checks local JSDoc when enabled without changing the default profile', async () => {
+  const root = await project('vanilla');
+  expect(await runSrijikaCli(['check', root, '--check-js'])).toBe(0);
+  await writeFile(
+    join(root, 'public/src/features/lantern/input.js'),
+    '/** @type {number} */\nexport const count = "one";',
+  );
+  expect((await inspectBrowserProject(root)).diagnostics).toEqual([]);
+  await writeFile(join(root, 'srijika.browser.json'), '{"version":1,"checkJs":true}');
+  const errors = (await inspectBrowserProject(root)).diagnostics;
+  expect(errors.some((e) => e.line === 2 && e.message.includes('TS2322'))).toBe(true);
+});
+
+it('keeps adjacent apps separate and rejects a nested project root', async () => {
+  const root = await project('vanilla');
+  const sibling = join(root, '..', 'companion');
+  expect(await runSrijikaCli(['create', sibling, '--template', 'vanilla'])).toBe(0);
+  await writeFile(
+    join(root, 'public/src/main.js'),
+    "import '../../../companion/public/src/features/lantern/lantern.js';",
+  );
+  expect((await inspectBrowserProject(root)).diagnostics[0]?.message).toMatch(/Missing module/);
+  expect((await inspectBrowserProject(sibling)).diagnostics).toEqual([]);
+  await writeFile(join(root, 'public/srijika.config.json'), '{}');
+  await expect(inspectBrowserProject(root)).rejects.toThrow(/Nested project/);
+});
+
+it('counts 27 to 29 lines consistently across line endings and reports the owner', () => {
+  const files = new Map(Object.entries(browserFiles('vanilla')));
+  const config = parseProfile('{"version":1}');
+  const file = 'public/src/features/light/slots/night/parts/star/star.mjs';
+  for (const lines of [27, 28, 29])
+    for (const newline of ['\n', '\r\n'])
+      for (const last of ['', newline]) {
+        files.set(
+          file,
+          Array.from({ length: lines }, (_, i) => (i % 2 === 0 ? '// one' : '')).join(newline) +
+            last,
+        );
+        const issues = validate(files, config).diagnostics;
+        if (lines === 29)
+          expect(issues).toEqual([
+            expect.objectContaining({
+              file,
+              line: 29,
+              owner: 'features/light/slots/night/parts/star',
+            }),
+          ]);
+        else expect(issues).toEqual([]);
+      }
+  files.set(file, "import '../../../../../lantern/lantern.js';");
+  expect(validate(files, config).diagnostics[0]?.message).toMatch(/Private owner/);
+});
+
+it('stops before the first write if a starter script grows beyond the limit', async () => {
+  const parent = await mkdtemp(join(tmpdir(), 'oversized-'));
+  roots.push(parent);
+  const root = join(parent, 'site');
+  const files = browserFiles('vanilla');
+  files['public/src/main.js'] = '// line\n'.repeat(29);
+  const stub = vi.spyOn(templates, 'browserFiles').mockReturnValueOnce(files);
+  try {
+    await expect(runSrijikaCli(['create', root, '--template', 'vanilla'])).rejects.toThrow(
+      /maximum 28/,
+    );
+    await expect(readFile(root)).rejects.toMatchObject({ code: 'ENOENT' });
+  } finally {
+    stub.mockRestore();
+  }
+});

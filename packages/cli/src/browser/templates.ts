@@ -1,3 +1,8 @@
+import {
+  starterProfile,
+  vendorFiles,
+  type BrowserTemplate as Template,
+} from '@srijika/developer-engine';
 import { gameFiles, gamePanel } from './phaser.js';
 
 const threeFiles = {
@@ -71,8 +76,17 @@ export function mount(host) {
 
 const vanillaFiles = {
   'public/src/main.js': `import { lantern } from './features/lantern/lantern.js';
-lantern(document.querySelector('button'), document.querySelector('output'));`,
-  'public/src/features/lantern/lantern.js': `export function lantern(button, output) {
+const button = document.querySelector('button');
+const output = document.querySelector('output');
+if (!button || !output) throw new Error('Missing lantern controls.');
+const stop = lantern(button, output);
+addEventListener('pagehide', event => { if (!event.persisted) stop(); });`,
+  'public/src/features/lantern/lantern.js': `/**
+ * @param {HTMLButtonElement} button
+ * @param {HTMLOutputElement} output
+ */
+export function lantern(button, output) {
+  const controller = new AbortController();
   let count = 0;
   button.addEventListener('click', () => {
     count++;
@@ -84,7 +98,8 @@ lantern(document.querySelector('button'), document.querySelector('output'));`,
       output.value = '·';
       button.textContent = 'Add a light';
     }
-  });
+  }, { signal: controller.signal });
+  return () => controller.abort();
 }`,
 };
 
@@ -117,40 +132,6 @@ nav button { font-size:22px; flex:1; max-width:80px; touch-action:manipulation; 
   #stage { grid-area:1/2/7/3; align-self:center; }
   main>*,main #status,main .toolbar { margin:0; } small {display:none;} nav button {padding:4px;}
 }`;
-
-export const vendorFiles = {
-  vanilla: [],
-  phaser: ['phaser/dist/phaser.min.js', 'phaser/LICENSE.md'],
-  three: ['three/build/three.module.min.js', 'three/build/three.core.min.js', 'three/LICENSE'],
-};
-
-export type Template = keyof typeof vendorFiles;
-
-export function templateName(value: unknown): Template {
-  if (value === 'vanilla' || value === 'three' || value === 'phaser') return value;
-  throw new Error('Expected a vanilla, three or phaser browser template.');
-}
-
-const pinned: Record<string, string> = {
-  'phaser.min.js': 'e92ddef111ba42e92d316979c732311757093688ea1810591cb7aa2858eba7a7',
-  'three.core.min.js': '61ba0df005b05991361d040d8ff670e1aadfd0ce7aeebd1fdb0725957a8957de',
-  'three.module.min.js': 'e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6',
-};
-export function starterProfile(kind: Template) {
-  const vendor = Object.fromEntries(
-    vendorFiles[kind]
-      .filter((file) => file.endsWith('.js'))
-      .map((file) => {
-        const name = file.split('/').at(-1) ?? '';
-        return ['public/vendor/' + name, pinned[name]];
-      }),
-  );
-  return {
-    version: 1,
-    ...(kind === 'phaser' ? { levels: 'grid-v1' } : {}),
-    ...(Object.keys(vendor).length ? { vendor } : {}),
-  };
-}
 
 export function browserFiles(kind: Template) {
   const game = kind === 'phaser';
