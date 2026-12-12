@@ -264,3 +264,4 @@ export {
   type BackendEdit,
 } from './backend/authoring.js';
 export * from './browser/index.js';
+export { moduleNames, isModule, planModules, applyModules } from './backend/modules/index.js';

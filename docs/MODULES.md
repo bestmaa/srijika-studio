@@ -1,0 +1,94 @@
+# Editable service modules
+
+These source-preview commands require a CLI build that lists module names under `add`.
+Use Node 22.18+ for direct TypeScript imports. Keep server source and lock files
+under version control. Stop the local API before running database setup.
+
+## Preview one module
+
+Start in an empty directory, run `srijika backend init --database sqlite`, and then run
+
+```sh
+srijika add auth --dry-run --json
+srijika add auth --plan-id <reviewed-plan-id>
+srijika backend setup .
+```
+
+Replace the placeholder with the returned `planId`. Preview is the default.
+Omit `--json` for a summary. Compare the proposed `source` with your local
+copy of each file, including the SQL in `migration.sql`. Applying installs
+source only. Review the database plan separately and apply it using the
+instructions returned by setup. Only then start `srijika backend serve .`.
+
+For a service workspace use `srijika add auth --project . --app api --ui dashboard`
+and repeat those flags with `--plan-id`. The dashboard must exist. Omit `--ui`
+for API-only installs. UI examples use a same-origin reverse proxy for `/api`.
+Enable TypeScript and React types in the Next app before using a TSX page.
+
+The installer creates `src/features/<table>/<table>.resource.ts` files
+with no automatic CRUD routes. Each module owns its handlers under
+`src/shared/modules/<name>/`. Their public entry point is
+`src/shared/modules/index.ts`. If a server file already exists it is preserved.
+Add these bindings to your existing default export and keep your own
+`authenticate` and application policies.
+
+```ts
+import { modules } from './src/shared/modules/index.ts';
+
+export default { authenticate, policies, modules };
+```
+
+The module router has its own identity provider. Installing a module never
+grants access to an existing resource. The default module handler runs in
+a single transaction. A failed response rolls back the writes. PostgreSQL
+uses a transaction-scoped lock for module requests and SQLite uses an
+immediate transaction. Keep work short. Benchmark high-throughput workloads
+before narrowing the lock to individual business keys.
+
+## Updating and removing
+
+Every manifest has a version, dependencies, typed resource fields and editable
+files. To author one in the repository, implement `ModuleDefinition`, add it to
+`catalog.ts` and list its name in the engine module entry point. Use a literal
+route table, one public entry per capability, and no more than 28 lines per
+authored server file. Test with a fresh database and a previous installation.
+
+Run the same preview to upgrade. Review the entire dependency set. Unchanged
+templates keep local edits, while simultaneous template and local edits block
+the plan. Unknown collisions also block installation. Save local changes in
+version control, restore the last generated file, re-preview, then merge your
+customization onto the new source. Never bypass the checks by editing hashes.
+A stale ID cannot apply. Cancel by discarding the preview. On a failed write
+the installer attempts to restore renamed files and remove files it created.
+If interrupted inspect `.bak` files and restore your last commit before retrying.
+
+To remove a module first remove dependents. Remove its entry from the router,
+handler imports and optional dashboard page. Remove only its corresponding
+version and file records from `srijika.modules.json` after reviewing the diff.
+Keep shared helpers still used by other modules. Removing a resource can drop
+data. Back up first and review a new migration. Never edit applied history.
+
+## Accounts and sessions
+
+Set a long random one-time `SRIJIKA_INITIAL_OWNER` in the API environment.
+Use HTTPS, or explicitly set `SRIJIKA_LOCAL_HTTP=1` only on development loopback.
+For a proxy, set `SRIJIKA_ORIGIN` to the exact public origin. Send JSON to
+`POST /api/_modules/auth/bootstrap` with `setup` matching that environment
+value, a `username` and a `password` of 12 to 256 characters. This only works
+before the first account. Remove the setup value and restart. No account or
+password is shipped. Apply rate limits at your ingress before production.
+
+All paths below are relative to `/api/_modules/`. POST bodies use JSON.
+`auth/sign-in` takes username and password and sets a session cookie. Fetch
+`GET auth/me` to obtain the public identity (id, username, owner).
+`POST auth/sign-out` takes an empty object. Sessions expire after eight hours.
+An owner can list accounts with `GET auth/list`, add a username and password
+using `POST auth/create`, change a password via `POST auth/reset` and toggle
+`active` or `owner` via the corresponding POST route using a username and
+boolean. Changes revoke the affected sessions. Keep an active owner.
+
+To adopt a trusted identity provider use `createModules({ identity })`.
+The async function takes a request and database connection, and returns a
+verified identity or null. Align the IDs with your membership records.
+Remove local authentication routes from your owned registry if the external
+provider is authoritative. Never accept owner flags from a browser.
