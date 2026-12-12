@@ -3,39 +3,29 @@ import { posix } from 'node:path';
 import ts from 'typescript';
 import type { SrijikaProjectFileSystem } from '@srijika/developer-engine';
 import { readLevels } from './levels.js';
-import { templateName, vendorFiles, type Template } from './templates.js';
+import { libraries, parseProfile, withoutMaps, type BrowserProfile } from './libraries.js';
 
 export const browserConfig = 'srijika.browser.json';
 export const manifest = 'public/levels.json';
 
 export async function profile(fs: SrijikaProjectFileSystem) {
-  const data: unknown = JSON.parse((await fs.readText(browserConfig, 4096)).source);
-  if (
-    !data ||
-    typeof data !== 'object' ||
-    !('version' in data) ||
-    data.version !== 1 ||
-    !('template' in data)
-  )
-    throw new Error('Invalid browser project configuration.');
   if (await fs.isRegularFile('srijika.config.json'))
-    throw new Error('Use separate roots for browser and React projects.');
-  return templateName(data.template);
+    throw new Error('React projects use owned js/ modules without a second project marker.');
+  return parseProfile((await fs.readText(browserConfig, 65536)).source);
 }
 
 type Issue = { file: string; line: number; message: string };
-// Hash pinned distribution files so an authored module cannot claim a vendor exemption.
-const pinned: Record<string, string> = {
-  'phaser.min.js': 'e92ddef111ba42e92d316979c732311757093688ea1810591cb7aa2858eba7a7',
-  'three.core.min.js': '61ba0df005b05991361d040d8ff670e1aadfd0ce7aeebd1fdb0725957a8957de',
-  'three.module.min.js': 'e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6',
-};
 const entry = 'public/src/main.js';
 const ownerPath =
   /^public\/src\/(features|shared)\/[a-z][a-z0-9-]*(?:\/slots\/[a-z][a-z0-9-]*(?:\/parts\/[a-z][a-z0-9-]*)?)?\/[a-z][a-z0-9.-]*\.m?js$/;
 const script = /\.(?:[mc]?[jt]sx?)$/i;
 
-function imports(path: string, source: string, issues: Issue[]) {
+function imports(
+  path: string,
+  source: string,
+  issues: Issue[],
+  resolve: ReturnType<typeof libraries>,
+) {
   const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
   const deps: { target: string; line: number }[] = [];
   function visit(node: ts.Node) {
@@ -47,13 +37,18 @@ function imports(path: string, source: string, issues: Issue[]) {
           : undefined;
     if (spec) {
       const line = file.getLineAndCharacterOfPosition(spec.getStart(file)).line + 1;
-      if (
-        !ts.isStringLiteralLike(spec) ||
-        !/^\.\.?\//.test(spec.text) ||
-        /[?#%\\]/.test(spec.text)
-      ) {
-        issues.push({ file: path, line, message: 'Use a literal relative browser module path.' });
-      } else deps.push({ target: posix.join(posix.dirname(path), spec.text), line });
+      if (!ts.isStringLiteralLike(spec) || spec.text.includes('\\')) {
+        issues.push({ file: path, line, message: 'Use a literal ES module specifier.' });
+      } else {
+        const target = resolve(spec.text, path);
+        if (target) deps.push({ target, line });
+        else
+          issues.push({
+            file: path,
+            line,
+            message: 'Declare the dependency or add an import map for ' + spec.text,
+          });
+      }
     }
     ts.forEachChild(node, visit);
   }
@@ -75,16 +70,16 @@ function allowed(from: string, to: string) {
   );
 }
 
-export function validate(files: Map<string, string>, kind: Template) {
+export function validate(files: Map<string, string>, config: BrowserProfile) {
   const diagnostics: Issue[] = [];
   const dependencies = new Map<string, string[]>();
-  const vendors = vendorFiles[kind].map((file) => 'public/vendor/' + posix.basename(file));
-  for (const required of [entry, 'public/index.html', ...(kind === 'phaser' ? [manifest] : [])]) {
+  const resolve = libraries(files);
+  for (const required of [entry, 'public/index.html', ...(config.grid ? [manifest] : [])]) {
     if (!files.has(required))
       diagnostics.push({ file: required, line: 1, message: 'Missing required file.' });
   }
   for (const [file, source] of files) {
-    if (file === manifest && kind === 'phaser') {
+    if (file === manifest && config.grid) {
       try {
         readLevels(source);
       } catch (error) {
@@ -93,18 +88,18 @@ export function validate(files: Map<string, string>, kind: Template) {
     }
     if (
       /\.html?$/i.test(file) &&
-      (/<script\b[^>]*>\s*[^\s<]/i.test(source) || /\son\w+\s*=/i.test(source))
+      (/<script\b[^>]*>\s*[^\s<]/i.test(withoutMaps(source)) || /\son\w+\s*=/i.test(source))
     ) {
       diagnostics.push({ file, line: 1, message: 'Move inline JavaScript into a checked module.' });
     }
     if (!script.test(file)) continue;
-    if (vendors.includes(file)) {
-      if (createHash('sha256').update(source).digest('hex') !== pinned[posix.basename(file)])
+    if (config.vendor.has(file)) {
+      if (createHash('sha256').update(source).digest('hex') !== config.vendor.get(file))
         diagnostics.push({
           file,
           line: 1,
           message:
-            'Unexpected engine content. Reinstall the pinned package and run npm run vendor.',
+            'Unexpected vendor content. Verify the installed package and the configured digest.',
         });
       continue;
     }
@@ -115,11 +110,7 @@ export function validate(files: Map<string, string>, kind: Template) {
         line: 29,
         message: 'Split this file into owned modules. Found ' + lines + ' lines, maximum 28.',
       });
-    if (
-      file !== entry &&
-      !(file === 'tools/vendor.mjs' && kind !== 'vanilla') &&
-      !ownerPath.test(file)
-    )
+    if (file !== entry && !(file === 'tools/vendor.mjs') && !ownerPath.test(file))
       diagnostics.push({
         file,
         line: 1,
@@ -145,8 +136,9 @@ export function validate(files: Map<string, string>, kind: Template) {
     }
     if (file === 'tools/vendor.mjs') continue;
     const edges: string[] = [];
-    for (const { target, line } of imports(file, source, diagnostics)) {
-      if (!files.has(target) && !vendors.includes(target))
+    for (const { target, line } of imports(file, source, diagnostics, resolve)) {
+      if (target.startsWith('npm:') || target.startsWith('https://')) edges.push(target);
+      else if (!files.has(target) && !config.vendor.has(target))
         diagnostics.push({ file, line, message: 'Missing module ' + target });
       else if (!allowed(file, target))
         diagnostics.push({ file, line, message: 'Private owner import ' + target });
@@ -166,14 +158,14 @@ export function validate(files: Map<string, string>, kind: Template) {
   }
   for (const file of dependencies.keys()) visit(file);
   return {
-    template: kind,
+    profile: 'browser',
     checkedFiles: dependencies.size,
     diagnostics,
     imports: Object.fromEntries(dependencies),
   };
 }
 
-export async function inspectBrowser(fs: SrijikaProjectFileSystem, kind: Template) {
+export async function inspectBrowser(fs: SrijikaProjectFileSystem, config: BrowserProfile) {
   const acceptFile = (file: string) =>
     script.test(file) || /\.html?$/i.test(file) || file === 'levels.json';
   const entries = await fs.readDirectory('', { maximumEntries: 2500 });
@@ -188,15 +180,17 @@ export async function inspectBrowser(fs: SrijikaProjectFileSystem, kind: Templat
   const files = new Map<string, string>();
   let remaining = 16 * 1024 * 1024;
   for (const path of [
-    ...entries.filter((item) => item.isFile() && acceptFile(item.name)).map((item) => item.name),
+    ...entries
+      .filter((item) => item.isFile() && (item.name === 'package.json' || acceptFile(item.name)))
+      .map((item) => item.name),
     ...paths.map((item) => item.relativePath),
   ].sort()) {
-    const vendor = vendorFiles[kind].some(
-      (file) => 'public/vendor/' + posix.basename(file) === path,
+    const data = await fs.readText(
+      path,
+      Math.min(config.vendor.has(path) ? 12582912 : 262144, remaining),
     );
-    const data = await fs.readText(path, Math.min(vendor ? 2097152 : 262144, remaining));
     remaining -= data.size;
     files.set(path, data.source);
   }
-  return validate(files, kind);
+  return validate(files, config);
 }

@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { writeSrijikaProject } from '@srijika/project-scaffold';
+import { checkSrijikaArchitecture } from '@srijika/developer-engine';
 import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -5,6 +8,7 @@ import { afterEach, expect, it } from 'vitest';
 
 import { validate, manifest } from '../src/browser/check.js';
 import { readLevels } from '../src/browser/levels.js';
+import { parseProfile } from '../src/browser/libraries.js';
 import { browserFiles } from '../src/browser/templates.js';
 import { runSrijikaCli } from '../src/cli.js';
 
@@ -61,7 +65,7 @@ it('rejects hidden code, private imports, missing dependencies and cycles', () =
   files.set('public/src/features/lantern/c.js', "import './b.js';");
   files.set('public/index.html', '<script>alert(1)</script>');
   files.set('public/src/features/cart/logic.js', 'const x = ;');
-  const result = validate(files, 'vanilla');
+  const result = validate(files, parseProfile(files.get('srijika.browser.json') ?? ''));
   expect(result.diagnostics.map((d) => d.message).join('\n')).toMatch(/Private owner import/);
   for (const text of ['Missing module', 'Circular', 'inline JavaScript', 'Expression expected'])
     expect(result.diagnostics.some((d) => d.message.includes(text))).toBe(true);
@@ -71,10 +75,10 @@ it('limits all source files to 28 physical lines and verifies third-party except
   const files = new Map(Object.entries(browserFiles('phaser')));
   files.set('public/src/features/trail/new.js', '\n'.repeat(29));
   files.set('public/vendor/phaser.min.js', 'const replacement = 1;');
-  const issues = validate(files, 'phaser').diagnostics;
+  const issues = validate(files, parseProfile(files.get('srijika.browser.json') ?? '')).diagnostics;
   expect(issues).toHaveLength(2);
   expect(issues[0]).toMatchObject({ line: 29, file: 'public/src/features/trail/new.js' });
-  expect(issues[1]?.message).toMatch(/engine content/);
+  expect(issues[1]?.message).toMatch(/vendor content/);
 });
 
 it('previews and appends one playable level without replacing prior data', async () => {
@@ -110,3 +114,118 @@ it('rejects broken progressions and disconnected layouts', () => {
   expect(() => check({ walls: [0, 6, 10] })).toThrow(/Unreachable light/);
   expect(() => check({ start: -1 })).toThrow(/distinct tiles/);
 });
+
+it('resolves application-selected packages, subpaths, import maps and local modules together', () => {
+  const files = new Map(Object.entries(browserFiles('vanilla')));
+  const config = parseProfile('{"version":1}');
+  files.set(
+    'package.json',
+    JSON.stringify({ dependencies: { '@example/render': '1.0.0', 'date-fns': '4.0.0' } }),
+  );
+  files.set(
+    'public/index.html',
+    '<script type="importmap">{"imports":{"paint":"./src/features/lantern/lantern.js","models/":"https://example.org/shapes/"}}</script>',
+  );
+  files.set(
+    'public/src/main.js',
+    [
+      "import 'paint';",
+      "import '@example/render/webgl';",
+      "import 'date-fns';",
+      "export * from 'models/sphere.js';",
+      "import('https://example.org/plot.js');",
+    ].join('\n'),
+  );
+  const result = validate(files, config);
+  expect(result.diagnostics).toEqual([]);
+  expect(result.imports['public/src/main.js']).toEqual([
+    'public/src/features/lantern/lantern.js',
+    'npm:@example/render/webgl',
+    'npm:date-fns',
+    'https://example.org/shapes/sphere.js',
+    'https://example.org/plot.js',
+  ]);
+  files.set('public/src/main.js', "import 'missing';");
+  expect(validate(files, config).diagnostics[0]?.message).toContain('missing');
+});
+
+it('resolves local third-party distributions by digest without adding an engine', () => {
+  const files = new Map(Object.entries(browserFiles('vanilla')));
+  const vendor = 'public/vendor/charts.js';
+  const code = '// chart\n'.repeat(32);
+  const config = parseProfile(
+    JSON.stringify({
+      version: 1,
+      vendor: { [vendor]: createHash('sha256').update(code).digest('hex') },
+    }),
+  );
+  files.set(vendor, code);
+  files.set('public/src/main.js', "import '../vendor/charts.js';");
+  expect(validate(files, config).diagnostics).toEqual([]);
+  files.set(vendor, code + '// changed');
+  expect(validate(files, config).diagnostics[0]?.message).toContain('vendor content');
+  expect(() => parseProfile('{"version":1,"vendor":{"public/src/main.js":"abc"}}')).toThrow();
+});
+
+it('accepts owned JavaScript in React but retains visual and ownership boundaries', async () => {
+  const parent = await mkdtemp(join(tmpdir(), 'mixed-'));
+  roots.push(parent);
+  const root = join(parent, 'site');
+  await writeSrijikaProject(root, { projectName: 'mixed-owner', displayName: 'Mixed owner' });
+  const home = join(root, 'src/features/home');
+  const js = join(home, 'js');
+  await mkdir(js);
+  const path = join(js, 'format.js');
+  const original = await readFile(join(home, 'Home.ui.tsx'), 'utf8');
+  const connector = join(home, 'Home.connector.tsx');
+  await writeFile(connector, "import './js/format.js';\n" + (await readFile(connector, 'utf8')));
+  await writeFile(path, "import 'chart.js';\n" + '// detail\r\n'.repeat(27));
+  expect(await runSrijikaCli(['check', '--code', root])).toBe(0);
+  await writeFile(path, '// detail\n'.repeat(29));
+  const errors = (await checkSrijikaArchitecture(root)).diagnostics;
+  expect(errors.some((d) => d.span.line === 29 && d.message.includes('28 lines'))).toBe(true);
+  await writeFile(path, "export const message = 'ok';");
+  await writeFile(join(home, 'Home.ui.tsx'), "import './js/format.js';\n" + original);
+  expect(await runSrijikaCli(['check', root, '--code'])).toBe(1);
+  await writeFile(join(home, 'Home.ui.tsx'), original);
+  await writeFile(path, "import '../../other/js/private.js';");
+  await mkdir(join(root, 'src/features/other/js'), { recursive: true });
+  await writeFile(join(root, 'src/features/other/js/private.js'), 'export {};');
+  expect(
+    (await checkSrijikaArchitecture(root)).diagnostics.some((d) =>
+      d.fileName.endsWith('format.js'),
+    ),
+  ).toBe(true);
+});
+
+it('reads previous starter markers and enables grid levels independently of the renderer', async () => {
+  for (const template of ['vanilla', 'three', 'phaser'] as const) {
+    expect(parseProfile(JSON.stringify({ version: 1, template }))).toEqual(
+      parseProfile(browserFiles(template)['srijika.browser.json'] ?? ''),
+    );
+  }
+  const root = await project('vanilla');
+  const args = ['add', 'level', 'dawn', '--project', root];
+  await expect(runSrijikaCli(args)).rejects.toThrow('grid-v1');
+  await writeFile(
+    join(root, 'srijika.browser.json'),
+    JSON.stringify({ version: 1, levels: 'grid-v1' }),
+  );
+  await writeFile(join(root, manifest), browserFiles('phaser')[manifest] ?? '');
+  expect(await runSrijikaCli(args)).toBe(0);
+  expect(await runSrijikaCli(['check', root])).toBe(0);
+});
+
+it.each(['three', 'phaser'] as const)(
+  'tracks the deferred %s entry and catches a missing feature',
+  (kind) => {
+    const files = new Map(Object.entries(browserFiles(kind)));
+    const config = parseProfile(files.get('srijika.browser.json') ?? '');
+    const entry = validate(files, config).imports['public/src/main.js']?.[0] ?? '';
+    expect(entry).toMatch(/^public\/src\/features\//);
+    files.delete(entry);
+    expect(
+      validate(files, config).diagnostics.some((d) => d.message === 'Missing module ' + entry),
+    ).toBe(true);
+  },
+);

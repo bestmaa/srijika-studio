@@ -1,6 +1,6 @@
 ---
-title: Vanilla JavaScript, Three.js and Phaser
-description: Create browser-native projects, keep scripts within 28 lines, and add playable levels to a Phaser puzzle.
+title: JavaScript libraries, React and browser games
+description: Use native modules or packages, mix JavaScript with React, and build Three.js scenes and playable Phaser levels.
 ---
 
 These templates are a **source preview**. The published 0.9.1 CLI predates them.
@@ -59,6 +59,110 @@ export async function listItems(signal) {
 
 Configure the API path for your deployment. The preview server only serves files.
 Keep database URLs and server credentials in the service.
+
+## Bring your own JavaScript library
+
+Start with `--template vanilla` for a DOM project, visualization, game or custom SDK.
+The checker reads `{"version":1}` from `srijika.browser.json`. It uses the same
+rules for every library. Starter names only select the files to generate.
+
+For a browser with no build step, keep the starter and put this import map
+in `public/index.html` **before** the module script.
+
+```html
+<script type="importmap">
+  { "imports": { "lights": "./src/features/lantern/lantern.js" } }
+</script>
+```
+
+Change the first line of `public/src/main.js` to `import { lantern } from 'lights';`.
+The button still works. Run `srijika check . --json` to see the resolved dependency.
+Use a trailing slash on both sides for a prefix mapping. Targets can start
+with `./` or `https://`. Local targets still follow owner rules.
+
+- **Native modules** can import relative files or HTTPS modules directly.
+  Checks record remote URLs without fetching them. Use browser-compatible ESM.
+- **Local distributions** go in `public/vendor/`. Record each third-party
+  JavaScript file in the optional `vendor` object in `srijika.browser.json`.
+  Use the project-relative path as the key and its lowercase SHA-256 digest
+  as the value. For example, run `sha256sum public/vendor/charts.js`. Keep
+  the license. Pin only external distributions. The checker compares installed
+  files to their hashes. Verify their presence before serving a fresh checkout.
+- **Package builds** can use dependencies from `package.json`, including scoped
+  names and subpaths. For example, `import { Vector3 } from '@babylonjs/core/Maths/math.vector.js'`
+  uses a runtime library. You can import a second package in the same module.
+  A bundler or import map must resolve package names for the browser.
+  Babel can transform source syntax during your build. Configure it for your
+  target environment if needed. Srijika checks imports without executing
+  packages or transforming code. Run the actual build and test in a browser too.
+
+For your own renderer you can opt into the puzzle manifest by adding
+`"levels": "grid-v1"` to the marker and providing `public/levels.json`.
+Other projects can organize game logic into features, slots and parts
+and use their own data format without enabling grid checks.
+
+## Combine React and plain JavaScript
+
+Keep `srijika.config.json` as the only project marker in a React app.
+Start from a new React project or use an existing one.
+
+```sh
+srijika create mixed --no-install --no-open
+cd mixed
+pnpm install
+pnpm add @babylonjs/core@9.39.0
+```
+
+Set `allowJs` and `checkJs` to `true` under `compilerOptions` in `tsconfig.json`.
+Keep `strict: true`. Create `src/features/home/js/label.js`.
+
+```js
+import { Vector3 } from '@babylonjs/core/Maths/math.vector.js';
+
+/** @param {number} count */
+export function label(count) {
+  const size = new Vector3(count, 0, 0).length();
+  return size + (size === 1 ? ' update' : ' updates');
+}
+```
+
+In `Home.connector.tsx`, import `{ label }` from `'./js/label.js'` and pass
+`sparkLabel={label(home.sparkCount)}` to `HomeUI`. Keep the UI file typed and
+declarative. For a library that owns listeners or a canvas, return a cleanup
+function. Here is a small example for `js/title.js`.
+
+```js
+/** @param {string} text */
+export function setTitle(text) {
+  const before = document.title;
+  document.title = text;
+  return () => {
+    document.title = before;
+  };
+}
+```
+
+Import `useEffect` from `react` and `setTitle` from `./js/title.js` in
+`useHome.ts`. After reading `sparkCount`, add the following effect.
+
+```ts
+useEffect(() => setTitle(String(sparkCount)), [sparkCount]);
+```
+
+React runs the returned cleanup on changes and unmount. Use the same pattern
+to unsubscribe listeners or dispose of a renderer. Run `srijika check . --code`,
+`pnpm typecheck` and `pnpm build`.
+
+Use a direct `js/` directory under a feature, slot, part or shared capability.
+Start filenames with a lowercase letter and use `.js` or `.mjs`. Each module
+has the same 28-line limit. Keep private imports inside their owner.
+TypeScript-only projects can keep their defaults.
+
+**Upgrading an older project** — Generate a temporary sibling React project
+with the updated CLI. Compare its `scripts/srijika-validate.mjs` with your
+checked-in copy and apply the validator update, preserving local edits.
+Keep your original project configuration and source files. Run both
+`srijika check . --code` and `pnpm run validate:srijika` before adding modules.
 
 ## Render a 3D scene
 
@@ -173,11 +277,20 @@ An editor can still save a draft. The limit is enforced at validation time.
   the move rules, into a sibling module. Adding arbitrary folders or inline
   JavaScript produces diagnostics.
 - HTML, CSS, JSON level data and assets are separate from the script limit.
-  Only pinned engine files with matching content are exempt in the vendor directory.
+  Only pinned third-party files with matching content are exempt in the vendor directory.
 
 Use `srijika check . --watch` while editing. A regular JSON check lists
 imports and reports `ui: null` because browser templates have no TSX visual
 surface. Existing React and backend projects keep their own checks.
+
+## Recover a missing dependency
+
+If a scene or game reports missing modules, run `npm install` and
+`npm run vendor` in the starter directory, then reload. A game with no
+level data disables its controls. Check that `public/levels.json` is present
+and served from the same directory as `index.html`. Run `srijika check .`
+before publishing. The checker accepts a fresh starter before its vendor
+files are installed. A browser smoke test verifies the deployed files.
 
 ## Deploy a static site
 

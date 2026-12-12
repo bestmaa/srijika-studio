@@ -185,3 +185,13 @@ For Three.js, run the same install and vendor steps in `orbit`. Publish only
 authored JavaScript files recursively, enforce 28 physical lines per script,
 validate owner imports and report broken puzzle levels. The browser profile
 has no TSX visual surface. See the [browser and game guide](https://github.com/bestmaa/srijika-studio/blob/main/apps/portal/src/content/docs/docs/browser-games.mdx).
+
+The starter selects initial files. The checker accepts arbitrary declared
+packages and subpaths, local modules, HTTPS modules and import maps.
+A bundler or import map resolves package names in the browser. Add
+`"levels": "grid-v1"` to enable grid checks independently of the renderer.
+
+In React, keep the existing marker. Place plain JavaScript in an owner's
+`js/` directory and call it from a connector or hook. Use `allowJs`,
+`checkJs` and JSDoc with strict TypeScript. The CLI and portable checker
+enforce the 28-line limit on these modules.

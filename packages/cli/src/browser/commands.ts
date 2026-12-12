@@ -10,6 +10,7 @@ import {
   type ParsedArguments,
 } from '../arguments.js';
 import { browserFiles, templateName } from './templates.js';
+import { parseProfile } from './libraries.js';
 import { appendLevel } from './levels.js';
 import { browserConfig, inspectBrowser, manifest, profile, validate } from './check.js';
 
@@ -17,7 +18,7 @@ export async function createBrowser(parsed: ParsedArguments, directory: string) 
   assertKnownOptions(parsed, ['template', 'json', 'no-install', 'no-open']);
   const kind = templateName(stringOption(parsed, 'template'));
   const files = browserFiles(kind);
-  const result = validate(new Map(Object.entries(files)), kind);
+  const result = validate(new Map(Object.entries(files)), parseProfile(files[browserConfig] ?? ''));
   if (result.diagnostics.length) throw new Error(JSON.stringify(result.diagnostics));
   const root = resolve(directory);
   await SrijikaProjectFileSystem.open(dirname(root));
@@ -47,8 +48,9 @@ export async function addLevel(parsed: ParsedArguments) {
   const [, id, ...extra] = parsed.positionals;
   if (!id || extra.length) throw new Error('Provide exactly one level ID.');
   const fs = await SrijikaProjectFileSystem.open(stringOption(parsed, 'project') ?? process.cwd());
-  if ((await profile(fs)) !== 'phaser') throw new Error('Expected a Phaser project.');
-  const check = await inspectBrowser(fs, 'phaser');
+  const config = await profile(fs);
+  if (!config.grid) throw new Error('Expected a grid-v1 level manifest.');
+  const check = await inspectBrowser(fs, config);
   if (check.diagnostics.length)
     throw new Error('Resolve the project check first: ' + check.diagnostics[0]?.message);
   const read = async () => (await fs.readText(manifest, 262144)).source;
@@ -91,8 +93,7 @@ export async function checkBrowser(parsed: ParsedArguments, root: string) {
       for (const issue of report.diagnostics)
         console.log(issue.file + ':' + issue.line + ' ' + issue.message);
       console.log(
-        report.template +
-          ' browser project, ' +
+        'Browser project, ' +
           report.checkedFiles +
           ' source modules, ' +
           report.diagnostics.length +

@@ -809,3 +809,17 @@ contract consumed by:
 
 Every consumer must preserve the same capability order, ownership promotion,
 error rules, and recommendation meanings.
+
+## JavaScript modules alongside typed React code
+
+A feature, slot, part or shared capability may own a direct `js/` directory.
+Keep a module such as `src/features/home/js/label.js` to 28 physical lines.
+Use a lowercase initial with lowercase letters, digits, dots and hyphens in
+the filename and a `.js` or `.mjs` extension. These files count as logic.
+Call them from a connector or hook and keep UI files declarative.
+Existing private import rules still apply. Use JSDoc with `allowJs` and
+`checkJs` for strict type checking.
+
+Standalone [browser projects](../apps/portal/src/content/docs/docs/browser-games.mdx)
+use `srijika.browser.json` and their own feature roots under `public/src/`.
+A project's choice of JavaScript libraries is independent of the starter.
