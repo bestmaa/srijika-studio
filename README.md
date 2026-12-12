@@ -5,6 +5,10 @@
 
 Srijika Studio is a code-first React application studio. Restricted, typed source ending in the resolved UI suffix (canonical default `.ui.tsx`) is the single persisted UI source of truth; the hierarchy, contract Inspector, diagnostics console, and live React preview are derived projections. `UiDocument` remains the validated renderer IR, but Studio never saves it back over developer-owned TSX.
 
+[Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
+
+These guides distinguish the repository preview from the published 0.9.1 commands. Check the local CLI help before adopting a new workflow.
+
 ## Build an API and optional dashboards
 
 Use the published CLI with Node.js 22.23.4 or newer. For a new project on PostgreSQL, provision a database, copy its connection URL and run:

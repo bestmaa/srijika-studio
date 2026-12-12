@@ -1,44 +1,65 @@
 ---
-title: Code-first development plan
-description: Track validation, database setup, typed clients, change impact, application modules and browser games.
+title: Code-first development guide
+description: Choose a release, check a project, install service modules, trace dependencies and ship a static frontend.
 ---
 
-[Roadmap #77](https://github.com/bestmaa/srijika-studio/issues/77) tracks the work in this guide.
-Each linked issue includes the expected behavior, tests and documentation.
-**Planned commands are proposals.** Check the help output of the installed CLI
-before using them in a project.
+## Choose your version
 
-## Available in 0.9.1
+| Build                  | What to use                                                                                            | Prerequisites                                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Published 0.9.1        | [Backend and database guide](/docs/backend/), migration plan and apply, client export, declared impact | Node 22.13 or newer. Use 22.23.4 for direct TypeScript loading.                                             |
+| Repository preview     | Database setup, validated clients and hooks, context, modules, check profiles and browser templates    | Tested with Node 22.23.4 and pnpm 11.18.0. Build from the same checkout as these guides.                    |
+| Editor and MCP preview | [Check profiles and previews](/docs/context/#check-profiles-and-change-context-in-vs-code)             | Build the corresponding extension and server from source. Check their capabilities separately from the CLI. |
 
-Use [the backend guide](/docs/backend/) for SQLite, PGlite and PostgreSQL.
-The CLI loads `srijika.server.ts` directly. Run `backend migrate plan` before
-`backend migrate apply` on a new schema. A successful apply with empty lists
-can mean there was no migration to execute.
+The source build can still print 0.9.1. Look for `backend setup`, `context`
+and `--template` in its help. From the repository root in a POSIX shell run
 
-`backend export` already provides OpenAPI, a Fetch client and type declarations.
-`backend impact` traverses declared dependencies. The work below extends these
-features to custom routes, separately maintained clients and application tests.
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter @srijika/cli build
+CLI="$PWD/packages/cli/dist/cli.mjs"
+srijika() { node "$CLI" "$@"; }
+srijika help
+```
+
+Use this shell for the rest of the examples. On Windows you can substitute
+`node C:\path\to\packages\cli\dist\cli.mjs` for `srijika`. Start each
+standalone guide in its own empty directory. Local examples need no remote account.
+
+## Build a service and check its consumers
+
+1. [Create an Orders workspace](/docs/backend-setup/) on SQLite. Review the SQL, apply the approved plan ID and verify the database. For a server database use [direct PostgreSQL](/docs/backend/#start-directly-on-postgresql) or [move existing SQLite data](/reference/backend_database_setup/#move-a-populated-sqlite-project-to-postgresql).
+2. [Export validated clients](/docs/typed-consumers/) from the API directory. Give a separate frontend the public export. Register an application policy before testing protected operations. Keep server row types in the API.
+3. [Follow a field change](/docs/context/) from the workspace root. Include [custom routes and dynamic links](/reference/context/) and compare a generated diagram in CI. For a different HTTP framework see the [adapter example](/reference/backend_operations/#write-a-custom-http-adapter).
+4. [Preview an editable module](/docs/modules/) before applying. If your API already has a server entry, merge the returned registration into that file. Review database setup again before restarting.
+
+## Check an existing React project
+
+Run `srijika check . --code` for source ownership. Run your project's strict
+TypeScript check separately. Use `srijika check . --visual` for TSX v1
+compatibility or `srijika check . --all` for both reports. Keep custom components
+in code when their markup is outside the visual subset. Check the named owner
+and line before changing an import. Leave existing checks in place during adoption.
 
 ## Validation and services
 
 | Issue                                                      | Goal                                           | Example workflow                                                                                                                  |
 | ---------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | [#76](https://github.com/bestmaa/srijika-studio/issues/76) | Select ownership, visual compatibility or both | Check a React table with `check --code` and run TypeScript independently. Use `--visual` to evaluate TSX v1 and `--all` for both. |
-| [#78](https://github.com/bestmaa/srijika-studio/issues/78) | Guided database setup                          | Preview changes with a proposed `backend setup`, approve them, apply and verify the first resource read.                          |
+| [#78](https://github.com/bestmaa/srijika-studio/issues/78) | Guided database setup                          | Preview changes with `backend setup`, approve them, apply and verify the first resource read.                                     |
 | [#79](https://github.com/bestmaa/srijika-studio/issues/79) | Schema types and runtime decoders              | Rename a field, regenerate row and request types and verify response projections.                                                 |
 | [#80](https://github.com/bestmaa/srijika-studio/issues/80) | Editable typed clients and optional hooks      | Generate hooks for enabled operations and keep a standalone Fetch consumer.                                                       |
 | [#81](https://github.com/bestmaa/srijika-studio/issues/81) | Cross-project impact                           | Trace component → hook → handler → contract → table, then find affected tests.                                                    |
 | [#82](https://github.com/bestmaa/srijika-studio/issues/82) | Compact context                                | Ask `srijika context orders` for relevant files, reusable code and tests within a size budget.                                    |
 
-## Proposed module installer
+## Editable modules
 
 [Installer #83](https://github.com/bestmaa/srijika-studio/issues/83) defines the shared
 workflow. Choose an app, inspect prerequisites and preview the files and migrations
-before applying. Keep changes in editable source. A second installation should
-surface conflicts with local edits and preserve them. The current `add feature`
+before applying. Keep changes in editable source. Repeating the preview shows conflicts and preserves local edits. The current `add feature`
 command continues to create individual owners.
 
-| Proposed command            | Initial scope                                             | Issue                                                      |
+| Command                     | Initial scope                                             | Issue                                                      |
 | --------------------------- | --------------------------------------------------------- | ---------------------------------------------------------- |
 | `srijika add auth`          | Account creation, sessions, reset and first owner         | [#84](https://github.com/bestmaa/srijika-studio/issues/84) |
 | `srijika add roles`         | Departments, capabilities, assignments and policy checks  | [#85](https://github.com/bestmaa/srijika-studio/issues/85) |
@@ -51,14 +72,19 @@ command continues to create individual owners.
 
 Start with an identity provider before assigning roles. Use the public
 projection of settings on a guest site. Add inventory and reporting separately
-as the application needs them. The installer should support API-only use.
+as the application needs them. Omit `--ui` for API-only use.
 
 ## Editors and external clients
 
-The planned [VS Code integration](https://github.com/bestmaa/srijika-studio/issues/92)
-will connect diagnostics to affected files and tests. [MCP improvements](https://github.com/bestmaa/srijika-studio/issues/93)
-will expose the same context and reviewable plans in structured form.
-Both should report unsupported commands on older CLI versions.
+Use [the VS Code workflow](/docs/context/#check-profiles-and-change-context-in-vs-code)
+for [#92](https://github.com/bestmaa/srijika-studio/issues/92).
+For [#93](https://github.com/bestmaa/srijika-studio/issues/93), build with
+`pnpm --filter @srijika/mcp-server build`. Configure your stdio client to run
+`node /absolute/path/to/packages/mcp-server/dist/cli.mjs --project /absolute/path/to/shop`.
+Try `srijika_context` with `{"selector":"orders","limit":3}`, then
+`srijika_preview` with `{"kind":"module","module":"auth","app":"api"}`.
+The [tool reference](https://github.com/bestmaa/srijika-studio/blob/main/packages/mcp-server/README.md)
+covers paging, plan IDs, checks and compatibility. Review and apply in the CLI.
 
 ## Browser projects and games
 
@@ -77,3 +103,18 @@ or [connect a JavaScript module to a typed UI](/docs/browser-games/#combine-reac
 
 [Documentation #97](https://github.com/bestmaa/srijika-studio/issues/97)
 tracks runnable examples, compatibility notes and upgrade instructions with each feature.
+
+## Upgrade and recovery
+
+| Symptom                                 | Check                                                        | Recovery                                                                                   |
+| --------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Unknown command or flag                 | Inspect help from the executable you ran                     | Use a matching build or keep the 0.9.1 workflow.                                           |
+| Code checks pass but visual checks fail | Look at the reported TSX v1 constraint                       | Keep source ownership and isolate the unsupported UI. Revert the profile change if needed. |
+| Setup or install reports a stale plan   | Compare files and the selected app with the reviewed preview | Regenerate and review. Never overwrite local edits to make a plan pass.                    |
+| A consumer no longer compiles           | Compare the previous public contract and enabled operations  | Restore the matched service and client revisions or migrate the consumer first.            |
+| Context reports a stale revision        | A file changed between pages                                 | Start again at offset zero and regenerate the diagram.                                     |
+
+Before switching versions, commit source, preserve public exports and back up
+the database. To roll back after a database change, stop writes, reconcile
+new data and use a compatible backup or a reviewed forward migration.
+Restoring source alone cannot reverse database changes.

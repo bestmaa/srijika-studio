@@ -1,0 +1,174 @@
+import { mkdtemp, readdir, readFile, realpath, mkdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, it, expect, vi } from 'vitest';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { createServiceWorkspace } from '../../packages/developer-engine/src';
+import { writeSrijikaProject } from '../../packages/project-scaffold/src';
+import { runSrijikaCli } from '../../packages/cli/src/cli';
+import { createSrijikaMcpServer } from '../../packages/mcp-server/src';
+
+let parent: string, root: string;
+const close: (() => Promise<void>)[] = [];
+beforeEach(async () => {
+  parent = await realpath(await mkdtemp(join(tmpdir(), 'context-client-')));
+  root = join(parent, 'shop');
+});
+afterEach(async () => {
+  for (const fn of close.splice(0)) await fn();
+  await rm(parent, { recursive: true, force: true });
+});
+async function connect(projectRoot = root) {
+  const server = createSrijikaMcpServer({ projectRoot });
+  const client = new Client({ name: 'shop-tests', version: '1' });
+  const [caller, host] = InMemoryTransport.createLinkedPair();
+  close.push(async () => {
+    await client.close();
+    await server.close();
+  });
+  await server.connect(host);
+  await client.connect(caller);
+  const { tools } = await client.listTools();
+  function call(name: string, args: Record<string, unknown>) {
+    return client.callTool({ name, arguments: args });
+  }
+  async function result(name: string, args: Record<string, unknown>) {
+    const response = await call(name, args);
+    expect(response.isError, JSON.stringify(response.content)).not.toBe(true);
+    const payload = response.structuredContent;
+    if (!payload || typeof payload !== 'object' || !('result' in payload))
+      throw new Error('Missing structured result');
+    return payload.result as Record<string, unknown>;
+  }
+  return { tools, call, result };
+}
+async function cli(...args: string[]) {
+  const output = vi.spyOn(console, 'log').mockImplementation(() => {});
+  try {
+    await runSrijikaCli([...args, '--json']);
+    return JSON.parse(String(output.mock.lastCall?.[0])) as Record<string, unknown>;
+  } finally {
+    output.mockRestore();
+  }
+}
+
+it('matches CLI context pages and rejects stale, oversized and unsupported inputs', async () => {
+  await createServiceWorkspace(root, 'sqlite', ['seller']);
+  const { tools, call, result } = await connect();
+  for (const name of ['srijika_context', 'srijika_preview', 'srijika_project_checks']) {
+    const tool = tools.find((t) => t.name === name);
+    expect(tool?.annotations).toMatchObject({ readOnlyHint: true, openWorldHint: false });
+    expect(tool?.outputSchema?.properties).toHaveProperty('result');
+  }
+  const name = 'srijika_context';
+  const request = { selector: 'orders', limit: 2, bytes: 2048 };
+  const page = await result(name, request);
+  expect(page).toEqual(
+    await cli('context', 'orders', '--limit', '2', '--bytes', '2048', '--project', root),
+  );
+  expect(page).toMatchObject({ version: 1, truncated: true, nextOffset: 2 });
+  const next = { ...request, revision: page['revision'], offset: 2 };
+  expect(await result(name, next)).toMatchObject({ offset: 2 });
+  for (const invalid of [{ version: 2 }, { bytes: 100000 }, { apply: true }]) {
+    expect((await call(name, { ...request, ...invalid })).isError).toBe(true);
+  }
+  await writeFile(join(root, 'apps/seller/app/Table.test.ts'), "import './page';");
+  expect((await call(name, next)).isError).toBe(true);
+  await rm(join(root, 'srijika.workspace.json'));
+  expect((await call(name, request)).isError).toBe(true);
+});
+
+it('previews the same module and setup plans as the CLI without opening the database or writing files', async () => {
+  await createServiceWorkspace(root, 'sqlite', ['seller']);
+  const { call, result } = await connect();
+  const paths = await readdir(root, { recursive: true });
+  const name = 'srijika_preview';
+  const api = join(root, 'apps/api');
+  expect((await call(name, { kind: 'setup' })).isError).toBe(true);
+  expect((await call(name, { kind: 'setup', app: 'api', apply: true })).isError).toBe(true);
+  const setup = await result(name, { kind: 'setup', app: 'api' });
+  expect(setup['planId']).toBe((await cli('backend', 'setup', api))['planId']);
+  expect(setup).not.toHaveProperty('sql');
+  const request = { kind: 'module', module: 'auth', app: 'api', ui: 'seller', limit: 1 };
+  const module = await result(name, request);
+  const plan = await cli(
+    'add',
+    'auth',
+    '--project',
+    root,
+    '--app',
+    'api',
+    '--ui',
+    'seller',
+    '--dry-run',
+  );
+  expect(module).toMatchObject({ planId: plan['planId'], driver: 'sqlite', nextOffset: 1 });
+  expect(
+    await result(name, { ...request, offset: 1, expectedPlanId: plan['planId'] }),
+  ).toMatchObject({ offset: 1 });
+  expect(JSON.stringify(module)).not.toContain('"source"');
+  expect(await readdir(root, { recursive: true })).toEqual(paths);
+  const file = join(api, 'src/features/orders/orders.resource.ts');
+  await writeFile(file, (await readFile(file, 'utf8')).replace('note:', 'comment:'));
+  expect((await call(name, { ...request, expectedPlanId: plan['planId'] })).isError).toBe(true);
+  expect(
+    (await call(name, { kind: 'setup', app: 'api', expectedPlanId: setup['planId'] })).isError,
+  ).toBe(true);
+  const checks = await result('srijika_project_checks', {
+    app: 'api',
+    file: 'apps/api/src/features/orders/orders.resource.ts',
+  });
+  expect(checks).toMatchObject({ profile: 'all', total: 0 });
+});
+
+it('checks the selected React profile and relative source only', async () => {
+  await writeSrijikaProject(root, { projectName: 'shop', displayName: 'Shop' });
+  const file = 'src/features/home/Home.ui.tsx';
+  const target = join(root, file);
+  const source = await readFile(target, 'utf8');
+  await writeFile(target, source.replace('<header ', '<select /><header '));
+  const { tools, result, call } = await connect();
+  expect(tools.some((t) => t.name === 'srijika_preview')).toBe(false);
+  const name = 'srijika_project_checks';
+  expect(await result(name, { profile: 'code', file })).toMatchObject({ total: 0 });
+  const visual = await result(name, { profile: 'visual', file });
+  expect(visual).toMatchObject({ items: [{ group: 'visual', code: 'SRIJIKA2001', file }] });
+  expect(await result(name, {})).toMatchObject({ profile: 'all', items: visual['items'] });
+  expect((await call(name, { file: '../outside.ts' })).isError).toBe(true);
+  await writeFile(target, source);
+  expect(
+    (await call(name, { profile: 'visual', file, revision: visual['revision'] })).isError,
+  ).toBe(true);
+});
+
+it('keeps empty servers compatible and does not widen a nested service root', async () => {
+  expect((await connect()).tools).toHaveLength(33);
+  await createServiceWorkspace(root, 'sqlite', []);
+  const { call } = await connect(join(root, 'apps/api'));
+  expect((await call('srijika_context', { selector: 'orders' })).isError).toBe(true);
+  expect((await call('srijika_preview', { kind: 'setup' })).isError).toBe(true);
+});
+
+it('returns browser diagnostics and projects the same saved graph as the CLI', async () => {
+  await mkdir(join(root, 'public/src/features/light'), { recursive: true });
+  await writeFile(join(root, 'srijika.browser.json'), '{"version":1}');
+  await writeFile(
+    join(root, 'public/index.html'),
+    '<script type="module" src="./src/main.js"></script>',
+  );
+  await writeFile(join(root, 'public/src/main.js'), "import './features/light/bulb.js';");
+  const file = 'public/src/features/light/bulb.js';
+  await writeFile(
+    join(root, file),
+    Array.from({ length: 29 }, (_, i) => 'export const x' + i + '=1;').join('\n'),
+  );
+  const { call, result } = await connect();
+  expect(await result('srijika_project_checks', { profile: 'code', file })).toMatchObject({
+    items: [{ group: 'browser', line: 29, file }],
+  });
+  expect((await call('srijika_project_checks', { profile: 'visual' })).isError).toBe(true);
+  expect(await result('srijika_context', { selector: file })).toEqual(
+    await cli('context', file, '--project', root),
+  );
+});

@@ -1,9 +1,12 @@
 import { posix } from 'node:path';
-import { starterProfile, templateName } from './templates.js';
+import { starterProfile, templateName } from './presets.js';
 
 export interface BrowserProfile {
   vendor: Map<string, string>;
   grid: boolean;
+  checkJs: boolean;
+  bundled: boolean;
+  source?: string;
 }
 
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -32,7 +35,15 @@ export function parseProfile(source: string): BrowserProfile {
       throw new Error('Expected a public/vendor JavaScript path and SHA-256 digest.');
     vendor.set(path, digest);
   }
-  return { vendor, grid: config['levels'] === 'grid-v1' };
+  for (const name of ['checkJs', 'bundle'])
+    if (config[name] !== undefined && typeof config[name] !== 'boolean')
+      throw new Error('Expected a boolean for ' + name + '.');
+  return {
+    vendor,
+    grid: config['levels'] === 'grid-v1',
+    checkJs: config['checkJs'] === true,
+    bundled: config['bundle'] === true,
+  };
 }
 
 const importMapTag = /<script\b[^>]*\btype\s*=\s*["']importmap["'][^>]*>([\s\S]*?)<\/script\s*>/gi;

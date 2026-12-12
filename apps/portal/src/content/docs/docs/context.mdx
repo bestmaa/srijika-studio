@@ -1,0 +1,108 @@
+---
+title: Trace a change across projects
+description: Follow source dependencies, custom routes and tests, then check diagrams for drift.
+---
+
+## Compatibility and recovery
+
+| Stage               | Guidance                                                                                                                                             |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Version             | [Repository preview](/docs/code-first-plan/#choose-your-version) with Node 22.23.4 and pnpm 11.18.0. The published CLI 0.9.1 predates this workflow. |
+| Prerequisites       | Open a project or workspace root. Install matching editor or server builds only if using those tools.                                                |
+| Migration           | Regenerate diagrams after changes. For old clients keep the existing backend impact commands.                                                        |
+| Errors and rollback | An unknown selector can mean a rename. Start from the current file and reset paging. Restore the previous diagram with its source revision.          |
+
+Use a CLI whose help lists `srijika context`. The 0.9.1 release predates this
+workflow. These commands read project files without running your application.
+
+## Start with a small workspace
+
+```sh
+srijika backend workspace create shop --database sqlite --apps storefront,seller
+cd shop
+srijika context orders
+srijika context orders/field/note --depth 8 --limit 10 --bytes 4096 --json
+srijika context "route:GET /api/orders"
+srijika context file:apps/seller/app/page.jsx
+```
+
+Before renaming `note`, inspect the callers of that field. The path can
+lead from the field through a contract and client into a dashboard.
+Use each item's location to open the source. Check the shared dependencies
+before duplicating a formatter. Run the related test files listed on each
+page. After changing the resource and exporting the new contract, inspect
+the replacement field and rerun those tests.
+
+## Read paths and page through results
+
+Every arrow points from a consumer to its dependency. The nearest matches appear
+first. `uses` shows dependencies, `caller` shows affected consumers and
+`reuse` identifies shared code reached through a caller. A dynamic or ambiguous
+Fetch call can have an unresolved link. Use the request ID to declare its
+target in `srijika.connections.json`.
+
+Keep the selector and options constant when following `nextOffset`.
+Pass `--revision` with the first page's revision. Restart the query if the
+snapshot changed. When `depthLimited` is true, select a node at the edge of
+the result to continue. Small byte budgets can require additional pages.
+
+## Check diagrams in CI
+
+```sh
+srijika context --graph --format markdown > connections.md
+srijika context --graph --format markdown --check connections.md
+```
+
+Run the first command locally and review the changes. Run the second command
+in CI. Use `--format json` for machine-readable artifacts.
+The [source graph reference](/reference/context/) covers dynamic links, aliases,
+size measurements, defaults, limits and recovery.
+
+In a [browser project](/docs/browser-games/), select `file:public/src/main.js`
+or a level ID such as `level:harbor` for an enabled grid game. In a React
+project, select a component, hook or shared module by path.
+
+## Check profiles and change context in VS Code
+
+Open the project root in VS Code and save the files. In a service workspace,
+open the directory containing `srijika.workspace.json` so sibling dashboards
+are in scope. In a multi-root window each command asks for a folder first.
+
+1. Press Ctrl+Shift+P (Cmd+Shift+P on macOS) and run **Srijika: Choose Check
+   Profile**. Select with the arrow keys and Enter. The command sets
+   `srijika.checkProfile` for this workspace or the chosen folder.
+2. Run **Srijika: Focus Change Context**. Type a field, file or route, then
+   press Enter. Tab through the connections. Press Enter on a name to refocus
+   or on **Open** to jump to its source. Save edits and choose **Refresh**
+   before following links. If the target was renamed, reopen the picker.
+3. Run **Srijika: Preview Module Changes**. Choose a module and optionally
+   a dashboard. Escape cancels the picker. Tab to **Migration preview**
+   and press Enter for SQL. Review the changed paths, conflicts and plan ID.
+   Closing the tab makes no changes. Use the CLI for a fresh dry run and
+   compare IDs before applying a reviewed plan.
+
+| React setting   | Problems panel                          |
+| --------------- | --------------------------------------- |
+| `all` (default) | Srijika Architecture and Srijika Visual |
+| `code`          | Srijika Architecture                    |
+| `visual`        | Srijika Visual                          |
+
+Native, backend and browser markers select their own diagnostics. Their
+checks remain active independently of the React setting.
+
+| Version combination                                                  | Available workflow                                                                     |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Extension 0.9.1                                                      | Existing architecture and backend commands                                             |
+| Extension with the new commands and CLI 0.9.1 or earlier             | Built-in checks, context and review only. Update the CLI to apply module plans.        |
+| Extension with the new commands and a CLI declaring `module-plan-v1` | Preview in VS Code and review the corresponding CLI dry run                            |
+| Missing CLI or unreadable linked installation                        | Embedded checks, context and read-only preview. Verify support in CLI help separately. |
+
+The extension reads the local `@srijika/cli` package metadata under
+`node_modules` without executing project scripts. A global CLI is not detected.
+
+The following webviews use a local SQLite fixture. VS Code supplies your
+editor's fonts and theme colors.
+
+![Change context with the Orders component, its related test and API dependencies](/context-view.png)
+
+![Module preview with auth tables, migration details and planned file paths](/module-preview.png)

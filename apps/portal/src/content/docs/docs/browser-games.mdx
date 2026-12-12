@@ -3,6 +3,15 @@ title: JavaScript libraries, React and browser games
 description: Use native modules or packages, mix JavaScript with React, and build Three.js scenes and playable Phaser levels.
 ---
 
+## Compatibility and recovery
+
+| Stage               | Guidance                                                                                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Version             | [Repository preview](/docs/code-first-plan/#choose-your-version) with Node 22.23.4 and pnpm 11.18.0. The published CLI 0.9.1 predates this workflow.                |
+| Prerequisites       | Use a recent ES module browser and an HTTP server. Three.js requires WebGL for the scene. See the starter table for dependencies.                                   |
+| Migration           | Keep your existing entry and assets when adopting checks. Preserve stable level IDs when reordering.                                                                |
+| Errors and rollback | For missing imports check path case and the deployed base path. Restore the previous public directory and matching assets together. Keep saved progress compatible. |
+
 These templates are a **source preview**. The published 0.9.1 CLI predates them.
 Check `srijika help` for `--template` and `add level` before following this guide.
 For a checkout containing the preview, run the following from the repository root
@@ -26,7 +35,7 @@ The examples below use `srijika` for that built CLI. You can replace it with
 | `phaser`  | Lumen Trail, a grid puzzle with two playable levels   | Local Phaser 3 distribution |
 
 All three serve static HTML, CSS and JavaScript. There is no JSX transform,
-React runtime or bundling step. The engine templates copy a pinned dependency
+React runtime or mandatory bundling step. The engine templates copy a pinned dependency
 and its license once. Each starter gets a new directory and a
 `srijika.browser.json` marker. Use a separate directory for a React app or API.
 
@@ -43,22 +52,147 @@ Open [the local page](http://127.0.0.1:8080/) and add five lights. Select
 **Start over** to reset. No package installation is needed inside this project.
 Stop the server before reusing the port. Any static HTTP server works.
 
-To connect a public resource later, export the [backend contract](/docs/backend/).
-Put the request in an owned feature module. For a same-origin deployment
-with public read access, a module can export a function like this.
+### Add a second frontend to a workspace
+
+An API and two sites can share a repository. Create `apps/` first. Choose
+different names from any existing workspace apps.
+
+```sh
+srijika create apps/shop --template vanilla
+srijika create apps/board --template vanilla --bundle
+srijika check apps/shop --code --check-js
+srijika check apps/board --code
+```
+
+Serve `apps/shop/public/` and `apps/board/public/` on different ports, or mount
+the two directories at `/shop/` and `/board/`. Relative URLs keep each site
+inside its own directory. Share a published API or package between apps.
+
+To connect a public resource, use its [backend contract](/docs/backend/) to
+find the list path and allowed fields. The optional module in
+`public/src/shared/items/list.js` expects the `{ data: [...] }` envelope.
+The starter loads no API data until you import it. To try it, replace
+`public/src/main.js` with the following code and set the URL to your endpoint.
 
 ```js
-export async function listItems(signal) {
-  const response = await fetch('./api/items', { signal });
-  if (!response.ok) throw new Error('Unable to load items');
-  const { data } = await response.json();
-  if (!Array.isArray(data)) throw new Error('Expected a list');
-  return data;
+import { listItems } from './shared/items/list.js';
+
+const output = document.querySelector('output');
+const button = document.querySelector('button');
+if (!button || !output) throw new Error('Missing controls');
+button.textContent = 'Load items';
+const controller = new AbortController();
+button.addEventListener('click', async () => {
+  button.disabled = true;
+  output.value = 'Loading';
+  try {
+    const items = await listItems('/api/items', controller.signal);
+    output.value = String(items.length);
+  } catch {
+    output.value = 'Unavailable';
+  } finally {
+    button.disabled = false;
+  }
+});
+addEventListener('pagehide', (event) => {
+  if (!event.persisted) controller.abort();
+});
+```
+
+The local static server has no API. For a separate host, pass a full endpoint URL
+and allow the frontend origin on the service. Validate individual rows against
+your exported schema before rendering fields. Keep database URLs and
+server credentials in the service.
+
+### Optional production bundle
+
+`--bundle` adds a pinned development dependency and a small build script.
+Both examples still work as static source sites. In the bundled example, use the following commands.
+
+```sh
+cd apps/board
+npm install
+npm run build
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
+```
+
+Publish the contents of `dist/` for the bundled variant. Reserve this directory
+for generated files. Rebuild from a clean checkout in CI to avoid stale chunks.
+The default unbundled starter has no package manifest or installation step.
+For browser support, target modern browsers with native modules, Fetch, and
+AbortController. The bundled target is ES2022. Keep the static path for
+testing native import maps. A custom map needs equivalent bundler aliases.
+
+The Chromium smoke test starts a clean static HTTP server and opens the
+apps under a nested URL. It records request count, uncompressed response
+body bytes, transferred bytes including browser-reported overhead, and
+direct runtime package count. Favicon and later user interactions are excluded.
+These sample values are for the preview fixtures with an empty cache.
+The Phaser fixture includes a third level and a saved-progress alias.
+
+| Starter  | Delivery | Requests | Body bytes | Transfer bytes | Runtime packages |
+| -------- | -------- | -------: | ---------: | -------------: | ---------------: |
+| Vanilla  | Static   |        4 |      3,277 |          4,477 |                0 |
+| Vanilla  | Bundled  |        3 |      2,832 |          3,732 |                0 |
+| Three.js | Static   |        8 |    726,237 |        728,637 |                1 |
+| Three.js | Bundled  |        5 |    495,341 |        496,841 |                1 |
+| Phaser   | Static   |       13 |  1,206,261 |      1,210,161 |                1 |
+| Phaser   | Bundled  |        8 |  1,204,109 |      1,206,509 |                1 |
+
+Reproduce the report after building the repository CLI and installing Chromium
+with `pnpm exec playwright install chromium`.
+
+```sh
+pnpm --filter @srijika/cli exec node --experimental-strip-types test/browser-runtime.mts
+```
+
+## Adopt an existing browser project
+
+Keep each app at its own root. For example, `apps/shop/` and `apps/board/` can use
+different libraries and separate `srijika.browser.json` markers. A marker inside
+another browser project is rejected. Move the nested app to a sibling directory.
+Do not add a browser marker to an existing React project.
+
+1. Commit your current source. Add `{"version":1}` in `srijika.browser.json` at your app root.
+2. Load `./src/main.js` from `public/index.html` with a module script.
+   Move event handlers out of HTML. Return a cleanup callback for listeners.
+   Night Lights uses an `AbortController` and keeps its listener when the page
+   enters the back/forward cache.
+3. Put app logic in `public/src/features/<name>/`. Move reusable modules into
+   `public/src/shared/<name>/`. Put local assets below `public/` and tests in
+   `tests/<name>.test.mjs`. Use relative imports with extensions.
+4. Run `srijika check . --code --json`. Review `architecture.edges` and
+   `architecture.diagnostics`. A revision changes when checked source changes.
+   You can undo adoption by reverting your file moves and deleting the marker.
+
+| Input                                                                          | What the checker sees                                 |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| Literal imports, exports and dynamic imports                                   | Owner edges, missing files, circular paths            |
+| Local HTML sources, stylesheets, CSS `url()`, `new URL(path, import.meta.url)` | Asset references and missing files                    |
+| Literal calls to `addEventListener`, `removeEventListener` and `fetch`         | Event names, request paths and relative file requests |
+| Computed event names, dynamic API URLs, third-party code                       | Exercise the actual application in a browser          |
+
+The scanner reads supported patterns without executing app code. It does not
+simulate HTML parsing, custom loaders or runtime requests.
+
+### Check types without rewriting JavaScript
+
+Run `srijika check . --check-js` for an optional strict pass using TypeScript
+and JSDoc. To use the same pass by default, set `"checkJs": true` alongside
+`"version": 1` in the marker. Add annotations to plain JavaScript functions.
+
+```js
+/** @param {number} count */
+export function increment(count) {
+  return count + 1;
 }
 ```
 
-Configure the API path for your deployment. The preview server only serves files.
-Keep database URLs and server credentials in the service.
+A call such as `increment('one')` will produce a type diagnostic. The pass
+uses checked local modules and standard browser types. For package
+declarations, engine globals or custom TypeScript options, run the project's
+own typecheck separately. External imports can report missing types under
+`--check-js`. Disable the optional pass by removing the property.
 
 ## Bring your own JavaScript library
 
@@ -183,6 +317,27 @@ A browser without WebGL 2 shows a fallback. When adding new geometry, materials
 or textures, [dispose of their resources](https://threejs.org/manual/en/cleanup.html)
 when leaving the scene.
 
+The static import map in `public/index.html` points to the local Three.js
+renderer and orbit controls. Select **Enable orbit** to load the controls
+on demand. Drag the mesh to change the camera angle, then select **Disable
+orbit** to release the controls. The **Pause** button stops automatic rotation
+independently of the camera. The bundled build uses package resolution for
+these imports and serves the optional control from a separate chunk.
+
+In `public/src/features/sculpture/`, `view.js` returns a disposal function.
+It detaches the controls from `orbit.js`, disconnects resize and visibility
+observers, stops the render loop and releases the GPU context. Call it before
+mounting a replacement scene. The geometry is procedural. Preserve Three.js's
+copied license and the licenses of any additional models or textures.
+
+To drive the scene from a separate API, reuse the list adapter from the
+Vanilla example in `public/src/shared/items/list.js`. Fetch before calling
+`mount`, validate the rows, and pass their values as parameters. To compare
+startup sizes, create a second project with
+`srijika create orbit-small --template three --bundle`. Run `npm install` and
+`npm run build` in that directory. Compare the two Network panels with the
+cache disabled and before enabling the controls.
+
 ## Play Lumen Trail
 
 ```sh
@@ -200,7 +355,8 @@ Move the blue orb with arrow keys or the four on-screen buttons. Collect all
 gold lights and reach the mint gate. On **Harbor**, move up, right four times,
 then down. This unlocks **Summit**. Restart resets the current board. Unlocked
 level IDs persist in local storage when available. Reload starts on the first
-board and lets you select previously unlocked levels.
+board and lets you select previously unlocked levels. Reaching the final gate
+with every light collected shows **Trail complete!**
 
 One [Phaser scene](https://phaser.io/oss/docs/phaser/concepts/scenes) runs
 each board. Level changes replace data while the scene keeps the same controls.
@@ -209,13 +365,17 @@ each board. Level changes replace data while the scene keeps the same controls.
 trail/
   srijika.browser.json
   tools/vendor.mjs
+  tests/harbor.test.mjs
   public/
     index.html
     style.css
     levels.json
+    assets/harbor.json
     src/
       main.js
       features/trail/
+        slots/harbor/behavior.js
+        prepare.js     load local data and apply registered behaviors
         scene.js       start a board and coordinate turns
         input.js       bind keys and buttons, detach on shutdown
         rules.js       check moves and collect lights
@@ -233,10 +393,15 @@ srijika add level twilight
 srijika check . --json
 ```
 
-The first command prints the proposed level list without writing. The second
+The preview prints the proposed manifest, the two IDs in `affectedLevels`
+and any matching tests for the old final board. It leaves your files alone.
+Check the preview and commit your edits before applying. The second command
 links the previous final level to `twilight` and sets the new final level's
 `next` to `null`. Reload and complete Summit to unlock Twilight.
-The resulting route is **harbor → summit → twilight**.
+The resulting route is **harbor → summit → twilight**. The generator validates
+the current project and replaces only the manifest. It preserves custom fields,
+formats the JSON and puts boards in play order. To undo it before further
+edits, restore the saved version of `public/levels.json`.
 
 To customize a board, edit its entry in `public/levels.json`. Here is Harbor.
 
@@ -247,7 +412,9 @@ To customize a board, edit its entry in `public/levels.json`. Here is Harbor.
   "goal": 9,
   "lights": [2],
   "walls": [6, 8],
-  "next": "summit"
+  "next": "summit",
+  "assets": ["assets/harbor.json"],
+  "behavior": "src/features/trail/slots/harbor/behavior.js"
 }
 ```
 
@@ -257,6 +424,63 @@ ID beginning with a letter. Keep IDs stable to retain unlocks. The first entry
 selects the opening level, then each `next` selects the following board.
 Keep exactly one final board. The checker rejects duplicates, cycles, missing
 targets, disconnected boards and walls that make a light or the gate unreachable.
+
+### Reorder boards and preserve unlocks
+
+1. Leave Harbor first. Set Harbor's `next` to `"twilight"`, Twilight's to
+   `"summit"` and Summit's to `null`. Changing the remaining array order
+   alone only affects the level picker.
+2. Save all three changes together, run `srijika check .` and reload. Play
+   **Harbor → Twilight → Summit**. Restart a board and confirm its lights
+   return and the move count resets.
+3. For a rename, change the board's `id` and every incoming `next`. For
+   example, if Summit used to be called `prior-summit`, give the current
+   Summit entry `"legacyIds": ["prior-summit"]`. Keep earlier aliases for
+   players returning after multiple releases. Rename any matching slot,
+   behavior path, registration and test as well.
+
+Each current and former ID must be unique across the manifest. On the same
+origin and URL path, `progress.js` restores recognized unlocks by ID, translates
+aliases and drops unknown IDs. The first board stays open. With storage
+disabled, progress lasts for the current session.
+
+### Add a level asset or behavior
+
+The level graph is independent of Phaser. Another renderer can opt into the
+same five-by-three rules by adding `"levels": "grid-v1"` to the version 1
+browser marker and providing `public/levels.json`. Choose how your renderer
+loads the referenced assets. Omit both optional fields for a data-only level.
+
+In Lumen Trail, edit `public/assets/harbor.json` to change the light color,
+for example to `{"light":"#ff9955"}`. This starter reads JSON over HTTP.
+`prepare.js` passes asset values in manifest order to the registered
+`customize` function. Harbor checks the six-digit color before rendering it.
+For a new behavior, create `slots/<id>/behavior.js` in the trail feature,
+import it in `prepare.js` and register the exact manifest path in the
+`behaviors` map. Keep level-specific code in that slot. Put common movement
+rules in `rules.js` or reusable code under `public/src/shared/<name>/`.
+The manifest chooses among registered functions and never supplies executable code.
+
+```sh
+node --test tests/harbor.test.mjs
+srijika check . --json
+srijika context level:harbor --json
+```
+
+Before reordering, the `architecture.edges` list contains these relationships.
+
+```text
+public/levels.json  --level-->     level:harbor
+level:harbor        --next-->      level:summit
+level:harbor        --asset-->     public/assets/harbor.json
+level:harbor        --behavior-->  public/src/features/trail/slots/harbor/behavior.js
+tests/harbor.test.mjs --test-->    level:harbor
+```
+
+The context report includes the manifest location and related tests. Name
+them `tests/<id>.test.mjs` or `tests/<id>.test.js` so the checker can link them.
+Duplicate keys, missing files, invalid JSON and a behavior in the wrong slot
+are check errors. Run the game to exercise the behavior's data validation.
 
 ## Enforce the 28-line rule
 
@@ -283,13 +507,33 @@ Use `srijika check . --watch` while editing. A regular JSON check lists
 imports and reports `ui: null` because browser templates have no TSX visual
 surface. Existing React and backend projects keep their own checks.
 
+For a 29-line `scene.js`, move input handling to a sibling `input.js`, export
+`controls`, and add `import { controls } from './input.js';` to the scene.
+The CLI and editor use the same project-relative location and owner, for
+example `public/src/features/trail/scene.js:29 [features/trail]`.
+
+From a checkout that contains the preview, run the following CI step after
+installing workspace dependencies. Replace the final path with your app root.
+
+```yaml
+- name: Validate app source
+  run: |
+    pnpm --filter @srijika/cli build
+    node packages/cli/dist/cli.mjs check apps/shop --code --json
+```
+
+A failed check exits with a nonzero status. The same limit applies before
+the generator writes any starter files, including helper scripts.
+
 ## Recover a missing dependency
 
 If a scene or game reports missing modules, run `npm install` and
 `npm run vendor` in the starter directory, then reload. A game with no
 level data disables its controls. Check that `public/levels.json` is present
 and served from the same directory as `index.html`. Run `srijika check .`
-before publishing. The checker accepts a fresh starter before its vendor
+before publishing. If startup reports missing level assets, verify the paths
+under `public/assets/`, their HTTP responses and the registry in `prepare.js`.
+The checker accepts a fresh starter before its vendor
 files are installed. A browser smoke test verifies the deployed files.
 
 ## Deploy a static site

@@ -12,6 +12,17 @@ export type ImpactKind =
   | 'test'
   | 'migration'
   | 'gateway'
+  | 'component'
+  | 'logic'
+  | 'hook'
+  | 'shared'
+  | 'route'
+  | 'request'
+  | 'contract'
+  | 'uncertain'
+  | 'level'
+  | 'asset'
+  | 'event'
   | 'external';
 export interface ImpactLocation {
   file: string;

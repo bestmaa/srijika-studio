@@ -1,8 +1,10 @@
+import { owner, assetGraph, type BrowserEdge, type Issue } from './graph.js';
+import { checkJavaScript } from './typing.js';
 import { createHash } from 'node:crypto';
 import { posix } from 'node:path';
 import ts from 'typescript';
-import type { SrijikaProjectFileSystem } from '@srijika/developer-engine';
-import { readLevels } from './levels.js';
+import { SrijikaProjectFileSystem } from '../project-filesystem.js';
+import { levelEdges } from './levels.js';
 import { libraries, parseProfile, withoutMaps, type BrowserProfile } from './libraries.js';
 
 export const browserConfig = 'srijika.browser.json';
@@ -11,10 +13,10 @@ export const manifest = 'public/levels.json';
 export async function profile(fs: SrijikaProjectFileSystem) {
   if (await fs.isRegularFile('srijika.config.json'))
     throw new Error('React projects use owned js/ modules without a second project marker.');
-  return parseProfile((await fs.readText(browserConfig, 65536)).source);
+  const source = (await fs.readText(browserConfig, 65536)).source;
+  return { ...parseProfile(source), source };
 }
 
-type Issue = { file: string; line: number; message: string };
 const entry = 'public/src/main.js';
 const ownerPath =
   /^public\/src\/(features|shared)\/[a-z][a-z0-9-]*(?:\/slots\/[a-z][a-z0-9-]*(?:\/parts\/[a-z][a-z0-9-]*)?)?\/[a-z][a-z0-9.-]*\.m?js$/;
@@ -25,10 +27,12 @@ function imports(
   source: string,
   issues: Issue[],
   resolve: ReturnType<typeof libraries>,
+  call: ReturnType<typeof assetGraph>['call'],
 ) {
   const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
   const deps: { target: string; line: number }[] = [];
   function visit(node: ts.Node) {
+    call(file, node);
     const spec =
       ts.isImportDeclaration(node) || ts.isExportDeclaration(node)
         ? node.moduleSpecifier
@@ -71,17 +75,24 @@ function allowed(from: string, to: string) {
 }
 
 export function validate(files: Map<string, string>, config: BrowserProfile) {
+  const revision = createHash('sha256');
+  revision.update(JSON.stringify([config.checkJs, config.bundled, config.grid, ...config.vendor]));
+  for (const file of [...files.keys()].sort())
+    revision.update(JSON.stringify([file, files.get(file)]));
   const diagnostics: Issue[] = [];
   const dependencies = new Map<string, string[]>();
   const resolve = libraries(files);
+  const graph: BrowserEdge[] = [];
+  const assets = assetGraph(files, config.vendor, diagnostics, graph);
   for (const required of [entry, 'public/index.html', ...(config.grid ? [manifest] : [])]) {
     if (!files.has(required))
       diagnostics.push({ file: required, line: 1, message: 'Missing required file.' });
   }
   for (const [file, source] of files) {
+    assets.document(file, source);
     if (file === manifest && config.grid) {
       try {
-        readLevels(source);
+        levelEdges(source, file, files, graph, diagnostics);
       } catch (error) {
         diagnostics.push({ file, line: 1, message: String(error) });
       }
@@ -110,7 +121,13 @@ export function validate(files: Map<string, string>, config: BrowserProfile) {
         line: 29,
         message: 'Split this file into owned modules. Found ' + lines + ' lines, maximum 28.',
       });
-    if (file !== entry && !(file === 'tools/vendor.mjs') && !ownerPath.test(file))
+    if (
+      file !== entry &&
+      file !== 'tools/vendor.mjs' &&
+      !(config.bundled && file === 'tools/build.mjs') &&
+      !ownerPath.test(file) &&
+      !/^tests\/[a-z][a-z0-9.-]*\.test\.m?js$/.test(file)
+    )
       diagnostics.push({
         file,
         line: 1,
@@ -134,18 +151,36 @@ export function validate(files: Map<string, string>, config: BrowserProfile) {
         message: ts.flattenDiagnosticMessageText(diagnostic.messageText, ' '),
       });
     }
-    if (file === 'tools/vendor.mjs') continue;
+    if (file === 'tools/vendor.mjs' || file === 'tools/build.mjs') continue;
     const edges: string[] = [];
-    for (const { target, line } of imports(file, source, diagnostics, resolve)) {
+    for (const { target, line } of imports(file, source, diagnostics, resolve, assets.call)) {
+      graph.push({
+        from: file,
+        to: target,
+        kind: file.startsWith('tests/') ? 'test' : 'import',
+        line,
+      });
       if (target.startsWith('npm:') || target.startsWith('https://')) edges.push(target);
       else if (!files.has(target) && !config.vendor.has(target))
         diagnostics.push({ file, line, message: 'Missing module ' + target });
-      else if (!allowed(file, target))
+      else if (!(file.startsWith('tests/') && ownerPath.test(target)) && !allowed(file, target))
         diagnostics.push({ file, line, message: 'Private owner import ' + target });
       else edges.push(target);
     }
     dependencies.set(file, edges);
   }
+  for (const edge of graph)
+    if (
+      edge.kind === 'behavior' &&
+      files.has(edge.to) &&
+      !graph.some((link) => link.kind === 'import' && link.to === edge.to)
+    ) {
+      diagnostics.push({
+        file: manifest,
+        line: edge.line,
+        message: 'Import ' + edge.to + ' from its owning feature and register the behavior.',
+      });
+    }
   const seen = new Set<string>(),
     active = new Set<string>();
   function visit(file: string) {
@@ -157,27 +192,36 @@ export function validate(files: Map<string, string>, config: BrowserProfile) {
     active.delete(file);
   }
   for (const file of dependencies.keys()) visit(file);
+  if (config.checkJs) checkJavaScript(files, dependencies, resolve, diagnostics);
   return {
-    profile: 'browser',
+    profile: 'browser' as const,
+    revision: revision.digest('hex'),
     checkedFiles: dependencies.size,
-    diagnostics,
+    diagnostics: diagnostics.map((issue) => ({ ...issue, owner: owner(issue.file) })),
+    edges: graph,
     imports: Object.fromEntries(dependencies),
   };
 }
 
 export async function inspectBrowser(fs: SrijikaProjectFileSystem, config: BrowserProfile) {
   const acceptFile = (file: string) =>
-    script.test(file) || /\.html?$/i.test(file) || file === 'levels.json';
+    script.test(file) || /\.(html?|css)$/i.test(file) || file === 'levels.json';
   const entries = await fs.readDirectory('', { maximumEntries: 2500 });
   const roots = entries
-    .filter((item) => item.isDirectory() && item.name !== '.git' && item.name !== 'node_modules')
+    .filter(
+      (item) =>
+        item.isDirectory() &&
+        item.name !== '.git' &&
+        item.name !== 'node_modules' &&
+        !(config.bundled && item.name === 'dist'),
+    )
     .map((item) => item.name);
   const paths = await fs.walkFiles(roots, {
     maximumFiles: 2500,
     maximumEntries: 20000,
-    acceptFile,
+    ignoredDirectoryNames: new Set(['node_modules', '.git']),
   });
-  const files = new Map<string, string>();
+  const files = new Map<string, string>([[browserConfig, config.source ?? '']]);
   let remaining = 16 * 1024 * 1024;
   for (const path of [
     ...entries
@@ -185,6 +229,16 @@ export async function inspectBrowser(fs: SrijikaProjectFileSystem, config: Brows
       .map((item) => item.name),
     ...paths.map((item) => item.relativePath),
   ].sort()) {
+    if (path.endsWith('/srijika.browser.json') || path.endsWith('/srijika.config.json'))
+      throw new Error('Nested project ' + path + '. Check each app from its own root.');
+    if (
+      !acceptFile(posix.basename(path)) &&
+      path !== 'package.json' &&
+      !(config.grid && path.startsWith('public/assets/') && path.endsWith('.json'))
+    ) {
+      files.set(path, '');
+      continue;
+    }
     const data = await fs.readText(
       path,
       Math.min(config.vendor.has(path) ? 12582912 : 262144, remaining),
@@ -193,4 +247,10 @@ export async function inspectBrowser(fs: SrijikaProjectFileSystem, config: Brows
     files.set(path, data.source);
   }
   return validate(files, config);
+}
+
+export type BrowserReport = ReturnType<typeof validate>;
+export async function inspectBrowserProject(root: string): Promise<BrowserReport> {
+  const fs = await SrijikaProjectFileSystem.open(root);
+  return inspectBrowser(fs, await profile(fs));
 }

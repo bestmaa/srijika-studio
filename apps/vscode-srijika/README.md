@@ -447,3 +447,43 @@ recovery, malformed-profile isolation, the Native graph command and web compiler
 regressions. A successful host test writes `host-report.json` at the printed
 report path. It does not install fixture dependencies or mobile
 build tools.
+
+## Check profiles and change context in VS Code
+
+Open the project root in VS Code and save the files. In a service workspace,
+open the directory containing `srijika.workspace.json` so sibling dashboards
+are in scope. In a multi-root window each command asks for a folder first.
+
+1. Press Ctrl+Shift+P (Cmd+Shift+P on macOS) and run **Srijika: Choose Check
+   Profile**. Select with the arrow keys and Enter. The command sets
+   `srijika.checkProfile` for this workspace or the chosen folder.
+2. Run **Srijika: Focus Change Context**. Type a field, file or route, then
+   press Enter. Tab through the connections. Press Enter on a name to refocus
+   or on **Open** to jump to its source. Save edits and choose **Refresh**
+   before following links. If the target was renamed, reopen the picker.
+3. Run **Srijika: Preview Module Changes**. Choose a module and optionally
+   a dashboard. Escape cancels the picker. Tab to **Migration preview**
+   and press Enter for SQL. Review the changed paths, conflicts and plan ID.
+   Closing the tab makes no changes. Use the CLI for a fresh dry run and
+   compare IDs before applying a reviewed plan.
+
+| React setting   | Problems panel                          |
+| --------------- | --------------------------------------- |
+| `all` (default) | Srijika Architecture and Srijika Visual |
+| `code`          | Srijika Architecture                    |
+| `visual`        | Srijika Visual                          |
+
+Native, backend and browser markers select their own diagnostics. Their
+checks remain active independently of the React setting.
+
+| Version combination                                                  | Available workflow                                                                     |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Extension 0.9.1                                                      | Existing architecture and backend commands                                             |
+| Extension with the new commands and CLI 0.9.1 or earlier             | Built-in checks, context and review only. Update the CLI to apply module plans.        |
+| Extension with the new commands and a CLI declaring `module-plan-v1` | Preview in VS Code and review the corresponding CLI dry run                            |
+| Missing CLI or unreadable linked installation                        | Embedded checks, context and read-only preview. Verify support in CLI help separately. |
+
+The extension reads the local `@srijika/cli` package metadata under
+`node_modules` without executing project scripts. A global CLI is not detected.
+
+See [the illustrated guide](https://srijika.com/docs/context/) for example views.

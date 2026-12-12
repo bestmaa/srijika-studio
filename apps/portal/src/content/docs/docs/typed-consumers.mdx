@@ -3,6 +3,15 @@ title: Typed resources and independent clients
 description: Export database rows, validation functions, typed clients and OpenAPI from one service definition.
 ---
 
+## Compatibility and recovery
+
+| Stage               | Guidance                                                                                                                                             |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Version             | [Repository preview](/docs/code-first-plan/#choose-your-version) with Node 22.23.4 and pnpm 11.18.0. The published CLI 0.9.1 predates this workflow. |
+| Prerequisites       | Use an initialized API and a Fetch implementation. Install React and its types only for hooks.                                                       |
+| Migration           | Keep the old export, regenerate and diff the contract. Check each consumer with strict TypeScript.                                                   |
+| Errors and rollback | For invalid or unexpected fields compare policies and the public contract. Restore the previous client together with its matching service.           |
+
 ## Choose the audience
 
 Use a source build with Node 22.23.4 or later and pnpm 11.18.0 as described

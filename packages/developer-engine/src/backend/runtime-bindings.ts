@@ -28,7 +28,12 @@ export interface ActionContext {
   row: Row;
   db: ActionDatabase;
 }
+export interface ModuleEffects {
+  afterCommit(task: () => Promise<void>): void;
+  afterRollback(task: () => Promise<void>): void;
+}
 export interface RuntimeBindings {
+  modules?: (request: Request, db: ActionDatabase, effects: ModuleEffects) => Promise<Response>;
   gateways?: Record<string, GatewayBinding>;
   admin?: {
     graphApps?: (actor: unknown) => readonly string[] | false | Promise<readonly string[] | false>;

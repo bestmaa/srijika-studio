@@ -15,7 +15,7 @@ npx -y @srijika/mcp-server --project /absolute/path/to/project
 ```
 
 For a service workspace, pass the directory containing `srijika.workspace.json`
-or the API directory containing `srijika.database.json`. The server exposes
+or the standalone API directory containing `srijika.database.json`. The server exposes
 `srijika_backend_inspect` for graph queries, `srijika_backend_plan` for the
 source diff and affected tests, and `srijika_backend_apply` for a reviewed plan ID.
 
@@ -126,3 +126,63 @@ diagnostics documented in
 [`docs/NEXT_FRAMEWORK_ADAPTER.md`](../../docs/NEXT_FRAMEWORK_ADAPTER.md).
 When Srijika Studio is running, the same server also exposes its authenticated
 document, layout, preview, and history bridge tools.
+
+## Read-only change review (schema version 1)
+
+Start the server with the project directory containing its marker. For a
+service workspace this is the parent of `apps`. For a React or browser project
+use the directory containing `srijika.config.json` or `srijika.browser.json`.
+Use an installed `srijika-mcp` executable with a stdio client.
+
+```json
+{
+  "mcpServers": {
+    "shop": {
+      "command": "srijika-mcp",
+      "args": ["--project", "/work/shop"]
+    }
+  }
+}
+```
+
+Call `tools/list` after connecting. Without a project marker these tools stay
+hidden so existing clients keep their original surface. Older servers without
+the new names can still use their original project and backend inspection
+tools. Reconnect after changing the project root.
+
+### Input and output
+
+All three tools accept `version: 1` (the default), `limit` from 1 to 100
+(default 40) and zero-based `offset` (default 0). Each result is under
+`structuredContent.result` and includes `version`, `documentation`, `total`,
+`offset`, `items`, `nextOffset` and `truncated`. Results are limited to 96 KiB.
+A rejected call has `isError` and a short text message. Inspect the versioned
+input and output schemas in the tool list for field types.
+
+| Tool                     | Inputs                                                                                                                                                                             | Result                                                                                                                                                                                                                    |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `srijika_context`        | Required `selector` for a resource, graph ID, route or file. Optional `revision`, `depth` (1-16, default 8), `bytes` (1024-98304, default 16384).                                  | Same JSON as `srijika context --json`, including target, owner, path, reason, source positions, related test IDs, graph revision and depth limits.                                                                        |
+| `srijika_project_checks` | Optional `profile` (`all`, `code`, `visual`), `revision`, exact project-relative `file` with forward slashes. Set `app` to `api` in service workspaces.                            | Findings for saved sources with group, code, severity, message and location. The file filter runs after the project check. The revision identifies the filtered findings. Check `blocked` for unresolved adoption issues. |
+| `srijika_preview`        | Required `kind` of `module` or `setup`. Module requests require `module` and optionally `ui` for a dashboard. Set `app` to `api` in service workspaces. Optional `expectedPlanId`. | Plan ID, driver, resources, warnings, module order and registration instructions. Items show file actions or recorded and proposed migrations. SQL and source bodies stay local.                                          |
+
+Visual checks apply only to React projects. Previews require a backend.
+The setup preview reads migration files offline. Recorded migrations might
+still need applying to the selected database.
+
+### Review checklist
+
+- Start with `{"selector":"orders","limit":3}` in `srijika_context`.
+  Follow each `nextOffset` using the same input and the first `revision`.
+  If depth is limited, select a boundary node as a new target. Read all
+  pages to collect related tests.
+- Check the affected files with `srijika_project_checks`. Restart from the
+  first page after changing the filter or receiving a stale revision error.
+- Preview `{"kind":"module","module":"auth","app":"api"}` or
+  `{"kind":"setup","app":"api"}`. Repeat with the original `expectedPlanId`
+  on subsequent pages. Resolve conflicts and review local edits before applying.
+- Compare against `srijika add auth --app api --dry-run --json` or
+  `srijika backend setup apps/api --json` in the same workspace. Review the
+  full diff and SQL locally. If the plan ID changed, repeat the review.
+- Apply only through the corresponding reviewed CLI workflow, then rerun
+  checks and related tests. These preview IDs cannot authorize resource edits
+  through `srijika_backend_apply`.

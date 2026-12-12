@@ -9,6 +9,7 @@ import * as z from 'zod/v4';
 
 import { SrijikaBridgeClient, SrijikaBridgeError } from './bridge-client';
 import { registerBackendTools } from './backend-tools';
+import { registerContextTools } from './context-tools';
 import { SrijikaCodeProjectService } from './code-project';
 import { registerSrijikaDocumentation } from './documentation';
 import { SRIJIKA_REACT_MIGRATION_TOOL_NAMES } from './react-migration-contract';
@@ -403,6 +404,10 @@ export function createSrijikaMcpServer(options: SrijikaMcpServerOptions = {}): M
       }
     });
 
+  registerContextTools(
+    server,
+    options.projectRoot ?? process.env['SRIJIKA_PROJECT_ROOT'] ?? process.cwd(),
+  );
   registerBackendTools(
     server,
     options.projectRoot ?? process.env['SRIJIKA_PROJECT_ROOT'] ?? process.cwd(),

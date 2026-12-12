@@ -71,6 +71,8 @@ import { writeSrijikaProject } from '@srijika/project-scaffold';
 import { browserConfig, checkBrowser, createBrowser, addLevel } from './browser/commands.js';
 import { runSetup } from './setup.js';
 import { runBackendTools } from './backend-tools.js';
+import { runContext } from './context.js';
+import { isModule, runModules } from './modules/index.js';
 import { addSrijikaStructure } from './add.js';
 import {
   assertKnownOptions,
@@ -91,6 +93,8 @@ export const SRIJIKA_CLI_VERSION = '0.9.1';
 
 const HELP = `Srijika CLI ${SRIJIKA_CLI_VERSION}
 
+Guide: https://srijika.com/docs/code-first-plan/
+
 Usage:
   srijika backend inspect [directory] [--search term]
   srijika backend impact [directory] --node id [--direction upstream|downstream]
@@ -104,12 +108,15 @@ Usage:
   srijika backend promote [directory]
   srijika backend check [directory] [--json]
   srijika backend migrate <inspect|plan|apply> [directory] [--rename orders.old=new] [--dry-run]
-  srijika create <directory> --template <vanilla|three|phaser> [--json]
+  srijika create <directory> --template <vanilla|three|phaser> [--bundle] [--json]
   srijika add level <id> [--project directory] [--dry-run] [--json]
   srijika create [directory] [--name package-name] [--display-name "App Name"]
                  [--react-query] [--no-install] [--no-vscode] [--no-extension] [--no-studio]
   srijika init [directory] [--name package-name] [--display-name "App Name"] [--react-query] [--install]
   srijika add feature <Name> [--hook] [--store] [--logic] [--api] [--types]
+  srijika context <selector> [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
+  srijika context --graph [--format markdown|json] [--project <root>] [--check <file>]
+  srijika add <auth|roles|audit|settings|file-upload|notifications|reporting|inventory> [--project <root>] [--app <name>] [--ui <name>] [--dry-run] [--plan-id <hash>] [--json]
   srijika add slot <Name> --in <feature-folder> [optional capability flags]
   srijika add part <Name> --in <slot-folder> [optional capability flags]
   srijika add shared-ui <Name> [--types]
@@ -119,6 +126,7 @@ Usage:
   srijika add behavior-hook <Behavior> --in <owner-folder>
   srijika add store-slice <Concern> --in <owner-folder>
   srijika check [project] [--code|--visual|--all] [--watch] [--json]
+  srijika check <directory> --code [--check-js] [--json]
     --code     Check architecture and ownership only. Run tsc separately.
     --visual   Check visual TSX v1 compatibility only.
     --all      Check both layers (default).
@@ -1354,7 +1362,10 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runCreate(parsed);
     case 'init':
       return runInit(parsed);
+    case 'context':
+      return runContext(parsed);
     case 'add':
+      if (isModule(parsed.positionals[0])) return runModules(parsed);
       if (parsed.positionals[0] === 'level') return addLevel(parsed);
       return runAdd(parsed);
     case 'check': {

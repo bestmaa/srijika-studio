@@ -1,3 +1,8 @@
+import {
+  starterProfile,
+  vendorFiles,
+  type BrowserTemplate as Template,
+} from '@srijika/developer-engine';
 import { gameFiles, gamePanel } from './phaser.js';
 
 const threeFiles = {
@@ -12,9 +17,10 @@ try {
 } catch (error) {
   console.error(error);
   host.textContent = hint;
-  document.querySelector('button').hidden = true;
+  document.querySelector('#status').hidden = true;
 }`,
-  'public/src/features/sculpture/view.js': `import * as THREE from '../../../vendor/three.module.min.js';
+  'public/src/features/sculpture/view.js': `import * as THREE from 'three';
+import { orbit } from './orbit.js';
 import { animate } from './motion.js';
 
 export function mount(host) {
@@ -30,14 +36,42 @@ export function mount(host) {
   const light = new THREE.DirectionalLight(0xfff1ce, 3);
   light.position.set(3, 4, 5);
   scene.add(mesh, light, new THREE.HemisphereLight(0xaaccff, 0x7962e0, 1.8));
-  const stop = animate(host, renderer, mesh, () => renderer.render(scene, camera));
+  const render = () => renderer.render(scene, camera);
+  const stop = animate(host, renderer, mesh, render);
+  const detach = orbit(camera, renderer.domElement, render);
   return () => {
-    stop();
+    stop(); detach();
     mesh.geometry.dispose();
     mesh.material.dispose();
-    renderer.dispose();
+    renderer.dispose(); renderer.forceContextLoss();
     renderer.domElement.remove();
   };
+}`,
+  'public/src/features/sculpture/orbit.js': `export function orbit(camera, canvas, render) {
+  const button = document.querySelector('#orbit');
+  let controls, closed = false;
+  function clear() {
+    controls?.removeEventListener('change', render);
+    controls?.dispose();
+    controls = undefined;
+    button.textContent = 'Enable orbit';
+    button.setAttribute('aria-pressed', 'false');
+  }
+  button.onclick = async () => {
+    if (controls) return clear();
+    button.disabled = true;
+    try {
+      const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+      if (closed) return;
+      controls = new OrbitControls(camera, canvas);
+      controls.addEventListener('change', render);
+      button.textContent = 'Disable orbit';
+      button.setAttribute('aria-pressed', 'true');
+    } catch {
+      button.textContent = 'Retry orbit';
+    } finally { if (!closed) button.disabled = false; }
+  };
+  return () => { closed = true; clear(); button.disabled = false; button.onclick = null; };
 }`,
   'public/src/features/sculpture/motion.js': `export function animate(host, renderer, mesh, render) {
   const button = document.querySelector('button');
@@ -71,8 +105,17 @@ export function mount(host) {
 
 const vanillaFiles = {
   'public/src/main.js': `import { lantern } from './features/lantern/lantern.js';
-lantern(document.querySelector('button'), document.querySelector('output'));`,
-  'public/src/features/lantern/lantern.js': `export function lantern(button, output) {
+const button = document.querySelector('button');
+const output = document.querySelector('output');
+if (!button || !output) throw new Error('Missing lantern controls.');
+const stop = lantern(button, output);
+addEventListener('pagehide', event => { if (!event.persisted) stop(); });`,
+  'public/src/features/lantern/lantern.js': `/**
+ * @param {HTMLButtonElement} button
+ * @param {HTMLOutputElement} output
+ */
+export function lantern(button, output) {
+  const controller = new AbortController();
   let count = 0;
   button.addEventListener('click', () => {
     count++;
@@ -84,7 +127,20 @@ lantern(document.querySelector('button'), document.querySelector('output'));`,
       output.value = '·';
       button.textContent = 'Add a light';
     }
-  });
+  }, { signal: controller.signal });
+  return () => controller.abort();
+}`,
+  'public/src/shared/items/list.js': `/**
+ * @param {string} url
+ * @param {AbortSignal} signal
+ * @returns {Promise<unknown[]>}
+ */
+export async function listItems(url, signal) {
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error('Items unavailable: HTTP ' + response.status);
+  const payload = await response.json();
+  if (!Array.isArray(payload?.data)) throw new Error('Expected a list response.');
+  return payload.data;
 }`,
 };
 
@@ -118,41 +174,7 @@ nav button { font-size:22px; flex:1; max-width:80px; touch-action:manipulation; 
   main>*,main #status,main .toolbar { margin:0; } small {display:none;} nav button {padding:4px;}
 }`;
 
-export const vendorFiles = {
-  vanilla: [],
-  phaser: ['phaser/dist/phaser.min.js', 'phaser/LICENSE.md'],
-  three: ['three/build/three.module.min.js', 'three/build/three.core.min.js', 'three/LICENSE'],
-};
-
-export type Template = keyof typeof vendorFiles;
-
-export function templateName(value: unknown): Template {
-  if (value === 'vanilla' || value === 'three' || value === 'phaser') return value;
-  throw new Error('Expected a vanilla, three or phaser browser template.');
-}
-
-const pinned: Record<string, string> = {
-  'phaser.min.js': 'e92ddef111ba42e92d316979c732311757093688ea1810591cb7aa2858eba7a7',
-  'three.core.min.js': '61ba0df005b05991361d040d8ff670e1aadfd0ce7aeebd1fdb0725957a8957de',
-  'three.module.min.js': 'e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6',
-};
-export function starterProfile(kind: Template) {
-  const vendor = Object.fromEntries(
-    vendorFiles[kind]
-      .filter((file) => file.endsWith('.js'))
-      .map((file) => {
-        const name = file.split('/').at(-1) ?? '';
-        return ['public/vendor/' + name, pinned[name]];
-      }),
-  );
-  return {
-    version: 1,
-    ...(kind === 'phaser' ? { levels: 'grid-v1' } : {}),
-    ...(Object.keys(vendor).length ? { vendor } : {}),
-  };
-}
-
-export function browserFiles(kind: Template) {
+export function browserFiles(kind: Template, bundled = false) {
   const game = kind === 'phaser';
   const three = kind === 'three';
   const title = game ? 'Lumen Trail' : three ? 'Orbit Study' : 'Night Lights';
@@ -164,10 +186,14 @@ export function browserFiles(kind: Template) {
   const panel = game
     ? gamePanel
     : three
-      ? '<div id="stage"></div><p id="status"><button type="button">Pause</button></p>'
+      ? '<div id="stage"></div><p id="status"><button type="button">Pause</button> <button id="orbit" type="button" aria-pressed="false">Enable orbit</button></p>'
       : '<output>·</output><button type="button">Add a light</button>';
   const files: Record<string, string> = {
-    'srijika.browser.json': JSON.stringify(starterProfile(kind), null, 2),
+    'srijika.browser.json': JSON.stringify(
+      { ...starterProfile(kind), ...(bundled ? { bundle: true } : {}) },
+      null,
+      2,
+    ),
     'public/index.html': `<!doctype html>
 <html lang="en">
 <head>
@@ -183,12 +209,12 @@ export function browserFiles(kind: Template) {
 <p>${intro}</p>
 ${panel}
 </main>
-${game ? '<script src="./vendor/phaser.min.js"></script>' : ''}
+${three ? '<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js"}}</script>' : ''}${game ? '<script src="./vendor/phaser.min.js"></script>' : ''}
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>`,
     'public/style.css': style,
-    '.gitignore': 'node_modules/\npublic/vendor/',
+    '.gitignore': 'node_modules/\npublic/vendor/' + (bundled ? '\ndist/' : ''),
     'README.md':
       '# ' +
       title +
@@ -197,23 +223,61 @@ ${game ? '<script src="./vendor/phaser.min.js"></script>' : ''}
         ? 'No installation required.'
         : 'Run `npm install` and `npm run vendor` to copy the pinned engine and license.') +
       '\n\nServe only `public/` over HTTP. For example, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory public`.\n\nRun `srijika check .` before publishing. Each authored script has a 28-line limit. Put behavior in public/src/features/<name>/ or public/src/shared/<name>/.\n' +
+      (bundled
+        ? '\nRun `npm install` then `npm run build` to bundle a production copy into `dist/`. Publish that directory instead of `public/` for a bundled deployment.\n'
+        : '') +
+      (kind === 'vanilla'
+        ? '\nOptional list adapter: import `listItems` from `./shared/items/list.js` in `public/src/main.js`. Pass the list URL and an AbortSignal. The default page makes no API calls.\n'
+        : '') +
       (game
         ? '\nEdit public/levels.json or run `srijika add level dusk --dry-run` first. Tiles run from 0 to 14 in rows of five.\n'
         : ''),
     ...(game ? gameFiles : three ? threeFiles : vanillaFiles),
   };
-  if (kind !== 'vanilla') {
+  if (kind !== 'vanilla' || bundled) {
     files['package.json'] = JSON.stringify(
       {
         private: true,
         type: 'module',
-        scripts: { vendor: 'node tools/vendor.mjs' },
-        dependencies: game ? { phaser: '3.90.0' } : { three: '0.180.0' },
+        scripts: {
+          ...(kind !== 'vanilla' ? { vendor: 'node tools/vendor.mjs' } : {}),
+          ...(bundled ? { build: 'node tools/build.mjs' } : {}),
+        },
+        ...(bundled ? { devDependencies: { esbuild: '0.28.2' } } : {}),
+        ...(kind !== 'vanilla'
+          ? { dependencies: game ? { phaser: '3.90.0' } : { three: '0.180.0' } }
+          : {}),
       },
       null,
       2,
     );
-    files['tools/vendor.mjs'] = `import { copyFile, mkdir } from 'node:fs/promises';
+    if (bundled)
+      files['tools/build.mjs'] = `import { cp, readFile, writeFile } from 'node:fs/promises';
+import { build } from 'esbuild';
+${kind !== 'vanilla' ? "import './vendor.mjs';" : ''}
+await cp('public', 'dist', {
+  recursive: true,
+  filter: file => !/\\.m?js$/i.test(file) || file.endsWith('phaser.min.js')
+});
+${
+  three
+    ? `const html = await readFile('public/index.html', 'utf8');
+await writeFile('dist/index.html', html.replace(/<script type="importmap">.*?<\\/script>/, ''));
+`
+    : ''
+}await build({
+  entryPoints: ['public/src/main.js'],
+  outdir: 'dist/src',
+  bundle: true,
+  splitting: true,
+  platform: 'browser',
+  target: 'es2022',
+  format: 'esm',
+  minify: true,
+  legalComments: 'linked'
+});`;
+    if (kind !== 'vanilla')
+      files['tools/vendor.mjs'] = `import { copyFile, mkdir } from 'node:fs/promises';
 import { basename } from 'node:path';
 
 await mkdir('public/vendor', { recursive: true });

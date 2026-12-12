@@ -1,0 +1,387 @@
+import { posix } from 'node:path';
+import ts from 'typescript';
+import { collectImportReferences } from '@srijika/architecture-rules';
+import {
+  type SrijikaProjectFileSystem,
+  SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
+} from '../project-filesystem.js';
+import { location } from './declaration.js';
+import {
+  digest,
+  sourceAt,
+  type BackendImpactIndex,
+  type ImpactLocation,
+  type ImpactPart,
+  type ImpactKind,
+} from './impact.js';
+import type { BackendModel } from './model.js';
+import type { ServiceApp } from './workspace.js';
+
+interface Link {
+  kind: 'import' | 'route' | 'request' | 'operation';
+  target?: string;
+  method?: string;
+  at: ImpactLocation;
+}
+interface Summary {
+  hash: string;
+  links: Link[];
+}
+const cache = new WeakMap<BackendImpactIndex, Map<string, Summary>>();
+const script = /\.[cm]?[jt]sx?$/i;
+const verbs = new Set(['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'HEAD', 'OPTIONS']);
+const pathShape = /^\/(?!\/)[a-zA-Z0-9_./:-]{0,240}$/;
+const symbolAt = (n: ts.Node) => {
+  const { file, line, column } = location(n);
+  return sourceAt(file, line, column);
+};
+
+export function sourceKind(file: string): ImpactKind {
+  if (/(?:^|\/)(?:test|tests|__tests__|e2e)\/|\.(?:spec|test)\./.test(file)) return 'test';
+  if (/(?:^|\/)shared\//.test(file)) return 'shared';
+  if (/(?:^|\/)use[A-Z]|\/hooks\//.test(file)) return 'hook';
+  if (/\.[jt]sx$/.test(file)) return 'component';
+  if (/\.resource\.ts$|(?:^|\/)contracts?\//.test(file)) return 'contract';
+  return 'logic';
+}
+
+function requestMethod(options: ts.Expression | undefined) {
+  if (!options) return 'GET';
+  if (!ts.isObjectLiteralExpression(options)) return;
+  let method: string | undefined = 'GET';
+  for (const item of options.properties) {
+    if (ts.isSpreadAssignment(item) || ts.isComputedPropertyName(item.name)) method = undefined;
+    else if (item.name.getText().replace(/^['"]|['"]$/g, '') === 'method')
+      method =
+        ts.isPropertyAssignment(item) && ts.isStringLiteralLike(item.initializer)
+          ? item.initializer.text.toUpperCase()
+          : undefined;
+  }
+  return method && verbs.has(method) ? method : undefined;
+}
+
+function summarize(file: string, text: string, hash: string, backend: boolean): Summary {
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+  const links: Link[] = [];
+  const clients = new Set<string>(),
+    hooks = new Set<string>(),
+    routers = new Set<string>();
+  const factories = new Set<string>(),
+    hookFactories = new Set<string>(),
+    constructors = new Set<string>();
+  for (const { node, specifier } of collectImportReferences(source))
+    links.push({ kind: 'import', target: specifier, at: symbolAt(node) });
+  for (const stmt of source.statements) {
+    if (
+      !ts.isImportDeclaration(stmt) ||
+      !ts.isStringLiteral(stmt.moduleSpecifier) ||
+      stmt.importClause?.isTypeOnly
+    )
+      continue;
+    const module = stmt.moduleSpecifier.text;
+    const bindings = stmt.importClause?.namedBindings;
+    if (!bindings || !ts.isNamedImports(bindings)) continue;
+    const local = module.startsWith('./') || module.startsWith('../');
+    for (const e of bindings.elements) {
+      if (e.isTypeOnly) continue;
+      const name = (e.propertyName ?? e.name).text;
+      if (name === 'Hono' && module === 'hono') constructors.add(e.name.text);
+      if (
+        name === 'createClient' &&
+        (module === '@workspace/api-client' || (local && /\/client(?:\.[cm]?[jt]s)?$/.test(module)))
+      )
+        factories.add(e.name.text);
+      if (
+        name === 'createHooks' &&
+        (module === '@workspace/api-client/hooks' ||
+          (local && /\/hooks(?:\.[cm]?[jt]s)?$/.test(module)))
+      )
+        hookFactories.add(e.name.text);
+    }
+  }
+  function visit(n: ts.Node) {
+    if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer) {
+      const init = n.initializer;
+      if (
+        ts.isNewExpression(init) &&
+        ts.isIdentifier(init.expression) &&
+        constructors.has(init.expression.text)
+      )
+        routers.add(n.name.text);
+      if (ts.isCallExpression(init) && ts.isIdentifier(init.expression)) {
+        if (factories.has(init.expression.text)) clients.add(n.name.text);
+        if (hookFactories.has(init.expression.text)) hooks.add(n.name.text);
+      }
+    }
+    if (ts.isCallExpression(n)) {
+      const expr = n.expression;
+      const name = ts.isPropertyAccessExpression(expr)
+        ? expr.name.text
+        : ts.isIdentifier(expr)
+          ? expr.text
+          : '';
+      const [first, second] = n.arguments;
+      if (ts.isPropertyAccessExpression(expr) && ts.isPropertyAccessExpression(expr.expression)) {
+        const target = expr.expression;
+        if (ts.isIdentifier(target.expression)) {
+          const receiver = target.expression.text;
+          const operation = clients.has(receiver)
+            ? name
+            : hooks.has(receiver) && /^use[A-Z]/.test(name)
+              ? name.charAt(3).toLowerCase() + name.slice(4)
+              : undefined;
+          if (operation)
+            links.push({
+              kind: 'operation',
+              target: target.name.text + '/client/' + operation,
+              at: symbolAt(expr),
+            });
+        }
+      }
+      const method = name === 'fetch' ? requestMethod(second) : name.toUpperCase();
+      const registration =
+        backend &&
+        ts.isPropertyAccessExpression(expr) &&
+        verbs.has(name.toUpperCase()) &&
+        !!first &&
+        !!second &&
+        ((ts.isIdentifier(expr.expression) && routers.has(expr.expression.text)) ||
+          expr.expression.getText().match(/(?:^|\.)(?:app|api|server|router|routes|hono)$/i));
+      if (registration || name === 'fetch') {
+        const path =
+          first && ts.isStringLiteralLike(first) ? first.text.split(/[?#]/)[0] : undefined;
+        // Never retain headers, query strings, absolute URLs or dynamic expression text.
+        links.push({
+          kind: registration ? 'route' : 'request',
+          at: symbolAt(n),
+          ...(path && pathShape.test(path) && method ? { method, target: path } : {}),
+        });
+      }
+    }
+    ts.forEachChild(n, visit);
+  }
+  visit(source);
+  return { hash, links };
+}
+
+type Alias = { pattern: string; targets: string[] };
+async function readAliases(
+  fs: SrijikaProjectFileSystem,
+  root: string,
+  hashes: string[],
+): Promise<Alias[]> {
+  const aliases: Alias[] = [];
+  for (const name of ['tsconfig.json', 'jsconfig.json']) {
+    const file = posix.join(root, name);
+    if (!(await fs.isRegularFile(file))) continue;
+    const { source } = await fs.readText(file, 256 * 1024);
+    hashes.push(file + ':' + digest(source));
+    const result = ts.parseConfigFileTextToJson(file, source);
+    if (result.error) throw new Error('Cannot read path aliases in ' + file);
+    const options = (result.config as { compilerOptions?: ts.CompilerOptions } | undefined)
+      ?.compilerOptions;
+    if (!options?.paths || typeof options.paths !== 'object') continue;
+    const base = typeof options.baseUrl === 'string' ? options.baseUrl : '.';
+    for (const [pattern, targets] of Object.entries(options.paths)) {
+      if (!Array.isArray(targets) || targets.some((v) => typeof v !== 'string')) continue;
+      if (aliases.length >= 256 || targets.length > 64)
+        throw new Error('Too many path aliases in ' + file);
+      aliases.push({ pattern, targets: targets.map((t) => posix.join(root, base, t)) });
+    }
+  }
+  return aliases.sort((a, b) => b.pattern.length - a.pattern.length);
+}
+
+function resolveImport(file: string, id: string, aliases: Alias[], files: Map<string, Summary>) {
+  const candidates: string[] = [];
+  if (id.startsWith('.')) candidates.push(posix.join(posix.dirname(file), id));
+  else
+    for (const { pattern, targets } of aliases) {
+      const [prefix = '', suffix] = pattern.split('*');
+      if (suffix === undefined ? pattern !== id : !id.startsWith(prefix) || !id.endsWith(suffix))
+        continue;
+      const capture = id.slice(prefix.length, id.length - (suffix?.length ?? 0));
+      for (const t of targets) candidates.push(t.replace('*', () => capture));
+    }
+  for (const candidate of candidates) {
+    const base = candidate.replace(/\.[cm]?jsx?$/, '');
+    if (files.has(candidate)) return candidate;
+    for (const ext of ['.ts', '.tsx', '.js', '.jsx', '.mts', '.mjs', '.cts', '.cjs']) {
+      if (files.has(base + ext)) return base + ext;
+      if (files.has(base + '/index' + ext)) return base + '/index' + ext;
+    }
+  }
+  return;
+}
+
+interface Route {
+  id: string;
+  method: string;
+  path: string;
+}
+function samePath(path: string, route: string) {
+  const a = path.split('/'),
+    b = route.split('/');
+  return a.length === b.length && b.every((s, i) => (s.startsWith(':') ? !!a[i] : a[i] === s));
+}
+
+export async function sourceImpact(
+  fs: SrijikaProjectFileSystem,
+  index: BackendImpactIndex,
+  model: BackendModel,
+  apps: ServiceApp[],
+  part: ImpactPart,
+  hashes: string[],
+  standaloneReact = false,
+) {
+  const appOf = (file: string) => apps.find((a) => file.startsWith(a.root + '/'));
+  const aliases = new Map<string, Alias[]>();
+  for (const root of ['', ...apps.map((a) => a.root)])
+    aliases.set(root, await readAliases(fs, root, hashes));
+  const paths = await fs.walkFiles(
+    apps.length ? [...apps.map((a) => a.root), 'tests', 'test', 'packages', 'e2e'] : [''],
+    {
+      maximumFiles: 8192,
+      maximumEntries: 65536,
+      ignoredDirectoryNames: SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
+      allowIgnoredDirectorySymlinks: true,
+      acceptFile: (name) => script.test(name) && !name.endsWith('.d.ts'),
+    },
+  );
+  const previous = cache.get(index),
+    files = new Map<string, Summary>();
+  let budget = 32 * 1024 * 1024,
+    links = 0;
+  for (const { relativePath: file } of paths) {
+    const app = appOf(file);
+    const { source, size } = await fs.readText(file, Math.min(512 * 1024, budget));
+    budget -= size;
+    const hash = digest(source);
+    hashes.push(file + ':' + hash);
+    const backend = !standaloneReact && (app?.kind === 'api' || !apps.length);
+    const key = (backend ? 'api:' : 'ui:') + hash;
+    let summary = previous?.get(file);
+    if (summary?.hash !== key) summary = summarize(file, source, key, backend);
+    links += summary.links.length;
+    if (links > 65536) throw new Error('Source graph exceeds 65536 references.');
+    files.set(file, summary);
+    part.nodes.push({
+      id: 'file/' + file,
+      kind: sourceKind(file),
+      label: posix.basename(file),
+      location: sourceAt(file),
+      ...(app && { app: app.id }),
+    });
+  }
+  cache.set(index, files);
+  const routes: Route[] = [],
+    clients = new Set<string>();
+  const edge = (from: string, to: string, reason: string, at: ImpactLocation) =>
+    part.edges.push({ from, to, reason, location: at });
+  const apiRoot = apps.find((a) => a.kind === 'api')?.root ?? '';
+  for (const resource of model.resources) {
+    const file = posix.join(apiRoot, resource.file);
+    if (files.has(file)) {
+      edge('file/' + file, resource.id, 'Declares resource', sourceAt(file));
+      for (const name of Object.keys(resource.fields)) {
+        const field = resource.id + '/field/' + name;
+        const loc = model.locations[field]!;
+        edge(
+          'file/' + file,
+          field,
+          'Declares field',
+          sourceAt(posix.join(apiRoot, loc.file), loc.line, loc.column),
+        );
+      }
+    }
+    for (const [op, { method, path }] of Object.entries(resource.operations)) {
+      const key = resource.id + '/operation/' + op,
+        id = resource.id + '/contract/' + op;
+      const loc = model.locations[key]!;
+      const at = sourceAt(posix.join(apiRoot, loc.file), loc.line, loc.column);
+      part.nodes.push({
+        id,
+        kind: 'contract',
+        label: method + ' ' + path,
+        resource: resource.id,
+        location: at,
+      });
+      edge(id, key, 'Describes operation', at);
+      const client = resource.id + '/client/' + op;
+      clients.add(client);
+      edge(client, id, 'Uses public contract', at);
+      const action = posix.join(
+        apiRoot,
+        'src/features',
+        resource.id,
+        'operations',
+        op,
+        op + '.action.ts',
+      );
+      if (files.has(action)) edge(key, 'file/' + action, 'Runs custom action', at);
+      routes.push({ id, method, path });
+    }
+  }
+  const requests: { id: string; link: Link }[] = [];
+  for (const [file, summary] of files) {
+    const app = appOf(file),
+      from = 'file/' + file;
+    const localAliases = [...(app ? (aliases.get(app.root) ?? []) : []), ...aliases.get('')!];
+    let ordinal = 0;
+    for (const link of summary.links) {
+      const { kind, at, target, method } = link;
+      if (kind === 'import' && target) {
+        const resolved = resolveImport(file, target, localAliases, files);
+        if (resolved) edge(from, 'file/' + resolved, 'Imports module', at);
+        continue;
+      }
+      if (kind === 'operation' && target) {
+        if (!clients.has(target)) continue;
+        if (app && app.kind !== 'api') {
+          const id = 'screen/' + app.id + '/' + file;
+          part.nodes.push({
+            id,
+            kind: 'screen',
+            app: app.id,
+            label: app.id + ' · ' + file,
+            location: at,
+          });
+          edge(id, target, 'Calls typed client method', at);
+          edge(from, id, 'Contains client call', at);
+        } else edge(from, target, 'Calls typed client method', at);
+        continue;
+      }
+      if (kind !== 'route' && kind !== 'request') continue;
+      const id = kind + '/' + file + '#' + ++ordinal;
+      const label = method && target ? method + ' ' + target : 'Dynamic ' + kind;
+      part.nodes.push({ id, kind, label, location: at, ...(app && { app: app.id }) });
+      if (kind === 'route') {
+        edge(id, from, 'Registered in module', at);
+        if (target && method) routes.push({ id, method, path: target });
+      } else {
+        edge(from, id, 'Makes Fetch request', at);
+        requests.push({ id, link });
+      }
+    }
+  }
+  if (routes.length * requests.length > 4000000)
+    throw new Error('Too many possible request and route combinations.');
+  for (const {
+    id,
+    link: { target, method, at },
+  } of requests) {
+    const hits =
+      target && method ? routes.filter((r) => r.method === method && samePath(target, r.path)) : [];
+    if (hits.length === 1) edge(id, hits[0]!.id, 'Matches local route', at);
+    else {
+      const unresolved = 'uncertain/' + id;
+      part.nodes.push({
+        id: unresolved,
+        kind: 'uncertain',
+        label: hits.length ? 'Ambiguous route' : 'Unresolved request',
+        location: at,
+      });
+      edge(id, unresolved, 'Declare an explicit connection', at);
+    }
+  }
+}

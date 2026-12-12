@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { chromium } from '@playwright/test';
+
+const cli = resolve('packages/cli/dist/cli.mjs');
+const publicRoot = resolve('apps/portal/dist');
+const guides = [
+  'code-first-plan',
+  'backend-setup',
+  'typed-consumers',
+  'context',
+  'modules',
+  'browser-games',
+];
+const seen = new Set<string>();
+const browser = await chromium.launch();
+try {
+  const reader = await browser.newPage();
+  await reader.route('**/*', (route) => route.abort());
+  for (const slug of guides) {
+    const base = new URL('/docs/' + slug + '/', 'https://srijika.com');
+    const links = await reader.evaluate(
+      (html) => {
+        const article = new DOMParser()
+          .parseFromString(html, 'text/html')
+          .querySelector('.sl-markdown-content');
+        return (
+          article &&
+          Array.from(
+            article.querySelectorAll('a[href], img[src]'),
+            (item) => item.getAttribute('href') ?? item.getAttribute('src')!,
+          )
+        );
+      },
+      readFileSync(join(publicRoot, base.pathname, 'index.html'), 'utf8'),
+    );
+    assert.ok(links?.length, slug);
+    for (const link of links) {
+      const target = new URL(link, base);
+      if (target.origin !== base.origin || seen.has(target.href)) continue;
+      seen.add(target.href);
+      const path = join(publicRoot, decodeURIComponent(target.pathname));
+      const file = statSync(path).isDirectory() ? join(path, 'index.html') : path;
+      assert.ok(statSync(file).isFile(), target.href);
+      if (target.hash) {
+        const found = await reader.evaluate(
+          ({ html, id }) => !!new DOMParser().parseFromString(html, 'text/html').getElementById(id),
+          { html: readFileSync(file, 'utf8'), id: decodeURIComponent(target.hash.slice(1)) },
+        );
+        assert.ok(found, target.href);
+      }
+    }
+  }
+} finally {
+  await browser.close();
+}
+console.log('Verified guide links and anchors:', seen.size);
+
+const root = mkdtempSync(join(tmpdir(), 'srijika-guides-'));
+const shop = join(root, 'shop');
+const api = join(shop, 'apps/api');
+const run = (cwd: string, ...args: string[]) =>
+  execFileSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8' });
+try {
+  run(
+    root,
+    'backend',
+    'workspace',
+    'create',
+    'shop',
+    '--database',
+    'sqlite',
+    '--apps',
+    'storefront,seller',
+  );
+  for (const selector of [
+    'orders',
+    'orders/field/note',
+    'route:GET /api/orders',
+    'file:apps/seller/app/page.jsx',
+  ]) {
+    const output = run(
+      shop,
+      'context',
+      selector,
+      '--depth',
+      '8',
+      '--limit',
+      '10',
+      '--bytes',
+      '4096',
+      '--json',
+    );
+    assert.ok(JSON.parse(output).target.id);
+  }
+  const graph = ['context', '--graph', '--format', 'markdown'];
+  writeFileSync(join(shop, 'connections.md'), run(shop, ...graph));
+  run(shop, ...graph, '--check', 'connections.md');
+  const preview = JSON.parse(run(api, 'backend', 'setup', '--json')) as {
+    driver: string;
+    sql: string;
+    planId: string;
+  };
+  assert.equal(preview.driver, 'sqlite');
+  assert.match(preview.sql, /CREATE TABLE "srijika_data_orders"/);
+  run(api, 'backend', 'setup', '--apply', preview.planId);
+  run(api, 'backend', 'setup', '--verify');
+  const exported = JSON.parse(run(api, 'backend', 'export', '--react')) as { files: string[] };
+  for (const file of ['client.mjs', 'client.ts', 'hooks.ts'])
+    assert.ok(exported.files.includes(file));
+  const plan = JSON.parse(
+    run(shop, 'add', 'auth', '--app', 'api', '--ui', 'seller', '--dry-run', '--json'),
+  ) as { applied: boolean; modules: string[] };
+  assert.equal(plan.applied, false);
+  assert.deepEqual(plan.modules, ['auth']);
+  console.log('Verified workspace, context, setup, client export and module preview.');
+} finally {
+  rmSync(root, { recursive: true, force: true });
+}
