@@ -23,30 +23,32 @@ export function checkJavaScript(
     lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
   };
   const host = ts.createCompilerHost(options);
-  const lib = dirname(ts.getDefaultLibFilePath(options)) + sep;
+  const canonical = (file: string) => host.getCanonicalFileName(resolve(file));
+  const lib = canonical(dirname(ts.getDefaultLibFilePath(options))) + sep;
   const standard = (path: string) =>
-    resolve(path).startsWith(lib) && /^lib\.[\w.]+\.d\.ts$/.test(resolve(path).slice(lib.length));
-  const content = new Map([...imports.keys()].map((file) => [resolve(file), file]));
+    canonical(path).startsWith(lib) &&
+    /^lib\.[\w.]+\.d\.ts$/.test(canonical(path).slice(lib.length));
+  const content = new Map([...imports.keys()].map((file) => [canonical(file), file]));
   const originalRead = host.readFile.bind(host);
   host.readFile = (file) => {
-    const path = content.get(resolve(file));
+    const path = content.get(canonical(file));
     return path ? files.get(path) : standard(file) ? originalRead(file) : undefined;
   };
-  host.fileExists = (file) => content.has(resolve(file)) || standard(file);
+  host.fileExists = (file) => content.has(canonical(file)) || standard(file);
   host.getSourceFile = (file, language) => {
     const text = host.readFile(file);
     return text === undefined ? undefined : ts.createSourceFile(file, text, language, true);
   };
   host.resolveModuleNames = (names, containingFile) =>
     names.map((name) => {
-      const file = content.get(resolve(containingFile));
+      const file = content.get(canonical(containingFile));
       const target = file && library(name, file);
       return target && imports.has(target) ? { resolvedFileName: resolve(target) } : undefined;
     });
   const program = ts.createProgram([...content.keys()], options, host);
   for (const diagnostic of program.getSemanticDiagnostics()) {
     if (!diagnostic.file) continue;
-    const file = content.get(resolve(diagnostic.file.fileName));
+    const file = content.get(canonical(diagnostic.file.fileName));
     if (!file) continue;
     issues.push({
       file,
