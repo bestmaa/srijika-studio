@@ -1,4 +1,4 @@
-import { constants, realpathSync, watch } from 'node:fs';
+import { constants, existsSync, realpathSync, watch } from 'node:fs';
 import { lstat, open } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
@@ -67,6 +67,7 @@ import {
 } from '@srijika/architecture-rules';
 import { writeSrijikaProject } from '@srijika/project-scaffold';
 
+import { browserConfig, checkBrowser, createBrowser, addLevel } from './browser/commands.js';
 import { runBackendTools } from './backend-tools.js';
 import { addSrijikaStructure } from './add.js';
 import {
@@ -100,6 +101,8 @@ Usage:
   srijika backend promote [directory]
   srijika backend check [directory] [--json]
   srijika backend migrate <inspect|plan|apply> [directory] [--rename orders.old=new] [--dry-run]
+  srijika create <directory> --template <vanilla|three|phaser> [--json]
+  srijika add level <id> [--project directory] [--dry-run] [--json]
   srijika create [directory] [--name package-name] [--display-name "App Name"]
                  [--react-query] [--no-install] [--no-vscode] [--no-extension] [--no-studio]
   srijika init [directory] [--name package-name] [--display-name "App Name"] [--react-query] [--install]
@@ -1340,13 +1343,19 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return result.model ? 0 : 1;
     }
     case 'create':
+      if (parsed.options.has('template'))
+        return createBrowser(parsed, await resolveCreationDirectory(parsed));
       return runCreate(parsed);
     case 'init':
       return runInit(parsed);
     case 'add':
+      if (parsed.positionals[0] === 'level') return addLevel(parsed);
       return runAdd(parsed);
-    case 'check':
+    case 'check': {
+      const root = parsed.positionals[0] ?? stringOption(parsed, 'project') ?? process.cwd();
+      if (existsSync(resolve(root, browserConfig))) return checkBrowser(parsed, root);
       return runCheck(parsed);
+    }
     case 'adoption':
       return runAdoption(parsed);
     case 'doctor':

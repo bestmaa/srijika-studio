@@ -160,3 +160,28 @@ React Query is not installed by default. Pass `--react-query` to `create` or
 part of the project.
 
 Node compatibility mode is the default. Bun turbo mode is optional and is selected only for a detected Vite project. React continues to execute in the browser in either mode.
+
+## Static browser projects
+
+Use the repository build for this preview. Version 0.9.1 predates these commands.
+The vanilla template needs only a static HTTP server. Three.js and Phaser use
+pinned local engine distributions. No template requires React or a bundler.
+
+```sh
+srijika create lights --template vanilla
+srijika create orbit --template three
+srijika create trail --template phaser
+cd trail
+npm install
+npm run vendor
+srijika add level twilight --dry-run --json
+srijika add level twilight
+srijika check .
+python3 -m http.server 8080 --bind 127.0.0.1 --directory public
+```
+
+For Three.js, run the same install and vendor steps in `orbit`. Publish only
+`public/`. Each project uses its own `srijika.browser.json`. Checks inspect
+authored JavaScript files recursively, enforce 28 physical lines per script,
+validate owner imports and report broken puzzle levels. The browser profile
+has no TSX visual surface. See the [browser and game guide](https://github.com/bestmaa/srijika-studio/blob/main/apps/portal/src/content/docs/docs/browser-games.mdx).
