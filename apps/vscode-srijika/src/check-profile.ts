@@ -52,7 +52,7 @@ export async function browserProblems(root: string) {
     const line = Math.max(0, issue.line - 1);
     const diagnostic = new vscode.Diagnostic(
       new vscode.Range(line, 0, line, 1),
-      issue.message,
+      '[' + issue.owner + '] ' + issue.message,
       vscode.DiagnosticSeverity.Error,
     );
     diagnostic.source = 'Srijika Browser';
