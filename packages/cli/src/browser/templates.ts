@@ -101,6 +101,18 @@ export function lantern(button, output) {
   }, { signal: controller.signal });
   return () => controller.abort();
 }`,
+  'public/src/shared/items/list.js': `/**
+ * @param {string} url
+ * @param {AbortSignal} signal
+ * @returns {Promise<unknown[]>}
+ */
+export async function listItems(url, signal) {
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error('Items unavailable: HTTP ' + response.status);
+  const payload = await response.json();
+  if (!Array.isArray(payload?.data)) throw new Error('Expected a list response.');
+  return payload.data;
+}`,
 };
 
 const style = `* { box-sizing: border-box; }
@@ -133,7 +145,7 @@ nav button { font-size:22px; flex:1; max-width:80px; touch-action:manipulation; 
   main>*,main #status,main .toolbar { margin:0; } small {display:none;} nav button {padding:4px;}
 }`;
 
-export function browserFiles(kind: Template) {
+export function browserFiles(kind: Template, bundled = false) {
   const game = kind === 'phaser';
   const three = kind === 'three';
   const title = game ? 'Lumen Trail' : three ? 'Orbit Study' : 'Night Lights';
@@ -148,7 +160,11 @@ export function browserFiles(kind: Template) {
       ? '<div id="stage"></div><p id="status"><button type="button">Pause</button></p>'
       : '<output>·</output><button type="button">Add a light</button>';
   const files: Record<string, string> = {
-    'srijika.browser.json': JSON.stringify(starterProfile(kind), null, 2),
+    'srijika.browser.json': JSON.stringify(
+      { ...starterProfile(kind), ...(bundled ? { bundle: true } : {}) },
+      null,
+      2,
+    ),
     'public/index.html': `<!doctype html>
 <html lang="en">
 <head>
@@ -169,7 +185,7 @@ ${game ? '<script src="./vendor/phaser.min.js"></script>' : ''}
 </body>
 </html>`,
     'public/style.css': style,
-    '.gitignore': 'node_modules/\npublic/vendor/',
+    '.gitignore': 'node_modules/\npublic/vendor/' + (bundled ? '\ndist/' : ''),
     'README.md':
       '# ' +
       title +
@@ -178,23 +194,55 @@ ${game ? '<script src="./vendor/phaser.min.js"></script>' : ''}
         ? 'No installation required.'
         : 'Run `npm install` and `npm run vendor` to copy the pinned engine and license.') +
       '\n\nServe only `public/` over HTTP. For example, run `python3 -m http.server 8080 --bind 127.0.0.1 --directory public`.\n\nRun `srijika check .` before publishing. Each authored script has a 28-line limit. Put behavior in public/src/features/<name>/ or public/src/shared/<name>/.\n' +
+      (bundled
+        ? '\nRun `npm install` then `npm run build` to bundle a production copy into `dist/`. Publish that directory instead of `public/` for a bundled deployment.\n'
+        : '') +
+      (kind === 'vanilla'
+        ? '\nOptional list adapter: import `listItems` from `./shared/items/list.js` in `public/src/main.js`. Pass the list URL and an AbortSignal. The default page makes no API calls.\n'
+        : '') +
       (game
         ? '\nEdit public/levels.json or run `srijika add level dusk --dry-run` first. Tiles run from 0 to 14 in rows of five.\n'
         : ''),
     ...(game ? gameFiles : three ? threeFiles : vanillaFiles),
   };
-  if (kind !== 'vanilla') {
+  if (kind !== 'vanilla' || bundled) {
     files['package.json'] = JSON.stringify(
       {
         private: true,
         type: 'module',
-        scripts: { vendor: 'node tools/vendor.mjs' },
-        dependencies: game ? { phaser: '3.90.0' } : { three: '0.180.0' },
+        scripts: {
+          ...(kind !== 'vanilla' ? { vendor: 'node tools/vendor.mjs' } : {}),
+          ...(bundled ? { build: 'node tools/build.mjs' } : {}),
+        },
+        ...(bundled ? { devDependencies: { esbuild: '0.28.2' } } : {}),
+        ...(kind !== 'vanilla'
+          ? { dependencies: game ? { phaser: '3.90.0' } : { three: '0.180.0' } }
+          : {}),
       },
       null,
       2,
     );
-    files['tools/vendor.mjs'] = `import { copyFile, mkdir } from 'node:fs/promises';
+    if (bundled)
+      files['tools/build.mjs'] = `import { cp } from 'node:fs/promises';
+import { build } from 'esbuild';
+${kind !== 'vanilla' ? "import './vendor.mjs';" : ''}
+await cp('public', 'dist', {
+  recursive: true,
+  filter: file => !/\\.m?js$/i.test(file) || file.endsWith('phaser.min.js')
+});
+await build({
+  entryPoints: ['public/src/main.js'],
+  outdir: 'dist/src',
+  bundle: true,
+  splitting: true,
+  platform: 'browser',
+  target: 'es2022',
+  format: 'esm',
+  minify: true,
+  legalComments: 'linked'
+});`;
+    if (kind !== 'vanilla')
+      files['tools/vendor.mjs'] = `import { copyFile, mkdir } from 'node:fs/promises';
 import { basename } from 'node:path';
 
 await mkdir('public/vendor', { recursive: true });

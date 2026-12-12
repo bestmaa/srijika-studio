@@ -22,9 +22,10 @@ import {
 } from '@srijika/developer-engine';
 
 export async function createBrowser(parsed: ParsedArguments, directory: string) {
-  assertKnownOptions(parsed, ['template', 'json', 'no-install', 'no-open']);
+  assertKnownOptions(parsed, ['template', 'bundle', 'json', 'no-install', 'no-open']);
   const kind = templateName(stringOption(parsed, 'template'));
-  const files = browserFiles(kind);
+  const bundled = booleanOption(parsed, 'bundle');
+  const files = browserFiles(kind, bundled);
   const result = validate(new Map(Object.entries(files)), parseProfile(files[browserConfig] ?? ''));
   if (result.diagnostics.length) throw new Error(JSON.stringify(result.diagnostics));
   const root = resolve(directory);
@@ -45,7 +46,9 @@ export async function createBrowser(parsed: ParsedArguments, directory: string) 
         root +
         '. ' +
         (kind === 'vanilla' ? '' : 'Run npm install and npm run vendor there. ') +
-        'Serve public/ over HTTP. See README.md.',
+        'Serve public/ over HTTP. ' +
+        (bundled ? 'For dist/, run npm install and npm run build. ' : '') +
+        'See README.md.',
     );
   return 0;
 }
