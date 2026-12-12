@@ -1,6 +1,17 @@
 import ts from 'typescript';
+import { gunzipSync } from 'node:zlib';
 import { dirname, resolve, sep } from 'node:path';
 import type { Issue } from './graph.js';
+
+declare const SRIJIKA_BROWSER_TYPES: string;
+let declarations: Record<string, string> | undefined;
+function embedded(file: string) {
+  if (typeof SRIJIKA_BROWSER_TYPES === 'undefined') return undefined;
+  declarations ??= JSON.parse(
+    gunzipSync(Buffer.from(SRIJIKA_BROWSER_TYPES, 'base64')).toString('utf8'),
+  ) as Record<string, string>;
+  return declarations[file];
+}
 
 // Check only the bounded source snapshot and the compiler's own standard library.
 // Do not follow a project's tsconfig, plugins, type roots or module search paths.
@@ -23,30 +34,34 @@ export function checkJavaScript(
     lib: ['lib.es2022.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
   };
   const host = ts.createCompilerHost(options);
-  const lib = dirname(ts.getDefaultLibFilePath(options)) + sep;
+  const canonical = (file: string) => host.getCanonicalFileName(resolve(file));
+  const lib = canonical(dirname(ts.getDefaultLibFilePath(options))) + sep;
   const standard = (path: string) =>
-    resolve(path).startsWith(lib) && /^lib\.[\w.]+\.d\.ts$/.test(resolve(path).slice(lib.length));
-  const content = new Map([...imports.keys()].map((file) => [resolve(file), file]));
+    canonical(path).startsWith(lib) &&
+    /^lib\.[\w.]+\.d\.ts$/.test(canonical(path).slice(lib.length));
+  const content = new Map([...imports.keys()].map((file) => [canonical(file), file]));
   const originalRead = host.readFile.bind(host);
   host.readFile = (file) => {
-    const path = content.get(resolve(file));
-    return path ? files.get(path) : standard(file) ? originalRead(file) : undefined;
+    const path = content.get(canonical(file));
+    if (path) return files.get(path);
+    if (!standard(file)) return undefined;
+    return embedded(canonical(file).slice(lib.length)) ?? originalRead(file);
   };
-  host.fileExists = (file) => content.has(resolve(file)) || standard(file);
+  host.fileExists = (file) => content.has(canonical(file)) || standard(file);
   host.getSourceFile = (file, language) => {
     const text = host.readFile(file);
     return text === undefined ? undefined : ts.createSourceFile(file, text, language, true);
   };
   host.resolveModuleNames = (names, containingFile) =>
     names.map((name) => {
-      const file = content.get(resolve(containingFile));
+      const file = content.get(canonical(containingFile));
       const target = file && library(name, file);
       return target && imports.has(target) ? { resolvedFileName: resolve(target) } : undefined;
     });
   const program = ts.createProgram([...content.keys()], options, host);
   for (const diagnostic of program.getSemanticDiagnostics()) {
     if (!diagnostic.file) continue;
-    const file = content.get(resolve(diagnostic.file.fileName));
+    const file = content.get(canonical(diagnostic.file.fileName));
     if (!file) continue;
     issues.push({
       file,

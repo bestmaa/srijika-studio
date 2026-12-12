@@ -2,6 +2,7 @@ import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 import { build } from 'esbuild';
+import { browserTypeLibraries } from '../../../scripts/browser-type-libraries.mjs';
 
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
 const packageOutputDirectory = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -50,6 +51,7 @@ await Promise.all([
     entryPoints: [`${packageRoot}src/cli.ts`],
     outfile: `${pluginOutputDirectory}srijika-mcp.mjs`,
     banner: { js: selfContainedPluginBanner },
+    define: browserTypeLibraries(),
   }),
 ]);
 await Promise.all(
