@@ -103,8 +103,9 @@ type Notice={id:string;message:string;created:string;seen:boolean};
 const base='/api/_modules/notifications/';
 export default function Inbox(){
   const [items,setItems]=useState<Notice[]>([]), [enabled,setEnabled]=useState<boolean>();
-  const [status,setStatus]=useState('Loading…');
+  const [status,setStatus]=useState('Loading…'), [busy,setBusy]=useState(false);
   async function load(action?:string,body?:object){
+    setBusy(true);
     try{
       if(action&&!(await fetch(base+action,{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'application/json'}})).ok)
         throw new Error();
@@ -112,15 +113,16 @@ export default function Inbox(){
       if(!inbox.ok||!prefs.ok)throw new Error();
       setItems((await inbox.json()).data);setEnabled((await prefs.json()).data.enabled);setStatus('');
     }catch{setItems([]);setEnabled(undefined);setStatus('Unable to load inbox. Check your sign-in and retry.');}
+    finally{setBusy(false);}
   }
   useEffect(()=>{void load();},[]);
   return <main><h1>Inbox</h1><p role="status">{status}</p>
-    <button onClick={()=>load()}>Refresh</button>
-    {enabled!==undefined&&<label><input type="checkbox" checked={enabled}
-      onChange={e=>load('preferences',{enabled:e.target.checked})}/>Receive new notifications</label>}
+    <button disabled={busy} onClick={()=>load()}>Refresh</button>
+    {enabled!==undefined&&<label><input type="checkbox" disabled={busy} checked={enabled}
+      onChange={e=>{setEnabled(e.target.checked);void load('preferences',{enabled:e.target.checked});}}/>Receive new notifications</label>}
     {!status&&!items.length&&<p>No notifications yet.</p>}
     <ul>{items.map(i=><li key={i.id}><time>{i.created}</time> · {i.message}
-      {!i.seen&&<button onClick={()=>load('read',{id:i.id})}>Mark as read</button>}</li>)}</ul></main>;
+      {!i.seen&&<button disabled={busy} onClick={()=>load('read',{id:i.id})}>Mark as read</button>}</li>)}</ul></main>;
 }
 `,
 };

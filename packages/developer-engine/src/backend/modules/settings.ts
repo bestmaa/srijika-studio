@@ -65,17 +65,19 @@ const labels=['name','logo','palette','font','theme','navigation'];
 const options:Record<string,string[]>={font:['system-ui','serif','monospace'],theme:['system','light','dark'],navigation:['top','sidebar','compact']};
 export default function Branding(){
   const [data,set]=useState<Record<string,string>>({});
-  const [status,message]=useState('');
+  const [status,message]=useState('Loading…'), [logo,setLogo]=useState('');
   async function request(action:string,name?:string){
     const r=await fetch('/api/_modules/settings/'+action,name?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,value:data[name]})}:{});
     if(!r.ok){message('Check your access and input');return;}
-    const result=await r.json();
+    const result=await r.json();setLogo(result.data.logo);
     set(old=>name?{...old,[name]:result.data[name]}:result.data);message(name?'Saved':'');
   }
-  useEffect(()=>{void request('list')},[]);
+  useEffect(()=>{void request('list').catch(()=>message('Check your connection'));},[]);
+  if(!data.palette)return <main><h1>Appearance</h1><p role="status">{status}</p></main>;
   const dark=data.theme==='dark';
   return <main><h1>Appearance</h1><p role="status">{status}</p>
     <section aria-label="Preview" style={{fontFamily:data.font,background:dark?'#111':'white',color:dark?'white':'#111',borderTop:'8px solid '+data.palette}}>
+      {logo&&<img alt="Logo" src={logo} referrerPolicy="no-referrer" style={{maxWidth:160,maxHeight:80}}/>}
       <h2>{data.name}</h2><p>Menu · {data.navigation}</p>
     </section>
     {labels.map(k=><div key={k}><label>{k} {options[k]?
