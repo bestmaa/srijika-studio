@@ -2,6 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 import { build } from 'esbuild';
+import { browserTypeLibraries } from '../../../scripts/browser-type-libraries.mjs';
 
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
 const outputDirectory = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -15,6 +16,7 @@ await build({
   format: 'cjs',
   target: 'node20',
   external: ['vscode'],
+  define: browserTypeLibraries(),
   sourcemap: true,
   minify: false,
 });

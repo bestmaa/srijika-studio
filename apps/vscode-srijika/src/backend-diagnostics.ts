@@ -3,7 +3,7 @@ import * as vscode from 'vscode';
 import { inspectBackend, SrijikaProjectFileSystem } from '@srijika/developer-engine';
 import { sourceSpanToRange } from './diagnostic-model';
 
-const marker = 'srijika.database.json';
+import { browserProblems } from './check-profile';
 const ignored = new Set([
   'node_modules',
   '.git',
@@ -44,16 +44,25 @@ export async function backendProblems(root: string) {
   return problems;
 }
 
-function watchBackend(root: string, output: vscode.OutputChannel): vscode.Disposable {
+function watchBackend(
+  root: string,
+  output: vscode.OutputChannel,
+  marker: string,
+): vscode.Disposable {
+  const browser = marker === 'srijika.browser.json';
+  const label = browser ? 'Browser' : 'Backend';
   const collection = vscode.languages.createDiagnosticCollection();
   const watcher = vscode.workspace.createFileSystemWatcher(
-    new vscode.RelativePattern(root, '{src,src/**,srijika.gateways.json,gateways,gateways/**}'),
+    new vscode.RelativePattern(
+      root,
+      browser ? '**/*' : '{src,src/**,srijika.gateways.json,gateways,gateways/**}',
+    ),
   );
   let revision = 0;
   let timer: NodeJS.Timeout | undefined;
   const refresh = async (current: number) => {
     try {
-      const problems = await backendProblems(root);
+      const problems = await (browser ? browserProblems : backendProblems)(root);
       if (revision !== current) return;
       collection.clear();
       for (const [file, diagnostics] of problems)
@@ -62,17 +71,24 @@ function watchBackend(root: string, output: vscode.OutputChannel): vscode.Dispos
       if (revision !== current) return;
       collection.clear();
       const message = error instanceof Error ? error.message : String(error);
-      output.appendLine('Backend inspection failed: ' + message);
+      output.appendLine(label + ' inspection failed: ' + message);
       const problem = new vscode.Diagnostic(
         new vscode.Range(0, 0, 0, 0),
         message,
         vscode.DiagnosticSeverity.Error,
       );
-      problem.source = 'Srijika Backend';
+      problem.source = 'Srijika ' + label;
       collection.set(vscode.Uri.file(join(root, marker)), [problem]);
     }
   };
-  const schedule = () => {
+  const schedule = (uri?: vscode.Uri) => {
+    if (
+      uri &&
+      relative(root, uri.fsPath)
+        .split(sep)
+        .some((segment) => ignored.has(segment))
+    )
+      return;
     const current = ++revision;
     clearTimeout(timer);
     timer = setTimeout(() => void refresh(current), 150);
@@ -91,7 +107,10 @@ function watchBackend(root: string, output: vscode.OutputChannel): vscode.Dispos
   };
 }
 
-export function registerBackendDiagnostics(output: vscode.OutputChannel): vscode.Disposable {
+export function registerBackendDiagnostics(
+  output: vscode.OutputChannel,
+  marker = 'srijika.database.json',
+): vscode.Disposable {
   const roots = new Map<string, vscode.Disposable>();
   const markers = vscode.workspace.createFileSystemWatcher('**/*', false, true, false);
   let timer: NodeJS.Timeout | undefined;
@@ -114,7 +133,7 @@ export function registerBackendDiagnostics(output: vscode.OutputChannel): vscode
             await workspace.inspectRegularFile(path);
             found.add(dirname(uri.fsPath));
           } catch (error) {
-            output.appendLine('Skipping backend marker: ' + String(error));
+            output.appendLine('Skipping ' + marker + ': ' + String(error));
           }
         }
       }
@@ -124,9 +143,10 @@ export function registerBackendDiagnostics(output: vscode.OutputChannel): vscode
         monitor.dispose();
         roots.delete(root);
       }
-      for (const root of found) if (!roots.has(root)) roots.set(root, watchBackend(root, output));
+      for (const root of found)
+        if (!roots.has(root)) roots.set(root, watchBackend(root, output, marker));
     } catch (error) {
-      if (current === revision) output.appendLine('Backend discovery failed: ' + String(error));
+      if (current === revision) output.appendLine(marker + ' discovery failed: ' + String(error));
     }
   };
   const folders = vscode.workspace.onDidChangeWorkspaceFolders(discover);
