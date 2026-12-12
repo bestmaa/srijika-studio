@@ -76,6 +76,37 @@ export async function createBackendService(
       await gateways.close();
       await db.close();
     },
+    async moduleRequest(request: Request) {
+      const handle = bindings.modules;
+      if (!handle) throw new OperationError(404, 'Unknown module.');
+      return db.run(async (conn) => {
+        const committed: (() => Promise<void>)[] = [];
+        const aborted: (() => Promise<void>)[] = [];
+        await conn.query(conn.dialect === 'sqlite' ? 'BEGIN IMMEDIATE' : 'BEGIN');
+        const effects = {
+          afterCommit(task: () => Promise<void>) {
+            committed.push(task);
+          },
+          afterRollback(task: () => Promise<void>) {
+            aborted.push(task);
+          },
+        };
+        let result: Response;
+        try {
+          // Serialize ledger decisions and first-owner creation across processes.
+          if (conn.dialect !== 'sqlite')
+            await conn.query("SELECT pg_advisory_xact_lock(hashtext('srijika.backend.modules'))");
+          result = await handle(request, conn, effects);
+          await conn.query(result.ok ? 'COMMIT' : 'ROLLBACK');
+        } catch (error) {
+          await conn.query('ROLLBACK').catch(() => undefined);
+          for (const undo of aborted.reverse()) await undo();
+          throw error;
+        }
+        for (const task of result.ok ? committed : aborted.reverse()) await task();
+        return result;
+      });
+    },
     async withinRecordScope(this: void, call: Call, scope: Scope) {
       const resource = resources.get(call.resource);
       if (!resource || !call.id) return false;

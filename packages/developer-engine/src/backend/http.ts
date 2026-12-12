@@ -30,6 +30,12 @@ export async function createBackendHttpApp(
       ? c.json({ error: error.message }, error.status)
       : c.json({ error: 'Operation failed.' }, 500),
   );
+  if (bindings.modules) {
+    app.all('/api/_modules/*', async (c) => {
+      c.header('cache-control', 'private, no-store');
+      return service.moduleRequest(c.req.raw);
+    });
+  }
   if (bindings.admin)
     app.get('/api/_admin/capabilities', async (c) => {
       c.header('cache-control', 'private, no-store');
