@@ -46,7 +46,12 @@ export async function session(credential) {
   return { client, capabilities, graph,canExploreGraph:()=>canExplore, authenticated: Boolean(auth) };
 }
 `,
-  'lib/record-input.js': String.raw`export function recordInput(operation, fields, original, form) {
+  'lib/record-input.js': String.raw`export function operationArgs(name, id, input) {
+  if (name === 'create') return { input };
+  if (name === 'delete') return { id };
+  return { id, input };
+}
+export function recordInput(operation, fields, original, form) {
   const input = Object.create(null);
   for (const [key, field] of Object.entries(fields)) {
     if (!field.write || !form.has(key)) continue;
@@ -66,7 +71,7 @@ export async function session(credential) {
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { environment, session } from './session';
-import { recordInput } from './record-input';
+import { recordInput, operationArgs } from './record-input';
 const cookie = 'srijika-admin-session';
 export async function login(previous, form) {
   const value = String(form.get('credential') ?? '');
@@ -110,7 +115,7 @@ export async function operate(resource, id, name, original, previous, form) {
       if (form.get('confirm') !== 'yes') return 'Confirm the operation.';
       if (name !== 'delete') input = JSON.parse(String(form.get('input') || '{}'));
     }
-    await client[resource][name]({ id, input });
+    await client[resource][name](operationArgs(name, id, input));
   } catch (e) {
     return e.status === 403
       ? 'Access denied.'
@@ -197,13 +202,32 @@ export default function OperationForm({ resource, id, name, spec, record = {} })
   );
 }
 `,
+  'lib/list-query.js': String.raw`export function listQuery(params, fields) {
+  const result = {};
+  for (const [key, raw] of params) {
+    if (key === 'limit' || key === 'offset') {
+      result[key] = /^\d+$/.test(raw) ? Number(raw) : NaN;
+    } else if (key === 'sort') {
+      if (fields[raw.replace(/^-/, '')]?.sort) result.sort = raw;
+    } else if (key.startsWith('filter.')) {
+      const field = fields[key.slice(7)];
+      if (!field?.filter) continue;
+      if (field.type === 'integer') result[key] = /^-?\d+$/.test(raw) ? Number(raw) : NaN;
+      else if (field.type === 'boolean' && ['true','false'].includes(raw)) result[key] = raw === 'true';
+      else result[key] = raw;
+    }
+  }
+  return result;
+}
+`,
   'components/Records.jsx': String.raw`import Link from 'next/link';
+import { listQuery } from '../lib/list-query';
 export default async function Records({ resource, spec, client, query }) {
   const path = '/' + resource;
   const permitted = new URLSearchParams();
   for (const [k, v] of Object.entries(query))
     if (typeof v === 'string' && v !== '') permitted.set(k, v);
-  const response = await client[resource].list({ query: Object.fromEntries(permitted) });
+  const response = await client[resource].list({ query: listQuery(permitted, spec.list.fields) });
   const fields = Object.entries(spec.list.fields).filter(([, f]) => f.read);
   const pageLink = (offset) => {
     const p = new URLSearchParams(permitted);
