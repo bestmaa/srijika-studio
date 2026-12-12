@@ -352,3 +352,23 @@ it('stops before the first write if a starter script grows beyond the limit', as
     stub.mockRestore();
   }
 });
+
+it.each(['vanilla', 'three', 'phaser'])(
+  'generates an optional %s production build and keeps the source checked',
+  async (kind) => {
+    const parent = await mkdtemp(join(tmpdir(), 'bundle-'));
+    roots.push(parent);
+    const root = join(parent, 'site');
+    expect(await runSrijikaCli(['create', '--bundle', root, '--template', kind])).toBe(0);
+    expect(await readFile(join(root, 'package.json'), 'utf8')).toContain('node tools/build.mjs');
+    const dist = join(root, 'dist');
+    await mkdir(dist);
+    await writeFile(join(dist, 'compiled.js'), '// output\n'.repeat(60));
+    expect(await runSrijikaCli(['check', root])).toBe(0);
+    await writeFile(join(root, 'tools/build.mjs'), '// script\n'.repeat(29));
+    expect((await inspectBrowserProject(root)).diagnostics[0]).toMatchObject({
+      file: 'tools/build.mjs',
+      line: 29,
+    });
+  },
+);

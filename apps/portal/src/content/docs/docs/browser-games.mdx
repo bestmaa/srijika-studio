@@ -26,7 +26,7 @@ The examples below use `srijika` for that built CLI. You can replace it with
 | `phaser`  | Lumen Trail, a grid puzzle with two playable levels   | Local Phaser 3 distribution |
 
 All three serve static HTML, CSS and JavaScript. There is no JSX transform,
-React runtime or bundling step. The engine templates copy a pinned dependency
+React runtime or mandatory bundling step. The engine templates copy a pinned dependency
 and its license once. Each starter gets a new directory and a
 `srijika.browser.json` marker. Use a separate directory for a React app or API.
 
@@ -43,22 +43,94 @@ Open [the local page](http://127.0.0.1:8080/) and add five lights. Select
 **Start over** to reset. No package installation is needed inside this project.
 Stop the server before reusing the port. Any static HTTP server works.
 
-To connect a public resource later, export the [backend contract](/docs/backend/).
-Put the request in an owned feature module. For a same-origin deployment
-with public read access, a module can export a function like this.
+### Add a second frontend to a workspace
 
-```js
-export async function listItems(signal) {
-  const response = await fetch('./api/items', { signal });
-  if (!response.ok) throw new Error('Unable to load items');
-  const { data } = await response.json();
-  if (!Array.isArray(data)) throw new Error('Expected a list');
-  return data;
-}
+An API and two sites can share a repository. Create `apps/` first. Choose
+different names from any existing workspace apps.
+
+```sh
+srijika create apps/shop --template vanilla
+srijika create apps/board --template vanilla --bundle
+srijika check apps/shop --code --check-js
+srijika check apps/board --code
 ```
 
-Configure the API path for your deployment. The preview server only serves files.
-Keep database URLs and server credentials in the service.
+Serve `apps/shop/public/` and `apps/board/public/` on different ports, or mount
+the two directories at `/shop/` and `/board/`. Relative URLs keep each site
+inside its own directory. Share a published API or package between apps.
+
+To connect a public resource, use its [backend contract](/docs/backend/) to
+find the list path and allowed fields. The optional module in
+`public/src/shared/items/list.js` expects the `{ data: [...] }` envelope.
+The starter loads no API data until you import it. To try it, replace
+`public/src/main.js` with the following code and set the URL to your endpoint.
+
+```js
+import { listItems } from './shared/items/list.js';
+
+const output = document.querySelector('output');
+const button = document.querySelector('button');
+if (!button || !output) throw new Error('Missing controls');
+button.textContent = 'Load items';
+const controller = new AbortController();
+button.addEventListener('click', async () => {
+  button.disabled = true;
+  output.value = 'Loading';
+  try {
+    const items = await listItems('/api/items', controller.signal);
+    output.value = String(items.length);
+  } catch {
+    output.value = 'Unavailable';
+  } finally {
+    button.disabled = false;
+  }
+});
+addEventListener('pagehide', (event) => {
+  if (!event.persisted) controller.abort();
+});
+```
+
+The local static server has no API. For a separate host, pass a full endpoint URL
+and allow the frontend origin on the service. Validate individual rows against
+your exported schema before rendering fields. Keep database URLs and
+server credentials in the service.
+
+### Optional production bundle
+
+`--bundle` adds a pinned development dependency and a small build script.
+Both examples still work as static source sites. In the bundled example, use the following commands.
+
+```sh
+cd apps/board
+npm install
+npm run build
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
+```
+
+Publish the contents of `dist/` for the bundled variant. Reserve this directory
+for generated files. Rebuild from a clean checkout in CI to avoid stale chunks.
+The default unbundled starter has no package manifest or installation step.
+For browser support, target modern browsers with native modules, Fetch, and
+AbortController. The bundled target is ES2022. Keep the static path for
+testing native import maps. A custom map needs equivalent bundler aliases.
+
+The Chromium smoke test starts a clean static HTTP server and opens the
+apps under a nested URL. It records request count, uncompressed response
+body bytes, transferred bytes including browser-reported overhead, and
+direct runtime package count. Favicon and later user interactions are excluded.
+These sample values are for the preview fixtures with an empty cache.
+
+| Starter | Delivery | Requests | Body bytes | Transfer bytes | Runtime packages |
+| ------- | -------- | -------: | ---------: | -------------: | ---------------: |
+| Vanilla | Static   |        4 |      3,277 |          4,477 |                0 |
+| Vanilla | Bundled  |        3 |      2,832 |          3,732 |                0 |
+
+Reproduce the report after building the repository CLI and installing Chromium
+with `pnpm exec playwright install chromium`.
+
+```sh
+pnpm --filter @srijika/cli exec node --experimental-strip-types test/browser-runtime.mts
+```
 
 ## Adopt an existing browser project
 

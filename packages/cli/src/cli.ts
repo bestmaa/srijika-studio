@@ -104,7 +104,7 @@ Usage:
   srijika backend promote [directory]
   srijika backend check [directory] [--json]
   srijika backend migrate <inspect|plan|apply> [directory] [--rename orders.old=new] [--dry-run]
-  srijika create <directory> --template <vanilla|three|phaser> [--json]
+  srijika create <directory> --template <vanilla|three|phaser> [--bundle] [--json]
   srijika add level <id> [--project directory] [--dry-run] [--json]
   srijika create [directory] [--name package-name] [--display-name "App Name"]
                  [--react-query] [--no-install] [--no-vscode] [--no-extension] [--no-studio]
