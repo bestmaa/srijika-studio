@@ -96,7 +96,7 @@ export function router(modules: Record<string, Routes>, options: Options) {
       const ctx: Context = { request, db, effects, body, user, allowed, target: '' };
       const value = await routes[key]!(ctx);
       if (request.method === 'POST' && options.record && ctx.target)
-        await options.record(db,user?.id ?? 'setup',name+'.'+action,ctx.target,randomUUID());
+        await options.record(db,name==='auth' && action==='sign-in' ? ctx.target : user?.id ?? 'setup',name+'.'+action,ctx.target,randomUUID());
       return value instanceof Response ? value : Response.json({data:value});
     } catch (error) {
       if (!(error instanceof Problem)) throw error;

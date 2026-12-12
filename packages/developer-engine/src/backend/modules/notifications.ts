@@ -70,7 +70,7 @@ export async function retry(c:Context){
     'index.ts': String.raw`import type {Routes} from '../types.ts';
 import {ensure,text,user,requireAccess} from '../input.ts';
 import {first,put,rows} from '../db.ts';
-import {enqueue,type Notice} from './queue.ts';
+import {enqueue,optedIn,type Notice} from './queue.ts';
 import {deliver,retry} from './worker.ts';
 export const routes:Routes={
   'POST send':async c=>{
@@ -79,21 +79,48 @@ export const routes:Routes={
     ensure(account?.active,404);
     const data={type:'status' as const,order:text(c.body,'order'),status:text(c.body,'status')};
     const id=await enqueue(c.db,account.id,text(c.body,'event'),data);
-    return {id};
+    if(id)c.target=id;return {id};
   },
   'GET inbox':async c=>(await rows<Notice>(c.db,'notifications','WHERE recipient=$1 ORDER BY created DESC,id LIMIT 200',[user(c).id]))
     .map(({id,created,message,seen})=>({id,created,message,seen:!!seen})),
   'POST read':async c=>{
     const item=await first<Notice>(c.db,'notifications','id',text(c.body,'id'));
     ensure(item&&item.recipient===user(c).id,404);
-    await put(c.db,'notifications',{...item,seen:1},'id');return {seen:true};
+    if(!item.seen)c.target=await put(c.db,'notifications',{...item,seen:1},'id');return {seen:true};
   },
+  'GET preferences':async c=>({enabled:await optedIn(c.db,user(c).id)}),
   'POST preferences':async c=>{
     const enabled=c.body.enabled;ensure(typeof enabled==='boolean');
-    await put(c.db,'subscriptions',{account:user(c).id,enabled:Number(enabled)},'account');return {enabled};
+    c.target=await put(c.db,'subscriptions',{account:user(c).id,enabled:Number(enabled)},'account');return {enabled};
   },
   'POST deliver':deliver,'POST retry':retry
 };
 `,
   },
+  page: String.raw`'use client';
+import { useEffect,useState } from 'react';
+type Notice={id:string;message:string;created:string;seen:boolean};
+const base='/api/_modules/notifications/';
+export default function Inbox(){
+  const [items,setItems]=useState<Notice[]>([]), [enabled,setEnabled]=useState<boolean>();
+  const [status,setStatus]=useState('Loading…');
+  async function load(action?:string,body?:object){
+    try{
+      if(action&&!(await fetch(base+action,{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'application/json'}})).ok)
+        throw new Error();
+      const [inbox,prefs]=await Promise.all([fetch(base+'inbox'),fetch(base+'preferences')]);
+      if(!inbox.ok||!prefs.ok)throw new Error();
+      setItems((await inbox.json()).data);setEnabled((await prefs.json()).data.enabled);setStatus('');
+    }catch{setItems([]);setEnabled(undefined);setStatus('Unable to load inbox. Check your sign-in and retry.');}
+  }
+  useEffect(()=>{void load();},[]);
+  return <main><h1>Inbox</h1><p role="status">{status}</p>
+    <button onClick={()=>load()}>Refresh</button>
+    {enabled!==undefined&&<label><input type="checkbox" checked={enabled}
+      onChange={e=>load('preferences',{enabled:e.target.checked})}/>Receive new notifications</label>}
+    {!status&&!items.length&&<p>No notifications yet.</p>}
+    <ul>{items.map(i=><li key={i.id}><time>{i.created}</time> · {i.message}
+      {!i.seen&&<button onClick={()=>load('read',{id:i.id})}>Mark as read</button>}</li>)}</ul></main>;
+}
+`,
 };

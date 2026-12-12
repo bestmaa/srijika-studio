@@ -130,7 +130,7 @@ Require `audit.read` globally for `GET audit/list?event=roles.assign`,
 event, subject or correlation to see the latest 1,000 matching rows.
 The export is a JSON download with the same allowlist. To retain only the
 last 90 days, review and back up the timeline, then POST `{"days":90}`
-to `audit/purge` with global `audit.purge`. This deletion is permanent.
+to `audit/purge` with global `audit.purge`. The audit page asks you to confirm the number of days to keep before permanently deleting older activity.
 
 ## Branding and settings
 
@@ -184,7 +184,7 @@ the old object after commit.
 POST `{"username":"sam","event":"ticket-27-ready","order":"27","status":"ready"}`
 to `notifications/send`. A recipient can preview the rendered message at
 `GET notifications/inbox`, POST the id to `notifications/read`, or POST
-`{"enabled":false}` to `notifications/preferences`. A repeated event for
+`{"enabled":false}` to `notifications/preferences`. Read the current choice with `GET notifications/preferences`. The optional `/modules/notifications` page combines the inbox, read state and delivery preference. A repeated event for
 that recipient returns the existing ID. Use `enqueue` inside the caller's
 transaction to avoid sending rolled-back changes.
 

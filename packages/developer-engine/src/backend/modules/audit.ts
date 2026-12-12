@@ -55,10 +55,17 @@ import { useState,type FormEvent } from 'react';
 type Event={event:string;actor:string;subject:string;correlation:string;created:string};
 export default function History(){
   const [items,setItems]=useState<Event[]>([]);
-  const [status,setStatus]=useState('');
-  const [filter,setFilter]=useState('');
-  async function list(e:FormEvent){
+  const [status,setStatus]=useState(''), [filter,setFilter]=useState('');
+  async function purge(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
+    const days=Number(new FormData(e.currentTarget).get('days'));
+    if(!window.confirm('Permanently remove activity older than '+days+' days?'))return;
+    const r=await fetch('/api/_modules/audit/purge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({days})});
+    if(!r.ok){setStatus('Purge denied. Check retention days and permissions.');return;}
+    await list();
+  }
+  async function list(e?:FormEvent){
+    e?.preventDefault();
     const r=await fetch('/api/_modules/audit/list'+filter);
     if(!r.ok){setItems([]);setStatus('Access denied');return;}
     setItems((await r.json()).data);setStatus('');
@@ -67,6 +74,8 @@ export default function History(){
     <label>Actor ID <input onChange={e=>setFilter(e.target.value?'?actor='+encodeURIComponent(e.target.value):'')}/></label>
     <button>Filter</button></form><p role="status">{status}</p>
     <a href={'/api/_modules/audit/export'+filter}>Download JSON</a>
+    <form onSubmit={purge}><label>Days to keep <input required type="number" name="days" min="1" max="36500" defaultValue="365"/></label>
+      <button>Delete older activity</button></form>
     <ol>{items.map(i=><li key={i.correlation}>{i.created} · {i.actor} · {i.event} · {i.subject}</li>)}</ol></main>;
 }
 `,

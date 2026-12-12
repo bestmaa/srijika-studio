@@ -208,6 +208,12 @@ it('uses the same permission matrix for role changes and department reassignment
 it('records committed changes, excludes failed writes and payloads, scopes exports and limits retention', async () => {
   const { api, owner, worker, send, call, root, server } = await start('audit');
   try {
+    const logins = await call<{ actor: string; subject: string }[]>(
+      'audit/list?event=auth.sign-in',
+    );
+    expect(logins).toHaveLength(2);
+    for (const entry of logins) expect(entry.actor).toBe(entry.subject);
+    expect((await send('audit/purge', worker, { days: 1 })).status).toBe(403);
     const op = 'roles/department';
     const data = { name: 'front-desk' };
     await call(op, data);
@@ -323,6 +329,18 @@ it('replaces and deletes unshared files, protects private content and cleans int
     expect(await readdir(store)).toHaveLength(1);
     await call('file-upload/delete', { id });
     expect(await readdir(store)).toHaveLength(0);
+    expect((await send(command, owner, { ...upload, published: true })).status).toBe(400);
+    const base64 =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+X2foAAAAASUVORK5CYII=';
+    const logo = await call<{ id: string }>(command, {
+      mime: 'image/png',
+      base64,
+      published: true,
+    });
+    const png = await send('file-upload/content?id=' + logo.id, '');
+    expect(png.headers.get('content-type')).toBe('image/png');
+    expect(Buffer.from(await png.arrayBuffer()).toString('base64')).toBe(base64);
+    await call('file-upload/delete', { id: logo.id });
     const { useStore } = (await import(
       pathToFileURL(join(root, 'src/shared/modules/file-upload/store.ts')).href
     )) as { useStore: (s: object) => void };
@@ -384,7 +402,10 @@ it('delivers only committed notifications, deduplicates, applies preferences and
     await call('notifications/retry', item);
     expect(await call('notifications/deliver', {})).toMatchObject({ state: 'sent' });
     expect(success).toHaveBeenCalledTimes(1);
+    expect(await call('notifications/preferences', undefined, worker)).toEqual({ enabled: true });
     await call('notifications/preferences', { enabled: false }, worker);
+    expect(await call('notifications/preferences', undefined, worker)).toEqual({ enabled: false });
+    expect(await call('notifications/preferences')).toEqual({ enabled: true });
     expect(await call(op, { ...data, event: 'ticket-2' })).toEqual({ id: null });
     expect(await call(inbox, undefined, worker)).toMatchObject([{ seen: true }]);
   } finally {
@@ -512,9 +533,12 @@ sqlEngines(
         pathToFileURL(join(root, 'src/shared/modules/inventory/balance.ts')).href
       )) as { onLowStock: (handler: () => Promise<void>) => void };
       const notify = vi.fn().mockResolvedValue(undefined);
-      onLowStock(notify);
       const consume = (ticket: string) =>
         send('inventory/consume', worker, { ...base, ticket, quantity: '2.000' });
+      onLowStock(() => Promise.reject(new Error('queue unavailable')));
+      expect((await consume('meal-a')).status).toBe(500);
+      expect((await read()).quantity).toBe('2.250');
+      onLowStock(notify);
       const results = await Promise.all([consume('meal-a'), consume('meal-b')]);
       expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
       expect(await read()).toMatchObject({ low: true, quantity: '0.250' });
