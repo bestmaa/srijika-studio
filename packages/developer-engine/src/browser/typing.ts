@@ -1,6 +1,17 @@
 import ts from 'typescript';
+import { gunzipSync } from 'node:zlib';
 import { dirname, resolve, sep } from 'node:path';
 import type { Issue } from './graph.js';
+
+declare const SRIJIKA_BROWSER_TYPES: string;
+let declarations: Record<string, string> | undefined;
+function embedded(file: string) {
+  if (typeof SRIJIKA_BROWSER_TYPES === 'undefined') return undefined;
+  declarations ??= JSON.parse(
+    gunzipSync(Buffer.from(SRIJIKA_BROWSER_TYPES, 'base64')).toString('utf8'),
+  ) as Record<string, string>;
+  return declarations[file];
+}
 
 // Check only the bounded source snapshot and the compiler's own standard library.
 // Do not follow a project's tsconfig, plugins, type roots or module search paths.
@@ -32,7 +43,9 @@ export function checkJavaScript(
   const originalRead = host.readFile.bind(host);
   host.readFile = (file) => {
     const path = content.get(canonical(file));
-    return path ? files.get(path) : standard(file) ? originalRead(file) : undefined;
+    if (path) return files.get(path);
+    if (!standard(file)) return undefined;
+    return embedded(canonical(file).slice(lib.length)) ?? originalRead(file);
   };
   host.fileExists = (file) => content.has(canonical(file)) || standard(file);
   host.getSourceFile = (file, language) => {
