@@ -3,6 +3,7 @@ import type { BackendModel, BackendOperation, FieldType } from './model.js';
 export interface PublicField {
   type: FieldType;
   nullable: boolean;
+  references?: string;
   writable: boolean;
   filter: boolean;
   sort: boolean;
@@ -29,6 +30,12 @@ export function publicContract(model: BackendModel): PublicContract {
                 name,
                 {
                   type: f.type,
+                  ...(f.references &&
+                    model.resources.some((target) =>
+                      Object.entries(target.fields).some(
+                        ([key, field]) => !field.private && target.id + '.' + key === f.references,
+                      ),
+                    ) && { references: f.references }),
                   nullable: !(f.primary || f.required),
                   writable: f.writable === true,
                   filter: f.filter === true,
@@ -61,7 +68,8 @@ export function breakingChanges(before: PublicContract, after: PublicContract) {
         !updated ||
         updated.method !== op.method ||
         updated.path !== op.path ||
-        updated.policy !== op.policy
+        updated.policy !== op.policy ||
+        JSON.stringify(updated.input) !== JSON.stringify(op.input)
       )
         changes.push({
           resource: id,
@@ -74,6 +82,7 @@ export function breakingChanges(before: PublicContract, after: PublicContract) {
       if (
         !updated ||
         updated.type !== field.type ||
+        updated.references !== field.references ||
         updated.nullable !== field.nullable ||
         (field.writable && !updated.writable) ||
         (field.filter && !updated.filter) ||
@@ -97,7 +106,7 @@ export function breakingChanges(before: PublicContract, after: PublicContract) {
   return changes;
 }
 
-function schema(f: PublicField) {
+function schema(f: Pick<PublicField, 'type' | 'nullable'>) {
   const type = f.type === 'boolean' ? 'boolean' : f.type === 'integer' ? 'integer' : 'string';
   const format = f.type === 'uuid' ? 'uuid' : f.type === 'timestamp' ? 'date-time' : undefined;
   return { type: f.nullable ? [type, 'null'] : type, ...(format && { format }) };
@@ -153,9 +162,26 @@ export function openApi(contract: PublicContract) {
         ? {
             type: 'object',
             additionalProperties: false,
+            ...(name === 'create'
+              ? { required: writable.filter(([, f]) => !f.nullable).map(([key]) => key) }
+              : { minProperties: 1 }),
             properties: Object.fromEntries(writable.map(([k, f]) => [k, schema(f)])),
           }
-        : { type: 'object', additionalProperties: true };
+        : op.input
+          ? {
+              type: 'object',
+              additionalProperties: false,
+              required: Object.entries(op.input)
+                .filter(([, field]) => field.required)
+                .map(([key]) => key),
+              properties: Object.fromEntries(
+                Object.entries(op.input).map(([key, f]) => [
+                  key,
+                  schema({ type: f.type, nullable: !f.required }),
+                ]),
+              ),
+            }
+          : { type: 'object', additionalProperties: true };
       const page = {
         type: 'object',
         required: ['limit', 'offset', 'hasMore'],
@@ -190,6 +216,7 @@ export function openApi(contract: PublicContract) {
           '403': error,
           '404': error,
           '409': error,
+          default: error,
           ...(['POST', 'PATCH'].includes(op.method) && { '413': error, '415': error }),
         },
       };

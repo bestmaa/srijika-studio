@@ -226,6 +226,7 @@ export type {
   BackendField,
   BackendOperation,
 } from './backend/model.js';
+export { inspectBackendSetup, applyBackendSetup, verifyBackendSetup } from './backend/setup.js';
 export { planBackendMigration, runBackendMigrations } from './backend/migrations.js';
 export { initializeBackend, isDatabaseDriver, openBackendDatabase } from './backend/database.js';
 export { promoteLocalDatabase } from './backend/promote.js';

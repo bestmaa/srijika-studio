@@ -1,0 +1,78 @@
+---
+title: Review database setup
+description: Preview and verify schema changes before starting a service on SQLite, PGlite or PostgreSQL.
+---
+
+## Start an API
+
+This source preview requires a CLI build with `backend setup` in its help.
+The published 0.9.1 commands are in the [database guide](/docs/backend/).
+From the repository run `pnpm install --frozen-lockfile` and
+`pnpm --filter @srijika/cli build`. Use `node /absolute/path/to/packages/cli/dist/cli.mjs`
+for `srijika` below. Use Node 22.23.4 or later and pnpm 11.18.0.
+
+```sh
+srijika backend workspace create shop --database sqlite --apps admin
+cd shop/apps/api
+srijika backend setup --json
+```
+
+The command reads the configured driver, resource schema and ordered migration files.
+It returns existing SQL, any new SQL, warnings and a plan ID. It does not open a database.
+Review the statements, including any drops and conversions, then use the exact
+`next` command in the API directory. The following example assumes that
+`PLAN_ID` contains that reviewed digest.
+
+```sh
+srijika backend setup --apply "$PLAN_ID"
+srijika backend setup --verify
+srijika backend serve --port 3000
+```
+
+The first apply saves the new migration and applies pending history. Commit
+`migrations/srijika` with the resources. Repeating the preview now proposes no
+new migration. A changed schema or migration invalidates the original plan.
+Existing applications can keep their migration directories. Review setup before
+upgrading the server because startup now checks readiness.
+
+## Choose the database
+
+| Driver     | Choice at workspace creation | Where data lives                  |
+| ---------- | ---------------------------- | --------------------------------- |
+| SQLite     | `--database sqlite`          | Local file, no server             |
+| PGlite     | `--database pglite`          | Embedded PostgreSQL               |
+| PostgreSQL | `--database postgres`        | Server selected by the deployment |
+
+For direct PostgreSQL, provision an empty database and supply `DATABASE_URL`
+for runtime queries. Set `MIGRATION_DATABASE_URL` for the migration connection
+if it differs. Both must point to the same database. With no separate URL the
+CLI uses `DATABASE_URL` for both roles. Keep connection values out of source and
+logs. Verification inspects history with the migration connection and reads
+the expected columns with the runtime connection. For a runtime-only deployment
+provide read access to the migration history as well as the resource schema.
+
+For a populated local project, back up the local directory, stop writes,
+verify the local schema and follow [the PostgreSQL cutover steps](/docs/backend/).
+Use `backend promote` against an empty destination. Compare counts, reads
+and access policies before enabling writes. Keep the original database and
+driver configuration for recovery until reconciliation is complete.
+
+## Approval, drift and recovery
+
+1. In CI, save the JSON preview alongside the proposed revision and database
+   target. A reviewer checks the SQL and approves that exact plan ID. Never
+   feed an unreviewed preview directly into production apply.
+2. Run apply in the migration job and `--verify` before opening the listener.
+   A preview is file-based. Verification opens the selected database and
+   can initialize local storage. Stop a running embedded instance first.
+3. A missing plan means source changed. Generate and review a fresh plan.
+   For a rename use `srijika backend migrate plan --rename orders.note=summary`
+   before setup. Pending migrations require an approved apply.
+4. A history conflict means a recorded migration was edited. Restore the
+   original files and introduce a new forward migration. A failed SQL transaction
+   rolls back, leaving its files for inspection. Fix the cause before reapplying.
+5. A drift report identifies a mismatched resource or field. Compare column
+   names, storage types, primary keys and nullability with the reviewed schema.
+   Restore from a backup or repair the live schema with reviewed SQL and verify
+   again. Verification does not compare every index, trigger or check constraint.
+   Never reset a populated database to silence a mismatch.

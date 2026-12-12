@@ -99,12 +99,24 @@ export function readResource(
     if (!/^[a-z][a-z0-9-]*$/u.test(name))
       throw new DeclarationError(node, 'Invalid operation name.');
     const op = objectMembers(node);
-    keys(op, ['policy']);
+    keys(op, builtin.has(name) ? ['policy'] : ['policy', 'input']);
     const policy = literal(required(op, 'policy', node));
     if (!/^[a-z][a-z0-9-]*$/u.test(policy))
       throw new DeclarationError(node, 'Expected a named policy.');
     const [method, suffix] = builtin.get(name) ?? ['POST', '/:id/' + name];
     operations[name] = { method, path: '/api/' + id + suffix, policy };
+    const input = op.get('input');
+    if (input) {
+      const entries = objectMembers(input);
+      operations[name].input = Object.fromEntries(
+        [...entries].map(([key, value]) => {
+          if (!/^[a-z][a-z0-9_]{0,62}$/u.test(key))
+            throw new DeclarationError(value, 'Invalid action field.');
+          keys(objectMembers(value), ['type', 'required']);
+          return [key, readField(value)];
+        }),
+      );
+    }
     locations[id + '/operation/' + name] = location(node);
     if (!builtin.has(name)) {
       const expected = 'src/features/' + id + '/operations/' + name + '/' + name + '.action.ts';

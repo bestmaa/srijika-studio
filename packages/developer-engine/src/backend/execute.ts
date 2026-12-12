@@ -233,6 +233,15 @@ export async function executeOperation(
   }
   const action = bindings.actions?.[resource.id + '.' + op];
   if (!action) throw new Error('Missing action implementation.');
+  const input = asRow(call.input ?? {});
+  const fields = resource.operations[op]?.input;
+  if (fields) {
+    for (const key of Object.keys(input)) fieldValue({ ...resource, fields }, key, input[key]);
+    for (const [key, field] of Object.entries(fields)) {
+      if (field.required && !Object.hasOwn(input, key))
+        throw new OperationError(400, 'Required field: ' + key);
+    }
+  }
   return {
     data: project(
       resource,
@@ -241,7 +250,7 @@ export async function executeOperation(
         db,
         row: normalizeRow(row),
         gateway,
-        input: asRow(call.input ?? {}),
+        input,
         actor: call.actor,
       }),
     ),
