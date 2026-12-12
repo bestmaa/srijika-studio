@@ -95,3 +95,26 @@ The async function takes a request and database connection, and returns a
 verified identity or null. Align the IDs with your membership records.
 Remove local authentication routes from your owned registry if the external
 provider is authoritative. Never accept owner flags from a browser.
+
+## Departments and roles
+
+`srijika add roles` includes auth. Owners can use the dashboard at
+`/modules/roles` or send the same requests directly. Create the account first,
+then POST these JSON bodies to the corresponding paths.
+
+| Path               | Body                                                                 |
+| ------------------ | -------------------------------------------------------------------- |
+| `roles/department` | `{"name":"kitchen"}`                                                 |
+| `roles/role`       | `{"name":"Cook","permissions":["inventory.read","inventory.write"]}` |
+| `roles/assign`     | `{"username":"sam","department":"kitchen","roles":["Cook"]}`         |
+
+Assignment replaces roles for one account in one department. Use an empty
+list to revoke them. An invalid role rolls back the entire change.
+Use `GET roles/list` as owner for allowed codes. A global capability such as
+`audit.read` requires assignment in a department named `global`.
+`GET roles/matrix` shows current grants. An owner can pass `?username=sam`.
+Change an account's owner flag with `POST auth/owner` and the username and
+boolean `owner`. Changing a role replaces its permissions for all members.
+Use the exported `Permission` and `Grant` types from the owned policy file
+to build a custom matrix. An external identity's stable ID must map to an
+active account, or supply a custom `authorize` callback to `createModules`.

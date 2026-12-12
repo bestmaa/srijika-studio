@@ -131,3 +131,73 @@ it('creates the first owner explicitly and protects identity, resets, disabled a
     await api.close();
   }
 }, 30000);
+
+type Result = Record<string, unknown>;
+async function start(module: string, driver: 'sqlite' | 'postgres' = 'sqlite') {
+  const root = await temp();
+  await initializeBackend(root, driver);
+  const plan = await planModules(root, module);
+  await applyModules(root, module, plan.planId);
+  await planBackendMigration(root);
+  await runBackendMigrations(root, 'apply');
+  const { model } = await inspectBackend(root);
+  const server = await loadRuntimeBindings(root);
+  const api = await createBackendHttpApp(root, model!, server);
+  const send = (op: string, cookie: string, body?: object) =>
+    api.app.request('/api/_modules/' + op, {
+      method: body ? 'POST' : 'GET',
+      headers: { cookie, 'content-type': 'application/json' },
+      ...(body && { body: JSON.stringify(body) }),
+    });
+  const value = () => randomBytes(32).toString('hex');
+  const manager = { username: 'owner', password: value() };
+  const staff = { username: 'staff', password: value() };
+  const setup = value();
+  vi.stubEnv('SRIJIKA_INITIAL_OWNER', setup);
+  const cookie = (response: Response) => response.headers.get('set-cookie')!.split(';')[0]!;
+  try {
+    const bootstrap = await send('auth/bootstrap', '', { ...manager, setup });
+    expect(bootstrap.status).toBe(200);
+    const owner = cookie(await send('auth/sign-in', '', manager));
+    expect((await send('auth/create', owner, staff)).status).toBe(200);
+    const worker = cookie(await send('auth/sign-in', '', staff));
+    const call = async <T = Result>(op: string, body?: object, session = owner) => {
+      const r = await send(op, session, body);
+      expect(r.status, op).toBe(200);
+      return ((await r.json()) as { data: T }).data;
+    };
+    return { root, api, server, send, owner, worker, call };
+  } catch (error) {
+    await api.close();
+    throw error;
+  }
+}
+
+it('uses the same permission matrix for role changes and department reassignment', async () => {
+  const { api, send, call, worker } = await start('roles');
+  try {
+    for (const name of ['floor', 'kitchen']) await call('roles/department', { name });
+    for (const [name, code] of [
+      ['lead', 'inventory.write'],
+      ['clerk', 'inventory.read'],
+    ])
+      await call('roles/role', { name, permissions: [code] });
+    const change = { username: 'staff', department: 'floor', roles: ['clerk', 'lead'] };
+    expect((await send('roles/assign', worker, change)).status).toBe(403);
+    await call('roles/assign', change);
+    const matrix = () => call<Result[]>('roles/matrix', undefined, worker);
+    expect(await matrix()).toHaveLength(2);
+    expect((await send('roles/assign', worker, { ...change, roles: ['unknown'] })).status).toBe(
+      403,
+    );
+    await call('roles/assign', { ...change, department: 'kitchen', roles: ['lead'] });
+    await call('roles/assign', { ...change, roles: [] });
+    expect(await matrix()).toEqual([
+      { department: 'kitchen', role: 'lead', permission: 'inventory.write' },
+    ]);
+    await call('auth/active', { username: 'staff', active: false });
+    expect((await send('roles/matrix', worker)).status).toBe(401);
+  } finally {
+    await api.close();
+  }
+}, 30000);

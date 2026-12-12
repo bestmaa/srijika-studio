@@ -69,7 +69,7 @@ export async function put(db: DB, name: string, row: Row, key?: string) {
   const names = Object.keys(row);
   const bind = names.map((_, i) => '$'+(i+1));
   const sql = 'INSERT INTO '+table(db,name)+' ('+names.map(ident)+') VALUES ('+bind+')';
-  const changes = names.filter(k=>k!==key).map(k=>ident(k)+'=excluded.'+ident(k));
+  const changes = names.filter(k=>k!==key || names.length===1).map(k=>ident(k)+'=excluded.'+ident(k));
   const upsert = key ? ' ON CONFLICT ('+ident(key)+') DO UPDATE SET '+changes : '';
   const result = await db.query<{id:string}>(sql+upsert+' RETURNING id',Object.values(row));
   return result.rows[0]!.id;
