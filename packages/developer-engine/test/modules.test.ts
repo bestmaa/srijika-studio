@@ -476,3 +476,62 @@ sqlEngines(
     }
   },
 );
+
+sqlEngines(
+  'replays exact stock after concurrency, duplicate receipts, counts and reversals',
+  async (driver) => {
+    const { api, send, owner, worker, call, root } = await start('inventory', driver);
+    try {
+      await call('inventory/unit', { name: 'kg', places: 3 });
+      const sku = 'wheat',
+        location = 'kitchen';
+      const base = { sku, location };
+      for (const name of [location, 'store']) await call('inventory/location', { name });
+      await call('inventory/item', { sku, unit: 'kg', minimum: '1.250' });
+      const read = (where = location) =>
+        call<{ quantity: string; low: boolean }>('inventory/balance?sku=wheat&location=' + where);
+      const receipt = { ...base, ticket: 'invoice-1', quantity: '3.250' };
+      const path = 'inventory/receipt';
+      expect((await send(path, worker, receipt)).status).toBe(403);
+      expect((await send(path, owner, { ...receipt, quantity: '3.2500' })).status).toBe(400);
+      const [one, two] = await Promise.all([call(path, receipt), call(path, receipt)]);
+      expect(one).toEqual(two);
+      expect((await read()).quantity).toBe('3.250');
+      const transfer = { ...base, other: 'store', ticket: 'move', quantity: '1.000' };
+      for (const [op, data] of [
+        ['department', { name: location }],
+        ['role', { name: 'clerk', permissions: ['inventory.read', 'inventory.write'] }],
+        ['assign', { username: 'staff', department: location, roles: ['clerk'] }],
+      ] as const)
+        await call('roles/' + op, data);
+      expect((await send('inventory/transfer', worker, transfer)).status).toBe(403);
+      expect((await read()).quantity).toBe('3.250');
+      await call('inventory/transfer', transfer);
+      expect((await read('store')).quantity).toBe('1.000');
+      const { onLowStock } = (await import(
+        pathToFileURL(join(root, 'src/shared/modules/inventory/balance.ts')).href
+      )) as { onLowStock: (handler: () => Promise<void>) => void };
+      const notify = vi.fn().mockResolvedValue(undefined);
+      onLowStock(notify);
+      const consume = (ticket: string) =>
+        send('inventory/consume', worker, { ...base, ticket, quantity: '2.000' });
+      const results = await Promise.all([consume('meal-a'), consume('meal-b')]);
+      expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+      expect(await read()).toMatchObject({ low: true, quantity: '0.250' });
+      expect(notify).toHaveBeenCalledTimes(1);
+      await call('inventory/reverse', { ticket: 'undo', original: 'move' });
+      expect((await read('store')).quantity).toBe('0.000');
+      expect(
+        (await send('inventory/reverse', owner, { ticket: 'undo-again', original: 'move' })).status,
+      ).toBe(409);
+      await call('inventory/count', { ...base, ticket: 'count-1', quantity: '2.003' });
+      expect((await read()).quantity).toBe('2.003');
+      const history = await call<{ delta: string }[]>(
+        'inventory/ledger?sku=wheat&location=kitchen',
+      );
+      expect(history.reduce((n, m) => n + Math.round(Number(m.delta) * 1000), 0)).toBe(2003);
+    } finally {
+      await api.close();
+    }
+  },
+);

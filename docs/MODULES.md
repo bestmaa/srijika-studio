@@ -231,3 +231,37 @@ adding only negative amounts to a second BigInt accumulator. Extend the
 `Total` shape, CSV columns and `decodeTotals` together. The owned decoder
 validates the public response envelope and keeps totals as decimal strings
 to avoid rounding. Keep private entry data out of the dashboard.
+
+## Inventory ledger
+
+`srijika add inventory` uses roles. As owner register units, locations
+and items first. Locations map to equally named departments for staff
+permissions. Grant `inventory.read` and `inventory.write` separately.
+Transfers require write permission in both locations.
+
+| POST path            | JSON body                                                                                   |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| `inventory/unit`     | `{"name":"kg","places":3}`                                                                  |
+| `inventory/location` | `{"name":"kitchen"}`                                                                        |
+| `inventory/location` | `{"name":"store"}`                                                                          |
+| `inventory/item`     | `{"sku":"rice","unit":"kg","minimum":"0.500"}`                                              |
+| `inventory/receipt`  | `{"ticket":"delivery-1","sku":"rice","location":"store","quantity":"5.000"}`                |
+| `inventory/transfer` | `{"ticket":"issue-1","sku":"rice","location":"store","other":"kitchen","quantity":"1.500"}` |
+| `inventory/consume`  | `{"ticket":"meal-1","sku":"rice","location":"kitchen","quantity":"0.250"}`                  |
+| `inventory/count`    | `{"ticket":"check-1","sku":"rice","location":"kitchen","quantity":"1.200"}`                 |
+| `inventory/reverse`  | `{"ticket":"undo-1","original":"check-1"}`                                                  |
+
+`GET inventory/balance?sku=rice&location=kitchen` now returns `1.250` kg.
+Compare that result with the sum of the signed deltas at `inventory/ledger`
+using the same query parameters. Quantities are decimal strings with up to
+the unit's configured precision (0 to 6 places). Storage uses integer units
+and rejects negative stock or balances over 2,147,483,647 minor units.
+A ticket identifies a single movement. Retry with identical fields and
+the same actor to obtain the existing receipt. A reversal appends an inverse
+movement once. Counts record the adjustment relative to the current ledger.
+
+To extend with spoilage, add a movement kind in `inventory/intent.ts`, give
+it a negative delta and register an explicit POST handler. Reuse the
+balance checks and replay tests. For low stock, pass a callback to
+`onLowStock` in `inventory/balance.ts`. Use the supplied transaction
+to queue a notification and deliver it only after commit.
