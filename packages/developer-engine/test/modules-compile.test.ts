@@ -1,4 +1,4 @@
-import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +27,12 @@ it('installs every source and optional page, validates migration parity and chec
       for (const file of plan.files)
         if (/\.tsx?$/.test(file.path)) files.add(join(workspace, file.path));
     }
+    const pages = [...files].filter((f) => f.endsWith('.tsx'));
+    expect(pages).toContain(join(workspace, 'apps/dashboard/app/modules/notifications/page.tsx'));
+    for (const page of pages)
+      expect((await readFile(page, 'utf8')).trimEnd().split('\n').length, page).toBeLessThanOrEqual(
+        28,
+      );
     const api = join(workspace, 'apps/api');
     const setup = await inspectBackendSetup(api);
     await applyBackendSetup(api, setup.planId);
