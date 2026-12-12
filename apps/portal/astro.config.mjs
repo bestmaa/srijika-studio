@@ -45,6 +45,7 @@ export default defineConfig({
             { label: 'Backend and databases', slug: 'docs/backend' },
             { label: 'Review database setup', slug: 'docs/backend-setup' },
             { label: 'Typed API clients', slug: 'docs/typed-consumers' },
+            { label: 'Service modules', slug: 'docs/modules' },
             { label: 'Using Srijika Studio', slug: 'docs/using-studio' },
             { label: 'CLI-first workflow', slug: 'docs/cli-runtime' },
             { label: 'VS Code workflow', slug: 'docs/vscode' },

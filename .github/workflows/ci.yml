@@ -56,7 +56,7 @@ jobs:
           export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
           test -x "$SRIJIKA_TEST_POSTGRES_BIN/initdb"
           pnpm cli:build
-          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-reference.test.ts test/local-database.test.ts test/backend-migrations.test.ts
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-reference.test.ts test/local-database.test.ts test/backend-migrations.test.ts test/modules.test.ts
 
       - name: Check static browser projects and report transfer sizes
         run: pnpm --filter @srijika/cli exec node --experimental-strip-types test/browser-runtime.mts
