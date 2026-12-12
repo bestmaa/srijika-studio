@@ -129,6 +129,27 @@ export function templateName(value: unknown): Template {
   throw new Error('Expected a vanilla, three or phaser browser template.');
 }
 
+const pinned: Record<string, string> = {
+  'phaser.min.js': 'e92ddef111ba42e92d316979c732311757093688ea1810591cb7aa2858eba7a7',
+  'three.core.min.js': '61ba0df005b05991361d040d8ff670e1aadfd0ce7aeebd1fdb0725957a8957de',
+  'three.module.min.js': 'e2b5ee6bccd38fd6d8a2428546b83c5f2426d84b152ef82be8055556e3b40eb6',
+};
+export function starterProfile(kind: Template) {
+  const vendor = Object.fromEntries(
+    vendorFiles[kind]
+      .filter((file) => file.endsWith('.js'))
+      .map((file) => {
+        const name = file.split('/').at(-1) ?? '';
+        return ['public/vendor/' + name, pinned[name]];
+      }),
+  );
+  return {
+    version: 1,
+    ...(kind === 'phaser' ? { levels: 'grid-v1' } : {}),
+    ...(Object.keys(vendor).length ? { vendor } : {}),
+  };
+}
+
 export function browserFiles(kind: Template) {
   const game = kind === 'phaser';
   const three = kind === 'three';
@@ -144,7 +165,7 @@ export function browserFiles(kind: Template) {
       ? '<div id="stage"></div><p id="status"><button type="button">Pause</button></p>'
       : '<output>·</output><button type="button">Add a light</button>';
   const files: Record<string, string> = {
-    'srijika.browser.json': JSON.stringify({ version: 1, template: kind }, null, 2),
+    'srijika.browser.json': JSON.stringify(starterProfile(kind), null, 2),
     'public/index.html': `<!doctype html>
 <html lang="en">
 <head>

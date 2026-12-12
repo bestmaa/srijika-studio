@@ -1642,6 +1642,7 @@ const portableMain: PortableMain = async function portableMain(runtime, projectR
   ): 'store' | 'hook' | 'connector' | 'logic' | 'api' | null {
     const normalized = clean(targetFileName);
     const file = normalized.split('/').at(-1) ?? '';
+    if (/\/js\/[^/]+\.m?js$/.test(normalized)) return 'logic';
     if (file.endsWith(config.storeSuffix) || /\.store(?:\.(?:ts|tsx))?$/.test(file)) {
       return 'store';
     }
@@ -2141,6 +2142,26 @@ const portableMain: PortableMain = async function portableMain(runtime, projectR
         `${camelName(owner)}${config.apiSuffix}`,
         `${camelName(owner)}${config.typesSuffix}`,
       ]);
+      const javascriptModule =
+        relative.length === 2 &&
+        relative[0] === 'js' &&
+        /^[a-z][a-z0-9.-]*\.m?js$/.test(currentBase);
+      if (
+        javascriptModule &&
+        file.source.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n').length > 28
+      ) {
+        const start = sourceFile.getPositionOfLineAndCharacter(28, 0);
+        const position = { start, end: start + 1, line: 29, column: 1 };
+        report(
+          'SRIJIKA4110',
+          file.fileName,
+          position,
+          'JavaScript modules may contain at most 28 lines.',
+          'Move a responsibility into a sibling module in the same js directory.',
+          'error',
+          'SRIJIKA-ARCH-STRICT-OWNER-SHAPE',
+        );
+      }
       const allowedRoot =
         origin.kind !== 'shared-ui' && relative.length === 1 && canonicalRootFiles.has(currentBase);
       const allowedHookFile =
@@ -2177,6 +2198,7 @@ const portableMain: PortableMain = async function portableMain(runtime, projectR
       }
       if (
         origin.kind !== 'shared-ui' &&
+        !javascriptModule &&
         !allowedRoot &&
         !allowedHookFile &&
         !allowedStoreFile &&
@@ -2188,7 +2210,7 @@ const portableMain: PortableMain = async function portableMain(runtime, projectR
           file.fileName,
           anchor,
           `${currentBase} is outside the strict ${owner} owner file contract.`,
-          `Only canonical UI, Connector, Hook, Store, Logic, API, and Types files are allowed. Expanded capability files belong only one level deep in ${config.hooksDirectory}/ or ${config.storesDirectory}/.`,
+          `Keep canonical UI, Connector, Hook, Store, Logic, API and Types files at the owner root. Put JavaScript modules directly in js/. Expanded capability files belong only one level deep in ${config.hooksDirectory}/ or ${config.storesDirectory}/.`,
         );
       }
     }

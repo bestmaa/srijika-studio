@@ -404,6 +404,26 @@ function structureDiagnosticsForFile(
     `${camelName(owner)}${architecture.apiSuffix}`,
     `${camelName(owner)}${architecture.typesSuffix}`,
   ]);
+  const javascriptModule =
+    relativeSegments.length === 2 &&
+    relativeSegments[0] === 'js' &&
+    /^[a-z][a-z0-9.-]*\.m?js$/.test(fileName);
+  if (
+    javascriptModule &&
+    file.source.replace(/\r\n?/g, '\n').replace(/\n$/, '').split('\n').length > 28
+  ) {
+    const start = sourceFile.getPositionOfLineAndCharacter(28, 0);
+    const position = { start, end: start + 1, line: 29, column: 1 };
+    output.push(
+      diagnostic(
+        'SRIJIKA4110',
+        file.fileName,
+        position,
+        'JavaScript modules may contain at most 28 lines.',
+        'Move a responsibility into a sibling module in the same js directory.',
+      ),
+    );
+  }
   const allowedRoot = relativeSegments.length === 1 && canonicalRootFiles.has(fileName);
   const allowedHookFile =
     relativeSegments.length === 2 &&
@@ -423,6 +443,7 @@ function structureDiagnosticsForFile(
     ownership.kind === 'shared-capability' &&
     (fileName.endsWith(architecture.uiSuffix) || fileName.endsWith(architecture.connectorSuffix));
   if (
+    !javascriptModule &&
     !allowedRoot &&
     !allowedHookFile &&
     !allowedStoreFile &&
@@ -435,7 +456,7 @@ function structureDiagnosticsForFile(
         file.fileName,
         anchor,
         `${fileName} is outside the strict ${owner} owner file contract.`,
-        `Only canonical UI, Connector, Hook, Store, Logic, API, and Types files are allowed. Child owners belong only in ${architecture.slotsDirectory}/ or ${architecture.partsDirectory}/; expanded capability files belong only one level deep in ${architecture.hooksDirectory}/ or ${architecture.storesDirectory}/.`,
+        `Keep canonical UI, Connector, Hook, Store, Logic, API and Types files at the owner root. Put JavaScript modules directly in js/. Child owners belong only in ${architecture.slotsDirectory}/ or ${architecture.partsDirectory}/. Expanded capability files belong only one level deep in ${architecture.hooksDirectory}/ or ${architecture.storesDirectory}/.`,
       ),
     );
   }
@@ -1009,6 +1030,7 @@ function forbiddenUiModule(
 ): 'store' | 'hook' | 'connector' | 'logic' | 'api' | null {
   const normalized = normalizePath(targetFileName);
   const file = baseName(normalized);
+  if (/\/js\/[^/]+\.m?js$/.test(normalized)) return 'logic';
   if (file.endsWith(architecture.storeSuffix) || /\.store(?:\.(?:ts|tsx))?$/.test(file)) {
     return 'store';
   }
