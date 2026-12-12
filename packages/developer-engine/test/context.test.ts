@@ -96,3 +96,45 @@ it('resolves an owned React file by path and detects stale browser sources', asy
     await rm(root, { recursive: true, force: true });
   }
 });
+
+it('links a browser level to its test, assets and next level while keeping network details out', async () => {
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'level-context-')));
+  try {
+    await mkdir(join(root, 'public/src'), { recursive: true });
+    await mkdir(join(root, 'public/assets'));
+    await mkdir(join(root, 'tests'));
+    await writeFile(join(root, 'srijika.browser.json'), '{"version":1,"levels":"grid-v1"}');
+    await writeFile(
+      join(root, 'public/index.html'),
+      '<script type="module" src="./src/main.js"></script>',
+    );
+    await writeFile(
+      join(root, 'public/src/main.js'),
+      "fetch('https://private.invalid/order');fetch('data:text/plain,private');fetch('/catalog?page=private');",
+    );
+    await writeFile(join(root, 'public/assets/map.json'), '{}');
+    await writeFile(join(root, 'tests/harbor.test.js'), 'export const test=true;');
+    const layout = { start: 0, goal: 4, lights: [1], walls: [] };
+    await writeFile(
+      join(root, 'public/levels.json'),
+      JSON.stringify(
+        [
+          { ...layout, id: 'harbor', next: 'shore', assets: ['assets/map.json'] },
+          { ...layout, id: 'shore', next: null },
+        ],
+        null,
+        2,
+      ),
+    );
+    const { graph } = await loadProjectImpact(root);
+    expect(JSON.stringify(graph)).not.toContain('private');
+    const page = focusImpact(graph, 'level:harbor');
+    expect(page.target.location.file).toBe('public/levels.json');
+    expect(page.tests).toContain('file/tests/harbor.test.js');
+    expect(page.items.map((i) => i.node.id)).toEqual(
+      expect.arrayContaining(['level:shore', 'file/public/assets/map.json']),
+    );
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

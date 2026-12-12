@@ -20,7 +20,7 @@ async function browserImpact(root: string, part: ImpactPart, hashes: string[]) {
   hashes.push(report.revision);
   const files = new Map<string, ImpactNode>();
   function node(name: string, file: string, line: number) {
-    const remote = /^(?:request:)?(?:https?:|\/\/)/.test(name);
+    const remote = /^(?:request:)?(?:[a-z][a-z0-9+.-]*:\/\/|\/\/|data:|blob:)/i.test(name);
     const virtual = remote || /^(?:npm|request|level|event):/.test(name);
     const id = remote
       ? 'external/' + digest(name).slice(0, 16)

@@ -76,7 +76,8 @@ export async function declaredImpact(
     conf.nodes.length + conf.edges.length > 2048
   )
     throw new Error('Invalid connections manifest.');
-  const sources = new Map<string, string>();
+  const lineCounts = new Map<string, number>();
+  let remaining = 32 * 1024 * 1024;
   async function where(path: string, line: number) {
     if (
       typeof path !== 'string' ||
@@ -87,17 +88,19 @@ export async function declaredImpact(
       line < 1
     )
       throw new Error('Invalid connection source.');
-    let source = sources.get(path);
-    if (source === undefined) {
-      source = (await fs.readText(path, 512 * 1024)).source;
-      sources.set(path, source);
+    let lines = lineCounts.get(path);
+    if (lines === undefined) {
+      const { source, size } = await fs.readText(path, Math.min(remaining, 512 * 1024));
+      remaining -= size;
+      lines = source.split('\n').length;
+      lineCounts.set(path, lines);
       hashes.push(path + ':' + digest(source));
     }
-    if (line > source.split('\n').length) throw new Error('Connection line outside source.');
+    if (line > lines) throw new Error('Connection line outside source.');
     return sourceAt(path, line);
   }
   hashes.push(file + ':' + digest(body));
-  const ids = new Set<string>();
+  const ids = new Set(part.nodes.map((node) => node.id));
   for (const n of conf.nodes) {
     if (
       !allowedKinds.has(n.kind) ||
@@ -186,6 +189,7 @@ export async function loadBackendImpact(start: string, index = new BackendImpact
   let previous: DatabaseSchema = {};
   for (const migration of await readMigrations(root)) {
     hashes.push(migration.checksum);
+    if (migration.sqlite) hashes.push(migration.sqlite.checksum);
     const loc = sourceAt(prefix + 'migrations/srijika/' + migration.id + '/schema.json');
     const id = 'migration/' + migration.id;
     part.nodes.push({ id, kind: 'migration', label: migration.id, location: loc });
