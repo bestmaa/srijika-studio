@@ -128,29 +128,39 @@ export async function checkBrowser(parsed: ParsedArguments, root: string) {
     return report.diagnostics.length ? 1 : 0;
   };
   if (!booleanOption(parsed, 'watch')) return scan();
-  await scan();
   await new Promise<void>((done, reject) => {
     let timer: NodeJS.Timeout | undefined;
+    let stopped = false;
     const watcher = watch(fs.root, { recursive: true }, (_, path) => {
       if (path && (path.startsWith('node_modules') || path.startsWith('.git/'))) return;
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
-        void scan().catch((error: unknown) => console.error(String(error)));
+        pending = pending
+          .then(async () => {
+            if (!stopped) await scan();
+          })
+          .catch((error: unknown) => console.error(String(error)));
       }, 90);
     });
     function stop() {
+      stopped = true;
       if (timer) clearTimeout(timer);
       watcher.close();
       process.off('SIGTERM', stop);
       process.off('SIGINT', stop);
       done();
     }
-    watcher.once('error', (error) => {
-      reject(error);
+    function fail(error: unknown) {
+      reject(error instanceof Error ? error : new Error(String(error)));
       stop();
-    });
+    }
+    watcher.once('error', fail);
     process.once('SIGTERM', stop);
     process.once('SIGINT', stop);
+    // Subscribe before publishing the first report and keep each subsequent report in order.
+    let pending = scan()
+      .then(() => undefined)
+      .catch(fail);
   });
   return 0;
 }

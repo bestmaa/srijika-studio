@@ -172,7 +172,9 @@ async function scene(page: Page, source: boolean) {
 async function play(page: Page, source: boolean) {
   const menu = page.locator('#level');
   const status = page.locator('#status');
+  const ready = () => menu.locator('option[value="harbor"]').waitFor({ state: 'attached' });
   await page.locator('canvas').waitFor();
+  await ready();
   assert.equal(await menu.inputValue(), 'harbor');
   await page.keyboard.press('ArrowUp');
   await page.locator('#restart').click();
@@ -188,7 +190,7 @@ async function play(page: Page, source: boolean) {
   assert.equal(await status.innerText(), 'Trail complete!');
   assert.equal(await menu.inputValue(), 'twilight');
   await page.reload();
-  await page.locator('canvas').waitFor();
+  await ready();
   assert.equal(await page.locator('option:enabled').count(), 3);
   await menu.selectOption('summit');
   assert.equal(await menu.inputValue(), 'summit');
@@ -196,7 +198,7 @@ async function play(page: Page, source: boolean) {
     localStorage.setItem('trail:' + location.pathname, JSON.stringify(['prior-summit', 'unknown'])),
   );
   await page.reload();
-  await page.locator('canvas').waitFor();
+  await ready();
   assert.deepEqual(await page.locator('option:enabled').allTextContents(), ['harbor', 'summit']);
   await page.route('**/assets/harbor.json', (route) => route.abort());
   await page.reload();
