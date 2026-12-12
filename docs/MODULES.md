@@ -38,6 +38,25 @@ import { modules } from './src/shared/modules/index.ts';
 export default { authenticate, policies, modules };
 ```
 
+### Match the preview runtime and types
+
+A workspace generated with the 0.9.1 version pin installs the released
+`@srijika/cli/backend` declarations. They lack the `modules` property, so a
+server using `satisfies RuntimeBindings` can report TS2353. During the preview,
+copy `packages/cli/dist/backend.d.ts` from the same source build into
+`apps/api/backend.d.ts`. In `apps/api/srijika.server.ts` replace the existing
+type import with the local one.
+
+```ts
+import type { RuntimeBindings } from './backend.d.ts';
+```
+
+Run the matching built CLI from `apps/api` for setup and serving. The 0.9.1
+workspace dev script still invokes the released CLI, which does not mount
+the module routes. After upgrading to a package that supports modules, restore
+the import from `@srijika/cli/backend` and remove the temporary declaration.
+Keep the module registration in the server.
+
 The module router has its own identity provider. Installing a module never
 grants access to an existing resource. The default module handler runs in
 a single transaction. A failed response rolls back the writes. PostgreSQL
