@@ -93,6 +93,8 @@ export const SRIJIKA_CLI_VERSION = '0.9.1';
 
 const HELP = `Srijika CLI ${SRIJIKA_CLI_VERSION}
 
+Guide: https://srijika.com/docs/code-first-plan/
+
 Usage:
   srijika backend inspect [directory] [--search term]
   srijika backend impact [directory] --node id [--direction upstream|downstream]

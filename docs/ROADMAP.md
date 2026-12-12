@@ -2,6 +2,10 @@
 
 See [the code-first implementation tracker](https://github.com/bestmaa/srijika-studio/issues/77) and the [browser project guide](../apps/portal/src/content/docs/docs/browser-games.mdx) for the current CLI, backend and game development work.
 
+[Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
+
+These guides distinguish the repository preview from the published 0.9.1 commands. Check the local CLI help before adopting a new workflow.
+
 ## Current — code-first UI foundation
 
 Implemented in the repository:

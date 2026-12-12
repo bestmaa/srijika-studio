@@ -2,6 +2,10 @@
 
 The Srijika CLI is the fast, scriptable adapter for the same Feature → Slot → Part contract used by Studio and the VS Code extension.
 
+[Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
+
+These guides distinguish the repository preview from the published 0.9.1 commands. Check the local CLI help before adopting a new workflow.
+
 ## Create an API
 
 ```sh
