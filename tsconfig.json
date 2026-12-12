@@ -3,5 +3,11 @@
   "compilerOptions": {
     "types": ["node", "vitest/globals"]
   },
-  "include": ["tests/**/*.ts", "tests/**/*.tsx", "playwright*.ts", "vitest.config.mts"]
+  "include": [
+    "apps/studio/src/vite-env.d.ts",
+    "tests/**/*.ts",
+    "tests/**/*.tsx",
+    "playwright*.ts",
+    "vitest.config.mts"
+  ]
 }

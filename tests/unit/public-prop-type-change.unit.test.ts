@@ -12,7 +12,7 @@ import { applyCommand, DocumentHistory } from '@srijika/document-engine';
 function publicProp(
   name: string,
   valueType: ValueType,
-  options: { defaultValue?: PublicProp['defaultValue']; valueShape?: ValueShape } = {},
+  options: Pick<PublicProp, 'defaultValue' | 'valueShape'> = {},
 ): PublicProp {
   return {
     symbolId: `prop_${name}`,

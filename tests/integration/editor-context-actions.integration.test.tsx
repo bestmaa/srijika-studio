@@ -374,7 +374,7 @@ describe('editor contextual actions', () => {
 
     anchor.setAttribute('data-srijika-node', rootId);
     rerender(<CanvasSelectionToolbar surfaceRoot={surfaceRoot} nodeId={rootId} />);
-    expect(screen.getByRole('button', { name: 'Move Home Page', exact: true })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Move Home Page' })).toBeDisabled();
     const directionGroup = screen.getByRole('group', { name: 'Move Home Page by direction' });
     expect(
       within(directionGroup).getByRole('button', { name: 'Move Home Page up' }),

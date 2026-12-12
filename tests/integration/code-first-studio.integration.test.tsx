@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CodeFirstStudio } from '../../apps/studio/src/components/code-first/CodeFirstStudio';
+import type { CodeProjectArchitectureAnalysis } from '../../apps/studio/src/lib/architecture-diagnostics';
 import { useCodeProjectStore } from '../../apps/studio/src/store/code-project-store';
 import { useProjectSessionStore } from '../../apps/studio/src/store/project-session-store';
 import { useStudioStore } from '../../apps/studio/src/store/studio-store';
@@ -160,17 +161,17 @@ export function WelcomeUI(props: WelcomeUIProps) {
   it('shows deterministic architecture recommendations without marking the contract invalid', async () => {
     const user = userEvent.setup();
     const recommendation = {
-      id: 'SRIJIKA-ARCH-RECOMMEND-LOGIC' as const,
-      kind: 'maintainability' as const,
+      id: 'SRIJIKA-ARCH-RECOMMEND-LOGIC',
+      kind: 'maintainability',
       owner: 'Report',
-      ownerKind: 'feature' as const,
-      from: 'connector' as const,
-      currentTarget: 'api' as const,
-      recommendedTarget: 'logic' as const,
+      ownerKind: 'feature',
+      from: 'connector',
+      currentTarget: 'api',
+      recommendedTarget: 'logic',
       message: 'Add Logic before this growing API adapter.',
       suggestedFileName: 'report.logic.ts',
-      evidence: { metric: 'logical-lines' as const, value: 40, threshold: 40 },
-    };
+      evidence: { metric: 'endpoint-calls', value: 2, threshold: 2 },
+    } satisfies CodeProjectArchitectureAnalysis['recommendations'][number];
     act(() => {
       useProjectSessionStore.getState().attachProject({
         rootPath: '/projects/demo',
@@ -855,7 +856,7 @@ export function FeatureCardUI(props: FeatureCardUIProps) {
 
     expect(
       [...document.querySelectorAll<HTMLElement>('[data-navigator-panel]')].map(
-        (panel) => panel.dataset.navigatorPanel,
+        (panel) => panel.dataset['navigatorPanel'],
       ),
     ).toEqual(['components', 'nodes', 'project']);
     expect(window.localStorage.getItem('srijika-studio:navigator-order:v1')).toBe(

@@ -92,7 +92,9 @@ describe('SrijikaBridgeClient', () => {
   });
 
   it('authenticates a loopback RPC call without putting the token in its JSON body', async () => {
-    const observed: { authorization?: string; body?: unknown } = {};
+    const observed: { authorization: string | undefined; body?: unknown } = {
+      authorization: undefined,
+    };
     const { endpoint } = await listen((request, response) => {
       observed.authorization = request.headers.authorization;
       if (request.method === 'GET') {
@@ -156,7 +158,7 @@ describe('SrijikaBridgeClient', () => {
     });
 
     await expect(client.call('srijika.getCapabilities')).rejects.toEqual(
-      expect.objectContaining<SrijikaBridgeError>({
+      expect.objectContaining<Pick<SrijikaBridgeError, 'code' | 'retryable'>>({
         code: 'studio_not_running',
         retryable: true,
       }),
