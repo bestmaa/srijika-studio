@@ -91,3 +91,17 @@ Inspect failures with `docker compose logs postgres migrate web`. Stop services
 without deleting data using `docker compose down`. The `--volumes` flag destroys
 the local database and media volumes and is only appropriate for disposable test
 stacks.
+
+### Diagnose readiness before teardown
+
+Compose waits for the PostgreSQL TCP listener. The migration container runs the
+checked-in TypeScript migration list, verifies every history entry, reads posts
+and reports completion after closing the database. Register each migration in
+`src/migrations/index.ts`. Empty output or a missing verification line fails
+startup even when a child exits successfully. Inspect the migration service
+before retrying. Never remove the database volume to retry a failed startup.
+
+The smoke test reports the last web probe times and exit codes before cleanup.
+HTTP 503 means the database-backed read failed. A timeout means the request
+did not finish within three seconds. A failed fetch can indicate that the
+listener has not started. Check service logs before restarting the stack.
