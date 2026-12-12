@@ -11,6 +11,8 @@ Create a [service workspace](BACKEND_WORKSPACE.md) with `--apps admin`. Plan and
 
 ## Browse resources and records
 
+New workspaces created with `--apps admin` include Srijika Studio branding. Each operator sees the resources and actions allowed by your API.
+
 ![Resource directory with editable and read-only resources](../apps/portal/public/admin-overview.png)
 
 Press **/** on Overview to focus resource search. Type a name, filter by access or switch between grid and list. Counts reflect the resources and fields available to the current account. Editable means at least one action is available. The API checks each record and action separately.

@@ -174,11 +174,12 @@ aside {
   color: #bfcbdb;
   padding: 0 15px;
 }
+.narrow-label {display:none}
 .brand {
   display: flex;
   align-items: center;
   gap: 11px;
-  font-size: 22px;
+  font-size: 20px;
   letter-spacing: -0.7px;
   font-weight: 700;
   color: white;
@@ -743,6 +744,7 @@ dt {
   width: min(92%, 420px);
   padding: 32px;
 }
+.auth .mark {margin-right:10px}
 .auth h1 {
   margin-top: 20px;
   font-size: 25px;
@@ -775,6 +777,8 @@ dt {
   }
 }
 @media (max-width: 980px) {
+  .wide-label {display:none}
+  .narrow-label {display:inline}
   aside,
   .desktop {
     display: none;

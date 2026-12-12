@@ -174,7 +174,7 @@ export default async function Admin({ params, searchParams }) {
   if (!resources)
     return (
       <main className="auth">
-        <Mark />
+        <Mark /><strong>Srijika Studio</strong>
         <h1>{authenticated ? 'Access denied' : 'Administration sign-in'}</h1>
         <FeedbackForm action={login} label="Sign in">
           <label>
@@ -199,14 +199,14 @@ export default async function Admin({ params, searchParams }) {
   if (resource && !spec)
     return (
       <main className="auth">
-        <Mark />
+        <Mark /><strong>Srijika Studio</strong>
         <h1>Access denied</h1>
       </main>
     );
   if (id && !spec?.read)
     return (
       <main className="auth">
-        <Mark />
+        <Mark /><strong>Srijika Studio</strong>
         <h1>Access denied</h1>
       </main>
     );
@@ -219,7 +219,7 @@ export default async function Admin({ params, searchParams }) {
       if (e.status === 403)
         return (
           <main className="auth">
-            <Mark />
+            <Mark /><strong>Srijika Studio</strong>
             <h1>Access denied</h1>
           </main>
         );
@@ -308,7 +308,7 @@ export default async function Admin({ params, searchParams }) {
 }
 `,
   'app/layout.jsx': String.raw`import './admin.css';
-export const metadata = { title: 'Srijika · Administration' };
+export const metadata = { title: 'Srijika Studio · Administration' };
 export default function Layout({ children }) {
   return (
     <html lang="en">

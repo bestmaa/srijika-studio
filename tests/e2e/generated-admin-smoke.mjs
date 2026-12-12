@@ -96,6 +96,8 @@ try {
   });
   const page = await staff.newPage();
   await page.goto(web + mount);
+  await expect(page).toHaveTitle('Srijika Studio · Administration');
+  await expect(page.locator('aside .brand')).toHaveText('Srijika Studio');
   const search = page.getByRole('searchbox', { name: 'Search resources' });
   await search.fill('nothing-here');
   await expect(page.getByText('No matching resources')).toBeVisible();
@@ -175,6 +177,7 @@ try {
   );
   await read.getByRole('button', { name: 'Open menu' }).click();
   await expect(read.getByRole('dialog')).toBeVisible();
+  await expect(read.locator('dialog .brand')).toHaveText('Srijika Studio');
   await read.keyboard.press('Escape');
   await read.getByText('Filters & sorting').click();
   await read.getByRole('textbox', { name: 'Filter by Note' }).fill('Missing order');

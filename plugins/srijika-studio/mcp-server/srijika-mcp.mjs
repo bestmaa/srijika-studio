@@ -267238,7 +267238,7 @@ export default function Workspace({
       <div className="rail">
         <div className="brand">
           <Mark />
-          Srijika
+          Srijika Studio
           <button
             className="close"
             aria-label="Close menu"
@@ -267322,7 +267322,7 @@ export default function Workspace({
           >
             <Symbol name="panel" />
           </button>
-          <Link href="/">Administration</Link>
+          <Link href="/"><span className="wide-label">Administration</span><span className="narrow-label">Srijika Studio</span></Link>
           <Symbol name="next" size={14} />
           <strong>
             {graph ? 'Connections' : resource ? title(resource) : 'Overview'}
@@ -267805,11 +267805,12 @@ aside {
   color: #bfcbdb;
   padding: 0 15px;
 }
+.narrow-label {display:none}
 .brand {
   display: flex;
   align-items: center;
   gap: 11px;
-  font-size: 22px;
+  font-size: 20px;
   letter-spacing: -0.7px;
   font-weight: 700;
   color: white;
@@ -268374,6 +268375,7 @@ dt {
   width: min(92%, 420px);
   padding: 32px;
 }
+.auth .mark {margin-right:10px}
 .auth h1 {
   margin-top: 20px;
   font-size: 25px;
@@ -268406,6 +268408,8 @@ dt {
   }
 }
 @media (max-width: 980px) {
+  .wide-label {display:none}
+  .narrow-label {display:inline}
   aside,
   .desktop {
     display: none;
@@ -268918,7 +268922,7 @@ export default async function Admin({ params, searchParams }) {
   if (!resources)
     return (
       <main className="auth">
-        <Mark />
+        <Mark /><strong>Srijika Studio</strong>
         <h1>{authenticated ? 'Access denied' : 'Administration sign-in'}</h1>
         <FeedbackForm action={login} label="Sign in">
           <label>
@@ -268943,14 +268947,14 @@ export default async function Admin({ params, searchParams }) {
   if (resource && !spec)
     return (
       <main className="auth">
-        <Mark />
+        <Mark /><strong>Srijika Studio</strong>
         <h1>Access denied</h1>
       </main>
     );
   if (id && !spec?.read)
     return (
       <main className="auth">
-        <Mark />
+        <Mark /><strong>Srijika Studio</strong>
         <h1>Access denied</h1>
       </main>
     );
@@ -268963,7 +268967,7 @@ export default async function Admin({ params, searchParams }) {
       if (e.status === 403)
         return (
           <main className="auth">
-            <Mark />
+            <Mark /><strong>Srijika Studio</strong>
             <h1>Access denied</h1>
           </main>
         );
@@ -269052,7 +269056,7 @@ export default async function Admin({ params, searchParams }) {
 }
 `,
   "app/layout.jsx": String.raw`import './admin.css';
-export const metadata = { title: 'Srijika · Administration' };
+export const metadata = { title: 'Srijika Studio · Administration' };
 export default function Layout({ children }) {
   return (
     <html lang="en">

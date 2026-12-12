@@ -38,7 +38,7 @@ export default function Workspace({
       <div className="rail">
         <div className="brand">
           <Mark />
-          Srijika
+          Srijika Studio
           <button
             className="close"
             aria-label="Close menu"
@@ -122,7 +122,7 @@ export default function Workspace({
           >
             <Symbol name="panel" />
           </button>
-          <Link href="/">Administration</Link>
+          <Link href="/"><span className="wide-label">Administration</span><span className="narrow-label">Srijika Studio</span></Link>
           <Symbol name="next" size={14} />
           <strong>
             {graph ? 'Connections' : resource ? title(resource) : 'Overview'}
