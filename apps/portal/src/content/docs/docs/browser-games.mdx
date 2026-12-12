@@ -120,10 +120,12 @@ body bytes, transferred bytes including browser-reported overhead, and
 direct runtime package count. Favicon and later user interactions are excluded.
 These sample values are for the preview fixtures with an empty cache.
 
-| Starter | Delivery | Requests | Body bytes | Transfer bytes | Runtime packages |
-| ------- | -------- | -------: | ---------: | -------------: | ---------------: |
-| Vanilla | Static   |        4 |      3,277 |          4,477 |                0 |
-| Vanilla | Bundled  |        3 |      2,832 |          3,732 |                0 |
+| Starter  | Delivery | Requests | Body bytes | Transfer bytes | Runtime packages |
+| -------- | -------- | -------: | ---------: | -------------: | ---------------: |
+| Vanilla  | Static   |        4 |      3,277 |          4,477 |                0 |
+| Vanilla  | Bundled  |        3 |      2,832 |          3,732 |                0 |
+| Three.js | Static   |        8 |    726,237 |        728,637 |                1 |
+| Three.js | Bundled  |        5 |    495,341 |        496,841 |                1 |
 
 Reproduce the report after building the repository CLI and installing Chromium
 with `pnpm exec playwright install chromium`.
@@ -302,6 +304,27 @@ reduced motion, pauses while hidden and caps the pixel ratio at two.
 A browser without WebGL 2 shows a fallback. When adding new geometry, materials
 or textures, [dispose of their resources](https://threejs.org/manual/en/cleanup.html)
 when leaving the scene.
+
+The static import map in `public/index.html` points to the local Three.js
+renderer and orbit controls. Select **Enable orbit** to load the controls
+on demand. Drag the mesh to change the camera angle, then select **Disable
+orbit** to release the controls. The **Pause** button stops automatic rotation
+independently of the camera. The bundled build uses package resolution for
+these imports and serves the optional control from a separate chunk.
+
+In `public/src/features/sculpture/`, `view.js` returns a disposal function.
+It detaches the controls from `orbit.js`, disconnects resize and visibility
+observers, stops the render loop and releases the GPU context. Call it before
+mounting a replacement scene. The geometry is procedural. Preserve Three.js's
+copied license and the licenses of any additional models or textures.
+
+To drive the scene from a separate API, reuse the list adapter from the
+Vanilla example in `public/src/shared/items/list.js`. Fetch before calling
+`mount`, validate the rows, and pass their values as parameters. To compare
+startup sizes, create a second project with
+`srijika create orbit-small --template three --bundle`. Run `npm install` and
+`npm run build` in that directory. Compare the two Network panels with the
+cache disabled and before enabling the controls.
 
 ## Play Lumen Trail
 

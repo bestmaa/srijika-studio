@@ -372,3 +372,20 @@ it.each(['vanilla', 'three', 'phaser'])(
     });
   },
 );
+
+it('resolves the local Three.js import map and defers the optional controls', () => {
+  const files = new Map(Object.entries(browserFiles('three')));
+  const config = parseProfile(files.get('srijika.browser.json') ?? '');
+  const report = validate(files, config);
+  expect(report.diagnostics).toEqual([]);
+  expect(report.imports['public/src/features/sculpture/view.js']).toContain(
+    'public/vendor/three.module.min.js',
+  );
+  expect(report.imports['public/src/features/sculpture/orbit.js']).toContain(
+    'public/vendor/OrbitControls.js',
+  );
+  expect(files.get('public/src/features/sculpture/orbit.js')).toContain(
+    "await import('three/addons/",
+  );
+  expect(files.get('public/index.html')).not.toContain('https://');
+});

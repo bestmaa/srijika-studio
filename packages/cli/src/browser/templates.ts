@@ -17,9 +17,10 @@ try {
 } catch (error) {
   console.error(error);
   host.textContent = hint;
-  document.querySelector('button').hidden = true;
+  document.querySelector('#status').hidden = true;
 }`,
-  'public/src/features/sculpture/view.js': `import * as THREE from '../../../vendor/three.module.min.js';
+  'public/src/features/sculpture/view.js': `import * as THREE from 'three';
+import { orbit } from './orbit.js';
 import { animate } from './motion.js';
 
 export function mount(host) {
@@ -35,14 +36,42 @@ export function mount(host) {
   const light = new THREE.DirectionalLight(0xfff1ce, 3);
   light.position.set(3, 4, 5);
   scene.add(mesh, light, new THREE.HemisphereLight(0xaaccff, 0x7962e0, 1.8));
-  const stop = animate(host, renderer, mesh, () => renderer.render(scene, camera));
+  const render = () => renderer.render(scene, camera);
+  const stop = animate(host, renderer, mesh, render);
+  const detach = orbit(camera, renderer.domElement, render);
   return () => {
-    stop();
+    stop(); detach();
     mesh.geometry.dispose();
     mesh.material.dispose();
-    renderer.dispose();
+    renderer.dispose(); renderer.forceContextLoss();
     renderer.domElement.remove();
   };
+}`,
+  'public/src/features/sculpture/orbit.js': `export function orbit(camera, canvas, render) {
+  const button = document.querySelector('#orbit');
+  let controls, closed = false;
+  function clear() {
+    controls?.removeEventListener('change', render);
+    controls?.dispose();
+    controls = undefined;
+    button.textContent = 'Enable orbit';
+    button.setAttribute('aria-pressed', 'false');
+  }
+  button.onclick = async () => {
+    if (controls) return clear();
+    button.disabled = true;
+    try {
+      const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+      if (closed) return;
+      controls = new OrbitControls(camera, canvas);
+      controls.addEventListener('change', render);
+      button.textContent = 'Disable orbit';
+      button.setAttribute('aria-pressed', 'true');
+    } catch {
+      button.textContent = 'Retry orbit';
+    } finally { if (!closed) button.disabled = false; }
+  };
+  return () => { closed = true; clear(); button.disabled = false; button.onclick = null; };
 }`,
   'public/src/features/sculpture/motion.js': `export function animate(host, renderer, mesh, render) {
   const button = document.querySelector('button');
@@ -157,7 +186,7 @@ export function browserFiles(kind: Template, bundled = false) {
   const panel = game
     ? gamePanel
     : three
-      ? '<div id="stage"></div><p id="status"><button type="button">Pause</button></p>'
+      ? '<div id="stage"></div><p id="status"><button type="button">Pause</button> <button id="orbit" type="button" aria-pressed="false">Enable orbit</button></p>'
       : '<output>·</output><button type="button">Add a light</button>';
   const files: Record<string, string> = {
     'srijika.browser.json': JSON.stringify(
@@ -180,7 +209,7 @@ export function browserFiles(kind: Template, bundled = false) {
 <p>${intro}</p>
 ${panel}
 </main>
-${game ? '<script src="./vendor/phaser.min.js"></script>' : ''}
+${three ? '<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js"}}</script>' : ''}${game ? '<script src="./vendor/phaser.min.js"></script>' : ''}
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>`,
@@ -223,14 +252,20 @@ ${game ? '<script src="./vendor/phaser.min.js"></script>' : ''}
       2,
     );
     if (bundled)
-      files['tools/build.mjs'] = `import { cp } from 'node:fs/promises';
+      files['tools/build.mjs'] = `import { cp, readFile, writeFile } from 'node:fs/promises';
 import { build } from 'esbuild';
 ${kind !== 'vanilla' ? "import './vendor.mjs';" : ''}
 await cp('public', 'dist', {
   recursive: true,
   filter: file => !/\\.m?js$/i.test(file) || file.endsWith('phaser.min.js')
 });
-await build({
+${
+  three
+    ? `const html = await readFile('public/index.html', 'utf8');
+await writeFile('dist/index.html', html.replace(/<script type="importmap">.*?<\\/script>/, ''));
+`
+    : ''
+}await build({
   entryPoints: ['public/src/main.js'],
   outdir: 'dist/src',
   bundle: true,
