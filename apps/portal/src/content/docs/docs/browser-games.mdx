@@ -121,7 +121,8 @@ import { Vector3 } from '@babylonjs/core/Maths/math.vector.js';
 
 /** @param {number} count */
 export function label(count) {
-  return new Vector3(count, 0, 0).length() + ' updates';
+  const size = new Vector3(count, 0, 0).length();
+  return size + (size === 1 ? ' update' : ' updates');
 }
 ```
 
@@ -281,6 +282,15 @@ An editor can still save a draft. The limit is enforced at validation time.
 Use `srijika check . --watch` while editing. A regular JSON check lists
 imports and reports `ui: null` because browser templates have no TSX visual
 surface. Existing React and backend projects keep their own checks.
+
+## Recover a missing dependency
+
+If a scene or game reports missing modules, run `npm install` and
+`npm run vendor` in the starter directory, then reload. A game with no
+level data disables its controls. Check that `public/levels.json` is present
+and served from the same directory as `index.html`. Run `srijika check .`
+before publishing. The checker accepts a fresh starter before its vendor
+files are installed. A browser smoke test verifies the deployed files.
 
 ## Deploy a static site
 

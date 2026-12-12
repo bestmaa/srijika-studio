@@ -1,15 +1,17 @@
 import { gameFiles, gamePanel } from './phaser.js';
 
 const threeFiles = {
-  'public/src/main.js': `import { mount } from './features/sculpture/view.js';
-
-const host = document.querySelector('#stage');
+  'public/src/main.js': `const host = document.querySelector('#stage');
+let hint = 'Scene modules missing. Run npm install and npm run vendor, then reload.';
 try {
+  const { mount } = await import('./features/sculpture/view.js');
+  hint = 'This scene needs a WebGL 2 browser.';
   const dispose = mount(host);
   addEventListener('pagehide', dispose, { once: true });
   addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
-} catch {
-  host.textContent = 'This scene needs a WebGL 2 browser.';
+} catch (error) {
+  console.error(error);
+  host.textContent = hint;
   document.querySelector('button').hidden = true;
 }`,
   'public/src/features/sculpture/view.js': `import * as THREE from '../../../vendor/three.module.min.js';

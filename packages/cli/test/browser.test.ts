@@ -215,3 +215,17 @@ it('reads previous starter markers and enables grid levels independently of the 
   expect(await runSrijikaCli(args)).toBe(0);
   expect(await runSrijikaCli(['check', root])).toBe(0);
 });
+
+it.each(['three', 'phaser'] as const)(
+  'tracks the deferred %s entry and catches a missing feature',
+  (kind) => {
+    const files = new Map(Object.entries(browserFiles(kind)));
+    const config = parseProfile(files.get('srijika.browser.json') ?? '');
+    const entry = validate(files, config).imports['public/src/main.js']?.[0] ?? '';
+    expect(entry).toMatch(/^public\/src\/features\//);
+    files.delete(entry);
+    expect(
+      validate(files, config).diagnostics.some((d) => d.message === 'Missing module ' + entry),
+    ).toBe(true);
+  },
+);

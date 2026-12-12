@@ -21,17 +21,28 @@ export const gameFiles = {
     null,
     2,
   ),
-  'public/src/main.js': `import { Trail } from './features/trail/scene.js';
-
-const response = await fetch('./levels.json');
-if (!response.ok) throw new Error('Cannot load levels.json');
-const levels = await response.json();
-new Phaser.Game({
-  type: Phaser.CANVAS, width: 600, height: 360, parent: 'stage',
-  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  backgroundColor: '#101b30', banner: false,
-  scene: new Trail(levels)
-});`,
+  'public/src/main.js': `let hint = 'Game engine missing. Run npm install and npm run vendor, then reload.';
+try {
+  if (!globalThis.Phaser) throw new Error(hint);
+  hint = 'Game files missing. Serve the full public folder over HTTP.';
+  const { Trail } = await import('./features/trail/scene.js');
+  hint = 'Check levels.json and run srijika check before serving the game.';
+  const response = await fetch('./levels.json');
+  if (!response.ok) throw new Error(hint);
+  const levels = await response.json();
+  if (!Array.isArray(levels) || !levels.length) throw new Error(hint);
+  hint = 'The game could not start. Check the browser console.';
+  new Phaser.Game({
+    type: Phaser.CANVAS, width: 600, height: 360, parent: 'stage',
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+    backgroundColor: '#101b30', banner: false,
+    scene: new Trail(levels)
+  });
+} catch (error) {
+  console.error(error);
+  document.querySelector('#status').textContent = hint;
+  for (const control of document.querySelectorAll('button, select')) control.disabled = true;
+}`,
   'public/src/features/trail/rules.js': `const directions = { ArrowLeft: -1, ArrowUp: -5, ArrowDown: 5, ArrowRight: 1 };
 
 export function move(state, key) {
