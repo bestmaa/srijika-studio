@@ -327,14 +327,65 @@ it('replaces and deletes unshared files, protects private content and cleans int
     )) as { useStore: (s: object) => void };
     const pending = new Set<string>();
     useStore({
-      write: async (key: string) => {
+      write: (key: string) => {
         pending.add(key);
-        throw new Error('interrupted');
+        return Promise.reject(new Error('interrupted'));
       },
-      delete: async (key: string) => pending.delete(key),
+      delete: (key: string) => Promise.resolve(pending.delete(key)),
     });
     expect((await send(command, owner, upload)).status).toBe(500);
     expect(pending.size).toBe(0);
+  } finally {
+    await api.close();
+  }
+}, 30000);
+
+it('delivers only committed notifications, deduplicates, applies preferences and bounds delivery retries', async () => {
+  const { api, send, call, root, server, owner, worker } = await start('notifications');
+  try {
+    const op = 'notifications/send',
+      inbox = 'notifications/inbox';
+    const data = { username: 'staff', event: 'ticket-1', order: '27', status: 'ready' };
+    const original = server.modules!;
+    server.modules = async (...args) => {
+      await original(...args);
+      return Response.json(null, { status: 409 });
+    };
+    expect((await send(op, owner, data)).status).toBe(409);
+    server.modules = original;
+    expect(await call(inbox, undefined, worker)).toEqual([]);
+    const item = await call(op, data);
+    expect(await call(op, data)).toEqual(item);
+    expect(await call(inbox, undefined, worker)).toEqual([
+      {
+        ...item,
+        created: expect.any(String) as unknown,
+        message: 'Order 27 is ready',
+        seen: false,
+      },
+    ]);
+    expect((await send('notifications/read', owner, item)).status).toBe(404);
+    await call('notifications/read', item, worker);
+    expect((await send('notifications/deliver', owner, {})).status).toBe(503);
+    const { useDelivery } = (await import(
+      pathToFileURL(join(root, 'src/shared/modules/notifications/worker.ts')).href
+    )) as { useDelivery: (f: () => Promise<void>) => void };
+    const fail = vi.fn().mockRejectedValue(new Error('provider unavailable'));
+    useDelivery(fail);
+    for (let i = 1; i <= 3; i++)
+      expect(await call('notifications/deliver', {})).toMatchObject({
+        attempts: i,
+        state: i === 3 ? 'failed' : 'queued',
+      });
+    expect(await call('notifications/deliver', {})).toEqual({ state: 'idle' });
+    const success = vi.fn().mockResolvedValue(undefined);
+    useDelivery(success);
+    await call('notifications/retry', item);
+    expect(await call('notifications/deliver', {})).toMatchObject({ state: 'sent' });
+    expect(success).toHaveBeenCalledTimes(1);
+    await call('notifications/preferences', { enabled: false }, worker);
+    expect(await call(op, { ...data, event: 'ticket-2' })).toEqual({ id: null });
+    expect(await call(inbox, undefined, worker)).toMatchObject([{ seen: true }]);
   } finally {
     await api.close();
   }

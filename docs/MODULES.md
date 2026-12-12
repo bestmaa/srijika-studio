@@ -177,3 +177,22 @@ Remove the same reference with `file-upload/detach`. All uses must be
 released before `file-upload/delete` with an id, or `file-upload/replace`
 with an id and new upload fields. Replacement keeps the id and retires
 the old object after commit.
+
+## Notifications
+
+`srijika add notifications` includes roles. With global `notifications.send`,
+POST `{"username":"sam","event":"ticket-27-ready","order":"27","status":"ready"}`
+to `notifications/send`. A recipient can preview the rendered message at
+`GET notifications/inbox`, POST the id to `notifications/read`, or POST
+`{"enabled":false}` to `notifications/preferences`. A repeated event for
+that recipient returns the existing ID. Use `enqueue` inside the caller's
+transaction to avoid sending rolled-back changes.
+
+External delivery is opt-in. Call `useDelivery` from the owned worker
+with an async provider accepting recipient ID, message and idempotency key.
+Use that key at the provider. With global `notifications.deliver`, issue
+`POST notifications/deliver` with an empty JSON object from a scheduled worker
+to process one queued message. Bound provider timeouts since the module
+transaction holds a lock. Back off between worker calls. A failure leaves
+the job queued until the third attempt. After repairing the provider, POST
+the returned job ID to `notifications/retry` to requeue a failed delivery.
