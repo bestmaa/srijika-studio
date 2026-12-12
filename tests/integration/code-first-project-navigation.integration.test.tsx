@@ -366,7 +366,7 @@ describe('code-first project navigation', () => {
     expect(
       useCodeProjectStore
         .getState()
-        .architectureDiagnostics.some((diagnostic) => diagnostic.code === 4120),
+        .architectureDiagnostics.some((diagnostic) => diagnostic.code === 'SRIJIKA4120'),
     ).toBe(false);
     const livePreview = await screen.findByTitle<HTMLIFrameElement>('Live Srijika project preview');
     window.dispatchEvent(

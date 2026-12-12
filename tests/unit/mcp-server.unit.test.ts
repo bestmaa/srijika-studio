@@ -1,5 +1,6 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { CallToolResultSchema } from '@modelcontextprotocol/sdk/types.js';
 import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -27,7 +28,11 @@ async function connectedClient(
   projectRoot?: string,
   reactMigrationService?: SrijikaReactMigrationCaller,
 ): Promise<Client> {
-  const server = createSrijikaMcpServer({ bridgeClient, projectRoot, reactMigrationService });
+  const server = createSrijikaMcpServer({
+    bridgeClient,
+    ...(projectRoot !== undefined && { projectRoot }),
+    ...(reactMigrationService !== undefined && { reactMigrationService }),
+  });
   const client = new Client({ name: 'srijika-mcp-test', version: '1.0.0' });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
@@ -1555,12 +1560,14 @@ describe('Srijika MCP server', () => {
         pixelRatio: 1,
       },
     });
-    expect(result.content[0]).toMatchObject({
+    const { content } = CallToolResultSchema.parse(result);
+    expect(content).toHaveLength(2);
+    expect(content[0]).toMatchObject({
       type: 'image',
       mimeType: 'image/png',
       data: 'cG5nLWJ5dGVz',
     });
-    expect(JSON.stringify(result.content[1])).not.toContain('cG5nLWJ5dGVz');
+    expect(JSON.stringify(content[1])).not.toContain('cG5nLWJ5dGVz');
     expect(result.structuredContent).toMatchObject({
       ok: true,
       result: {

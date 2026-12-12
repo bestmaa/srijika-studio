@@ -1,5 +1,6 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { CallToolResultSchema } from '@modelcontextprotocol/sdk/types.js';
 import { mkdtemp, realpath, rm, writeFile, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -38,7 +39,7 @@ it('uses one bounded inspection and reviewed edit across CLI and MCP', async () 
         '1',
       ]);
       expect(JSON.parse(String(output.mock.calls[0]?.[0]))).toEqual(
-        graph.structuredContent?.['result'],
+        CallToolResultSchema.parse(graph).structuredContent?.['result'],
       );
     } finally {
       output.mockRestore();
@@ -46,7 +47,7 @@ it('uses one bounded inspection and reviewed edit across CLI and MCP', async () 
     const change = { resource: 'orders', operation: 'delete', enabled: true, policy: 'editor' };
     const first = await planBackendEdit(root, change);
     const preview = await client.callTool({ name: 'srijika_backend_plan', arguments: { change } });
-    expect(preview.structuredContent?.['result']).toEqual(first);
+    expect(CallToolResultSchema.parse(preview).structuredContent?.['result']).toEqual(first);
     const config = join(root, 'apps/api/srijika.server.ts'),
       original = await readFile(config, 'utf8');
     const file = join(root, 'apps/api/src/features/orders/orders.resource.ts');

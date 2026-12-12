@@ -68,7 +68,9 @@ describe('repeat intelligence', () => {
 
     expect(first).toEqual(second);
     expect(first).toHaveLength(1);
-    expect(first[0]).toMatchObject({
+    const candidate = first[0];
+    if (!candidate) throw new Error('Expected a repeat candidate');
+    expect(candidate).toMatchObject({
       parentId: 'root',
       slot: 'children',
       startIndex: 0,
@@ -91,14 +93,14 @@ describe('repeat intelligence', () => {
     const detailed = buildRepetitionAnalysis(document, { includeValues: true });
     expect(detailed.candidates[0]?.fields[0]).toHaveProperty('values', ['Alpha', 'Beta', 'Gamma']);
     const reviewed = buildRepetitionAnalysis(document, {
-      candidateId: first[0]?.candidateId,
+      candidateId: candidate.candidateId,
       includeValues: true,
     });
     expect(reviewed).toMatchObject({
       revision: 0,
       totalCount: 1,
       returnedCount: 1,
-      candidates: [{ candidateId: first[0]?.candidateId }],
+      candidates: [{ candidateId: candidate.candidateId }],
     });
     expect(
       buildRepetitionAnalysis(document, {

@@ -31,6 +31,10 @@ function rpc(method: string, params: unknown = {}): Promise<unknown> {
   );
 }
 
+function rpcError(code: string): Pick<StudioBridgeRpcError, 'code'> {
+  return { code };
+}
+
 function resultRecord(value: unknown): Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new Error('Expected an RPC result object');
@@ -395,7 +399,7 @@ describe('Studio Codex bridge RPC dispatcher', () => {
           },
         ],
       }),
-    ).rejects.toMatchObject<StudioBridgeRpcError>({ code: 'invalid_params' });
+    ).rejects.toMatchObject(rpcError('invalid_params'));
     expect(useStudioStore.getState().document).toMatchObject({ revision: 0 });
     expect(useStudioStore.getState().document.nodes['must_not_commit']).toBeUndefined();
 
@@ -412,7 +416,7 @@ describe('Studio Codex bridge RPC dispatcher', () => {
           },
         ],
       }),
-    ).rejects.toMatchObject<StudioBridgeRpcError>({ code: 'invalid_params' });
+    ).rejects.toMatchObject(rpcError('invalid_params'));
     expect(useStudioStore.getState().document).toMatchObject({ revision: 0 });
     expect(useStudioStore.getState().document.nodes['also_must_not_commit']).toBeUndefined();
 
@@ -485,16 +489,14 @@ describe('Studio Codex bridge RPC dispatcher', () => {
   it('returns structured page and method errors', async () => {
     await expect(
       rpc(SRIJIKA_RPC_METHODS.getPageOutline, { pageId: 'missing_page' }),
-    ).rejects.toMatchObject<StudioBridgeRpcError>({ code: 'page_not_found' });
-    await expect(rpc('srijika.unknown')).rejects.toMatchObject<StudioBridgeRpcError>({
-      code: 'unsupported_method',
-    });
+    ).rejects.toMatchObject(rpcError('page_not_found'));
+    await expect(rpc('srijika.unknown')).rejects.toMatchObject(rpcError('unsupported_method'));
     await expect(
       rpc(SRIJIKA_RPC_METHODS.applyOperations, {
         expectedRevision: 0,
         operations: [{ kind: 'unsafeUnknownOperation' }],
       }),
-    ).rejects.toMatchObject<StudioBridgeRpcError>({ code: 'invalid_params' });
+    ).rejects.toMatchObject(rpcError('invalid_params'));
     expect(useStudioStore.getState().document.revision).toBe(0);
   });
 

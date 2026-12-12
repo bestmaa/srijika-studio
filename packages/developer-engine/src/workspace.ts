@@ -25,7 +25,7 @@ const WORKSPACE_SCAN_FILES = 512;
 const WORKSPACE_SCAN_ENTRIES = 65_536;
 const WORKSPACE_SCAN_DIRECTORIES = 8_192;
 const WORKSPACE_SCAN_DEPTH = 12;
-export const SRIJIKA_PACKAGE_VERSION = '0.9.1';
+export const SRIJIKA_PACKAGE_VERSION = '0.10.0';
 
 export type SrijikaWorkspaceFramework = 'vite' | 'next';
 

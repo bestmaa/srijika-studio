@@ -80,9 +80,9 @@ describe('preview controls', () => {
     });
     const root = document.nodes[document.rootNodeId];
     if (root?.kind !== 'element') throw new Error('Expected an element root');
-    root.slots.children = [text.id];
+    root.slots['children'] = [text.id];
     document.nodes[text.id] = text;
-    document.symbols.prop_label = {
+    document.symbols['prop_label'] = {
       id: 'prop_label',
       name: 'label',
       displayName: 'label',
@@ -160,7 +160,7 @@ describe('preview controls', () => {
     expect(stage).toHaveAttribute('data-preview-sizing', 'exact');
     expect(stage).toHaveAttribute('data-viewport-width', '1440');
     expect(stage).toHaveAttribute('data-viewport-height', '900');
-    expect(Number(stage.dataset.previewScale)).toBeCloseTo(expectedScale);
+    expect(Number(stage.dataset['previewScale'])).toBeCloseTo(expectedScale);
     expect(previewDocument).toHaveStyle({
       width: '1440px',
       height: '900px',

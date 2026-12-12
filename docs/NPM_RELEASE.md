@@ -11,7 +11,7 @@ All four packages are published on npm. Each package has its own Trusted
 Publisher configuration; existing package authentication does not establish
 access to a newly added package.
 
-The verified `srijika-native-0.9.1.tgz` artifact is also available on the
+The verified `srijika-native-0.10.0.tgz` artifact is also available on the
 matching GitHub Release.
 
 Users then create a project with:
@@ -79,13 +79,13 @@ four coordinated packages through the same `release-npm.yml` connection.
 Prepare and commit the coordinated version:
 
 ```bash
-pnpm release:version 0.9.1
+pnpm release:version 0.10.0
 pnpm install --lockfile-only
 pnpm release:build
 pnpm release:verify
 ```
 
-Merge that change, create tag `v0.9.1`, and publish a GitHub Release from the tag.
+Merge that change, create tag `v0.10.0`, and publish a GitHub Release from the tag.
 The workflow verifies the tag against all four package versions, runs the complete
 quality gate, builds exact tarballs, skips versions already present after a partial
 retry, and publishes with npm Trusted Publishing and provenance from this public

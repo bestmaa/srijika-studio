@@ -4,7 +4,7 @@ The Srijika CLI is the fast, scriptable adapter for the same Feature → Slot �
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
 
-These guides distinguish the repository preview from the published 0.9.1 commands. Check the local CLI help before adopting a new workflow.
+These guides cover 0.10.0 and upgrading from 0.9.1. Check the local CLI help before adopting a new workflow.
 
 ## Create an API
 
@@ -167,7 +167,7 @@ Node compatibility mode is the default. Bun turbo mode is optional and is select
 
 ## Static browser projects
 
-Use the repository build for this preview. Version 0.9.1 predates these commands.
+Use CLI 0.10.0 or later for these commands.
 The vanilla template needs only a static HTTP server. Three.js and Phaser use
 pinned local engine distributions. No template requires React or a bundler.
 

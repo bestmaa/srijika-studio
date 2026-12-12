@@ -7,7 +7,7 @@ Srijika Studio is a code-first React application studio. Restricted, typed sourc
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
 
-These guides distinguish the repository preview from the published 0.9.1 commands. Check the local CLI help before adopting a new workflow.
+These guides cover 0.10.0 and upgrading from 0.9.1. Check the local CLI help before adopting a new workflow.
 
 ## Build an API and optional dashboards
 

@@ -2,6 +2,12 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## 0.10.0 - 2026-12-12
+
+- Choose the check profile per workspace folder and inspect browser diagnostics.
+- Trace a change through dependencies and tests, then open the corresponding source.
+- Preview module files and migration plans before applying them with the CLI.
+
 ## 0.9.0 - 2026-12-11
 
 - Verify backend declarations and inspect connections in SQLite workspaces with the shared compiler.
