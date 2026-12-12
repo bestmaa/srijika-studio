@@ -71,6 +71,7 @@ import { writeSrijikaProject } from '@srijika/project-scaffold';
 import { browserConfig, checkBrowser, createBrowser, addLevel } from './browser/commands.js';
 import { runSetup } from './setup.js';
 import { runBackendTools } from './backend-tools.js';
+import { runContext } from './context.js';
 import { isModule, runModules } from './modules/index.js';
 import { addSrijikaStructure } from './add.js';
 import {
@@ -111,6 +112,8 @@ Usage:
                  [--react-query] [--no-install] [--no-vscode] [--no-extension] [--no-studio]
   srijika init [directory] [--name package-name] [--display-name "App Name"] [--react-query] [--install]
   srijika add feature <Name> [--hook] [--store] [--logic] [--api] [--types]
+  srijika context <selector> [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
+  srijika context --graph [--format markdown|json] [--project <root>] [--check <file>]
   srijika add <auth|roles|audit|settings|file-upload|notifications|reporting|inventory> [--project <root>] [--app <name>] [--ui <name>] [--dry-run] [--plan-id <hash>] [--json]
   srijika add slot <Name> --in <feature-folder> [optional capability flags]
   srijika add part <Name> --in <slot-folder> [optional capability flags]
@@ -1357,6 +1360,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runCreate(parsed);
     case 'init':
       return runInit(parsed);
+    case 'context':
+      return runContext(parsed);
     case 'add':
       if (isModule(parsed.positionals[0])) return runModules(parsed);
       if (parsed.positionals[0] === 'level') return addLevel(parsed);
