@@ -157,3 +157,26 @@ Use a public file reference for a managed logo. Avoid private storage URLs.
 POST `{"name":"theme"}` to `settings/reset` to reset just the theme.
 For an external owner policy, derive the owner flag from your verified
 identity callback.
+
+## Files
+
+`srijika add file-upload` uses roles. Set `SRIJIKA_FILE_ROOT` to a dedicated
+absolute path outside any static web root. Alternatively implement
+`ObjectStore` in the owned `file-upload/store.ts` and call `useStore` at
+server startup. Keep the bucket private. Use unique object keys and an
+idempotent delete. Configure a reconciliation job for orphaned objects if
+the process can exit between object storage and database commit.
+
+With global `files.write`, POST `{"mime":"text/plain","base64":"bWVudQ=="}`
+to `file-upload/upload`. A private text document requires global `files.read`
+to fetch `GET file-upload/content?id=<id>`. The module checks UTF-8 text or
+a PNG signature and a maximum of 512 KiB decoded. Add an image decoder for
+pixel-level validation. Only owners may set `published:true` for a PNG.
+Use that public content URL in a logo setting.
+
+Use `FileRef` to keep the returned id, type, size and publication flag.
+Register each use via `file-upload/attach` with `id` and a unique `reference`.
+Remove the same reference with `file-upload/detach`. All uses must be
+released before `file-upload/delete` with an id, or `file-upload/replace`
+with an id and new upload fields. Replacement keeps the id and retires
+the old object after commit.

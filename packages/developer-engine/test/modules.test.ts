@@ -1,3 +1,4 @@
+import { readdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { appendFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
@@ -285,5 +286,56 @@ it('keeps branding public, preferences private and changes owner-only', async ()
     ).toMatchObject({ data: { name: 'Juniper' } });
   } finally {
     await reopened.close();
+  }
+}, 30000);
+
+it('replaces and deletes unshared files, protects private content and cleans interrupted uploads', async () => {
+  const { api, root, call, owner, worker, send } = await start('file-upload');
+  const store = await temp();
+  vi.stubEnv('SRIJIKA_FILE_ROOT', store);
+  try {
+    const upload = { mime: 'text/plain', base64: Buffer.from('menu').toString('base64') };
+    const command = 'file-upload/upload';
+    expect((await send(command, worker, upload)).status).toBe(403);
+    expect((await send(command, owner, { ...upload, mime: 'image/png' })).status).toBe(415);
+    expect(
+      (await send(command, owner, { ...upload, base64: Buffer.alloc(524289).toString('base64') }))
+        .status,
+    ).toBe(413);
+    const item = await call<{ id: string }>(command, upload);
+    const { id } = item;
+    const query = 'file-upload/content?id=' + id;
+    expect((await send(query, worker)).status).toBe(403);
+    expect(await (await send(query, owner)).text()).toBe('menu');
+    await call('file-upload/attach', { id, reference: 'dish' });
+    await call('file-upload/attach', { id, reference: 'drink' });
+    await call('file-upload/detach', { id, reference: 'drink' });
+    expect((await send('file-upload/delete', owner, { id })).status).toBe(409);
+    expect((await send('file-upload/replace', owner, { ...upload, id })).status).toBe(409);
+    await call('file-upload/detach', { id, reference: 'dish' });
+    await call('file-upload/replace', {
+      ...upload,
+      id,
+      base64: Buffer.from('new').toString('base64'),
+    });
+    expect(await (await send(query, owner)).text()).toBe('new');
+    expect(await readdir(store)).toHaveLength(1);
+    await call('file-upload/delete', { id });
+    expect(await readdir(store)).toHaveLength(0);
+    const { useStore } = (await import(
+      pathToFileURL(join(root, 'src/shared/modules/file-upload/store.ts')).href
+    )) as { useStore: (s: object) => void };
+    const pending = new Set<string>();
+    useStore({
+      write: async (key: string) => {
+        pending.add(key);
+        throw new Error('interrupted');
+      },
+      delete: async (key: string) => pending.delete(key),
+    });
+    expect((await send(command, owner, upload)).status).toBe(500);
+    expect(pending.size).toBe(0);
+  } finally {
+    await api.close();
   }
 }, 30000);
