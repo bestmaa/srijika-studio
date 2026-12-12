@@ -254,3 +254,36 @@ it('records committed changes, excludes failed writes and payloads, scopes expor
     await api.close();
   }
 }, 30000);
+
+it('keeps branding public, preferences private and changes owner-only', async () => {
+  const { api, send, owner, worker, call, root, server } = await start('settings');
+  try {
+    const data = { name: 'name', value: 'Juniper' };
+    expect((await send('settings/save', worker, data)).status).toBe(403);
+    for (const [name, value] of [
+      ['theme', 'custom'],
+      ['font', 'unknown'],
+      ['logo', 'data:text/html'],
+      ['palette', '#fff'],
+    ])
+      expect((await send('settings/save', owner, { name, value })).status).toBe(400);
+    const initial = await call('settings/public', undefined, '');
+    expect(initial).toMatchObject({ palette: '#154f43', theme: 'light', font: 'system-ui' });
+    await call('settings/save', data);
+    await call('settings/save', { name: 'theme', value: 'dark' });
+    await call('settings/reset', { name: 'theme' });
+    const result = await call('settings/public', undefined, '');
+    expect(result).toMatchObject({ name: 'Juniper', theme: 'light' });
+    expect(result).not.toHaveProperty('navigation');
+  } finally {
+    await api.close();
+  }
+  const reopened = await createBackendHttpApp(root, (await inspectBackend(root)).model!, server);
+  try {
+    expect(
+      await (await reopened.app.request('/api/_modules/settings/public')).json(),
+    ).toMatchObject({ data: { name: 'Juniper' } });
+  } finally {
+    await reopened.close();
+  }
+}, 30000);

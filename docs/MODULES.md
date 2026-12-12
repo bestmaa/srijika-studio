@@ -131,3 +131,26 @@ event, subject or correlation to see the latest 1,000 matching rows.
 The export is a JSON download with the same allowlist. To retain only the
 last 90 days, review and back up the timeline, then POST `{"days":90}`
 to `audit/purge` with global `audit.purge`. This deletion is permanent.
+
+## Branding and settings
+
+`srijika add settings --app api --ui dashboard` adds a live preview at
+`/modules/settings` to an existing service workspace. Only owners can read
+the full list or save and reset individual fields. For a light page use dark
+text on white. Reserve the palette color for accents.
+
+```js
+const response = await fetch('/api/_modules/settings/public');
+if (!response.ok) throw new Error('Brand unavailable');
+const { data } = await response.json();
+document.title = data.name;
+document.documentElement.style.setProperty('--accent', data.palette);
+```
+
+The projection includes name, logo, palette, font and theme. Navigation is
+private. POST `{"name":"name","value":"Juniper"}` to `settings/save`.
+Set the logo to a same-origin public image path or a trusted HTTPS URL.
+Use a public file reference for a managed logo. Avoid private storage URLs.
+POST `{"name":"theme"}` to `settings/reset` to reset just the theme.
+For an external owner policy, derive the owner flag from your verified
+identity callback.
