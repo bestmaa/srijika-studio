@@ -111,6 +111,64 @@ async function vanilla(page: Page, source: boolean) {
   });
 }
 
+async function scene(page: Page, source: boolean) {
+  const canvas = page.locator('#stage canvas');
+  await canvas.waitFor();
+  assert((await canvas.screenshot()).length > 3000, 'Expected visible geometry.');
+  const rotate = page.getByRole('button', { name: 'Rotate' });
+  assert(await rotate.isVisible(), 'Reduced motion starts paused.');
+  await rotate.click();
+  await page.getByRole('button', { name: 'Pause' }).click();
+  const controls = page.locator('#orbit');
+  const loaded = () =>
+    page.evaluate(() =>
+      performance.getEntriesByType('resource').some((x) => x.name.includes('OrbitControls')),
+    );
+  assert.equal(await loaded(), false);
+  await controls.click();
+  await page.getByRole('button', { name: 'Disable orbit' }).waitFor();
+  assert(await loaded());
+  const box = await canvas.boundingBox();
+  assert(box);
+  const before = await canvas.screenshot();
+  await page.mouse.move(box.x + 100, box.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 220, box.y + 80, { steps: 4 });
+  await page.mouse.up();
+  assert(!before.equals(await canvas.screenshot()));
+  await controls.click();
+  await page.setViewportSize({ width: 960, height: 900 });
+  await page.waitForFunction(() => {
+    const element = document.querySelector('canvas');
+    return element && element.clientWidth > 400 && element.width === element.clientWidth * 2;
+  });
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
+  assert.equal(await canvas.count(), 0);
+  if (source) {
+    assert(
+      await page.evaluate(async () => {
+        const url = new URL('./src/features/sculpture/view.js', location.href).href;
+        const { mount } = (await import(url)) as { mount: (host: Element) => () => void };
+        const host = document.querySelector('#stage')!;
+        for (let i = 0; i < 3; i++) {
+          const stop = mount(host);
+          if (host.querySelectorAll('canvas').length !== 1) return false;
+          stop();
+          if (host.querySelector('canvas') || document.querySelector('button')?.onclick)
+            return false;
+        }
+        return true;
+      }),
+    );
+  }
+  await page.addInitScript(() =>
+    Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null }),
+  );
+  await page.reload();
+  await page.getByText('This scene needs a WebGL 2 browser.').waitFor();
+  assert.equal(await page.getByRole('button').count(), 0);
+}
+
 async function measure(page: Page) {
   return page.evaluate(() => {
     const files = [
@@ -134,7 +192,7 @@ try {
   const address = server.address();
   assert(address && typeof address === 'object');
   const origin = 'http://127.0.0.1:' + address.port;
-  for (const name of ['vanilla']) {
+  for (const name of ['vanilla', 'three']) {
     const project = join(root, name);
     run('create', project, '--template', name, '--bundle');
     run('check', project, '--code');
@@ -163,6 +221,7 @@ try {
       const page = await browser.newPage({
         viewport: { width: 390, height: 844 },
         reducedMotion: 'reduce',
+        deviceScaleFactor: name === 'three' ? 3 : 1,
       });
       const errors: string[] = [];
       page.on('pageerror', (error) => errors.push(error.message));
@@ -178,6 +237,7 @@ try {
         assert(sizes.bytes < 8000);
         await vanilla(page, folder === 'public');
       }
+      if (name === 'three') await scene(page, folder === 'public');
       assert.deepEqual(errors, []);
       await page.close();
     }
