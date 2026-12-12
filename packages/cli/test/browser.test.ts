@@ -309,6 +309,50 @@ it('keeps adjacent apps separate and rejects a nested project root', async () =>
   await expect(inspectBrowserProject(root)).rejects.toThrow(/Nested project/);
 });
 
+it('counts 27 to 29 lines consistently across line endings and reports the owner', () => {
+  const files = new Map(Object.entries(browserFiles('vanilla')));
+  const config = parseProfile('{"version":1}');
+  const file = 'public/src/features/light/slots/night/parts/star/star.mjs';
+  for (const lines of [27, 28, 29])
+    for (const newline of ['\n', '\r\n'])
+      for (const last of ['', newline]) {
+        files.set(
+          file,
+          Array.from({ length: lines }, (_, i) => (i % 2 === 0 ? '// one' : '')).join(newline) +
+            last,
+        );
+        const issues = validate(files, config).diagnostics;
+        if (lines === 29)
+          expect(issues).toEqual([
+            expect.objectContaining({
+              file,
+              line: 29,
+              owner: 'features/light/slots/night/parts/star',
+            }),
+          ]);
+        else expect(issues).toEqual([]);
+      }
+  files.set(file, "import '../../../../../lantern/lantern.js';");
+  expect(validate(files, config).diagnostics[0]?.message).toMatch(/Private owner/);
+});
+
+it('stops before the first write if a starter script grows beyond the limit', async () => {
+  const parent = await mkdtemp(join(tmpdir(), 'oversized-'));
+  roots.push(parent);
+  const root = join(parent, 'site');
+  const files = browserFiles('vanilla');
+  files['public/src/main.js'] = '// line\n'.repeat(29);
+  const stub = vi.spyOn(templates, 'browserFiles').mockReturnValueOnce(files);
+  try {
+    await expect(runSrijikaCli(['create', root, '--template', 'vanilla'])).rejects.toThrow(
+      /maximum 28/,
+    );
+    await expect(readFile(root)).rejects.toMatchObject({ code: 'ENOENT' });
+  } finally {
+    stub.mockRestore();
+  }
+});
+
 it.each(['vanilla', 'three', 'phaser'])(
   'generates an optional %s production build and keeps the source checked',
   async (kind) => {
