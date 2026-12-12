@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { appendFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
@@ -390,3 +391,88 @@ it('delivers only committed notifications, deduplicates, applies preferences and
     await api.close();
   }
 }, 30000);
+
+function sqlEngines(title: string, run: (driver: 'sqlite' | 'postgres') => Promise<void>) {
+  it(title + ' on SQLite', () => run('sqlite'), 30000);
+  const bin = process.env['SRIJIKA_TEST_POSTGRES_BIN'];
+  it.skipIf(!bin)(
+    title + ' on PostgreSQL',
+    async () => {
+      const root = await temp();
+      const data = join(root, 'data');
+      execFileSync(join(bin!, 'initdb'), [
+        '-D',
+        data,
+        '-U',
+        'postgres',
+        '-A',
+        'trust',
+        '--no-locale',
+      ]);
+      const ctl = (...args: string[]) =>
+        execFileSync(join(bin!, 'pg_ctl'), ['-D', data, '-w', ...args]);
+      ctl('-l', join(root, 'server.log'), '-o', '-k ' + root + " -c listen_addresses=''", 'start');
+      try {
+        const url = 'postgresql://postgres@/postgres?host=' + encodeURIComponent(root);
+        vi.stubEnv('DATABASE_URL', url);
+        vi.stubEnv('MIGRATION_DATABASE_URL', url);
+        await run('postgres');
+      } finally {
+        ctl('stop');
+      }
+    },
+    60000,
+  );
+}
+
+sqlEngines(
+  'groups sales by local day, keeps exact totals and enforces departmental scope',
+  async (driver) => {
+    const { root, api, send, owner, worker, call } = await start('reporting', driver);
+    try {
+      const entry = { department: 'floor', currency: 'INR', category: 'Food', amount: 2000000000 };
+      const insert = (ticket: string, occurred: string, extra: object = {}) =>
+        call('reporting/entry', { ...entry, ticket, occurred, ...extra });
+      const instant = '2026-02-01T18:30:00.000Z';
+      await insert('a', instant);
+      await insert('b', instant);
+      await insert('returns', instant, { amount: -123 });
+      await insert('outside', '2026-02-01T18:29:59.999Z');
+      await insert('foreign', instant, { currency: 'EUR' });
+      await insert('restricted', instant, { department: 'back' });
+      const params =
+        '?department=floor&currency=INR&zone=Asia%2FKolkata&start=2026-02-02&end=2026-02-03';
+      const summary = 'reporting/summary' + params;
+      expect((await send(summary, worker)).status).toBe(403);
+      await call('roles/department', { name: 'floor' });
+      await call('roles/role', { name: 'reader', permissions: ['reports.read'] });
+      await call('roles/assign', { username: 'staff', roles: ['reader'], department: 'floor' });
+      expect((await send(summary.replace('floor', 'back'), worker)).status).toBe(403);
+      const report = await call(summary, undefined, worker);
+      expect(report).toEqual({
+        total: 2,
+        rows: [
+          { label: '2026-02-02', currency: 'INR', amount: '3999999877', count: 3 },
+          { label: '2026-02-03', currency: 'INR', amount: '0', count: 0 },
+        ],
+      });
+      expect((await send(summary + '&unknown=1', owner)).status).toBe(400);
+      expect(await call(summary + '&limit=1&offset=1')).toMatchObject({ rows: [{ count: 0 }] });
+      expect(await call(summary + '&group=category')).toMatchObject({
+        rows: [{ label: 'Food', amount: '3999999877' }],
+      });
+      expect(await call('reporting/entries' + params)).toMatchObject({ total: 3 });
+      const csv = await (await send('reporting/export' + params, worker)).text();
+      expect(csv).toBe(
+        'label,currency,amount,count\r\n2026-02-02,INR,3999999877,3\r\n2026-02-03,INR,0,0\r\n',
+      );
+      const { decodeTotals } = (await import(
+        pathToFileURL(join(root, 'src/shared/modules/reporting/decode.ts')).href
+      )) as { decodeTotals: (data: unknown) => unknown };
+      expect(decodeTotals({ data: report })).toEqual(report);
+      expect(() => decodeTotals({ data: { ...report, rows: [{ amount: 100 }] } })).toThrow(/row/);
+    } finally {
+      await api.close();
+    }
+  },
+);

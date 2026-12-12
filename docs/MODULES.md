@@ -196,3 +196,38 @@ to process one queued message. Bound provider timeouts since the module
 transaction holds a lock. Back off between worker calls. A failure leaves
 the job queued until the third attempt. After repairing the provider, POST
 the returned job ID to `notifications/retry` to requeue a failed delivery.
+
+## Sales reporting
+
+`srijika add reporting` includes roles and an optional dashboard chart.
+Use department-scoped `reports.write` to POST entries to `reporting/entry`.
+One entry can look like this.
+
+```json
+{
+  "department": "floor",
+  "ticket": "bill-42",
+  "currency": "INR",
+  "category": "Food",
+  "amount": 12500,
+  "occurred": "2026-02-01T18:30:00Z"
+}
+```
+
+Amounts use integer minor units. Record returns as separate entries with
+unique ticket IDs and negative amounts. With `reports.read` in the same
+department, request
+`GET reporting/summary?department=floor&currency=INR&zone=Asia%2FKolkata&start=2026-02-02&end=2026-02-03`.
+This includes both local dates. The first day has 12,500 paise and the second
+day has zero. Use `group=category`, an exact `category` filter, and
+`limit` and `offset` to page results. Send the same filter to `reporting/entries`
+for drill-down or `reporting/export` for the unpaginated CSV summary.
+The starter limits each query to 366 days and 50,000 candidate entries.
+
+Use `srijika backend export` to generate `DatabaseRows['sales']` in the
+server-only `rows.ts`. When adding a custom metric, use this generated type
+for the input in `reporting/summary.ts`. For example, track refunds by
+adding only negative amounts to a second BigInt accumulator. Extend the
+`Total` shape, CSV columns and `decodeTotals` together. The owned decoder
+validates the public response envelope and keeps totals as decimal strings
+to avoid rounding. Keep private entry data out of the dashboard.
