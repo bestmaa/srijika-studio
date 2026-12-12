@@ -96,21 +96,47 @@ try {
   });
   const page = await staff.newPage();
   await page.goto(web + mount);
+  await expect(page).toHaveTitle('Srijika Studio · Administration');
+  await expect(page.locator('aside .brand')).toHaveText('Srijika Studio');
+  const search = page.getByRole('searchbox', { name: 'Search resources' });
+  await search.fill('nothing-here');
+  await expect(page.getByText('No matching resources')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear search and filters' }).click();
+  await page.getByRole('button', { name: 'List view' }).click();
+  await expect(page.locator('.directory')).toHaveClass(/rows/);
+  await page.getByRole('button', { name: 'Grid view' }).click();
+  await page.getByRole('button', { name: 'Dark mode' }).click();
+  await page.reload();
+  await page.getByRole('button', { name: 'Light mode' }).click();
+  await page.getByRole('button', { name: 'Toggle sidebar' }).click();
+  await expect(page.locator('aside')).toBeHidden();
+  await page.getByRole('button', { name: 'Toggle sidebar' }).click();
   await page.getByRole('link', { name: 'Connections' }).click();
+  await page.getByLabel('Search connections').fill('orders.note');
+  await page.getByRole('button', { name: 'Explore' }).click();
+  await expect(page).toHaveURL(/search=orders.note/);
   await page.getByRole('link', { name: 'orders.note (field)', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'orders.note' })).toBeVisible();
   await expect(page.getByRole('list').getByRole('link', { name: 'admin · orders' })).toBeVisible();
   if (process.env.SRIJIKA_GRAPH_SCREENSHOT)
     await page.screenshot({ path: process.env.SRIJIKA_GRAPH_SCREENSHOT, fullPage: true });
   await page.getByRole('link', { name: 'Administration', exact: true }).click();
-  await page.getByRole('link', { name: 'orders', exact: true }).focus();
+  await page
+    .getByRole('main')
+    .getByRole('link', { name: /^Orders/ })
+    .focus();
   await page.keyboard.press('Enter');
-  await page.getByRole('textbox', { name: 'Filter by note' }).fill(initialNote);
+  await page.getByText('Filters & sorting').click();
+  await page.getByRole('textbox', { name: 'Filter by Note' }).fill(initialNote);
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await expect(page).toHaveURL(new RegExp('filter'));
   await page.getByRole('textbox', { name: 'note', exact: true }).fill(initialNote);
   await page.getByRole('button', { name: 'create', exact: true }).click();
   await expect(page.getByRole('cell', { name: initialNote })).toBeVisible();
+  const find = page.getByRole('searchbox', { name: 'Search this page' });
+  await find.fill('no-such-order');
+  await expect(page.getByText('No matches on this page.')).toBeVisible();
+  await find.fill('WAREHOUSE');
   await page.getByRole('row').filter({ hasText: initialNote }).first().getByRole('link').click();
   await expect(page.getByRole('heading', { name: 'Record details' })).toBeVisible();
   const detail = page.url();
@@ -143,7 +169,18 @@ try {
     true,
   );
   await read.goto(web + mount + '/orders');
-  await read.getByRole('textbox', { name: 'Filter by note' }).fill('Missing order');
+  await read.setViewportSize({ width: 320, height: 740 });
+  await expect(read.locator('tbody')).toBeVisible();
+  assert.equal(
+    await read.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    true,
+  );
+  await read.getByRole('button', { name: 'Open menu' }).click();
+  await expect(read.getByRole('dialog')).toBeVisible();
+  await expect(read.locator('dialog .brand')).toHaveText('Srijika Studio');
+  await read.keyboard.press('Escape');
+  await read.getByText('Filters & sorting').click();
+  await read.getByRole('textbox', { name: 'Filter by Note' }).fill('Missing order');
   await read.getByRole('button', { name: 'Apply' }).click();
   await expect(read.getByText('No records found.')).toBeVisible();
   assert.equal(

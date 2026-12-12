@@ -234542,7 +234542,7 @@ dist
           mcpServers: {
             "srijika-project": {
               command: "npx",
-              args: ["-y", "@srijika/mcp-server@0.10.0", "--project", "."],
+              args: ["-y", "@srijika/mcp-server@0.10.1", "--project", "."],
               cwd: "."
             }
           }
@@ -234552,7 +234552,7 @@ dist
             "srijika-project": {
               type: "stdio",
               command: "npx",
-              args: ["-y", "@srijika/mcp-server@0.10.0", "--project", "${workspaceFolder}"]
+              args: ["-y", "@srijika/mcp-server@0.10.1", "--project", "${workspaceFolder}"]
             }
           }
         }),
@@ -234771,7 +234771,7 @@ Studio later requires no migration: open this same project folder.
           scripts: {
             dev: "vite",
             "validate:srijika": "node scripts/srijika-validate.mjs",
-            "mcp:srijika": "npx -y @srijika/mcp-server@0.10.0 --project .",
+            "mcp:srijika": "npx -y @srijika/mcp-server@0.10.1 --project .",
             build: "pnpm run validate:srijika && tsc -p tsconfig.json && vite build",
             preview: "vite preview",
             typecheck: "pnpm run validate:srijika && tsc -p tsconfig.json"
@@ -266870,58 +266870,1890 @@ import { join as join6 } from "node:path";
 // packages/developer-engine/src/backend/workspace.ts
 var import_typescript17 = __toESM(require_typescript(), 1);
 
+// packages/developer-engine/src/backend/admin-records.ts
+var adminRecords = {
+  "components/RecordTable.jsx": String.raw`'use client';
+import Link from 'next/link';
+import { useState } from 'react';
+import Symbol, { title } from './Symbol';
+
+function Value({ value }) {
+  const [expanded, setExpanded] = useState(false);
+  if (typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9-]{27}$/i.test(value)) {
+    return (
+      <button
+        className="identifier"
+        aria-expanded={expanded}
+        title={value}
+        aria-label={(expanded ? 'Collapse ' : 'Show ') + value}
+        onClick={() => setExpanded(!expanded)}
+      >
+        {expanded ? value : value.slice(0, 8) + '…' + value.slice(-4)}
+      </button>
+    );
+  }
+  return String(value ?? '—');
+}
+export default function RecordTable({
+  rows,
+  fields,
+  path,
+  read,
+  page,
+  previous,
+  next,
+}) {
+  const [text, setText] = useState('');
+  const shown = rows.filter((row) =>
+    fields.some((key) =>
+      String(row[key] ?? '')
+        .toLowerCase()
+        .includes(text.trim().toLowerCase()),
+    ),
+  );
+  return (
+    <>
+      <div className="results">
+        <h2>Records</h2>
+        <label className="search">
+          <Symbol name="search" />
+          <input
+            type="search"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Search this page…"
+            aria-label="Search this page"
+          />
+        </label>
+      </div>
+      {!shown.length ? (
+        <p className="empty">
+          {rows.length ? 'No matches on this page.' : 'No records found.'}
+        </p>
+      ) : (
+        <div
+          className="table-wrap"
+          role="region"
+          aria-label="Records"
+          tabIndex={0}
+        >
+          <table>
+            <thead>
+              <tr>
+                {fields.map((key) => (
+                  <th key={key} scope="col">
+                    {title(key)}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((row, i) => (
+                <tr key={row.id ?? i}>
+                  {fields.map((key) => (
+                    <td key={key} data-label={title(key)}>
+                      {key === fields[0] &&
+                      row.id &&
+                      fields.includes('id') &&
+                      read ? (
+                        <Link href={path + '/' + row.id} prefetch={false}>
+                          {String(row[key] || row.id)}
+                          <Symbol name="arrow" size={14} />
+                        </Link>
+                      ) : typeof row[key] === 'boolean' ? (
+                        <span className={'badge' + (row[key] ? ' edit' : '')}>
+                          {String(row[key])}
+                        </span>
+                      ) : (
+                        <Value value={row[key]} />
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <nav className="pager" aria-label="Pages">
+        <span role="status">
+          {text
+            ? shown.length + ' of ' + rows.length + ' on this page'
+            : rows.length
+              ? 'Rows ' + (page.offset + 1) + '–' + (page.offset + rows.length)
+              : '0 rows'}
+        </span>
+        {previous && <Link href={previous}>Previous</Link>}
+        {next && <Link href={next}>Next</Link>}
+      </nav>
+    </>
+  );
+}
+`,
+  "components/Records.jsx": String.raw`import RecordTable from './RecordTable';
+import Symbol, { title } from './Symbol';
+import Link from 'next/link';
+import { listQuery } from '../lib/list-query';
+export default async function Records({ resource, spec, client, query }) {
+  const path = '/' + resource;
+  const permitted = new URLSearchParams();
+  for (const [k, v] of Object.entries(query))
+    if (typeof v === 'string' && v !== '') permitted.set(k, v);
+  let response;
+  try {
+    response = await client[resource].list({
+      query: listQuery(permitted, spec.list.fields),
+    });
+  } catch (error) {
+    if (error.status !== 400 && !(error instanceof TypeError)) throw error;
+    return (
+      <section role="alert">
+        Check the filter values. <Link href={path}>Reset filters</Link>
+      </section>
+    );
+  }
+  const fields = Object.entries(spec.list.fields).filter(([, f]) => f.read);
+  const rank = (key) =>
+    ['name', 'title', 'label'].includes(key) ? 0 : key === 'id' ? 2 : 3;
+  const columns = fields.map(([key]) => key).sort((a, b) => rank(a) - rank(b));
+  const pageLink = (offset) => {
+    const p = new URLSearchParams(permitted);
+    p.set('offset', String(offset));
+    return path + '?' + p;
+  };
+  return (
+    <section className="records">
+      <details
+        open={permitted.size > 0}
+        key={'filters-' + permitted.toString()}
+      >
+        <summary>
+          <Symbol name="filter" size={16} />
+          Filters &amp; sorting
+        </summary>
+        <form className="filters" method="get">
+          {fields
+            .filter(([, f]) => f.filter)
+            .map(([k]) => (
+              <label key={k}>
+                Filter by {title(k)}
+                <input
+                  name={'filter.' + k}
+                  defaultValue={query['filter.' + k] ?? ''}
+                />
+              </label>
+            ))}
+          {fields.some(([, f]) => f.sort) && (
+            <label>
+              Sort by
+              <select name="sort" defaultValue={query.sort ?? ''}>
+                <option value="">Default</option>
+                {fields
+                  .filter(([, f]) => f.sort)
+                  .flatMap(([k]) => [
+                    <option key={k} value={k}>
+                      {title(k)} ascending
+                    </option>,
+                    <option key={'-' + k} value={'-' + k}>
+                      {title(k)} descending
+                    </option>,
+                  ])}
+              </select>
+            </label>
+          )}
+          <label>
+            Rows per page
+            <select name="limit" defaultValue={query.limit ?? 25}>
+              {[10, 25, 50, 100].map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+          <button type="submit">Apply</button>
+          <Link href={path}>Reset filters</Link>
+        </form>
+      </details>
+      <RecordTable
+        key={permitted.toString()}
+        rows={response.data}
+        fields={columns}
+        path={path}
+        read={!!spec.read}
+        page={response.page}
+        previous={
+          response.page.offset > 0
+            ? pageLink(Math.max(0, response.page.offset - response.page.limit))
+            : null
+        }
+        next={
+          response.page.hasMore
+            ? pageLink(response.page.offset + response.page.limit)
+            : null
+        }
+      />
+    </section>
+  );
+}
+`,
+  "components/OperationForm.jsx": String.raw`import FeedbackForm from './FeedbackForm';
+import { operate } from '../lib/actions';
+export default function OperationForm({
+  resource,
+  id,
+  name,
+  spec,
+  record = {},
+}) {
+  const fields = Object.entries(spec.fields).filter(([, f]) => f.write);
+  const edit = name === 'create' || name === 'update';
+  if (name === 'update' && !fields.length) return null;
+  return (
+    <section id={name} className={name === 'delete' ? 'danger' : 'operation'}>
+      <h2>
+        {name === 'create'
+          ? 'New record'
+          : name === 'update'
+            ? 'Edit record'
+            : name}
+      </h2>
+      <FeedbackForm
+        action={operate.bind(null, resource, id, name, record)}
+        label={name === 'update' ? 'Save changes' : name}
+      >
+        {edit ? (
+          fields.map(([key, f]) => (
+            <label key={key} className="field">
+              {key}
+              {f.type === 'boolean' ? (
+                <select
+                  name={key}
+                  defaultValue={String(record[key] ?? '')}
+                  required={
+                    !f.nullable &&
+                    (name === 'create' || Object.hasOwn(record, key))
+                  }
+                >
+                  <option value="">Choose</option>
+                  <option>true</option>
+                  <option>false</option>
+                </select>
+              ) : (
+                <input
+                  name={key}
+                  type={f.type === 'integer' ? 'number' : 'text'}
+                  required={
+                    !f.nullable &&
+                    (name === 'create' || Object.hasOwn(record, key))
+                  }
+                  defaultValue={record[key] ?? ''}
+                />
+              )}
+            </label>
+          ))
+        ) : (
+          <>
+            {name !== 'delete' && (
+              <label>
+                Action input (JSON)
+                <textarea name="input" defaultValue="{}" />
+              </label>
+            )}
+            <label className="confirm">
+              <input type="checkbox" name="confirm" value="yes" required />{' '}
+              Confirm {name} for {id}
+            </label>
+          </>
+        )}
+      </FeedbackForm>
+    </section>
+  );
+}
+`,
+  "components/FeedbackForm.jsx": String.raw`'use client';
+import { useActionState, startTransition } from 'react';
+export default function FeedbackForm({ action, children, label }) {
+  const [message, submit, pending] = useActionState(action, '');
+  function send(event) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(() => submit(data));
+  }
+  return (
+    <form className="feedback" action={submit} onSubmit={send}>
+      {children}
+      <button disabled={pending} type="submit">
+        {pending ? 'Saving…' : label}
+      </button>
+      <p
+        className={message === 'Saved.' ? 'success' : 'notice'}
+        role="status"
+        aria-live="polite"
+      >
+        {message}
+      </p>
+    </form>
+  );
+}
+`
+};
+
+// packages/developer-engine/src/backend/admin-directory.ts
+var adminDirectory = {
+  "components/Workspace.jsx": String.raw`'use client';
+import { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
+import Symbol, { Mark, title } from './Symbol';
+import { logout } from '../lib/actions';
+
+export default function Workspace({
+  names,
+  resource,
+  graph = false,
+  connections,
+  children,
+  extra,
+}) {
+  const [dark, setDark] = useState(false),
+    [fold, setFold] = useState(false);
+  const drawer = useRef(null);
+  const rail = useRef(null);
+  useEffect(() => {
+    rail.current
+      ?.querySelector('[aria-current="page"]')
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [resource, graph, fold]);
+  useEffect(() => {
+    try {
+      setDark(localStorage.getItem('admin-theme') === 'dark');
+    } catch {}
+  }, []);
+  function toggleTheme() {
+    setDark(!dark);
+    try {
+      localStorage.setItem('admin-theme', dark ? 'light' : 'dark');
+    } catch {}
+  }
+  function sidebar() {
+    return (
+      <div className="rail">
+        <div className="brand">
+          <Mark />
+          Srijika Studio
+          <button
+            className="close"
+            aria-label="Close menu"
+            onClick={() => drawer.current.close()}
+          >
+            <Symbol name="close" />
+          </button>
+        </div>
+        <nav
+          aria-label="Main navigation"
+          onClick={(event) => {
+            if (event.target.closest('a')) drawer.current?.close();
+          }}
+        >
+          <Link
+            href="/"
+            aria-current={!resource && !graph ? 'page' : undefined}
+          >
+            <Symbol name="home" />
+            Overview
+          </Link>
+          {connections && (
+            <Link href="/graph-view" aria-current={graph ? 'page' : undefined}>
+              <Symbol name="graph" />
+              Connections
+            </Link>
+          )}
+          {extra}
+          <div className="rail-label">
+            Resources <span>{names.length}</span>
+          </div>
+          {names.map((name) => (
+            <Link
+              key={name}
+              href={'/' + name}
+              prefetch={false}
+              aria-current={name === resource ? 'page' : undefined}
+            >
+              <Symbol resource={name} />
+              {title(name)}
+            </Link>
+          ))}
+        </nav>
+        <form action={logout}>
+          <button>
+            <Symbol name="exit" />
+            Sign out
+          </button>
+        </form>
+      </div>
+    );
+  }
+  return (
+    <div
+      className={'workspace' + (dark ? ' dark' : '') + (fold ? ' folded' : '')}
+    >
+      <aside ref={rail}>{sidebar()}</aside>
+      <dialog
+        ref={drawer}
+        aria-label="Workspace menu"
+        onClick={(e) => {
+          if (e.target === drawer.current) drawer.current.close();
+        }}
+      >
+        {sidebar()}
+      </dialog>
+      <div className="canvas">
+        <header className="topbar">
+          <button
+            className="mobile"
+            aria-label="Open menu"
+            onClick={() => drawer.current.showModal()}
+          >
+            <Symbol name="menu" />
+          </button>
+          <button
+            className="desktop"
+            aria-label="Toggle sidebar"
+            aria-expanded={!fold}
+            onClick={() => setFold(!fold)}
+          >
+            <Symbol name="panel" />
+          </button>
+          <Link href="/"><span className="wide-label">Administration</span><span className="narrow-label">Srijika Studio</span></Link>
+          <Symbol name="next" size={14} />
+          <strong>
+            {graph ? 'Connections' : resource ? title(resource) : 'Overview'}
+          </strong>
+          <button
+            className="theme"
+            aria-label={dark ? 'Light mode' : 'Dark mode'}
+            onClick={toggleTheme}
+          >
+            <Symbol name={dark ? 'sun' : 'moon'} />
+          </button>
+        </header>
+        <main>{children}</main>
+      </div>
+    </div>
+  );
+}
+`,
+  "components/Directory.jsx": String.raw`'use client';
+import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import Symbol, { title } from './Symbol';
+
+function Stack() {
+  return (
+    <svg className="stack" viewBox="0 0 500 180" aria-hidden="true">
+      <defs>
+        <pattern id="grid" width="48" height="24" patternUnits="userSpaceOnUse">
+          <path
+            d="M0 12 24 0 48 12 24 24Z"
+            stroke="#76efdb"
+            opacity=".18"
+            fill="none"
+          />
+        </pattern>
+        <linearGradient id="plate" x2="1" y2="1">
+          <stop stopColor="#71f7d7" />
+          <stop offset="1" stopColor="#138c91" />
+        </linearGradient>
+        <linearGradient id="edge">
+          <stop stopColor="#0b747a" />
+          <stop offset=".5" stopColor="#23d6b3" />
+          <stop offset=".51" stopColor="#0b998e" />
+          <stop offset="1" stopColor="#0b555f" />
+        </linearGradient>
+        <path
+          id="slab"
+          d="M-84 -3L-5 -42Q0 -44 5 -42L84 -3Q90 0 84 3L5 42Q0 44 -5 42L-84 3Q-90 0 -84 -3Z"
+        />
+      </defs>
+      <rect width="500" height="180" fill="url(#grid)" />
+      <g fill="none" stroke="#5aebcf" opacity=".65">
+        <path d="M24 132l96-48 48 24 96-48M480 12l-72 36-24-12-72 36M480 156l-72-36-48 24-72-36M120 12l96 48" />
+        {[
+          [24, 132],
+          [120, 84],
+          [168, 108],
+          [480, 12],
+          [408, 48],
+          [384, 36],
+          [408, 120],
+          [360, 144],
+          [120, 12],
+        ].map(([x, y]) => (
+          <circle key={x + '-' + y} cx={x} cy={y} r="3" fill="#93ffe2" />
+        ))}
+      </g>
+      {[110, 86, 62].map((y, i) => (
+        <g key={y} transform={'translate(275 ' + y + ')'} stroke="#72eedb">
+          <use href="#slab" transform="translate(0 8)" fill="#063e50" />
+          <path d="M-87 0v8l82 41q5 3 10 0L87 8V0" fill="url(#edge)" />
+          <use href="#slab" fill={i === 2 ? 'url(#plate)' : '#0d626e'} />
+          <use href="#slab" transform="scale(.83)" fill="none" opacity=".55" />
+        </g>
+      ))}
+      <path
+        d="M248 61l27-13 27 13-27 13zM248 69l27 13 27-13"
+        fill="none"
+        stroke="#e2fff9"
+        strokeWidth="3.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+export default function Directory({ items }) {
+  const [query, setQuery] = useState(''),
+    [filter, setFilter] = useState(''),
+    [list, setList] = useState(false);
+  const input = useRef(null);
+  useEffect(() => {
+    function shortcut(e) {
+      if (
+        e.key === '/' &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
+        !e.target.closest('input,select,textarea,[contenteditable],dialog') &&
+        !document.querySelector('dialog[open]')
+      ) {
+        e.preventDefault();
+        input.current?.focus();
+      }
+    }
+    document.addEventListener('keydown', shortcut);
+    return () => document.removeEventListener('keydown', shortcut);
+  }, []);
+  const visible = items.filter(
+    (item) =>
+      (!filter || item.access === filter) &&
+      (item.name + ' ' + title(item.name))
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
+  const writable = items.filter((item) => item.access === 'Editable').length;
+  return (
+    <>
+      <section className="hero">
+        <Stack />
+        <div className="intro">
+          <h1>Resources</h1>
+          <p>Browse and manage your workspace data.</p>
+          <div className="stats">
+            <span>
+              <Symbol name="layers" size={16} />
+              {items.length} total
+            </span>
+            <span>
+              <Symbol name="edit" size={15} />
+              {writable} editable
+            </span>
+            <span>
+              <Symbol name="eye" size={16} />
+              {items.length - writable} read only
+            </span>
+          </div>
+        </div>
+      </section>
+      <div className="tools">
+        <label className="search">
+          <Symbol name="search" />
+          <input
+            ref={input}
+            type="search"
+            placeholder="Search resources…"
+            aria-label="Search resources"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <kbd>/</kbd>
+        </label>
+        <select
+          aria-label="Filter by access"
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+        >
+          <option value="">All access</option>
+          <option>Editable</option>
+          <option>Read only</option>
+        </select>
+        <div className="switch">
+          {['Grid', 'List'].map((text, index) => (
+            <button
+              key={text}
+              aria-label={text + ' view'}
+              aria-pressed={list === !!index}
+              onClick={() => setList(!!index)}
+            >
+              <Symbol name={index ? 'list' : 'home'} />
+            </button>
+          ))}
+        </div>
+      </div>
+      <span className="sr" role="status">
+        {visible.length} resources
+      </span>
+      <div className={list ? 'directory rows' : 'directory'}>
+        {visible.map(({ name, access, count, color }) => (
+          <Link key={name} className="tile" href={'/' + name} prefetch={false}>
+            <span className={'stamp tint' + color}>
+              <Symbol resource={name} size={21} />
+            </span>
+            <strong>{title(name)}</strong>
+            <small>
+              {count} {count === 1 ? 'field' : 'fields'}
+            </small>
+            <span className={'badge' + (access === 'Editable' ? ' edit' : '')}>
+              <Symbol name={access === 'Editable' ? 'edit' : 'eye'} size={13} />
+              {access}
+            </span>
+            <Symbol name="arrow" size={17} />
+          </Link>
+        ))}
+      </div>
+      {!visible.length && (
+        <section className="empty">
+          <Symbol name="search" size={28} />
+          <h2>
+            {items.length ? 'No matching resources' : 'No resources available'}
+          </h2>
+          {!!items.length && (
+            <button
+              onClick={() => {
+                setFilter('');
+                setQuery('');
+                input.current.focus();
+              }}
+            >
+              Clear search and filters
+            </button>
+          )}
+        </section>
+      )}
+    </>
+  );
+}
+`,
+  "components/Symbol.jsx": String.raw`const paths = {
+  home: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  list: 'M4 6h.1M4 12h.1M4 18h.1M9 6h11M9 12h11M9 18h11',
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+  arrow: 'M6 18 18 6M7 6h11v11',
+  next: 'M9 6l6 6-6 6',
+  close: 'M6 6l12 12M18 6 6 18',
+  exit: 'M10 3H4v18h6M9 12h12M16 7l5 5-5 5',
+  graph: 'M4 4h6v6H4zM14 14h6v6h-6zM10 7h7v7M7 10v7h7',
+  layers: 'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5M2 17l10 5 10-5',
+  box: 'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5',
+  tags: 'M3 3h9l9 9-9 9-9-9zM9 7.5A1.5 1.5 0 1 1 6 7.5a1.5 1.5 0 1 1 3 0',
+  building: 'M3 21h18M5 21V3h10v18M15 9h4v12M9 7h2M9 11h2M9 15h2',
+  pin: 'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  image:
+    'M3 5q0-2 2-2h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2zM3 17l5-5 4 4 4-5 5 5M11 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
+  table: 'M3 4h18v16H3zM3 9h18M3 15h18M10 9v11',
+  shape: 'M12 2l5 8H7zM3 14h7v7H3zM21 17.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+  door: 'M11 4h8v16h-8M3 12h11M9 7l5 5-5 5',
+  panel: 'M3 4h18v16H3zM9 4v16',
+  menu: 'M3 6h18M3 12h18M3 18h18',
+  edit: 'M4 20l1-5L17 3l4 4-12 12zM14 6l4 4',
+  eye: 'M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  moon: 'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11',
+  sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1',
+  filter: 'M3 7h5M12 7h9M3 17h10M17 17h4M8 4h4v6H8zM13 14h4v6h-4z',
+  plus: 'M12 5v14M5 12h14',
+  check: 'M4 12l5 5L20 6',
+  users:
+    'M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 20v-2a7 5 0 0 1 14 0v2M17 5q5 3 0 6M19 14q3 1 3 5',
+  orders: 'M5 4h14v18l-4-2-3 2-3-2-4 2zM9 9h6M9 13h5',
+};
+const kinds = {
+  assets: 'image',
+  images: 'image',
+  brands: 'tags',
+  offers: 'tags',
+  buildings: 'building',
+  venues: 'building',
+  categories: 'home',
+  edges: 'graph',
+  entrances: 'door',
+  floors: 'layers',
+  points: 'pin',
+  places: 'pin',
+  shapes: 'shape',
+  orders: 'orders',
+  users: 'users',
+  products: 'box',
+};
+export function title(value) {
+  return value
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+    .replace(/\bId\b/g, 'ID');
+}
+export function Mark() {
+  return (
+    <span className="mark">
+      <Symbol name="layers" size={23} />
+    </span>
+  );
+}
+export default function Symbol({ name, resource, size = 18 }) {
+  const key = resource
+    ? Object.hasOwn(kinds, resource)
+      ? kinds[resource]
+      : 'table'
+    : name;
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={paths[key]} />
+    </svg>
+  );
+}
+`
+};
+
+// packages/developer-engine/src/backend/admin-styles.ts
+var adminStyles = {
+  "app/admin.css": String.raw`* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    14px/1.5 Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+  background: #f5f7fa;
+  color: #17283d;
+}
+:root {
+  --bg: #f5f7fa;
+  --paper: white;
+  --ink: #17283d;
+  --soft: #5b6b82;
+  --line: #dfe5ec;
+  --mint: #08796e;
+  --pale: #e4f7f2;
+  --red: #b3323a;
+  --shade: 0 2px 4px #0c253007;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #0b1520;
+  --paper: #132333;
+  --ink: #f1f6fc;
+  --soft: #a3b6cb;
+  --line: #2a3e50;
+  --mint: #62dac8;
+  --pale: #173e40;
+  --red: #ff9898;
+}
+a {
+  color: var(--mint);
+  text-decoration: none;
+}
+svg {
+  flex: none;
+  vertical-align: middle;
+}
+button,
+input,
+textarea,
+select {
+  color: inherit;
+  font: inherit;
+}
+button,
+.primary,
+summary,
+select {
+  cursor: pointer;
+}
+button,
+.primary,
+summary,
+.badge,
+.back,
+.pager a,
+.mark,
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+button,
+.primary,
+.pager a {
+  border: 0;
+  border-radius: 9px;
+  padding: 0 17px;
+  background: #08796e;
+  color: white;
+  font-weight: 600;
+  min-height: 41px;
+}
+button:hover,
+.primary:hover {
+  background: #08655d;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+input:not([type='checkbox']),
+textarea,
+select,
+.search,
+.switch {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0 12px;
+  min-width: 0;
+  max-width: 100%;
+  height: 42px;
+}
+textarea {
+  height: 120px;
+  padding: 12px;
+}
+input::placeholder {
+  color: var(--soft);
+}
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+:focus-visible,
+.search:focus-within {
+  outline: 3px solid #19ab9c;
+  outline-offset: 3px;
+}
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+h1,
+h2,
+strong {
+  font-weight: 650;
+}
+h1 {
+  font-size: clamp(27px, 2.2vw, 36px);
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: 18px;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.workspace {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+}
+aside {
+  position: sticky;
+  top: 0;
+  width: 236px;
+  flex: none;
+  height: 100dvh;
+}
+.rail {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #101e30;
+  color: #bfcbdb;
+  padding: 0 15px;
+}
+.narrow-label {display:none}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 20px;
+  letter-spacing: -0.7px;
+  font-weight: 700;
+  color: white;
+  padding: 23px 10px 26px;
+}
+.mark {
+  width: 35px;
+  height: 35px;
+  border-radius: 10px;
+  background: linear-gradient(140deg, #64eed2, #29bfae);
+  color: #0e2f3e;
+}
+.rail nav {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #39495c transparent;
+  flex: 1;
+}
+.rail a,
+.rail form button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-weight: 500;
+  padding: 10px 13px;
+  color: inherit;
+  border-radius: 8px;
+  margin-bottom: 3px;
+  overflow-wrap: anywhere;
+  justify-content: start;
+  background: none;
+}
+.rail a:hover,
+.rail button:hover {
+  background: #213449;
+  color: white;
+}
+.rail a[aria-current] {
+  color: #80ead7;
+  background: #173e45;
+  font-weight: 600;
+}
+.rail-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-transform: uppercase;
+  font-size: 10.5px;
+  font-weight: 650;
+  color: #94a8c1;
+  letter-spacing: 0.12em;
+  margin: 19px 10px 10px;
+  padding-top: 19px;
+  border-top: 1px solid #2b384a;
+}
+.rail-label span {
+  font-weight: 500;
+  letter-spacing: 0;
+  border-radius: 5px;
+  padding: 1px 6px;
+  background: #25354b;
+  color: #c0ccda;
+}
+.rail form {
+  border-top: 1px solid #2b384a;
+  padding: 12px 0;
+}
+.rail form button {
+  width: 100%;
+  margin: 0;
+}
+.canvas {
+  flex: 1;
+  min-width: 0;
+}
+.topbar {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  padding: 0 clamp(18px, 3.3vw, 65px);
+  height: 68px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 13px;
+}
+.topbar a {
+  color: inherit;
+}
+.topbar a:hover,
+.back:hover,
+.table-wrap a:hover {
+  text-decoration: underline;
+}
+.topbar strong {
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar button,
+.switch button,
+.close {
+  padding: 0;
+  background: none;
+  color: inherit;
+  min-height: 34px;
+  min-width: 34px;
+  border-radius: 6px;
+}
+.topbar button:hover,
+.switch button:hover {
+  background: var(--bg);
+}
+.desktop,
+.mobile {
+  margin-left: -8px;
+}
+.theme {
+  margin-left: auto;
+  border: 1px solid var(--line);
+}
+.mobile,
+.folded aside,
+.close {
+  display: none;
+}
+dialog {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  width: min(84vw, 290px);
+  max-height: none;
+  height: 100dvh;
+  background: transparent;
+}
+dialog::backdrop {
+  background: #06122190;
+}
+dialog .close {
+  display: flex;
+  margin-left: auto;
+}
+.canvas main {
+  max-width: 1480px;
+  margin: auto;
+  padding: 32px clamp(18px, 3.3vw, 65px) 60px;
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 80% 80%, #12645f, transparent 55%),
+    linear-gradient(110deg, #10273c, #12394b);
+  color: white;
+}
+.stack {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  mask-image: linear-gradient(90deg, transparent, black 40%);
+}
+.intro {
+  position: relative;
+  padding: 30px 34px;
+}
+.intro p {
+  color: #c1d7df;
+  margin: 7px 0 23px;
+  font-size: 15px;
+}
+.stats,
+.stats span,
+.tools,
+.switch,
+.heading,
+.results,
+.pager,
+.filters,
+.confirm {
+  display: flex;
+  align-items: center;
+}
+.stats {
+  gap: 0;
+  flex-wrap: wrap;
+  row-gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.stats span {
+  gap: 7px;
+}
+.stats span + span {
+  border-left: 1px solid #ffffff35;
+  padding-left: 18px;
+  margin-left: 18px;
+}
+.stats svg {
+  color: #73dfcd;
+}
+.tools {
+  gap: 12px;
+  margin: 26px 0 21px;
+}
+.tools select {
+  font-weight: 500;
+  min-width: 125px;
+}
+.search {
+  flex: 1;
+  max-width: 420px;
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--soft);
+  box-shadow: var(--shade);
+  font-size: 14px;
+  font-weight: 400;
+}
+.search input[type='search'] {
+  width: 100%;
+  padding: 0;
+  outline: none;
+  border: 0;
+  height: 38px;
+}
+kbd {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  line-height: 20px;
+  padding: 0 6px;
+  background: var(--bg);
+}
+.switch {
+  gap: 2px;
+  padding: 3px;
+}
+.switch button[aria-pressed='true'] {
+  background: var(--pale);
+  color: var(--mint);
+}
+.directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(243px, 100%), 1fr));
+  gap: 17px;
+}
+.tile {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 5px 10px;
+  padding: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+  box-shadow: var(--shade);
+  transition:
+    border-color 0.16s,
+    box-shadow 0.16s;
+}
+.tile:hover {
+  border-color: var(--mint);
+  box-shadow: 0 6px 20px #10273810;
+}
+.stamp {
+  border-radius: 11px;
+  width: 41px;
+  height: 41px;
+  margin-bottom: 9px;
+}
+.tint0 {
+  color: #3865ca;
+  background: #e9f0ff;
+}
+.tint1 {
+  color: #8852cd;
+  background: #f2eaff;
+}
+.tint2 {
+  color: #078476;
+  background: #ddf6f0;
+}
+.tint3 {
+  color: #b76a07;
+  background: #fff2dc;
+}
+.tint4 {
+  color: #b7426a;
+  background: #fce8f0;
+}
+.tint5 {
+  color: #1a809e;
+  background: #e0f4fb;
+}
+.tile strong {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  grid-column: 1/-1;
+  overflow-wrap: anywhere;
+}
+.tile small {
+  font-size: 13px;
+  color: var(--soft);
+}
+.tile > svg {
+  position: absolute;
+  top: 20px;
+  right: 19px;
+  color: var(--soft);
+}
+.tile:hover > svg {
+  color: var(--mint);
+}
+.badge {
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 3px 9px;
+  background: var(--bg);
+  color: var(--soft);
+  border-radius: 20px;
+  white-space: nowrap;
+}
+.badge.edit {
+  color: var(--mint);
+  background: var(--pale);
+}
+.directory.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rows .tile {
+  grid-template-columns: auto 1fr 18% auto auto;
+  padding: 12px 18px;
+  gap: 18px;
+}
+.rows strong {
+  grid-column: auto;
+  font-size: 15px;
+}
+.rows .stamp {
+  margin: 0;
+  width: 34px;
+  height: 34px;
+}
+.rows .tile > svg {
+  position: static;
+}
+
+.back {
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.heading,
+.results {
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.canvas section:not(.hero),
+.auth {
+  padding: 24px;
+  margin-top: 21px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: var(--shade);
+  overflow-wrap: anywhere;
+}
+.canvas section.records {
+  padding: 0;
+  overflow: hidden;
+}
+.records details {
+  padding: 16px 22px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+summary {
+  font-weight: 600;
+  color: var(--mint);
+}
+summary:after {
+  content: '+';
+  margin-left: 4px;
+}
+details[open] > summary:after {
+  content: '−';
+}
+.filters {
+  align-items: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+details .filters {
+  margin-top: 16px;
+}
+.filters label {
+  flex: 1 1 165px;
+  min-width: 0;
+}
+.filters a {
+  line-height: 42px;
+}
+.results,
+.pager {
+  padding: 17px 22px;
+}
+.results .search {
+  flex: 0 1 300px;
+  margin: 0;
+}
+.table-wrap {
+  overflow: auto;
+}
+.table-wrap:focus-visible {
+  outline-offset: -3px;
+}
+table {
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  width: 100%;
+}
+td,
+th {
+  padding: 14px 22px;
+  max-width: 460px;
+  min-width: 125px;
+  overflow-wrap: anywhere;
+  border-block: 1px solid var(--line);
+}
+th {
+  background: var(--bg);
+  font-size: 12px;
+  color: var(--soft);
+  font-weight: 600;
+}
+td:first-child {
+  width: 25%;
+}
+td a {
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+}
+tbody tr:hover {
+  background: var(--bg);
+}
+.pager {
+  gap: 10px;
+  color: var(--soft);
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.pager span {
+  margin-right: auto;
+}
+.pager a {
+  border: 1px solid var(--line);
+  color: var(--mint);
+  background: transparent;
+  min-height: 35px;
+}
+.feedback {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 18px;
+  margin-top: 18px;
+  align-items: end;
+}
+.feedback button,
+.feedback p,
+.confirm,
+.feedback label:not(.field) {
+  grid-column: 1/-1;
+}
+.feedback button {
+  justify-self: start;
+  text-transform: capitalize;
+}
+.feedback p:empty {
+  display: none;
+}
+.feedback label {
+  min-width: 0;
+  text-transform: capitalize;
+}
+.feedback p,
+.danger h2 {
+  color: var(--red);
+}
+.feedback p.success {
+  color: var(--mint);
+}
+.confirm {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.danger button {
+  background: #b3323a;
+}
+.operation h2,
+.danger h2 {
+  text-transform: capitalize;
+}
+dl {
+  margin-top: 15px;
+}
+dl div {
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 25% 1fr;
+  padding: 13px 0;
+  gap: 15px;
+}
+dt {
+  font-weight: 600;
+  color: var(--soft);
+}
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 48px 12px;
+  text-align: center;
+  color: var(--soft);
+}
+.nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+.nodes a {
+  font-size: 13px;
+  background: var(--pale);
+  padding: 6px 10px;
+  border-radius: 7px;
+  max-width: 100%;
+}
+.connections li {
+  margin: 14px 0;
+}
+.connections p {
+  font-size: 13px;
+  color: var(--soft);
+}
+.connections figure {
+  margin: 18px 0;
+}
+.auth {
+  margin: 12vh auto;
+  width: min(92%, 420px);
+  padding: 32px;
+}
+.auth .mark {margin-right:10px}
+.auth h1 {
+  margin-top: 20px;
+  font-size: 25px;
+}
+.auth button {
+  width: 100%;
+}
+@media (min-width: 850px) {
+  .directory:not(.rows) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1330px) {
+  .directory:not(.rows) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 1100px) {
+  .stack {
+    right: -60px;
+  }
+  .intro {
+    padding: 26px;
+  }
+  .tile {
+    padding: 16px;
+  }
+  .directory {
+    gap: 12px;
+  }
+}
+@media (max-width: 980px) {
+  .wide-label {display:none}
+  .narrow-label {display:inline}
+  aside,
+  .desktop {
+    display: none;
+  }
+  .mobile {
+    display: inline-flex;
+  }
+}
+@media (max-width: 740px) {
+  .stack {
+    opacity: 0.38;
+    right: -155px;
+  }
+  .directory {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stats span + span {
+    padding-left: 10px;
+    margin-left: 10px;
+  }
+  .intro {
+    padding: 23px 18px;
+  }
+  .intro p {
+    font-size: 13px;
+  }
+  .stats {
+    font-size: 12px;
+  }
+  .rows .tile {
+    gap: 9px;
+    padding: 12px;
+    grid-template-columns: auto 1fr auto;
+  }
+  .rows small,
+  .rows .tile > svg {
+    display: none;
+  }
+  .topbar {
+    height: 58px;
+    gap: 8px;
+  }
+  .canvas main {
+    padding-top: 19px;
+  }
+  .tools {
+    flex-wrap: wrap;
+    margin: 18px 0;
+    gap: 10px;
+  }
+  .search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .switch {
+    margin-left: auto;
+  }
+  .tile strong {
+    font-size: 15px;
+  }
+  .tile:not(.rows .tile) .badge {
+    grid-column: 1/-1;
+    justify-self: start;
+  }
+  .tile {
+    padding: 14px;
+  }
+  .tile > svg {
+    right: 12px;
+    top: 13px;
+  }
+  .stamp {
+    margin-bottom: 3px;
+  }
+  .canvas section:not(.hero, .records) {
+    padding: 17px;
+  }
+  .records details,
+  .results,
+  .pager {
+    padding: 15px;
+  }
+  .results .search {
+    flex: 1 1 100%;
+  }
+  .filters label {
+    flex-basis: 100%;
+  }
+  .table-wrap table,
+  .table-wrap tbody,
+  .table-wrap tr,
+  .table-wrap td {
+    display: block;
+  }
+  .table-wrap thead {
+    display: block;
+    width: 1px;
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+  }
+  .table-wrap td {
+    width: 100%;
+    max-width: none;
+    border: 0;
+    padding: 5px 16px;
+  }
+  .table-wrap td:before {
+    content: attr(data-label);
+    display: block;
+    font-weight: 600;
+    color: var(--soft);
+    font-size: 12px;
+  }
+  .table-wrap tr {
+    padding: 10px 0;
+    border-block: 1px solid var(--line);
+  }
+  dl div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+@media (max-width: 359px) {
+  .directory {
+    grid-template-columns: 1fr;
+  }
+  .intro {
+    padding: 17px 12px;
+  }
+  .stats {
+    font-size: 11px;
+  }
+  .stats span {
+    gap: 3px;
+  }
+}
+
+.rail form button {
+  justify-content: center;
+}
+td a {
+  font: inherit;
+  font-weight: 600;
+}
+td a svg {
+  margin-left: 4px;
+}
+.identifier {
+  font:
+    12px ui-monospace,
+    monospace;
+  min-height: 30px;
+  background: var(--bg);
+  color: var(--soft);
+  padding: 6px 8px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  display: block;
+  max-width: 100%;
+  border-radius: 5px;
+}
+.identifier:hover {
+  color: var(--mint);
+  background: var(--pale);
+}
+@media (max-width: 740px) {
+  .intro p {
+    max-width: 70%;
+  }
+  .stack {
+    opacity: 0.26;
+  }
+  .tile:not(.rows .tile) .badge {
+    margin-top: 3px;
+  }
+}
+`
+};
+
 // packages/developer-engine/src/backend/graph-page.ts
-var graphPage = String.raw`import Link from 'next/link';
+var graphPage = String.raw`import Workspace from '../../components/Workspace';
+import Link from 'next/link';
 import { session } from '../../lib/session';
-export const dynamic='force-dynamic';
-export default async function Connections({searchParams}){
-  const {graph}=await session();
-  const data=await graph(), q=await searchParams;
-  const byId=new Map(data.nodes.map(n=>[n.id,n]));
-  const current=byId.get(q.node);
-  const upstream=q.direction==='upstream';
-  const search=typeof q.search==='string'?q.search.slice(0,128).toLowerCase():'';
-  const ids=data.nodes.filter(n=>(n.label+' '+n.id).toLowerCase().includes(search));
-  const apps=[...new Set(data.nodes.map(n=>n.app).filter(Boolean))];
-  const adjacent=new Map();
-  for(const e of data.edges){
-    const from=upstream?e.from:e.to;
-    if(!adjacent.has(from))adjacent.set(from,[]);
+export const dynamic = 'force-dynamic';
+export default async function Connections({ searchParams }) {
+  const { graph, capabilities } = await session();
+  const data = await graph(),
+    q = await searchParams;
+  const byId = new Map(data.nodes.map((n) => [n.id, n]));
+  const current = byId.get(q.node);
+  const upstream = q.direction === 'upstream';
+  const search =
+    typeof q.search === 'string' ? q.search.slice(0, 128).toLowerCase() : '';
+  const ids = data.nodes.filter((n) =>
+    (n.label + ' ' + n.id).toLowerCase().includes(search),
+  );
+  const apps = [...new Set(data.nodes.map((n) => n.app).filter(Boolean))];
+  const adjacent = new Map();
+  for (const e of data.edges) {
+    const from = upstream ? e.from : e.to;
+    if (!adjacent.has(from)) adjacent.set(from, []);
     adjacent.get(from).push(e);
   }
-  const queue=current?[current.id]:[], seen=new Set(queue),parent=new Map();
-  for(let i=0;i<queue.length;i++){
-    for(const e of adjacent.get(queue[i])??[]){
-      const next=upstream?e.to:e.from;
-      if(!seen.has(next)){seen.add(next);parent.set(next,{id:queue[i],reason:e.reason});queue.push(next);}
+  const queue = current ? [current.id] : [],
+    seen = new Set(queue),
+    parent = new Map();
+  for (let i = 0; i < queue.length; i++) {
+    for (const e of adjacent.get(queue[i]) ?? []) {
+      const next = upstream ? e.to : e.from;
+      if (!seen.has(next)) {
+        seen.add(next);
+        parent.set(next, { id: queue[i], reason: e.reason });
+        queue.push(next);
+      }
     }
   }
-  const hits=queue.slice(1).filter(id=>!q.app||byId.get(id).app===q.app);
-  const page=Math.max(0,Math.min(Math.floor((hits.length-1)/25),Number.parseInt(q.page,10)||0));
-  const url=(id,p=0)=>'/graph-view?'+new URLSearchParams({node:id,direction:upstream?'upstream':'downstream',search,app:q.app??'',page:String(p)});
-  function path(id){
-    const steps=[];
-    while(parent.has(id)){const step=parent.get(id);steps.push(step.reason+' · '+byId.get(id).label);id=step.id;}
+  const hits = queue
+    .slice(1)
+    .filter((id) => !q.app || byId.get(id).app === q.app);
+  const page = Math.max(
+    0,
+    Math.min(
+      Math.floor((hits.length - 1) / 25),
+      Number.parseInt(q.page, 10) || 0,
+    ),
+  );
+  const url = (id, p = 0) =>
+    '/graph-view?' +
+    new URLSearchParams({
+      node: id,
+      direction: upstream ? 'upstream' : 'downstream',
+      search,
+      app: q.app ?? '',
+      page: String(p),
+    });
+  function path(id) {
+    const steps = [];
+    while (parent.has(id)) {
+      const step = parent.get(id);
+      steps.push(step.reason + ' · ' + byId.get(id).label);
+      id = step.id;
+    }
     return steps.reverse().join(' → ');
   }
-  return <main><header><Link href="/">Administration</Link></header><h1>Connections</h1>
-    <form method="get"><label>Search connections<input name="search" defaultValue={search}/></label>
-      <label>Direction<select name="direction" defaultValue={upstream?'upstream':'downstream'}><option value="downstream">Affected consumers</option><option value="upstream">Dependencies</option></select></label>
-      <label>Destination app<select name="app" defaultValue={q.app??''}><option value="">All apps</option>{apps.map(a=><option key={a}>{a}</option>)}</select></label>
-      {current&&<input type="hidden" name="node" value={current.id}/>}<button>Explore</button></form>
-    <nav aria-label="Matching nodes">{ids.slice(0,50).map(n=><Link key={n.id} href={url(n.id)}>{n.label} ({n.kind})</Link>)}</nav>
-    {current&&<section><h2>{current.label}</h2><p>{hits.length} reachable nodes</p>
-      {!!hits.length&&<figure><svg role="img" aria-label="Paths from selected node to first results" viewBox={'0 0 500 '+(Math.min(5,hits.length)*32+12)} style={{width:'100%',maxWidth:600}}>
-        {hits.slice(page*25,page*25+5).map((id,i)=><g key={id}><path d={'M 12 10 V '+(i*32+18)+' H 52'} fill="none" stroke="currentColor"/><circle cx="52" cy={i*32+18} r="3"/><text x="64" y={i*32+23} fontSize="13">{byId.get(id).label}</text></g>)}</svg><figcaption>Reachable from {current.label}</figcaption></figure>}
-      <ol start={page*25+1}>{hits.slice(page*25,page*25+25).map(id=><li key={id}><Link href={url(id)}>{byId.get(id).label}</Link><p>{path(id)}</p></li>)}</ol>
-      {page>0&&<Link href={url(current.id,page-1)}>Previous</Link>} {(page+1)*25<hits.length&&<Link href={url(current.id,page+1)}>Next</Link>}
-    </section>}
-  </main>;
+  return (
+    <Workspace
+      names={Object.keys((await capabilities()) ?? {}).sort()}
+      connections
+      graph
+    >
+      <h1>Connections</h1>
+      <section className="connections">
+        <form className="filters" method="get">
+          <label>
+            Search connections
+            <input name="search" defaultValue={search} />
+          </label>
+          <label>
+            Direction
+            <select
+              name="direction"
+              defaultValue={upstream ? 'upstream' : 'downstream'}
+            >
+              <option value="downstream">Affected consumers</option>
+              <option value="upstream">Dependencies</option>
+            </select>
+          </label>
+          <label>
+            Destination app
+            <select name="app" defaultValue={q.app ?? ''}>
+              <option value="">All apps</option>
+              {apps.map((a) => (
+                <option key={a}>{a}</option>
+              ))}
+            </select>
+          </label>
+          {current && <input type="hidden" name="node" value={current.id} />}
+          <button>Explore</button>
+        </form>
+        {ids.length > 50 && <p>Showing the first 50 of {ids.length} matches. Narrow your search to see more.</p>}
+        {!ids.length && <p>No matching connections.</p>}
+        <nav className="nodes" aria-label="Matching nodes">
+          {ids.slice(0, 50).map((n) => (
+            <Link key={n.id} href={url(n.id)}>
+              {n.label} ({n.kind})
+            </Link>
+          ))}
+        </nav>
+        {current && (
+          <section>
+            <h2>{current.label}</h2>
+            <p>{hits.length} reachable nodes</p>
+            {!!hits.length && (
+              <figure>
+                <svg
+                  role="img"
+                  aria-label="Paths from selected node to first results"
+                  viewBox={'0 0 500 ' + (Math.min(5, hits.length) * 32 + 12)}
+                  style={{ width: '100%', maxWidth: 600 }}
+                >
+                  {hits.slice(page * 25, page * 25 + 5).map((id, i) => (
+                    <g key={id}>
+                      <path
+                        d={'M 12 10 V ' + (i * 32 + 18) + ' H 52'}
+                        fill="none"
+                        stroke="currentColor"
+                      />
+                      <circle cx="52" cy={i * 32 + 18} r="3" />
+                      <text x="64" y={i * 32 + 23} fontSize="13">
+                        {byId.get(id).label}
+                      </text>
+                    </g>
+                  ))}
+                </svg>
+                <figcaption>Reachable from {current.label}</figcaption>
+              </figure>
+            )}
+            <ol start={page * 25 + 1}>
+              {hits.slice(page * 25, page * 25 + 25).map((id) => (
+                <li key={id}>
+                  <Link href={url(id)}>{byId.get(id).label}</Link>
+                  <p>{path(id)}</p>
+                </li>
+              ))}
+            </ol>
+            {page > 0 && <Link href={url(current.id, page - 1)}>Previous</Link>}{' '}
+            {(page + 1) * 25 < hits.length && (
+              <Link href={url(current.id, page + 1)}>Next</Link>
+            )}
+          </section>
+        )}
+      </section>
+    </Workspace>
+  );
 }
 `;
 
 // packages/developer-engine/src/backend/admin-templates.ts
 var adminTemplates = {
+  ...adminStyles,
+  ...adminDirectory,
+  ...adminRecords,
   "app/graph-view/page.jsx": graphPage,
   "lib/session.js": String.raw`import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
@@ -267051,79 +268883,6 @@ export async function operate(resource, id, name, original, previous, form) {
   return 'Saved.';
 }
 `,
-  "components/FeedbackForm.jsx": String.raw`'use client';
-import { useActionState, startTransition } from 'react';
-export default function FeedbackForm({ action, children, label }) {
-  const [message, submit, pending] = useActionState(action, '');
-  function send(event) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    startTransition(() => submit(data));
-  }
-  return (
-    <form action={submit} onSubmit={send}>
-      {children}
-      <button disabled={pending} type="submit">
-        {pending ? 'Saving…' : label}
-      </button>
-      <p role="status" aria-live="polite">
-        {message}
-      </p>
-    </form>
-  );
-}
-`,
-  "components/OperationForm.jsx": String.raw`import FeedbackForm from './FeedbackForm';
-import { operate } from '../lib/actions';
-export default function OperationForm({ resource, id, name, spec, record = {} }) {
-  const fields = Object.entries(spec.fields).filter(([, f]) => f.write);
-  const edit = name === 'create' || name === 'update';
-  if (name === 'update' && !fields.length) return null;
-  return (
-    <section>
-      <h2>{name}</h2>
-      <FeedbackForm
-        action={operate.bind(null, resource, id, name, record)}
-        label={name === 'update' ? 'Save changes' : name}
-      >
-        {edit ? (
-          fields.map(([key, f]) => (
-            <label key={key}>
-              {key}
-              {f.type === 'boolean' ? (
-                <select name={key} defaultValue={String(record[key] ?? '')} required={!f.nullable && (name === 'create' || Object.hasOwn(record, key))}>
-                  <option value="">Choose</option>
-                  <option>true</option>
-                  <option>false</option>
-                </select>
-              ) : (
-                <input
-                  name={key}
-                  type={f.type === 'integer' ? 'number' : 'text'}
-                  required={!f.nullable && (name === 'create' || Object.hasOwn(record, key))}
-                  defaultValue={record[key] ?? ''}
-                />
-              )}
-            </label>
-          ))
-        ) : (
-          <>
-            {name !== 'delete' && (
-              <label>
-                Action input (JSON)
-                <textarea name="input" defaultValue="{}" />
-              </label>
-            )}
-            <label>
-              <input type="checkbox" name="confirm" value="yes" required /> Confirm {name} for {id}
-            </label>
-          </>
-        )}
-      </FeedbackForm>
-    </section>
-  );
-}
-`,
   "lib/list-query.js": String.raw`export function listQuery(params, fields) {
   const result = {};
   for (const [key, raw] of params) {
@@ -267142,102 +268901,13 @@ export default function OperationForm({ resource, id, name, spec, record = {} })
   return result;
 }
 `,
-  "components/Records.jsx": String.raw`import Link from 'next/link';
-import { listQuery } from '../lib/list-query';
-export default async function Records({ resource, spec, client, query }) {
-  const path = '/' + resource;
-  const permitted = new URLSearchParams();
-  for (const [k, v] of Object.entries(query))
-    if (typeof v === 'string' && v !== '') permitted.set(k, v);
-  const response = await client[resource].list({ query: listQuery(permitted, spec.list.fields) });
-  const fields = Object.entries(spec.list.fields).filter(([, f]) => f.read);
-  const pageLink = (offset) => {
-    const p = new URLSearchParams(permitted);
-    p.set('offset', String(offset));
-    return path + '?' + p;
-  };
-  return (
-    <section>
-      <h2>Records</h2>
-      <form method="get">
-        {fields
-          .filter(([, f]) => f.filter)
-          .map(([k]) => (
-            <label key={k}>
-              Filter by {k}
-              <input name={'filter.' + k} defaultValue={query['filter.' + k] ?? ''} />
-            </label>
-          ))}
-        {fields.some(([, f]) => f.sort) && (
-          <label>
-            Sort by
-            <select name="sort" defaultValue={query.sort ?? ''}>
-              <option value="">Default</option>
-              {fields
-                .filter(([, f]) => f.sort)
-                .flatMap(([k]) => [
-                  <option key={k} value={k}>
-                    {k} ascending
-                  </option>,
-                  <option key={'-' + k} value={'-' + k}>
-                    {k} descending
-                  </option>,
-                ])}
-            </select>
-          </label>
-        )}
-        <button type="submit">Apply</button>
-      </form>
-      {!response.data.length ? (
-        <p>No records found.</p>
-      ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                {fields.map(([k]) => (
-                  <th key={k} scope="col">
-                    {k}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {response.data.map((row, i) => (
-                <tr key={row.id ?? i}>
-                  {fields.map(([k]) => (
-                    <td key={k}>
-                      {k === 'id' && row.id && spec.read ? (
-                        <Link href={path + '/' + row.id}>{row.id}</Link>
-                      ) : (
-                        String(row[k] ?? '')
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      <nav aria-label="Pages">
-        {response.page.offset > 0 && (
-          <Link href={pageLink(Math.max(0, response.page.offset - response.page.limit))}>
-            Previous
-          </Link>
-        )}{' '}
-        {response.page.hasMore && (
-          <Link href={pageLink(response.page.offset + response.page.limit)}>Next</Link>
-        )}
-      </nav>
-    </section>
-  );
-}
-`,
-  "app/[[...segments]]/page.jsx": String.raw`import Link from 'next/link';
+  "app/[[...segments]]/page.jsx": String.raw`import Workspace from '../../components/Workspace';
+import Directory from '../../components/Directory';
+import { Mark, title } from '../../components/Symbol';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { session } from '../../lib/session';
-import { login, logout } from '../../lib/actions';
+import { login } from '../../lib/actions';
 import FeedbackForm from '../../components/FeedbackForm';
 import OperationForm from '../../components/OperationForm';
 import Records from '../../components/Records';
@@ -267246,31 +268916,45 @@ export const dynamic = 'force-dynamic';
 export default async function Admin({ params, searchParams }) {
   const [resource, id, ...rest] = (await params).segments ?? [];
   if (rest.length) notFound();
-  const { client, capabilities, authenticated,canExploreGraph } = await session();
+  const { client, capabilities, authenticated, canExploreGraph } =
+    await session();
   const resources = await capabilities(resource, id);
   if (!resources)
     return (
-      <main>
+      <main className="auth">
+        <Mark /><strong>Srijika Studio</strong>
         <h1>{authenticated ? 'Access denied' : 'Administration sign-in'}</h1>
         <FeedbackForm action={login} label="Sign in">
           <label>
             Access token
-            <input type="password" name="credential" required autoComplete="off" />
+            <input
+              type="password"
+              name="credential"
+              required
+              autoComplete="off"
+            />
           </label>
         </FeedbackForm>
       </main>
     );
+  const directory = resource ? await capabilities() : resources;
+  if (!directory) notFound();
+  const names = Object.keys(directory).sort();
   const spec =
-    resource && Object.hasOwn(resources, resource) ? resources[resource].operations : null;
+    resource && Object.hasOwn(resources, resource)
+      ? resources[resource].operations
+      : null;
   if (resource && !spec)
     return (
-      <main>
+      <main className="auth">
+        <Mark /><strong>Srijika Studio</strong>
         <h1>Access denied</h1>
       </main>
     );
   if (id && !spec?.read)
     return (
-      <main>
+      <main className="auth">
+        <Mark /><strong>Srijika Studio</strong>
         <h1>Access denied</h1>
       </main>
     );
@@ -267282,62 +268966,88 @@ export default async function Admin({ params, searchParams }) {
       if (e.status === 404) notFound();
       if (e.status === 403)
         return (
-          <main>
+          <main className="auth">
+            <Mark /><strong>Srijika Studio</strong>
             <h1>Access denied</h1>
           </main>
         );
       throw e;
     }
+  const items = names.map((name, i) => {
+    const ops = directory[name].operations;
+    const fields = new Set(
+      Object.values(ops).flatMap((op) => Object.keys(op.fields)),
+    );
+    return {
+      name,
+      count: fields.size,
+      color: i % 6,
+      access: Object.keys(ops).some((key) => !['list', 'read'].includes(key))
+        ? 'Editable'
+        : 'Read only',
+    };
+  });
   return (
-    <main>
-      <header>
-        <Link href="/">Administration</Link>
-        {canExploreGraph()&&<Link href="/graph-view">Connections</Link>}
-        <form action={logout}>
-          <button>Sign out</button>
-        </form>
-      </header>
-      <h1>{resource ?? 'Resources'}</h1>
-      {!resource && (
-        <nav aria-label="Resources">
-          {Object.keys(resources).map((r) => (
-            <Link key={r} href={'/' + r}>
-              {r}
-            </Link>
-          ))}
-        </nav>
-      )}
-      {resource && <Customize resource={resource} record={record} />}
-      {resource && !id && spec.list && (
-        <Records resource={resource} spec={spec} client={client} query={await searchParams} />
-      )}
-      {record && (
-        <section>
-          <h2>Record details</h2>
-          <dl>
-            {Object.entries(record).map(([k, v]) => (
-              <div key={k}>
-                <dt>{k}</dt>
-                <dd>{String(v ?? '')}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
-      {resource &&
-        Object.entries(spec)
-          .filter(([op]) => (id ? !['list', 'read', 'create'].includes(op) : op === 'create'))
-          .map(([name, descriptor]) => (
-            <OperationForm
-              key={name}
+    <Workspace
+      names={names}
+      resource={resource}
+      connections={canExploreGraph()}
+    >
+      {!resource ? (
+        <Directory items={items} />
+      ) : (
+        <>
+          <Link className="back" href={id ? '/' + resource : '/'}>
+            ← {id ? title(resource) : 'All resources'}
+          </Link>
+          <div className="heading">
+            <h1>{title(resource)}</h1>
+            {!id && spec.create && spec.list && (
+              <a className="primary" href="#create">
+                + New record
+              </a>
+            )}
+          </div>
+          <Customize resource={resource} record={record} />
+          {resource && !id && spec.list && (
+            <Records
               resource={resource}
-              id={id}
-              name={name}
-              spec={descriptor}
-              record={record}
+              spec={spec}
+              client={client}
+              query={await searchParams}
             />
-          ))}
-    </main>
+          )}
+          {record && (
+            <section>
+              <h2>Record details</h2>
+              <dl>
+                {Object.entries(record).map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{title(k)}</dt>
+                    <dd>{String(v ?? '')}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+          {resource &&
+            Object.entries(spec)
+              .filter(([op]) =>
+                id ? !['list', 'read', 'create'].includes(op) : op === 'create',
+              )
+              .map(([name, descriptor]) => (
+                <OperationForm
+                  key={name}
+                  resource={resource}
+                  id={id}
+                  name={name}
+                  spec={descriptor}
+                  record={record}
+                />
+              ))}
+        </>
+      )}
+    </Workspace>
   );
 }
 `,
@@ -267346,102 +269056,13 @@ export default async function Admin({ params, searchParams }) {
 }
 `,
   "app/layout.jsx": String.raw`import './admin.css';
+export const metadata = { title: 'Srijika Studio · Administration' };
 export default function Layout({ children }) {
   return (
     <html lang="en">
       <body>{children}</body>
     </html>
   );
-}
-`,
-  "app/admin.css": String.raw`:root {
-  color-scheme: light;
-  font:
-    100%/1.5 system-ui,
-    sans-serif;
-  background: #f4f6f9;
-  color: #162637;
-}
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-}
-main {
-  max-width: 65rem;
-  margin: auto;
-  padding: clamp(1rem, 3vw, 3rem);
-}
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid #b8c4d2;
-  padding-bottom: 1rem;
-}
-h1,
-h2 {
-  line-height: 1.15;
-}
-section {
-  background: white;
-  border: 1px solid #ccd5de;
-  border-radius: 0.5rem;
-  margin: 1rem 0;
-  padding: 1rem;
-}
-label,
-dt {
-  display: block;
-  font-weight: 600;
-}
-input:not([type='checkbox']),
-select,
-textarea {
-  display: block;
-  max-width: 100%;
-  width: 25rem;
-  margin: 0.3rem 0 0.8rem;
-  padding: 0.55rem;
-}
-button {
-  cursor: pointer;
-  background: #174677;
-  color: white;
-  border: 0;
-  border-radius: 0.25rem;
-  padding: 0.55rem 0.85rem;
-  font: inherit;
-}
-a {
-  color: #134775;
-  overflow-wrap: anywhere;
-}
-nav a {
-  display: inline-block;
-  padding: 0.4rem 0.6rem;
-}
-.table-wrap {
-  overflow: auto;
-}
-table {
-  border-collapse: collapse;
-  width: 100%;
-}
-td,
-th {
-  text-align: left;
-  padding: 0.55rem;
-  border-bottom: 1px solid #d1dbe4;
-}
-dd {
-  margin: 0 0 0.5rem;
-  overflow-wrap: anywhere;
-}
-:focus-visible {
-  outline: 3px solid #8e4200;
-  outline-offset: 3px;
 }
 `
 };

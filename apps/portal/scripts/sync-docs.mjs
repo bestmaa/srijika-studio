@@ -49,6 +49,7 @@ for (const entry of entries) {
   const description = `Canonical engineering reference for ${title}.`;
   const linked = entry.name.startsWith('BACKEND_')
     ? source
+        .replaceAll('](../apps/portal/public/', '](/')
         .replace(
           /\]\((BACKEND_[A-Z_]+)\.md\)/gu,
           (_match, name) => '](../' + String(name).toLowerCase() + '/)',
