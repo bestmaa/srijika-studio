@@ -22,6 +22,7 @@ const BOOLEAN_OPTIONS = new Set([
   'react-query',
   'routes-verified',
   'visual-verified',
+  'verify',
   'watch',
   'code',
   'visual',
