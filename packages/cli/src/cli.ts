@@ -97,7 +97,7 @@ Usage:
   srijika backend <plan|apply> [directory] --resource id --operation name --enabled true|false [--policy name] [--plan-id id]
   srijika backend workspace create <directory> [--apps admin,storefront,seller] [--database pglite|postgres|sqlite]
   srijika backend workspace add <directory> --app <name>
-  srijika backend export [directory] [--previous contract.json]
+  srijika backend export [directory] [--previous contract.json] [--react]
   srijika backend setup [directory] [--apply <plan-id>|--verify] [--json]
   srijika backend serve [directory] [--port 3000]
   srijika backend init [directory] [--database pglite|postgres|sqlite]
@@ -1263,11 +1263,12 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
         return 0;
       }
       if (parsed.positionals[0] === 'export') {
-        assertKnownOptions(parsed, ['previous', 'json']);
+        assertKnownOptions(parsed, ['previous', 'json', 'react']);
         if (parsed.positionals.length > 2) throw new Error('Expected one API directory.');
         const output = await exportBackend(
           parsed.positionals[1] ?? process.cwd(),
           stringOption(parsed, 'previous'),
+          { react: booleanOption(parsed, 'react') },
         );
         console.log(JSON.stringify(output, null, 2));
         return output.breakingChanges.length ? 1 : 0;

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
+import { reactHooks } from './hooks-artifact.js';
 import { inspectBackend } from './compiler.js';
 import { clientArtifacts, databaseTypes } from './client-artifact.js';
 import {
@@ -11,7 +12,11 @@ import {
   type PublicContract,
 } from './public-contract.js';
 
-export async function exportBackend(root: string, previous?: string) {
+export async function exportBackend(
+  root: string,
+  previous?: string,
+  options: { react?: boolean } = {},
+) {
   const result = await inspectBackend(root);
   if (!result.model)
     throw new Error(
@@ -23,6 +28,7 @@ export async function exportBackend(root: string, previous?: string) {
     'contract.json': json(contract),
     'openapi.json': json(openApi(contract)),
     ...clientArtifacts(contract),
+    ...(options.react && { 'hooks.ts': reactHooks(contract) }),
   };
   const hash = createHash('sha256');
   for (const [name, text] of Object.entries(files)) hash.update(name + '\0' + text + '\0');

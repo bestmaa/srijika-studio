@@ -92,3 +92,42 @@ exercise server requests before replacing the baseline. Copy the immutable
 export to a new branch to edit it, then review a diff on the next upgrade.
 Keep generated output and the old client together until a rollback is no
 longer needed. A database rename also needs a separate migration.
+
+## React queries and mutations
+
+Run `srijika backend export --react` to include editable `hooks.ts`. Copy
+it alongside `client.ts` into a React 19 project with strict TypeScript and
+bundler module resolution. Enable only the operations you need. Each hook
+is named by capitalizing the first letter of its operation, including custom
+actions such as `useCancel`.
+
+```ts
+import { createClient } from './client.js';
+import { createHooks } from './hooks.js';
+
+const client = createClient({ baseUrl: 'http://127.0.0.1:3000' });
+const hooks = createHooks(client);
+
+export function useOrders(note: string, offset = 0) {
+  const list = hooks.orders.useList({
+    query: { 'filter.note': note, offset, limit: 10 },
+  });
+  const create = hooks.orders.useCreate();
+  return { list, create };
+}
+```
+
+Build the hook collection once per client. In a connector call
+`useOrders('window')` at the top level. Render `list.loading`, `list.error`
+or `list.data?.data`. Check `list.data?.page.hasMore` before advancing the
+offset. Call `await create.run({ input: { note: 'window' } })` from a submit
+handler. Catch errors there. A successful change refreshes active queries
+for that resource with their current filter. Changing the filter or
+unmounting cancels the previous read. Use `create.cancel()` to abort pending
+requests. This does not roll back a change already committed on the server.
+
+Customize the wrapper to map errors or select a default page size. Keep
+that wrapper outside the export directory. When upgrading, repeat the
+export with `--react --previous contracts/previous.json`, review the public
+diff and copy both TypeScript files together. Plain browser clients continue
+to work without React.

@@ -20,6 +20,7 @@ const BOOLEAN_OPTIONS = new Set([
   'api',
   'types',
   'react-query',
+  'react',
   'routes-verified',
   'visual-verified',
   'verify',
