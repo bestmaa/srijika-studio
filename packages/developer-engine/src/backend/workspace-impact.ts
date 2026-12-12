@@ -1,12 +1,9 @@
-import ts from 'typescript';
+import { sourceImpact } from './context-source.js';
 import { readGateways, gatewayFile, externalDependencies } from './gateway-contract.js';
 import { join } from 'node:path';
-import {
-  SrijikaProjectFileSystem,
-  SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
-} from '../project-filesystem.js';
+import { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import { inspectBackend } from './compiler.js';
-import { location } from './declaration.js';
+
 import {
   BackendImpactIndex,
   digest,
@@ -19,74 +16,7 @@ import type { BackendModel } from './model.js';
 import { serviceWorkspaceAt, type ServiceApp } from './workspace.js';
 import type { DatabaseSchema } from './postgres-plan.js';
 
-function screenCalls(source: ts.SourceFile, app: string, part: ImpactPart, model: BackendModel) {
-  const factories = new Set<string>(),
-    clients = new Set<string>();
-  for (const stmt of source.statements) {
-    if (
-      !ts.isImportDeclaration(stmt) ||
-      !ts.isStringLiteral(stmt.moduleSpecifier) ||
-      stmt.moduleSpecifier.text !== '@workspace/api-client'
-    )
-      continue;
-    const bindings = stmt.importClause?.namedBindings;
-    if (bindings && ts.isNamedImports(bindings))
-      for (const e of bindings.elements)
-        if ((e.propertyName ?? e.name).text === 'createClient') factories.add(e.name.text);
-  }
-  function visit(n: ts.Node) {
-    if (
-      ts.isVariableDeclaration(n) &&
-      ts.isIdentifier(n.name) &&
-      n.initializer &&
-      ts.isCallExpression(n.initializer) &&
-      ts.isIdentifier(n.initializer.expression) &&
-      factories.has(n.initializer.expression.text)
-    )
-      clients.add(n.name.text);
-    if (
-      ts.isCallExpression(n) &&
-      ts.isPropertyAccessExpression(n.expression) &&
-      ts.isPropertyAccessExpression(n.expression.expression)
-    ) {
-      const target = n.expression.expression,
-        owner = target.expression;
-      const resource = model.resources.find((r) => r.id === target.name.text);
-      if (
-        ts.isIdentifier(owner) &&
-        clients.has(owner.text) &&
-        resource &&
-        Object.hasOwn(resource.operations, n.expression.name.text)
-      ) {
-        const loc = location(n.expression),
-          id = 'screen/' + app + '/' + source.fileName;
-        part.nodes.push({
-          id,
-          kind: 'screen',
-          app,
-          label: app + ' · ' + source.fileName,
-          location: loc,
-        });
-        part.edges.push({
-          from: id,
-          to: resource.id + '/client/' + n.expression.name.text,
-          reason: 'Calls typed client method',
-          location: loc,
-        });
-      }
-    }
-    ts.forEachChild(n, visit);
-  }
-  visit(source);
-}
-
-async function frontendImpact(
-  fs: SrijikaProjectFileSystem,
-  app: ServiceApp,
-  model: BackendModel,
-  part: ImpactPart,
-  hashes: string[],
-) {
+function frontendImpact(app: ServiceApp, model: BackendModel, part: ImpactPart) {
   if (app.kind === 'admin') {
     const loc = sourceAt(app.root + '/app/[[...segments]]/page.jsx');
     for (const r of model.resources) {
@@ -108,22 +38,6 @@ async function frontendImpact(
         });
     }
   }
-  const files = await fs.walkFiles([app.root], {
-    maximumFiles: 4096,
-    ignoredDirectoryNames: SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
-    allowIgnoredDirectorySymlinks: true,
-    acceptFile: (name) => /\.[cm]?[jt]sx?$/.test(name),
-  });
-  for (const file of files) {
-    const { source } = await fs.readText(file.relativePath, 512 * 1024);
-    hashes.push(file.relativePath + ':' + digest(source));
-    screenCalls(
-      ts.createSourceFile(file.relativePath, source, ts.ScriptTarget.Latest, true),
-      app.id,
-      part,
-      model,
-    );
-  }
 }
 
 interface DeclaredItem {
@@ -142,7 +56,11 @@ interface DeclaredEdge {
   reason: string;
 }
 const allowedKinds = new Set<ImpactKind>(['test', 'screen', 'gateway', 'external']);
-async function declaredImpact(fs: SrijikaProjectFileSystem, part: ImpactPart, hashes: string[]) {
+export async function declaredImpact(
+  fs: SrijikaProjectFileSystem,
+  part: ImpactPart,
+  hashes: string[],
+) {
   const file = 'srijika.connections.json';
   if (!(await fs.isRegularFile(file))) return;
   const body = (await fs.readText(file, 256 * 1024)).source;
@@ -158,7 +76,8 @@ async function declaredImpact(fs: SrijikaProjectFileSystem, part: ImpactPart, ha
     conf.nodes.length + conf.edges.length > 2048
   )
     throw new Error('Invalid connections manifest.');
-  const sources = new Map<string, string>();
+  const lineCounts = new Map<string, number>();
+  let remaining = 32 * 1024 * 1024;
   async function where(path: string, line: number) {
     if (
       typeof path !== 'string' ||
@@ -169,17 +88,19 @@ async function declaredImpact(fs: SrijikaProjectFileSystem, part: ImpactPart, ha
       line < 1
     )
       throw new Error('Invalid connection source.');
-    let source = sources.get(path);
-    if (source === undefined) {
-      source = (await fs.readText(path, 512 * 1024)).source;
-      sources.set(path, source);
+    let lines = lineCounts.get(path);
+    if (lines === undefined) {
+      const { source, size } = await fs.readText(path, Math.min(remaining, 512 * 1024));
+      remaining -= size;
+      lines = source.split('\n').length;
+      lineCounts.set(path, lines);
       hashes.push(path + ':' + digest(source));
     }
-    if (line > source.split('\n').length) throw new Error('Connection line outside source.');
+    if (line > lines) throw new Error('Connection line outside source.');
     return sourceAt(path, line);
   }
   hashes.push(file + ':' + digest(body));
-  const ids = new Set<string>();
+  const ids = new Set(part.nodes.map((node) => node.id));
   for (const n of conf.nodes) {
     if (
       !allowedKinds.has(n.kind) ||
@@ -228,18 +149,9 @@ export async function loadBackendImpact(start: string, index = new BackendImpact
     part: ImpactPart = { nodes: [], edges: [] },
     hashes: string[] = [];
   for (const app of ws?.workspace.apps ?? [])
-    if (app.kind !== 'api') await frontendImpact(fs, app, model, part, hashes);
+    if (app.kind !== 'api') frontendImpact(app, model, part);
+  await sourceImpact(fs, index, model, ws?.workspace.apps ?? [], part, hashes);
   const apiFs = await SrijikaProjectFileSystem.open(root);
-  for (const f of await apiFs.walkFiles(['src'], {
-    maximumFiles: 2048,
-    acceptFile: (n) => n.endsWith('.ts'),
-  }))
-    hashes.push(
-      prefix +
-        f.relativePath +
-        ':' +
-        digest((await apiFs.readText(f.relativePath, 256 * 1024)).source),
-    );
   const gateways = await readGateways(root, model);
   if (gateways.size) hashes.push(digest((await apiFs.readText(gatewayFile, 256 * 1024)).source));
   for (const [name, g] of gateways) {
@@ -277,6 +189,7 @@ export async function loadBackendImpact(start: string, index = new BackendImpact
   let previous: DatabaseSchema = {};
   for (const migration of await readMigrations(root)) {
     hashes.push(migration.checksum);
+    if (migration.sqlite) hashes.push(migration.sqlite.checksum);
     const loc = sourceAt(prefix + 'migrations/srijika/' + migration.id + '/schema.json');
     const id = 'migration/' + migration.id;
     part.nodes.push({ id, kind: 'migration', label: migration.id, location: loc });
