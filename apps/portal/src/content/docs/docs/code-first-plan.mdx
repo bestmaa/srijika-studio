@@ -1,0 +1,74 @@
+---
+title: Code-first development plan
+description: Track validation, database setup, typed clients, change impact, application modules and browser games.
+---
+
+[Roadmap #77](https://github.com/bestmaa/srijika-studio/issues/77) tracks the work in this guide.
+Each linked issue includes the expected behavior, tests and documentation.
+**Planned commands are proposals.** Check the help output of the installed CLI
+before using them in a project.
+
+## Available in 0.9.1
+
+Use [the backend guide](/docs/backend/) for SQLite, PGlite and PostgreSQL.
+The CLI loads `srijika.server.ts` directly. Run `backend migrate plan` before
+`backend migrate apply` on a new schema. A successful apply with empty lists
+can mean there was no migration to execute.
+
+`backend export` already provides OpenAPI, a Fetch client and type declarations.
+`backend impact` traverses declared dependencies. The work below extends these
+features to custom routes, separately maintained clients and application tests.
+
+## Validation and services
+
+| Issue                                                      | Goal                                           | Example workflow                                                                                                                  |
+| ---------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| [#76](https://github.com/bestmaa/srijika-studio/issues/76) | Select ownership, visual compatibility or both | Check a React table with `check --code` and run TypeScript independently. Use `--visual` to evaluate TSX v1 and `--all` for both. |
+| [#78](https://github.com/bestmaa/srijika-studio/issues/78) | Guided database setup                          | Preview changes with a proposed `backend setup`, approve them, apply and verify the first resource read.                          |
+| [#79](https://github.com/bestmaa/srijika-studio/issues/79) | Schema types and runtime decoders              | Rename a field, regenerate row and request types and verify response projections.                                                 |
+| [#80](https://github.com/bestmaa/srijika-studio/issues/80) | Editable typed clients and optional hooks      | Generate hooks for enabled operations and keep a standalone Fetch consumer.                                                       |
+| [#81](https://github.com/bestmaa/srijika-studio/issues/81) | Cross-project impact                           | Trace component → hook → handler → contract → table, then find affected tests.                                                    |
+| [#82](https://github.com/bestmaa/srijika-studio/issues/82) | Compact context                                | Ask `srijika context orders` for relevant files, reusable code and tests within a size budget.                                    |
+
+## Proposed module installer
+
+[Installer #83](https://github.com/bestmaa/srijika-studio/issues/83) defines the shared
+workflow. Choose an app, inspect prerequisites and preview the files and migrations
+before applying. Keep changes in editable source. A second installation should
+surface conflicts with local edits and preserve them. The current `add feature`
+command continues to create individual owners.
+
+| Proposed command            | Initial scope                                             | Issue                                                      |
+| --------------------------- | --------------------------------------------------------- | ---------------------------------------------------------- |
+| `srijika add auth`          | Account creation, sessions, reset and first owner         | [#84](https://github.com/bestmaa/srijika-studio/issues/84) |
+| `srijika add roles`         | Departments, capabilities, assignments and policy checks  | [#85](https://github.com/bestmaa/srijika-studio/issues/85) |
+| `srijika add audit`         | Scoped history of committed business changes              | [#86](https://github.com/bestmaa/srijika-studio/issues/86) |
+| `srijika add settings`      | Brand, theme, font, navigation and public settings        | [#87](https://github.com/bestmaa/srijika-studio/issues/87) |
+| `srijika add file-upload`   | Local and remote files, access and lifecycle rules        | [#88](https://github.com/bestmaa/srijika-studio/issues/88) |
+| `srijika add notifications` | Inbox, preferences and reliable delivery                  | [#89](https://github.com/bestmaa/srijika-studio/issues/89) |
+| `srijika add reporting`     | Time periods, grouped totals and CSV                      | [#90](https://github.com/bestmaa/srijika-studio/issues/90) |
+| `srijika add inventory`     | Receipts, counts, transfers, reversals and stock balances | [#91](https://github.com/bestmaa/srijika-studio/issues/91) |
+
+Start with an identity provider before assigning roles. Use the public
+projection of settings on a guest site. Add inventory and reporting separately
+as the application needs them. The installer should support API-only use.
+
+## Editors and external clients
+
+The planned [VS Code integration](https://github.com/bestmaa/srijika-studio/issues/92)
+will connect diagnostics to affected files and tests. [MCP improvements](https://github.com/bestmaa/srijika-studio/issues/93)
+will expose the same context and reviewable plans in structured form.
+Both should report unsupported commands on older CLI versions.
+
+## Browser projects and games
+
+Try the [source preview for vanilla JavaScript, Three.js and Phaser](/docs/browser-games/).
+The work is split into [browser ownership](https://github.com/bestmaa/srijika-studio/issues/94),
+[a static DOM starter](https://github.com/bestmaa/srijika-studio/issues/95),
+[a 3D starter](https://github.com/bestmaa/srijika-studio/issues/96),
+[the 28-line rule](https://github.com/bestmaa/srijika-studio/issues/98),
+[a playable Phaser template](https://github.com/bestmaa/srijika-studio/issues/99)
+and [level progression](https://github.com/bestmaa/srijika-studio/issues/100).
+
+[Documentation #97](https://github.com/bestmaa/srijika-studio/issues/97)
+tracks runnable examples, compatibility notes and upgrade instructions with each feature.

@@ -1,5 +1,7 @@
 # Roadmap and deliberate limits
 
+See [the code-first implementation tracker](https://github.com/bestmaa/srijika-studio/issues/77) and the [browser project guide](../apps/portal/src/content/docs/docs/browser-games.mdx) for the current CLI, backend and game development work.
+
 ## Current — code-first UI foundation
 
 Implemented in the repository:
