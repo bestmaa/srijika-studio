@@ -26,6 +26,7 @@ const BOOLEAN_OPTIONS = new Set([
   'verify',
   'watch',
   'graph',
+  'check-js',
   'code',
   'visual',
   'all',

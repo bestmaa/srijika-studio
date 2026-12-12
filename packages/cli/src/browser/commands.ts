@@ -9,10 +9,17 @@ import {
   stringOption,
   type ParsedArguments,
 } from '../arguments.js';
-import { browserFiles, templateName } from './templates.js';
-import { parseProfile } from './libraries.js';
-import { appendLevel } from './levels.js';
-import { browserConfig, inspectBrowser, manifest, profile, validate } from './check.js';
+import { browserFiles } from './templates.js';
+import {
+  parseBrowserProfile as parseProfile,
+  browserTemplateName as templateName,
+  appendBrowserLevel as appendLevel,
+  browserConfig,
+  inspectBrowser,
+  browserManifest as manifest,
+  browserProfile as profile,
+  validateBrowserFiles as validate,
+} from '@srijika/developer-engine';
 
 export async function createBrowser(parsed: ParsedArguments, directory: string) {
   assertKnownOptions(parsed, ['template', 'json', 'no-install', 'no-open']);
@@ -78,7 +85,7 @@ export async function addLevel(parsed: ParsedArguments) {
 }
 
 export async function checkBrowser(parsed: ParsedArguments, root: string) {
-  assertKnownOptions(parsed, ['project', 'json', 'watch', 'code', 'all', 'visual']);
+  assertKnownOptions(parsed, ['project', 'json', 'watch', 'check-js', 'code', 'all', 'visual']);
   if (parsed.positionals.length > 1) throw new Error('Provide one project path.');
   const modes = ['code', 'all', 'visual'].filter((flag) => booleanOption(parsed, flag));
   if (modes.length > 1) throw new Error('Choose only one of --code, --visual or --all.');
@@ -87,11 +94,13 @@ export async function checkBrowser(parsed: ParsedArguments, root: string) {
   const fs = await SrijikaProjectFileSystem.open(root);
   const json = booleanOption(parsed, 'json');
   const scan = async () => {
-    const report = await inspectBrowser(fs, await profile(fs));
+    const config = await profile(fs);
+    config.checkJs ||= booleanOption(parsed, 'check-js');
+    const report = await inspectBrowser(fs, config);
     if (json) console.log(JSON.stringify({ architecture: report, ui: null }));
     else {
       for (const issue of report.diagnostics)
-        console.log(issue.file + ':' + issue.line + ' ' + issue.message);
+        console.log(issue.file + ':' + issue.line + ' [' + issue.owner + '] ' + issue.message);
       console.log(
         'Browser project, ' +
           report.checkedFiles +
