@@ -71,6 +71,22 @@ pnpm build
 suite. Full browser, generated-project, native, and packaging checks also run in
 CI. Only report commands and results that you actually observed.
 
+## Verify a React project
+
+After `pnpm --filter @srijika/cli build`, run the repository CLI against a generated
+project from the repository root.
+
+```sh
+node packages/cli/dist/cli.mjs check ./my-app --code
+node packages/cli/dist/cli.mjs check ./my-app --visual
+```
+
+The first command checks ownership and architecture. Run the app's typecheck
+separately. The second checks TSX v1 visual compatibility. Keep the default
+combined check in fixtures that require both layers. If a project intentionally
+uses React outside the visual subset, report which layers ran and record any
+visual diagnostics separately. See [project check modes](packages/cli/README.md#choose-a-project-check).
+
 ## Commit and pull request style
 
 Write concise commit subjects that describe the change. The repository commonly

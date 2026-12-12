@@ -106,6 +106,34 @@ escapes fail closed. Root JSONC `tsconfig.json` is the alias authority:
 or slash-delimited terminal `/*` paths are accepted. The authoritative entry is validated and
 counted even outside ownership roots.
 
+## Choose a project check
+
+Run these commands from a React project with a CLI that lists the mode flags in `srijika help`.
+Version 0.9.1 runs the combined check only.
+
+| Command                                  | What determines success                                      |
+| ---------------------------------------- | ------------------------------------------------------------ |
+| `srijika check --code`                   | Architecture and ownership rules, including blocked adoption |
+| `srijika check --visual`                 | Compatibility with the TSX v1 visual compiler                |
+| `srijika check` or `srijika check --all` | Both checks, as in previous versions                         |
+
+Choose one mode per invocation. Run your application's TypeScript check separately.
+For example, a native `<select>` in a React UI can pass ownership checks and still
+produce a visual diagnostic. Importing business logic directly into that UI
+fails ownership validation. Move the import to its connector.
+
+```sh
+srijika check --code ./apps/admin --json
+srijika check ./apps/admin --visual --watch
+```
+
+A one-time check exits with status 1 when a selected check fails. In JSON,
+`architecture` or `ui` is `null` when skipped. The default keeps both objects.
+With `--watch --json`, each scan writes one JSON object per line and sends
+watch notices to standard error. The process keeps watching after diagnostics.
+These flags apply to the project check command. Workspace checks and editor
+validation retain their existing behavior.
+
 `check --watch` uses one filtered recursive project-root watcher so config,
 root `tsconfig.json`, the entry, resolved Feature/Shared roots, and future-root
 ancestors can change without restart. It filters vendor/generated directories,

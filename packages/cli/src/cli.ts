@@ -112,7 +112,10 @@ Usage:
   srijika add <hook|store|logic|api|types> --to <owner-folder>
   srijika add behavior-hook <Behavior> --in <owner-folder>
   srijika add store-slice <Concern> --in <owner-folder>
-  srijika check [project] [--watch] [--json]
+  srijika check [project] [--code|--visual|--all] [--watch] [--json]
+    --code     Check architecture and ownership only. Run tsc separately.
+    --visual   Check visual TSX v1 compatibility only.
+    --all      Check both layers (default).
   srijika adoption plan [project] [--json]
   srijika tests sync [project] [--framework vite|next] [--dry-run] [--port 4174] [--json]
   srijika tests evidence [project] [--framework vite|next] [--json]
@@ -720,66 +723,60 @@ export function isSrijikaArchitectureWatchPath(
 }
 
 async function runCheck(parsed: ParsedArguments): Promise<number> {
-  assertKnownOptions(parsed, ['project', 'json', 'watch']);
+  const modes = ['code', 'visual', 'all'] as const;
+  assertKnownOptions(parsed, ['project', 'json', 'watch', ...modes]);
+  const selected = modes.filter((mode) => booleanOption(parsed, mode));
+  if (selected.length > 1) throw new Error('Choose only one of --code, --visual or --all.');
+  const mode = selected[0] ?? 'all';
   const projectArgument = parsed.positionals[0] ?? stringOption(parsed, 'project') ?? process.cwd();
   if (parsed.positionals.length > 1) throw new Error('check accepts at most one project path.');
   const json = booleanOption(parsed, 'json');
-  type ProjectCheck = {
-    architecture: Awaited<ReturnType<typeof checkSrijikaArchitecture>>;
-    ui: Awaited<ReturnType<typeof checkSrijikaUiDiagnostics>>;
-  };
-  const checkProject = async (index?: SrijikaArchitectureIndex): Promise<ProjectCheck> => {
+  const watching = booleanOption(parsed, 'watch');
+
+  const checkProject = async (root: string, index?: SrijikaArchitectureIndex) => {
     const [architecture, ui] = await Promise.all([
-      index ? index.check(projectArgument) : checkSrijikaArchitecture(projectArgument),
-      checkSrijikaUiDiagnostics(projectArgument),
+      mode === 'visual' ? null : index ? index.check(root) : checkSrijikaArchitecture(root),
+      mode === 'code' ? null : checkSrijikaUiDiagnostics(root),
     ]);
-    return { architecture, ui };
-  };
-  const printResult = (result: ProjectCheck): void => {
+    const architectureErrors =
+      architecture?.diagnostics.filter((d) => d.severity === 'error').length ?? 0;
+    const visualErrors = ui?.diagnostics.length ?? 0;
+    const blocked = architecture?.adoption?.status === 'blocked';
     if (json) {
-      console.log(JSON.stringify(result, null, 2));
-      return;
-    }
-    for (const diagnostic of result.ui.diagnostics) {
-      console.log(`✗ ${formatSrijikaUiDiagnostic(diagnostic)}`);
-    }
-    for (const diagnostic of result.architecture.diagnostics) {
+      console.log(JSON.stringify({ architecture, ui }, null, watching ? undefined : 2));
+    } else {
+      for (const diagnostic of ui?.diagnostics ?? []) {
+        console.log(`✗ ${formatSrijikaUiDiagnostic(diagnostic)}`);
+      }
+      for (const diagnostic of architecture?.diagnostics ?? []) {
+        console.log(
+          `${diagnostic.severity === 'error' ? '✗' : '!'} ${diagnostic.fileName}:${diagnostic.span.line}:${diagnostic.span.column} ${diagnostic.ruleId ?? diagnostic.code} ${diagnostic.message}`,
+        );
+      }
+      if (architecture?.adoption) {
+        const { summary, status } = architecture.adoption;
+        console.log(
+          `${status === 'blocked' ? '✗' : status === 'partial' ? '·' : '✓'} Brownfield ownership: ${status}; ${summary.governed} governed, ${summary.pending} pending, ${summary.blocked} blocked, ${summary.excluded} excluded.`,
+        );
+      }
       console.log(
-        `${diagnostic.severity === 'error' ? '✗' : '!'} ${diagnostic.fileName}:${diagnostic.span.line}:${diagnostic.span.column} ${diagnostic.ruleId ?? diagnostic.code} ${diagnostic.message}`,
+        architecture
+          ? `${architectureErrors || blocked ? '✗' : '✓'} Architecture: ${architectureErrors} errors in ${architecture.checkedFiles} files, ${architecture.recommendations.length} recommendations (${architecture.durationMillis} ms).`
+          : 'Architecture check skipped (--visual).',
+      );
+      console.log(
+        ui
+          ? `${visualErrors ? '✗' : '✓'} Visual compatibility (TSX v1): ${visualErrors} errors in ${ui.checkedFiles} UI files.`
+          : 'Visual check skipped (--code).',
       );
     }
-    const errors =
-      result.ui.diagnostics.length +
-      result.architecture.diagnostics.filter(({ severity }) => severity === 'error').length;
-    if (result.architecture.adoption) {
-      const { summary, status } = result.architecture.adoption;
-      console.log(
-        `${status === 'blocked' ? '✗' : status === 'partial' ? '·' : '✓'} Brownfield ownership: ${status}; ${summary.governed} governed, ${summary.pending} pending, ${summary.blocked} blocked, ${summary.excluded} excluded.`,
-      );
-    }
-    console.log(
-      `${errors === 0 ? '✓ Zero' : `✗ ${errors}`} Srijika error diagnostics across ${result.ui.checkedFiles} strictly checked UI files; scanned ${result.architecture.checkedFiles} architecture files in ${result.architecture.durationMillis} ms (${result.architecture.recommendations.length} recommendations).`,
-    );
+    return architectureErrors || visualErrors || blocked ? 1 : 0;
   };
-  if (!booleanOption(parsed, 'watch')) {
-    const result = await checkProject();
-    printResult(result);
-    return result.ui.diagnostics.length > 0 ||
-      result.architecture.diagnostics.some((diagnostic) => diagnostic.severity === 'error') ||
-      result.architecture.adoption?.status === 'blocked'
-      ? 1
-      : 0;
-  }
+  if (!watching) return checkProject(projectArgument);
   let project = await inspectSrijikaProject(projectArgument);
-  const index = new SrijikaArchitectureIndex();
-  printResult({
-    architecture: await index.check(project.root),
-    ui: await checkSrijikaUiDiagnostics(project.root),
-  });
+  const index = mode === 'visual' ? undefined : new SrijikaArchitectureIndex();
+  await checkProject(project.root, index);
   let watchAllUntilProjectIsValid = false;
-  console.log(
-    `→ Watching ${project.root} for project config, aliases, entry, Feature, and Shared changes; unchanged source text is reused.`,
-  );
   await new Promise<void>((done, reject) => {
     let timer: NodeJS.Timeout | undefined;
     const watcher = watch(project.root, { recursive: true }, (_eventType, fileName) => {
@@ -811,12 +808,8 @@ async function runCheck(parsed: ParsedArguments): Promise<number> {
           .then((nextProject) => {
             project = nextProject;
             watchAllUntilProjectIsValid = false;
-            return Promise.all([
-              index.check(project.root),
-              checkSrijikaUiDiagnostics(project.root),
-            ]).then(([architecture, ui]) => ({ architecture, ui }));
+            return checkProject(project.root, index);
           })
-          .then(printResult)
           .catch((error) => {
             watchAllUntilProjectIsValid = true;
             console.error(
@@ -842,6 +835,10 @@ async function runCheck(parsed: ParsedArguments): Promise<number> {
     watcher.once('error', fail);
     process.once('SIGINT', stop);
     process.once('SIGTERM', stop);
+    const announce = json ? console.error : console.log;
+    announce(
+      `→ Watching ${project.root} for project config, aliases, entry, Feature, and Shared changes.`,
+    );
   });
   return 0;
 }
