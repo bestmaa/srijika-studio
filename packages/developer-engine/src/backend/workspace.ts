@@ -1,5 +1,8 @@
 import { lstat, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import ts from 'typescript';
+import { managedServer, accessSource, installationSource } from './admin-access.js';
+import { resource, text, relation } from './modules/definition.js';
+import { planModules, applyModules } from './modules/index.js';
 import { adminTemplates } from './admin-templates.js';
 import { basename, dirname, isAbsolute, relative, join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -84,7 +87,7 @@ async function writeFiles(root: string, files: Record<string, string>) {
   }
 }
 
-function dashboardFiles(app: ServiceApp): Record<string, string> {
+function dashboardFiles(app: ServiceApp, builtin = false): Record<string, string> {
   const files: Record<string, string> = {
     'package.json': json({
       name: app.id,
@@ -110,6 +113,7 @@ function dashboardFiles(app: ServiceApp): Record<string, string> {
   if (app.kind === 'admin') {
     delete files['app/page.jsx'];
     Object.assign(files, adminTemplates);
+    files['lib/mode.js'] = 'export const builtin = ' + String(builtin) + ';\n';
     files['next.config.mjs'] = [
       "import {readFileSync} from 'node:fs';",
       "const workspace=JSON.parse(readFileSync(new URL('../../srijika.workspace.json',import.meta.url),'utf8'));",
@@ -128,7 +132,9 @@ export async function createServiceWorkspace(
   target: string,
   driver: DatabaseDriver,
   frontends: string[],
+  auth: 'builtin' | 'custom' = 'builtin',
 ) {
+  const builtin = auth === 'builtin' && frontends.includes('admin');
   const absolute = resolve(target);
   const parent = await SrijikaProjectFileSystem.open(dirname(absolute));
   await assertMissing(absolute);
@@ -183,7 +189,13 @@ export async function createServiceWorkspace(
       }),
       'apps/api/src/features/orders/orders.resource.ts':
         "export default {\n  id: 'orders',\n  fields: {id:{type:'uuid',primary:true},note:{type:'text',writable:true,filter:true,sort:true}},\n  operations:{list:{policy:'reader'},read:{policy:'reader'},create:{policy:'editor'},update:{policy:'editor'}},\n} as const;\n",
-      'apps/api/srijika.server.ts': `import { timingSafeEqual } from 'node:crypto';
+      ...(builtin && {
+        'apps/api/src/shared/access.ts': accessSource,
+        'apps/api/src/shared/installation.ts': installationSource,
+      }),
+      'apps/api/srijika.server.ts': builtin
+        ? managedServer
+        : `import { timingSafeEqual } from 'node:crypto';
 import type { RuntimeBindings } from '@srijika/cli/backend';
 
 function matches(left: string, right: string) {
@@ -214,6 +226,19 @@ export default {
     });
     const api = join(tmp, 'apps/api');
     await initializeBackend(api, driver);
+    for (const app of workspace.apps.filter((a) => a.kind !== 'api'))
+      await writeFiles(join(tmp, app.root), dashboardFiles(app, builtin));
+    if (builtin) {
+      const options = { app: 'api' };
+      const plan = await planModules(tmp, 'audit', options);
+      await applyModules(tmp, 'audit', plan.planId, options);
+      await writeFiles(api, {
+        'src/features/recoverykeys/recoverykeys.resource.ts': resource('recoverykeys', {
+          account: { ...relation('accounts'), unique: true },
+          digest: text,
+        }),
+      });
+    }
     const exported = await exportBackend(api);
     const files: Record<string, string> = {
       'package.json': json({
@@ -226,8 +251,7 @@ export default {
     for (const name of exported.files)
       files[name] = await readFile(join(api, exported.directory, name), 'utf8');
     await writeFiles(join(tmp, 'packages/api-client'), files);
-    for (const app of workspace.apps.filter((a) => a.kind !== 'api'))
-      await writeFiles(join(tmp, app.root), dashboardFiles(app));
+
     await assertMissing(absolute);
     await rename(tmp, absolute);
   } finally {

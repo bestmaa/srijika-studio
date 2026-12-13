@@ -4,7 +4,7 @@ The Srijika CLI is the fast, scriptable adapter for the same Feature → Slot �
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
 
-These guides cover 0.10.0 and upgrading from 0.9.1. Check the local CLI help before adopting a new workflow.
+These guides cover 0.11.0 and upgrading from 0.9.1. Check the local CLI help before adopting a new workflow.
 
 ## Create an API
 
@@ -16,7 +16,7 @@ npx @srijika/cli backend migrate apply shop/apps/api
 ```
 
 Use `--database postgres` with `DATABASE_URL` for a PostgreSQL server.
-Omit `--apps` for an API-only workspace.
+Omit `--apps` for an API-only workspace. New admin workspaces open a [first-owner setup form](https://srijika.com/docs/backend/#create-the-first-owner) at `/admin`. Read the installation code from `apps/api/.srijika/owner-setup.txt` after the first visit. Save the recovery code and sign in. Use **Team access** to manage staff and grant roles access by method and URL. Choose `--auth custom` to start with the editable token example.
 
 ## Create a frontend
 

@@ -71,7 +71,19 @@ export async function createBackendService(
     }
   const gateways = await createGateways(root, model, bindings.gateways);
   const db = await databaseSessions(root);
+  const routes = model.resources.flatMap((resource) =>
+    Object.values(resource.operations).map(({ method, path }) => ({
+      method,
+      path,
+      code: method + ' ' + path,
+    })),
+  );
   return {
+    async authenticate(request: Request) {
+      const actor = await bindings.authenticate(request);
+      if (actor != null || !bindings.sessionActor) return actor;
+      return db.run((conn) => bindings.sessionActor!(request, conn));
+    },
     close: async () => {
       await gateways.close();
       await db.close();
@@ -84,6 +96,7 @@ export async function createBackendService(
         const aborted: (() => Promise<void>)[] = [];
         await conn.query(conn.dialect === 'sqlite' ? 'BEGIN IMMEDIATE' : 'BEGIN');
         const effects = {
+          routes,
           afterCommit(task: () => Promise<void>) {
             committed.push(task);
           },
@@ -127,6 +140,11 @@ export async function createBackendService(
       if (!resource || !Object.hasOwn(resource.operations, call.operation))
         throw new OperationError(404, 'Unknown operation.');
       const op = resource.operations[call.operation]!;
+      if (
+        bindings.routeAccess &&
+        (await bindings.routeAccess(call.actor, op.method + ' ' + op.path)) !== true
+      )
+        throw new OperationError(403, 'Operation forbidden.');
       const scope = await bindings.policies[op.policy]!(call);
       if (!scope || typeof scope !== 'object')
         throw new OperationError(403, 'Operation forbidden.');

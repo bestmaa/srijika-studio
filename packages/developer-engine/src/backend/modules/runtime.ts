@@ -4,22 +4,25 @@ export interface DB {
   readonly dialect?: 'sqlite';
   query<T extends Row>(sql: string, values?: unknown[]): Promise<{ rows: T[] }>;
 }
+export type AccessRoute={method:string;path:string;code:string};
 export interface Effects {
-  afterCommit(task: () => Promise<void>): void;
-  afterRollback(task: () => Promise<void>): void;
+  routes?: readonly AccessRoute[];
+  afterCommit(task: () => Promise<void>): void; afterRollback(task: () => Promise<void>): void;
 }
 export type Identity = { id: string; username: string; owner: boolean };
+export interface Access {
+  installation: (proof?:string)=>Promise<void>; clear: ()=>Promise<void>;
+  routes?: readonly AccessRoute[];
+}
 export interface Options {
+  access?: Access;
   identity?: (req: Request, db: DB) => Promise<Identity | null>;
   authorize?: (db: DB, user: Identity, permission: string, department: string) => Promise<boolean>;
   record?: (db: DB, actor: string, action: string, target: string, correlation: string) => Promise<void>;
 }
 export interface Context {
-  request: Request;
-  db: DB;
-  effects: Effects;
-  body: Row;
-  user: Identity | null;
+  access: Access | undefined; request: Request; db: DB; effects: Effects;
+  body: Row; user: Identity | null;
   allowed: (permission: string, department?: string) => Promise<boolean>;
   target: string;
 }
@@ -93,7 +96,8 @@ export function router(modules: Record<string, Routes>, options: Options) {
       const user = await options.identity?.(request,db) ?? null;
       const allowed = async (code: string, dept='') => !!user &&
         (user.owner || !!(await options.authorize?.(db,user,code,dept)));
-      const ctx: Context = { request, db, effects, body, user, allowed, target: '' };
+      const ctx: Context = { access:options.access, request, db, effects, body, user, allowed, target: '' };
+      if (options.access && name==='audit') ensure(user?.owner,403);
       const value = await routes[key]!(ctx);
       if (request.method === 'POST' && options.record && ctx.target)
         await options.record(db,name==='auth' && action==='sign-in' ? ctx.target : user?.id ?? 'setup',name+'.'+action,ctx.target,randomUUID());
@@ -155,7 +159,10 @@ export function registry(names: string[]) {
     '  });',
     '}',
     'export const modules = createModules();',
-    "export type { Identity, Options } from './types.ts';",
+    "export type { Identity, Options, DB } from './types.ts';",
+    "export { ensure } from './input.ts';",
+    ...include('auth', 'export { identity };'),
+    ...include('roles', "export { matrix } from './roles/policy.ts';"),
     '',
   ].join('\n');
 }

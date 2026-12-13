@@ -9,6 +9,8 @@ export default function Workspace({
   names,
   resource,
   graph = false,
+  management = false,
+  team = false,
   connections,
   children,
   extra,
@@ -55,7 +57,7 @@ export default function Workspace({
         >
           <Link
             href="/"
-            aria-current={!resource && !graph ? 'page' : undefined}
+            aria-current={!resource && !graph && !team ? 'page' : undefined}
           >
             <Symbol name="home" />
             Overview
@@ -66,6 +68,9 @@ export default function Workspace({
               Connections
             </Link>
           )}
+          {management && <Link href="/team-access" prefetch={false} aria-current={team?'page':undefined}>
+            <Symbol resource="users" />Team access
+          </Link>}
           {extra}
           <div className="rail-label">
             Resources <span>{names.length}</span>
@@ -125,7 +130,7 @@ export default function Workspace({
           <Link href="/"><span className="wide-label">Administration</span><span className="narrow-label">Srijika Studio</span></Link>
           <Symbol name="next" size={14} />
           <strong>
-            {graph ? 'Connections' : resource ? title(resource) : 'Overview'}
+            {team ? 'Team access' : graph ? 'Connections' : resource ? title(resource) : 'Overview'}
           </strong>
           <button
             className="theme"

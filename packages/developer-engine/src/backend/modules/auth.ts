@@ -1,7 +1,7 @@
 import { type ModuleDefinition, text, unique, integer, relation } from './definition.js';
 export const definition: ModuleDefinition = {
   name: 'auth',
-  version: 1,
+  version: 2,
   depends: [],
   resources: {
     accounts: { username: unique, verifier: text, active: integer, owner: integer },
@@ -47,8 +47,9 @@ export function username(body:Row) {
 }
 export async function create(c: Context, initial=false) {
   if(initial) {
-    bootstrap(text(c.body,'setup',512));
+    if(!c.access) bootstrap(text(c.body,'setup',512));
     ensure(!(await rows(c.db,'accounts','LIMIT 1')).length,409,'Owner already configured.');
+    await c.access?.installation(text(c.body,'setup',512));
   } else ensure(c.user?.owner,403);
   const name=username(c.body);
   ensure(!await first(c.db,'accounts','username',name),409,'Name already taken.');
@@ -109,24 +110,94 @@ export async function change(c:Context, key:'password'|'owner'|'active') {
   return {...publicUser(account),active:!!account.active};
 }
 `,
-    'index.ts': String.raw`import { first, rows } from '../db.ts';
-import { ensure, owner, text, user } from '../input.ts';
-import type { Routes } from '../types.ts';
-import { create, username, publicUser, type Account } from './accounts.ts';
+    'setup.ts': String.raw`import { rows, put } from '../db.ts';
+import { ensure } from '../input.ts';
+import type { Context } from '../types.ts';
+import { create } from './accounts.ts';
+import { issue } from './recovery.ts';
+
+export async function status(c: Context) {
+  ensure(c.access,404);
+  const setup=!(await rows(c.db,'accounts','LIMIT 1')).length;
+  if(setup) await c.access.installation();
+  return {setup};
+}
+export async function bootstrap(c:Context) {
+  const account=await create(c,true);
+  if(!c.access)return account;
+  await put(c.db,'departments',{name:'global'},'name');
+  c.effects.afterCommit(c.access.clear);
+  return {...account,recovery:await issue(c,account.id)};
+}
+`,
+    'recovery.ts': String.raw`import { randomBytes, createHash } from 'node:crypto';
+import { first, put, remove } from '../db.ts';
+import { ensure, text } from '../input.ts';
+import type { Context } from '../types.ts';
+import { type Account, username } from './accounts.ts';
+import { passwordHash } from './password.ts';
+const digest=(key:string,hash:string)=>createHash('sha256').update(key+':'+hash).digest('hex');
+export async function issue(c:Context,id:string) {
+  const account=await first<Account>(c.db,'accounts','id',id);
+  ensure(account,404);
+  const key=randomBytes(32).toString('hex');
+  await put(c.db,'recoverykeys',{account:id,digest:digest(key,account.verifier)},'account');
+  return key;
+}
+export async function recover(c:Context) {
+  ensure(c.access,404);
+  const key=text(c.body,'recovery',128);
+  const a=await first<Account>(c.db,'accounts','username',username(c.body));
+  const row=a && await first(c.db,'recoverykeys','account',a.id);
+  ensure(a?.active && a.owner && row?.digest===digest(key,a.verifier),403,'Invalid recovery details.');
+  a.verifier=await passwordHash(text(c.body,'password',256));
+  await put(c.db,'accounts',a,'id');
+  await remove(c.db,'sessions','account',a.id);
+  c.target=a.id;
+  return {recovery:await issue(c,a.id)};
+}
+`,
+    'login.ts': String.raw`import {randomUUID} from 'node:crypto';
+import { first, rows, put } from '../db.ts';
+import { ensure, text } from '../input.ts';
+import type { Context } from '../types.ts';
+import { type Account, username } from './accounts.ts';
 import { matches } from './password.ts';
 import { session } from './session.ts';
+
+export async function login(c:Context) {
+  const a=await first<Account>(c.db,'accounts','username',username(c.body));
+  const subject=a?.id ?? 'unknown';
+  if(c.access){
+    const since=new Date(Date.now()-300000).toISOString();
+    const recent=await rows(c.db,'activity','WHERE event=$1 AND subject=$2 AND created>$3 LIMIT 8',['auth.denied',subject,since]);
+    ensure(recent.length<8,429,'Try again in five minutes.');
+  }
+  const valid=await matches(text(c.body,'password',256),a?.verifier??('0'.repeat(48)+':'+'0'.repeat(128)));
+  if(c.access && (!a?.active || !valid)) c.effects.afterRollback(async()=>{
+    await put(c.db,'activity',{actor:'anonymous',event:'auth.denied',subject,created:new Date().toISOString(),correlation:randomUUID()});
+  });
+  ensure(a?.active && valid,401,'Invalid login.');
+  c.target=a.id;
+  return session(c,a);
+}
+`,
+    'index.ts': String.raw`import { rows } from '../db.ts';
+import { owner, user } from '../input.ts';
+import type { Routes } from '../types.ts';
+import { create, publicUser, type Account } from './accounts.ts';
+import { session } from './session.ts';
 import { change } from './change.ts';
+import { login } from './login.ts';
+import { status, bootstrap } from './setup.ts';
+import { recover } from './recovery.ts';
 
 export const routes: Routes = {
-  'POST bootstrap': c=>create(c,true),
-  'POST create': c=>create(c),
-  'POST sign-in': async c=>{
-    const account=await first<Account>(c.db,'accounts','username',username(c.body));
-    const valid=await matches(text(c.body,'password',256),account?.verifier??('0'.repeat(48)+':'+'0'.repeat(128)));
-    ensure(account?.active && valid,401,'Invalid login.');
-    c.target=account.id;
-    return session(c,account);
-  },
+  'GET status':status,
+  'POST bootstrap':bootstrap,
+  'POST recover':recover,
+  'POST create':c=>create(c),
+  'POST sign-in':login,
   'POST sign-out': async c=>{c.target=user(c).id;return session(c);},
   'GET me': async c=>user(c),
   'GET list': async c=>{

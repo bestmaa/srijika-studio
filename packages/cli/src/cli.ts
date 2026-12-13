@@ -70,6 +70,7 @@ import { writeSrijikaProject } from '@srijika/project-scaffold';
 
 import { browserConfig, checkBrowser, createBrowser, addLevel } from './browser/commands.js';
 import { runSetup } from './setup.js';
+import { runOwner } from './owner.js';
 import { runBackendTools } from './backend-tools.js';
 import { runContext } from './context.js';
 import { isModule, runModules } from './modules/index.js';
@@ -89,7 +90,7 @@ import {
   SRIJIKA_VSCODE_EXTENSION_ID,
 } from './vscode.js';
 
-export const SRIJIKA_CLI_VERSION = '0.10.1';
+export const SRIJIKA_CLI_VERSION = '0.11.0';
 
 const HELP = `Srijika CLI ${SRIJIKA_CLI_VERSION}
 
@@ -99,10 +100,11 @@ Usage:
   srijika backend inspect [directory] [--search term]
   srijika backend impact [directory] --node id [--direction upstream|downstream]
   srijika backend <plan|apply> [directory] --resource id --operation name --enabled true|false [--policy name] [--plan-id id]
-  srijika backend workspace create <directory> [--apps admin,storefront,seller] [--database pglite|postgres|sqlite]
+  srijika backend workspace create <directory> [--apps admin,storefront,seller] [--auth builtin|custom] [--database pglite|postgres|sqlite]
   srijika backend workspace add <directory> --app <name>
   srijika backend export [directory] [--previous contract.json] [--react]
   srijika backend setup [directory] [--apply <plan-id>|--verify] [--json]
+  srijika backend owner <create|recover> [directory] --username <name>  (password from stdin)
   srijika backend serve [directory] [--port 3000]
   srijika backend init [directory] [--database pglite|postgres|sqlite]
   srijika backend promote [directory]
@@ -1252,15 +1254,26 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
   switch (command) {
     case 'backend': {
       if (parsed.positionals[0] === 'setup') return runSetup(parsed);
+      if (parsed.positionals[0] === 'owner') return runOwner(parsed);
       if (['inspect', 'impact', 'plan', 'apply'].includes(parsed.positionals[0] ?? ''))
         return runBackendTools(parsed);
       if (parsed.positionals[0] === 'workspace') {
         const [, operation, target, ...extra] = parsed.positionals;
         if (!target || extra.length) throw new Error('Provide one workspace path.');
         if (operation === 'create') {
-          assertKnownOptions(parsed, ['apps', 'database', 'json']);
+          assertKnownOptions(parsed, ['apps', 'database', 'json', 'auth']);
           const names = stringOption(parsed, 'apps')?.split(',') ?? [];
-          const result = await createServiceWorkspace(target, await selectDatabase(parsed), names);
+          const auth = stringOption(parsed, 'auth');
+          if (auth !== undefined && auth !== 'builtin' && auth !== 'custom')
+            throw new Error('Use --auth builtin or custom.');
+          if (auth === 'builtin' && !names.includes('admin'))
+            throw new Error('Include admin in --apps to use built-in admin access.');
+          const result = await createServiceWorkspace(
+            target,
+            await selectDatabase(parsed),
+            names,
+            auth,
+          );
           console.log(JSON.stringify(result, null, 2));
         } else if (operation === 'add') {
           assertKnownOptions(parsed, ['app', 'json']);

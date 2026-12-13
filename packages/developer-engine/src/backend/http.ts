@@ -39,7 +39,7 @@ export async function createBackendHttpApp(
   if (bindings.admin)
     app.get('/api/_admin/capabilities', async (c) => {
       c.header('cache-control', 'private, no-store');
-      const actor = await bindings.authenticate(c.req.raw);
+      const actor = await service.authenticate(c.req.raw);
       if (actor == null || !(await bindings.admin!.allow(actor)))
         return c.json({ error: 'Administration access required.' }, 403);
       const resource = c.req.query('resource');
@@ -58,6 +58,9 @@ export async function createBackendHttpApp(
           resource,
           id,
         )),
+        ...(bindings.admin!.manage && {
+          canManage: (await bindings.admin!.manage(actor)) === true,
+        }),
         canExplore: Boolean(bindings.admin!.graphApps && (await bindings.admin!.graphApps(actor))),
       });
     });
@@ -66,7 +69,7 @@ export async function createBackendHttpApp(
     let until = 0;
     app.get('/api/_admin/graph', async (c) => {
       c.header('cache-control', 'private, no-store');
-      const actor = await bindings.authenticate(c.req.raw);
+      const actor = await service.authenticate(c.req.raw);
       if (actor == null || !(await bindings.admin!.allow(actor)))
         return c.json({ error: 'Access denied.' }, 403);
       const apps = await bindings.admin!.graphApps!(actor);
@@ -88,7 +91,18 @@ export async function createBackendHttpApp(
   for (const resource of model.resources)
     for (const [name, op] of Object.entries(resource.operations)) {
       app.on(op.method, op.path, async (c) => {
-        const actor = await bindings.authenticate(c.req.raw);
+        if (bindings.sessionActor) {
+          c.header('cache-control', 'private, no-store');
+          const origin = c.req.header('origin');
+          if (
+            op.method !== 'GET' &&
+            c.req.header('cookie') &&
+            origin &&
+            origin !== (process.env['SRIJIKA_ORIGIN'] || new URL(c.req.url).origin)
+          )
+            return c.json({ error: 'Origin denied.' }, 403);
+        }
+        const actor = await service.authenticate(c.req.raw);
         const id = c.req.param('id');
         let input: unknown;
         if (op.method === 'POST' || op.method === 'PATCH') {

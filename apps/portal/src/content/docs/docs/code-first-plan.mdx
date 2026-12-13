@@ -8,18 +8,18 @@ description: Choose a release, check a project, install service modules, trace d
 | Build                 | What to use                                                                                            | Prerequisites                                                     |
 | --------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
 | Previous 0.9.1        | [Backend and database guide](/docs/backend/), migration plan and apply, client export, declared impact | Node 22.13 or newer. Use 22.23.4 for direct TypeScript loading.   |
-| CLI 0.10.1            | Database setup, validated clients and hooks, context, modules, check profiles and browser templates    | Tested with Node 22.23.4 and pnpm 11.18.0.                        |
-| Editor and MCP 0.10.1 | [Check profiles and previews](/docs/context/#check-profiles-and-change-context-in-vs-code)             | Install Srijika Language Support and use the matching MCP server. |
+| CLI 0.11.0            | Database setup, validated clients and hooks, context, modules, check profiles and browser templates    | Tested with Node 22.23.4 and pnpm 11.18.0.                        |
+| Editor and MCP 0.11.0 | [Check profiles and previews](/docs/context/#check-profiles-and-change-context-in-vs-code)             | Install Srijika Language Support and use the matching MCP server. |
 
 Install the CLI in your development environment and confirm the version.
 
 ```sh
-npm install --global @srijika/cli@0.10.1
+npm install --global @srijika/cli@0.11.0
 srijika --version
 srijika help
 ```
 
-You can also replace `srijika` with `npx --yes @srijika/cli@0.10.1` in
+You can also replace `srijika` with `npx --yes @srijika/cli@0.11.0` in
 the examples. Start each standalone guide in its own empty directory.
 Local examples need no remote account.
 
@@ -76,7 +76,7 @@ as the application needs them. Omit `--ui` for API-only use.
 Use [the VS Code workflow](/docs/context/#check-profiles-and-change-context-in-vs-code)
 for [#92](https://github.com/bestmaa/srijika-studio/issues/92).
 For [#93](https://github.com/bestmaa/srijika-studio/issues/93), configure your stdio client to run
-`npx --yes @srijika/mcp-server@0.10.1 --project /absolute/path/to/shop`.
+`npx --yes @srijika/mcp-server@0.11.0 --project /absolute/path/to/shop`.
 Try `srijika_context` with `{"selector":"orders","limit":3}`, then
 `srijika_preview` with `{"kind":"module","module":"auth","app":"api"}`.
 The [tool reference](https://github.com/bestmaa/srijika-studio/blob/main/packages/mcp-server/README.md)

@@ -33,6 +33,11 @@ export async function adminCapabilities(
         actor,
         ...(id && op.path.includes('/:id') && { id }),
       };
+      if (
+        bindings.routeAccess &&
+        (await bindings.routeAccess(actor, op.method + ' ' + op.path)) !== true
+      )
+        continue;
       const scope = await bindings.policies[op.policy]!(call);
       if (
         !scope ||

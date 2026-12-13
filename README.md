@@ -7,7 +7,7 @@ Srijika Studio is a code-first React application studio. Restricted, typed sourc
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
 
-These guides cover 0.10.1 and upgrading from 0.9.1. Check the local CLI help before adopting a new workflow.
+These guides cover 0.11.0 and upgrades from earlier versions. Check the local CLI help before adopting a new workflow.
 
 ## Build an API and optional dashboards
 
@@ -21,6 +21,8 @@ npx @srijika/cli backend migrate plan shop/apps/api
 npx @srijika/cli backend migrate apply shop/apps/api
 npx @srijika/cli backend migrate inspect shop/apps/api
 ```
+
+With `--apps admin`, [create the first owner](docs/BACKEND_ADMIN.md#create-the-first-owner) in the browser. Sign in and use **Team access** to grant staff access to selected HTTP methods and paths. To start with your own provider, use the editable token example with `--auth custom`. Upgrading the CLI leaves existing projects unchanged.
 
 For local development, choose `--database pglite` or `--database sqlite` at workspace creation. For an existing local workspace, `backend promote` transfers rows and migration history to a clean PostgreSQL destination. Omit `--apps` for an API-only service. [PostgreSQL setup](docs/BACKEND_DATABASE_SETUP.md#start-directly-on-postgresql) · [SQLite setup](docs/BACKEND_DATABASE_SETUP.md#start-locally-with-sqlite) · [Local-to-server transfer](docs/BACKEND_DATABASE_SETUP.md#move-a-populated-sqlite-project-to-postgresql)
 
