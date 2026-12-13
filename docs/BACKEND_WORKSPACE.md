@@ -23,15 +23,23 @@ shop/
 
 ## Run the service and a frontend
 
-From `shop`, run `pnpm install`. Set distinct development secrets for `ORDERS_READ_TOKEN` and `ORDERS_EDIT_TOKEN` in the API environment. The sample policy grants the first token read access and the second token write access. Use a deployment identity provider for end-user sessions. Keep these variables on the server.
+The example includes an admin. Its generated API already includes account, role and audit modules. From `shop`, install dependencies and review the first migration before applying it.
 
 ```sh
-srijika backend migrate plan apps/api
-srijika backend migrate apply apps/api
-srijika backend serve apps/api --port 3000
+pnpm install
+pnpm --filter api exec srijika backend migrate plan
+# Review the proposed SQL in apps/api/migrations/srijika.
+pnpm --filter api exec srijika backend migrate apply
+pnpm --filter api dev
 ```
 
-In another terminal, set `API_ORIGIN=http://127.0.0.1:3000` and the read token, then run `pnpm --filter seller dev --port 3001`. Open `http://localhost:3001/seller`. Each Next.js app has its own build target, for example `pnpm --filter seller build`. The API's build target checks its source with the CLI.
+From a second terminal in `shop`, run `pnpm --filter admin dev --port 3001`. Open `http://localhost:3001/admin` and [create the first owner](BACKEND_ADMIN.md) using the private installation code on the API machine. No token or password environment variable is needed for this login. Later, an owner can grant roles access to specific API operations and the panel separately.
+
+For the sample seller or storefront, set the same private `ORDERS_READ_TOKEN` on the API and the dashboard server and restart them. The built-in starter limits this service credential to listing orders. Keep it out of browser code. Set `API_ORIGIN` to the API origin on the dashboard if it differs from `http://127.0.0.1:3000`. Run `pnpm --filter seller dev --port 3002` and open `http://localhost:3002/seller`. Each Next.js app has its own build target, for example `pnpm --filter seller build`. The API's build target checks its source with the CLI.
+
+To start with the editable bearer-token example, add `--auth custom` when creating the workspace. To leave out the panel, omit `admin` from the app list. You can also set `SRIJIKA_ADMIN_ENABLED=false` on both the admin and API to disable a deployed panel without removing its source.
+
+Adding an admin later with `srijika backend workspace add shop --app admin` preserves the existing API. This generates the custom panel template. To introduce managed accounts in that workspace, follow the [upgrade checklist](BACKEND_ADMIN.md#upgrade-a-customized-admin).
 
 For one origin, configure the ingress to preserve paths and route `/api/*` to the API, `/seller/*` to the seller deployment and `/admin/*` to the admin deployment. Send other paths to the storefront. To deploy the seller dashboard at the root of a separate hostname, update its host and mount in the manifest, set its Next.js `basePath` to an empty string and rebuild. On a separate frontend service, set the server-side `API_ORIGIN` to the reachable backend origin. An external application can consume the [public API contract](BACKEND_PUBLIC_API.md) directly.
 

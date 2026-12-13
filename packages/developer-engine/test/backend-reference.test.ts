@@ -96,7 +96,7 @@ it.skipIf(!active)(
       vi.stubEnv('ORDERS_EDIT_TOKEN', 'reference-editor');
       vi.stubEnv('ORDERS_READ_TOKEN', 'reference-reader');
       const at = performance.now();
-      await createServiceWorkspace(shop, 'postgres', ['admin', 'seller']);
+      await createServiceWorkspace(shop, 'postgres', ['admin', 'seller'], 'custom');
       times['scaffoldMs'] = performance.now() - at;
       // Check the starter against the local release before the package is published.
       const manifest = join(api, 'package.json');
@@ -239,6 +239,24 @@ it.skipIf(!active)(
         cwd: repo,
         timeout: 120000,
       });
+      await run(join(bin, 'createdb'), ['-h', temp, '-U', 'postgres', 'managed']);
+      const managedUrl = url.replace('/postgres?', '/managed?');
+      vi.stubEnv('DATABASE_URL', managedUrl);
+      vi.stubEnv('MIGRATION_DATABASE_URL', managedUrl);
+      const managed = join(temp, 'managed'),
+        managedApi = join(managed, 'apps/api');
+      await createServiceWorkspace(managed, 'postgres', ['admin']);
+      await writeFile(join(managedApi, 'package.json'), JSON.stringify(pkg));
+      await run('pnpm', ['install', '--ignore-scripts'], { cwd: managed });
+      await run('pnpm', ['--filter', 'api', 'exec', 'tsc', '--noEmit'], { cwd: managed });
+      await planBackendMigration(managedApi);
+      await runBackendMigrations(managedApi, 'apply');
+      await run('pnpm', ['--filter', 'admin', 'build'], { cwd: managed });
+      await run(
+        process.execPath,
+        [join(repo, 'tests/e2e/generated-admin-smoke.mjs'), managed, '/admin', '--managed'],
+        { cwd: repo, timeout: 120000 },
+      );
       console.log(
         JSON.stringify({
           node: process.version,

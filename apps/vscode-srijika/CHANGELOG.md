@@ -2,6 +2,10 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## 0.11.0 - 2026-12-14
+
+- Align project checks and module previews with the CLI that generates first-owner setup, team access and per-route permissions.
+
 ## 0.10.1 - 2026-12-12
 
 - Align workspace tooling with the CLI that scaffolds the new resource directory, search and record views. Existing admin files stay in place.

@@ -1,36 +1,54 @@
+import { adminTeam } from './admin-team.js';
+import { adminLogin } from './admin-login.js';
 import { adminRecords } from './admin-records.js';
 import { adminDirectory } from './admin-directory.js';
 import { adminStyles } from './admin-styles.js';
 import { graphPage } from './graph-page.js';
 export const adminTemplates: Readonly<Record<string, string>> = {
   ...adminStyles,
+  ...adminTeam,
+  ...adminLogin,
   ...adminDirectory,
   ...adminRecords,
   'app/graph-view/page.jsx': graphPage,
   'lib/session.js': String.raw`import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { builtin } from './mode';
 import { createClient } from '@workspace/api-client';
 export async function environment() {
   const h = await headers();
-  if (
-    process.env.SRIJIKA_ADMIN_ENABLED !== 'true' ||
-    !process.env.SRIJIKA_ADMIN_HOST ||
-    h.get('host') !== process.env.SRIJIKA_ADMIN_HOST
-  )
-    notFound();
+  const enabled = process.env.SRIJIKA_ADMIN_ENABLED ?? (builtin ? 'true':'false');
+  const host=h.get('host') || '';
+  const allowed=process.env.SRIJIKA_ADMIN_HOST;
+  if (enabled!=='true' || (allowed ? host!==allowed :
+      !builtin || !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host))) notFound();
   return { baseUrl: process.env.API_ORIGIN ?? 'http://127.0.0.1:3000', h };
+}
+export async function moduleRequest(path, body, credential) {
+  const {baseUrl}=await environment();
+  if(!builtin || !/^(auth|roles|audit)\/[a-z-]+$/.test(path)) notFound();
+  const token=credential ?? (await cookies()).get('srijika-admin-user')?.value;
+  return fetch(new URL('/api/_modules/'+path,baseUrl),{
+    method:body?'POST':'GET',
+    headers:{'content-type':'application/json',...(token && {cookie:'sj_session='+token})},
+    body:body?JSON.stringify(body):undefined,cache:'no-store',redirect:'error'
+  });
+}
+export async function moduleData(path) {
+  const response=await moduleRequest(path);
+  return response.ok ? (await response.json()).data : null;
 }
 export async function session(credential) {
   const { baseUrl, h } = await environment();
   const auth =
-    credential ?? h.get('authorization') ?? (await cookies()).get('srijika-admin-session')?.value;
-  const requestHeaders = auth ? { authorization: auth } : {};
+    builtin ? (credential ?? (await cookies()).get('srijika-admin-user')?.value) : credential ?? h.get('authorization') ?? (await cookies()).get('srijika-admin-session')?.value;
+  const requestHeaders = auth ? builtin ? {cookie:"sj_session="+auth} : { authorization: auth } : {};
   const client = createClient({
     baseUrl,
     headers: requestHeaders,
     fetch: (url, opts) => fetch(url, { ...opts, redirect: 'error', cache: 'no-store' }),
   });
-  let canExplore=false;
+  let canExplore=false, management=false;
   async function capabilities(resource, id) {
     const url = new URL('/api/_admin/capabilities', baseUrl);
     if (resource) url.searchParams.set('resource', resource);
@@ -41,6 +59,7 @@ export async function session(credential) {
     if (!res.ok) throw new Error('Administration service unavailable.');
     const data=await res.json();
     canExplore=data.canExplore;
+    management=builtin && data.canManage===true;
     return data.resources;
   }
   async function graph(){
@@ -49,7 +68,7 @@ export async function session(credential) {
     if(!res.ok)throw new Error('Connections unavailable.');
     return res.json();
   }
-  return { client, capabilities, graph,canExploreGraph:()=>canExplore, authenticated: Boolean(auth) };
+  return { client, capabilities, graph,canManage:()=>management,canExploreGraph:()=>canExplore, authenticated: Boolean(auth) };
 }
 `,
   'lib/record-input.js': String.raw`export function operationArgs(name, id, input) {
@@ -76,10 +95,44 @@ export function recordInput(operation, fields, original, form) {
   'lib/actions.js': String.raw`'use server';
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
-import { environment, session } from './session';
+import { environment, session, moduleRequest } from './session';
+import { builtin } from './mode';
+const base=process.env.NEXT_PUBLIC_ADMIN_BASE || '/';
+export async function manage(path,body) {
+  if(!['auth/create','auth/active','auth/reset','auth/owner','roles/role','roles/department','roles/assign'].includes(path))
+    return {ok:false,message:'Unknown action.'};
+  const current=await session();
+  if(!await current.capabilities() || !current.canManage())return {ok:false,message:'Owner access required.'};
+  const res=await moduleRequest(path,body);
+  if(res.ok)revalidatePath('/','layout');
+  return {ok:res.ok,message:res.ok?'Saved.':(await res.json()).error || 'Check the details.'};
+}
+export async function account(mode,previous,form){
+  if(!['bootstrap','recover','sign-in'].includes(mode))return {message:'Invalid action.'};
+  const field=name=>String(form.get(name)??'');
+  const password=field('password');
+  if(mode!=='sign-in' && field('confirm')!==password)return {message:'Passwords do not match.'};
+  const res=await moduleRequest('auth/'+mode,{
+    username:field('username').trim(),password,setup:field('setup'),recovery:field('recovery')
+  });
+  const result=await res.json();
+  if(!res.ok)return {message:result.error || 'Access denied.'};
+  if(mode!=='sign-in')return {recovery:result.data.recovery};
+  const token=/^sj_session=([0-9a-f]{64});/.exec(res.headers.get('set-cookie')||'')?.[1];
+  if(!token || !await (await session(token)).capabilities()) {
+    if(token) await moduleRequest('auth/sign-out',{},token);
+    return {message:'This account does not have admin access.'};
+  }
+  (await cookies()).set('srijika-admin-user',token,{
+    path:base,httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'strict',maxAge:28800
+  });
+  revalidatePath('/','layout');
+  return {};
+}
 import { recordInput, operationArgs } from './record-input';
 const cookie = 'srijika-admin-session';
 export async function login(previous, form) {
+  if(builtin)return 'Use your password.';
   const value = String(form.get('credential') ?? '');
   if (!value || value.length > 4096 || /[\r\n]/.test(value)) return 'Enter a valid access token.';
   const { capabilities } = await session('Bearer ' + value);
@@ -96,7 +149,10 @@ export async function login(previous, form) {
 }
 export async function logout() {
   await environment();
-  (await cookies()).set(cookie, '', { path: process.env.NEXT_PUBLIC_ADMIN_BASE || '/', maxAge: 0 });
+  if(builtin) {
+    await moduleRequest('auth/sign-out',{});
+    (await cookies()).set('srijika-admin-user','',{path:base,maxAge:0});
+  } else (await cookies()).set(cookie, '', { path: process.env.NEXT_PUBLIC_ADMIN_BASE || '/', maxAge: 0 });
   revalidatePath('/', 'layout');
 }
 export async function operate(resource, id, name, original, previous, form) {
@@ -158,7 +214,9 @@ import Directory from '../../components/Directory';
 import { Mark, title } from '../../components/Symbol';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { session } from '../../lib/session';
+import { session, moduleData } from '../../lib/session';
+import { builtin } from '../../lib/mode';
+import Account from '../../components/Account';
 import { login } from '../../lib/actions';
 import FeedbackForm from '../../components/FeedbackForm';
 import OperationForm from '../../components/OperationForm';
@@ -168,9 +226,14 @@ export const dynamic = 'force-dynamic';
 export default async function Admin({ params, searchParams }) {
   const [resource, id, ...rest] = (await params).segments ?? [];
   if (rest.length) notFound();
-  const { client, capabilities, authenticated, canExploreGraph } =
+  const { client, capabilities, authenticated, canManage, canExploreGraph } =
     await session();
   const resources = await capabilities(resource, id);
+  if (!resources && builtin) {
+    const state=await moduleData('auth/status');
+    if (!state) throw new Error('Account setup unavailable. Check the database migration.');
+    return <Account setup={state.setup} />;
+  }
   if (!resources)
     return (
       <main className="auth">
@@ -244,6 +307,7 @@ export default async function Admin({ params, searchParams }) {
       names={names}
       resource={resource}
       connections={canExploreGraph()}
+      management={canManage()}
     >
       {!resource ? (
         <Directory items={items} />
@@ -308,6 +372,7 @@ export default async function Admin({ params, searchParams }) {
 }
 `,
   'app/layout.jsx': String.raw`import './admin.css';
+import './account.css';
 export const metadata = { title: 'Srijika Studio · Administration' };
 export default function Layout({ children }) {
   return (

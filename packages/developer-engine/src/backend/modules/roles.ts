@@ -1,7 +1,7 @@
 import { type ModuleDefinition, text, unique, relation } from './definition.js';
 export const definition: ModuleDefinition = {
   name: 'roles',
-  version: 1,
+  version: 2,
   depends: ['auth'],
   resources: {
     departments: { name: unique },
@@ -22,7 +22,7 @@ export const permissions = [
   'reports.read','reports.write','inventory.read','inventory.write'
 ] as const;
 export type Permission = typeof permissions[number];
-export type Grant = {department:string; role:string; permission:Permission};
+export type Grant = {department:string; role:string; permission:string};
 export async function matrix(db:DB, account:string) {
   const statement = 'SELECT d.name AS department,r.name AS role,p.code AS permission FROM '
     +table(db,'memberships')+' m JOIN '+table(db,'departments')+' d ON m.department=d.id '
@@ -61,9 +61,10 @@ export async function assign(c:Context) {
     'index.ts': String.raw`import type { Routes } from '../types.ts';
 import { ensure, text, owner, user } from '../input.ts';
 import { put, remove, rows, first } from '../db.ts';
-import { permissions, matrix, type Permission } from './policy.ts';
+import { matrix } from './policy.ts';
 import { assign } from './membership.ts';
 import { subject } from './subject.ts';
+import { catalog } from './catalog.ts';
 export const routes:Routes={
   'POST department': async c=>{
     owner(c); const name=text(c.body,'name');
@@ -72,20 +73,28 @@ export const routes:Routes={
     return {id:c.target,name};
   },
   'POST role': async c=>{
-    owner(c);
-    const name=text(c.body,'name'),codes=c.body.permissions;
-    ensure(Array.isArray(codes)&&codes.length<=permissions.length);
-    ensure(codes.every(p=>permissions.includes(p as Permission)));
+    owner(c); const name=text(c.body,'name'),codes=c.body.permissions;
+    const allowed=catalog(c).permissions;
+    ensure(Array.isArray(codes)&&codes.length<=allowed.length);
+    ensure(codes.every(p=>typeof p==='string' && allowed.includes(p)));
     const role=await put(c.db,'roles',{name},'name');
     await remove(c.db,'permissions','role',role);
     for(const code of new Set(codes))await put(c.db,'permissions',{role,code});
-    c.target=role;
-    return {id:role,name};
+    c.target=role; return {id:role,name};
   },
   'POST assign':assign,
   'GET matrix':async c=>matrix(c.db,c.body.username?await subject(c):user(c).id),
-  'GET list':async c=>{owner(c);return {departments:await rows(c.db,'departments'),roles:await rows(c.db,'roles'),permissions};},
+  'GET list':async c=>{owner(c);return {departments:await rows(c.db,'departments'),roles:await rows(c.db,'roles'), memberships:await rows(c.db,'memberships'),grants:await rows(c.db,'permissions'),...catalog(c)};},
 };
+`,
+    'catalog.ts': String.raw`import type {Context} from '../types.ts';
+import {permissions} from './policy.ts';
+export function catalog(c: Context){
+  if(!c.access)return {permissions:[...permissions] as string[],routes:[]};
+  const routes=[...c.effects.routes??[], ...c.access.routes??[]];
+  const codes=permissions.filter(code=>!code.startsWith('audit.'));
+  return {permissions:[...codes,'admin.access','admin.graph',...routes.map(r=>r.code)],routes};
+}
 `,
     'subject.ts': String.raw`import type { Context } from '../types.ts';
 import { owner, text, ensure } from '../input.ts';

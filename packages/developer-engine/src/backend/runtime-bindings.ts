@@ -28,14 +28,23 @@ export interface ActionContext {
   row: Row;
   db: ActionDatabase;
 }
+export interface AccessRoute {
+  method: string;
+  path: string;
+  code: string;
+}
 export interface ModuleEffects {
+  routes?: readonly AccessRoute[];
   afterCommit(task: () => Promise<void>): void;
   afterRollback(task: () => Promise<void>): void;
 }
 export interface RuntimeBindings {
+  sessionActor?: (request: Request, db: ActionDatabase) => Promise<unknown>;
+  routeAccess?: (actor: unknown, code: string) => boolean | Promise<boolean>;
   modules?: (request: Request, db: ActionDatabase, effects: ModuleEffects) => Promise<Response>;
   gateways?: Record<string, GatewayBinding>;
   admin?: {
+    manage?: (actor: unknown) => boolean | Promise<boolean>;
     graphApps?: (actor: unknown) => readonly string[] | false | Promise<readonly string[] | false>;
     allow: (actor: unknown) => boolean | Promise<boolean>;
   };

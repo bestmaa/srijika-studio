@@ -8,9 +8,38 @@ Run `pnpm srijika backend serve apps/api` after applying migrations. The app sup
 
 The runtime reuses a local PGlite connection or checks out a PostgreSQL connection from a pool per operation. Hono maps HTTP to the same execution interface used for direct calls. A custom action receives its locked row, input, actor and transaction connection. Return its updated record for the normal field projection. Use server-owned columns for state controlled by these actions. External side effects belong after commit, with an idempotent delivery record when required.
 
+## Apply role grants to a route
+
+In a new workspace with `--apps admin`, the [owner](BACKEND_ADMIN.md) can grant access by HTTP method and declared path in **Team access**. For example, `GET /api/orders` allows a list request. Viewing one record needs `GET /api/orders/:id`. Editing requires `PATCH /api/orders/:id`. Entering the admin is a separate grant. The route check runs before the operation policy, so the policy can still restrict rows and fields.
+
+The generated service resolves a service credential with `authenticate`, then falls back to the database-backed `sessionActor` when there is no service identity. Custom providers must return an identity the configured `routeAccess` and `admin.allow` functions can verify. Keep the module router's identity aligned with the application identity. Never use a role or owner flag from the request body. If your provider owns account recovery, remove unused local login and recovery handlers.
+
+### Include a custom URL in the role editor
+
+A declared resource action appears alongside the generated CRUD routes. For a separate handler you maintain yourself, register its method, path and unique permission code in the generated `apps/api/srijika.server.ts`. Define these constants after the existing imports, then use the shorthand property `modules,` in the default export in place of the original `modules: createModules(...)` line.
+
+```ts
+const summary = { method: 'GET', path: '/api/summary', code: 'GET /api/summary' };
+const modules = createModules({ access: { installation, clear, routes: [summary] } });
+```
+
+The route editor now lists `GET /api/summary`. Register the actual handler in your HTTP adapter. Resolve the actor on each request and enforce the grant **before** computing a result. For example, a handler can wrap your own `readSummary` function as follows.
+
+```ts
+async function summaryResponse(request: Request) {
+  const actor = await service.authenticate(request);
+  if (!permitted(actor, summary.code)) return new Response(null, { status: 403 });
+  return Response.json(await readSummary(actor));
+}
+```
+
+Use the same `permitted` helper as the generated server, imported from `src/shared/access.ts`. Mount this handler only for the declared method and path. Keep tenant, row and field checks in your data access code. Registering a permission alone neither mounts a URL nor protects an existing handler.
+
 ## TypeScript server bindings
 
-New service workspaces include strict TypeScript bindings and a type check in the API build. For an existing project, install `@srijika/cli@0.9.1` in the API package, use ESM (`"type": "module"`), and rename the bindings file to `srijika.server.ts`. The CLI checks this file first. Only when it is absent does the CLI load `srijika.server.mjs`. A broken TypeScript file stops startup.
+New service workspaces include strict TypeScript bindings and a type check in the API build. For an existing project, install `@srijika/cli@0.11.0` in the API package, use ESM (`"type": "module"`), and rename the bindings file to `srijika.server.ts`. The CLI checks this file first. Only when it is absent does the CLI load `srijika.server.mjs`. A broken TypeScript file stops startup.
+
+The following minimal example is for a custom API-only service. In a built-in admin workspace retain the generated module, session, route and admin bindings.
 
 ```ts
 import type { RuntimeBindings } from '@srijika/cli/backend';
@@ -54,7 +83,7 @@ export async function connectOrders(apiRoot: string, bindings: RuntimeBindings) 
       return service.execute({
         resource: 'orders',
         operation: 'list',
-        actor: await bindings.authenticate(request),
+        actor: await service.authenticate(request),
         query: new URL(request.url).searchParams,
         signal: request.signal,
       });
@@ -68,4 +97,4 @@ Register the list handler on `GET /api/orders`. Convert the framework's request 
 
 To mount every declared operation, register each resource operation's HTTP method and path from the compiled model. Pass the route ID, validated JSON body and query parameters to `service.execute` as applicable. Match the published response shapes and status codes, including 201 for create and 204 with an empty body for delete. Apply a request body limit and use the core's policies for field and record access. For the generated admin, wire its capability and graph routes with the same authentication and permissions.
 
-Use the [Hono implementation](https://github.com/bestmaa/srijika-studio/blob/v0.8.0/packages/developer-engine/src/backend/http.ts) as the reference for request mapping, error responses, admin routes and database shutdown.
+Use the [Hono implementation](https://github.com/bestmaa/srijika-studio/blob/v0.11.0/packages/developer-engine/src/backend/http.ts) as the reference for request mapping, error responses, admin routes and database shutdown.

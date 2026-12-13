@@ -7,14 +7,16 @@ description: Preview, install and adapt source-owned business modules.
 
 | Stage               | Guidance                                                                                                                                            |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Version             | [Srijika CLI 0.10.1](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.                        |
+| Version             | [Srijika CLI 0.11.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.                        |
 | Prerequisites       | Use an initialized API and optionally a registered dashboard. See each module below for storage or provider requirements.                           |
 | Migration           | Review the dependency order, local changes and registration. Approve source and database changes separately.                                        |
 | Errors and rollback | On conflict, keep your edited files and merge manually. Restore the prior lock file and source together. Reconcile applied data changes separately. |
 
-Run `srijika help` with CLI 0.10.1 to see module names under `add`.
+Run `srijika help` with CLI 0.11.0 to see module names under `add`.
 Use Node 22.18+ for direct TypeScript imports. Keep server source and lock files
 under version control. Stop the local API before running database setup.
+
+A new `backend workspace create` project with `--apps admin` already includes auth, roles and audit. Follow [first-owner setup](/docs/backend/#create-the-first-owner) for that workflow. The installation example below is for adding modules to an API you manage yourself.
 
 ## Preview one module
 
@@ -52,7 +54,7 @@ export default { authenticate, policies, modules };
 
 ### Upgrade an existing workspace
 
-In an existing workspace run `pnpm --filter api add -D -E @srijika/cli@0.10.1`.
+In an existing workspace run `pnpm --filter api add -D -E @srijika/cli@0.11.0`.
 Keep `import type { RuntimeBindings } from '@srijika/cli/backend'` in the API
 server. If you copied a preview declaration into your project, switch back
 to that package import and remove the temporary declaration. Keep the
@@ -92,7 +94,9 @@ data. Back up first and review a new migration. Never edit applied history.
 
 ## Accounts and sessions
 
-Set a long random one-time `SRIJIKA_INITIAL_OWNER` in the API environment.
+For the **built-in admin**, open `/admin` and use the installation code in `apps/api/.srijika/owner-setup.txt`. The generated server connects these modules to session and route checks. Owners use **Team access** to grant `admin.access`, `admin.graph` and individual methods and paths through roles in the `global` department.
+
+For **standalone auth** installed with `srijika add auth` and the default module router, set a random one-time `SRIJIKA_INITIAL_OWNER` of at least 32 characters in the API environment.
 Use HTTPS, or explicitly set `SRIJIKA_LOCAL_HTTP=1` only on development loopback.
 For a proxy, set `SRIJIKA_ORIGIN` to the exact public origin. Send JSON to
 `POST /api/_modules/auth/bootstrap` with `setup` matching that environment
@@ -109,11 +113,11 @@ using `POST auth/create`, change a password via `POST auth/reset` and toggle
 `active` or `owner` via the corresponding POST route using a username and
 boolean. Changes revoke the affected sessions. Keep an active owner.
 
-To adopt a trusted identity provider use `createModules({ identity })`.
+To adopt a trusted identity provider for module requests use `createModules({ identity })`.
 The async function takes a request and database connection, and returns a
 verified identity or null. Align the IDs with your membership records.
 Remove local authentication routes from your owned registry if the external
-provider is authoritative. Never accept owner flags from a browser.
+provider is authoritative. Never accept owner flags from a browser. If the application also uses the admin, update the service identity, route and admin bindings together. The module callback alone applies only to module requests.
 
 ## Departments and roles
 
@@ -129,8 +133,7 @@ then POST these JSON bodies to the corresponding paths.
 
 Assignment replaces roles for one account in one department. Use an empty
 list to revoke them. An invalid role rolls back the entire change.
-Use `GET roles/list` as owner for allowed codes. A global capability such as
-`audit.read` requires assignment in a department named `global`.
+Use `GET roles/list` as owner for allowed codes. In the standalone audit module, `audit.read` requires assignment in a department named `global`. The built-in admin reserves audit access for owners.
 `GET roles/matrix` shows current grants. An owner can pass `?username=sam`.
 Change an account's owner flag with `POST auth/owner` and the username and
 boolean `owner`. Changing a role replaces its permissions for all members.

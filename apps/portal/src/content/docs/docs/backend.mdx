@@ -1,6 +1,6 @@
 ---
 title: Build a backend with PostgreSQL, PGlite or SQLite
-description: Create an API, choose local or server PostgreSQL, and connect an admin and independent dashboards.
+description: Create an API, set up the first owner, grant roles access by method and URL, and connect independent dashboards.
 ---
 
 ## Choose where your data lives
@@ -12,7 +12,7 @@ Use PostgreSQL from day one if you have a server or hosted database, or if sever
 - [Start locally with SQLite and later move to PostgreSQL](#start-locally-with-sqlite)
 - [Move an existing PGlite project and its records to PostgreSQL](#move-an-existing-pglite-project-to-postgresql)
 
-Use Node.js 22.23.4 or newer and pnpm 11.18.0. Run the Bash examples from the parent directory of the new or existing `shop` workspace. The two new-project examples are alternatives. Omit `--apps admin,seller` for an API-only project.
+Use Node.js 22.23.4 or newer and pnpm 11.18.0. Run the Bash examples from the parent directory of the new or existing `shop` workspace. Choose one of the three database examples. Each includes the [first-owner setup](#create-the-first-owner). Omit `--apps admin,seller` for an API-only project.
 
 ## Start directly on PostgreSQL
 
@@ -78,14 +78,16 @@ unset MIGRATION_DATABASE_URL
 npx @srijika/cli backend promote shop/apps/api
 ```
 
-3. Check the reported `rows` counts and `migrations` count. For example, a starter with one saved order and one migration returns `{"driver":"postgres","rows":{"orders":"1"},"migrations":1}`. After verifying the transfer, the CLI writes `"driver": "postgres"` to `shop/apps/api/srijika.database.json`. Check the selection and inspect the **server** history:
+3. Check the reported `rows` counts and `migrations` count. For example, an API-only starter with one saved order and one migration returns `{"driver":"postgres","rows":{"orders":"1"},"migrations":1}`. After verifying the transfer, the CLI writes `"driver": "postgres"` to `shop/apps/api/srijika.database.json`. Check the selection and inspect the **server** history:
 
 ```sh
 cat shop/apps/api/srijika.database.json
 npx @srijika/cli backend migrate inspect shop/apps/api
 ```
 
-4. Confirm the same applied versions and an empty `pending` list. Set `DATABASE_URL` on the deployed API, deploy the updated selection file and restart the API. From a terminal with the same read token, look up the order you saved before the move. Replace the example ID with yours and use your API's origin if it runs elsewhere.
+4. Confirm the same applied versions and an empty `pending` list. Set `DATABASE_URL` on the deployed API, deploy the updated selection file and restart the API. With built-in authentication, sign in to the admin and open **Orders**. Find the order you saved before the move and open its details. If the panel offers first-owner setup instead of your existing login, stop and check the database selection and restored account rows.
+
+For an API-only starter with the original bearer-token bindings, use the same read credential to verify the order.
 
 ```sh
 ORDER_ID='your-saved-order-uuid'
@@ -121,7 +123,7 @@ Review the file, old and new fragments, and affected tests. Repeat the command u
 
 ## Run an API and choose its consumers
 
-Set `ORDERS_READ_TOKEN` and `ORDERS_EDIT_TOKEN` to distinct secrets in the API environment. Keep the same token values across the restart when moving an existing API. For PostgreSQL, make `DATABASE_URL` available to the API process. Start the service from the directory containing `shop`:
+For PostgreSQL, make `DATABASE_URL` available to the API process. The built-in admin needs no account secrets in your environment. If you also want to run the sample seller app, give its server and the API the same private `ORDERS_READ_TOKEN` before starting them. This credential can list orders but cannot enter the built-in admin. Start the service from the directory containing `shop`.
 
 ```sh
 npx @srijika/cli backend serve shop/apps/api --port 3000
@@ -135,11 +137,46 @@ npx @srijika/cli backend export shop/apps/api
 
 The command reports an immutable directory containing public artifacts. Copy them into the consuming project or distribute them as a package. A co-located dashboard imports `@workspace/api-client`. After changing published operations, refresh the files in `packages/api-client` from the export before rebuilding the dashboard.
 
-Run `pnpm install` inside `shop`. Give the seller process `API_ORIGIN` and its server-side read credential, then run `pnpm --filter seller dev --port 3002`. Open `http://localhost:3002/seller`. Add more dashboards with `npx @srijika/cli backend workspace add shop --app support` from the original checkout.
+## Create the first owner
 
-To enable the admin, set `SRIJIKA_ADMIN_ENABLED=true` on both processes and restart the API. On the admin process set `API_ORIGIN=http://127.0.0.1:3000` and `SRIJIKA_ADMIN_HOST=localhost:3001`. From `shop`, run `pnpm --filter admin dev --port 3001` and open `http://localhost:3001/admin`. The admin signs in as its operator and receives the controls and fields permitted by the API. Disabling the admin leaves the service and seller dashboard operational.
+Open a second terminal. From the directory containing `shop`, install the workspace dependencies and run the admin.
 
-Deploy each app independently. For one hostname, route the reserved admin prefix to the admin, the API prefix to the backend, and each dashboard prefix to its own app. For a dedicated admin hostname set its host and root mount in the workspace manifest, rebuild the app and update ingress. Keep credentials in server-side environment variables.
+```sh
+cd shop
+pnpm install
+pnpm --filter admin dev --port 3001
+```
+
+1. Open `http://localhost:3001/admin`. If there are no accounts, the page opens first-owner setup.
+2. On the machine running the API, read `shop/apps/api/.srijika/owner-setup.txt`. Enter the installation code in the form. Keep this file private. The code proves you control the installation even if the sign-in page is public.
+3. Choose a username and a password of 12 to 256 characters. Save your recovery code in a password manager. Sign in with the account you created.
+
+![First owner setup in Srijika Studio](/admin-setup.png)
+
+Once an account exists, setup closes. Use **Forgot password?** with your recovery code if you lose access, then save the replacement code. An owner can reset staff passwords. For a lost owner account or a read-only deployment, see [operator setup and recovery](/reference/backend_admin/#recover-access).
+
+## Give a role access to an API
+
+As the owner, open **Team access**. A staff login starts without access. To let someone browse orders without changing them, use these steps.
+
+1. Under **Members**, select **Add member**, choose a username and initial password, then select **Create account**.
+2. In **Roles & API access**, create an **Order viewer** role. Select **Open admin panel**. Filter API permissions by `orders`, check `GET /api/orders` and `GET /api/orders/:id`, then save. Leave write operations and **View Connections** unchecked.
+3. Return to **Members** and choose **Manage** beside the new account. Select the `global` department, check **Order viewer** and select **Save roles**.
+4. Sign in as that person in another browser profile. They should see the orders list and details. The API should also deny a direct write using that session.
+
+![Role editor with read-only Orders permissions](/admin-team.png)
+
+To grant a separate frontend access to data, give its users the required methods and URLs and leave **Open admin panel** unchecked. Use **Departments** for team-specific module permissions. Only assignments in `global` grant access to the panel and generated API routes. Row and field restrictions still apply. Owners can review login and permission changes in **Security history**. Developers can also [include a custom URL in the role editor](/reference/backend_operations/#include-a-custom-url-in-the-role-editor).
+
+## Customize or disable the admin
+
+- **Built-in login** is the default for `--apps admin` and can also be selected with `--auth builtin`. Keep server policy changes in `apps/api/srijika.server.ts`. The admin and service are separate processes.
+- **Use your own login** by starting from the editable token example with `--apps admin --auth custom`. Give `ORDERS_READ_TOKEN` and `ORDERS_EDIT_TOKEN` distinct API secrets, enable the admin on both processes with `SRIJIKA_ADMIN_ENABLED=true`, and set `SRIJIKA_ADMIN_HOST=localhost:3001` on the local admin. Replace the token example with your provider and [server policies](/reference/backend_operations/#apply-role-grants-to-a-route).
+- **Headless API** workspaces omit `--apps` and have no admin. For an existing workspace, set `SRIJIKA_ADMIN_ENABLED=false` on both processes and restart them to disable the panel. The API still checks its own permissions.
+
+To run the sample seller, use a separate terminal in `shop` with its server-side read credential. Run `pnpm --filter seller dev --port 3002` and open `http://localhost:3002/seller`. Add more dashboards with `npx @srijika/cli backend workspace add shop --app support` from the directory containing `shop`.
+
+Deploy each app independently. Serve the admin over HTTPS, set `SRIJIKA_ADMIN_HOST` on the admin process to its expected Host header and preserve that header at ingress. Set `API_ORIGIN` on frontend servers if the API runs elsewhere. Route the admin prefix to the admin, the API prefix to the backend, and each dashboard prefix to its own app. For a dedicated admin hostname, set its host and root mount in the workspace manifest, rebuild and update ingress. See the [deployment checklist](/reference/backend_admin/#enable-a-deployment).
 
 ## Browse resources and records
 
@@ -160,10 +197,10 @@ On a phone, open the menu in the header to navigate or sign out. The theme butto
 Updating the CLI leaves existing workspaces intact. Commit or back up the admin first. Generate a separate reference workspace from a directory outside your project.
 
 ```sh
-npx --yes @srijika/cli@0.10.1 backend workspace create admin-reference --database sqlite --apps admin
+npx --yes @srijika/cli@0.11.0 backend workspace create admin-reference --database sqlite --apps admin
 ```
 
-Compare the two `apps/admin` folders. Merge the generated pages, `app/admin.css`, layout and components. Keep your custom routes, `components/Customize.jsx`, sign-in code and API bindings. Pass project links through the `extra` prop on `Workspace`. Keep the original workspace manifest and database. Run `pnpm --filter admin build` in your workspace and check both read-only and editing accounts before deploying.
+If you want to retain an existing token login, add `--auth custom` to the reference command. To adopt built-in login, compare both the API and admin folders and merge the account resources, server bindings and sign-in pages together. Preserve your data, migration history, custom routes and policies. Follow the [upgrade checklist](/reference/backend_admin/#upgrade-a-customized-admin) and test the combined migration on a database copy before deploying.
 
 ## Use another HTTP framework
 

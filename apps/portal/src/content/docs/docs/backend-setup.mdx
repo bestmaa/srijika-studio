@@ -7,14 +7,14 @@ description: Preview and verify schema changes before starting a service on SQLi
 
 | Stage               | Guidance                                                                                                                             |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Version             | [Srijika CLI 0.10.1](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.         |
+| Version             | [Srijika CLI 0.11.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.         |
 | Prerequisites       | Start with local SQLite, PGlite or an empty PostgreSQL database. Keep committed migration history.                                   |
 | Migration           | Stop writes and preview against your existing resources. Back up local data before promotion.                                        |
 | Errors and rollback | For a pending migration, apply only its approved plan. On failure, restore compatible data and configuration before resuming writes. |
 
 ## Start an API
 
-Install [CLI 0.10.1](/docs/code-first-plan/#choose-your-version) and confirm
+Install [CLI 0.11.0](/docs/code-first-plan/#choose-your-version) and confirm
 `srijika help` lists `backend setup`. Review the [database guide](/docs/backend/)
 before changing drivers.
 

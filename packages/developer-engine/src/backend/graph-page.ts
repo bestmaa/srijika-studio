@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { session } from '../../lib/session';
 export const dynamic = 'force-dynamic';
 export default async function Connections({ searchParams }) {
-  const { graph, capabilities } = await session();
+  const { graph, capabilities, canManage } = await session();
   const data = await graph(),
     q = await searchParams;
   const byId = new Map(data.nodes.map((n) => [n.id, n]));
@@ -65,6 +65,7 @@ export default async function Connections({ searchParams }) {
   return (
     <Workspace
       names={Object.keys((await capabilities()) ?? {}).sort()}
+      management={canManage()}
       connections
       graph
     >

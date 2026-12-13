@@ -234542,7 +234542,7 @@ dist
           mcpServers: {
             "srijika-project": {
               command: "npx",
-              args: ["-y", "@srijika/mcp-server@0.10.1", "--project", "."],
+              args: ["-y", "@srijika/mcp-server@0.11.0", "--project", "."],
               cwd: "."
             }
           }
@@ -234552,7 +234552,7 @@ dist
             "srijika-project": {
               type: "stdio",
               command: "npx",
-              args: ["-y", "@srijika/mcp-server@0.10.1", "--project", "${workspaceFolder}"]
+              args: ["-y", "@srijika/mcp-server@0.11.0", "--project", "${workspaceFolder}"]
             }
           }
         }),
@@ -234771,7 +234771,7 @@ Studio later requires no migration: open this same project folder.
           scripts: {
             dev: "vite",
             "validate:srijika": "node scripts/srijika-validate.mjs",
-            "mcp:srijika": "npx -y @srijika/mcp-server@0.10.1 --project .",
+            "mcp:srijika": "npx -y @srijika/mcp-server@0.11.0 --project .",
             build: "pnpm run validate:srijika && tsc -p tsconfig.json && vite build",
             preview: "vite preview",
             typecheck: "pnpm run validate:srijika && tsc -p tsconfig.json"
@@ -264123,7 +264123,7 @@ var EMPTY_COMPLETION_RESULT = {
 };
 
 // packages/mcp-server/src/server.ts
-import { randomUUID as randomUUID5 } from "node:crypto";
+import { randomUUID as randomUUID6 } from "node:crypto";
 
 // packages/automation-protocol/src/diagnostics.ts
 init_src2();
@@ -265673,8 +265673,10 @@ async function inspectBackend(root) {
   return result;
 }
 
-// packages/developer-engine/src/backend/setup.ts
-import { createHash as createHash6 } from "node:crypto";
+// packages/developer-engine/src/backend/owner.ts
+import { randomBytes as randomBytes3, randomUUID as randomUUID3, scrypt } from "node:crypto";
+init_project_filesystem();
+import { promisify } from "node:util";
 
 // packages/developer-engine/src/backend/postgres-plan.ts
 import { createHash as createHash4 } from "node:crypto";
@@ -265835,6 +265837,12 @@ async function databaseDriver(root) {
     "Expected version 1 and driver pglite, postgres or sqlite in " + configFile + "."
   );
 }
+
+// packages/developer-engine/src/backend/owner.ts
+var derive = promisify(scrypt);
+
+// packages/developer-engine/src/backend/setup.ts
+import { createHash as createHash6 } from "node:crypto";
 
 // packages/developer-engine/src/backend/migrations.ts
 init_project_filesystem();
@@ -266870,6 +266878,2540 @@ import { join as join6 } from "node:path";
 // packages/developer-engine/src/backend/workspace.ts
 var import_typescript17 = __toESM(require_typescript(), 1);
 
+// packages/developer-engine/src/backend/admin-access.ts
+var managedServer = String.raw`import type { RuntimeBindings } from '@srijika/cli/backend';
+import { createModules } from './src/shared/modules/index.ts';
+import { installation, clear, sessionActor, permitted, serviceActor } from './src/shared/access.ts';
+
+const enabled = process.env.SRIJIKA_ADMIN_ENABLED !== 'false';
+export default {
+  authenticate: serviceActor,
+  sessionActor,
+  routeAccess: permitted,
+  modules: createModules({ access: { installation, clear, routes: [] } }),
+  ...(enabled && {
+    admin: {
+      allow: (actor: unknown) => permitted(actor, 'admin.access'),
+      manage: (actor: unknown) => permitted(actor, 'owner'),
+      graphApps: (actor: unknown) => permitted(actor, 'admin.graph') ? ['admin', 'seller', 'storefront'] as const : false as const,
+    },
+  }),
+  policies: {
+    reader: ({ actor }) => actor ? {} : false,
+    editor: ({ actor }) => actor ? {} : false,
+  },
+} satisfies RuntimeBindings;
+`;
+var installationSource = String.raw`import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { mkdir, readFile, unlink, writeFile, lstat } from 'node:fs/promises';
+import { ensure } from './modules/index.ts';
+
+
+const directory = new URL('../../.srijika/', import.meta.url);
+const file = new URL('owner-setup.txt',directory);
+export function same(a:string,b:string){
+  const left=Buffer.from(a), right=Buffer.from(b);
+  return left.length===right.length && timingSafeEqual(left,right);
+}
+export async function installation(proof?:string) {
+  ensure(process.env.SRIJIKA_ADMIN_ENABLED!=='false',404);
+  await mkdir(directory,{recursive:true,mode:0o700});
+  ensure((await lstat(directory)).isDirectory(),403);
+  if(proof===undefined) {
+    try {
+      await writeFile(file,randomBytes(24).toString('hex')+'\n',{mode:0o600,flag:'wx'});
+    } catch (error) {
+      if(!(error instanceof Error && 'code' in error && error.code==='EEXIST'))throw error;
+    }
+    return;
+  }
+  const stat=await lstat(file).catch(()=>null);
+  ensure(stat?.isFile() && stat.size===49,403,'Check the installation code.');
+  ensure(same(proof.trim(),(await readFile(file,'utf8')).trim()),403,'Check the installation code.');
+}
+export const clear=()=>unlink(file).catch(()=>undefined);
+
+`;
+var accessSource = String.raw`import type { DB } from './modules/index.ts';
+import { same } from './installation.ts';
+export { installation, clear } from './installation.ts';
+import { identity } from './modules/index.ts';
+import { matrix } from './modules/index.ts';
+class Principal {
+  constructor(owner:boolean, codes:string[], id:string) {
+    this.owner=owner; this.grants=new Set(codes); this.id=id;
+  }
+  readonly owner:boolean; readonly grants:Set<string>; readonly id:string;
+}
+export async function sessionActor(request:Request,db:DB){
+  const user=await identity(request,db);
+  if(!user)return null;
+  const grants=user.owner ? [] : (await matrix(db,user.id))
+    .filter(g=>g.department==='global').map(g=>g.permission);
+  return new Principal(user.owner,grants,user.id);
+}
+export function serviceActor(request:Request) {
+  const token=process.env.ORDERS_READ_TOKEN;
+  if(token && same(request.headers.get('authorization')??'','Bearer '+token))
+    return new Principal(false,['GET /api/orders'],'storefront');
+  return null;
+}
+export function permitted(actor:unknown, code:string){
+  return actor instanceof Principal && (actor.owner || (code!=='owner' && actor.grants.has(code)));
+}
+`;
+
+// packages/developer-engine/src/backend/modules/definition.ts
+function orderModules(requested, catalog2) {
+  const active = /* @__PURE__ */ new Set();
+  const ordered = /* @__PURE__ */ new Map();
+  function visit(name2) {
+    if (active.has(name2)) throw new Error("Module dependency cycle at " + name2);
+    if (ordered.has(name2)) return;
+    const item = catalog2.find((m) => m.name === name2);
+    if (!item) throw new Error("Unknown module prerequisite: " + name2);
+    active.add(name2);
+    item.depends.forEach(visit);
+    active.delete(name2);
+    ordered.set(name2, item);
+  }
+  requested.forEach(visit);
+  return [...ordered.values()];
+}
+function resource(id, fields2) {
+  const lines = Object.entries(fields2).map(
+    ([name2, field]) => "    " + name2 + ": " + JSON.stringify({ required: true, private: true, ...field }) + ","
+  );
+  return [
+    "export default {",
+    "  id: '" + id + "',",
+    "  fields: {",
+    "    id: { type: 'uuid', primary: true },",
+    ...lines,
+    "  },",
+    "  operations: {},",
+    "} as const;",
+    ""
+  ].join("\n");
+}
+var text = { type: "text" };
+var unique = { type: "text", unique: true };
+var integer2 = { type: "integer" };
+var relation = (table2) => ({ type: "uuid", references: table2 + ".id" });
+
+// packages/developer-engine/src/backend/modules/planner.ts
+init_project_filesystem();
+
+// packages/developer-engine/src/backend/modules/files.ts
+import { createHash as createHash8, randomUUID as randomUUID4 } from "node:crypto";
+var digest2 = (value) => createHash8("sha256").update(value).digest("hex");
+async function readCurrent(fs, path) {
+  return await fs.isRegularFile(path) ? (await fs.readText(path, 1024 * 1024)).source : void 0;
+}
+async function describeFile(fs, path, source, prior) {
+  const value = await readCurrent(fs, path);
+  const current = value === void 0 ? null : digest2(value);
+  const edited = prior !== void 0 && prior !== current;
+  const status = prior === void 0 ? current === null ? "create" : "conflict" : current === null ? "conflict" : current === digest2(source) || prior === digest2(source) ? "unchanged" : edited ? "conflict" : "update";
+  return { path, status, source, current, edited };
+}
+
+// packages/developer-engine/src/backend/modules/runtime.ts
+var common = {
+  "types.ts": String.raw`export type Row = Record<string, unknown>;
+export interface DB {
+  readonly dialect?: 'sqlite';
+  query<T extends Row>(sql: string, values?: unknown[]): Promise<{ rows: T[] }>;
+}
+export type AccessRoute={method:string;path:string;code:string};
+export interface Effects {
+  routes?: readonly AccessRoute[];
+  afterCommit(task: () => Promise<void>): void; afterRollback(task: () => Promise<void>): void;
+}
+export type Identity = { id: string; username: string; owner: boolean };
+export interface Access {
+  installation: (proof?:string)=>Promise<void>; clear: ()=>Promise<void>;
+  routes?: readonly AccessRoute[];
+}
+export interface Options {
+  access?: Access;
+  identity?: (req: Request, db: DB) => Promise<Identity | null>;
+  authorize?: (db: DB, user: Identity, permission: string, department: string) => Promise<boolean>;
+  record?: (db: DB, actor: string, action: string, target: string, correlation: string) => Promise<void>;
+}
+export interface Context {
+  access: Access | undefined; request: Request; db: DB; effects: Effects;
+  body: Row; user: Identity | null;
+  allowed: (permission: string, department?: string) => Promise<boolean>;
+  target: string;
+}
+export type Routes = Record<string, (ctx: Context) => Promise<unknown>>;
+`,
+  "input.ts": String.raw`import type { Context, Row } from './types.ts';
+export class Problem extends Error {
+  status: number;
+  constructor(status: number, message: string) { super(message); this.status = status; }
+}
+export function ensure(ok: unknown, status = 400, message = 'Invalid request.'): asserts ok {
+  if (!ok) throw new Problem(status, message);
+}
+export function text(row: Row, field: string, max = 128) {
+  const value = row[field];
+  ensure(typeof value === 'string' && value.trim() && value.length <= max && !/[\x00-\x1f]/.test(value),400,'Invalid '+field);
+  return value;
+}
+export function number(row: Row, field: string, min = 0, max = 2147483647) {
+  const value = row[field];
+  ensure(typeof value === 'number' && Number.isSafeInteger(value) && value >= min && value <= max);
+  return value;
+}
+export function user(c: Context) { ensure(c.user, 401, 'Sign in first.'); return c.user; }
+export function owner(c: Context) { const a=user(c); ensure(a.owner, 403, 'Owner required.'); return a; }
+export async function requireAccess(c: Context, code: string, department = '') {
+  const a = user(c);
+  ensure(await c.allowed(code, department), 403, 'Permission required.');
+  return a;
+}
+`,
+  "db.ts": String.raw`import type { DB,Row } from './types.ts';
+function ident(name: string) {
+  if (!/^[a-z][a-z0-9_]*$/.test(name)) throw new Error('Invalid column');
+  return '"' + name + '"';
+}
+export function table(db: DB, name: string) {
+  return db.dialect === 'sqlite' ? ident('srijika_data_'+name) : '"srijika_data".'+ident(name);
+}
+export async function rows<T extends Row>(db: DB, name: string, sql = '', values: unknown[] = []) {
+  return (await db.query<T>('SELECT * FROM '+table(db,name)+' '+sql,values)).rows;
+}
+export async function first<T extends Row>(db: DB, name: string, key: string, value: unknown) {
+  return (await rows<T>(db,name,'WHERE '+ident(key)+'=$1 LIMIT 1',[value]))[0];
+}
+export async function put(db: DB, name: string, row: Row, key?: string) {
+  const names = Object.keys(row);
+  const bind = names.map((_, i) => '$'+(i+1));
+  const sql = 'INSERT INTO '+table(db,name)+' ('+names.map(ident)+') VALUES ('+bind+')';
+  const changes = names.filter(k=>k!==key || names.length===1).map(k=>ident(k)+'=excluded.'+ident(k));
+  const upsert = key ? ' ON CONFLICT ('+ident(key)+') DO UPDATE SET '+changes : '';
+  const result = await db.query<{id:string}>(sql+upsert+' RETURNING id',Object.values(row));
+  return result.rows[0]!.id;
+}
+export async function remove(db: DB, name: string, key: string, value: unknown) {
+  await db.query('DELETE FROM '+table(db,name)+' WHERE '+ident(key)+'=$1',[value]);
+}
+`,
+  "dispatch.ts": String.raw`import { randomUUID } from 'node:crypto';
+import type { DB, Effects, Options, Routes, Context } from './types.ts';
+import { ensure, Problem } from './input.ts';
+import { input } from './request.ts';
+
+export function router(modules: Record<string, Routes>, options: Options) {
+  return async (request: Request, db: DB, effects: Effects) => {
+    try {
+      const { name, action, body } = await input(request);
+      const routes = Object.hasOwn(modules,name) && modules[name];
+      const key = request.method + ' ' + action;
+      ensure(routes && Object.hasOwn(routes,key), 404, 'Unknown route.');
+      const user = await options.identity?.(request,db) ?? null;
+      const allowed = async (code: string, dept='') => !!user &&
+        (user.owner || !!(await options.authorize?.(db,user,code,dept)));
+      const ctx: Context = { access:options.access, request, db, effects, body, user, allowed, target: '' };
+      if (options.access && name==='audit') ensure(user?.owner,403);
+      const value = await routes[key]!(ctx);
+      if (request.method === 'POST' && options.record && ctx.target)
+        await options.record(db,name==='auth' && action==='sign-in' ? ctx.target : user?.id ?? 'setup',name+'.'+action,ctx.target,randomUUID());
+      return value instanceof Response ? value : Response.json({data:value});
+    } catch (error) {
+      if (!(error instanceof Problem)) throw error;
+      return Response.json({error:error.message},{status:error.status});
+    }
+  };
+}
+`,
+  "request.ts": String.raw`import { ensure } from './input.ts';
+import type { Row } from './types.ts';
+export async function input(request: Request) {
+  const url = new URL(request.url);
+  const route = /^\/api\/_modules\/([a-z-]+)\/([a-z-]+)$/.exec(url.pathname);
+  ensure(route,404);
+  let body: Row = Object.fromEntries(url.searchParams);
+  if (request.method === 'POST') {
+    const origin = request.headers.get('origin');
+    ensure(!origin || origin === (process.env.SRIJIKA_ORIGIN || url.origin),403);
+    ensure(request.headers.get('content-type')?.split(';')[0] === 'application/json',415);
+    const value: unknown = await request.json().catch(()=>null);
+    ensure(value && typeof value === 'object' && !Array.isArray(value));
+    body = value as Row;
+  }
+  return {name:route[1]!, action:route[2]!, body};
+}
+`
+};
+var server2 = `import { modules } from './src/shared/modules/index.ts';
+
+export default {
+  authenticate: () => null,
+  policies: {},
+  modules,
+};
+`;
+function registry2(names) {
+  const files = names.map(
+    (name2, i) => "import { routes as r" + i + " } from './" + name2 + "/index.ts';"
+  );
+  const entries = names.map((name2, i) => JSON.stringify(name2) + ":r" + i);
+  const include = (name2, s) => names.includes(name2) ? [s] : [];
+  return [
+    "import type { Options } from './types.ts';",
+    "import { router } from './dispatch.ts';",
+    ...files,
+    ...include("auth", "import { identity } from './auth/session.ts';"),
+    ...include("roles", "import { authorize } from './roles/policy.ts';"),
+    ...include("audit", "import { record } from './audit/events.ts';"),
+    "export function createModules(options: Options = {}) {",
+    "  return router({" + entries.join(", ") + "}, {",
+    ...include("auth", "    identity,"),
+    ...include("roles", "    authorize,"),
+    ...include("audit", "    record,"),
+    "    ...options,",
+    "  });",
+    "}",
+    "export const modules = createModules();",
+    "export type { Identity, Options, DB } from './types.ts';",
+    "export { ensure } from './input.ts';",
+    ...include("auth", "export { identity };"),
+    ...include("roles", "export { matrix } from './roles/policy.ts';"),
+    ""
+  ].join("\n");
+}
+
+// packages/developer-engine/src/backend/modules/planner.ts
+function state(value) {
+  if (value === void 0) return { version: 1, modules: {}, files: {} };
+  const parsed = JSON.parse(value);
+  if (parsed?.version !== 1 || !parsed.files || !parsed.modules || ![parsed.files, parsed.modules].every((v) => typeof v === "object" && !Array.isArray(v)) || Object.entries(parsed.modules).some(
+    ([key, v]) => !/^[a-z][a-z-]*$/.test(key) || !Number.isSafeInteger(v) || v < 1
+  ) || Object.values(parsed.files).some((h) => typeof h !== "string" || !/^[a-f0-9]{64}$/.test(h)))
+    throw new Error("Invalid srijika.modules.json.");
+  return parsed;
+}
+async function target(root, options) {
+  const entry2 = await serviceWorkspaceAt(root);
+  if (entry2 && !options.app) throw new Error("Select the workspace API explicitly with --app api.");
+  const app2 = options.app ?? "api";
+  const api = entry2?.workspace.apps.find((a) => a.id === app2 && a.kind === "api");
+  if (entry2 ? !api : app2 !== "api") throw new Error("Unknown API app: " + app2);
+  const ui = entry2?.workspace.apps.find((a) => a.id === options.ui && a.kind !== "api");
+  if (options.ui !== void 0 && !ui)
+    throw new Error("Choose an existing workspace dashboard with --ui.");
+  const fs = await SrijikaProjectFileSystem.open(entry2?.root ?? root);
+  const prefix = api ? api.root + "/" : "";
+  if (!await fs.isRegularFile(prefix + configFile))
+    throw new Error("Initialize the API with srijika backend init first.");
+  return { fs, app: app2, prefix, ui, api: fs.resolve(prefix || ".") };
+}
+async function planInstall(root, name2, options, catalog2) {
+  const { fs, app: app2, prefix, ui, api } = await target(root, options);
+  const lock = prefix + "srijika.modules.json";
+  const current = await readCurrent(fs, lock);
+  const installed = state(current);
+  const modules = orderModules([...Object.keys(installed.modules), name2], catalog2);
+  const files = [];
+  const resources = [];
+  const data = { version: 1, modules: {}, files: { ...installed.files } };
+  const included = /* @__PURE__ */ new Set();
+  async function add(relative14, source, raw = false) {
+    const path = raw ? relative14 : prefix + relative14;
+    if (included.has(path)) throw new Error("Duplicate module path: " + path);
+    included.add(path);
+    const file = await describeFile(fs, path, source, installed.files[path]);
+    files.push(file);
+    data.files[path] = digest2(source);
+  }
+  const base = "src/shared/modules/";
+  for (const [file, source] of Object.entries(common)) await add(base + file, source);
+  for (const item of modules) {
+    if ((installed.modules[item.name] ?? 0) > item.version)
+      throw new Error("Install a newer CLI to read " + item.name);
+    data.modules[item.name] = item.version;
+    for (const [id, fields2] of Object.entries(item.resources)) {
+      resources.push(id);
+      await add("src/features/" + id + "/" + id + ".resource.ts", resource(id, fields2));
+    }
+    for (const [file, source] of Object.entries(item.files))
+      await add(base + item.name + "/" + file, source);
+    if (ui && item.page && item.name === name2)
+      await add(ui.root + "/app/modules/" + item.name + "/page.tsx", item.page, true);
+  }
+  const names = modules.map((m) => m.name);
+  await add(base + "index.ts", registry2(names));
+  const entry2 = prefix + "srijika.server.ts";
+  const existing = await readCurrent(fs, entry2) ?? await readCurrent(fs, prefix + "srijika.server.mjs");
+  const register = existing !== void 0 && !installed.files[entry2] && !existing.includes("./src/shared/modules/index.ts");
+  if (existing === void 0 || installed.files[entry2]) await add("srijika.server.ts", server2);
+  files.push(
+    await describeFile(
+      fs,
+      lock,
+      JSON.stringify(data, null, 2) + "\n",
+      current === void 0 ? void 0 : digest2(current)
+    )
+  );
+  const driver = await databaseDriver(api);
+  const migrations = await readMigrations(api);
+  const before = migrations.at(-1)?.schema ?? {};
+  const compiled = await inspectBackend(api);
+  if (!compiled.model)
+    throw new Error(
+      "Resolve backend diagnostics before installing modules: " + compiled.diagnostics[0]?.message
+    );
+  const additions = compileBackend(
+    files.filter((f) => f.path.startsWith(prefix + "src/") && f.path.endsWith(".ts")).map((f) => ({ path: f.path.slice(prefix.length), source: f.source }))
+  );
+  if (!additions.model)
+    throw new Error("Invalid module sources: " + JSON.stringify(additions.diagnostics[0]));
+  const combined = { ...databaseSchema(additions.model), ...databaseSchema(compiled.model) };
+  const next = Object.fromEntries(
+    Object.keys(combined).sort().map((id) => [id, combined[id]])
+  );
+  for (const f of additions.model.resources) {
+    if (files.find((file) => file.path === prefix + f.file)?.status === "update")
+      next[f.id] = databaseSchema(additions.model)[f.id];
+  }
+  const { sql, warnings } = planDatabase(before, next);
+  const migration = {
+    directory: api,
+    command: "srijika backend setup .",
+    resources,
+    driver,
+    sql: driver === "sqlite" ? planSqlite(before, next) : sql,
+    warnings
+  };
+  const plan = {
+    module: name2,
+    app: app2,
+    modules: names,
+    versions: data.modules,
+    files,
+    migration,
+    registration: register ? "Add modules from ./src/shared/modules/index.ts to the existing server bindings." : null
+  };
+  return {
+    ...plan,
+    planId: digest2(
+      JSON.stringify([
+        fs.root,
+        plan,
+        current === void 0 ? null : digest2(current),
+        existing === void 0 ? null : digest2(existing),
+        migrations.map((m) => [m.id, m.checksum, m.sqlite?.checksum])
+      ])
+    )
+  };
+}
+
+// packages/developer-engine/src/backend/modules/auth.ts
+var definition2 = {
+  name: "auth",
+  version: 2,
+  depends: [],
+  resources: {
+    accounts: { username: unique, verifier: text, active: integer2, owner: integer2 },
+    sessions: { account: relation("accounts"), digest: unique, expires: text }
+  },
+  files: {
+    "password.ts": String.raw`import { promisify } from 'node:util';
+import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
+import { ensure } from '../input.ts';
+
+const derive = promisify(scrypt);
+export async function passwordHash(value:string) {
+  ensure(value.length >= 12 && value.length <= 256,400,'Use 12 to 256 characters.');
+  const salt = randomBytes(24).toString('hex');
+  const key = await derive(value, salt, 64) as Buffer;
+  return salt + ':' + key.toString('hex');
+}
+export async function matches(value:string, stored:string) {
+  const [salt, expected] = stored.split(':');
+  const actual = await derive(value, salt!, 64) as Buffer;
+  return timingSafeEqual(actual,Buffer.from(expected!,'hex'));
+}
+export function bootstrap(value:string) {
+  const expected=process.env.SRIJIKA_INITIAL_OWNER;
+  ensure(expected && expected.length>=32,403,'Owner setup unavailable.');
+  const a=Buffer.from(expected), b=Buffer.from(value);
+  ensure(a.length===b.length&&timingSafeEqual(a,b),403);
+}
+`,
+    "accounts.ts": String.raw`import { first, put, rows } from '../db.ts';
+import { ensure, text } from '../input.ts';
+import type { Context, Row, Identity } from '../types.ts';
+import { passwordHash, bootstrap } from './password.ts';
+
+export type Account = {id:string;username:string; verifier:string; active:number; owner:number};
+export function publicUser(a: Account): Identity {
+  return {id:a.id,username:a.username,owner:a.owner===1};
+}
+export function username(body:Row) {
+  const value=text(body,'username',64).toLowerCase();
+  ensure(/^[a-z][a-z0-9._-]*$/.test(value));
+  return value;
+}
+export async function create(c: Context, initial=false) {
+  if(initial) {
+    if(!c.access) bootstrap(text(c.body,'setup',512));
+    ensure(!(await rows(c.db,'accounts','LIMIT 1')).length,409,'Owner already configured.');
+    await c.access?.installation(text(c.body,'setup',512));
+  } else ensure(c.user?.owner,403);
+  const name=username(c.body);
+  ensure(!await first(c.db,'accounts','username',name),409,'Name already taken.');
+  const verifier=await passwordHash(text(c.body,'password',256));
+  c.target=await put(c.db,'accounts',{username:name,verifier,active:1,owner:Number(initial)});
+  return {id:c.target,username:name,owner:initial};
+}
+`,
+    "session.ts": String.raw`import { createHash, randomBytes } from 'node:crypto';
+import { first, put, remove } from '../db.ts';
+import type { Context, DB } from '../types.ts';
+import { publicUser, type Account } from './accounts.ts';
+
+const digest=(v:string)=>createHash('sha256').update(v).digest('hex');
+const token=(r:Request)=>r.headers.get('cookie')?.match(/(?:^|; *)sj_session=([a-f0-9]{64})(?:;|$)/)?.[1];
+export async function identity(request: Request, db: DB) {
+  const value=token(request);
+  if(!value) return null;
+  const session=await first<{account:string;expires:string}>(db,'sessions','digest',digest(value));
+  if(!session || Number(session.expires)<=Date.now()) return null;
+  const account=await first<Account>(db,'accounts','id',session.account);
+  return account?.active ? publicUser(account) : null;
+}
+export async function session(c: Context, account?: Account) {
+  const old=token(c.request);
+  if(old) await remove(c.db,'sessions','digest',digest(old));
+  const value=account ? randomBytes(32).toString('hex') : '';
+  const age=account ? 8*3600 : 0;
+  if(account)await put(c.db,'sessions',{account:account.id,digest:digest(value),expires:String(Date.now()+age*1000)});
+  const secure=process.env.SRIJIKA_LOCAL_HTTP==='1'?'':'; Secure';
+  const cookie='sj_session='+value+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+age+secure;
+  return Response.json({data:account?publicUser(account):null},{headers:{'set-cookie':cookie}});
+}
+`,
+    "change.ts": String.raw`import { first, put, remove, rows } from '../db.ts';
+import { ensure, owner, text } from '../input.ts';
+import type { Context } from '../types.ts';
+import { type Account, publicUser } from './accounts.ts';
+import { passwordHash } from './password.ts';
+
+export async function change(c:Context, key:'password'|'owner'|'active') {
+  owner(c);
+  const account=await first<Account>(c.db,'accounts','username',text(c.body,'username'));
+  ensure(account,404,'Unknown account.');
+  if(key==='password') account.verifier=await passwordHash(text(c.body,'password',256));
+  else {
+    const flag=c.body[key];
+    ensure(typeof flag==='boolean');
+    if(account.owner && account.active && !flag) {
+      const others=await rows(c.db,'accounts','WHERE active=1 AND owner=1 AND id<>$1 LIMIT 1',[account.id]);
+      ensure(others.length,409,'Keep an active owner.');
+    }
+    account[key]=Number(flag);
+  }
+  await put(c.db,'accounts',account,'id');
+  await remove(c.db,'sessions','account',account.id);
+  c.target=account.id;
+  return {...publicUser(account),active:!!account.active};
+}
+`,
+    "setup.ts": String.raw`import { rows, put } from '../db.ts';
+import { ensure } from '../input.ts';
+import type { Context } from '../types.ts';
+import { create } from './accounts.ts';
+import { issue } from './recovery.ts';
+
+export async function status(c: Context) {
+  ensure(c.access,404);
+  const setup=!(await rows(c.db,'accounts','LIMIT 1')).length;
+  if(setup) await c.access.installation();
+  return {setup};
+}
+export async function bootstrap(c:Context) {
+  const account=await create(c,true);
+  if(!c.access)return account;
+  await put(c.db,'departments',{name:'global'},'name');
+  c.effects.afterCommit(c.access.clear);
+  return {...account,recovery:await issue(c,account.id)};
+}
+`,
+    "recovery.ts": String.raw`import { randomBytes, createHash } from 'node:crypto';
+import { first, put, remove } from '../db.ts';
+import { ensure, text } from '../input.ts';
+import type { Context } from '../types.ts';
+import { type Account, username } from './accounts.ts';
+import { passwordHash } from './password.ts';
+const digest=(key:string,hash:string)=>createHash('sha256').update(key+':'+hash).digest('hex');
+export async function issue(c:Context,id:string) {
+  const account=await first<Account>(c.db,'accounts','id',id);
+  ensure(account,404);
+  const key=randomBytes(32).toString('hex');
+  await put(c.db,'recoverykeys',{account:id,digest:digest(key,account.verifier)},'account');
+  return key;
+}
+export async function recover(c:Context) {
+  ensure(c.access,404);
+  const key=text(c.body,'recovery',128);
+  const a=await first<Account>(c.db,'accounts','username',username(c.body));
+  const row=a && await first(c.db,'recoverykeys','account',a.id);
+  ensure(a?.active && a.owner && row?.digest===digest(key,a.verifier),403,'Invalid recovery details.');
+  a.verifier=await passwordHash(text(c.body,'password',256));
+  await put(c.db,'accounts',a,'id');
+  await remove(c.db,'sessions','account',a.id);
+  c.target=a.id;
+  return {recovery:await issue(c,a.id)};
+}
+`,
+    "login.ts": String.raw`import {randomUUID} from 'node:crypto';
+import { first, rows, put } from '../db.ts';
+import { ensure, text } from '../input.ts';
+import type { Context } from '../types.ts';
+import { type Account, username } from './accounts.ts';
+import { matches } from './password.ts';
+import { session } from './session.ts';
+
+export async function login(c:Context) {
+  const a=await first<Account>(c.db,'accounts','username',username(c.body));
+  const subject=a?.id ?? 'unknown';
+  if(c.access){
+    const since=new Date(Date.now()-300000).toISOString();
+    const recent=await rows(c.db,'activity','WHERE event=$1 AND subject=$2 AND created>$3 LIMIT 8',['auth.denied',subject,since]);
+    ensure(recent.length<8,429,'Try again in five minutes.');
+  }
+  const valid=await matches(text(c.body,'password',256),a?.verifier??('0'.repeat(48)+':'+'0'.repeat(128)));
+  if(c.access && (!a?.active || !valid)) c.effects.afterRollback(async()=>{
+    await put(c.db,'activity',{actor:'anonymous',event:'auth.denied',subject,created:new Date().toISOString(),correlation:randomUUID()});
+  });
+  ensure(a?.active && valid,401,'Invalid login.');
+  c.target=a.id;
+  return session(c,a);
+}
+`,
+    "index.ts": String.raw`import { rows } from '../db.ts';
+import { owner, user } from '../input.ts';
+import type { Routes } from '../types.ts';
+import { create, publicUser, type Account } from './accounts.ts';
+import { session } from './session.ts';
+import { change } from './change.ts';
+import { login } from './login.ts';
+import { status, bootstrap } from './setup.ts';
+import { recover } from './recovery.ts';
+
+export const routes: Routes = {
+  'GET status':status,
+  'POST bootstrap':bootstrap,
+  'POST recover':recover,
+  'POST create':c=>create(c),
+  'POST sign-in':login,
+  'POST sign-out': async c=>{c.target=user(c).id;return session(c);},
+  'GET me': async c=>user(c),
+  'GET list': async c=>{
+    owner(c);
+    return (await rows<Account>(c.db,'accounts','ORDER BY username')).map(a=>({...publicUser(a),active:!!a.active}));
+  },
+  'POST reset': c=>change(c,'password'),
+  'POST active': c=>change(c,'active'),
+  'POST owner': c=>change(c,'owner'),
+};
+`
+  },
+  page: String.raw`'use client';
+import { useState, type FormEvent } from 'react';
+export default function SignIn() {
+  const [status,setStatus]=useState('');
+  async function send(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    const form=event.currentTarget;
+    const data=new FormData(form);
+    const logout=(event.nativeEvent as SubmitEvent).submitter?.id==='logout';
+    try{
+      const r=await fetch('/api/_modules/auth/'+(logout?'sign-out':'sign-in'),{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(logout?{}:Object.fromEntries(data))
+      });
+      setStatus(!r.ok?'Request denied':logout?'Signed out':'Signed in');
+    } catch {setStatus('Check your connection');}
+    form.reset();
+  }
+  return <main><h1>Account</h1><form onSubmit={send}>
+    <label>Username <input name="username" autoComplete="username" required /></label>
+    <label>Password <input name="password" type="password" autoComplete="current-password" required /></label>
+    <button>Sign in</button><button id="logout" formNoValidate>Sign out</button>
+    <p role="status">{status}</p>
+  </form></main>;
+}
+`
+};
+
+// packages/developer-engine/src/backend/modules/roles.ts
+var definition3 = {
+  name: "roles",
+  version: 2,
+  depends: ["auth"],
+  resources: {
+    departments: { name: unique },
+    roles: { name: unique },
+    memberships: {
+      account: relation("accounts"),
+      role: relation("roles"),
+      department: relation("departments")
+    },
+    permissions: { role: relation("roles"), code: text }
+  },
+  files: {
+    "policy.ts": String.raw`import type {DB, Identity} from '../types.ts';
+import { table } from '../db.ts';
+export const permissions = [
+  'audit.read','audit.purge','files.read','files.write',
+  'notifications.send','notifications.deliver',
+  'reports.read','reports.write','inventory.read','inventory.write'
+] as const;
+export type Permission = typeof permissions[number];
+export type Grant = {department:string; role:string; permission:string};
+export async function matrix(db:DB, account:string) {
+  const statement = 'SELECT d.name AS department,r.name AS role,p.code AS permission FROM '
+    +table(db,'memberships')+' m JOIN '+table(db,'departments')+' d ON m.department=d.id '
+    +'JOIN '+table(db,'roles')+' r ON m.role=r.id JOIN '+table(db,'permissions')+' p ON p.role=r.id '
+    +'JOIN '+table(db,'accounts')+' a ON a.id=m.account '
+    +'WHERE a.id=$1 AND a.active=1 ORDER BY d.name, r.name, p.code';
+  return (await db.query<Grant>(statement,[account])).rows;
+}
+export async function authorize(db:DB, user:Identity, code:string, department:string) {
+  return (await matrix(db,user.id)).some(g=>g.permission===code && g.department===(department||'global'));
+}
+`,
+    "membership.ts": String.raw`import { first, put, table } from '../db.ts';
+import { ensure, owner, text } from '../input.ts';
+import type { Context } from '../types.ts';
+
+export async function assign(c:Context) {
+  owner(c);
+  const account=await first<{id:string;active:number}>(c.db,'accounts','username',text(c.body,'username'));
+  const department=await first<{id:string}>(c.db,'departments','name',text(c.body,'department'));
+  const names=c.body.roles;
+  ensure(account?.active&&department&&Array.isArray(names)&&names.length<=40);
+  const roles=[...new Set<unknown>(names)];
+  const sql='DELETE FROM '+table(c.db,'memberships')+' WHERE account=$1 AND department=$2';
+  await c.db.query(sql,[account.id,department.id]);
+  for(const name of roles){
+    ensure(typeof name==='string');
+    const role=await first<{id:string}>(c.db,'roles','name',name);
+    ensure(role,400,'Unknown role.');
+    await put(c.db,'memberships',{account:account.id,role:role.id,department:department.id});
+  }
+  c.target=account.id;
+  return {roles};
+}
+`,
+    "index.ts": String.raw`import type { Routes } from '../types.ts';
+import { ensure, text, owner, user } from '../input.ts';
+import { put, remove, rows, first } from '../db.ts';
+import { matrix } from './policy.ts';
+import { assign } from './membership.ts';
+import { subject } from './subject.ts';
+import { catalog } from './catalog.ts';
+export const routes:Routes={
+  'POST department': async c=>{
+    owner(c); const name=text(c.body,'name');
+    ensure(!await first(c.db,'departments','name',name),409);
+    c.target=await put(c.db,'departments',{name});
+    return {id:c.target,name};
+  },
+  'POST role': async c=>{
+    owner(c); const name=text(c.body,'name'),codes=c.body.permissions;
+    const allowed=catalog(c).permissions;
+    ensure(Array.isArray(codes)&&codes.length<=allowed.length);
+    ensure(codes.every(p=>typeof p==='string' && allowed.includes(p)));
+    const role=await put(c.db,'roles',{name},'name');
+    await remove(c.db,'permissions','role',role);
+    for(const code of new Set(codes))await put(c.db,'permissions',{role,code});
+    c.target=role; return {id:role,name};
+  },
+  'POST assign':assign,
+  'GET matrix':async c=>matrix(c.db,c.body.username?await subject(c):user(c).id),
+  'GET list':async c=>{owner(c);return {departments:await rows(c.db,'departments'),roles:await rows(c.db,'roles'), memberships:await rows(c.db,'memberships'),grants:await rows(c.db,'permissions'),...catalog(c)};},
+};
+`,
+    "catalog.ts": String.raw`import type {Context} from '../types.ts';
+import {permissions} from './policy.ts';
+export function catalog(c: Context){
+  if(!c.access)return {permissions:[...permissions] as string[],routes:[]};
+  const routes=[...c.effects.routes??[], ...c.access.routes??[]];
+  const codes=permissions.filter(code=>!code.startsWith('audit.'));
+  return {permissions:[...codes,'admin.access','admin.graph',...routes.map(r=>r.code)],routes};
+}
+`,
+    "subject.ts": String.raw`import type { Context } from '../types.ts';
+import { owner, text, ensure } from '../input.ts';
+import { first } from '../db.ts';
+export async function subject(c:Context) {
+  owner(c);
+  const account=await first<{id:string}>(c.db,'accounts','username',text(c.body,'username'));
+  ensure(account,404);
+  return account.id;
+}
+`
+  },
+  page: String.raw`'use client';
+import {useState,type FormEvent} from 'react';
+export default function Access(){
+  const [status,setStatus]=useState('');
+  async function send(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();
+    const form=e.currentTarget;
+    const data=new FormData(form);
+    const body:Record<string,unknown>=Object.fromEntries(data);
+    for(const key of ['roles','permissions'])if(data.has(key))body[key]=String(data.get(key)).split(',').map(x=>x.trim()).filter(Boolean);
+    try{
+      const r=await fetch('/api/_modules/roles/'+form.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      setStatus(r.ok?'Changes saved.':'Check your permissions and inputs.');
+    }catch{setStatus('Connection failed');}
+  }
+  return <main><h1>Team access</h1>
+    <form id="department" onSubmit={send}><label>Department <input name="name" required /></label><button>Create</button></form>
+    <form id="role" onSubmit={send}><label>Role <input name="name" required /></label>
+      <label>Permissions <input name="permissions" placeholder="inventory.read, inventory.write"/></label><button>Save role</button></form>
+    <form id="assign" onSubmit={send}><label>Username <input name="username" required/></label>
+      <label>Department <input name="department" required/></label>
+      <label>Roles <input name="roles" placeholder="Waiter, Cashier"/></label><button>Replace roles</button></form>
+    <p role="status">{status}</p><a href="/api/_modules/roles/list">Available permissions</a>
+  </main>;
+}
+`
+};
+
+// packages/developer-engine/src/backend/modules/audit.ts
+var definition4 = {
+  name: "audit",
+  version: 1,
+  depends: ["roles"],
+  resources: {
+    activity: { actor: text, event: text, subject: text, created: text, correlation: unique }
+  },
+  files: {
+    "events.ts": String.raw`import { first, put } from '../db.ts';
+import type {DB} from '../types.ts';
+import {ensure} from '../input.ts';
+
+export type Event = {actor:string;event:string;subject:string;created:string;correlation:string};
+export async function record(db:DB,actor:string,event:string,subject:string,correlation:string) {
+  ensure([actor,event,subject,correlation].every(v=>/^[a-zA-Z0-9:_./-]{1,128}$/.test(v)));
+  const previous=await first<Event>(db,'activity','correlation',correlation);
+  if(previous) {
+    ensure(previous.actor===actor && previous.event===event && previous.subject===subject,409);
+    return;
+  }
+  const data:Event={actor,event,subject,created:new Date().toISOString(),correlation};
+  await put(db,'activity',data);
+}
+`,
+    "index.ts": String.raw`import type {Routes, Context} from '../types.ts';
+import { rows, table } from '../db.ts';
+import { text, number, requireAccess } from '../input.ts';
+import type {Event} from './events.ts';
+
+async function list(c:Context) {
+  await requireAccess(c,'audit.read');
+  const fields=['actor','event','subject','correlation'].filter(k=>c.body[k]!==undefined);
+  const where=fields.map((k,i)=>k+'=$'+(i+1));
+  const sql=(where.length?'WHERE '+where.join(' AND '):'')+' ORDER BY created DESC,id LIMIT 1000';
+  const events=await rows<Event>(c.db,'activity',sql,fields.map(k=>text(c.body,k)));
+  return events.map(({actor,event,subject,created,correlation})=>({actor,event,subject,created,correlation}));
+}
+export const routes:Routes={
+  'GET list':list,
+  'GET export':async c=>Response.json(await list(c),{headers:{'Content-Disposition':'attachment; filename="activity.json"'}}),
+  'POST purge':async c=>{
+    await requireAccess(c,'audit.purge');
+    const days=number(c.body,'days',1,36500);
+    const before=new Date(Date.now()-days*86400000).toISOString();
+    await c.db.query('DELETE FROM '+table(c.db,'activity')+' WHERE created<$1',[before]);
+    c.target='activity';
+    return {before};
+  }
+};
+`
+  },
+  page: String.raw`'use client';
+import { useState,type FormEvent } from 'react';
+type Event={event:string;actor:string;subject:string;correlation:string;created:string};
+export default function History(){
+  const [items,setItems]=useState<Event[]>([]);
+  const [status,setStatus]=useState(''), [filter,setFilter]=useState('');
+  async function purge(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();
+    const days=Number(new FormData(e.currentTarget).get('days'));
+    if(!window.confirm('Permanently remove activity older than '+days+' days?'))return;
+    const r=await fetch('/api/_modules/audit/purge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({days})});
+    if(!r.ok){setStatus('Purge denied. Check retention days and permissions.');return;}
+    await list();
+  }
+  async function list(e?:FormEvent){
+    e?.preventDefault();
+    const r=await fetch('/api/_modules/audit/list'+filter);
+    if(!r.ok){setItems([]);setStatus('Access denied');return;}
+    setItems((await r.json()).data);setStatus('');
+  }
+  return <main><h1>Activity</h1><form onSubmit={list}>
+    <label>Actor ID <input onChange={e=>setFilter(e.target.value?'?actor='+encodeURIComponent(e.target.value):'')}/></label>
+    <button>Filter</button></form><p role="status">{status}</p>
+    <a href={'/api/_modules/audit/export'+filter}>Download JSON</a>
+    <form onSubmit={purge}><label>Days to keep <input required type="number" name="days" min="1" max="36500" defaultValue="365"/></label>
+      <button>Delete older activity</button></form>
+    <ol>{items.map(i=><li key={i.correlation}>{i.created} · {i.actor} · {i.event} · {i.subject}</li>)}</ol></main>;
+}
+`
+};
+
+// packages/developer-engine/src/backend/modules/settings.ts
+var definition5 = {
+  name: "settings",
+  version: 1,
+  depends: ["roles"],
+  resources: { settings: { name: unique, value: text } },
+  files: {
+    "schema.ts": String.raw`import { ensure } from '../input.ts';
+export const defaults = {
+  name:'My restaurant', logo:'', palette:'#154f43', font:'system-ui', theme:'light', navigation:'sidebar'
+};
+export type Settings = typeof defaults;
+export type Key = keyof Settings;
+export function key(value:string):Key {
+  ensure(Object.hasOwn(defaults,value));
+  return value as Key;
+}
+export function validate(field: Key, value: unknown) {
+  ensure(typeof value==='string' && !/[\x00-\x1f]/.test(value));
+  if(field==='name') ensure(value.trim() && value.length<=80);
+  if(field==='palette') ensure(/^#[a-f0-9]{6}$/i.test(value));
+  if(field==='font') ensure(['system-ui','serif','monospace'].includes(value));
+  if(field==='theme') ensure(['light','dark','system'].includes(value));
+  if(field==='navigation') ensure(['top','sidebar','compact'].includes(value));
+  if(field==='logo'&&value) {
+    ensure(value.length<=1024 && /^(https:\/\/[a-z0-9]|\/[a-z0-9])/i.test(value) && !value.includes('\\'));
+    const url=URL.parse(value,'https://localhost');
+    ensure(url && !url.username && !url.password);
+  }
+  return value;
+}
+`,
+    "index.ts": String.raw`import { rows, put, remove } from '../db.ts';
+import { owner, text } from '../input.ts';
+import type { Routes, DB, Context } from '../types.ts';
+import { defaults, key, validate, type Settings } from './schema.ts';
+async function read(db:DB) {
+  const result:Settings={...defaults};
+  for(const row of await rows<{name:string;value:string}>(db,'settings'))
+    result[key(row.name)] = validate(key(row.name),row.value);
+  return result;
+}
+async function update(c:Context,reset=false){
+  owner(c);
+  const name=key(text(c.body,'name'));
+  if(reset)await remove(c.db,'settings','name',name);
+  else await put(c.db,'settings',{name,value:validate(name,c.body.value)},'name');
+  c.target=name;
+  return read(c.db);
+}
+export const routes: Routes={
+  'GET public': async c=>{
+    const {name,logo,palette,font,theme}=await read(c.db);
+    return {name,logo,palette,font,theme};
+  },
+  'GET list':async c=>{owner(c);return read(c.db);},
+  'POST save':c=>update(c),
+  'POST reset':c=>update(c,true)
+};
+`
+  },
+  page: String.raw`'use client';
+import { useEffect, useState } from 'react';
+const labels=['name','logo','palette','font','theme','navigation'];
+const options:Record<string,string[]>={font:['system-ui','serif','monospace'],theme:['system','light','dark'],navigation:['top','sidebar','compact']};
+export default function Branding(){
+  const [data,set]=useState<Record<string,string>>({});
+  const [status,message]=useState('Loading…'), [logo,setLogo]=useState('');
+  async function request(action:string,name?:string){
+    const r=await fetch('/api/_modules/settings/'+action,name?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,value:data[name]})}:{});
+    if(!r.ok){message('Check your access and input');return;}
+    const result=await r.json();setLogo(result.data.logo);
+    set(old=>name?{...old,[name]:result.data[name]}:result.data);message(name?'Saved':'');
+  }
+  useEffect(()=>{void request('list').catch(()=>message('Check your connection'));},[]);
+  if(!data.palette)return <main><h1>Appearance</h1><p role="status">{status}</p></main>;
+  const dark=data.theme==='dark';
+  return <main><h1>Appearance</h1><p role="status">{status}</p>
+    <section aria-label="Preview" style={{fontFamily:data.font,background:dark?'#111':'white',color:dark?'white':'#111',borderTop:'8px solid '+data.palette}}>
+      {logo&&<img alt="Logo" src={logo} referrerPolicy="no-referrer" style={{maxWidth:160,maxHeight:80}}/>}
+      <h2>{data.name}</h2><p>Menu · {data.navigation}</p>
+    </section>
+    {labels.map(k=><div key={k}><label>{k} {options[k]?
+      <select value={data[k]??''} onChange={e=>set({...data,[k]:e.target.value})}>{options[k].map(x=><option key={x}>{x}</option>)}</select>:
+      <input type={k==='palette'?'color':'text'} value={data[k]??''} onChange={e=>set({...data,[k]:e.target.value})}/>}</label>
+      <button onClick={()=>request('save',k)}>Save {k}</button>
+      <button onClick={()=>request('reset',k)}>Reset {k}</button></div>)}
+  </main>;
+}
+`
+};
+
+// packages/developer-engine/src/backend/modules/file-upload.ts
+var definition6 = {
+  name: "file-upload",
+  version: 1,
+  depends: ["roles"],
+  resources: {
+    uploads: { object_key: unique, mime: text, size: integer2, published: integer2 },
+    file_links: { name: unique, upload: relation("uploads") }
+  },
+  files: {
+    "store.ts": String.raw`import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { isAbsolute, join } from 'node:path';
+import { ensure } from '../input.ts';
+
+export interface ObjectStore {
+  write(key:string, bytes:Uint8Array): Promise<void>;
+  read(key:string): Promise<Uint8Array>;
+  delete(key:string): Promise<void>;
+}
+function local() {
+  const root=process.env.SRIJIKA_FILE_ROOT;
+  ensure(root && isAbsolute(root),503,'Configure a private file directory.');
+  const path=(key:string)=>{
+    ensure(/^[0-9a-f-]{36}$/.test(key));
+    return join(root,key);
+  };
+  return {
+    async write(key:string,bytes:Uint8Array){
+      await mkdir(root,{recursive:true,mode:0o700});
+      await writeFile(path(key),bytes,{flag:'wx',mode:0o600});
+    },
+    read:(key:string)=>readFile(path(key)),
+    delete:(key:string)=>rm(path(key),{force:true})
+  } satisfies ObjectStore;
+}
+let current:ObjectStore|undefined;
+export function useStore(store:ObjectStore){ current=store; }
+export function storage():ObjectStore { return current??local(); }
+`,
+    "metadata.ts": String.raw`import { first } from '../db.ts';
+import { ensure, text } from '../input.ts';
+import type { Context } from '../types.ts';
+export type FileRef={id:string;mime:string;size:number;published:number};
+export type Stored=FileRef & {object_key:string};
+export function id(c:Context){
+  const value=text(c.body,'id');
+  ensure(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value));
+  return value;
+}
+export async function file(c:Context) {
+  const row=await first<Stored>(c.db,'uploads','id',id(c));
+  ensure(row,404);
+  return row;
+}
+export function decode(c:Context){
+  const encoded=text(c.body,'base64',700000);
+  const bytes=Buffer.from(encoded,'base64');
+  ensure(bytes.length>0 && bytes.length<=524288,413);
+  ensure(bytes.toString('base64')===encoded);
+  const mime=text(c.body,'mime');
+  if(mime==='image/png') ensure(bytes.length>32 && bytes.subarray(0,8).toString('hex')==='89504e470d0a1a0a',415);
+  else {
+    ensure(mime==='text/plain' && !bytes.includes(0) && Buffer.from(bytes.toString('utf8')).equals(bytes),415);
+  }
+  return {bytes,mime};
+}
+`,
+    "write.ts": String.raw`import { randomUUID } from 'node:crypto';
+import { first, put } from '../db.ts';
+import { ensure, requireAccess, owner } from '../input.ts';
+import type { Context } from '../types.ts';
+import { file, decode, type FileRef } from './metadata.ts';
+import { storage } from './store.ts';
+
+export async function write(c:Context,replace=false):Promise<FileRef>{
+  await requireAccess(c,'files.write');
+  const original=replace?await file(c):null;
+  const id=original?.id??randomUUID();
+  ensure(!await first(c.db,'file_links','upload',id),409,'Release file references first.');
+  const {bytes,mime}=decode(c);
+  const published=c.body.published??!!original?.published;
+  ensure(typeof published==='boolean');
+  if(published||original?.published)owner(c);
+  ensure(!published||mime==='image/png',400,'Only PNG images can be public.');
+  const object_key=randomUUID();
+  const store=storage();
+  c.effects.afterRollback(()=>store.delete(object_key));
+  await store.write(object_key,bytes);
+  const data={id,size:bytes.length,mime,published:Number(published)};
+  c.target=await put(c.db,'uploads',{...data,object_key},'id');
+  if(original)c.effects.afterCommit(()=>store.delete(original.object_key));
+  return data;
+}
+`,
+    "index.ts": String.raw`import { first, remove, put } from '../db.ts';
+import { ensure, requireAccess, owner, text } from '../input.ts';
+import type { Routes, Context } from '../types.ts';
+import { file } from './metadata.ts'; import { read } from './read.ts';
+import { write } from './write.ts';
+import { storage } from './store.ts';
+async function link(c:Context,attach:boolean){
+  await requireAccess(c,'files.write');
+  const item=await file(c), reference=text(c.body,'reference');
+  const name=JSON.stringify([item.id,reference]);
+  if(attach)await put(c.db,'file_links',{name,upload:item.id},'name');
+  else await remove(c.db,'file_links','name',name);
+  c.target=item.id;
+  return {attached:attach};
+}
+export const routes:Routes={
+ 'POST upload': c=>write(c), 'POST replace':c=>write(c,true),
+ 'POST attach':c=>link(c,true), 'POST detach':c=>link(c,false),
+ 'POST delete':async c=>{
+   await requireAccess(c,'files.write'); const item=await file(c);
+   if(item.published)owner(c);
+   ensure(!await first(c.db,'file_links','upload',item.id),409,'Release file references first.');
+   await remove(c.db,'uploads','id',item.id); c.target=item.id;
+   c.effects.afterCommit(()=>storage().delete(item.object_key));
+   return {removed:true};
+ },
+ 'GET content':read
+};
+`,
+    "read.ts": String.raw`import { ensure, requireAccess } from '../input.ts';
+import type { Context } from '../types.ts';
+import { file } from './metadata.ts';
+import { storage } from './store.ts';
+export async function read(c:Context) {
+  const item=await file(c);
+  if(!item.published)await requireAccess(c,'files.read');
+  const bytes=await storage().read(item.object_key);
+  ensure(item.size===bytes.length,503);
+  return new Response(new Uint8Array(bytes),{headers:{
+    'X-Content-Type-Options':'nosniff',
+    'Content-Type':item.mime,
+    'Content-Disposition':item.published?'inline':'attachment'
+  }});
+}
+`
+  }
+};
+
+// packages/developer-engine/src/backend/modules/notifications.ts
+var definition7 = {
+  name: "notifications",
+  version: 1,
+  depends: ["roles"],
+  resources: {
+    notifications: {
+      dedup: unique,
+      recipient: relation("accounts"),
+      message: text,
+      created: text,
+      seen: integer2,
+      delivery: text,
+      attempts: integer2
+    },
+    subscriptions: { account: { ...relation("accounts"), unique: true }, enabled: integer2 }
+  },
+  files: {
+    "queue.ts": String.raw`import {first,put} from '../db.ts';
+import type {DB} from '../types.ts';
+import {ensure} from '../input.ts';
+
+export type Template={type:'status',order:string,status:string};
+export type Notice={id:string;dedup:string;recipient:string;message:string;created:string;seen:number;delivery:string;attempts:number};
+export function render(data:Template){
+  return 'Order '+data.order+' is '+data.status;
+}
+export async function optedIn(db:DB,id:string){
+  const prefs=await first<{enabled:number}>(db,'subscriptions','account',id);
+  return prefs?.enabled!==0;
+}
+export async function enqueue(db:DB,recipient:string,event:string,data:Template){
+  const dedup=JSON.stringify([recipient,event]);
+  const existing=await first<Notice>(db,'notifications','dedup',dedup);
+  const message=render(data);
+  if(existing){ensure(existing.message===message,409);return existing.id;}
+  if(!await optedIn(db,recipient))return null;
+  return put(db,'notifications',{dedup,recipient,message,created:new Date().toISOString(),
+    seen:0,delivery:'queued',attempts:0});
+}
+`,
+    "worker.ts": String.raw`import {first,put,rows} from '../db.ts';
+import {requireAccess,ensure,text} from '../input.ts';
+import type {Context} from '../types.ts';
+import {optedIn,type Notice} from './queue.ts';
+
+export type Provider = (recipient:string,message:string,idempotencyKey:string)=>Promise<void>;
+let provider:Provider|undefined;
+export function useDelivery(send:Provider){provider=send;}
+export async function deliver(c:Context){
+  await requireAccess(c,'notifications.deliver');
+  ensure(provider,503,'Configure a delivery provider first.');
+  const [job]=await rows<Notice>(c.db,'notifications',"WHERE delivery='queued' ORDER BY attempts,created,id LIMIT 1");
+  if(!job)return {state:'idle'};
+  const recipient=await first<{active:number}>(c.db,'accounts','id',job.recipient);
+  if(!recipient?.active||!await optedIn(c.db,job.recipient))job.delivery='skipped';
+  else try{await provider(job.recipient,job.message,job.id);job.delivery='sent';}
+  catch{job.attempts++; if(job.attempts>=3)job.delivery='failed';}
+  c.target=await put(c.db,'notifications',job,'id');
+  return {id:job.id,state:job.delivery,attempts:job.attempts};
+}
+export async function retry(c:Context){
+  await requireAccess(c,'notifications.deliver');
+  const job=await first<Notice>(c.db,'notifications','id',text(c.body,'id'));
+  ensure(job?.delivery==='failed',409);
+  c.target=await put(c.db,'notifications',{...job,delivery:'queued',attempts:0},'id');
+  return {id:job.id};
+}
+`,
+    "index.ts": String.raw`import type {Routes} from '../types.ts';
+import {ensure,text,user,requireAccess} from '../input.ts';
+import {first,put,rows} from '../db.ts';
+import {enqueue,optedIn,type Notice} from './queue.ts';
+import {deliver,retry} from './worker.ts';
+export const routes:Routes={
+  'POST send':async c=>{
+    await requireAccess(c,'notifications.send');
+    const account=await first<{id:string;active:number}>(c.db,'accounts','username',text(c.body,'username'));
+    ensure(account?.active,404);
+    const data={type:'status' as const,order:text(c.body,'order'),status:text(c.body,'status')};
+    const id=await enqueue(c.db,account.id,text(c.body,'event'),data);
+    if(id)c.target=id;return {id};
+  },
+  'GET inbox':async c=>(await rows<Notice>(c.db,'notifications','WHERE recipient=$1 ORDER BY created DESC,id LIMIT 200',[user(c).id]))
+    .map(({id,created,message,seen})=>({id,created,message,seen:!!seen})),
+  'POST read':async c=>{
+    const item=await first<Notice>(c.db,'notifications','id',text(c.body,'id'));
+    ensure(item&&item.recipient===user(c).id,404);
+    if(!item.seen)c.target=await put(c.db,'notifications',{...item,seen:1},'id');return {seen:true};
+  },
+  'GET preferences':async c=>({enabled:await optedIn(c.db,user(c).id)}),
+  'POST preferences':async c=>{
+    const enabled=c.body.enabled;ensure(typeof enabled==='boolean');
+    c.target=await put(c.db,'subscriptions',{account:user(c).id,enabled:Number(enabled)},'account');return {enabled};
+  },
+  'POST deliver':deliver,'POST retry':retry
+};
+`
+  },
+  page: String.raw`'use client';
+import { useEffect,useState } from 'react';
+type Notice={id:string;message:string;created:string;seen:boolean};
+const base='/api/_modules/notifications/';
+export default function Inbox(){
+  const [items,setItems]=useState<Notice[]>([]), [enabled,setEnabled]=useState<boolean>();
+  const [status,setStatus]=useState('Loading…'), [busy,setBusy]=useState(false);
+  async function load(action?:string,body?:object){
+    setBusy(true);
+    try{
+      if(action&&!(await fetch(base+action,{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'application/json'}})).ok)
+        throw new Error();
+      const [inbox,prefs]=await Promise.all([fetch(base+'inbox'),fetch(base+'preferences')]);
+      if(!inbox.ok||!prefs.ok)throw new Error();
+      setItems((await inbox.json()).data);setEnabled((await prefs.json()).data.enabled);setStatus('');
+    }catch{setItems([]);setEnabled(undefined);setStatus('Unable to load inbox. Check your sign-in and retry.');}
+    finally{setBusy(false);}
+  }
+  useEffect(()=>{void load();},[]);
+  return <main><h1>Inbox</h1><p role="status">{status}</p>
+    <button disabled={busy} onClick={()=>load()}>Refresh</button>
+    {enabled!==undefined&&<label><input type="checkbox" disabled={busy} checked={enabled}
+      onChange={e=>{setEnabled(e.target.checked);void load('preferences',{enabled:e.target.checked});}}/>Receive new notifications</label>}
+    {!status&&!items.length&&<p>No notifications yet.</p>}
+    <ul>{items.map(i=><li key={i.id}><time>{i.created}</time> · {i.message}
+      {!i.seen&&<button disabled={busy} onClick={()=>load('read',{id:i.id})}>Mark as read</button>}</li>)}</ul></main>;
+}
+`
+};
+
+// packages/developer-engine/src/backend/modules/reporting.ts
+var definition8 = {
+  name: "reporting",
+  version: 1,
+  depends: ["roles"],
+  resources: {
+    sales: {
+      ticket: unique,
+      department: text,
+      currency: text,
+      category: text,
+      amount: integer2,
+      occurred: text
+    }
+  },
+  files: {
+    "period.ts": String.raw`import { ensure, text } from '../input.ts';
+import type { Row } from '../types.ts';
+export const day=86400000;
+export function date(s:string){
+  const time=Date.parse(s+'T00:00:00Z');
+  ensure(/^\d{4}-\d\d-\d\d$/.test(s) && Number.isFinite(time) && new Date(time).toISOString().slice(0,10)===s);
+  return time;
+}
+export function period(body:Row){
+  const start=date(text(body,'start')),end=date(text(body,'end'));
+  ensure(end>=start && end-start<366*day);
+  const days=Array.from({length:(end-start)/day+1},(_,i)=>new Date(start+i*day).toISOString().slice(0,10));
+  const zone=text(body,'zone');
+  ensure(validZone(zone),400,'Unknown time zone.');
+  const formatter=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'});
+  return {days,start,end,label:(t:string)=>formatter.format(new Date(t))};
+}
+function validZone(name:string){
+  try { new Intl.DateTimeFormat('en',{timeZone:name}); return true; }catch{return false;}
+}
+`,
+    "data.ts": String.raw`import type {Context,Row} from '../types.ts';
+import {ensure,text,number,requireAccess} from '../input.ts';
+import {first,put} from '../db.ts';
+import {date} from './period.ts';
+export type Entry={id:string;ticket:string;department:string;currency:string;category:string;amount:number;occurred:string};
+export function currency(body:Row){
+  const code=text(body,'currency');ensure(/^[A-Z]{3}$/.test(code));return code;
+}
+export async function post(c:Context) {
+  const department=text(c.body,'department');
+  await requireAccess(c,'reports.write',department);
+  const ticket=text(c.body,'ticket');
+  const category=text(c.body,'category');
+  ensure(/^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u.test(category));
+  const amount=number(c.body,'amount',-2147483648);
+  const value=text(c.body,'occurred');
+  ensure(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,3})?Z$/.test(value)&&Number.isFinite(Date.parse(value)));
+  date(value.slice(0,10));
+  const occurred=new Date(value).toISOString();
+  ensure(!await first(c.db,'sales','ticket',ticket),409);
+  c.target=await put(c.db,'sales',{ticket,department,category,amount,occurred,currency:currency(c.body)});
+  return {id:c.target};
+}
+`,
+    "summary.ts": String.raw`import type { Context } from '../types.ts';
+import { ensure, text, requireAccess } from '../input.ts';
+import { rows } from '../db.ts';
+import { currency, type Entry } from './data.ts';
+import { day, period } from './period.ts';
+export type Total={label:string;currency:string;amount:string;count:number};
+
+export async function summary(c:Context){
+  const department=text(c.body,'department');
+  await requireAccess(c,'reports.read',department);
+  const code=currency(c.body), group=c.body.group??'day';
+  ensure(group==='day'||group==='category');
+  const {days,start,end,label}=period(c.body);
+  const sql='WHERE department=$1 AND currency=$2 AND occurred>=$3 AND occurred<$4 ORDER BY occurred,id LIMIT 50001';
+  const found=await rows<Entry>(c.db,'sales',sql,[department,code,new Date(start-day).toISOString(),new Date(end+2*day).toISOString()]);
+  ensure(found.length<=50000,400,'Choose a smaller period.');
+  const keys=new Set(days);
+  const entries=found.filter(row=>keys.has(label(row.occurred))&&(c.body.category===undefined||row.category===c.body.category));
+  const totals=new Map<string,Total>();
+  const blank=(label:string)=>({label,currency:code,amount:'0',count:0});
+  if(group==='day')for(const key of days)totals.set(key,blank(key));
+  for(const row of entries){
+    const key=group==='day'?label(row.occurred):row.category;
+    const item=totals.get(key)??blank(key);
+    item.amount=String(BigInt(item.amount)+BigInt(row.amount)); item.count++; totals.set(key,item);
+  }
+  return {entries,totals:[...totals.values()]};
+}
+`,
+    "index.ts": String.raw`import { ensure } from '../input.ts';
+import type { Routes, Context } from '../types.ts';
+import { post } from './data.ts';
+import { summary } from './summary.ts';
+async function query(c:Context,kind:'totals'|'entries'|'csv'){
+  const fields=['department','currency','start','end','zone','group','category','limit','offset'];
+  ensure(Object.keys(c.body).every(k=>fields.includes(k)));
+  const limit=Number(c.body.limit??50),offset=Number(c.body.offset??0);
+  ensure(Number.isSafeInteger(limit)&&limit>=1&&limit<=200&&Number.isSafeInteger(offset)&&offset>=0);
+  const result=await summary(c);
+  if(kind==='csv'){
+    const lines=['label,currency,amount,count',...result.totals.map(t=>[t.label,t.currency,t.amount,t.count].join(','))];
+    return new Response(lines.join('\r\n')+'\r\n',{headers:{
+      'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="sales.csv"'
+    }});
+  }
+  const data=result[kind];
+  return {rows:data.slice(offset,offset+limit),total:data.length};
+}
+export const routes:Routes={
+ 'POST entry':post,
+ 'GET summary':c=>query(c,'totals'),
+ 'GET entries':c=>query(c,'entries'),
+ 'GET export':c=>query(c,'csv')
+};
+`,
+    "decode.ts": String.raw`import type {Total} from './summary.ts';
+function row(value:unknown):value is Record<string,unknown>{
+  return !!value&&typeof value==='object'&&!Array.isArray(value);
+}
+export function decodeTotals(value:unknown): {rows:Total[];total:number} {
+  if(!row(value)||!row(value.data)||!Array.isArray(value.data.rows)||
+     !Number.isSafeInteger(value.data.total)||Number(value.data.total)<value.data.rows.length)
+    throw new TypeError('Expected a report page.');
+  const rows=value.data.rows.map((v:unknown):Total=>{
+    if(!row(v)||typeof v.label!=='string'||typeof v.currency!=='string'||
+       !/^[A-Z]{3}$/.test(v.currency)||typeof v.amount!=='string'||!/^[-]?\d+$/.test(v.amount)||
+       !Number.isSafeInteger(v.count)||Number(v.count)<0)throw new TypeError('Expected a report row.');
+    return {label:v.label,currency:v.currency,amount:v.amount,count:Number(v.count)};
+  });
+  return {rows,total:Number(value.data.total)};
+}
+`
+  },
+  page: String.raw`'use client';
+import {useState,type FormEvent} from 'react';
+type Total={label:string;currency:string;amount:string;count:number};
+export default function Daily(){
+  const [totals,setTotals]=useState<Total[]>([]);
+  const [status,message]=useState('');
+  async function submit(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();
+    const params=new URLSearchParams();
+    new FormData(e.currentTarget).forEach((v,k)=>params.set(k,String(v)));
+    const r=await fetch('/api/_modules/reporting/summary?'+params);
+    if(!r.ok){message('Check the period and access.');setTotals([]);return;}
+    const result=await r.json();
+    setTotals(result.data.rows); message('Showing '+result.data.rows.length+' of '+result.data.total+' days');
+  }
+  const max=Math.max(1,...totals.map(t=>Math.abs(Number(t.amount))));
+  return <main><h1>Daily sales in minor units</h1><form onSubmit={submit}>
+    <label>Department <input required name="department"/></label>
+    <label>Currency <input name="currency" defaultValue="INR"/></label>
+    <label>Time zone <input name="zone" defaultValue="Asia/Kolkata"/></label>
+    <label>First day <input type="date" name="start" required/></label>
+    <label>Last day <input type="date" name="end" required/></label>
+    <button>Run report</button></form><p role="status">{status}</p>
+    <ol>{totals.map(t=><li key={t.label}>{t.label} <meter aria-label="Magnitude" value={Math.abs(Number(t.amount))} max={max}/> {t.amount} {t.currency}</li>)}</ol>
+  </main>;
+}
+`
+};
+
+// packages/developer-engine/src/backend/modules/inventory.ts
+var definition9 = {
+  name: "inventory",
+  version: 1,
+  depends: ["roles"],
+  resources: {
+    stock_units: { name: unique, places: integer2 },
+    stock_locations: { name: unique },
+    stock_items: {
+      sku: unique,
+      unit: { ...text, references: "stock_units.name" },
+      minimum: integer2
+    },
+    stock_moves: {
+      ticket: unique,
+      actor: text,
+      sku: { ...text, references: "stock_items.sku" },
+      kind: text,
+      location: { ...text, references: "stock_locations.name" },
+      other: { ...text, required: false, references: "stock_locations.name" },
+      amount: integer2,
+      original: { ...unique, required: false },
+      details: text,
+      created: text
+    }
+  },
+  files: {
+    "units.ts": String.raw`import {ensure} from '../input.ts';
+export function quantity(value:unknown,places:number){
+  ensure(typeof value==='string' && value.length<=24 && /^(0|[1-9]\d*)(\.\d+)?$/.test(value));
+  const [whole,fraction='']=value.split('.');
+  ensure(fraction.length<=places,400,'Quantity exceeds unit precision.');
+  const amount=Number(whole+fraction.padEnd(places,'0'));
+  ensure(Number.isSafeInteger(amount)&&amount<=2147483647);
+  return amount;
+}
+export function display(amount:number,places:number){
+  const value=Math.abs(amount).toString().padStart(places+1,'0');
+  const sign=amount<0?'-':'';
+  return sign+(places?value.slice(0,-places)+'.'+value.slice(-places):value);
+}
+`,
+    "catalog.ts": String.raw`import { first, put } from '../db.ts';
+import { ensure, number, text, owner } from '../input.ts';
+import type {Context,DB} from '../types.ts';
+import {quantity} from './units.ts';
+export type Item={sku:string;unit:string;minimum:number};
+export async function precision(db:DB,name:string){
+  const unit=await first<{places:number}>(db,'stock_units','name',name);
+  ensure(unit,404,'Unknown unit.');return unit.places;
+}
+export async function item(db:DB,sku:string){
+  const row=await first<Item>(db,'stock_items','sku',sku);
+  ensure(row,404,'Unknown SKU.');
+  return {...row,places:await precision(db,row.unit)};
+}
+export async function create(c:Context,kind:'item'|'unit'|'location'){
+  owner(c);
+  const table='stock_'+kind+'s';
+  const key=kind==='item'?'sku':'name', name=text(c.body,key);
+  ensure(!await first(c.db,table,key,name),409,'Already registered.');
+  const data:Record<string,unknown>={[key]:name};
+  if(kind==='unit')data.places=number(c.body,'places',0,6);
+  if(kind==='item'){
+    const unit=text(c.body,'unit');data.unit=unit;
+    data.minimum=quantity(c.body.minimum??'0',await precision(c.db,unit));
+  }
+  c.target=await put(c.db,table,data);return {id:c.target,...data};
+}
+`,
+    "balance.ts": String.raw`import { rows, first } from '../db.ts';
+import { ensure,requireAccess } from '../input.ts';
+import type { DB,Context } from '../types.ts';
+export type Move={id:string;ticket:string;sku:string;actor:string;kind:string;location:string;other:string|null;
+  amount:number;original:string|null;created:string;details:string};
+export type Balance={sku:string;location:string;quantity:string;unit:string;low:boolean};
+export interface LowStock {ticket:string;sku:string;location:string;remaining:number}
+type Listener=(db:DB,event:LowStock)=>Promise<void>;
+let listener:Listener|undefined;
+export function onLowStock(callback:Listener){listener=callback;}
+export async function emit(db:DB,event:LowStock){await listener?.(db,event);}
+export async function access(c:Context,location:string,write:boolean){
+  const actor=await requireAccess(c,write?'inventory.write':'inventory.read',location);
+  ensure(await first(c.db,'stock_locations','name',location),404,'Unknown location.');
+  return actor.id;
+}
+export async function ledger(db:DB,sku:string,location:string){
+  const sql='WHERE sku=$1 AND (location=$2 OR other=$2) ORDER BY created,id';
+  return rows<Move>(db,'stock_moves',sql,[sku,location]);
+}
+export async function balance(db:DB,sku:string,location:string){
+  const moves=await ledger(db,sku,location);
+  return moves.reduce((sum,m)=>sum+(m.location===location?m.amount:-m.amount),0);
+}
+`,
+    "intent.ts": String.raw`import { first } from '../db.ts';
+import { ensure,text } from '../input.ts';
+import type { Context } from '../types.ts';
+import { quantity } from './units.ts';
+import {access,balance,type Move} from './balance.ts';
+import {item} from './catalog.ts';
+export type Kind='receipt'|'consume'|'count'|'transfer'|'reverse';
+export async function intent(c:Context,kind:Kind){
+  const ticket=text(c.body,'ticket');
+  const original=kind==='reverse'?text(c.body,'original'):null;
+  const prior=original?await first<Move>(c.db,'stock_moves','ticket',original):undefined;
+  ensure(!original||prior&&prior.kind!=='reverse',409,'Invalid reversal.');
+  const sku=prior?.sku??text(c.body,'sku');
+  const location=prior?.location??text(c.body,'location');
+  const other=prior?.other??(kind==='transfer'?text(c.body,'other'):null);
+  const actor=await access(c,location,true);
+  ensure(location!==other);
+  if(other)await access(c,other,true);
+  const product=await item(c.db,sku);
+  const amount=prior?-prior.amount:quantity(c.body.quantity,product.places);
+  ensure(prior||kind==='count'||amount>0);
+  const details=JSON.stringify([kind,actor,sku,location,other,amount,original]);
+  const current=await balance(c.db,sku,location);
+  const delta=kind==='count'?amount-current:['consume','transfer'].includes(kind)?-amount:amount;
+  return {product,current,row:{ticket,actor,kind,sku,location,other,amount:delta,original,details,created:new Date().toISOString()}};
+}
+`,
+    "write.ts": String.raw`import type { Context } from '../types.ts';
+import {first,put} from '../db.ts';
+import {ensure} from '../input.ts';
+import {intent,type Kind} from './intent.ts';
+import {balance,emit,type Move} from './balance.ts';
+export async function write(c:Context,kind:Kind){
+  const {product,current,row}=await intent(c,kind);
+  const {ticket,location,other,amount,sku,original}=row;
+  const previous=await first<Move>(c.db,'stock_moves','ticket',ticket);
+  if(previous){ensure(previous.details===row.details,409,'Ticket conflict.');return {id:previous.id};}
+  ensure(!original||!await first(c.db,'stock_moves','original',original),409,'Already reversed.');
+  const check=(n:number)=>ensure(n>=0&&n<=2147483647,409,'Insufficient stock or balance overflow.');
+  check(current+amount);
+  const target=other?await balance(c.db,sku,other):0;
+  if(other)check(target-amount);
+  c.target=await put(c.db,'stock_moves',row);
+  const low=async (place:string,before:number,remaining:number)=>{
+    if(before>product.minimum&&remaining<=product.minimum)
+      await emit(c.db,{ticket,sku,location:place,remaining});
+  };
+  await low(location,current,current+amount);
+  if(other)await low(other,target,target-amount);
+  return {id:c.target};
+}
+`,
+    "index.ts": String.raw`import { text } from '../input.ts';
+import type { Routes,Context } from '../types.ts';
+import { create, item } from './catalog.ts';
+import { write } from './write.ts';
+import { access,balance,ledger,type Balance } from './balance.ts';
+import { display } from './units.ts';
+async function read(c:Context,detail=false){
+  const sku=text(c.body,'sku'),location=text(c.body,'location');
+  await access(c,location,false);
+  const product=await item(c.db,sku);
+  const format=(amount:number)=>display(amount,product.places);
+  if(detail)return (await ledger(c.db,sku,location)).map(m=>({
+    ticket:m.ticket,kind:m.kind,original:m.original,created:m.created,
+    delta:format(m.location===location?m.amount:-m.amount)
+  }));
+  const amount=await balance(c.db,sku,location);
+  return {sku,location,quantity:format(amount),unit:product.unit,low:amount<=product.minimum} satisfies Balance;
+}
+export const routes:Routes={
+ 'POST unit':c=>create(c,'unit'), 'POST item':c=>create(c,'item'), 'POST location':c=>create(c,'location'),
+ 'POST receipt':c=>write(c,'receipt'),'POST consume':c=>write(c,'consume'),
+ 'POST transfer':c=>write(c,'transfer'),'POST count':c=>write(c,'count'),
+ 'POST reverse':c=>write(c,'reverse'),
+ 'GET balance':c=>read(c),'GET ledger':c=>read(c,true)
+};
+`
+  }
+};
+
+// packages/developer-engine/src/backend/modules/catalog.ts
+var catalog = [definition2, definition3, definition4, definition5, definition6, definition7, definition8, definition9];
+
+// packages/developer-engine/src/backend/modules/index.ts
+var moduleNames = [
+  "auth",
+  "roles",
+  "audit",
+  "settings",
+  "file-upload",
+  "notifications",
+  "reporting",
+  "inventory"
+];
+function planModules(root, name2, options = {}) {
+  return planInstall(root, name2, options, catalog);
+}
+
+// packages/developer-engine/src/backend/admin-team.ts
+var adminTeam = {
+  "app/team-access/page.jsx": String.raw`import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import Workspace from '../../components/Workspace';
+import Members from '../../components/team/Members';
+import Roles from '../../components/team/Roles';
+import Departments from '../../components/team/Departments';
+import Activity from '../../components/team/Activity';
+import { moduleData, session } from '../../lib/session';
+import './team.css';
+
+export const dynamic = 'force-dynamic';
+const tabs = {
+  members: 'Members',
+  roles: 'Roles & API access',
+  departments: 'Departments',
+  activity: 'Security history',
+};
+
+export default async function TeamAccess({ searchParams }) {
+  const { capabilities, canExploreGraph, canManage } = await session();
+  const resources = await capabilities();
+  if (!resources) redirect('/');
+  if (!canManage()) notFound();
+  const me = await moduleData('auth/me');
+  if (!me?.owner) notFound();
+  const { tab = 'members' } = await searchParams;
+  if (typeof tab !== 'string' || !Object.hasOwn(tabs, tab)) notFound();
+  const [accounts, data] = await Promise.all([
+    moduleData('auth/list'),
+    moduleData(tab === 'activity' ? 'audit/list' : 'roles/list'),
+  ]);
+  if (!accounts || !data) notFound();
+  return (
+    <Workspace
+      names={Object.keys(resources).sort()}
+      connections={canExploreGraph()}
+      management
+      team
+    >
+      <div className="team">
+        <h1>Team access</h1>
+        <p className="hint">Manage who can sign in and what they can do.</p>
+        <nav className="tabs" aria-label="Team access">
+          {Object.entries(tabs).map(([id, label]) => (
+            <Link
+              key={id}
+              href={'/team-access?tab=' + id}
+              aria-current={tab === id ? 'page' : undefined}
+              prefetch={false}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+        {tab === 'members' && <Members accounts={accounts} me={me} data={data} />}
+        {tab === 'roles' && <Roles data={data} />}
+        {tab === 'departments' && <Departments accounts={accounts} data={data} />}
+        {tab === 'activity' && <Activity events={data} accounts={accounts} />}
+      </div>
+    </Workspace>
+  );
+}
+`,
+  "components/team/Controls.jsx": String.raw`'use client';
+import { useState } from 'react';
+import { manage } from '../../lib/actions';
+import Symbol from '../Symbol';
+
+export function Search({ label, query, change, placeholder = label }) {
+  return (
+    <label className="search">
+      <Symbol name="search" />
+      <input
+        type="search"
+        aria-label={label}
+        placeholder={placeholder}
+        value={query}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.preventDefault();
+        }}
+        onChange={(e) => change(e.target.value)}
+      />
+    </label>
+  );
+}
+
+export function Change({ path, values, label, confirm, done, children, className }) {
+  const [result, setResult] = useState(null);
+  const [busy, setBusy] = useState(false);
+  async function save(e) {
+    e.preventDefault();
+    if (busy) return;
+    const form = e.currentTarget;
+    const body = values(new FormData(form));
+    if (typeof body === 'string') {
+      setResult({ ok: false, message: body });
+      return;
+    }
+    if (confirm && !window.confirm(confirm)) return;
+    setBusy(true);
+    setResult(null);
+    try {
+      const response = await manage(path, body);
+      setResult(response);
+      if (response.ok) {
+        if (path === 'roles/department' || form.querySelector('input[type=password]')) form.reset();
+        done?.(body);
+      }
+    } catch {
+      setResult({
+        ok: false,
+        message: 'Could not confirm this change. Refresh the page to check.',
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <form className={className} onSubmit={save}>
+      <fieldset disabled={busy}>
+        {children}
+        <button disabled={busy}>{busy ? 'Saving…' : label}</button>
+      </fieldset>
+      <p role="status" className={result?.ok ? 'saved' : 'failed'}>
+        {result?.message}
+      </p>
+    </form>
+  );
+}
+
+export function Password() {
+  return (
+    <label>
+      New password
+      <input
+        name="password"
+        type="password"
+        autoComplete="new-password"
+        required
+        minLength={12}
+        maxLength={256}
+        placeholder="At least 12 characters"
+      />
+    </label>
+  );
+}
+
+export function Check({ name, value, checked, children }) {
+  return (
+    <label className="choice">
+      <input type="checkbox" name={name} value={value} defaultChecked={checked} />
+      <span>{children}</span>
+    </label>
+  );
+}
+`,
+  "components/team/Members.jsx": String.raw`'use client';
+import Link from 'next/link';
+import { useState } from 'react';
+import Symbol from '../Symbol';
+import { Change, Search, Password, Check } from './Controls';
+
+function Assignments({ account, data, assignments }) {
+  const { departments, roles } = data;
+  const [name, setName] = useState('global');
+  const department = departments.find((d) => d.name === name) ?? departments[0];
+  if (!department)
+    return (
+      <p>
+        <Link href="/team-access?tab=departments">Create the global department</Link> to assign
+        roles.
+      </p>
+    );
+  if (!roles.length)
+    return (
+      <p>
+        <Link href="/team-access?tab=roles">Create a role</Link> to give members access.
+      </p>
+    );
+  const assigned = new Set(
+    assignments.filter((m) => m.department === department.id).map((m) => m.role),
+  );
+  return (
+    <>
+      <label>
+        Department
+        <select value={department.name} onChange={(e) => setName(e.target.value)}>
+          {departments.map((d) => (
+            <option key={d.id} value={d.name}>
+              {d.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="hint">
+        {department.name === 'global'
+          ? 'Admin and API access require roles assigned here. Clear every role to remove this assignment.'
+          : 'This assignment only affects department permissions. Use global for admin and API access.'}
+      </p>
+      <Change
+        key={department.id}
+        path="roles/assign"
+        label="Save roles"
+        values={(form) => ({
+          username: account.username,
+          department: department.name,
+          roles: form.getAll('roles'),
+        })}
+      >
+        <div className="choices">
+          {roles.map((role) => (
+            <Check key={role.id} name="roles" value={role.name} checked={assigned.has(role.id)}>
+              {role.name}
+            </Check>
+          ))}
+        </div>
+      </Change>
+    </>
+  );
+}
+
+function Member({ account, data, assignments, protectedOwner }) {
+  const { username, active, owner } = account;
+  return (
+    <>
+      <section>
+        <h2>Roles</h2>
+        {owner && (
+          <p className="hint">
+            Owners already have full access. Assignments still apply if ownership is removed.
+          </p>
+        )}
+        {active ? (
+          <Assignments account={account} data={data} assignments={assignments} />
+        ) : (
+          <p>Reactivate this account before assigning roles.</p>
+        )}
+      </section>
+      <section>
+        <h2>Account security</h2>
+        <p className="hint">
+          Password and account changes end all sessions for this member.
+          {owner && ' Resetting the password invalidates their recovery key.'}
+        </p>
+        <Change
+          path="auth/reset"
+          className="inline"
+          label="Reset password"
+          values={(form) => ({ username, password: form.get('password') })}
+          confirm={'Reset the password for ' + username + '?'}
+        >
+          <Password />
+        </Change>
+        {protectedOwner ? (
+          <p className="hint">
+            Keep at least one active owner. Promote another member before changing this account.
+          </p>
+        ) : (
+          <div className="row">
+            {active && (
+              <Change
+                path="auth/owner"
+                className="secondary"
+                label={owner ? 'Remove ownership' : 'Make owner'}
+                confirm={
+                  owner
+                    ? 'Remove ownership from ' + username + '?'
+                    : 'Give ' + username + ' full access to all data and team settings?'
+                }
+                values={() => ({ username, owner: !owner })}
+              />
+            )}
+            <Change
+              path="auth/active"
+              className={active ? 'danger' : 'secondary'}
+              label={active ? 'Suspend account' : 'Reactivate account'}
+              confirm={(active ? 'Suspend ' : 'Restore previous access for ') + username + '?'}
+              values={() => ({ username, active: !active })}
+            />
+          </div>
+        )}
+      </section>
+    </>
+  );
+}
+
+export default function Members({ accounts, me, data }) {
+  const [query, setQuery] = useState('');
+  const [selected, select] = useState('');
+  const [adding, setAdding] = useState(false);
+  const current = accounts.find((a) => a.username === selected);
+  const activeOwners = accounts.filter((a) => a.active && a.owner);
+  const roles = new Map(data.roles.map((r) => [r.id, r.name]));
+  const departments = new Map(data.departments.map((d) => [d.id, d.name]));
+  const groups = new Map(accounts.map((a) => [a.id, []]));
+  for (const m of data.memberships) groups.get(m.account)?.push(m);
+  function describe(a) {
+    return groups.get(a.id).map((m) => roles.get(m.role) + ' · ' + departments.get(m.department));
+  }
+  const shown = accounts.filter((a) =>
+    [a.username, a.owner ? 'Owner' : 'Member', ...describe(a)]
+      .join(' ')
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  );
+  if (adding || current)
+    return (
+      <>
+        <div className="heading">
+          <h2>{adding ? 'Add member' : current.username}</h2>
+          <button
+            className="quiet"
+            onClick={() => {
+              select('');
+              setAdding(false);
+            }}
+          >
+            Back to members
+          </button>
+        </div>
+        {adding ? (
+          <section>
+            <p>New accounts start without access. Assign roles after creating the account.</p>
+            <Change
+              path="auth/create"
+              className="inline"
+              label="Create account"
+              values={(form) => Object.fromEntries(form)}
+              done={(body) => {
+                select(body.username.toLowerCase());
+                setAdding(false);
+                setQuery('');
+              }}
+            >
+              <label>
+                Username
+                <input
+                  name="username"
+                  required
+                  maxLength={64}
+                  pattern={'[a-zA-Z][a-zA-Z0-9._\\-]*'}
+                  autoComplete="off"
+                  placeholder="e.g. sam.lee"
+                />
+              </label>
+              <Password />
+            </Change>
+          </section>
+        ) : (
+          <Member
+            key={current.id}
+            account={current}
+            data={data}
+            assignments={groups.get(current.id)}
+            protectedOwner={activeOwners.length === 1 && activeOwners[0].id === current.id}
+          />
+        )}
+      </>
+    );
+  return (
+    <>
+      <div className="tools">
+        <Search
+          label="Search usernames, roles or departments"
+          placeholder="Search members or roles"
+          query={query}
+          change={setQuery}
+        />
+        <button onClick={() => setAdding(true)}>
+          <Symbol name="plus" />
+          Add member
+        </button>
+      </div>
+      <section className="records">
+        <div className="results">
+          <h2>
+            Members <span className="badge">{shown.length}</span>
+          </h2>
+          <span className="hint">
+            {activeOwners.length} active {activeOwners.length === 1 ? 'owner' : 'owners'}
+          </span>
+        </div>
+        <div className="table-wrap">
+          <table aria-label="Members">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Role and department</th>
+                <th>Status</th>
+                <th>Access</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((a) => {
+                const roles = describe(a);
+                return (
+                  <tr key={a.id}>
+                    <td data-label="Username">
+                      <strong>{a.username}</strong>
+                      {a.id === me.id && ' (you)'}
+                    </td>
+                    <td data-label="Role and department">
+                      {a.owner && <strong>Owner</strong>}
+                      {roles.map((role, i) => (
+                        <div key={groups.get(a.id)[i].id ?? i}>{role}</div>
+                      ))}
+                      {!a.owner && !roles.length && 'No roles yet'}
+                    </td>
+                    <td data-label="Status">
+                      <span className={a.active ? 'badge edit' : 'badge'}>
+                        {a.active ? 'Active' : 'Suspended'}
+                      </span>
+                    </td>
+                    <td data-label="Access">
+                      <button
+                        className="quiet"
+                        aria-label={'Manage ' + a.username}
+                        onClick={() => select(a.username)}
+                      >
+                        Manage <Symbol name="next" size={15} />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {!shown.length && <p className="empty">No matching members.</p>}
+      </section>
+    </>
+  );
+}
+`,
+  "components/team/Roles.jsx": String.raw`'use client';
+import { useState } from 'react';
+import { Change, Check, Search } from './Controls';
+
+function Editor({ data, role, setName }) {
+  const [query, setQuery] = useState('');
+  const allowed = new Set(data.grants.filter((g) => g.role === role?.id).map((g) => g.code));
+  const routes = new Set(data.routes.map((r) => r.code));
+  const extra = data.permissions.filter(
+    (code) =>
+      !routes.has(code) &&
+      !code.startsWith('audit.') &&
+      !['admin.access', 'admin.graph'].includes(code),
+  );
+  const visible = new Set(
+    data.routes.filter((r) =>
+      (r.method + ' ' + r.path).toLowerCase().includes(query.toLowerCase().trim()),
+    ),
+  );
+  function values(form) {
+    const name = role?.name ?? form.get('name').trim();
+    if (!name) return 'Enter a role name.';
+    if (!role && data.roles.some((r) => r.name === name))
+      return 'Choose the existing role to edit its permissions.';
+    const permissions = form.getAll('permissions');
+    if (permissions.includes('admin.graph') && !permissions.includes('admin.access'))
+      return 'Allow admin access before enabling Connections.';
+    return { name, permissions };
+  }
+  function option(code, content) {
+    return (
+      <Check key={code} name="permissions" value={code} checked={allowed.has(code)}>
+        {content}
+      </Check>
+    );
+  }
+  return (
+    <Change
+      path="roles/role"
+      label={role ? 'Save permissions' : 'Create role'}
+      values={values}
+      done={(body) => setName(body.name)}
+      confirm={role ? 'Update permissions for everyone assigned to ' + role.name + '?' : undefined}
+    >
+      {!role && (
+        <label>
+          Role name
+          <input name="name" placeholder="e.g. Supervisor" required maxLength={128} />
+        </label>
+      )}
+      <h2>Admin panel</h2>
+      <p className="hint">
+        Assign this role in the global department for panel and API access. Only owners can manage
+        the team.
+      </p>
+      <div className="choices">
+        {option('admin.access', 'Open admin panel')}
+        {option('admin.graph', 'View Connections')}
+      </div>
+      <div className="heading">
+        <h2>API permissions</h2>
+        <Search label="Filter by method or URL" query={query} change={setQuery} />
+      </div>
+      <p className="hint">
+        Choose one or more routes. API access works independently of panel access. Application
+        policies can still limit data.
+      </p>
+      <div className="routes">
+        {data.routes.map((route) => (
+          <div key={route.code} hidden={!visible.has(route)}>
+            {option(
+              route.code,
+              <>
+                <b className={'verb ' + route.method}>{route.method}</b>
+                <code>{route.path}</code>
+              </>,
+            )}
+          </div>
+        ))}
+        {!visible.size && (
+          <p>{data.routes.length ? 'No matching routes.' : 'No API routes available.'}</p>
+        )}
+      </div>
+      {!!extra.length && (
+        <details>
+          <summary>Module permissions</summary>
+          <div className="choices">{extra.map((code) => option(code, code))}</div>
+        </details>
+      )}
+    </Change>
+  );
+}
+
+export default function Roles({ data }) {
+  const [name, setName] = useState(data.roles[0]?.name ?? '');
+  const role = data.roles.find((r) => r.name === name);
+  return (
+    <>
+      <div className="row">
+        <label>
+          Role
+          <select value={name} onChange={(e) => setName(e.target.value)}>
+            <option value="">Create new role</option>
+            {data.roles.map((r) => (
+              <option key={r.id} value={r.name}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {role && <button onClick={() => setName('')}>Add role</button>}
+      </div>
+      <section>
+        <Editor key={role?.id ?? 'new'} role={role} data={data} setName={setName} />
+      </section>
+    </>
+  );
+}
+`,
+  "components/team/Departments.jsx": String.raw`'use client';
+import { Change } from './Controls';
+
+export default function Departments({ accounts, data }) {
+  const users = new Map(accounts.map((a) => [a.id, a.username]));
+  const members = new Map(data.departments.map((d) => [d.id, new Set()]));
+  for (const m of data.memberships) members.get(m.department)?.add(users.get(m.account));
+  return (
+    <>
+      <section>
+        <h2>Departments</h2>
+        <p className="hint">
+          Use global for admin and API access. Assign roles to people in Members.
+        </p>
+        <Change
+          path="roles/department"
+          className="inline"
+          label="Create department"
+          values={(form) => ({ name: form.get('name').trim() })}
+        >
+          <label>
+            Department name
+            <input name="name" placeholder="e.g. Sales" required maxLength={128} />
+          </label>
+        </Change>
+        <dl>
+          {data.departments.map((d) => (
+            <div key={d.id}>
+              <dt>{d.name}</dt>
+              <dd>{[...members.get(d.id)].join(', ') || 'No members assigned'}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </>
+  );
+}
+`,
+  "components/team/Activity.jsx": String.raw`'use client';
+import { useState } from 'react';
+import { Search } from './Controls';
+
+export default function Activity({ accounts, events }) {
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(0);
+  const names = new Map(accounts.map((a) => [a.id, a.username]));
+  const who = (id) => names.get(id) ?? id;
+  const filtered = events.filter((e) =>
+    [e.event, e.actor, who(e.actor), e.subject, who(e.subject), e.created]
+      .join(' ')
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  );
+  const size = 25;
+  const start = Math.min(page * size, Math.max(0, Math.floor((filtered.length - 1) / size) * size));
+  return (
+    <section className="records">
+      <div className="results">
+        <h2>Security history</h2>
+        <Search
+          label="Search users and events"
+          query={query}
+          change={(value) => {
+            setQuery(value);
+            setPage(0);
+          }}
+        />
+      </div>
+      <div className="table-wrap">
+        <table aria-label="Security history">
+          <thead>
+            <tr>
+              <th>Time (UTC)</th>
+              <th>Event</th>
+              <th>Actor</th>
+              <th>Target</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.slice(start, start + size).map((e) => (
+              <tr key={e.correlation}>
+                <td data-label="Time (UTC)">
+                  <time dateTime={e.created}>{e.created.slice(0, 19).replace('T', ' ')}</time>
+                </td>
+                <td data-label="Event">
+                  <strong>{e.event}</strong>
+                </td>
+                <td data-label="Actor">{who(e.actor)}</td>
+                <td data-label="Target">{who(e.subject)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {filtered.length ? (
+        <div className="pager">
+          <span>
+            {start + 1}–{Math.min(filtered.length, start + size)} of {filtered.length} recent events
+          </span>
+          {start > 0 && (
+            <button className="quiet" onClick={() => setPage(start / size - 1)}>
+              Previous
+            </button>
+          )}
+          {start + size < filtered.length && (
+            <button className="quiet" onClick={() => setPage(start / size + 1)}>
+              Next
+            </button>
+          )}
+        </div>
+      ) : (
+        <p className="empty">No matching events.</p>
+      )}
+    </section>
+  );
+}
+`,
+  "app/team-access/team.css": String.raw`.team .hint {
+  font-size: 14px;
+  color: var(--soft);
+}
+.team h1 + p,
+.team h2 + p {
+  margin-top: 5px;
+}
+.team .tabs,
+.team .row,
+.team .inline fieldset {
+  display: flex;
+  align-items: end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.team .tabs {
+  gap: 0 24px;
+  margin: 18px 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+.team .tabs a {
+  color: var(--soft);
+  font-weight: 600;
+  padding: 10px 0;
+  border-bottom: 3px solid transparent;
+}
+.team .tabs a[aria-current],
+.team .tabs a:hover {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.team .secondary button,
+.team .quiet {
+  color: var(--mint);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 0 12px;
+  min-height: 37px;
+}
+.team .secondary button:hover,
+.team .quiet:hover {
+  background: var(--pale);
+}
+.team section > label,
+.team .row,
+.team .inline,
+.team section > p + form,
+.team form + p {
+  margin-top: 18px;
+}
+.team fieldset {
+  display: grid;
+  gap: 15px;
+  border: none;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.team fieldset button {
+  justify-self: start;
+}
+.team label,
+.team .inline label {
+  min-width: 0;
+  max-width: 430px;
+}
+.team .row > label,
+.team .inline label {
+  flex: 1 1 230px;
+}
+.team .heading .search {
+  margin-left: auto;
+  margin-right: 0;
+  flex: 0 1 320px;
+}
+.team .choices {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+}
+.team label.choice {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  cursor: pointer;
+  max-width: none;
+}
+.team .choice:hover {
+  border-color: var(--mint);
+}
+.team .choice:has(:checked) {
+  background: var(--pale);
+}
+.team input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin: 0;
+  accent-color: #08796e;
+}
+.team .routes,
+.team details .choices {
+  display: grid;
+  gap: 8px;
+}
+.team details .choices {
+  margin-top: 14px;
+}
+.team .routes .choice span {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 65px 1fr;
+  gap: 12px;
+  min-width: 0;
+}
+.team .verb {
+  text-align: center;
+  padding: 3px;
+  border-radius: 6px;
+  font-size: 11px;
+  background: var(--bg);
+  color: var(--soft);
+}
+.team .verb.GET {
+  color: #204dab;
+  background: #e8effe;
+}
+.team .verb.POST {
+  color: #09624e;
+  background: #c5f4e7;
+}
+.team .verb.DELETE {
+  color: #9f1730;
+  background: #ffe7e8;
+}
+.team .verb.PATCH,
+.team .verb.PUT {
+  color: #804400;
+  background: #ffedc7;
+}
+.team [role='status']:not(:empty) {
+  margin-top: 12px;
+}
+.team .saved {
+  color: var(--mint);
+}
+.team .failed {
+  color: var(--red);
+}
+@media (max-width: 540px) {
+  .team .tabs {
+    gap: 0 15px;
+    font-size: 13px;
+  }
+  .team .heading .search {
+    flex-basis: 100%;
+  }
+  .team .inline label {
+    flex-basis: 100%;
+  }
+  .team .routes .choice {
+    gap: 7px;
+    padding: 10px;
+  }
+  .team .routes .choice span {
+    grid-template-columns: 53px 1fr;
+    gap: 7px;
+  }
+  .team .routes code {
+    font-size: 12px;
+  }
+}
+`
+};
+
+// packages/developer-engine/src/backend/admin-login.ts
+var adminLogin = {
+  "components/Account.jsx": String.raw`'use client';
+import { useActionState, useState } from 'react';
+import { account } from '../lib/actions';
+import { Mark } from './Symbol';
+
+export default function Account({ setup }) {
+  const [forgot, setForgot] = useState(false);
+  const mode = setup ? 'bootstrap' : forgot ? 'recover' : 'sign-in';
+  return (
+    <main className="auth account">
+      <div className="identity"><Mark />Srijika Studio</div>
+      <Credentials key={mode} mode={mode} toggle={() => setForgot(!forgot)} />
+    </main>
+  );
+}
+function Credentials({mode,toggle}) {
+  const [result, submit, busy] = useActionState(account.bind(null,mode), {});
+  const first = mode === 'bootstrap', login = mode === 'sign-in';
+  if (result.recovery) return <>
+    <h1>Save your recovery code</h1>
+    <p>Store this code in a password manager. It is shown once and replaces any previous code.</p>
+    <code className="backup">{result.recovery}</code>
+    <a className="primary" href={process.env.NEXT_PUBLIC_ADMIN_BASE || '/'}>Continue to sign in</a>
+  </>;
+  return <>
+    <h1>{first ? 'Create your first owner' : login ? 'Sign in to your workspace' : 'Reset your password'}</h1>
+    <p>{first ? 'Use the one-time code on your API server to claim this installation.' : login ? 'Use the account assigned to you by your workspace owner.' : 'Owners can use a saved recovery code. Team members can ask an owner to reset their password.'}</p>
+    <form action={submit}>
+      {first && <label>Installation code
+        <input aria-label="Installation code" name="setup" autoComplete="off" required type="password" />
+        <small>Find it in <code>apps/api/.srijika/owner-setup.txt</code></small>
+      </label>}
+      {!first && !login && <label>Recovery code<input name="recovery" type="password" autoComplete="off" required /></label>}
+      <label>Username<input name="username" maxLength={64} autoComplete="username" autoCapitalize="none" required pattern="[a-zA-Z][a-zA-Z0-9._\-]*" title="Start with a letter, then use letters, numbers, dots, underscores or hyphens." /></label>
+      <label>{login?'Password':'New password'}
+        <input aria-label={login?"Password":"New password"} name="password" type="password" minLength={12} maxLength={256} autoComplete={login?'current-password':'new-password'} required />
+        {!login && <small>Use at least 12 characters.</small>}
+      </label>
+      {!login && <label>Confirm password<input type="password" autoComplete="new-password" name="confirm" required /></label>}
+      <p role="alert">{result.message}</p>
+      <button className="primary" disabled={busy}>{busy?'Please wait…':first?'Create owner':login?'Sign in':'Reset password'}</button>
+    </form>
+    {!first && <button type="button" className="switch" onClick={toggle}>{login?'Forgot password?':'Back to sign in'}</button>}
+    {mode==='recover' && <small>Lost the code? A server operator can run <code>srijika backend owner recover</code> from the API directory.</small>}
+  </>;
+}
+`,
+  "app/account.css": String.raw`.account {
+  margin: clamp(24px, 7vh, 112px) auto;
+  width: min(calc(100% - 32px), 444px);
+  padding: clamp(20px,5vw,36px);
+  border-radius: 18px;
+  box-shadow: 0 12px 40px #1128380d;
+}
+.identity { display:flex; align-items:center; font-size:16px; font-weight:700 }
+.account h1 { letter-spacing:-.75px; margin-bottom:6px; line-height:1.25 }
+.account p, .account small { color:var(--soft); font-weight:400; margin:0 }
+.account form { margin-top:22px; display:grid; gap:15px }
+.account label { display:grid; gap:6px }
+.account input, .account .primary { width:100%; min-height:44px }
+.account .primary { display:flex; justify-content:center; align-items:center }
+.account .switch { border:none; margin-top:10px; color:var(--mint); background:transparent }
+.account [role=alert] {color:var(--red)}
+.account [role=alert]:empty {display:none}
+.account code { overflow-wrap:anywhere }
+.account .backup { display:block; border-radius:8px; padding:16px; background:var(--pale); margin:20px 0; user-select:all }
+`
+};
+
 // packages/developer-engine/src/backend/admin-records.ts
 var adminRecords = {
   "components/RecordTable.jsx": String.raw`'use client';
@@ -267209,6 +269751,8 @@ export default function Workspace({
   names,
   resource,
   graph = false,
+  management = false,
+  team = false,
   connections,
   children,
   extra,
@@ -267255,7 +269799,7 @@ export default function Workspace({
         >
           <Link
             href="/"
-            aria-current={!resource && !graph ? 'page' : undefined}
+            aria-current={!resource && !graph && !team ? 'page' : undefined}
           >
             <Symbol name="home" />
             Overview
@@ -267266,6 +269810,9 @@ export default function Workspace({
               Connections
             </Link>
           )}
+          {management && <Link href="/team-access" prefetch={false} aria-current={team?'page':undefined}>
+            <Symbol resource="users" />Team access
+          </Link>}
           {extra}
           <div className="rail-label">
             Resources <span>{names.length}</span>
@@ -267325,7 +269872,7 @@ export default function Workspace({
           <Link href="/"><span className="wide-label">Administration</span><span className="narrow-label">Srijika Studio</span></Link>
           <Symbol name="next" size={14} />
           <strong>
-            {graph ? 'Connections' : resource ? title(resource) : 'Overview'}
+            {team ? 'Team access' : graph ? 'Connections' : resource ? title(resource) : 'Overview'}
           </strong>
           <button
             className="theme"
@@ -268597,7 +271144,7 @@ import Link from 'next/link';
 import { session } from '../../lib/session';
 export const dynamic = 'force-dynamic';
 export default async function Connections({ searchParams }) {
-  const { graph, capabilities } = await session();
+  const { graph, capabilities, canManage } = await session();
   const data = await graph(),
     q = await searchParams;
   const byId = new Map(data.nodes.map((n) => [n.id, n]));
@@ -268659,6 +271206,7 @@ export default async function Connections({ searchParams }) {
   return (
     <Workspace
       names={Object.keys((await capabilities()) ?? {}).sort()}
+      management={canManage()}
       connections
       graph
     >
@@ -268752,33 +271300,49 @@ export default async function Connections({ searchParams }) {
 // packages/developer-engine/src/backend/admin-templates.ts
 var adminTemplates = {
   ...adminStyles,
+  ...adminTeam,
+  ...adminLogin,
   ...adminDirectory,
   ...adminRecords,
   "app/graph-view/page.jsx": graphPage,
   "lib/session.js": String.raw`import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { builtin } from './mode';
 import { createClient } from '@workspace/api-client';
 export async function environment() {
   const h = await headers();
-  if (
-    process.env.SRIJIKA_ADMIN_ENABLED !== 'true' ||
-    !process.env.SRIJIKA_ADMIN_HOST ||
-    h.get('host') !== process.env.SRIJIKA_ADMIN_HOST
-  )
-    notFound();
+  const enabled = process.env.SRIJIKA_ADMIN_ENABLED ?? (builtin ? 'true':'false');
+  const host=h.get('host') || '';
+  const allowed=process.env.SRIJIKA_ADMIN_HOST;
+  if (enabled!=='true' || (allowed ? host!==allowed :
+      !builtin || !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host))) notFound();
   return { baseUrl: process.env.API_ORIGIN ?? 'http://127.0.0.1:3000', h };
+}
+export async function moduleRequest(path, body, credential) {
+  const {baseUrl}=await environment();
+  if(!builtin || !/^(auth|roles|audit)\/[a-z-]+$/.test(path)) notFound();
+  const token=credential ?? (await cookies()).get('srijika-admin-user')?.value;
+  return fetch(new URL('/api/_modules/'+path,baseUrl),{
+    method:body?'POST':'GET',
+    headers:{'content-type':'application/json',...(token && {cookie:'sj_session='+token})},
+    body:body?JSON.stringify(body):undefined,cache:'no-store',redirect:'error'
+  });
+}
+export async function moduleData(path) {
+  const response=await moduleRequest(path);
+  return response.ok ? (await response.json()).data : null;
 }
 export async function session(credential) {
   const { baseUrl, h } = await environment();
   const auth =
-    credential ?? h.get('authorization') ?? (await cookies()).get('srijika-admin-session')?.value;
-  const requestHeaders = auth ? { authorization: auth } : {};
+    builtin ? (credential ?? (await cookies()).get('srijika-admin-user')?.value) : credential ?? h.get('authorization') ?? (await cookies()).get('srijika-admin-session')?.value;
+  const requestHeaders = auth ? builtin ? {cookie:"sj_session="+auth} : { authorization: auth } : {};
   const client = createClient({
     baseUrl,
     headers: requestHeaders,
     fetch: (url, opts) => fetch(url, { ...opts, redirect: 'error', cache: 'no-store' }),
   });
-  let canExplore=false;
+  let canExplore=false, management=false;
   async function capabilities(resource, id) {
     const url = new URL('/api/_admin/capabilities', baseUrl);
     if (resource) url.searchParams.set('resource', resource);
@@ -268789,6 +271353,7 @@ export async function session(credential) {
     if (!res.ok) throw new Error('Administration service unavailable.');
     const data=await res.json();
     canExplore=data.canExplore;
+    management=builtin && data.canManage===true;
     return data.resources;
   }
   async function graph(){
@@ -268797,7 +271362,7 @@ export async function session(credential) {
     if(!res.ok)throw new Error('Connections unavailable.');
     return res.json();
   }
-  return { client, capabilities, graph,canExploreGraph:()=>canExplore, authenticated: Boolean(auth) };
+  return { client, capabilities, graph,canManage:()=>management,canExploreGraph:()=>canExplore, authenticated: Boolean(auth) };
 }
 `,
   "lib/record-input.js": String.raw`export function operationArgs(name, id, input) {
@@ -268824,10 +271389,44 @@ export function recordInput(operation, fields, original, form) {
   "lib/actions.js": String.raw`'use server';
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
-import { environment, session } from './session';
+import { environment, session, moduleRequest } from './session';
+import { builtin } from './mode';
+const base=process.env.NEXT_PUBLIC_ADMIN_BASE || '/';
+export async function manage(path,body) {
+  if(!['auth/create','auth/active','auth/reset','auth/owner','roles/role','roles/department','roles/assign'].includes(path))
+    return {ok:false,message:'Unknown action.'};
+  const current=await session();
+  if(!await current.capabilities() || !current.canManage())return {ok:false,message:'Owner access required.'};
+  const res=await moduleRequest(path,body);
+  if(res.ok)revalidatePath('/','layout');
+  return {ok:res.ok,message:res.ok?'Saved.':(await res.json()).error || 'Check the details.'};
+}
+export async function account(mode,previous,form){
+  if(!['bootstrap','recover','sign-in'].includes(mode))return {message:'Invalid action.'};
+  const field=name=>String(form.get(name)??'');
+  const password=field('password');
+  if(mode!=='sign-in' && field('confirm')!==password)return {message:'Passwords do not match.'};
+  const res=await moduleRequest('auth/'+mode,{
+    username:field('username').trim(),password,setup:field('setup'),recovery:field('recovery')
+  });
+  const result=await res.json();
+  if(!res.ok)return {message:result.error || 'Access denied.'};
+  if(mode!=='sign-in')return {recovery:result.data.recovery};
+  const token=/^sj_session=([0-9a-f]{64});/.exec(res.headers.get('set-cookie')||'')?.[1];
+  if(!token || !await (await session(token)).capabilities()) {
+    if(token) await moduleRequest('auth/sign-out',{},token);
+    return {message:'This account does not have admin access.'};
+  }
+  (await cookies()).set('srijika-admin-user',token,{
+    path:base,httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'strict',maxAge:28800
+  });
+  revalidatePath('/','layout');
+  return {};
+}
 import { recordInput, operationArgs } from './record-input';
 const cookie = 'srijika-admin-session';
 export async function login(previous, form) {
+  if(builtin)return 'Use your password.';
   const value = String(form.get('credential') ?? '');
   if (!value || value.length > 4096 || /[\r\n]/.test(value)) return 'Enter a valid access token.';
   const { capabilities } = await session('Bearer ' + value);
@@ -268844,7 +271443,10 @@ export async function login(previous, form) {
 }
 export async function logout() {
   await environment();
-  (await cookies()).set(cookie, '', { path: process.env.NEXT_PUBLIC_ADMIN_BASE || '/', maxAge: 0 });
+  if(builtin) {
+    await moduleRequest('auth/sign-out',{});
+    (await cookies()).set('srijika-admin-user','',{path:base,maxAge:0});
+  } else (await cookies()).set(cookie, '', { path: process.env.NEXT_PUBLIC_ADMIN_BASE || '/', maxAge: 0 });
   revalidatePath('/', 'layout');
 }
 export async function operate(resource, id, name, original, previous, form) {
@@ -268906,7 +271508,9 @@ import Directory from '../../components/Directory';
 import { Mark, title } from '../../components/Symbol';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { session } from '../../lib/session';
+import { session, moduleData } from '../../lib/session';
+import { builtin } from '../../lib/mode';
+import Account from '../../components/Account';
 import { login } from '../../lib/actions';
 import FeedbackForm from '../../components/FeedbackForm';
 import OperationForm from '../../components/OperationForm';
@@ -268916,9 +271520,14 @@ export const dynamic = 'force-dynamic';
 export default async function Admin({ params, searchParams }) {
   const [resource, id, ...rest] = (await params).segments ?? [];
   if (rest.length) notFound();
-  const { client, capabilities, authenticated, canExploreGraph } =
+  const { client, capabilities, authenticated, canManage, canExploreGraph } =
     await session();
   const resources = await capabilities(resource, id);
+  if (!resources && builtin) {
+    const state=await moduleData('auth/status');
+    if (!state) throw new Error('Account setup unavailable. Check the database migration.');
+    return <Account setup={state.setup} />;
+  }
   if (!resources)
     return (
       <main className="auth">
@@ -268992,6 +271601,7 @@ export default async function Admin({ params, searchParams }) {
       names={names}
       resource={resource}
       connections={canExploreGraph()}
+      management={canManage()}
     >
       {!resource ? (
         <Directory items={items} />
@@ -269056,6 +271666,7 @@ export default async function Admin({ params, searchParams }) {
 }
 `,
   "app/layout.jsx": String.raw`import './admin.css';
+import './account.css';
 export const metadata = { title: 'Srijika Studio · Administration' };
 export default function Layout({ children }) {
   return (
@@ -269515,7 +272126,7 @@ init_project_filesystem();
 // packages/developer-engine/src/backend/authoring.ts
 var import_typescript18 = __toESM(require_typescript(), 1);
 init_project_filesystem();
-import { randomUUID as randomUUID3 } from "node:crypto";
+import { randomUUID as randomUUID5 } from "node:crypto";
 import { open as open6, rename as rename5, unlink as unlink2 } from "node:fs/promises";
 import { relative as relative12, join as join7 } from "node:path";
 var identifier2 = /^[a-z][a-z0-9_]{0,62}$/;
@@ -269667,7 +272278,7 @@ async function applyBackendEdit(root, change, planId) {
     if (p.meta.planId !== planId)
       throw new Error("Stale change plan. Review the current declaration.");
     if (p.proposed !== p.original) {
-      const dest = p.fs.resolve(p.file), temp = dest + "." + randomUUID3() + ".tmp";
+      const dest = p.fs.resolve(p.file), temp = dest + "." + randomUUID5() + ".tmp";
       const stat2 = await p.fs.inspectRegularFile(p.file);
       const handle = await open6(temp, "wx", stat2.mode & 511);
       try {
@@ -269837,7 +272448,7 @@ function checkJavaScript(files, imports2, library, issues) {
 // packages/developer-engine/src/browser/check.ts
 var import_typescript22 = __toESM(require_typescript(), 1);
 init_project_filesystem();
-import { createHash as createHash8 } from "node:crypto";
+import { createHash as createHash9 } from "node:crypto";
 import { posix as posix10 } from "node:path";
 
 // packages/developer-engine/src/browser/levels.ts
@@ -270141,7 +272752,7 @@ function allowed(from, to) {
   return posix10.dirname(from) === owner2 || owner2.startsWith(posix10.dirname(from) + "/") && owner2.split("/").length === posix10.dirname(from).split("/").length + 2;
 }
 function validate2(files, config2) {
-  const revision2 = createHash8("sha256");
+  const revision2 = createHash9("sha256");
   revision2.update(JSON.stringify([config2.checkJs, config2.bundled, config2.grid, ...config2.vendor]));
   for (const file of [...files.keys()].sort())
     revision2.update(JSON.stringify([file, files.get(file)]));
@@ -270168,7 +272779,7 @@ function validate2(files, config2) {
     }
     if (!script2.test(file)) continue;
     if (config2.vendor.has(file)) {
-      if (createHash8("sha256").update(source).digest("hex") !== config2.vendor.get(file))
+      if (createHash9("sha256").update(source).digest("hex") !== config2.vendor.get(file))
         diagnostics.push({
           file,
           line: 1,
@@ -270458,1448 +273069,6 @@ function focusImpact(graph, selector, options = {}) {
 }
 async function projectContext(root, selector, options = {}) {
   return focusImpact((await loadProjectImpact(root)).graph, selector, options);
-}
-
-// packages/developer-engine/src/backend/modules/planner.ts
-init_project_filesystem();
-
-// packages/developer-engine/src/backend/modules/definition.ts
-function orderModules(requested, catalog2) {
-  const active = /* @__PURE__ */ new Set();
-  const ordered = /* @__PURE__ */ new Map();
-  function visit(name2) {
-    if (active.has(name2)) throw new Error("Module dependency cycle at " + name2);
-    if (ordered.has(name2)) return;
-    const item = catalog2.find((m) => m.name === name2);
-    if (!item) throw new Error("Unknown module prerequisite: " + name2);
-    active.add(name2);
-    item.depends.forEach(visit);
-    active.delete(name2);
-    ordered.set(name2, item);
-  }
-  requested.forEach(visit);
-  return [...ordered.values()];
-}
-function resource(id, fields2) {
-  const lines = Object.entries(fields2).map(
-    ([name2, field]) => "    " + name2 + ": " + JSON.stringify({ required: true, private: true, ...field }) + ","
-  );
-  return [
-    "export default {",
-    "  id: '" + id + "',",
-    "  fields: {",
-    "    id: { type: 'uuid', primary: true },",
-    ...lines,
-    "  },",
-    "  operations: {},",
-    "} as const;",
-    ""
-  ].join("\n");
-}
-var text = { type: "text" };
-var unique = { type: "text", unique: true };
-var integer2 = { type: "integer" };
-var relation = (table2) => ({ type: "uuid", references: table2 + ".id" });
-
-// packages/developer-engine/src/backend/modules/files.ts
-import { createHash as createHash9, randomUUID as randomUUID4 } from "node:crypto";
-var digest2 = (value) => createHash9("sha256").update(value).digest("hex");
-async function readCurrent(fs, path) {
-  return await fs.isRegularFile(path) ? (await fs.readText(path, 1024 * 1024)).source : void 0;
-}
-async function describeFile(fs, path, source, prior) {
-  const value = await readCurrent(fs, path);
-  const current = value === void 0 ? null : digest2(value);
-  const edited = prior !== void 0 && prior !== current;
-  const status = prior === void 0 ? current === null ? "create" : "conflict" : current === null ? "conflict" : current === digest2(source) || prior === digest2(source) ? "unchanged" : edited ? "conflict" : "update";
-  return { path, status, source, current, edited };
-}
-
-// packages/developer-engine/src/backend/modules/runtime.ts
-var common = {
-  "types.ts": String.raw`export type Row = Record<string, unknown>;
-export interface DB {
-  readonly dialect?: 'sqlite';
-  query<T extends Row>(sql: string, values?: unknown[]): Promise<{ rows: T[] }>;
-}
-export interface Effects {
-  afterCommit(task: () => Promise<void>): void;
-  afterRollback(task: () => Promise<void>): void;
-}
-export type Identity = { id: string; username: string; owner: boolean };
-export interface Options {
-  identity?: (req: Request, db: DB) => Promise<Identity | null>;
-  authorize?: (db: DB, user: Identity, permission: string, department: string) => Promise<boolean>;
-  record?: (db: DB, actor: string, action: string, target: string, correlation: string) => Promise<void>;
-}
-export interface Context {
-  request: Request;
-  db: DB;
-  effects: Effects;
-  body: Row;
-  user: Identity | null;
-  allowed: (permission: string, department?: string) => Promise<boolean>;
-  target: string;
-}
-export type Routes = Record<string, (ctx: Context) => Promise<unknown>>;
-`,
-  "input.ts": String.raw`import type { Context, Row } from './types.ts';
-export class Problem extends Error {
-  status: number;
-  constructor(status: number, message: string) { super(message); this.status = status; }
-}
-export function ensure(ok: unknown, status = 400, message = 'Invalid request.'): asserts ok {
-  if (!ok) throw new Problem(status, message);
-}
-export function text(row: Row, field: string, max = 128) {
-  const value = row[field];
-  ensure(typeof value === 'string' && value.trim() && value.length <= max && !/[\x00-\x1f]/.test(value),400,'Invalid '+field);
-  return value;
-}
-export function number(row: Row, field: string, min = 0, max = 2147483647) {
-  const value = row[field];
-  ensure(typeof value === 'number' && Number.isSafeInteger(value) && value >= min && value <= max);
-  return value;
-}
-export function user(c: Context) { ensure(c.user, 401, 'Sign in first.'); return c.user; }
-export function owner(c: Context) { const a=user(c); ensure(a.owner, 403, 'Owner required.'); return a; }
-export async function requireAccess(c: Context, code: string, department = '') {
-  const a = user(c);
-  ensure(await c.allowed(code, department), 403, 'Permission required.');
-  return a;
-}
-`,
-  "db.ts": String.raw`import type { DB,Row } from './types.ts';
-function ident(name: string) {
-  if (!/^[a-z][a-z0-9_]*$/.test(name)) throw new Error('Invalid column');
-  return '"' + name + '"';
-}
-export function table(db: DB, name: string) {
-  return db.dialect === 'sqlite' ? ident('srijika_data_'+name) : '"srijika_data".'+ident(name);
-}
-export async function rows<T extends Row>(db: DB, name: string, sql = '', values: unknown[] = []) {
-  return (await db.query<T>('SELECT * FROM '+table(db,name)+' '+sql,values)).rows;
-}
-export async function first<T extends Row>(db: DB, name: string, key: string, value: unknown) {
-  return (await rows<T>(db,name,'WHERE '+ident(key)+'=$1 LIMIT 1',[value]))[0];
-}
-export async function put(db: DB, name: string, row: Row, key?: string) {
-  const names = Object.keys(row);
-  const bind = names.map((_, i) => '$'+(i+1));
-  const sql = 'INSERT INTO '+table(db,name)+' ('+names.map(ident)+') VALUES ('+bind+')';
-  const changes = names.filter(k=>k!==key || names.length===1).map(k=>ident(k)+'=excluded.'+ident(k));
-  const upsert = key ? ' ON CONFLICT ('+ident(key)+') DO UPDATE SET '+changes : '';
-  const result = await db.query<{id:string}>(sql+upsert+' RETURNING id',Object.values(row));
-  return result.rows[0]!.id;
-}
-export async function remove(db: DB, name: string, key: string, value: unknown) {
-  await db.query('DELETE FROM '+table(db,name)+' WHERE '+ident(key)+'=$1',[value]);
-}
-`,
-  "dispatch.ts": String.raw`import { randomUUID } from 'node:crypto';
-import type { DB, Effects, Options, Routes, Context } from './types.ts';
-import { ensure, Problem } from './input.ts';
-import { input } from './request.ts';
-
-export function router(modules: Record<string, Routes>, options: Options) {
-  return async (request: Request, db: DB, effects: Effects) => {
-    try {
-      const { name, action, body } = await input(request);
-      const routes = Object.hasOwn(modules,name) && modules[name];
-      const key = request.method + ' ' + action;
-      ensure(routes && Object.hasOwn(routes,key), 404, 'Unknown route.');
-      const user = await options.identity?.(request,db) ?? null;
-      const allowed = async (code: string, dept='') => !!user &&
-        (user.owner || !!(await options.authorize?.(db,user,code,dept)));
-      const ctx: Context = { request, db, effects, body, user, allowed, target: '' };
-      const value = await routes[key]!(ctx);
-      if (request.method === 'POST' && options.record && ctx.target)
-        await options.record(db,name==='auth' && action==='sign-in' ? ctx.target : user?.id ?? 'setup',name+'.'+action,ctx.target,randomUUID());
-      return value instanceof Response ? value : Response.json({data:value});
-    } catch (error) {
-      if (!(error instanceof Problem)) throw error;
-      return Response.json({error:error.message},{status:error.status});
-    }
-  };
-}
-`,
-  "request.ts": String.raw`import { ensure } from './input.ts';
-import type { Row } from './types.ts';
-export async function input(request: Request) {
-  const url = new URL(request.url);
-  const route = /^\/api\/_modules\/([a-z-]+)\/([a-z-]+)$/.exec(url.pathname);
-  ensure(route,404);
-  let body: Row = Object.fromEntries(url.searchParams);
-  if (request.method === 'POST') {
-    const origin = request.headers.get('origin');
-    ensure(!origin || origin === (process.env.SRIJIKA_ORIGIN || url.origin),403);
-    ensure(request.headers.get('content-type')?.split(';')[0] === 'application/json',415);
-    const value: unknown = await request.json().catch(()=>null);
-    ensure(value && typeof value === 'object' && !Array.isArray(value));
-    body = value as Row;
-  }
-  return {name:route[1]!, action:route[2]!, body};
-}
-`
-};
-var server2 = `import { modules } from './src/shared/modules/index.ts';
-
-export default {
-  authenticate: () => null,
-  policies: {},
-  modules,
-};
-`;
-function registry2(names) {
-  const files = names.map(
-    (name2, i) => "import { routes as r" + i + " } from './" + name2 + "/index.ts';"
-  );
-  const entries = names.map((name2, i) => JSON.stringify(name2) + ":r" + i);
-  const include = (name2, s) => names.includes(name2) ? [s] : [];
-  return [
-    "import type { Options } from './types.ts';",
-    "import { router } from './dispatch.ts';",
-    ...files,
-    ...include("auth", "import { identity } from './auth/session.ts';"),
-    ...include("roles", "import { authorize } from './roles/policy.ts';"),
-    ...include("audit", "import { record } from './audit/events.ts';"),
-    "export function createModules(options: Options = {}) {",
-    "  return router({" + entries.join(", ") + "}, {",
-    ...include("auth", "    identity,"),
-    ...include("roles", "    authorize,"),
-    ...include("audit", "    record,"),
-    "    ...options,",
-    "  });",
-    "}",
-    "export const modules = createModules();",
-    "export type { Identity, Options } from './types.ts';",
-    ""
-  ].join("\n");
-}
-
-// packages/developer-engine/src/backend/modules/planner.ts
-function state(value) {
-  if (value === void 0) return { version: 1, modules: {}, files: {} };
-  const parsed = JSON.parse(value);
-  if (parsed?.version !== 1 || !parsed.files || !parsed.modules || ![parsed.files, parsed.modules].every((v) => typeof v === "object" && !Array.isArray(v)) || Object.entries(parsed.modules).some(
-    ([key, v]) => !/^[a-z][a-z-]*$/.test(key) || !Number.isSafeInteger(v) || v < 1
-  ) || Object.values(parsed.files).some((h) => typeof h !== "string" || !/^[a-f0-9]{64}$/.test(h)))
-    throw new Error("Invalid srijika.modules.json.");
-  return parsed;
-}
-async function target(root, options) {
-  const entry2 = await serviceWorkspaceAt(root);
-  if (entry2 && !options.app) throw new Error("Select the workspace API explicitly with --app api.");
-  const app2 = options.app ?? "api";
-  const api = entry2?.workspace.apps.find((a) => a.id === app2 && a.kind === "api");
-  if (entry2 ? !api : app2 !== "api") throw new Error("Unknown API app: " + app2);
-  const ui = entry2?.workspace.apps.find((a) => a.id === options.ui && a.kind !== "api");
-  if (options.ui !== void 0 && !ui)
-    throw new Error("Choose an existing workspace dashboard with --ui.");
-  const fs = await SrijikaProjectFileSystem.open(entry2?.root ?? root);
-  const prefix = api ? api.root + "/" : "";
-  if (!await fs.isRegularFile(prefix + configFile))
-    throw new Error("Initialize the API with srijika backend init first.");
-  return { fs, app: app2, prefix, ui, api: fs.resolve(prefix || ".") };
-}
-async function planInstall(root, name2, options, catalog2) {
-  const { fs, app: app2, prefix, ui, api } = await target(root, options);
-  const lock = prefix + "srijika.modules.json";
-  const current = await readCurrent(fs, lock);
-  const installed = state(current);
-  const modules = orderModules([...Object.keys(installed.modules), name2], catalog2);
-  const files = [];
-  const resources = [];
-  const data = { version: 1, modules: {}, files: { ...installed.files } };
-  const included = /* @__PURE__ */ new Set();
-  async function add(relative14, source, raw = false) {
-    const path = raw ? relative14 : prefix + relative14;
-    if (included.has(path)) throw new Error("Duplicate module path: " + path);
-    included.add(path);
-    const file = await describeFile(fs, path, source, installed.files[path]);
-    files.push(file);
-    data.files[path] = digest2(source);
-  }
-  const base = "src/shared/modules/";
-  for (const [file, source] of Object.entries(common)) await add(base + file, source);
-  for (const item of modules) {
-    if ((installed.modules[item.name] ?? 0) > item.version)
-      throw new Error("Install a newer CLI to read " + item.name);
-    data.modules[item.name] = item.version;
-    for (const [id, fields2] of Object.entries(item.resources)) {
-      resources.push(id);
-      await add("src/features/" + id + "/" + id + ".resource.ts", resource(id, fields2));
-    }
-    for (const [file, source] of Object.entries(item.files))
-      await add(base + item.name + "/" + file, source);
-    if (ui && item.page && item.name === name2)
-      await add(ui.root + "/app/modules/" + item.name + "/page.tsx", item.page, true);
-  }
-  const names = modules.map((m) => m.name);
-  await add(base + "index.ts", registry2(names));
-  const entry2 = prefix + "srijika.server.ts";
-  const existing = await readCurrent(fs, entry2) ?? await readCurrent(fs, prefix + "srijika.server.mjs");
-  const register = existing !== void 0 && !installed.files[entry2] && !existing.includes("./src/shared/modules/index.ts");
-  if (existing === void 0 || installed.files[entry2]) await add("srijika.server.ts", server2);
-  files.push(
-    await describeFile(
-      fs,
-      lock,
-      JSON.stringify(data, null, 2) + "\n",
-      current === void 0 ? void 0 : digest2(current)
-    )
-  );
-  const driver = await databaseDriver(api);
-  const migrations = await readMigrations(api);
-  const before = migrations.at(-1)?.schema ?? {};
-  const compiled = await inspectBackend(api);
-  if (!compiled.model)
-    throw new Error(
-      "Resolve backend diagnostics before installing modules: " + compiled.diagnostics[0]?.message
-    );
-  const additions = compileBackend(
-    files.filter((f) => f.path.startsWith(prefix + "src/") && f.path.endsWith(".ts")).map((f) => ({ path: f.path.slice(prefix.length), source: f.source }))
-  );
-  if (!additions.model)
-    throw new Error("Invalid module sources: " + JSON.stringify(additions.diagnostics[0]));
-  const combined = { ...databaseSchema(additions.model), ...databaseSchema(compiled.model) };
-  const next = Object.fromEntries(
-    Object.keys(combined).sort().map((id) => [id, combined[id]])
-  );
-  for (const f of additions.model.resources) {
-    if (files.find((file) => file.path === prefix + f.file)?.status === "update")
-      next[f.id] = databaseSchema(additions.model)[f.id];
-  }
-  const { sql, warnings } = planDatabase(before, next);
-  const migration = {
-    directory: api,
-    command: "srijika backend setup .",
-    resources,
-    driver,
-    sql: driver === "sqlite" ? planSqlite(before, next) : sql,
-    warnings
-  };
-  const plan = {
-    module: name2,
-    app: app2,
-    modules: names,
-    versions: data.modules,
-    files,
-    migration,
-    registration: register ? "Add modules from ./src/shared/modules/index.ts to the existing server bindings." : null
-  };
-  return {
-    ...plan,
-    planId: digest2(
-      JSON.stringify([
-        fs.root,
-        plan,
-        current === void 0 ? null : digest2(current),
-        existing === void 0 ? null : digest2(existing),
-        migrations.map((m) => [m.id, m.checksum, m.sqlite?.checksum])
-      ])
-    )
-  };
-}
-
-// packages/developer-engine/src/backend/modules/auth.ts
-var definition2 = {
-  name: "auth",
-  version: 1,
-  depends: [],
-  resources: {
-    accounts: { username: unique, verifier: text, active: integer2, owner: integer2 },
-    sessions: { account: relation("accounts"), digest: unique, expires: text }
-  },
-  files: {
-    "password.ts": String.raw`import { promisify } from 'node:util';
-import { randomBytes, scrypt, timingSafeEqual } from 'node:crypto';
-import { ensure } from '../input.ts';
-
-const derive = promisify(scrypt);
-export async function passwordHash(value:string) {
-  ensure(value.length >= 12 && value.length <= 256,400,'Use 12 to 256 characters.');
-  const salt = randomBytes(24).toString('hex');
-  const key = await derive(value, salt, 64) as Buffer;
-  return salt + ':' + key.toString('hex');
-}
-export async function matches(value:string, stored:string) {
-  const [salt, expected] = stored.split(':');
-  const actual = await derive(value, salt!, 64) as Buffer;
-  return timingSafeEqual(actual,Buffer.from(expected!,'hex'));
-}
-export function bootstrap(value:string) {
-  const expected=process.env.SRIJIKA_INITIAL_OWNER;
-  ensure(expected && expected.length>=32,403,'Owner setup unavailable.');
-  const a=Buffer.from(expected), b=Buffer.from(value);
-  ensure(a.length===b.length&&timingSafeEqual(a,b),403);
-}
-`,
-    "accounts.ts": String.raw`import { first, put, rows } from '../db.ts';
-import { ensure, text } from '../input.ts';
-import type { Context, Row, Identity } from '../types.ts';
-import { passwordHash, bootstrap } from './password.ts';
-
-export type Account = {id:string;username:string; verifier:string; active:number; owner:number};
-export function publicUser(a: Account): Identity {
-  return {id:a.id,username:a.username,owner:a.owner===1};
-}
-export function username(body:Row) {
-  const value=text(body,'username',64).toLowerCase();
-  ensure(/^[a-z][a-z0-9._-]*$/.test(value));
-  return value;
-}
-export async function create(c: Context, initial=false) {
-  if(initial) {
-    bootstrap(text(c.body,'setup',512));
-    ensure(!(await rows(c.db,'accounts','LIMIT 1')).length,409,'Owner already configured.');
-  } else ensure(c.user?.owner,403);
-  const name=username(c.body);
-  ensure(!await first(c.db,'accounts','username',name),409,'Name already taken.');
-  const verifier=await passwordHash(text(c.body,'password',256));
-  c.target=await put(c.db,'accounts',{username:name,verifier,active:1,owner:Number(initial)});
-  return {id:c.target,username:name,owner:initial};
-}
-`,
-    "session.ts": String.raw`import { createHash, randomBytes } from 'node:crypto';
-import { first, put, remove } from '../db.ts';
-import type { Context, DB } from '../types.ts';
-import { publicUser, type Account } from './accounts.ts';
-
-const digest=(v:string)=>createHash('sha256').update(v).digest('hex');
-const token=(r:Request)=>r.headers.get('cookie')?.match(/(?:^|; *)sj_session=([a-f0-9]{64})(?:;|$)/)?.[1];
-export async function identity(request: Request, db: DB) {
-  const value=token(request);
-  if(!value) return null;
-  const session=await first<{account:string;expires:string}>(db,'sessions','digest',digest(value));
-  if(!session || Number(session.expires)<=Date.now()) return null;
-  const account=await first<Account>(db,'accounts','id',session.account);
-  return account?.active ? publicUser(account) : null;
-}
-export async function session(c: Context, account?: Account) {
-  const old=token(c.request);
-  if(old) await remove(c.db,'sessions','digest',digest(old));
-  const value=account ? randomBytes(32).toString('hex') : '';
-  const age=account ? 8*3600 : 0;
-  if(account)await put(c.db,'sessions',{account:account.id,digest:digest(value),expires:String(Date.now()+age*1000)});
-  const secure=process.env.SRIJIKA_LOCAL_HTTP==='1'?'':'; Secure';
-  const cookie='sj_session='+value+'; HttpOnly; SameSite=Strict; Path=/; Max-Age='+age+secure;
-  return Response.json({data:account?publicUser(account):null},{headers:{'set-cookie':cookie}});
-}
-`,
-    "change.ts": String.raw`import { first, put, remove, rows } from '../db.ts';
-import { ensure, owner, text } from '../input.ts';
-import type { Context } from '../types.ts';
-import { type Account, publicUser } from './accounts.ts';
-import { passwordHash } from './password.ts';
-
-export async function change(c:Context, key:'password'|'owner'|'active') {
-  owner(c);
-  const account=await first<Account>(c.db,'accounts','username',text(c.body,'username'));
-  ensure(account,404,'Unknown account.');
-  if(key==='password') account.verifier=await passwordHash(text(c.body,'password',256));
-  else {
-    const flag=c.body[key];
-    ensure(typeof flag==='boolean');
-    if(account.owner && account.active && !flag) {
-      const others=await rows(c.db,'accounts','WHERE active=1 AND owner=1 AND id<>$1 LIMIT 1',[account.id]);
-      ensure(others.length,409,'Keep an active owner.');
-    }
-    account[key]=Number(flag);
-  }
-  await put(c.db,'accounts',account,'id');
-  await remove(c.db,'sessions','account',account.id);
-  c.target=account.id;
-  return {...publicUser(account),active:!!account.active};
-}
-`,
-    "index.ts": String.raw`import { first, rows } from '../db.ts';
-import { ensure, owner, text, user } from '../input.ts';
-import type { Routes } from '../types.ts';
-import { create, username, publicUser, type Account } from './accounts.ts';
-import { matches } from './password.ts';
-import { session } from './session.ts';
-import { change } from './change.ts';
-
-export const routes: Routes = {
-  'POST bootstrap': c=>create(c,true),
-  'POST create': c=>create(c),
-  'POST sign-in': async c=>{
-    const account=await first<Account>(c.db,'accounts','username',username(c.body));
-    const valid=await matches(text(c.body,'password',256),account?.verifier??('0'.repeat(48)+':'+'0'.repeat(128)));
-    ensure(account?.active && valid,401,'Invalid login.');
-    c.target=account.id;
-    return session(c,account);
-  },
-  'POST sign-out': async c=>{c.target=user(c).id;return session(c);},
-  'GET me': async c=>user(c),
-  'GET list': async c=>{
-    owner(c);
-    return (await rows<Account>(c.db,'accounts','ORDER BY username')).map(a=>({...publicUser(a),active:!!a.active}));
-  },
-  'POST reset': c=>change(c,'password'),
-  'POST active': c=>change(c,'active'),
-  'POST owner': c=>change(c,'owner'),
-};
-`
-  },
-  page: String.raw`'use client';
-import { useState, type FormEvent } from 'react';
-export default function SignIn() {
-  const [status,setStatus]=useState('');
-  async function send(event:FormEvent<HTMLFormElement>){
-    event.preventDefault();
-    const form=event.currentTarget;
-    const data=new FormData(form);
-    const logout=(event.nativeEvent as SubmitEvent).submitter?.id==='logout';
-    try{
-      const r=await fetch('/api/_modules/auth/'+(logout?'sign-out':'sign-in'),{
-        method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify(logout?{}:Object.fromEntries(data))
-      });
-      setStatus(!r.ok?'Request denied':logout?'Signed out':'Signed in');
-    } catch {setStatus('Check your connection');}
-    form.reset();
-  }
-  return <main><h1>Account</h1><form onSubmit={send}>
-    <label>Username <input name="username" autoComplete="username" required /></label>
-    <label>Password <input name="password" type="password" autoComplete="current-password" required /></label>
-    <button>Sign in</button><button id="logout" formNoValidate>Sign out</button>
-    <p role="status">{status}</p>
-  </form></main>;
-}
-`
-};
-
-// packages/developer-engine/src/backend/modules/roles.ts
-var definition3 = {
-  name: "roles",
-  version: 1,
-  depends: ["auth"],
-  resources: {
-    departments: { name: unique },
-    roles: { name: unique },
-    memberships: {
-      account: relation("accounts"),
-      role: relation("roles"),
-      department: relation("departments")
-    },
-    permissions: { role: relation("roles"), code: text }
-  },
-  files: {
-    "policy.ts": String.raw`import type {DB, Identity} from '../types.ts';
-import { table } from '../db.ts';
-export const permissions = [
-  'audit.read','audit.purge','files.read','files.write',
-  'notifications.send','notifications.deliver',
-  'reports.read','reports.write','inventory.read','inventory.write'
-] as const;
-export type Permission = typeof permissions[number];
-export type Grant = {department:string; role:string; permission:Permission};
-export async function matrix(db:DB, account:string) {
-  const statement = 'SELECT d.name AS department,r.name AS role,p.code AS permission FROM '
-    +table(db,'memberships')+' m JOIN '+table(db,'departments')+' d ON m.department=d.id '
-    +'JOIN '+table(db,'roles')+' r ON m.role=r.id JOIN '+table(db,'permissions')+' p ON p.role=r.id '
-    +'JOIN '+table(db,'accounts')+' a ON a.id=m.account '
-    +'WHERE a.id=$1 AND a.active=1 ORDER BY d.name, r.name, p.code';
-  return (await db.query<Grant>(statement,[account])).rows;
-}
-export async function authorize(db:DB, user:Identity, code:string, department:string) {
-  return (await matrix(db,user.id)).some(g=>g.permission===code && g.department===(department||'global'));
-}
-`,
-    "membership.ts": String.raw`import { first, put, table } from '../db.ts';
-import { ensure, owner, text } from '../input.ts';
-import type { Context } from '../types.ts';
-
-export async function assign(c:Context) {
-  owner(c);
-  const account=await first<{id:string;active:number}>(c.db,'accounts','username',text(c.body,'username'));
-  const department=await first<{id:string}>(c.db,'departments','name',text(c.body,'department'));
-  const names=c.body.roles;
-  ensure(account?.active&&department&&Array.isArray(names)&&names.length<=40);
-  const roles=[...new Set<unknown>(names)];
-  const sql='DELETE FROM '+table(c.db,'memberships')+' WHERE account=$1 AND department=$2';
-  await c.db.query(sql,[account.id,department.id]);
-  for(const name of roles){
-    ensure(typeof name==='string');
-    const role=await first<{id:string}>(c.db,'roles','name',name);
-    ensure(role,400,'Unknown role.');
-    await put(c.db,'memberships',{account:account.id,role:role.id,department:department.id});
-  }
-  c.target=account.id;
-  return {roles};
-}
-`,
-    "index.ts": String.raw`import type { Routes } from '../types.ts';
-import { ensure, text, owner, user } from '../input.ts';
-import { put, remove, rows, first } from '../db.ts';
-import { permissions, matrix, type Permission } from './policy.ts';
-import { assign } from './membership.ts';
-import { subject } from './subject.ts';
-export const routes:Routes={
-  'POST department': async c=>{
-    owner(c); const name=text(c.body,'name');
-    ensure(!await first(c.db,'departments','name',name),409);
-    c.target=await put(c.db,'departments',{name});
-    return {id:c.target,name};
-  },
-  'POST role': async c=>{
-    owner(c);
-    const name=text(c.body,'name'),codes=c.body.permissions;
-    ensure(Array.isArray(codes)&&codes.length<=permissions.length);
-    ensure(codes.every(p=>permissions.includes(p as Permission)));
-    const role=await put(c.db,'roles',{name},'name');
-    await remove(c.db,'permissions','role',role);
-    for(const code of new Set(codes))await put(c.db,'permissions',{role,code});
-    c.target=role;
-    return {id:role,name};
-  },
-  'POST assign':assign,
-  'GET matrix':async c=>matrix(c.db,c.body.username?await subject(c):user(c).id),
-  'GET list':async c=>{owner(c);return {departments:await rows(c.db,'departments'),roles:await rows(c.db,'roles'),permissions};},
-};
-`,
-    "subject.ts": String.raw`import type { Context } from '../types.ts';
-import { owner, text, ensure } from '../input.ts';
-import { first } from '../db.ts';
-export async function subject(c:Context) {
-  owner(c);
-  const account=await first<{id:string}>(c.db,'accounts','username',text(c.body,'username'));
-  ensure(account,404);
-  return account.id;
-}
-`
-  },
-  page: String.raw`'use client';
-import {useState,type FormEvent} from 'react';
-export default function Access(){
-  const [status,setStatus]=useState('');
-  async function send(e:FormEvent<HTMLFormElement>){
-    e.preventDefault();
-    const form=e.currentTarget;
-    const data=new FormData(form);
-    const body:Record<string,unknown>=Object.fromEntries(data);
-    for(const key of ['roles','permissions'])if(data.has(key))body[key]=String(data.get(key)).split(',').map(x=>x.trim()).filter(Boolean);
-    try{
-      const r=await fetch('/api/_modules/roles/'+form.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-      setStatus(r.ok?'Changes saved.':'Check your permissions and inputs.');
-    }catch{setStatus('Connection failed');}
-  }
-  return <main><h1>Team access</h1>
-    <form id="department" onSubmit={send}><label>Department <input name="name" required /></label><button>Create</button></form>
-    <form id="role" onSubmit={send}><label>Role <input name="name" required /></label>
-      <label>Permissions <input name="permissions" placeholder="inventory.read, inventory.write"/></label><button>Save role</button></form>
-    <form id="assign" onSubmit={send}><label>Username <input name="username" required/></label>
-      <label>Department <input name="department" required/></label>
-      <label>Roles <input name="roles" placeholder="Waiter, Cashier"/></label><button>Replace roles</button></form>
-    <p role="status">{status}</p><a href="/api/_modules/roles/list">Available permissions</a>
-  </main>;
-}
-`
-};
-
-// packages/developer-engine/src/backend/modules/audit.ts
-var definition4 = {
-  name: "audit",
-  version: 1,
-  depends: ["roles"],
-  resources: {
-    activity: { actor: text, event: text, subject: text, created: text, correlation: unique }
-  },
-  files: {
-    "events.ts": String.raw`import { first, put } from '../db.ts';
-import type {DB} from '../types.ts';
-import {ensure} from '../input.ts';
-
-export type Event = {actor:string;event:string;subject:string;created:string;correlation:string};
-export async function record(db:DB,actor:string,event:string,subject:string,correlation:string) {
-  ensure([actor,event,subject,correlation].every(v=>/^[a-zA-Z0-9:_./-]{1,128}$/.test(v)));
-  const previous=await first<Event>(db,'activity','correlation',correlation);
-  if(previous) {
-    ensure(previous.actor===actor && previous.event===event && previous.subject===subject,409);
-    return;
-  }
-  const data:Event={actor,event,subject,created:new Date().toISOString(),correlation};
-  await put(db,'activity',data);
-}
-`,
-    "index.ts": String.raw`import type {Routes, Context} from '../types.ts';
-import { rows, table } from '../db.ts';
-import { text, number, requireAccess } from '../input.ts';
-import type {Event} from './events.ts';
-
-async function list(c:Context) {
-  await requireAccess(c,'audit.read');
-  const fields=['actor','event','subject','correlation'].filter(k=>c.body[k]!==undefined);
-  const where=fields.map((k,i)=>k+'=$'+(i+1));
-  const sql=(where.length?'WHERE '+where.join(' AND '):'')+' ORDER BY created DESC,id LIMIT 1000';
-  const events=await rows<Event>(c.db,'activity',sql,fields.map(k=>text(c.body,k)));
-  return events.map(({actor,event,subject,created,correlation})=>({actor,event,subject,created,correlation}));
-}
-export const routes:Routes={
-  'GET list':list,
-  'GET export':async c=>Response.json(await list(c),{headers:{'Content-Disposition':'attachment; filename="activity.json"'}}),
-  'POST purge':async c=>{
-    await requireAccess(c,'audit.purge');
-    const days=number(c.body,'days',1,36500);
-    const before=new Date(Date.now()-days*86400000).toISOString();
-    await c.db.query('DELETE FROM '+table(c.db,'activity')+' WHERE created<$1',[before]);
-    c.target='activity';
-    return {before};
-  }
-};
-`
-  },
-  page: String.raw`'use client';
-import { useState,type FormEvent } from 'react';
-type Event={event:string;actor:string;subject:string;correlation:string;created:string};
-export default function History(){
-  const [items,setItems]=useState<Event[]>([]);
-  const [status,setStatus]=useState(''), [filter,setFilter]=useState('');
-  async function purge(e:FormEvent<HTMLFormElement>){
-    e.preventDefault();
-    const days=Number(new FormData(e.currentTarget).get('days'));
-    if(!window.confirm('Permanently remove activity older than '+days+' days?'))return;
-    const r=await fetch('/api/_modules/audit/purge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({days})});
-    if(!r.ok){setStatus('Purge denied. Check retention days and permissions.');return;}
-    await list();
-  }
-  async function list(e?:FormEvent){
-    e?.preventDefault();
-    const r=await fetch('/api/_modules/audit/list'+filter);
-    if(!r.ok){setItems([]);setStatus('Access denied');return;}
-    setItems((await r.json()).data);setStatus('');
-  }
-  return <main><h1>Activity</h1><form onSubmit={list}>
-    <label>Actor ID <input onChange={e=>setFilter(e.target.value?'?actor='+encodeURIComponent(e.target.value):'')}/></label>
-    <button>Filter</button></form><p role="status">{status}</p>
-    <a href={'/api/_modules/audit/export'+filter}>Download JSON</a>
-    <form onSubmit={purge}><label>Days to keep <input required type="number" name="days" min="1" max="36500" defaultValue="365"/></label>
-      <button>Delete older activity</button></form>
-    <ol>{items.map(i=><li key={i.correlation}>{i.created} · {i.actor} · {i.event} · {i.subject}</li>)}</ol></main>;
-}
-`
-};
-
-// packages/developer-engine/src/backend/modules/settings.ts
-var definition5 = {
-  name: "settings",
-  version: 1,
-  depends: ["roles"],
-  resources: { settings: { name: unique, value: text } },
-  files: {
-    "schema.ts": String.raw`import { ensure } from '../input.ts';
-export const defaults = {
-  name:'My restaurant', logo:'', palette:'#154f43', font:'system-ui', theme:'light', navigation:'sidebar'
-};
-export type Settings = typeof defaults;
-export type Key = keyof Settings;
-export function key(value:string):Key {
-  ensure(Object.hasOwn(defaults,value));
-  return value as Key;
-}
-export function validate(field: Key, value: unknown) {
-  ensure(typeof value==='string' && !/[\x00-\x1f]/.test(value));
-  if(field==='name') ensure(value.trim() && value.length<=80);
-  if(field==='palette') ensure(/^#[a-f0-9]{6}$/i.test(value));
-  if(field==='font') ensure(['system-ui','serif','monospace'].includes(value));
-  if(field==='theme') ensure(['light','dark','system'].includes(value));
-  if(field==='navigation') ensure(['top','sidebar','compact'].includes(value));
-  if(field==='logo'&&value) {
-    ensure(value.length<=1024 && /^(https:\/\/[a-z0-9]|\/[a-z0-9])/i.test(value) && !value.includes('\\'));
-    const url=URL.parse(value,'https://localhost');
-    ensure(url && !url.username && !url.password);
-  }
-  return value;
-}
-`,
-    "index.ts": String.raw`import { rows, put, remove } from '../db.ts';
-import { owner, text } from '../input.ts';
-import type { Routes, DB, Context } from '../types.ts';
-import { defaults, key, validate, type Settings } from './schema.ts';
-async function read(db:DB) {
-  const result:Settings={...defaults};
-  for(const row of await rows<{name:string;value:string}>(db,'settings'))
-    result[key(row.name)] = validate(key(row.name),row.value);
-  return result;
-}
-async function update(c:Context,reset=false){
-  owner(c);
-  const name=key(text(c.body,'name'));
-  if(reset)await remove(c.db,'settings','name',name);
-  else await put(c.db,'settings',{name,value:validate(name,c.body.value)},'name');
-  c.target=name;
-  return read(c.db);
-}
-export const routes: Routes={
-  'GET public': async c=>{
-    const {name,logo,palette,font,theme}=await read(c.db);
-    return {name,logo,palette,font,theme};
-  },
-  'GET list':async c=>{owner(c);return read(c.db);},
-  'POST save':c=>update(c),
-  'POST reset':c=>update(c,true)
-};
-`
-  },
-  page: String.raw`'use client';
-import { useEffect, useState } from 'react';
-const labels=['name','logo','palette','font','theme','navigation'];
-const options:Record<string,string[]>={font:['system-ui','serif','monospace'],theme:['system','light','dark'],navigation:['top','sidebar','compact']};
-export default function Branding(){
-  const [data,set]=useState<Record<string,string>>({});
-  const [status,message]=useState('Loading…'), [logo,setLogo]=useState('');
-  async function request(action:string,name?:string){
-    const r=await fetch('/api/_modules/settings/'+action,name?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,value:data[name]})}:{});
-    if(!r.ok){message('Check your access and input');return;}
-    const result=await r.json();setLogo(result.data.logo);
-    set(old=>name?{...old,[name]:result.data[name]}:result.data);message(name?'Saved':'');
-  }
-  useEffect(()=>{void request('list').catch(()=>message('Check your connection'));},[]);
-  if(!data.palette)return <main><h1>Appearance</h1><p role="status">{status}</p></main>;
-  const dark=data.theme==='dark';
-  return <main><h1>Appearance</h1><p role="status">{status}</p>
-    <section aria-label="Preview" style={{fontFamily:data.font,background:dark?'#111':'white',color:dark?'white':'#111',borderTop:'8px solid '+data.palette}}>
-      {logo&&<img alt="Logo" src={logo} referrerPolicy="no-referrer" style={{maxWidth:160,maxHeight:80}}/>}
-      <h2>{data.name}</h2><p>Menu · {data.navigation}</p>
-    </section>
-    {labels.map(k=><div key={k}><label>{k} {options[k]?
-      <select value={data[k]??''} onChange={e=>set({...data,[k]:e.target.value})}>{options[k].map(x=><option key={x}>{x}</option>)}</select>:
-      <input type={k==='palette'?'color':'text'} value={data[k]??''} onChange={e=>set({...data,[k]:e.target.value})}/>}</label>
-      <button onClick={()=>request('save',k)}>Save {k}</button>
-      <button onClick={()=>request('reset',k)}>Reset {k}</button></div>)}
-  </main>;
-}
-`
-};
-
-// packages/developer-engine/src/backend/modules/file-upload.ts
-var definition6 = {
-  name: "file-upload",
-  version: 1,
-  depends: ["roles"],
-  resources: {
-    uploads: { object_key: unique, mime: text, size: integer2, published: integer2 },
-    file_links: { name: unique, upload: relation("uploads") }
-  },
-  files: {
-    "store.ts": String.raw`import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { isAbsolute, join } from 'node:path';
-import { ensure } from '../input.ts';
-
-export interface ObjectStore {
-  write(key:string, bytes:Uint8Array): Promise<void>;
-  read(key:string): Promise<Uint8Array>;
-  delete(key:string): Promise<void>;
-}
-function local() {
-  const root=process.env.SRIJIKA_FILE_ROOT;
-  ensure(root && isAbsolute(root),503,'Configure a private file directory.');
-  const path=(key:string)=>{
-    ensure(/^[0-9a-f-]{36}$/.test(key));
-    return join(root,key);
-  };
-  return {
-    async write(key:string,bytes:Uint8Array){
-      await mkdir(root,{recursive:true,mode:0o700});
-      await writeFile(path(key),bytes,{flag:'wx',mode:0o600});
-    },
-    read:(key:string)=>readFile(path(key)),
-    delete:(key:string)=>rm(path(key),{force:true})
-  } satisfies ObjectStore;
-}
-let current:ObjectStore|undefined;
-export function useStore(store:ObjectStore){ current=store; }
-export function storage():ObjectStore { return current??local(); }
-`,
-    "metadata.ts": String.raw`import { first } from '../db.ts';
-import { ensure, text } from '../input.ts';
-import type { Context } from '../types.ts';
-export type FileRef={id:string;mime:string;size:number;published:number};
-export type Stored=FileRef & {object_key:string};
-export function id(c:Context){
-  const value=text(c.body,'id');
-  ensure(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(value));
-  return value;
-}
-export async function file(c:Context) {
-  const row=await first<Stored>(c.db,'uploads','id',id(c));
-  ensure(row,404);
-  return row;
-}
-export function decode(c:Context){
-  const encoded=text(c.body,'base64',700000);
-  const bytes=Buffer.from(encoded,'base64');
-  ensure(bytes.length>0 && bytes.length<=524288,413);
-  ensure(bytes.toString('base64')===encoded);
-  const mime=text(c.body,'mime');
-  if(mime==='image/png') ensure(bytes.length>32 && bytes.subarray(0,8).toString('hex')==='89504e470d0a1a0a',415);
-  else {
-    ensure(mime==='text/plain' && !bytes.includes(0) && Buffer.from(bytes.toString('utf8')).equals(bytes),415);
-  }
-  return {bytes,mime};
-}
-`,
-    "write.ts": String.raw`import { randomUUID } from 'node:crypto';
-import { first, put } from '../db.ts';
-import { ensure, requireAccess, owner } from '../input.ts';
-import type { Context } from '../types.ts';
-import { file, decode, type FileRef } from './metadata.ts';
-import { storage } from './store.ts';
-
-export async function write(c:Context,replace=false):Promise<FileRef>{
-  await requireAccess(c,'files.write');
-  const original=replace?await file(c):null;
-  const id=original?.id??randomUUID();
-  ensure(!await first(c.db,'file_links','upload',id),409,'Release file references first.');
-  const {bytes,mime}=decode(c);
-  const published=c.body.published??!!original?.published;
-  ensure(typeof published==='boolean');
-  if(published||original?.published)owner(c);
-  ensure(!published||mime==='image/png',400,'Only PNG images can be public.');
-  const object_key=randomUUID();
-  const store=storage();
-  c.effects.afterRollback(()=>store.delete(object_key));
-  await store.write(object_key,bytes);
-  const data={id,size:bytes.length,mime,published:Number(published)};
-  c.target=await put(c.db,'uploads',{...data,object_key},'id');
-  if(original)c.effects.afterCommit(()=>store.delete(original.object_key));
-  return data;
-}
-`,
-    "index.ts": String.raw`import { first, remove, put } from '../db.ts';
-import { ensure, requireAccess, owner, text } from '../input.ts';
-import type { Routes, Context } from '../types.ts';
-import { file } from './metadata.ts'; import { read } from './read.ts';
-import { write } from './write.ts';
-import { storage } from './store.ts';
-async function link(c:Context,attach:boolean){
-  await requireAccess(c,'files.write');
-  const item=await file(c), reference=text(c.body,'reference');
-  const name=JSON.stringify([item.id,reference]);
-  if(attach)await put(c.db,'file_links',{name,upload:item.id},'name');
-  else await remove(c.db,'file_links','name',name);
-  c.target=item.id;
-  return {attached:attach};
-}
-export const routes:Routes={
- 'POST upload': c=>write(c), 'POST replace':c=>write(c,true),
- 'POST attach':c=>link(c,true), 'POST detach':c=>link(c,false),
- 'POST delete':async c=>{
-   await requireAccess(c,'files.write'); const item=await file(c);
-   if(item.published)owner(c);
-   ensure(!await first(c.db,'file_links','upload',item.id),409,'Release file references first.');
-   await remove(c.db,'uploads','id',item.id); c.target=item.id;
-   c.effects.afterCommit(()=>storage().delete(item.object_key));
-   return {removed:true};
- },
- 'GET content':read
-};
-`,
-    "read.ts": String.raw`import { ensure, requireAccess } from '../input.ts';
-import type { Context } from '../types.ts';
-import { file } from './metadata.ts';
-import { storage } from './store.ts';
-export async function read(c:Context) {
-  const item=await file(c);
-  if(!item.published)await requireAccess(c,'files.read');
-  const bytes=await storage().read(item.object_key);
-  ensure(item.size===bytes.length,503);
-  return new Response(new Uint8Array(bytes),{headers:{
-    'X-Content-Type-Options':'nosniff',
-    'Content-Type':item.mime,
-    'Content-Disposition':item.published?'inline':'attachment'
-  }});
-}
-`
-  }
-};
-
-// packages/developer-engine/src/backend/modules/notifications.ts
-var definition7 = {
-  name: "notifications",
-  version: 1,
-  depends: ["roles"],
-  resources: {
-    notifications: {
-      dedup: unique,
-      recipient: relation("accounts"),
-      message: text,
-      created: text,
-      seen: integer2,
-      delivery: text,
-      attempts: integer2
-    },
-    subscriptions: { account: { ...relation("accounts"), unique: true }, enabled: integer2 }
-  },
-  files: {
-    "queue.ts": String.raw`import {first,put} from '../db.ts';
-import type {DB} from '../types.ts';
-import {ensure} from '../input.ts';
-
-export type Template={type:'status',order:string,status:string};
-export type Notice={id:string;dedup:string;recipient:string;message:string;created:string;seen:number;delivery:string;attempts:number};
-export function render(data:Template){
-  return 'Order '+data.order+' is '+data.status;
-}
-export async function optedIn(db:DB,id:string){
-  const prefs=await first<{enabled:number}>(db,'subscriptions','account',id);
-  return prefs?.enabled!==0;
-}
-export async function enqueue(db:DB,recipient:string,event:string,data:Template){
-  const dedup=JSON.stringify([recipient,event]);
-  const existing=await first<Notice>(db,'notifications','dedup',dedup);
-  const message=render(data);
-  if(existing){ensure(existing.message===message,409);return existing.id;}
-  if(!await optedIn(db,recipient))return null;
-  return put(db,'notifications',{dedup,recipient,message,created:new Date().toISOString(),
-    seen:0,delivery:'queued',attempts:0});
-}
-`,
-    "worker.ts": String.raw`import {first,put,rows} from '../db.ts';
-import {requireAccess,ensure,text} from '../input.ts';
-import type {Context} from '../types.ts';
-import {optedIn,type Notice} from './queue.ts';
-
-export type Provider = (recipient:string,message:string,idempotencyKey:string)=>Promise<void>;
-let provider:Provider|undefined;
-export function useDelivery(send:Provider){provider=send;}
-export async function deliver(c:Context){
-  await requireAccess(c,'notifications.deliver');
-  ensure(provider,503,'Configure a delivery provider first.');
-  const [job]=await rows<Notice>(c.db,'notifications',"WHERE delivery='queued' ORDER BY attempts,created,id LIMIT 1");
-  if(!job)return {state:'idle'};
-  const recipient=await first<{active:number}>(c.db,'accounts','id',job.recipient);
-  if(!recipient?.active||!await optedIn(c.db,job.recipient))job.delivery='skipped';
-  else try{await provider(job.recipient,job.message,job.id);job.delivery='sent';}
-  catch{job.attempts++; if(job.attempts>=3)job.delivery='failed';}
-  c.target=await put(c.db,'notifications',job,'id');
-  return {id:job.id,state:job.delivery,attempts:job.attempts};
-}
-export async function retry(c:Context){
-  await requireAccess(c,'notifications.deliver');
-  const job=await first<Notice>(c.db,'notifications','id',text(c.body,'id'));
-  ensure(job?.delivery==='failed',409);
-  c.target=await put(c.db,'notifications',{...job,delivery:'queued',attempts:0},'id');
-  return {id:job.id};
-}
-`,
-    "index.ts": String.raw`import type {Routes} from '../types.ts';
-import {ensure,text,user,requireAccess} from '../input.ts';
-import {first,put,rows} from '../db.ts';
-import {enqueue,optedIn,type Notice} from './queue.ts';
-import {deliver,retry} from './worker.ts';
-export const routes:Routes={
-  'POST send':async c=>{
-    await requireAccess(c,'notifications.send');
-    const account=await first<{id:string;active:number}>(c.db,'accounts','username',text(c.body,'username'));
-    ensure(account?.active,404);
-    const data={type:'status' as const,order:text(c.body,'order'),status:text(c.body,'status')};
-    const id=await enqueue(c.db,account.id,text(c.body,'event'),data);
-    if(id)c.target=id;return {id};
-  },
-  'GET inbox':async c=>(await rows<Notice>(c.db,'notifications','WHERE recipient=$1 ORDER BY created DESC,id LIMIT 200',[user(c).id]))
-    .map(({id,created,message,seen})=>({id,created,message,seen:!!seen})),
-  'POST read':async c=>{
-    const item=await first<Notice>(c.db,'notifications','id',text(c.body,'id'));
-    ensure(item&&item.recipient===user(c).id,404);
-    if(!item.seen)c.target=await put(c.db,'notifications',{...item,seen:1},'id');return {seen:true};
-  },
-  'GET preferences':async c=>({enabled:await optedIn(c.db,user(c).id)}),
-  'POST preferences':async c=>{
-    const enabled=c.body.enabled;ensure(typeof enabled==='boolean');
-    c.target=await put(c.db,'subscriptions',{account:user(c).id,enabled:Number(enabled)},'account');return {enabled};
-  },
-  'POST deliver':deliver,'POST retry':retry
-};
-`
-  },
-  page: String.raw`'use client';
-import { useEffect,useState } from 'react';
-type Notice={id:string;message:string;created:string;seen:boolean};
-const base='/api/_modules/notifications/';
-export default function Inbox(){
-  const [items,setItems]=useState<Notice[]>([]), [enabled,setEnabled]=useState<boolean>();
-  const [status,setStatus]=useState('Loading…'), [busy,setBusy]=useState(false);
-  async function load(action?:string,body?:object){
-    setBusy(true);
-    try{
-      if(action&&!(await fetch(base+action,{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'application/json'}})).ok)
-        throw new Error();
-      const [inbox,prefs]=await Promise.all([fetch(base+'inbox'),fetch(base+'preferences')]);
-      if(!inbox.ok||!prefs.ok)throw new Error();
-      setItems((await inbox.json()).data);setEnabled((await prefs.json()).data.enabled);setStatus('');
-    }catch{setItems([]);setEnabled(undefined);setStatus('Unable to load inbox. Check your sign-in and retry.');}
-    finally{setBusy(false);}
-  }
-  useEffect(()=>{void load();},[]);
-  return <main><h1>Inbox</h1><p role="status">{status}</p>
-    <button disabled={busy} onClick={()=>load()}>Refresh</button>
-    {enabled!==undefined&&<label><input type="checkbox" disabled={busy} checked={enabled}
-      onChange={e=>{setEnabled(e.target.checked);void load('preferences',{enabled:e.target.checked});}}/>Receive new notifications</label>}
-    {!status&&!items.length&&<p>No notifications yet.</p>}
-    <ul>{items.map(i=><li key={i.id}><time>{i.created}</time> · {i.message}
-      {!i.seen&&<button disabled={busy} onClick={()=>load('read',{id:i.id})}>Mark as read</button>}</li>)}</ul></main>;
-}
-`
-};
-
-// packages/developer-engine/src/backend/modules/reporting.ts
-var definition8 = {
-  name: "reporting",
-  version: 1,
-  depends: ["roles"],
-  resources: {
-    sales: {
-      ticket: unique,
-      department: text,
-      currency: text,
-      category: text,
-      amount: integer2,
-      occurred: text
-    }
-  },
-  files: {
-    "period.ts": String.raw`import { ensure, text } from '../input.ts';
-import type { Row } from '../types.ts';
-export const day=86400000;
-export function date(s:string){
-  const time=Date.parse(s+'T00:00:00Z');
-  ensure(/^\d{4}-\d\d-\d\d$/.test(s) && Number.isFinite(time) && new Date(time).toISOString().slice(0,10)===s);
-  return time;
-}
-export function period(body:Row){
-  const start=date(text(body,'start')),end=date(text(body,'end'));
-  ensure(end>=start && end-start<366*day);
-  const days=Array.from({length:(end-start)/day+1},(_,i)=>new Date(start+i*day).toISOString().slice(0,10));
-  const zone=text(body,'zone');
-  ensure(validZone(zone),400,'Unknown time zone.');
-  const formatter=new Intl.DateTimeFormat('sv-SE',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'});
-  return {days,start,end,label:(t:string)=>formatter.format(new Date(t))};
-}
-function validZone(name:string){
-  try { new Intl.DateTimeFormat('en',{timeZone:name}); return true; }catch{return false;}
-}
-`,
-    "data.ts": String.raw`import type {Context,Row} from '../types.ts';
-import {ensure,text,number,requireAccess} from '../input.ts';
-import {first,put} from '../db.ts';
-import {date} from './period.ts';
-export type Entry={id:string;ticket:string;department:string;currency:string;category:string;amount:number;occurred:string};
-export function currency(body:Row){
-  const code=text(body,'currency');ensure(/^[A-Z]{3}$/.test(code));return code;
-}
-export async function post(c:Context) {
-  const department=text(c.body,'department');
-  await requireAccess(c,'reports.write',department);
-  const ticket=text(c.body,'ticket');
-  const category=text(c.body,'category');
-  ensure(/^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u.test(category));
-  const amount=number(c.body,'amount',-2147483648);
-  const value=text(c.body,'occurred');
-  ensure(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,3})?Z$/.test(value)&&Number.isFinite(Date.parse(value)));
-  date(value.slice(0,10));
-  const occurred=new Date(value).toISOString();
-  ensure(!await first(c.db,'sales','ticket',ticket),409);
-  c.target=await put(c.db,'sales',{ticket,department,category,amount,occurred,currency:currency(c.body)});
-  return {id:c.target};
-}
-`,
-    "summary.ts": String.raw`import type { Context } from '../types.ts';
-import { ensure, text, requireAccess } from '../input.ts';
-import { rows } from '../db.ts';
-import { currency, type Entry } from './data.ts';
-import { day, period } from './period.ts';
-export type Total={label:string;currency:string;amount:string;count:number};
-
-export async function summary(c:Context){
-  const department=text(c.body,'department');
-  await requireAccess(c,'reports.read',department);
-  const code=currency(c.body), group=c.body.group??'day';
-  ensure(group==='day'||group==='category');
-  const {days,start,end,label}=period(c.body);
-  const sql='WHERE department=$1 AND currency=$2 AND occurred>=$3 AND occurred<$4 ORDER BY occurred,id LIMIT 50001';
-  const found=await rows<Entry>(c.db,'sales',sql,[department,code,new Date(start-day).toISOString(),new Date(end+2*day).toISOString()]);
-  ensure(found.length<=50000,400,'Choose a smaller period.');
-  const keys=new Set(days);
-  const entries=found.filter(row=>keys.has(label(row.occurred))&&(c.body.category===undefined||row.category===c.body.category));
-  const totals=new Map<string,Total>();
-  const blank=(label:string)=>({label,currency:code,amount:'0',count:0});
-  if(group==='day')for(const key of days)totals.set(key,blank(key));
-  for(const row of entries){
-    const key=group==='day'?label(row.occurred):row.category;
-    const item=totals.get(key)??blank(key);
-    item.amount=String(BigInt(item.amount)+BigInt(row.amount)); item.count++; totals.set(key,item);
-  }
-  return {entries,totals:[...totals.values()]};
-}
-`,
-    "index.ts": String.raw`import { ensure } from '../input.ts';
-import type { Routes, Context } from '../types.ts';
-import { post } from './data.ts';
-import { summary } from './summary.ts';
-async function query(c:Context,kind:'totals'|'entries'|'csv'){
-  const fields=['department','currency','start','end','zone','group','category','limit','offset'];
-  ensure(Object.keys(c.body).every(k=>fields.includes(k)));
-  const limit=Number(c.body.limit??50),offset=Number(c.body.offset??0);
-  ensure(Number.isSafeInteger(limit)&&limit>=1&&limit<=200&&Number.isSafeInteger(offset)&&offset>=0);
-  const result=await summary(c);
-  if(kind==='csv'){
-    const lines=['label,currency,amount,count',...result.totals.map(t=>[t.label,t.currency,t.amount,t.count].join(','))];
-    return new Response(lines.join('\r\n')+'\r\n',{headers:{
-      'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="sales.csv"'
-    }});
-  }
-  const data=result[kind];
-  return {rows:data.slice(offset,offset+limit),total:data.length};
-}
-export const routes:Routes={
- 'POST entry':post,
- 'GET summary':c=>query(c,'totals'),
- 'GET entries':c=>query(c,'entries'),
- 'GET export':c=>query(c,'csv')
-};
-`,
-    "decode.ts": String.raw`import type {Total} from './summary.ts';
-function row(value:unknown):value is Record<string,unknown>{
-  return !!value&&typeof value==='object'&&!Array.isArray(value);
-}
-export function decodeTotals(value:unknown): {rows:Total[];total:number} {
-  if(!row(value)||!row(value.data)||!Array.isArray(value.data.rows)||
-     !Number.isSafeInteger(value.data.total)||Number(value.data.total)<value.data.rows.length)
-    throw new TypeError('Expected a report page.');
-  const rows=value.data.rows.map((v:unknown):Total=>{
-    if(!row(v)||typeof v.label!=='string'||typeof v.currency!=='string'||
-       !/^[A-Z]{3}$/.test(v.currency)||typeof v.amount!=='string'||!/^[-]?\d+$/.test(v.amount)||
-       !Number.isSafeInteger(v.count)||Number(v.count)<0)throw new TypeError('Expected a report row.');
-    return {label:v.label,currency:v.currency,amount:v.amount,count:Number(v.count)};
-  });
-  return {rows,total:Number(value.data.total)};
-}
-`
-  },
-  page: String.raw`'use client';
-import {useState,type FormEvent} from 'react';
-type Total={label:string;currency:string;amount:string;count:number};
-export default function Daily(){
-  const [totals,setTotals]=useState<Total[]>([]);
-  const [status,message]=useState('');
-  async function submit(e:FormEvent<HTMLFormElement>){
-    e.preventDefault();
-    const params=new URLSearchParams();
-    new FormData(e.currentTarget).forEach((v,k)=>params.set(k,String(v)));
-    const r=await fetch('/api/_modules/reporting/summary?'+params);
-    if(!r.ok){message('Check the period and access.');setTotals([]);return;}
-    const result=await r.json();
-    setTotals(result.data.rows); message('Showing '+result.data.rows.length+' of '+result.data.total+' days');
-  }
-  const max=Math.max(1,...totals.map(t=>Math.abs(Number(t.amount))));
-  return <main><h1>Daily sales in minor units</h1><form onSubmit={submit}>
-    <label>Department <input required name="department"/></label>
-    <label>Currency <input name="currency" defaultValue="INR"/></label>
-    <label>Time zone <input name="zone" defaultValue="Asia/Kolkata"/></label>
-    <label>First day <input type="date" name="start" required/></label>
-    <label>Last day <input type="date" name="end" required/></label>
-    <button>Run report</button></form><p role="status">{status}</p>
-    <ol>{totals.map(t=><li key={t.label}>{t.label} <meter aria-label="Magnitude" value={Math.abs(Number(t.amount))} max={max}/> {t.amount} {t.currency}</li>)}</ol>
-  </main>;
-}
-`
-};
-
-// packages/developer-engine/src/backend/modules/inventory.ts
-var definition9 = {
-  name: "inventory",
-  version: 1,
-  depends: ["roles"],
-  resources: {
-    stock_units: { name: unique, places: integer2 },
-    stock_locations: { name: unique },
-    stock_items: {
-      sku: unique,
-      unit: { ...text, references: "stock_units.name" },
-      minimum: integer2
-    },
-    stock_moves: {
-      ticket: unique,
-      actor: text,
-      sku: { ...text, references: "stock_items.sku" },
-      kind: text,
-      location: { ...text, references: "stock_locations.name" },
-      other: { ...text, required: false, references: "stock_locations.name" },
-      amount: integer2,
-      original: { ...unique, required: false },
-      details: text,
-      created: text
-    }
-  },
-  files: {
-    "units.ts": String.raw`import {ensure} from '../input.ts';
-export function quantity(value:unknown,places:number){
-  ensure(typeof value==='string' && value.length<=24 && /^(0|[1-9]\d*)(\.\d+)?$/.test(value));
-  const [whole,fraction='']=value.split('.');
-  ensure(fraction.length<=places,400,'Quantity exceeds unit precision.');
-  const amount=Number(whole+fraction.padEnd(places,'0'));
-  ensure(Number.isSafeInteger(amount)&&amount<=2147483647);
-  return amount;
-}
-export function display(amount:number,places:number){
-  const value=Math.abs(amount).toString().padStart(places+1,'0');
-  const sign=amount<0?'-':'';
-  return sign+(places?value.slice(0,-places)+'.'+value.slice(-places):value);
-}
-`,
-    "catalog.ts": String.raw`import { first, put } from '../db.ts';
-import { ensure, number, text, owner } from '../input.ts';
-import type {Context,DB} from '../types.ts';
-import {quantity} from './units.ts';
-export type Item={sku:string;unit:string;minimum:number};
-export async function precision(db:DB,name:string){
-  const unit=await first<{places:number}>(db,'stock_units','name',name);
-  ensure(unit,404,'Unknown unit.');return unit.places;
-}
-export async function item(db:DB,sku:string){
-  const row=await first<Item>(db,'stock_items','sku',sku);
-  ensure(row,404,'Unknown SKU.');
-  return {...row,places:await precision(db,row.unit)};
-}
-export async function create(c:Context,kind:'item'|'unit'|'location'){
-  owner(c);
-  const table='stock_'+kind+'s';
-  const key=kind==='item'?'sku':'name', name=text(c.body,key);
-  ensure(!await first(c.db,table,key,name),409,'Already registered.');
-  const data:Record<string,unknown>={[key]:name};
-  if(kind==='unit')data.places=number(c.body,'places',0,6);
-  if(kind==='item'){
-    const unit=text(c.body,'unit');data.unit=unit;
-    data.minimum=quantity(c.body.minimum??'0',await precision(c.db,unit));
-  }
-  c.target=await put(c.db,table,data);return {id:c.target,...data};
-}
-`,
-    "balance.ts": String.raw`import { rows, first } from '../db.ts';
-import { ensure,requireAccess } from '../input.ts';
-import type { DB,Context } from '../types.ts';
-export type Move={id:string;ticket:string;sku:string;actor:string;kind:string;location:string;other:string|null;
-  amount:number;original:string|null;created:string;details:string};
-export type Balance={sku:string;location:string;quantity:string;unit:string;low:boolean};
-export interface LowStock {ticket:string;sku:string;location:string;remaining:number}
-type Listener=(db:DB,event:LowStock)=>Promise<void>;
-let listener:Listener|undefined;
-export function onLowStock(callback:Listener){listener=callback;}
-export async function emit(db:DB,event:LowStock){await listener?.(db,event);}
-export async function access(c:Context,location:string,write:boolean){
-  const actor=await requireAccess(c,write?'inventory.write':'inventory.read',location);
-  ensure(await first(c.db,'stock_locations','name',location),404,'Unknown location.');
-  return actor.id;
-}
-export async function ledger(db:DB,sku:string,location:string){
-  const sql='WHERE sku=$1 AND (location=$2 OR other=$2) ORDER BY created,id';
-  return rows<Move>(db,'stock_moves',sql,[sku,location]);
-}
-export async function balance(db:DB,sku:string,location:string){
-  const moves=await ledger(db,sku,location);
-  return moves.reduce((sum,m)=>sum+(m.location===location?m.amount:-m.amount),0);
-}
-`,
-    "intent.ts": String.raw`import { first } from '../db.ts';
-import { ensure,text } from '../input.ts';
-import type { Context } from '../types.ts';
-import { quantity } from './units.ts';
-import {access,balance,type Move} from './balance.ts';
-import {item} from './catalog.ts';
-export type Kind='receipt'|'consume'|'count'|'transfer'|'reverse';
-export async function intent(c:Context,kind:Kind){
-  const ticket=text(c.body,'ticket');
-  const original=kind==='reverse'?text(c.body,'original'):null;
-  const prior=original?await first<Move>(c.db,'stock_moves','ticket',original):undefined;
-  ensure(!original||prior&&prior.kind!=='reverse',409,'Invalid reversal.');
-  const sku=prior?.sku??text(c.body,'sku');
-  const location=prior?.location??text(c.body,'location');
-  const other=prior?.other??(kind==='transfer'?text(c.body,'other'):null);
-  const actor=await access(c,location,true);
-  ensure(location!==other);
-  if(other)await access(c,other,true);
-  const product=await item(c.db,sku);
-  const amount=prior?-prior.amount:quantity(c.body.quantity,product.places);
-  ensure(prior||kind==='count'||amount>0);
-  const details=JSON.stringify([kind,actor,sku,location,other,amount,original]);
-  const current=await balance(c.db,sku,location);
-  const delta=kind==='count'?amount-current:['consume','transfer'].includes(kind)?-amount:amount;
-  return {product,current,row:{ticket,actor,kind,sku,location,other,amount:delta,original,details,created:new Date().toISOString()}};
-}
-`,
-    "write.ts": String.raw`import type { Context } from '../types.ts';
-import {first,put} from '../db.ts';
-import {ensure} from '../input.ts';
-import {intent,type Kind} from './intent.ts';
-import {balance,emit,type Move} from './balance.ts';
-export async function write(c:Context,kind:Kind){
-  const {product,current,row}=await intent(c,kind);
-  const {ticket,location,other,amount,sku,original}=row;
-  const previous=await first<Move>(c.db,'stock_moves','ticket',ticket);
-  if(previous){ensure(previous.details===row.details,409,'Ticket conflict.');return {id:previous.id};}
-  ensure(!original||!await first(c.db,'stock_moves','original',original),409,'Already reversed.');
-  const check=(n:number)=>ensure(n>=0&&n<=2147483647,409,'Insufficient stock or balance overflow.');
-  check(current+amount);
-  const target=other?await balance(c.db,sku,other):0;
-  if(other)check(target-amount);
-  c.target=await put(c.db,'stock_moves',row);
-  const low=async (place:string,before:number,remaining:number)=>{
-    if(before>product.minimum&&remaining<=product.minimum)
-      await emit(c.db,{ticket,sku,location:place,remaining});
-  };
-  await low(location,current,current+amount);
-  if(other)await low(other,target,target-amount);
-  return {id:c.target};
-}
-`,
-    "index.ts": String.raw`import { text } from '../input.ts';
-import type { Routes,Context } from '../types.ts';
-import { create, item } from './catalog.ts';
-import { write } from './write.ts';
-import { access,balance,ledger,type Balance } from './balance.ts';
-import { display } from './units.ts';
-async function read(c:Context,detail=false){
-  const sku=text(c.body,'sku'),location=text(c.body,'location');
-  await access(c,location,false);
-  const product=await item(c.db,sku);
-  const format=(amount:number)=>display(amount,product.places);
-  if(detail)return (await ledger(c.db,sku,location)).map(m=>({
-    ticket:m.ticket,kind:m.kind,original:m.original,created:m.created,
-    delta:format(m.location===location?m.amount:-m.amount)
-  }));
-  const amount=await balance(c.db,sku,location);
-  return {sku,location,quantity:format(amount),unit:product.unit,low:amount<=product.minimum} satisfies Balance;
-}
-export const routes:Routes={
- 'POST unit':c=>create(c,'unit'), 'POST item':c=>create(c,'item'), 'POST location':c=>create(c,'location'),
- 'POST receipt':c=>write(c,'receipt'),'POST consume':c=>write(c,'consume'),
- 'POST transfer':c=>write(c,'transfer'),'POST count':c=>write(c,'count'),
- 'POST reverse':c=>write(c,'reverse'),
- 'GET balance':c=>read(c),'GET ledger':c=>read(c,true)
-};
-`
-  }
-};
-
-// packages/developer-engine/src/backend/modules/catalog.ts
-var catalog = [definition2, definition3, definition4, definition5, definition6, definition7, definition8, definition9];
-
-// packages/developer-engine/src/backend/modules/index.ts
-var moduleNames = [
-  "auth",
-  "roles",
-  "audit",
-  "settings",
-  "file-upload",
-  "notifications",
-  "reporting",
-  "inventory"
-];
-function planModules(root, name2, options = {}) {
-  return planInstall(root, name2, options, catalog);
 }
 
 // packages/mcp-server/src/backend-tools.ts
@@ -274509,7 +275678,7 @@ function createSrijikaMcpServer(options = {}) {
     async (input) => {
       try {
         const result = await codeProject.scaffold(input, true);
-        const planId = randomUUID5();
+        const planId = randomUUID6();
         if (plannedStructures.size >= 32)
           plannedStructures.delete(plannedStructures.keys().next().value);
         plannedStructures.set(planId, input);

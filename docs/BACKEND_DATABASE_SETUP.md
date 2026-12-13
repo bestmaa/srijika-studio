@@ -2,6 +2,8 @@
 
 PGlite runs embedded PostgreSQL in the API process and persists data in a project directory. Start here if you have Node.js and no database server. Choose PostgreSQL if your team already shares a database or your deployment needs multiple server processes. SQLite is also available when development requires a persistent SQLite file. The three drivers use the same resource declarations.
 
+The examples below create an API-only workspace with sample token bindings. To add browser-based sign-in, append `--apps admin` to the **workspace create** command. Review the extra account, role and activity tables in the migration. After applying it, use [first-owner setup](BACKEND_ADMIN.md) instead of the sample token instructions.
+
 ## Start locally with SQLite
 
 Use the supported Node.js 22.23.4 or newer runtime. From the directory that will contain the new project, run these commands:
@@ -44,7 +46,7 @@ npx @srijika/cli backend migrate apply shop/apps/api
 npx @srijika/cli backend migrate inspect shop/apps/api
 ```
 
-Set `DATABASE_URL` for the API process as well. Give the starter distinct `ORDERS_READ_TOKEN` and `ORDERS_EDIT_TOKEN` values, then start it with `npx @srijika/cli backend serve shop/apps/api --port 3000`. From another terminal with the same read token, check `curl -fsS -H "Authorization: Bearer $ORDERS_READ_TOKEN" 'http://127.0.0.1:3000/api/orders?limit=1'`.
+Set `DATABASE_URL` for the API process as well. Give the API-only starter distinct `ORDERS_READ_TOKEN` and `ORDERS_EDIT_TOKEN` values, then start it with `npx @srijika/cli backend serve shop/apps/api --port 3000`. From another terminal with the same read token, check `curl -fsS -H "Authorization: Bearer $ORDERS_READ_TOKEN" 'http://127.0.0.1:3000/api/orders?limit=1'`.
 
 ## Use separate PostgreSQL roles
 
@@ -58,8 +60,20 @@ export MIGRATION_DATABASE_URL='postgresql://shop_migrator:PASSWORD@HOST:5432/sho
 After `migrate apply` or a successful `promote`, connect as the migration owner with `psql "$MIGRATION_DATABASE_URL"` and grant the starter's declared operations access to its Orders table:
 
 ```sql
-GRANT USAGE ON SCHEMA srijika_data TO shop_app;
+GRANT USAGE ON SCHEMA srijika_data, srijika_meta TO shop_app;
+GRANT SELECT ON TABLE srijika_meta.migrations TO shop_app;
 GRANT SELECT, INSERT, UPDATE ON TABLE srijika_data.orders TO shop_app;
+```
+
+For the built-in admin, grant the runtime role access to the additional tables in your reviewed migration. The role needs to read the account and permission assignments, write sessions and grant changes, and record activity.
+
+```sql
+GRANT SELECT, INSERT, UPDATE ON TABLE
+  srijika_data.accounts, srijika_data.departments, srijika_data.roles TO shop_app;
+GRANT SELECT, INSERT, DELETE ON TABLE
+  srijika_data.sessions, srijika_data.memberships, srijika_data.permissions,
+  srijika_data.activity TO shop_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE srijika_data.recoverykeys TO shop_app;
 ```
 
 When you enable delete, add the corresponding `DELETE` privilege. Grant access to new tables as you introduce them. Keep migration credentials in the migration job. The running API uses its application login.
@@ -122,5 +136,7 @@ npx @srijika/cli backend migrate inspect shop/apps/api
 4. Expect the same applied versions and an empty pending list. Grant the runtime permissions above if using separate roles. Deploy the updated selection and runtime URL together, restart the API and read a known record by its original ID. The original local directory is retained.
 
 An occupied target is rejected before restore. A failed SQL restore rolls back its transaction and leaves the local selection in place. If PostgreSQL committed but the configuration write failed, verify the destination and set the driver to `postgres` in the selection file. An interrupted connection around commit can leave the result uncertain. Inspect the destination before retrying. Once new writes land on the server, the retained local copy represents the earlier cutover point.
+
+Built-in accounts are stored in the same database. Include their tables in your backup and access checks. A transferred installation with existing accounts must still show the sign-in form. If it asks you to create an owner, stop and verify the selected database and restored rows before entering any credentials.
 
 The PGlite transfer loads a logical SQL dump into memory. For a large database, provision memory for the dump and test the transfer on the intended PostgreSQL version. Project-owned extensions and objects outside the two managed schemas require separate deployment. See the [PGlite filesystem](https://pglite.dev/docs/filesystems) and [SQL dump](https://pglite.dev/docs/pglite-tools) references.
