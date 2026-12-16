@@ -234,6 +234,7 @@ export type {
   ImportTarget,
   SourceFacts,
 } from './backend/analyzer.js';
+export { inspectBackendArchitecture } from './backend/architecture-only.js';
 export { analyzeBackendSources } from './backend/ownership.js';
 export {
   typescriptAnalyzer,

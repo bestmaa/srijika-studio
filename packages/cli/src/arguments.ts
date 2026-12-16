@@ -28,6 +28,7 @@ const BOOLEAN_OPTIONS = new Set([
   'graph',
   'schema',
   'locations',
+  'architecture-only',
   'check-js',
   'bundle',
   'code',

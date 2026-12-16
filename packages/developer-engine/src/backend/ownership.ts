@@ -34,13 +34,15 @@ function checkImport(
   ref: BackendImport,
   entries: readonly string[],
   shared: SharedDependencies,
+  rootEntries: ReadonlySet<string>,
 ) {
   const { target } = ref;
   if (target.kind === 'external') return;
   const candidates = target.kind === 'local' ? [target.path] : target.candidates;
   for (const candidate of candidates) {
     const to = owner(candidate);
-    if (!inSource(candidate) || !canImport(from, to))
+    const entry = !ref.location.file.includes('/') && rootEntries.has(candidate);
+    if ((!inSource(candidate) && !entry) || !canImport(from, to))
       return 'Import crosses a private owner or source root.';
     if (to.kind !== 'shared' || (from.kind === 'shared' && from.name === to.name)) continue;
     if (candidate !== to.root && !entries.some((file) => candidate === to.root + '/' + file))
@@ -56,6 +58,7 @@ function checkImport(
 export function analyzeBackendSources<T>(
   inputs: readonly BackendSource[],
   analyzer: BackendAnalyzer<T>,
+  options: { includeRootEntries?: boolean } = {},
 ) {
   const files = new Map<string, SourceFacts<T> & { owner: Owner }>();
   const shared: SharedDependencies = new Map();
@@ -64,6 +67,14 @@ export function analyzeBackendSources<T>(
   const generated: string[] = [];
   const ordered = [...inputs].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
   const paths = new Set(ordered.map((input) => input.path).filter(inSource));
+  const rootEntries = new Set<string>();
+  if (options.includeRootEntries) {
+    for (const { path } of inputs) {
+      if (!path || path === '.' || path === '..' || /[/\\:]/u.test(path)) continue;
+      rootEntries.add(path);
+      paths.add(path);
+    }
+  }
   for (const input of ordered) {
     const path = input.path;
     if (
@@ -74,7 +85,7 @@ export function analyzeBackendSources<T>(
       generated.push(path);
       continue;
     }
-    if (!inSource(path)) {
+    if (!paths.has(path)) {
       diagnostics.push({
         file: path,
         line: 1,
@@ -106,7 +117,7 @@ export function analyzeBackendSources<T>(
       });
     for (const ref of facts.imports) {
       if (ref.target.kind === 'unresolved' || ref.target.kind === 'ambiguous') unresolved.push(ref);
-      const message = checkImport(from, ref, analyzer.publicEntries, shared);
+      const message = checkImport(from, ref, analyzer.publicEntries, shared, rootEntries);
       if (message) diagnostics.push({ ...ref.location, code: 'backend/import', message });
     }
   }

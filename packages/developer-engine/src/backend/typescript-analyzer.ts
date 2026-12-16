@@ -45,7 +45,17 @@ export function typescriptAnalyzer(
   const resolve = typeScriptResolver(options);
   return {
     language: 'typescript',
-    publicEntries: ['index', 'index.ts', 'index.js'],
+    publicEntries: [
+      'index',
+      'index.ts',
+      'index.js',
+      'index.mts',
+      'index.mjs',
+      'index.cts',
+      'index.cjs',
+      'index.tsx',
+      'index.jsx',
+    ],
     analyze({ path, source }, paths) {
       const tree = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
       const diagnostics = syntaxDiagnostics(tree);

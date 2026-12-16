@@ -24,6 +24,7 @@ import {
   checkServiceWorkspace,
   verifyBackendSetup,
   inspectBackend,
+  inspectBackendArchitecture,
   inspectBackendIR,
   serializeBackendIR,
   backendIRSchema,
@@ -112,7 +113,7 @@ Usage:
   srijika backend serve [directory] [--port 3000]
   srijika backend init [directory] [--database pglite|postgres|sqlite]
   srijika backend promote [directory]
-  srijika backend check [directory] [--json]
+  srijika backend check [directory] [--architecture-only] [--json]
   srijika backend ir [directory] [--locations]
   srijika backend ir --schema
   srijika backend migrate <inspect|plan|apply> [directory] [--rename orders.old=new] [--dry-run]
@@ -1381,10 +1382,21 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
         console.log(JSON.stringify(output, null, 2));
         return 0;
       }
-      assertKnownOptions(parsed, ['json']);
+      assertKnownOptions(parsed, ['architecture-only', 'json']);
       const [operation, root = process.cwd()] = parsed.positionals;
       if (operation !== 'check' || parsed.positionals.length > 2) {
-        throw new Error('Expected backend check [directory] [--json].');
+        throw new Error('Expected backend check [directory] [--architecture-only] [--json].');
+      }
+      if (booleanOption(parsed, 'architecture-only')) {
+        const report = await inspectBackendArchitecture(root);
+        if (booleanOption(parsed, 'json')) console.log(JSON.stringify(report, null, 2));
+        else {
+          console.log(
+            `Architecture only · Files checked: ${report.files.length} · Dependencies: ${report.dependencies.length}`,
+          );
+          reportBackendDiagnostics(report.diagnostics);
+        }
+        return report.diagnostics.length ? 1 : 0;
       }
       const result = await inspectBackend(root);
       if (booleanOption(parsed, 'json')) console.log(JSON.stringify(result, null, 2));

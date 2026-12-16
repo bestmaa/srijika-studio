@@ -8,6 +8,8 @@ type Aliases = Readonly<Record<string, readonly string[]>>;
 export interface TypeScriptAnalysisOptions {
   baseUrl?: string;
   paths?: Aliases;
+  // Undefined means external, null allows a TS-only #alias, [] marks an unsupported local package.
+  packageTargets?: (specifier: string) => readonly string[] | null | undefined;
 }
 
 function object(value: unknown): value is Record<string, unknown> {
@@ -17,32 +19,40 @@ function object(value: unknown): value is Record<string, unknown> {
 // Read only the local options. Never resolve extends, project references or installed packages.
 export async function readTypeScriptOptions(
   fs: SrijikaProjectFileSystem,
+  mode: 'backend' | 'architecture' = 'backend',
 ): Promise<TypeScriptAnalysisOptions> {
-  const file = 'tsconfig.json';
-  if (!(await fs.isRegularFile(file))) return {};
+  let file = 'tsconfig.json';
+  if (!(await fs.isRegularFile(file))) {
+    if (mode !== 'architecture' || !(await fs.isRegularFile('jsconfig.json'))) return {};
+    file = 'jsconfig.json';
+  }
   const { source } = await fs.readText(file, 256 * 1024);
   const parsed = ts.parseConfigFileTextToJson(file, source);
   const config: unknown = parsed.config;
-  if (parsed.error || !object(config)) throw new Error('Expected a JSONC object in tsconfig.json.');
+  if (parsed.error || !object(config)) throw new Error('Expected a JSONC object in ' + file + '.');
+  if (mode === 'architecture' && Object.hasOwn(config, 'extends'))
+    throw new Error(
+      'Inherited settings via extends are unsupported. Declare aliases directly in ' + file + '.',
+    );
   const options = config['compilerOptions'];
   if (options === undefined) return {};
-  if (!object(options)) throw new Error('Expected tsconfig.json compilerOptions to be an object.');
+  if (!object(options)) throw new Error('Expected ' + file + ' compilerOptions to be an object.');
   const baseUrl = options['baseUrl'];
   if (baseUrl !== undefined && typeof baseUrl !== 'string')
-    throw new Error('Expected tsconfig.json compilerOptions.baseUrl to be a string.');
+    throw new Error('Expected ' + file + ' compilerOptions.baseUrl to be a string.');
   const paths = options['paths'];
-  if (paths !== undefined) checkPaths(paths);
+  if (paths !== undefined) checkPaths(paths, file);
   return {
     ...(baseUrl !== undefined && { baseUrl }),
     ...(paths !== undefined && { paths }),
   };
 }
 
-function checkPaths(paths: unknown): asserts paths is Aliases {
+function checkPaths(paths: unknown, file: string): asserts paths is Aliases {
   if (!object(paths))
-    throw new Error('Expected tsconfig.json compilerOptions.paths to be an object.');
+    throw new Error('Expected ' + file + ' compilerOptions.paths to be an object.');
   const entries = Object.entries(paths);
-  if (entries.length > 256) throw new Error('Too many path aliases in tsconfig.json.');
+  if (entries.length > 256) throw new Error('Too many path aliases in ' + file + '.');
   const valid = (value: unknown) =>
     typeof value === 'string' &&
     value.length > 0 &&
@@ -56,7 +66,7 @@ function checkPaths(paths: unknown): asserts paths is Aliases {
       targets.length > 64 ||
       !targets.every(valid)
     )
-      throw new Error('Invalid path alias in tsconfig.json: ' + pattern);
+      throw new Error('Invalid path alias in ' + file + ': ' + pattern);
   }
 }
 
@@ -82,14 +92,24 @@ function normalize(base: string, name: string) {
   return posix.normalize(outside ? '/' + combined : combined).replace(/\/$/u, '') || '/';
 }
 
-function localTargets(candidates: string[], paths: ReadonlySet<string>): ImportTarget {
+const extensions = ['.ts', '.js', '.mts', '.mjs', '.cts', '.cjs', '.tsx', '.jsx'];
+
+function sourceCandidates(path: string) {
+  const extension = posix.extname(path);
+  const stem = path.slice(0, -extension.length);
+  if (extension === '.js') return [path, stem + '.ts', stem + '.tsx', stem + '.jsx'];
+  if (extension === '.mjs') return [path, stem + '.mts'];
+  if (extension === '.cjs') return [path, stem + '.cts'];
+  if (extension === '.jsx') return [path, stem + '.tsx'];
+  if (extensions.includes(extension)) return [path];
+  return [path, ...extensions.flatMap((ext) => [path + ext, path + '/index' + ext])];
+}
+
+function localTargets(candidates: readonly string[], paths: ReadonlySet<string>): ImportTarget {
   const matches = new Set<string>();
   const missing = new Set<string>();
   for (const path of candidates) {
-    const choices = [path];
-    if (path.endsWith('.js')) choices.push(path.slice(0, -3) + '.ts');
-    else if (!/\.[cm]?[jt]sx?$/u.test(path)) choices.push(path + '.ts', path + '/index.ts');
-    const found = choices.filter((choice) => paths.has(choice));
+    const found = sourceCandidates(path).filter((choice) => paths.has(choice));
     if (!found.length) missing.add(path);
     for (const choice of found) matches.add(choice);
   }
@@ -116,6 +136,8 @@ export function typeScriptResolver(options: TypeScriptAnalysisOptions) {
     const name = specifier.replaceAll('\\', '/');
     if (name.startsWith('.') || absolute.test(name))
       return localTargets([normalize(posix.dirname(file), modulePath(name))], paths);
+    const packages = options.packageTargets?.(name);
+    const candidates: string[] = [];
     for (const { prefix, suffix, targets } of aliases) {
       if (
         suffix === undefined
@@ -126,20 +148,18 @@ export function typeScriptResolver(options: TypeScriptAnalysisOptions) {
       )
         continue;
       const capture = name.slice(prefix.length, name.length - (suffix?.length ?? 0));
-      return localTargets(
-        targets.map((target) =>
-          normalize(
-            base,
-            target.replace('*', () => capture),
-          ),
-        ),
-        paths,
-      );
+      for (const target of targets)
+        candidates.push(normalize(base, modulePath(target.replace('*', () => capture))));
+      break;
     }
-    if (options.baseUrl !== undefined) {
-      const resolved = localTargets([normalize(base, name)], paths);
-      if (resolved.kind !== 'unresolved') return resolved;
+    if (packages?.length === 0) return { kind: 'unresolved', candidates };
+    if (options.baseUrl !== undefined && !candidates.length) {
+      const baseTarget = normalize(base, name);
+      if (sourceCandidates(baseTarget).some((choice) => paths.has(choice)))
+        candidates.push(baseTarget);
     }
+    if (packages) candidates.push(...packages);
+    if (candidates.length || packages === null) return localTargets(candidates, paths);
     if (name.startsWith('src/')) return localTargets([normalize('.', name)], paths);
     return { kind: 'external' };
   };

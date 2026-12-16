@@ -6,6 +6,10 @@ The Srijika CLI is the fast, scriptable adapter for the same Feature â†’ Slot â†
 
 These guides cover 0.11.0 and upgrading from 0.9.1. Check the local CLI help before adopting a new workflow.
 
+## Check an existing backend
+
+Run `srijika backend check [directory] --architecture-only [--json]` to check JavaScript or TypeScript ownership, dependencies and the 28-line limit offline. Keep your own server and libraries. See the [adoption guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ARCHITECTURE_ONLY.md) for package aliases and mixed workspaces.
+
 ## Create an API
 
 ```sh
