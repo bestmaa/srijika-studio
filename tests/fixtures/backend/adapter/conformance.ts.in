@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { createExampleSubject, runAdapterConformance, type AdapterSubject } from '@srijika/cli/adapter-test';
+
+const example = await runAdapterConformance(createExampleSubject());
+assert.equal(example.contractVersion, 1);
+assert.equal(example.ok, true);
+assert.equal(example.cases.find(({ id }) => id === 'cache')?.status, 'unsupported');
+
+const required = await runAdapterConformance(createExampleSubject(), { required: ['cache'] });
+assert.equal(required.ok, false);
+assert.equal(required.cases.find(({ id }) => id === 'cache')?.status, 'failed');
+
+// Simulate a faulty host that assigns anonymous writes to the first authorized writer.
+const host = createExampleSubject();
+let writer: string | null = null;
+let replayStatus: number | undefined;
+const broken: AdapterSubject = {
+  adapter: host.adapter,
+  async request(request) {
+    const reuse = request.method === 'POST' && !request.headers.has('authorization') && writer;
+    if (reuse) request.headers.set('authorization', reuse);
+    const response = await host.request(request);
+    if (reuse) replayStatus = response.status;
+    else if (response.status === 201) writer = request.headers.get('authorization');
+    return response;
+  },
+};
+const rejected = await runAdapterConformance(broken);
+assert.equal(replayStatus, 201);
+assert.equal(rejected.ok, false);
+assert.equal(rejected.cases.find(({ id }) => id === 'routing')?.status, 'passed');
+assert.equal(rejected.cases.find(({ id }) => id === 'denied-operation')?.status, 'failed');
