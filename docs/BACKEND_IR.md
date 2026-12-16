@@ -51,6 +51,8 @@ In the repository, [`parseBackendIR`](../packages/developer-engine/src/backend/i
 
 Keep endpoint URLs, executable paths, credentials, framework annotations, driver types and sync or async execution choices in the host. Changing the HTTP host alone preserves route, policy and migration metadata.
 
+The [adapter contract](BACKEND_ADAPTERS.md) has its own version and optional capability list. Match the IR's named requirements to the host first. An adapter's capability list alone cannot establish that every policy or action is bound.
+
 ## Generate a route index
 
 Run this small example in the same shell after producing `backend.json`. It prints one line per operation and leaves source files untouched. The example assumes the document came from a successful local compilation. A reader accepting outside input should also validate the schema, references and required capabilities.

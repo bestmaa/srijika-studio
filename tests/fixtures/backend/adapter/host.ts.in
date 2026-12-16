@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import type { RuntimeBindings } from '@srijika/cli/backend';
+import { adapterVersion, startBackendAdapter, type AdapterContext, type BackendAdapter } from '@srijika/cli/adapter';
+import { verify } from './verify.ts';
+
+const authorization = 'Bearer ' + randomUUID();
+const bindings: RuntimeBindings = {
+  authenticate: (request) => request.headers.get('authorization') === authorization ? 'staff' : null,
+  policies: {
+    staff: ({ actor }) => actor === 'staff' ? { where: { internal_note: 'kitchen' } } : false,
+  },
+};
+const host: BackendAdapter & { context?: AdapterContext } = {
+  version: adapterVersion,
+  capabilities: [],
+  async start(context) { this.context = context; },
+  async close() { delete this.context; },
+};
+
+const service = await startBackendAdapter(process.cwd(), bindings, host);
+try {
+  assert.ok(host.context);
+  assert.equal(adapterVersion, 1);
+  assert.equal(host.context.routes[0]?.path, '/api/orders');
+  await verify(host.context, authorization);
+} finally {
+  await service.close();
+}
+assert.equal(host.context, undefined);

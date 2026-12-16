@@ -26,6 +26,10 @@ Omit `--apps` for an API-only workspace. New admin workspaces open a [first-owne
 
 Use `srijika backend ir [directory]` for the portable server model, `srijika backend ir --schema` for its JSON Schema and `srijika backend ir [directory] --locations` for the separate source map. Keep the model private. Use `backend export` for frontend clients. Existing `backend check --json` consumers can keep their reader. See the [backend IR guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_IR.md) for a generator example.
 
+### Connect a custom HTTP host
+
+Source builds expose adapter v1 via `@srijika/cli/adapter` for declared resource operations. Import `RuntimeBindings` as a type from `@srijika/cli/backend`. The 0.11.0 release predates the adapter entry point. See the [adapter author guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ADAPTERS.md) for a standalone example and capability checks.
+
 ## Create a frontend
 
 ```bash

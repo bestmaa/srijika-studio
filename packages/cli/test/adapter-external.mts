@@ -1,0 +1,109 @@
+// Run after building the CLI. The consumer sees only the packed exports and declared dependencies.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import {
+  copyFile,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  realpath,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const cli = fileURLToPath(new URL('../', import.meta.url));
+const fixtures = fileURLToPath(
+  new URL('../../../tests/fixtures/backend/adapter/', import.meta.url),
+);
+const root = await realpath(await mkdtemp(join(tmpdir(), 'srijika-external-')));
+const modules = join(root, 'node_modules');
+const installed = join(modules, '@srijika/cli');
+
+async function installPackedCLI() {
+  execFileSync(
+    'npm',
+    ['pack', '--loglevel=error', '--offline', '--ignore-scripts', '--pack-destination', root],
+    {
+      cwd: cli,
+      timeout: 60000,
+    },
+  );
+  const archives = (await readdir(root)).filter((file) => file.endsWith('.tgz'));
+  assert.equal(archives.length, 1);
+  await mkdir(installed, { recursive: true });
+  execFileSync('tar', ['-xzf', join(root, archives[0]!), '-C', installed, '--strip-components=1']);
+  const manifest = JSON.parse(await readFile(join(installed, 'package.json'), 'utf8')) as {
+    name: string;
+    version: string;
+    bin: { srijika: string };
+    dependencies: Record<string, string>;
+  };
+  assert.equal(manifest.name, '@srijika/cli');
+  // Use the locked packages individually to avoid inheriting workspace-only imports.
+  for (const name of [...Object.keys(manifest.dependencies), '@types/node']) {
+    assert.ok(!name.startsWith('@srijika/'));
+    const target = join(modules, name);
+    await mkdir(dirname(target), { recursive: true });
+    await symlink(await realpath(join(cli, 'node_modules', name)), target, 'dir');
+  }
+  await writeFile(
+    join(root, 'package.json'),
+    JSON.stringify({
+      private: true,
+      type: 'module',
+      dependencies: { [manifest.name]: manifest.version },
+    }),
+  );
+  return join(installed, manifest.bin.srijika);
+}
+
+function node(...args: string[]) {
+  execFileSync(process.execPath, args, {
+    cwd: root,
+    timeout: 60000,
+    stdio: 'inherit',
+    env: { ...process.env, NODE_PATH: '' },
+  });
+}
+
+try {
+  const entry = await installPackedCLI();
+  node(entry, 'backend', 'init', '.', '--database', 'sqlite');
+  const feature = join(root, 'src/features/orders');
+  await mkdir(feature);
+  await Promise.all([
+    copyFile(join(fixtures, 'orders.resource.ts'), join(feature, 'orders.resource.ts')),
+    copyFile(join(fixtures, 'host.ts.in'), join(root, 'host.ts')),
+    copyFile(join(fixtures, 'verify.ts.in'), join(root, 'verify.ts')),
+  ]);
+  node(
+    join(modules, 'typescript/bin/tsc'),
+    '--ignoreConfig',
+    '--noEmit',
+    '--strict',
+    '--exactOptionalPropertyTypes',
+    '--noUncheckedIndexedAccess',
+    '--erasableSyntaxOnly',
+    '--verbatimModuleSyntax',
+    '--allowImportingTsExtensions',
+    '--module',
+    'NodeNext',
+    '--target',
+    'ES2023',
+    '--types',
+    'node',
+    'host.ts',
+    'src/features/orders/orders.resource.ts',
+  );
+  node(entry, 'backend', 'migrate', 'plan', '.');
+  node(entry, 'backend', 'migrate', 'apply', '.');
+  node('--experimental-strip-types', 'host.ts');
+  console.log('Verified public adapter types, SQLite dispatch and field projection.');
+} finally {
+  await rm(root, { recursive: true, force: true });
+}

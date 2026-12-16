@@ -2,7 +2,7 @@ import { createGateways } from './gateways.js';
 import { databaseDriver, openBackendDatabase, type SqlConnection } from './database.js';
 import type { BackendModel } from './model.js';
 import { OperationError, type Call, type RuntimeBindings } from './operation-types.js';
-import { type Scope } from './operation-types.js';
+import type { ActionDatabase, Scope } from './runtime-bindings.js';
 import { backendTable, executeOperation, queryParts } from './execute.js';
 
 type SessionWork<T> = (db: SqlConnection) => Promise<T>;
@@ -48,6 +48,67 @@ async function databaseSessions(root: string) {
   };
 }
 
+function checkCancellation(signal?: AbortSignal) {
+  if (signal?.aborted) throw new DOMException('Operation cancelled.', 'AbortError');
+}
+
+async function inTransaction<T>(
+  conn: SqlConnection,
+  work: SessionWork<T>,
+  signal?: AbortSignal,
+): Promise<T> {
+  checkCancellation(signal);
+  await conn.query(conn.dialect === 'sqlite' ? 'BEGIN IMMEDIATE' : 'BEGIN');
+  try {
+    checkCancellation(signal);
+    const result = await work(conn);
+    checkCancellation(signal);
+    await conn.query('COMMIT');
+    return result;
+  } catch (error) {
+    await conn.query('ROLLBACK');
+    // A gateway can already have translated cancellation into an operation error.
+    if (error instanceof OperationError && error !== signal?.reason) throw error;
+    checkCancellation(signal);
+    if (
+      error instanceof Error &&
+      'code' in error &&
+      ['23503', '23505', '23514'].includes(String(error.code))
+    )
+      throw conflict();
+    if (
+      conn.dialect === 'sqlite' &&
+      error instanceof Error &&
+      'errcode' in error &&
+      typeof error.errcode === 'number' &&
+      (error.errcode & 255) === 19
+    )
+      throw conflict();
+    throw error;
+  }
+}
+
+async function withDatabase<T>(
+  conn: SqlConnection,
+  task: (db: ActionDatabase) => Promise<T>,
+  signal?: AbortSignal,
+) {
+  let active = true;
+  try {
+    return await task({
+      ...(conn.dialect && { dialect: conn.dialect }),
+      async query<Row extends Record<string, unknown>>(sql: string, values?: unknown[]) {
+        if (!active) throw new Error('The transaction has ended.');
+        checkCancellation(signal);
+        const { rows } = await conn.query<Row>(sql, values);
+        return { rows };
+      },
+    });
+  } finally {
+    active = false;
+  }
+}
+
 export async function createBackendService(
   root: string,
   model: BackendModel,
@@ -70,7 +131,23 @@ export async function createBackendService(
         throw new Error('Missing action: ' + resource.id + '.' + name);
     }
   const gateways = await createGateways(root, model, bindings.gateways);
-  const db = await databaseSessions(root);
+  const db = await databaseSessions(root).catch(async (error: unknown) => {
+    await gateways.close();
+    throw error;
+  });
+  let closing: Promise<void> | undefined;
+  async function shutdown() {
+    try {
+      await gateways.close();
+    } finally {
+      await db.close();
+    }
+  }
+  async function runTransaction<T>(work: SessionWork<T>, signal?: AbortSignal) {
+    checkCancellation(signal);
+    if (closing) throw new OperationError(503, 'Service closed.');
+    return db.run((conn) => inTransaction(conn, work, signal));
+  }
   const routes = model.resources.flatMap((resource) =>
     Object.values(resource.operations).map(({ method, path }) => ({
       method,
@@ -84,9 +161,9 @@ export async function createBackendService(
       if (actor != null || !bindings.sessionActor) return actor;
       return db.run((conn) => bindings.sessionActor!(request, conn));
     },
-    close: async () => {
-      await gateways.close();
-      await db.close();
+    close: () => (closing ??= shutdown()),
+    transaction<T>(task: (db: ActionDatabase) => Promise<T>, signal?: AbortSignal): Promise<T> {
+      return runTransaction((conn) => withDatabase(conn, task, signal), signal);
     },
     async moduleRequest(request: Request) {
       const handle = bindings.modules;
@@ -136,6 +213,7 @@ export async function createBackendService(
       });
     },
     async execute(call: Call) {
+      checkCancellation(call.signal);
       const resource = resources.get(call.resource);
       if (!resource || !Object.hasOwn(resource.operations, call.operation))
         throw new OperationError(404, 'Unknown operation.');
@@ -150,39 +228,13 @@ export async function createBackendService(
         throw new OperationError(403, 'Operation forbidden.');
       if (op.path.includes('/:id') !== (call.id !== undefined))
         throw new OperationError(400, 'Invalid record identifier.');
-      return db.run(async (conn) => {
-        await conn.query(conn.dialect === 'sqlite' ? 'BEGIN IMMEDIATE' : 'BEGIN');
-        try {
-          const result = await executeOperation(
-            conn,
-            resource,
-            call,
-            scope,
-            bindings,
-            (name, input) =>
-              gateways.call(resource.id + '.' + call.operation, name, input, call.signal),
-          );
-          await conn.query('COMMIT');
-          return result;
-        } catch (error) {
-          await conn.query('ROLLBACK');
-          if (
-            error instanceof Error &&
-            'code' in error &&
-            ['23503', '23505', '23514'].includes(String(error.code))
-          )
-            throw conflict();
-          if (
-            conn.dialect === 'sqlite' &&
-            error instanceof Error &&
-            'errcode' in error &&
-            typeof error.errcode === 'number' &&
-            (error.errcode & 255) === 19
-          )
-            throw conflict();
-          throw error;
-        }
-      });
+      return runTransaction(
+        (conn) =>
+          executeOperation(conn, resource, call, scope, bindings, (name, input) =>
+            gateways.call(resource.id + '.' + call.operation, name, input, call.signal),
+          ),
+        call.signal,
+      );
     },
   };
 }

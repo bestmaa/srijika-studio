@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict';
+import type { AdapterContext } from '@srijika/cli/adapter';
+
+interface Order extends Record<string, unknown> {
+  id: string;
+  note: string;
+  internal_note: string;
+}
+
+export async function verify(context: AdapterContext, authorization: string) {
+  const create = (token: string) =>
+    context.dispatch(new Request('https://orders.example/api/orders', {
+      method: 'POST',
+      headers: { authorization: token, 'content-type': 'application/json' },
+      body: JSON.stringify({ note: 'Ready' }),
+    }));
+  assert.equal((await create('')).status, 403);
+  const created = await create(authorization);
+  assert.equal(created.status, 201);
+  const { rows } = await context.transaction((db) =>
+    db.query<Order>('SELECT id, note, internal_note FROM srijika_data_orders'),
+  );
+  assert.equal(rows.length, 1);
+  const order = rows[0]!;
+  assert.ok(order.id);
+  assert.equal(order.internal_note, 'kitchen');
+  assert.equal(order.note, 'Ready');
+  assert.deepEqual(await created.json(), { data: { id: order.id, note: order.note } });
+}

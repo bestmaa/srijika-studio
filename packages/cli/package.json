@@ -11,6 +11,10 @@
   "type": "module",
   "exports": {
     ".": "./dist/cli.mjs",
+    "./adapter": {
+      "types": "./dist/adapter.d.ts",
+      "import": "./dist/adapter.mjs"
+    },
     "./backend": {
       "types": "./dist/backend.d.ts"
     }
