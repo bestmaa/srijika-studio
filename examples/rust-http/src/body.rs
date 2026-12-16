@@ -8,9 +8,8 @@ where
     B::Error: std::error::Error + Send + Sync + 'static,
 {
     let large = || Failure::new(413, "Request too large.");
-    if stream.size_hint().lower() > LIMIT as u64 {
-        return Err(large());
-    }
+    // Read through the first oversized frame so a near-limit upload gets the 413
+    // before the connection closes. Never collect an unbounded request.
     let bytes = Limited::new(stream, LIMIT)
         .collect()
         .await
