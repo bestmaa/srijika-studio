@@ -16,6 +16,7 @@ const guides = [
   'browser-games',
   '/reference/backend_rust_service/',
   '/reference/backend_rust_architecture/',
+  '/reference/backend_go_architecture/',
   '/reference/backend_rust_http/',
   '/reference/backend_rust_postgres/',
   '/reference/backend_rust_operations/',

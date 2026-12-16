@@ -6,6 +6,7 @@ import { readArchitectureOptions } from './architecture-packages.js';
 import { location } from './declaration.js';
 import type { BackendDiagnostic } from './model.js';
 import { analyzeBackendSources } from './ownership.js';
+import { inspectGoArchitecture } from './go-analyzer.js';
 import { inspectRustArchitecture } from './rust-analyzer.js';
 import { typescriptAnalyzer } from './typescript-analyzer.js';
 
@@ -109,15 +110,24 @@ function unknownEdge(ref: BackendImport): BackendDiagnostic {
   };
 }
 
-export async function inspectBackendArchitecture(root: string, target?: 'typescript' | 'rust') {
+export async function inspectBackendArchitecture(
+  root: string,
+  target?: 'typescript' | 'rust' | 'go',
+) {
   const fs = await SrijikaProjectFileSystem.open(root);
-  if (
-    target === 'rust' ||
-    (target === undefined &&
-      (await fs.isRegularFile('Cargo.toml')) &&
-      !(await fs.isRegularFile('package.json')))
-  )
-    return inspectRustArchitecture(fs);
+  if (target === 'rust') return inspectRustArchitecture(fs);
+  if (target === 'go') return inspectGoArchitecture(fs);
+  if (target === undefined && !(await fs.isRegularFile('package.json'))) {
+    const [rust, module, workspace] = await Promise.all([
+      fs.isRegularFile('Cargo.toml'),
+      fs.isRegularFile('go.mod'),
+      fs.isRegularFile('go.work'),
+    ]);
+    if (rust && (module || workspace))
+      throw new Error('Multiple native manifests. Choose --target go or --target rust.');
+    if (rust) return inspectRustArchitecture(fs);
+    if (module || workspace) return inspectGoArchitecture(fs);
+  }
   const diagnostics: BackendDiagnostic[] = [];
   const sources = await readSources(fs, diagnostics);
   const analyzer = typescriptAnalyzer(await readArchitectureOptions(fs));

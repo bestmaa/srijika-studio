@@ -1,0 +1,202 @@
+import type { SyntaxNode } from '@lezer/common';
+import { parser } from '@lezer/go';
+import type { BackendSource } from './analyzer.js';
+import { goBuild } from './go-build.js';
+import type { BackendDiagnostic, SourceLocation } from './model.js';
+
+export interface GoOptions {
+  os: string;
+  arch: string;
+  tags: readonly string[];
+  tests: boolean;
+}
+
+export interface GoSyntax {
+  location: SourceLocation;
+  meaningfulLines: SourceLocation[];
+  diagnostics: BackendDiagnostic[];
+  name: string;
+  imports: { specifier: string; alias?: string; location: SourceLocation }[];
+  exports: string[];
+}
+
+type Span = Pick<SyntaxNode, 'from' | 'to'>;
+function positions({ path: file, source }: BackendSource) {
+  const starts = [0];
+  for (const line of source.matchAll(/\r\n?|\n/gu)) starts.push(line.index + line[0].length);
+  const hidden = new Uint8Array(source.length);
+  const hide = ({ from, to }: Span) => hidden.fill(1, from, to);
+  function location({ from: start, to: end }: Span) {
+    let low = 0,
+      high = starts.length;
+    while (high - low > 1) {
+      const mid = (low + high) >>> 1;
+      if (starts[mid]! <= start) low = mid;
+      else high = mid;
+    }
+    return { file, start, end, line: low + 1, column: start - starts[low]! + 1 };
+  }
+  function lines() {
+    const result: SourceLocation[] = [];
+    for (const [index, start] of starts.entries()) {
+      const end = starts[index + 1] ?? source.length;
+      for (let i = start; i < end; i++) {
+        if (!hidden[i] && /\S/u.test(source[i]!)) {
+          result.push({ file, start, end, line: index + 1, column: 1 });
+          break;
+        }
+      }
+    }
+    return result;
+  }
+  return { location, hide, lines };
+}
+
+function syntax(source: string, hide: (span: Span) => void) {
+  const tree = parser.parse(source);
+  let failed = false,
+    start = 0;
+  const parts: string[] = [];
+  // The grammar misses Go's automatic semicolons after true, false, nil and
+  // trailing block comments. Retry with ordinary identifiers and whitespace,
+  // preserving every offset and retaining the original source for extraction.
+  tree.iterate({
+    enter(node) {
+      if (node.type.isError) failed = true;
+      if (node.name === 'LineComment' || node.name === 'BlockComment') hide(node);
+      const comment =
+        node.name === 'BlockComment' &&
+        node.to - node.from >= 4 &&
+        source.slice(node.to - 2, node.to) === '*/';
+      if (comment || node.name === 'Bool' || node.name === 'Nil') {
+        parts.push(source.slice(start, node.from));
+        const token = source.slice(node.from, node.to);
+        parts.push(comment ? token.replace(/[^\r\n]/g, ' ') : '_' + token.slice(1));
+        start = node.to;
+      }
+    },
+  });
+  if (!failed || !parts.length) return tree;
+  parts.push(source.slice(start));
+  return parser.parse(parts.join(''));
+}
+
+const identifier = /^[\p{L}_][\p{L}\p{Nd}_]*$/u;
+// String and rune tokens can be recovered by the grammar even with missing
+// delimiters or invalid escapes. Validate those before binding import names.
+const escape = /\\(?:[abfnrtv\\'"]|x[\da-fA-F]{2}|[0-3][0-7]{2}|u[\da-fA-F]{4}|U[\da-fA-F]{8})/gu;
+function literalContent(literal: string, asImport = false) {
+  const quote = literal[0];
+  if (literal.length < 2 || literal.at(-1) !== quote) return;
+  const body = literal.slice(1, -1);
+  if (quote === '\x60') return body.replaceAll('\r', '');
+  if (body.includes('\n') || (asImport && body.includes('%'))) return;
+  const decoded = body.replace(escape, (token) => {
+    if (token.length === 2) {
+      if (asImport || ((token[1] === '"' || token[1] === "'") && token[1] !== quote)) return '\\';
+      return '_';
+    }
+    const octal = token.length === 4 && token[1] !== 'x';
+    const value = Number.parseInt(token.slice(octal ? 1 : 2), octal ? 8 : 16);
+    if (value > 0x10ffff || (value >= 0xd800 && value <= 0xdfff)) return '\\';
+    if (!asImport) return '_';
+    // Adjacent octal and hex byte escapes can encode a single UTF-8 character.
+    if (token.length === 4) return '%' + value.toString(16).padStart(2, '0');
+    return encodeURIComponent(String.fromCodePoint(value));
+  });
+  if (decoded.includes('\\') || (quote === "'" && [...decoded].length !== 1)) return;
+  return decoded;
+}
+
+function importPath(literal: string) {
+  const content = literalContent(literal, true);
+  if (!content) return;
+  let path = content;
+  if (literal[0] !== '\x60') {
+    try {
+      path = decodeURIComponent(content);
+    } catch {
+      return;
+    }
+  }
+  if (/[\p{C}\s!"#$%&'()*,:;<=>?[\]\\^\x60{|}\uFFFD]/u.test(path)) return;
+  return path;
+}
+
+const declarations = new Set(['ConstDecl', 'VarDecl', 'TypeDecl', 'FunctionDecl', 'MethodDecl']);
+function exportedNames(node: SyntaxNode, source: string) {
+  if (node.name === 'MethodDecl') return [];
+  const specs = node.getChild('SpecList') ?? node;
+  const items =
+    node.name === 'FunctionDecl' ? [node] : specs.getChildren(node.name.replace('Decl', 'Spec'));
+  return items
+    .flatMap((item) => item.getChildren('DefName'))
+    .map((name) => source.slice(name.from, name.to))
+    .filter((name) => /^\p{Lu}/u.test(name));
+}
+
+export function parseGo(input: BackendSource, options: GoOptions): GoSyntax | undefined {
+  const { location, hide, lines } = positions(input);
+  const diagnostics: BackendDiagnostic[] = [],
+    imports: GoSyntax['imports'] = [],
+    exports: string[] = [];
+  function error(at: Span, message = 'Invalid or unsupported Go syntax.') {
+    if (diagnostics.length < 32)
+      diagnostics.push({ ...location(at), code: 'backend/syntax', message });
+  }
+  if (!goBuild(input, options, error)) return;
+  const source = input.source.replace(/^\uFEFF/u, ' ');
+  const tree = syntax(source, hide);
+  const text = (span: Span) => source.slice(span.from, span.to);
+  const clause = tree.topNode.getChild('PackageClause');
+  const pkg = clause?.getChild('DefName');
+  const name = pkg ? text(pkg) : '';
+  const origin = pkg ?? clause ?? { from: 0, to: 0 };
+  if (name === '_' || !identifier.test(name)) error(origin, 'Expected a Go package name.');
+  for (let node = tree.topNode.firstChild; node; node = node.nextSibling) {
+    if (declarations.has(node.name)) {
+      for (const exported of exportedNames(node, source)) exports.push(exported);
+    } else if (
+      !['PackageClause', 'ImportDecl', 'LineComment', 'BlockComment', ';'].includes(node.name)
+    )
+      error(node);
+  }
+  tree.iterate({
+    enter(ref) {
+      if (ref.type.isError) error(ref);
+      if (
+        ref.name === 'LineComment' &&
+        ref.from > origin.from &&
+        /^\/\/go:build(?:\s|$)/u.test(text(ref))
+      )
+        error(ref, 'Place //go:build before the package declaration.');
+      if (ref.name === 'String' || ref.name === 'Rune') {
+        if (literalContent(text(ref)) === undefined)
+          error(ref, 'Invalid or unterminated Go literal.');
+      }
+      if (ref.name !== 'ImportSpec') return;
+      const node = ref.node;
+      const literal = node.getChild('String');
+      const aliasNode = node.getChild('DefName') ?? node.getChild('.');
+      const alias = aliasNode ? text(aliasNode) : undefined;
+      const specifier = literal && importPath(text(literal));
+      if (!literal || !specifier) return error(literal ?? node, 'Invalid Go import path.');
+      if (
+        aliasNode &&
+        alias !== '.' &&
+        (!identifier.test(alias!) || source.slice(aliasNode.to, literal.from).includes('\n'))
+      )
+        error(aliasNode, 'Invalid Go import alias.');
+      imports.push({ specifier, ...(alias && { alias }), location: location(literal) });
+    },
+  });
+  if (!options.tags.includes('cgo') && imports.some((i) => i.specifier === 'C')) return;
+  return {
+    location: location(origin),
+    meaningfulLines: lines(),
+    diagnostics,
+    name,
+    imports,
+    exports,
+  };
+}

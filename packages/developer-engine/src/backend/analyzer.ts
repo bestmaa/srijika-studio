@@ -14,6 +14,7 @@ export interface BackendImport {
   specifier: string | null;
   location: SourceLocation;
   typeOnly: boolean;
+  testOnly?: boolean;
   target: ImportTarget;
 }
 

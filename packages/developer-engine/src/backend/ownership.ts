@@ -58,7 +58,7 @@ function checkImport(
     if (to.kind !== 'shared' || (from.kind === 'shared' && from.name === to.name)) continue;
     if (path !== to.root && !analyzer.publicEntries.some((file) => path === to.root + '/' + file))
       return 'Import the public entry point of ' + to.root + '.';
-    if (from.kind === 'shared' && !ref.typeOnly && target.kind === 'local') {
+    if (from.kind === 'shared' && !ref.typeOnly && !ref.testOnly && target.kind === 'local') {
       const outgoing = shared.get(from.name) ?? new Map<string, SourceLocation>();
       outgoing.set(to.name, ref.location);
       shared.set(from.name, outgoing);

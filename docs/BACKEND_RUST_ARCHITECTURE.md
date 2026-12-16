@@ -2,6 +2,8 @@
 
 Run `srijika backend check [directory] --architecture-only --target rust [--json]` from a source build. The analyzer reads Rust syntax and Cargo manifests offline. It does not run Cargo, build scripts, procedural macros or the application. Use it with plain Rust or a framework of your choice. Keep your own compilation and tests for type checking, visibility and runtime behavior.
 
+For a workspace that also contains Go, run a separate [Go package check](BACKEND_GO_ARCHITECTURE.md) with `--target go` at its module or workspace root.
+
 ## Try a standalone application
 
 Start at the repository root with the [development tools](DEVELOPMENT.md) installed. These commands create a disposable binary crate. The Orders feature exposes one operation. The operation owns its calculation, and any feature can use the public money conversion.
