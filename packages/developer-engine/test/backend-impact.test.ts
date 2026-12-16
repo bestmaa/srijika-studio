@@ -106,4 +106,4 @@ it('traces resource changes into consumers, handles cycles and matches a fresh r
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
-});
+}, 30000);

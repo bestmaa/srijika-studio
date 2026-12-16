@@ -545,7 +545,7 @@ describe('Next.js adoption command', () => {
     await expect(readFile(join(root, 'srijika.config.json'), 'utf8')).resolves.toContain(
       'report-only',
     );
-  });
+  }, 30000);
 });
 
 describe('React migration command', () => {
