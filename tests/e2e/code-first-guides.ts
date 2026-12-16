@@ -14,6 +14,11 @@ const guides = [
   'context',
   'modules',
   'browser-games',
+  '/reference/backend_rust_service/',
+  '/reference/backend_rust_architecture/',
+  '/reference/backend_rust_http/',
+  '/reference/backend_rust_postgres/',
+  '/reference/backend_rust_operations/',
 ];
 const seen = new Set<string>();
 const browser = await chromium.launch();
@@ -21,7 +26,10 @@ try {
   const reader = await browser.newPage();
   await reader.route('**/*', (route) => route.abort());
   for (const slug of guides) {
-    const base = new URL('/docs/' + slug + '/', 'https://srijika.com');
+    const base = new URL(
+      slug.startsWith('/') ? slug : '/docs/' + slug + '/',
+      'https://srijika.com',
+    );
     const links = await reader.evaluate(
       (html) => {
         const article = new DOMParser()

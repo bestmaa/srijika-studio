@@ -2,6 +2,8 @@
 
 The [Rust HTTP starter](../examples/rust-http/README.md) serves one [generated service](BACKEND_RUST_SERVICE.md) through Axum or Hyper on Tokio. The feature code has no HTTP framework types. The [host manifest](../examples/rust-http/Cargo.toml) enables the optional `axum` feature by default. Build the Hyper binary with `--no-default-features` to leave Axum out. Neither executable needs Node.js at runtime.
 
+For persistent Orders over HTTP and direct calls, follow the [Rust PostgreSQL walkthrough](BACKEND_RUST_OPERATIONS.md).
+
 ## Replace the router
 
 1. Generate the package from the original declarations and [named bindings](BACKEND_BINDINGS.md). Keep the host beside the generated service's API project. Add your transport dependencies to the host's own Cargo manifest.

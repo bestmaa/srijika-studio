@@ -10,13 +10,13 @@ The example reads newline-delimited JSON from standard input and writes one `{ s
 
 In the same shell as the example, start a fresh process with `"$bin"`. Paste this line and copy the returned `body.data.id`.
 
-```ndjson
+```text
 {"method":"POST","path":"/api/orders","headers":{"authorization":"Bearer demo"},"body":{"note":"Lunch","placed":"2026-01-02T03:04:05.123Z"}}
 ```
 
 Replace `ORDER_ID` with that UUID and send each line to the **same running process**. End input with Ctrl+D when finished.
 
-```ndjson
+```text
 {"method":"PATCH","path":"/api/orders/ORDER_ID","headers":{"authorization":"Bearer demo"},"body":{"paid":true}}
 {"method":"POST","path":"/api/orders/ORDER_ID/cancel","headers":{"authorization":"Bearer demo"},"body":{"reason":"Duplicate"}}
 {"method":"GET","path":"/api/orders/ORDER_ID","headers":{"authorization":"Bearer demo"}}
@@ -69,6 +69,8 @@ Deploy the resulting `$work/build/release/srijika-service` for a matching operat
 For a network listener, use the [Axum and Hyper hosts](BACKEND_RUST_HTTP.md) with the same generated package.
 
 For transaction-scoped SQL in a custom Rust host, see [PostgreSQL storage](BACKEND_RUST_POSTGRES.md).
+
+For generated operations that persist orders, use the [Rust PostgreSQL application](BACKEND_RUST_OPERATIONS.md).
 
 For another transport, construct a `Request`, call `Service::new(Memory::default())` once and reuse the service's `dispatch(request)` method to obtain a `Reply`. Keep the transport and the `Repository` implementation separate from business logic. A repository transaction must isolate changes and commit them only when the operation succeeds. Replace the fixed demo authentication and in-memory repository before handling real users or persistent data.
 

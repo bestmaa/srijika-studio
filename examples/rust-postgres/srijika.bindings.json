@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "targets": {
+    "rust": {
+      "providers": {
+        "authenticate": {
+          "file": "src/shared/access/mod.rs",
+          "symbol": "identify"
+        }
+      },
+      "policies": {
+        "reader": {
+          "file": "src/shared/access/mod.rs",
+          "symbol": "reader"
+        },
+        "editor": {
+          "file": "src/shared/access/mod.rs",
+          "symbol": "editor"
+        }
+      },
+      "actions": {
+        "orders.cancel": {
+          "file": "src/features/orders/operations/cancel/mod.rs",
+          "symbol": "cancel"
+        }
+      }
+    }
+  }
+}
