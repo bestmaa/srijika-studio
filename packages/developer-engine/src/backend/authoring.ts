@@ -4,6 +4,7 @@ import { relative, join } from 'node:path';
 import ts from 'typescript';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import { compileBackend } from './compiler.js';
+import { readTypeScriptOptions } from './typescript-analyzer.js';
 import { digest, traceImpact } from './impact.js';
 import { loadBackendImpact } from './workspace-impact.js';
 import { objectMembers, resourceDeclaration } from './declaration.js';
@@ -173,6 +174,7 @@ async function prepare(root: string, change: BackendEdit) {
   const proposed = source.text.slice(0, edits.start) + after + source.text.slice(edits.end);
   const compile = compileBackend(
     [...sources].map(([path, s]) => ({ path, source: path === file ? proposed : s.text })),
+    await readTypeScriptOptions(fs),
   );
   if (!compile.model)
     throw new Error(
