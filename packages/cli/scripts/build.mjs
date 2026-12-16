@@ -1,7 +1,8 @@
-import { chmod, copyFile, mkdir } from 'node:fs/promises';
+import { chmod, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 import { build } from 'esbuild';
+import ts from 'typescript';
 
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
 const outputDirectory = fileURLToPath(new URL('../dist/', import.meta.url));
@@ -33,3 +34,30 @@ await build({
   minify: false,
 });
 await chmod(outputFile, 0o755);
+
+const adapter = fileURLToPath(
+  new URL('../../developer-engine/src/backend/adapter.ts', import.meta.url),
+);
+const declaration = ts.transpileDeclaration(await readFile(adapter, 'utf8'), {
+  fileName: adapter,
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2023 },
+});
+if (declaration.diagnostics?.length)
+  throw new Error(
+    declaration.diagnostics
+      .map((d) => ts.flattenDiagnosticMessageText(d.messageText, '\n'))
+      .join('\n'),
+  );
+await writeFile(
+  outputDirectory + 'adapter.d.ts',
+  declaration.outputText.replaceAll('./runtime-bindings.js', './backend.js'),
+);
+await build({
+  entryPoints: [adapter],
+  outfile: outputDirectory + 'adapter.mjs',
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node22',
+  external: ['typescript', 'pg', '@electric-sql/pglite', '@electric-sql/pglite-tools/*'],
+});

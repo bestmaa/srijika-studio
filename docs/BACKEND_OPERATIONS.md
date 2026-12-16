@@ -26,14 +26,17 @@ const modules = createModules({ access: { installation, clear, routes: [summary]
 The route editor now lists `GET /api/summary`. Register the actual handler in your HTTP adapter. Resolve the actor on each request and enforce the grant **before** computing a result. For example, a handler can wrap your own `readSummary` function as follows.
 
 ```ts
-async function summaryResponse(request: Request) {
-  const actor = await service.authenticate(request);
+async function summaryResponse(
+  request: Request,
+  resolveActor: (request: Request) => Promise<unknown>,
+) {
+  const actor = await resolveActor(request);
   if (!permitted(actor, summary.code)) return new Response(null, { status: 403 });
   return Response.json(await readSummary(actor));
 }
 ```
 
-Use the same `permitted` helper as the generated server, imported from `src/shared/access.ts`. Mount this handler only for the declared method and path. Keep tenant, row and field checks in your data access code. Registering a permission alone neither mounts a URL nor protects an existing handler.
+Supply the host's verified identity resolver and use the same `permitted` helper as the generated server, imported from `src/shared/access.ts`. Mount this handler only for the declared method and path. Keep tenant, row and field checks in your data access code. Registering a permission alone neither mounts a URL nor protects an existing handler.
 
 ## TypeScript server bindings
 
@@ -60,41 +63,6 @@ The example permits authenticated reads and denies edits. Use Node 22.23.4 or la
 
 ## Write a custom HTTP adapter
 
-The CLI's `backend serve` uses Hono on Node.js. To make an existing Express or Fastify server the API host, you can implement an adapter in a source checkout of Srijika. The shared service is exported from the private `@srijika/developer-engine` workspace package. Standalone applications can call the running API over HTTP. To share a typed client with those applications, [export it from your Srijika workspace](BACKEND_PUBLIC_API.md).
+The CLI's `backend serve` uses Hono on Node.js. Keep that command for the generated admin, module routes and graph. For a custom host serving declared resource operations, follow the [public adapter guide](BACKEND_ADAPTERS.md). Adapter v1 is available in source builds. The published 0.11.0 package provides the `@srijika/cli/backend` types only.
 
-Apply the workspace migrations before starting your server. Load the API project's compiled model using `inspectBackend(apiRoot)` and its runtime bindings from `srijika.server.ts`. Create one service with `createBackendService(apiRoot, model, bindings)` and close it when the server shuts down. The service handles CRUD, database transactions, field access, policies and custom actions.
-
-This example connects the generated Orders list to a handler that receives a standard Fetch `Request`. Place this code in a package in the Srijika checkout and add `"@srijika/developer-engine": "workspace:*"` to its dependencies. The workspace package exports TypeScript source. Run the server with a TypeScript-aware loader such as `tsx` or bundle the workspace package into the server build. With `tsx` installed in your server package, run `pnpm exec tsx ./server.ts` from that package.
-
-```ts
-import {
-  createBackendService,
-  inspectBackend,
-  type RuntimeBindings,
-} from '@srijika/developer-engine';
-
-export async function connectOrders(apiRoot: string, bindings: RuntimeBindings) {
-  const { model } = await inspectBackend(apiRoot);
-  if (!model) throw new Error('Run srijika backend check and fix the diagnostics.');
-  const service = await createBackendService(apiRoot, model, bindings);
-
-  return {
-    async list(request: Request) {
-      return service.execute({
-        resource: 'orders',
-        operation: 'list',
-        actor: await service.authenticate(request),
-        query: new URL(request.url).searchParams,
-        signal: request.signal,
-      });
-    },
-    close: service.close,
-  };
-}
-```
-
-Register the list handler on `GET /api/orders`. Convert the framework's request to a Fetch `Request` with its URL, headers and cancellation signal so the configured authentication can resolve the actor. Send the result as JSON with status 200. When the service throws `OperationError`, use its status and public message. Return a generic 500 for unexpected errors.
-
-To mount every declared operation, register each resource operation's HTTP method and path from the compiled model. Pass the route ID, validated JSON body and query parameters to `service.execute` as applicable. Match the published response shapes and status codes, including 201 for create and 204 with an empty body for delete. Apply a request body limit and use the core's policies for field and record access. For the generated admin, wire its capability and graph routes with the same authentication and permissions.
-
-Use the [Hono implementation](https://github.com/bestmaa/srijika-studio/blob/v0.11.0/packages/developer-engine/src/backend/http.ts) as the reference for request mapping, error responses, admin routes and database shutdown.
+Replace direct service imports with `startBackendAdapter` from `@srijika/cli/adapter`. Pass your API directory and existing server bindings once at startup. Convert an incoming request into a Fetch `Request`, then forward the result of `context.dispatch(request)` with its status, headers and body. For a separate application calling an already running server, [export a public client](BACKEND_PUBLIC_API.md).

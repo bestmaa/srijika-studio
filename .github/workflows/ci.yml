@@ -61,6 +61,9 @@ jobs:
           pnpm cli:build
           pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-reference.test.ts test/local-database.test.ts test/backend-migrations.test.ts test/modules.test.ts
 
+      - name: Verify the public backend adapter in a standalone package
+        run: pnpm --filter @srijika/cli exec node --experimental-strip-types test/adapter-external.mts
+
       - name: Check static browser projects and report transfer sizes
         run: pnpm --filter @srijika/cli exec node --experimental-strip-types test/browser-runtime.mts
 
