@@ -72,6 +72,8 @@ This generator requires explicit Rust bindings and canonical managed routes. It 
 
 ## Test a regenerated service
 
+For a comparison with Hono and the separate Go experiment, see the [Orders compatibility report](BACKEND_GO_PROTOTYPE.md).
+
 From the repository root, enable the Cargo integration tests. The [service test](../packages/developer-engine/test/backend-rust-service.test.ts) sends the generated Fetch client's requests through a test transport to the Rust executable. It also checks a changed action, regeneration and a mismatched callback signature.
 
 ```sh

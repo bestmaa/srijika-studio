@@ -81,6 +81,8 @@ orders read GET /api/orders/:id staff 200
 
 ## Check portability
 
+The [Orders comparison across Hono, Rust and Go](BACKEND_GO_PROTOTYPE.md) checks create and read behavior with one declaration and the same generated client.
+
 The [Python reader](../tests/fixtures/backend/ir-reader.py) is a standard-library test fixture. It reads the IR from standard input and writes canonical JSON. Its optional `--row orders` mode accepts an object containing `ir` and `row` and reports invalid values by field path. The round-trip test runs offline with the workspace dependencies installed. It needs no web framework, database or running service. Existing applications do not need Python.
 
 ```sh
