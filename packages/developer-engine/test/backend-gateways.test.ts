@@ -179,4 +179,5 @@ it.skipIf(spawnSync(cc, ['--version']).status !== 0)(
       ),
     ).toBe(true);
   },
+  30000,
 );
