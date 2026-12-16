@@ -1,0 +1,99 @@
+# Discover existing PostgreSQL tables
+
+Use `srijika backend discover` to review an existing database before connecting an adapter. The command reads the PostgreSQL catalog through `DATABASE_URL` in a read-only transaction. It never queries application rows, writes to the database or exports credentials, raw default expressions or DDL. Keep the report private because it includes database object names.
+
+Adoption saves a reviewed mapping in the API project. The original application still owns its tables and migrations. The mapping reserves resource names for your adapter. It creates no routes, grants, SQL files or applied migration entries. Keep [Srijika-managed migrations](BACKEND_POSTGRES.md) separate.
+
+## Prepare a rehearsal
+
+Before using a real database, back up the schema, data, grants and current application revision. Restore the backup to an isolated staging database. Record schema and data checksums there using the database owner's tools. Confirm that existing clients still work and compare the checksums after the rehearsal.
+
+For a **disposable demo only**, run this setup SQL in an empty test database as an administrator who can create roles. The demo includes a populated table, an unsupported composite key and a view.
+
+```sql
+CREATE SCHEMA legacy;
+CREATE TABLE legacy."Sales Orders" (
+  "Order ID" uuid PRIMARY KEY,
+  "Note" text,
+  "Private memo" text DEFAULT 'sample memo'
+);
+INSERT INTO legacy."Sales Orders" ("Order ID", "Note")
+VALUES ('00000000-0000-4000-8000-000000000001', 'Training order');
+CREATE TABLE legacy.lines (
+  order_id uuid REFERENCES legacy."Sales Orders" ("Order ID"),
+  line_no integer,
+  details jsonb,
+  PRIMARY KEY (order_id, line_no)
+);
+CREATE VIEW legacy.notes AS SELECT "Note" FROM legacy."Sales Orders";
+
+CREATE ROLE catalog_reader LOGIN;
+ALTER ROLE catalog_reader SET default_transaction_read_only = on;
+GRANT USAGE ON SCHEMA legacy TO catalog_reader;
+GRANT SELECT ON ALL TABLES IN SCHEMA legacy TO catalog_reader;
+```
+
+Configure login through your database provider and set `DATABASE_URL` privately for the dedicated read-only account. For full discovery it needs database access, schema `USAGE` and `SELECT` on every column of every relation in the selected schemas. Use a restricted staging copy if those grants would expose sensitive data. Keep the migration account out of this process. Give the deployed adapter its own role with only the privileges its queries need.
+
+## Inspect the catalog
+
+Use the [source checkout](DEVELOPMENT.md) from the repository root. CLI 0.11.0 predates discovery. For an existing PostgreSQL API, set `api` to its directory and skip the temporary directory and initialization commands.
+
+```sh
+pnpm cli:build
+cli=packages/cli/dist/cli.mjs
+unset MIGRATION_DATABASE_URL
+api="$(mktemp -d)"
+node "$cli" backend init "$api" --database postgres
+node "$cli" backend discover "$api" --schemas legacy --json
+```
+
+Select 1 to 32 distinct schemas, for example `--schemas legacy,public`. The names `pg_*`, `information_schema`, `srijika_data` and `srijika_meta` are reserved. Narrow the selection if it exceeds 512 relations or 10,000 metadata entries.
+
+Inspect each entry in `tables` for keys, columns, constraints, indexes, relationships and `issues`. The memo default should appear as `expression`, with its value hidden. Expect warnings for the composite key and `jsonb` column in `lines`, plus the view `notes`.
+
+- Only independent ordinary tables with a single UUID primary key qualify. Leave views, inherited or partitioned tables, composite keys, custom triggers, row security and policy handling with the existing application.
+- Map only `uuid`, `text`, `integer`, `boolean` and `timestamptz` columns without type modifiers. Omit generated or identity columns. Keep any table whose behavior depends on omitted columns under separate review.
+- Resolve name collisions explicitly. Each table has one resource owner and each column maps to at most one field. Choose a unique resource name that no managed resource uses.
+
+## Map only the fields you need
+
+Save this as `mapping.json` inside the API directory. Use exact database names, including spaces and case. The keys under `fields` are API field names. For resource and field names, start with a lowercase ASCII letter and use only lowercase letters, digits and underscores, up to 63 characters. Map the primary key to `id`.
+
+All mapped fields start private, including `id`. This example selects only `note` for exposure and leaves the memo, lines and view unmapped.
+
+```json
+{
+  "version": 1,
+  "resources": [
+    {
+      "schema": "legacy",
+      "table": "Sales Orders",
+      "resource": "orders",
+      "fields": { "id": "Order ID", "note": "Note" },
+      "expose": ["note"]
+    }
+  ]
+}
+```
+
+```sh
+node "$cli" backend discover "$api" --schemas legacy --map mapping.json --json
+```
+
+Review `resources` alongside the catalog. Check each field's column, type, required status, primary key and privacy. Here `id` must have `private: true` and `note` must have `private: false`. Omit `expose` to keep both private. Your adapter must enforce authorization and field projection when serving requests.
+
+## Adopt and verify
+
+Repeat the preview against the intended database before adoption. Restoring a backup can change internal catalog identifiers and therefore the table fingerprints. Replace `REVIEW_ID` below with the exact `reviewId` from the reviewed preview for that database.
+
+```sh
+node "$cli" backend discover "$api" --schemas legacy --map mapping.json --adopt REVIEW_ID --json
+node "$cli" backend discover "$api" --verify --json
+```
+
+Look for `adopted: true` and then `verified: true`. Adoption creates `migrations/srijika.baseline.json` once. Review the file alongside the mapping and keep both with the corresponding API revision. Verification reads the saved baseline and rechecks the mapped tables, including their omitted columns. It does not reread `mapping.json`. Verification checks access only to mapped tables, so an unrelated new table needs no additional grants. Run it before routing traffic to an adapter.
+
+**Drift or stale review.** Pause deployment, inspect the live catalog and review the mapping again. If the external owner changed a table, agree on compatibility and repeat the staging rehearsal. Prepare a replacement in a separate checkout with the prior baseline preserved for comparison. Adoption refuses to overwrite an existing baseline. Never edit a fingerprint to bypass verification.
+
+**Rollback.** Route traffic back to the prior service and restore its project revision, including its original baseline if present. For a first adoption with no adapter deployed, reverting the mapping and baseline is sufficient. Discovery requires no database rollback. Coordinate any independent schema or data recovery with the external owner.

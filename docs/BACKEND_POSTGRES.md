@@ -4,6 +4,8 @@ Keep **one migration history per API**. All [binding targets](BACKEND_BINDINGS.m
 
 This guide uses the repository build. The published CLI 0.11.0 predates target selection, destructive-change review and `migrate verify`. For initial database selection, SQLite, PGlite and local transfers, see [database setup](BACKEND_DATABASE_SETUP.md).
 
+For tables managed by another application, start with [read-only discovery and reviewed mapping](BACKEND_DISCOVERY.md). Their history stays with the original owner.
+
 ## Check a target switch
 
 Start at the repository root with [dependencies installed](DEVELOPMENT.md). Set `api` to the API directory containing `src/features` and its migration history. These examples use an existing PostgreSQL project with TypeScript and Rust bindings. Choose a configured target from `typescript` (the default), `rust`, `go` or `python`.
