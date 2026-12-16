@@ -54,7 +54,11 @@ export function createDispatcher(
 ) {
   const headers = sessions ? { 'cache-control': 'private, no-store' } : new Headers();
   const failure = (status: number, error: string) => Response.json({ error }, { status, headers });
+  // Node forwards aborts through weak references. Retain both requests until dispatch settles.
+  const pending = new Set<Request[]>();
   return async (request: Request, signal: AbortSignal) => {
+    const requests = [request];
+    pending.add(requests);
     try {
       signal.throwIfAborted();
       const url = new URL(request.url);
@@ -73,6 +77,7 @@ export function createDispatcher(
       if (Number(request.headers.get('content-length')) > limit)
         return failure(413, 'Request too large.');
       const message = new Request(request, { signal });
+      requests.push(message);
       const actor = await service.authenticate(message);
       signal.throwIfAborted();
       let input: unknown;
@@ -108,6 +113,8 @@ export function createDispatcher(
       if (error instanceof OperationError) return failure(error.status, error.message);
       if (error instanceof URIError) return failure(400, 'Invalid record identifier.');
       return failure(500, 'Operation failed.');
+    } finally {
+      pending.delete(requests);
     }
   };
 }

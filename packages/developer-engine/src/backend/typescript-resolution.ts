@@ -8,6 +8,7 @@ type Aliases = Readonly<Record<string, readonly string[]>>;
 export interface TypeScriptAnalysisOptions {
   baseUrl?: string;
   paths?: Aliases;
+  allowExternalFallback?: (specifier: string, path: string) => boolean;
   // Undefined means external, null allows a TS-only #alias, [] marks an unsupported local package.
   packageTargets?: (specifier: string) => readonly string[] | null | undefined;
 }
@@ -148,8 +149,23 @@ export function typeScriptResolver(options: TypeScriptAnalysisOptions) {
       )
         continue;
       const capture = name.slice(prefix.length, name.length - (suffix?.length ?? 0));
-      for (const target of targets)
-        candidates.push(normalize(base, modulePath(target.replace('*', () => capture))));
+      const wildcard = prefix === '' && suffix === '';
+      // A package import's leading # names the module, not a URL fragment.
+      const value =
+        options.allowExternalFallback && wildcard && capture.startsWith('#')
+          ? '%23' + capture.slice(1)
+          : capture;
+      for (const target of targets) {
+        const path = normalize(base, modulePath(target.replace('*', () => value)));
+        if (
+          wildcard &&
+          packages === undefined &&
+          options.allowExternalFallback?.(name, path) &&
+          !sourceCandidates(path).some((choice) => paths.has(choice))
+        )
+          continue;
+        candidates.push(path);
+      }
       break;
     }
     if (packages?.length === 0) return { kind: 'unresolved', candidates };
