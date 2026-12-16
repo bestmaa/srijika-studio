@@ -4,6 +4,8 @@ Run `srijika backend check [directory] --architecture-only --target go [--json]`
 
 A root `go.work` or `go.mod` selects Go automatically when the root has neither `package.json` nor `Cargo.toml`. Use `--target go` explicitly in a mixed project. For other targets, see [architecture-only checks](BACKEND_ARCHITECTURE_ONLY.md#check-a-mixed-workspace).
 
+To generate typed operations from a resource declaration, see [Generate a Go service](BACKEND_GO_SERVICE.md).
+
 ## Split a handler into small files
 
 Start in the repository root with the [development tools](DEVELOPMENT.md) and Go installed. The example uses Go 1.22 routing patterns and was tested on Go 1.26.8. Use one shell for the examples. They create a disposable project and keep Go dependency downloads off.

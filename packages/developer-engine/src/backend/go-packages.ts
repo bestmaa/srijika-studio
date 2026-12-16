@@ -99,6 +99,14 @@ export function indexPackages(
   return packages;
 }
 
+export function outsideInternal(from: string, to: string) {
+  const parts = to.split('/');
+  const index = parts.lastIndexOf('internal');
+  if (index < 0) return false;
+  const parent = parts.slice(0, index).join('/');
+  return parent !== '' && from !== parent && !from.startsWith(parent + '/');
+}
+
 export function visibility(
   file: string,
   path: string,
@@ -106,14 +114,10 @@ export function visibility(
   specifier: string,
   root: (file: string) => string,
 ) {
-  const outside = (from: string, to: string) => {
-    const parts = to.split('/');
-    const index = parts.lastIndexOf('internal');
-    if (index < 0) return false;
-    const parent = parts.slice(0, index).join('/');
-    return parent !== '' && from !== parent && !from.startsWith(parent + '/');
-  };
-  if (outside(directory(file), directory(path)) || outside(importer ?? '', specifier))
+  if (
+    outsideInternal(directory(file), directory(path)) ||
+    outsideInternal(importer ?? '', specifier)
+  )
     return 'This Go internal package is private to its parent tree.';
   const target = logicalPackage(path, root(path));
   const source = logicalPackage(file, root(file));

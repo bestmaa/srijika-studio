@@ -13,6 +13,10 @@ const order = (a: SourceLocation, b: SourceLocation) =>
   a.file === b.file ? a.start - b.start : a.file < b.file ? -1 : 1;
 
 export async function inspectGoArchitecture(fs: SrijikaProjectFileSystem) {
+  return (await analyzeGoProject(fs)).report;
+}
+
+export async function analyzeGoProject(fs: SrijikaProjectFileSystem) {
   const [workspace, options] = await Promise.all([readGoWorkspace(fs), goOptions(fs)]);
   const syntax = new Map<string, GoSyntax>();
   const active: BackendSource[] = [];
@@ -58,7 +62,7 @@ export async function inspectGoArchitecture(fs: SrijikaProjectFileSystem) {
     seen.add(key);
     return true;
   });
-  return {
+  const report = {
     mode: 'architecture-only' as const,
     files: Array.from(analysis.files, ([path, facts]) => ({
       path,
@@ -69,4 +73,5 @@ export async function inspectGoArchitecture(fs: SrijikaProjectFileSystem) {
     dependencies: dependencies.sort((a, b) => order(a.location, b.location)),
     diagnostics: unique.sort(order),
   };
+  return { report, workspace, syntax };
 }

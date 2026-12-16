@@ -11,6 +11,7 @@ import {
   type GenerationPlan,
 } from './generation-model.js';
 import { renderFiles, reviewGeneration } from './generation-plan.js';
+import { inspectGoModule } from './go-module.js';
 import { writeGeneration } from './generation-write.js';
 
 export {
@@ -35,13 +36,14 @@ async function prepare(root: string, generator: BackendGenerator, target: Backen
   const ir = parseBackendIR(JSON.parse(encoded));
   validateGenerator(generator, ir);
   const bindings = bindingReport(result.model);
-  const revision = hash(encode([encoded, bindings]));
+  const source = generator.source === 'go-module' ? await inspectGoModule(fs, bindings) : undefined;
+  const revision = hash(encode(source ? [encoded, bindings, source] : [encoded, bindings]));
   const { manifest, files } = renderFiles(
     generator.id,
     target,
     revision,
     result.model.locations,
-    generator.render(ir, structuredClone(bindings)),
+    generator.render(ir, structuredClone(bindings), source),
   );
   const plan = await reviewGeneration(fs, manifest, files);
   return { root: fs.root, plan, files };
