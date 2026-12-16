@@ -218,6 +218,15 @@ export type {
   SrijikaRuntimePreference,
   SrijikaToolAvailability,
 } from './types.js';
+export {
+  backendIRSchema,
+  checkIRBindings,
+  createBackendIR,
+  inspectBackendIR,
+  parseBackendIR,
+  serializeBackendIR,
+  type BackendIR,
+} from './backend/ir.js';
 export { compileBackend, inspectBackend } from './backend/compiler.js';
 export type {
   BackendCompileResult,

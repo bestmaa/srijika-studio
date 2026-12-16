@@ -61,6 +61,15 @@ const builtin = new Map<string, [BackendOperation['method'], string]>([
   ['delete', ['DELETE', '/:id']],
 ]);
 
+export function isCustomOperation(name: string) {
+  return !builtin.has(name);
+}
+
+export function operationRoute(id: string, name: string) {
+  const [method, suffix] = builtin.get(name) ?? ['POST', '/:id/' + name];
+  return { method, path: '/api/' + id + suffix };
+}
+
 export function readResource(
   source: ts.SourceFile,
   files: ReadonlyMap<string, ts.SourceFile>,
@@ -99,12 +108,11 @@ export function readResource(
     if (!/^[a-z][a-z0-9-]*$/u.test(name))
       throw new DeclarationError(node, 'Invalid operation name.');
     const op = objectMembers(node);
-    keys(op, builtin.has(name) ? ['policy'] : ['policy', 'input']);
+    keys(op, isCustomOperation(name) ? ['policy', 'input'] : ['policy']);
     const policy = literal(required(op, 'policy', node));
     if (!/^[a-z][a-z0-9-]*$/u.test(policy))
       throw new DeclarationError(node, 'Expected a named policy.');
-    const [method, suffix] = builtin.get(name) ?? ['POST', '/:id/' + name];
-    operations[name] = { method, path: '/api/' + id + suffix, policy };
+    operations[name] = { ...operationRoute(id, name), policy };
     const input = op.get('input');
     if (input) {
       const entries = objectMembers(input);
@@ -118,7 +126,7 @@ export function readResource(
       );
     }
     locations[id + '/operation/' + name] = location(node);
-    if (!builtin.has(name)) {
+    if (isCustomOperation(name)) {
       const expected = 'src/features/' + id + '/operations/' + name + '/' + name + '.action.ts';
       if (!files.has(expected))
         throw new DeclarationError(node, 'Missing action source ' + expected + '.');
