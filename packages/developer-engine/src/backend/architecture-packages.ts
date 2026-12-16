@@ -61,6 +61,8 @@ function localDependencies(manifest: Manifest) {
       const spec = version.trim().replaceAll('\\', '/');
       if (!/^(?:file:|link:|portal:|workspace:|git\+file:|[A-Za-z]:|\.{1,2}\/|~\/|\/)/iu.test(spec))
         continue;
+      // A packed dependency beside the root manifest is external to the source tree.
+      if (/^file:(?:\.\/)?[a-z0-9@._-]+\.(?:tgz|tar\.gz)$/iu.test(spec)) continue;
       const previous = dependencies.get(name);
       dependencies.set(name, previous && previous !== spec ? 'unsupported' : spec);
     }

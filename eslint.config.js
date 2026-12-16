@@ -54,6 +54,15 @@ export default tseslint.config(
       '@typescript-eslint/no-floating-promises': 'error',
     },
   },
+  {
+    files: ['examples/node-http/*.ts'],
+    languageOptions: {
+      parserOptions: {
+        projectService: false,
+        project: './packages/developer-engine/tsconfig.json',
+      },
+    },
+  },
   { files: ['**/*.config.{ts,mts}'], rules: { '@typescript-eslint/no-unsafe-assignment': 'off' } },
   {
     files: ['tests/e2e/**/*.ts'],

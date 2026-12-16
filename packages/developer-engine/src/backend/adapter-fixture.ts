@@ -42,7 +42,10 @@ export function fixture(subject: AdapterSubject) {
   let denied = false;
   let sessionValid = true;
   let release!: () => void;
-  let interrupted = false;
+  let interrupted!: () => void;
+  const serverCancelled = new Promise<void>((resolve) => {
+    interrupted = resolve;
+  });
   const waiting = new Promise<void>((resolve) => {
     release = resolve;
   });
@@ -53,7 +56,7 @@ export function fixture(subject: AdapterSubject) {
         release();
         return new Promise<null>((resolve) => {
           const abort = () => {
-            interrupted = true;
+            interrupted();
             resolve(null);
           };
           if (request.signal.aborted) abort();
@@ -152,7 +155,8 @@ export function fixture(subject: AdapterSubject) {
         );
       await Promise.race([waiting, response]);
       abort.abort();
-      verify((await response) && interrupted);
+      verify(await response);
+      await serverCancelled;
     },
     async stopped(signal: AbortSignal) {
       let response: Response;

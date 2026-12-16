@@ -8,9 +8,16 @@ async function verify(target: OrdersTarget) {
   await checkSessions(target.baseUrl, target.username, target.password);
 }
 
-it('preserves the Orders HTTP and session contracts', async () => {
-  const target = externalTarget(process.env);
-  if (target) return verify(target);
-  const { withOrdersFixture } = await import('./fixture.js');
-  await withOrdersFixture(verify);
-}, 120000);
+const target = externalTarget(process.env);
+if (target) {
+  it('preserves the external Orders HTTP and session contracts', () => verify(target), 120000);
+} else {
+  it.each(['Hono', 'Node HTTP'] as const)(
+    '%s preserves the Orders HTTP and session contracts',
+    async (host) => {
+      const { withOrdersFixture } = await import('./fixture.js');
+      await withOrdersFixture(host, verify);
+    },
+    120000,
+  );
+}

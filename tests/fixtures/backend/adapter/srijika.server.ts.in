@@ -1,0 +1,8 @@
+import type { RuntimeBindings } from '@srijika/cli/backend';
+
+export default {
+  authenticate: (request) => request.headers.get('authorization'),
+  policies: {
+    staff: ({ actor }) => actor && actor === process.env['ORDERS_TEST_AUTH'] ? {} : false,
+  },
+} satisfies RuntimeBindings;

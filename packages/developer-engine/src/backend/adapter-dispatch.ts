@@ -2,7 +2,11 @@ import type { AdapterRoute } from './adapter.js';
 import { OperationError } from './operation-types.js';
 import type { createBackendService } from './service.js';
 
-type Service = Pick<Awaited<ReturnType<typeof createBackendService>>, 'authenticate' | 'execute'>;
+import type { BackendModel } from './model.js';
+import type { RuntimeBindings } from './runtime-bindings.js';
+import { protectedRoutes } from './adapter-protected.js';
+
+type Service = Awaited<ReturnType<typeof createBackendService>>;
 const limit = 1024 * 1024;
 
 function match(routes: readonly AdapterRoute[], method: string, path: string) {
@@ -20,10 +24,9 @@ function match(routes: readonly AdapterRoute[], method: string, path: string) {
 
 async function readBody(request: Request, signal: AbortSignal) {
   const reader = request.body?.getReader();
-  if (!reader) return '';
-  const decoder = new TextDecoder();
+  if (!reader) return undefined;
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
   let bytes = 0;
-  let body = '';
   const cancel = () => {
     void reader.cancel().catch(() => undefined);
   };
@@ -38,9 +41,9 @@ async function readBody(request: Request, signal: AbortSignal) {
         cancel();
         return null;
       }
-      body += decoder.decode(chunk.value, { stream: true });
+      chunks.push(new Uint8Array(chunk.value));
     }
-    return body + decoder.decode();
+    return new Blob(chunks);
   } finally {
     signal.removeEventListener('abort', cancel);
     reader.releaseLock();
@@ -50,14 +53,33 @@ async function readBody(request: Request, signal: AbortSignal) {
 export function createDispatcher(
   routes: readonly AdapterRoute[],
   service: Service,
-  sessions: boolean,
+  root: string,
+  model: BackendModel,
+  bindings: RuntimeBindings,
 ) {
-  const headers = sessions ? { 'cache-control': 'private, no-store' } : new Headers();
-  const failure = (status: number, error: string) => Response.json({ error }, { status, headers });
+  const special = protectedRoutes(root, model, bindings, service);
+  const sessions = !!bindings.sessionActor;
   return async (request: Request, signal: AbortSignal) => {
+    const url = new URL(request.url);
+    const reserved =
+      url.pathname.startsWith('/api/_modules/') || url.pathname.startsWith('/api/_admin/');
+    const headers = sessions || reserved ? { 'cache-control': 'private, no-store' } : new Headers();
+    const failure = (status: number, error: string) =>
+      Response.json({ error }, { status, headers });
     try {
       signal.throwIfAborted();
-      const url = new URL(request.url);
+      if (Number(request.headers.get('content-length')) > limit)
+        return failure(413, 'Request too large.');
+      const body = await readBody(request, signal);
+      signal.throwIfAborted();
+      if (body === null) return failure(413, 'Request too large.');
+      const message = new Request(url, {
+        method: request.method,
+        headers: request.headers,
+        signal,
+        ...(body && { body }),
+      });
+      if (reserved) return (await special(message, url)) ?? failure(404, 'Unknown operation.');
       const found = match(routes, request.method, url.pathname);
       if (!found) return failure(404, 'Unknown operation.');
       const { route, id } = found;
@@ -70,9 +92,6 @@ export function createDispatcher(
         origin !== (process.env['SRIJIKA_ORIGIN'] || url.origin)
       )
         return failure(403, 'Origin denied.');
-      if (Number(request.headers.get('content-length')) > limit)
-        return failure(413, 'Request too large.');
-      const message = new Request(request, { signal });
       const actor = await service.authenticate(message);
       signal.throwIfAborted();
       let input: unknown;
@@ -82,11 +101,8 @@ export function createDispatcher(
           'application/json'
         )
           return failure(415, 'Expected application/json.');
-        const body = await readBody(message, signal);
-        signal.throwIfAborted();
-        if (body === null) return failure(413, 'Request too large.');
         try {
-          input = JSON.parse(body);
+          input = JSON.parse((await body?.text()) ?? '');
         } catch {
           return failure(400, 'Invalid JSON.');
         }

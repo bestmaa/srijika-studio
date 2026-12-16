@@ -220,3 +220,21 @@ it.each([
   const fs = await project({ 'package.json': source });
   await expect(readArchitectureOptions(fs)).rejects.toThrow(/package\.json/);
 });
+
+it('distinguishes an installed archive from a live directory alias', async () => {
+  const { targets } = await inspect(
+    {
+      dependencies: {
+        sdk: 'file:./sdk.tgz',
+        toolkit: 'file:./sdk.tar.gz',
+        local: 'link:./src/shared/money',
+      },
+    },
+    ['sdk/adapter', 'toolkit', 'local'],
+  );
+  expect(targets).toEqual([
+    { kind: 'external' },
+    { kind: 'external' },
+    { kind: 'local', path: money },
+  ]);
+});
