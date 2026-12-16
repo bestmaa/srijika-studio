@@ -23,6 +23,7 @@ it.each([
   [base.replace("policy:'staff'", ''), 'Missing policy'],
   [base.replace("type:'integer'", "type:'other'"), 'Unknown field type'],
   [base.replace("type:'integer'", "type:'integer',references:'missing.id'"), 'compatible primary'],
+  [base.replace("type:'integer'", "type:'integer',references:''"), 'compatible primary'],
   [base.replace('total:{', 'id:{'), 'Duplicate'],
   [base.replace("'orders'", 'process.exit()'), 'string literal'],
   ['throw new Error();\n' + base, 'literal default export'],

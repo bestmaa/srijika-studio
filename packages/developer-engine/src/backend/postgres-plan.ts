@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { BackendField, BackendModel } from './model.js';
+import { orderedResources, type BackendField, type BackendResource } from './model.js';
 
 export type Column = Pick<BackendField, 'type' | 'primary' | 'required' | 'unique' | 'references'>;
 export type DatabaseSchema = Record<string, Record<string, Column>>;
@@ -11,9 +11,11 @@ const sqlTypes = {
   timestamp: 'timestamptz',
 };
 
-export function databaseSchema(model: BackendModel): DatabaseSchema {
+export function databaseSchema(model: {
+  resources: readonly Pick<BackendResource, 'id' | 'fields'>[];
+}): DatabaseSchema {
   return Object.fromEntries(
-    model.resources.map((r) => [
+    orderedResources(model.resources).map((r) => [
       r.id,
       Object.fromEntries(
         Object.entries(r.fields)

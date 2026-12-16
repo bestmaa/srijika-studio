@@ -24,6 +24,10 @@ import {
   checkServiceWorkspace,
   verifyBackendSetup,
   inspectBackend,
+  inspectBackendIR,
+  serializeBackendIR,
+  backendIRSchema,
+  type BackendCompileResult,
   exportBackend,
   serveBackend,
   initializeBackend,
@@ -109,6 +113,8 @@ Usage:
   srijika backend init [directory] [--database pglite|postgres|sqlite]
   srijika backend promote [directory]
   srijika backend check [directory] [--json]
+  srijika backend ir [directory] [--locations]
+  srijika backend ir --schema
   srijika backend migrate <inspect|plan|apply> [directory] [--rename orders.old=new] [--dry-run]
   srijika create <directory> --template <vanilla|three|phaser> [--bundle] [--json]
   srijika add level <id> [--project directory] [--dry-run] [--json]
@@ -1236,6 +1242,35 @@ async function runStudio(parsed: ParsedArguments): Promise<number> {
   return 0;
 }
 
+function reportBackendDiagnostics(diagnostics: BackendCompileResult['diagnostics']) {
+  for (const { file, line, column, code, message } of diagnostics) {
+    console.error(`${file}:${line}:${column} ${code} ${message}`);
+  }
+}
+
+async function runBackendIR(parsed: ParsedArguments): Promise<number> {
+  assertKnownOptions(parsed, ['schema', 'locations']);
+  const [, directory, ...extra] = parsed.positionals;
+  const schema = booleanOption(parsed, 'schema');
+  const locations = booleanOption(parsed, 'locations');
+  if (schema) {
+    if (locations || directory !== undefined)
+      throw new Error('Use backend ir --schema without a directory or --locations.');
+    console.log(JSON.stringify(backendIRSchema, null, 2));
+    return 0;
+  }
+  if (extra.length) throw new Error('Expected one API directory.');
+  const result = await inspectBackendIR(directory ?? process.cwd());
+  if (!result.ir) {
+    reportBackendDiagnostics(result.diagnostics);
+    return 1;
+  }
+  console.log(
+    locations ? JSON.stringify(result.locations, null, 2) : serializeBackendIR(result.ir),
+  );
+  return 0;
+}
+
 export async function runSrijikaCli(args = process.argv.slice(2)): Promise<number> {
   const [command = 'help', ...remaining] = args;
   if (command === '--help' || command === '-h' || command === 'help') {
@@ -1253,6 +1288,7 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
   }
   switch (command) {
     case 'backend': {
+      if (parsed.positionals[0] === 'ir') return runBackendIR(parsed);
       if (parsed.positionals[0] === 'setup') return runSetup(parsed);
       if (parsed.positionals[0] === 'owner') return runOwner(parsed);
       if (['inspect', 'impact', 'plan', 'apply'].includes(parsed.positionals[0] ?? ''))
@@ -1353,20 +1389,7 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       const result = await inspectBackend(root);
       if (booleanOption(parsed, 'json')) console.log(JSON.stringify(result, null, 2));
       else if (result.model) console.log('Backend resources: ' + result.model.resources.length);
-      else
-        for (const diagnostic of result.diagnostics) {
-          console.error(
-            diagnostic.file +
-              ':' +
-              diagnostic.line +
-              ':' +
-              diagnostic.column +
-              ' ' +
-              diagnostic.code +
-              ' ' +
-              diagnostic.message,
-          );
-        }
+      else reportBackendDiagnostics(result.diagnostics);
       return result.model ? 0 : 1;
     }
     case 'create':

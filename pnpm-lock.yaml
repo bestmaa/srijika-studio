@@ -430,6 +430,9 @@ importers:
       '@hono/node-server':
         specifier: 2.1.6
         version: 2.1.6(hono@4.13.16)
+      '@sinclair/typebox':
+        specifier: 0.34.52
+        version: 0.34.52
       '@srijika/architecture-rules':
         specifier: workspace:*
         version: link:../architecture-rules
