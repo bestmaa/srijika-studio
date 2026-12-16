@@ -1,65 +1,120 @@
 import { posix } from 'node:path';
-import { collectImportReferences } from '@srijika/architecture-rules';
-import type ts from 'typescript';
-import { location } from './declaration.js';
+import type { BackendAnalyzer, BackendImport, BackendSource, SourceFacts } from './analyzer.js';
 import type { BackendDiagnostic, SourceLocation } from './model.js';
 
-export type SharedDependencies = Map<string, Map<string, SourceLocation>>;
+type SharedDependencies = Map<string, Map<string, SourceLocation>>;
+type Owner =
+  | { kind: 'feature'; root: string }
+  | { kind: 'shared'; root: string; name: string }
+  | { kind: 'project' };
 
-function privateOwner(path: string): string | undefined {
-  return path.match(/^(src\/features\/[^/]+(?:\/operations\/[^/]+)?)(?:\/|$)/u)?.[1];
+function owner(path: string): Owner {
+  const root = path.match(/^(src\/features\/[^/]+(?:\/operations\/[^/]+)?)(?:\/|$)/u)?.[1];
+  if (root) return { kind: 'feature', root };
+  const name = path.match(/^src\/shared\/([^/]+)(?:\/|$)/u)?.[1];
+  return name ? { kind: 'shared', root: 'src/shared/' + name, name } : { kind: 'project' };
 }
 
-function sharedCapability(path: string): string | undefined {
-  return path.match(/^src\/shared\/([^/]+)(?:\/|$)/u)?.[1];
+function inSource(path: string) {
+  return path.startsWith('src/') && !path.includes('\\') && posix.normalize(path) === path;
 }
 
-export function checkBackendImports(
-  source: ts.SourceFile,
-  diagnostics: BackendDiagnostic[],
+function canImport(from: Owner, to: Owner) {
+  if (to.kind !== 'feature') return true;
+  return (
+    from.kind === 'feature' &&
+    (from.root === to.root ||
+      from.root.startsWith(to.root + '/') ||
+      to.root.startsWith(from.root + '/'))
+  );
+}
+
+function checkImport(
+  from: Owner,
+  ref: BackendImport,
+  entries: readonly string[],
   shared: SharedDependencies,
 ) {
-  const fromOwner = privateOwner(source.fileName);
-  const fromShared = sharedCapability(source.fileName);
-  for (const { node, specifier, typeOnly } of collectImportReferences(source)) {
-    if (!specifier.startsWith('.')) continue;
-    const target = posix.join(posix.dirname(source.fileName), specifier).replace(/\/$/u, '');
-    const toOwner = privateOwner(target);
-    if (
-      !target.startsWith('src/') ||
-      (toOwner &&
-        fromOwner !== toOwner &&
-        !fromOwner?.startsWith(toOwner + '/') &&
-        !toOwner.startsWith((fromOwner ?? '') + '/'))
-    ) {
-      diagnostics.push({
-        ...location(node),
-        code: 'backend/import',
-        message: 'Import crosses a private owner or source root.',
-      });
-      continue;
-    }
-    const toShared = sharedCapability(target);
-    if (!toShared || fromShared === toShared) continue;
-    const entry = 'src/shared/' + toShared;
-    if (
-      target !== entry &&
-      !['/index', '/index.ts', '/index.js'].includes(target.slice(entry.length))
-    ) {
-      diagnostics.push({
-        ...location(node),
-        code: 'backend/import',
-        message: 'Import the public entry point of ' + entry + '.',
-      });
-    } else if (fromShared && !typeOnly) {
-      const outgoing = shared.get(fromShared) ?? new Map<string, SourceLocation>();
-      outgoing.set(toShared, location(node));
-      shared.set(fromShared, outgoing);
+  const { target } = ref;
+  if (target.kind === 'external') return;
+  const candidates = target.kind === 'local' ? [target.path] : target.candidates;
+  for (const candidate of candidates) {
+    const to = owner(candidate);
+    if (!inSource(candidate) || !canImport(from, to))
+      return 'Import crosses a private owner or source root.';
+    if (to.kind !== 'shared' || (from.kind === 'shared' && from.name === to.name)) continue;
+    if (candidate !== to.root && !entries.some((file) => candidate === to.root + '/' + file))
+      return 'Import the public entry point of ' + to.root + '.';
+    if (from.kind === 'shared' && !ref.typeOnly && target.kind === 'local') {
+      const outgoing = shared.get(from.name) ?? new Map<string, SourceLocation>();
+      outgoing.set(to.name, ref.location);
+      shared.set(from.name, outgoing);
     }
   }
 }
 
-export function checkSharedCycles(shared: SharedDependencies, diagnostics: BackendDiagnostic[]) {
+export function analyzeBackendSources<T>(
+  inputs: readonly BackendSource[],
+  analyzer: BackendAnalyzer<T>,
+) {
+  const files = new Map<string, SourceFacts<T> & { owner: Owner }>();
+  const shared: SharedDependencies = new Map();
+  const diagnostics: BackendDiagnostic[] = [];
+  const unresolved: BackendImport[] = [];
+  const generated: string[] = [];
+  const ordered = [...inputs].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  const paths = new Set(ordered.map((input) => input.path).filter(inSource));
+  for (const input of ordered) {
+    const path = input.path;
+    if (
+      path.startsWith('.srijika/generated/') &&
+      posix.normalize(path) === path &&
+      !path.includes('\\')
+    ) {
+      generated.push(path);
+      continue;
+    }
+    if (!inSource(path)) {
+      diagnostics.push({
+        file: path,
+        line: 1,
+        column: 1,
+        start: 0,
+        end: 0,
+        code: 'backend/path',
+        message: 'Expected a normalized path under src/.',
+      });
+      continue;
+    }
+    const facts = analyzer.analyze(input, paths);
+    if (files.has(path))
+      diagnostics.push({
+        ...facts.location,
+        code: 'backend/path',
+        message: 'Duplicate source path.',
+      });
+    const from = owner(path);
+    files.set(path, { ...facts, owner: from });
+    diagnostics.push(...facts.diagnostics);
+    if (facts.diagnostics.length) continue;
+    const excess = facts.meaningfulLines[28];
+    if (excess)
+      diagnostics.push({
+        ...excess,
+        code: 'backend/line-limit',
+        message: 'Extract a private part or field group. This file exceeds 28 meaningful lines.',
+      });
+    for (const ref of facts.imports) {
+      if (ref.target.kind === 'unresolved' || ref.target.kind === 'ambiguous') unresolved.push(ref);
+      const message = checkImport(from, ref, analyzer.publicEntries, shared);
+      if (message) diagnostics.push({ ...ref.location, code: 'backend/import', message });
+    }
+  }
+  checkSharedCycles(shared, diagnostics);
+  return { files, generated, diagnostics, unresolved };
+}
+
+function checkSharedCycles(shared: SharedDependencies, diagnostics: BackendDiagnostic[]) {
   const visited = new Set<string>();
   const path = new Set<string>();
   function visit(capability: string) {

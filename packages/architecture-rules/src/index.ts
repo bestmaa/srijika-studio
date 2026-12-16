@@ -19,6 +19,7 @@ export {
 } from './creation';
 export {
   collectImportReferences,
+  collectUnprovenDynamicModuleReferences,
   classifySrijikaArchitectureCapability,
   classifySrijikaArchitecturePath,
   validateSrijikaArchitecture,

@@ -874,7 +874,7 @@ export function collectImportReferences(sourceFile: ts.SourceFile): readonly Imp
   return imports;
 }
 
-function collectUnprovenDynamicModuleReferences(
+export function collectUnprovenDynamicModuleReferences(
   sourceFile: ts.SourceFile,
 ): readonly ts.CallExpression[] {
   const references: ts.CallExpression[] = [];

@@ -227,9 +227,23 @@ export {
   serializeBackendIR,
   type BackendIR,
 } from './backend/ir.js';
+export type {
+  BackendAnalyzer,
+  BackendSource,
+  BackendImport,
+  ImportTarget,
+  SourceFacts,
+} from './backend/analyzer.js';
+export { analyzeBackendSources } from './backend/ownership.js';
+export {
+  typescriptAnalyzer,
+  type TypeScriptAnalysisOptions,
+} from './backend/typescript-analyzer.js';
 export { compileBackend, inspectBackend } from './backend/compiler.js';
 export type {
   BackendCompileResult,
+  BackendDiagnostic,
+  SourceLocation,
   BackendModel,
   BackendResource,
   BackendField,
