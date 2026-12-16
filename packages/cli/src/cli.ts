@@ -25,6 +25,7 @@ import {
   verifyBackendSetup,
   applyBackendGeneration,
   planBackendGeneration,
+  rustGenerator,
   backendTarget,
   bindingReport,
   inspectBackend,
@@ -120,7 +121,7 @@ Usage:
   srijika backend init [directory] [--database pglite|postgres|sqlite]
   srijika backend promote [directory]
   srijika backend check [directory] [--architecture-only] [--target typescript|rust] [--json]
-  srijika backend generate [directory] [--target typescript|rust|go|python] [--dry-run | --apply <planId>] [--json]
+  srijika backend generate [directory] [--generator typescript|rust] [--target typescript|rust|go|python] [--dry-run | --apply <planId>] [--json]
   srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]
   srijika backend ir [directory] [--target typescript|rust|go|python] [--locations]
   srijika backend ir --schema
@@ -1286,19 +1287,23 @@ async function runBackendDiscovery(parsed: ParsedArguments) {
 }
 
 async function runBackendGeneration(parsed: ParsedArguments): Promise<number> {
-  assertKnownOptions(parsed, ['target', 'json', 'apply', 'dry-run']);
+  assertKnownOptions(parsed, ['target', 'json', 'apply', 'dry-run', 'generator']);
+  const name = stringOption(parsed, 'generator') ?? 'typescript';
+  if (name !== 'typescript' && name !== 'rust')
+    throw new Error('Choose --generator typescript or rust.');
+  const generator = name === 'rust' ? rustGenerator : undefined;
   const [, directory, ...extra] = parsed.positionals;
   if (extra.length) throw new Error('Expected one API directory.');
   const root = directory ?? process.cwd();
-  const target = backendTarget(stringOption(parsed, 'target'));
+  const target = backendTarget(stringOption(parsed, 'target') ?? generator?.target);
   const json = booleanOption(parsed, 'json');
   const apply = stringOption(parsed, 'apply');
   if (booleanOption(parsed, 'dry-run') && apply !== undefined)
     throw new Error('Choose --dry-run or --apply.');
   const plan =
     apply === undefined
-      ? await planBackendGeneration(root, undefined, target)
-      : await applyBackendGeneration(root, apply, undefined, target);
+      ? await planBackendGeneration(root, generator, target)
+      : await applyBackendGeneration(root, apply, generator, target);
   const conflict = plan.changes.some((change) => change.kind === 'conflict');
   if (json) console.log(JSON.stringify(plan, null, 2));
   else {

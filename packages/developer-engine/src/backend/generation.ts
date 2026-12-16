@@ -23,6 +23,8 @@ export {
 } from './generation-model.js';
 
 async function prepare(root: string, generator: BackendGenerator, target: BackendTarget) {
+  if (generator.target && generator.target !== target)
+    throw new Error('Use --target ' + generator.target + ' with --generator ' + generator.id + '.');
   const fs = await SrijikaProjectFileSystem.open(root);
   const { result, gateways } = await inspectBackendProject(fs.root, backendTarget(target));
   if (!result.model)
@@ -48,7 +50,7 @@ async function prepare(root: string, generator: BackendGenerator, target: Backen
 export async function planBackendGeneration(
   root: string,
   generator: BackendGenerator = typescriptGenerator,
-  target: BackendTarget = 'typescript',
+  target: BackendTarget = generator.target ?? 'typescript',
 ): Promise<GenerationPlan> {
   return (await prepare(root, generator, target)).plan;
 }
@@ -67,7 +69,7 @@ export async function applyBackendGeneration(
   root: string,
   planId: string,
   generator: BackendGenerator = typescriptGenerator,
-  target: BackendTarget = 'typescript',
+  target: BackendTarget = generator.target ?? 'typescript',
 ): Promise<GenerationPlan> {
   if (typeof planId !== 'string' || !/^[a-f0-9]{64}$/u.test(planId))
     throw new Error('Provide the reviewed generation plan ID.');
