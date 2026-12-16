@@ -26,6 +26,8 @@ Omit `--apps` for an API-only workspace. New admin workspaces open a [first-owne
 
 Use `srijika backend ir [directory]` for the portable server model, `srijika backend ir --schema` for its JSON Schema and `srijika backend ir [directory] --locations` for the separate source map. Keep the model private. Use `backend export` for frontend clients. Existing `backend check --json` consumers can keep their reader. See the [backend IR guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_IR.md) for a generator example.
 
+In a source build, preview server-side TypeScript with `srijika backend generate [directory] --dry-run --json`. Review the changes and repeat with `--apply <planId>` in place of `--dry-run`. The optional `--target` selects input bindings. See [backend generation](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_GENERATION.md) for file ownership and a custom generator.
+
 ### Connect a custom HTTP host
 
 In a source build, run `srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]` to inspect [named implementations and route ownership](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_BINDINGS.md). Use the same `--target` with `backend ir` to validate that mapping and emit the portable model. Both commands default to TypeScript and read sources without starting a server.

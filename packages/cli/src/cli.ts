@@ -23,6 +23,8 @@ import {
   serviceWorkspaceAt,
   checkServiceWorkspace,
   verifyBackendSetup,
+  applyBackendGeneration,
+  planBackendGeneration,
   backendTarget,
   bindingReport,
   inspectBackend,
@@ -116,6 +118,7 @@ Usage:
   srijika backend init [directory] [--database pglite|postgres|sqlite]
   srijika backend promote [directory]
   srijika backend check [directory] [--architecture-only] [--json]
+  srijika backend generate [directory] [--target typescript|rust|go|python] [--dry-run | --apply <planId>] [--json]
   srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]
   srijika backend ir [directory] [--target typescript|rust|go|python] [--locations]
   srijika backend ir --schema
@@ -1252,6 +1255,37 @@ function reportBackendDiagnostics(diagnostics: BackendCompileResult['diagnostics
   }
 }
 
+async function runBackendGeneration(parsed: ParsedArguments): Promise<number> {
+  assertKnownOptions(parsed, ['target', 'json', 'apply', 'dry-run']);
+  const [, directory, ...extra] = parsed.positionals;
+  if (extra.length) throw new Error('Expected one API directory.');
+  const root = directory ?? process.cwd();
+  const target = backendTarget(stringOption(parsed, 'target'));
+  const json = booleanOption(parsed, 'json');
+  const apply = stringOption(parsed, 'apply');
+  if (booleanOption(parsed, 'dry-run') && apply !== undefined)
+    throw new Error('Choose --dry-run or --apply.');
+  const plan =
+    apply === undefined
+      ? await planBackendGeneration(root, undefined, target)
+      : await applyBackendGeneration(root, apply, undefined, target);
+  const conflict = plan.changes.some((change) => change.kind === 'conflict');
+  if (json) console.log(JSON.stringify(plan, null, 2));
+  else {
+    console.log((apply ? 'Applied changes to ' : 'Preview for ') + plan.directory);
+    for (const change of plan.changes)
+      console.log(
+        change.kind.padEnd(11) + change.path + (change.reason ? ' (' + change.reason + ')' : ''),
+      );
+    if (!apply && !conflict)
+      console.log(
+        'To apply this plan, repeat the command without --dry-run and add --apply ' + plan.planId,
+      );
+    if (conflict) console.error('Resolve the listed conflicts before applying a new plan.');
+  }
+  return conflict ? 1 : 0;
+}
+
 async function runBackendBindings(parsed: ParsedArguments): Promise<number> {
   assertKnownOptions(parsed, ['target', 'json']);
   const [, directory, ...extra] = parsed.positionals;
@@ -1320,6 +1354,7 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
   }
   switch (command) {
     case 'backend': {
+      if (parsed.positionals[0] === 'generate') return runBackendGeneration(parsed);
       if (parsed.positionals[0] === 'bindings') return runBackendBindings(parsed);
       if (parsed.positionals[0] === 'ir') return runBackendIR(parsed);
       if (parsed.positionals[0] === 'setup') return runSetup(parsed);
