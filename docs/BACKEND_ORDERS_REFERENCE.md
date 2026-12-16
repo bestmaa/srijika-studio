@@ -1,5 +1,7 @@
 # Verify the Orders service
 
+For a browser-free check against the default API or another backend, run the [Orders HTTP compatibility suite](BACKEND_ORDERS_COMPATIBILITY.md).
+
 The [reference sources](../tests/fixtures/backend/orders) add a handwritten cancellation operation and a compiled shipping worker to a generated workspace. The [end-to-end test](../packages/developer-engine/test/backend-reference.test.ts) runs against its own PostgreSQL cluster, exports a client into a separate directory, builds two Next.js applications, and exercises the admin with Chromium.
 
 ## Reproduce on Linux
