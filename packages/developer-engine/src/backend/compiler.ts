@@ -76,7 +76,7 @@ export function compileBackend(
   }
   for (const resource of model.resources) {
     for (const [name, field] of Object.entries(resource.fields)) {
-      if (!field.references) continue;
+      if (field.references === undefined) continue;
       const from = resource.id + '/field/' + name;
       const [id, key, extra] = field.references.split('.');
       const referenced = model.resources.find((r) => r.id === id)?.fields[key ?? ''];
@@ -98,6 +98,10 @@ export function compileBackend(
 }
 
 export async function inspectBackend(root: string): Promise<BackendCompileResult> {
+  return (await inspectBackendProject(root)).result;
+}
+
+export async function inspectBackendProject(root: string) {
   const fs = await SrijikaProjectFileSystem.open(root);
   await fs.inspectDirectory('src/features');
   const files = await fs.walkFiles(['src'], {
@@ -113,12 +117,14 @@ export async function inspectBackend(root: string): Promise<BackendCompileResult
     sources.push({ path: file.relativePath, source: content.source });
   }
   const result = compileBackend(sources);
-  if (result.model)
-    try {
-      for (const g of (await readGateways(fs.root, result.model)).values())
-        if (g.manifest) await externalDependencies(fs, g.manifest);
-    } catch (error) {
-      return {
+  if (!result.model) return { result };
+  try {
+    const gateways = await readGateways(fs.root, result.model);
+    for (const g of gateways.values()) if (g.manifest) await externalDependencies(fs, g.manifest);
+    return { result, gateways };
+  } catch (error) {
+    return {
+      result: {
         model: null,
         diagnostics: [
           {
@@ -131,7 +137,7 @@ export async function inspectBackend(root: string): Promise<BackendCompileResult
             message: error instanceof Error ? error.message : 'Invalid gateway contract.',
           },
         ],
-      };
-    }
-  return result;
+      },
+    };
+  }
 }

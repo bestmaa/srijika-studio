@@ -17,6 +17,7 @@
     "@srijika/architecture-rules": "workspace:*",
     "@srijika/project-scaffold": "workspace:*",
     "@srijika/tsx-compiler": "workspace:*",
+    "@sinclair/typebox": "0.34.52",
     "semver": "7.8.6",
     "typescript": "6.0.3",
     "pg": "8.20.0",
