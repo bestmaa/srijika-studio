@@ -52,7 +52,7 @@ The [Orders checks](../packages/developer-engine/test/compatibility/orders.ts) c
 | Validation           | An invalid ID, a page limit of 101 or a private field in a filter returns 400. A valid ID with no matching record returns 404.                               |
 | Cancellation         | Two simultaneous requests with `{"grams":100}` produce one cancellation. Both responses and a later read report `shipping_cents: 110` and `cancel_count: 1`. |
 | Rollback             | Submitting `{"grams":-1}` for `Beta updated` returns 502 with `{"error":"Gateway worker stopped."}`. A subsequent read confirms the order is unchanged.      |
-| Session              | The owner can sign in, use the session and sign out. Replaying the revoked cookie fails.                                                                     |
+| Session              | The owner sees all five Orders operations and only public fields. Only create and update allow writing note. Replaying a signed-out cookie fails.            |
 
 The [session checks](../packages/developer-engine/test/compatibility/sessions.ts) require a failed login to return 401 without a cookie. A successful login issues an eight-hour `sj_session` cookie with `Secure`, `HttpOnly`, `SameSite=Strict` and `Path=/`. After logout, the old cookie must return 401 on `me` and 403 on the permissions endpoint.
 

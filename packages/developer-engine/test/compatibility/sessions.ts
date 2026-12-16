@@ -79,8 +79,7 @@ export async function checkSessions(
   const me = await request(auth + 'me', 200, cookie);
   assert.ok(isDeepStrictEqual(me.body, identity), 'Unexpected session identity');
   const { body } = await request(permissions, 200, cookie);
-  const access = body as { canManage?: boolean; canExplore?: boolean } | null;
-  assert.ok(access?.canManage === true && access.canExplore === true, 'Missing owner permissions');
+  checkOwnerAccess(body);
 
   const logout = await request(auth + 'sign-out', 200, cookie, {});
   sessionCookie(logout.headers, false);
@@ -91,4 +90,37 @@ export async function checkSessions(
     'Unexpected revoked session response',
   );
   await checkDenied(cookie);
+}
+
+export function checkOwnerAccess(body: unknown) {
+  const operation = (write: boolean) => ({
+    fields: Object.fromEntries(
+      ['id', 'note', 'status', 'shipping_cents', 'cancel_count'].map((key) => [
+        key,
+        {
+          type:
+            key === 'id'
+              ? 'uuid'
+              : key === 'shipping_cents' || key === 'cancel_count'
+                ? 'integer'
+                : 'text',
+          nullable: key !== 'id',
+          writable: key === 'note',
+          filter: key === 'note' || key === 'status',
+          sort: key === 'note' || key === 'status',
+          read: true,
+          write: write && key === 'note',
+        },
+      ]),
+    ),
+  });
+  const operations = {
+    list: operation(false),
+    read: operation(false),
+    create: operation(true),
+    update: operation(true),
+    cancel: operation(false),
+  };
+  const expected = { resources: { orders: { operations } }, canManage: true, canExplore: true };
+  assert.ok(isDeepStrictEqual(body, expected), 'Unexpected Orders permissions or field visibility');
 }

@@ -1,5 +1,7 @@
 import ts from 'typescript';
-import type { BackendModel, FieldType } from './model.js';
+import type { IRResource } from './ir-schema.js';
+import { successStatus } from './ir-validation.js';
+import type { FieldType } from './model.js';
 import type { PublicContract } from './public-contract.js';
 const q = (key: string) => JSON.stringify(key);
 const type = (t: FieldType, nullable?: boolean) =>
@@ -8,7 +10,7 @@ const type = (t: FieldType, nullable?: boolean) =>
 const shape = (entries: string[]) =>
   entries.length ? '{ ' + entries.join('; ') + ' }' : 'Record<string, never>';
 
-export function databaseTypes(model: BackendModel) {
+export function databaseTypes(model: { resources: readonly Pick<IRResource, 'id' | 'fields'>[] }) {
   return (
     'export interface DatabaseRows {\n' +
     model.resources
@@ -31,6 +33,7 @@ export function databaseTypes(model: BackendModel) {
 function publicTypes(contract: PublicContract) {
   const rows: string[] = [],
     methods: string[] = [];
+  let usesUpdate = false;
   for (const [id, r] of Object.entries(contract.resources)) {
     const fields = Object.entries(r.fields),
       writable = fields.filter(([, f]) => f.writable);
@@ -70,22 +73,15 @@ function publicTypes(contract: PublicContract) {
     const relations = shape(
       fields.flatMap(([key, f]) => (f.references ? [q(key) + ': ' + q(f.references)] : [])),
     );
-    rows.push(
-      q(id) +
-        ': {row: ' +
-        row +
-        '; create: ' +
-        create +
-        '; update: ' +
-        (writable.length ? 'AtLeastOne<' + create + '>' : 'never') +
-        '; query: ' +
-        query +
-        '; actions: ' +
-        actions +
-        '; relations: ' +
-        relations +
-        '}',
-    );
+    const members = ['row: ' + row, 'relations: ' + relations];
+    if (Object.hasOwn(r.operations, 'create')) members.push('create: ' + create);
+    if (Object.hasOwn(r.operations, 'update')) {
+      if (writable.length) usesUpdate = true;
+      members.push('update: ' + (writable.length ? 'AtLeastOne<' + create + '>' : 'never'));
+    }
+    if (Object.hasOwn(r.operations, 'list')) members.push('query: ' + query);
+    if (custom.length) members.push('actions: ' + actions);
+    rows.push(q(id) + ': ' + shape(members));
     const operations = Object.entries(r.operations).map(([op, s]) => {
       const args = ['signal?: AbortSignal'];
       if (s.path.includes('/:id')) args.push('id: string');
@@ -109,10 +105,14 @@ function publicTypes(contract: PublicContract) {
         '>'
       );
     });
-    methods.push(q(id) + ': ' + shape(operations));
+    methods.push(q(id) + ': ' + (operations.length ? shape(operations) : 'Record<never, never>'));
   }
   return [
-    'type AtLeastOne<T> = { [K in keyof T]-?: Required<Pick<T, K>> & Partial<Omit<T, K>> }[keyof T];',
+    ...(usesUpdate
+      ? [
+          'type AtLeastOne<T> = { [K in keyof T]-?: Required<Pick<T, K>> & Partial<Omit<T, K>> }[keyof T];',
+        ]
+      : []),
     'export interface Page<T> { data: T[]; page: {limit:number; offset:number; hasMore:boolean} }',
     'export interface Resources {',
     ...rows,
@@ -126,11 +126,25 @@ function publicTypes(contract: PublicContract) {
 }
 
 export function clientArtifacts(contract: PublicContract) {
+  const resources = Object.fromEntries(
+    Object.entries(contract.resources).map(([id, resource]) => [
+      id,
+      {
+        fields: resource.fields,
+        operations: Object.fromEntries(
+          Object.entries(resource.operations).map(([name, op]) => [
+            name,
+            { method: op.method, path: op.path, input: op.input, success: successStatus(name) },
+          ]),
+        ),
+      },
+    ]),
+  );
   const source =
     publicTypes(contract) +
     '\n' +
     'const resources: Record<string, Spec> = ' +
-    JSON.stringify(contract.resources, null, 2) +
+    JSON.stringify(resources, null, 2) +
     ';\n' +
     runtime;
   const compilerOptions = { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext };
@@ -156,7 +170,7 @@ export function clientArtifacts(contract: PublicContract) {
 const runtime = String.raw`
 type Row = Record<string, unknown>;
 type Field = { type: string; nullable?: boolean; required?: boolean; writable?: boolean; filter?: boolean; sort?: boolean; references?:string };
-type Operation = { path: string; method: string; policy: string; input?: Record<string,Field> };
+type Operation = { path: string; method: string; success: 200 | 201 | 204; input?: Record<string,Field> };
 type Spec = { fields: Record<string,Field>; operations: Record<string,Operation> };
 export type ClientOptions = {baseUrl: string; headers?: HeadersInit | (() => HeadersInit | Promise<HeadersInit>); fetch?: typeof fetch};
 export class ApiError extends Error {
@@ -175,21 +189,24 @@ function object(value:unknown,path:string):Row {
 function only(value:Row,names:string[],path:string):void {
  for(const key of Object.keys(value))if(!names.includes(key))invalid(path+'.'+key);
 }
-function scalar(value:unknown,f:Field,key:string):void {
+function scalar(value:unknown,f:Field,key:string,output=false):void {
  if(value===null&&(f.nullable??!f.required))return;
  if(f.type==='text'&&typeof value==='string')return;
  if(f.type==='boolean'&&typeof value==='boolean')return;
  if(f.type==='integer'&&typeof value==='number'&&Number.isInteger(value)&&value>=-2147483648&&value<=2147483647)return;
  if(f.type==='uuid'&&typeof value==='string'&&/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(value))return;
- if(f.type==='timestamp'&&typeof value==='string'&&/^\d{4}-\d\d-\d\dT/.test(value)&&Number.isFinite(Date.parse(value)))return;
+ if(f.type==='timestamp'&&typeof value==='string'&&/^\d{4}-\d\d-\d\dT/.test(value)&&Number.isFinite(Date.parse(value))){
+  if(output && new Date(value).toISOString()!==value)invalid(key);
+  return;
+ }
  invalid(key);
 }
-function fields(value:unknown,schema:Record<string,Field>,mode:'full'|'create'|'partial'):Row {
+function fields(value:unknown,schema:Record<string,Field>,mode:'full'|'create'|'update'|'partial'|'action'):Row {
  const data=object(value,'record');
  only(data,Object.keys(schema),'record');
  for(const [key,f] of Object.entries(schema)){
-  if(Object.hasOwn(data,key))scalar(data[key],f,key);
-  else if(mode==='full'||(mode==='create'&&(f.required??!f.nullable)))invalid(key);
+  if(Object.hasOwn(data,key))scalar(data[key],f,key,mode==='full'||mode==='partial');
+  else if(mode==='full'||(mode==='create'&&!f.nullable)||(mode==='action'&&f.required))invalid(key);
  }
  return data;
 }
@@ -200,7 +217,7 @@ function get<T>(map:Record<string,T>,key:string):T {
 export function decodeRow<R extends keyof Resources>(resource:R,value:unknown):Resources[R]['row'] {
  return fields(value,get(resources,resource).fields,'full') as Resources[R]['row'];
 }
-function pagination(key:string,n:unknown):void {
+function pagination(key:string,n:unknown):asserts n is number {
  if(typeof n!=='number'||!Number.isSafeInteger(n)||n<0||(key==='limit'&&(n<1||n>100)))invalid(key);
 }
 function query(spec:Spec,value:unknown):Row {
@@ -230,8 +247,8 @@ function request(spec:Spec,name:string,value:unknown):Row {
   const input=object(args['input'],'input');
   if(name==='create'||name==='update'){
    if(name==='update'&&!Object.keys(input).length)invalid('input');
-   fields(input,Object.fromEntries(Object.entries(spec.fields).filter(([,f])=>f.writable)),name==='create'?'create':'partial');
-  }else if(operation.input)fields(input,operation.input,'create');
+   fields(input,Object.fromEntries(Object.entries(spec.fields).filter(([,f])=>f.writable)),name==='create'?'create':'update');
+  }else if(operation.input)fields(input,operation.input,'action');
  }
  only(args,allowed,'arguments');
  return args;
@@ -249,14 +266,17 @@ function decode(spec:Spec,name:string,value:unknown):unknown {
  only(page,['limit','offset','hasMore'],'page');
  pagination('limit',page['limit']);
  pagination('offset',page['offset']);
- if(typeof page['hasMore']!=='boolean'||!Array.isArray(data['data']))invalid('page');
+ if(typeof page['hasMore']!=='boolean'||!Array.isArray(data['data'])||
+   data['data'].length>page['limit']||(page['hasMore']&&data['data'].length!==page['limit']))invalid('page');
  return {data:data['data'].map((row:unknown)=>fields(row,spec.fields,'partial')),page};
 }
 export function decodeResponse<R extends keyof Client,O extends keyof Client[R] & string>(resource:R,name:O,value:unknown):Result<R,O>{
  return decode(get(resources,resource),name,value) as Result<R,O>;
 }
 export function decodeError(value:unknown):{error:string}{
- const message=object(value,'error')['error'];
+ const envelope=object(value,'error');
+ only(envelope,['error'],'error');
+ const message=envelope['error'];
  return {error:typeof message==='string'?message:invalid('error')};
 }
 export function createClient({baseUrl,headers={},fetch:send=globalThis.fetch}:ClientOptions):Client {
@@ -278,7 +298,7 @@ export function createClient({baseUrl,headers={},fetch:send=globalThis.fetch}:Cl
     const error=await response.json().then(decodeError).catch(()=>({error:'HTTP '+response.status}));
     throw new ApiError(response.status,error.error);
    }
-   if((response.status===204)!==(name==='delete'))invalid('status');
+   if(response.status!==op.success)invalid('status');
    return decode(spec,name,response.status===204?undefined:await response.json());
   }]))
  ]));
