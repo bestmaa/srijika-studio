@@ -1,6 +1,12 @@
+import { historyReviewId } from './postgres-history.js';
 import { createHash } from 'node:crypto';
 import { databaseDriver, openBackendDatabase, type SqlConnection } from './database.js';
-import { planBackendMigration, readMigrations, runBackendMigrations } from './migrations.js';
+import {
+  planBackendMigration,
+  readMigrations,
+  runBackendMigrations,
+  verifyRuntimeSchema,
+} from './migrations.js';
 import { inspectBackend } from './compiler.js';
 import { databaseSchema, identifier, table, type DatabaseSchema } from './postgres-plan.js';
 import { sqliteTable } from './sqlite.js';
@@ -79,6 +85,8 @@ export async function verifyBackendSetup(root: string) {
       'Missing migration plan ' + plan.id + '. Run srijika backend setup from the API root.',
     );
   if (!plan.migrations.length) return { driver: plan.driver, applied: [], verified: true };
+  if (plan.driver === 'postgres')
+    return { driver: plan.driver, ...(await verifyRuntimeSchema(root, plan.schema)) };
   const history = await runBackendMigrations(root, 'inspect');
   if (history.pending.length)
     throw new Error(
@@ -120,6 +128,12 @@ export async function applyBackendSetup(root: string, planId: string) {
     (plan.id && current.migrations.at(-1)?.sql !== plan.sql)
   )
     throw new Error('Migration history changed. Review setup again.');
-  if (current.migrations.length) await runBackendMigrations(root, 'apply');
+  if (current.migrations.length)
+    await runBackendMigrations(
+      root,
+      'apply',
+      undefined,
+      current.driver === 'postgres' ? { review: historyReviewId(current.migrations) } : {},
+    );
   return verifyBackendSetup(root);
 }

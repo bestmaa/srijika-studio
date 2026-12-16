@@ -268,7 +268,11 @@ export type {
 } from './backend/model.js';
 export { setBackendOwner } from './backend/owner.js';
 export { inspectBackendSetup, applyBackendSetup, verifyBackendSetup } from './backend/setup.js';
-export { planBackendMigration, runBackendMigrations } from './backend/migrations.js';
+export {
+  planBackendMigration,
+  runBackendMigrations,
+  verifyBackendRuntime,
+} from './backend/migrations.js';
 export { initializeBackend, isDatabaseDriver, openBackendDatabase } from './backend/database.js';
 export { promoteLocalDatabase } from './backend/promote.js';
 export { createBackendHttpApp, serveBackend } from './backend/http.js';

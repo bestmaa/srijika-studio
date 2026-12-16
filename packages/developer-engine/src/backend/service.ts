@@ -1,4 +1,6 @@
 import { resolveRuntimeBindings } from './binding-runtime.js';
+import { verifyRuntimeSchema } from './migrations.js';
+import { databaseSchema } from './postgres-plan.js';
 import { createGateways } from './gateways.js';
 import { databaseDriver, openBackendDatabase, type SqlConnection } from './database.js';
 import type { BackendModel } from './model.js';
@@ -7,7 +9,7 @@ import type { ActionDatabase, Scope } from './runtime-bindings.js';
 import { backendTable, executeOperation, queryParts } from './execute.js';
 
 type SessionWork<T> = (db: SqlConnection) => Promise<T>;
-async function databaseSessions(root: string) {
+async function databaseSessions(root: string, model: BackendModel) {
   if ((await databaseDriver(root)) !== 'postgres') {
     const local = await openBackendDatabase(root, 'runtime');
     let queue = Promise.resolve();
@@ -28,6 +30,7 @@ async function databaseSessions(root: string) {
   }
   const url = process.env['DATABASE_URL'];
   if (!url) throw new Error('Set DATABASE_URL for the application role.');
+  await verifyRuntimeSchema(root, databaseSchema(model), url);
   const { Pool } = await import('pg');
   const pool = new Pool({ connectionString: url, connectionTimeoutMillis: 10000 });
   return {
@@ -145,7 +148,7 @@ async function startService(root: string, model: BackendModel, bindings: Runtime
         throw new Error('Missing action: ' + resource.id + '.' + name);
     }
   const gateways = await createGateways(root, model, bindings.gateways);
-  const db = await databaseSessions(root).catch(async (error: unknown) => {
+  const db = await databaseSessions(root, model).catch(async (error: unknown) => {
     await gateways.close();
     throw error;
   });

@@ -40,6 +40,7 @@ import {
   promoteLocalDatabase,
   planBackendMigration,
   runBackendMigrations,
+  verifyBackendRuntime,
   inspectSrijikaProject,
   inspectSrijikaWorkspace,
   initializeSrijikaWorkspace,
@@ -122,7 +123,10 @@ Usage:
   srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]
   srijika backend ir [directory] [--target typescript|rust|go|python] [--locations]
   srijika backend ir --schema
-  srijika backend migrate <inspect|plan|apply> [directory] [--rename orders.old=new] [--dry-run]
+  srijika backend migrate plan [directory] [--target typescript|rust|go|python] [--rename orders.old=new] [--dry-run]
+  srijika backend migrate inspect [directory]
+  srijika backend migrate apply [directory] [--review <reviewId>]
+  srijika backend migrate verify [directory] [--target typescript|rust|go|python]
   srijika create <directory> --template <vanilla|three|phaser> [--bundle] [--json]
   srijika add level <id> [--project directory] [--dry-run] [--json]
   srijika create [directory] [--name package-name] [--display-name "App Name"]
@@ -1431,21 +1435,37 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       }
       if (parsed.positionals[0] === 'migrate') {
         const [, mode, root = process.cwd()] = parsed.positionals;
-        assertKnownOptions(parsed, mode === 'plan' ? ['json', 'rename', 'dry-run'] : ['json']);
         if (
           parsed.positionals.length > 3 ||
-          !(mode === 'plan' || mode === 'inspect' || mode === 'apply')
-        ) {
-          throw new Error('Expected backend migrate <inspect|plan|apply> [directory].');
-        }
+          !(mode === 'plan' || mode === 'verify' || mode === 'inspect' || mode === 'apply')
+        )
+          throw new Error('Expected backend migrate <inspect|plan|apply|verify> [directory].');
+        const modes = {
+          plan: ['rename', 'dry-run', 'target'],
+          verify: ['target'],
+          inspect: [],
+          apply: ['review'],
+        };
+        assertKnownOptions(parsed, ['json', ...modes[mode]]);
+        booleanOption(parsed, 'json');
+        const target = backendTarget(stringOption(parsed, 'target'));
         const rename = stringOption(parsed, 'rename');
+        const review = stringOption(parsed, 'review');
         const output =
           mode === 'plan'
             ? await planBackendMigration(root, {
+                target,
                 ...(rename && { rename }),
                 dryRun: booleanOption(parsed, 'dry-run'),
               })
-            : await runBackendMigrations(root, mode);
+            : mode === 'verify'
+              ? await verifyBackendRuntime(root, target)
+              : await runBackendMigrations(
+                  root,
+                  mode,
+                  undefined,
+                  review === undefined ? {} : { review },
+                );
         console.log(JSON.stringify(output, null, 2));
         return 0;
       }
