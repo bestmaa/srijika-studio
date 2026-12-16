@@ -9,6 +9,7 @@ publish = false
 [dependencies]
 srijika-storage = { path = "../../crates/backend-storage" }
 srijika-operations = { path = "../../crates/backend-operations" }
+srijika-identity = { path = "../../crates/backend-identity" }
 axum = { version = "=0.8.9", default-features = false, features = ["http1", "tokio"] }
 tokio = { version = "=1.54.2", features = ["rt-multi-thread", "macros", "net", "time", "signal", "sync"] }
 serde = { version = "=1.0.230", features = ["derive"] }

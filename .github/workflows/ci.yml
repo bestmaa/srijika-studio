@@ -87,7 +87,22 @@ jobs:
           cargo test --manifest-path "$manifest" --locked --lib
           cargo clippy --manifest-path "$manifest" --locked --all-targets -- -D warnings
           export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/srijika-operations"
           pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-rust-operations.test.ts
+
+      - name: Verify Rust identity with shared sessions and the browser admin
+        env:
+          SRIJIKA_TEST_RUST: '1'
+        run: |
+          manifest=crates/backend-identity/Cargo.toml
+          cargo fmt --manifest-path "$manifest" --check
+          cargo test --manifest-path "$manifest" --locked --lib
+          cargo clippy --manifest-path "$manifest" --locked --all-targets -- -D warnings
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/srijika-operations"
+          export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-rust-identity.test.ts
+          pnpm cli:build
+          node --experimental-strip-types tests/e2e/rust-owner.ts "$CARGO_TARGET_DIR/release/srijika-orders"
 
       - name: Verify Orders across PostgreSQL and generated apps
         env:

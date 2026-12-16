@@ -19,6 +19,7 @@ const guides = [
   '/reference/backend_rust_http/',
   '/reference/backend_rust_postgres/',
   '/reference/backend_rust_operations/',
+  '/reference/backend_rust_identity/',
 ];
 const seen = new Set<string>();
 const browser = await chromium.launch();

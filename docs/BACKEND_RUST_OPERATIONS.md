@@ -2,6 +2,8 @@
 
 The [Orders application](../examples/rust-postgres/Cargo.toml) runs the same authorized operations over loopback HTTP and through direct calls. The CLI generates Rust bindings and typed models at build time. The release binary needs PostgreSQL and runs without Node.js.
 
+This walkthrough uses bearer tokens. For browser setup and managed login, see [Rust identity](BACKEND_RUST_IDENTITY.md).
+
 ## Start with the integration test
 
 From a [source checkout](DEVELOPMENT.md) on Linux or WSL, use a non-root account with the workspace dependencies, Rust, PostgreSQL server tools and native TLS build dependencies installed.
@@ -40,7 +42,7 @@ pnpm cli:build
 cli="$PWD/packages/cli/dist/cli.mjs"
 work="$(mktemp -d)"
 api="$work/examples/rust-postgres"
-for dir in crates/backend-storage crates/backend-operations examples/rust-postgres; do
+for dir in crates/backend-storage crates/backend-operations crates/backend-identity examples/rust-postgres; do
   mkdir -p "$work/$dir"
   cp -R "$dir/src" "$dir/Cargo.toml" "$work/$dir/"
 done

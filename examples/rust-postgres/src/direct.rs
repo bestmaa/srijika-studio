@@ -1,5 +1,7 @@
 use crate::App;
+use srijika_identity::Outcome;
 use srijika_operations::Error;
+mod dispatch;
 use std::io::{self, BufRead, Read};
 pub async fn run(service: &App) -> Result<(), &'static str> {
     let mut reader = io::stdin().lock();
@@ -18,11 +20,8 @@ pub async fn run(service: &App) -> Result<(), &'static str> {
         }
         let reply = match serde_json::from_slice(&frame) {
             Ok(request) => service.dispatch(request).await,
-            Err(_) => Error::new(400, "Invalid JSON.").into(),
+            Err(_) => Outcome::new(Error::new(400, "Invalid JSON.").into()),
         };
-        println!(
-            "{}",
-            serde_json::to_string(&reply).map_err(|_| "Encoding failed.")?
-        );
+        println!("{}", dispatch::encode(reply)?);
     }
 }

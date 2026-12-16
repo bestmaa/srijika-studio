@@ -2,6 +2,8 @@
 
 When you include `admin` in a new service workspace, the first visit to `/admin` opens owner setup. Later visits ask for a username and password. There is no shared default password, and you do not need to set an environment variable to create the first account.
 
+For the Rust host, see [browser setup and shared sessions](BACKEND_RUST_IDENTITY.md) for its supported routes and current limits.
+
 ## Create the first owner
 
 This example uses SQLite. For PGlite or PostgreSQL, choose the driver and follow the [database setup guide](BACKEND_DATABASE_SETUP.md). If the API already exists, skip workspace creation and check [how to upgrade](#upgrade-a-customized-admin) first.
