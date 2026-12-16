@@ -5,6 +5,7 @@ import { readArchitectureOptions } from './architecture-packages.js';
 import { location } from './declaration.js';
 import type { BackendDiagnostic } from './model.js';
 import { analyzeBackendSources } from './ownership.js';
+import { inspectRustArchitecture } from './rust-analyzer.js';
 import { typescriptAnalyzer } from './typescript-analyzer.js';
 
 const script = /\.(?:[cm]?[jt]s|[jt]sx)$/u;
@@ -114,8 +115,15 @@ function unknownEdge(ref: BackendImport): BackendDiagnostic {
   };
 }
 
-export async function inspectBackendArchitecture(root: string) {
+export async function inspectBackendArchitecture(root: string, target?: 'typescript' | 'rust') {
   const fs = await SrijikaProjectFileSystem.open(root);
+  if (
+    target === 'rust' ||
+    (target === undefined &&
+      (await fs.isRegularFile('Cargo.toml')) &&
+      !(await fs.isRegularFile('package.json')))
+  )
+    return inspectRustArchitecture(fs);
   const diagnostics: BackendDiagnostic[] = [];
   const sources = await readSources(fs, diagnostics);
   const analyzer = typescriptAnalyzer(await readArchitectureOptions(fs));

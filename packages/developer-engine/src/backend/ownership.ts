@@ -8,11 +8,14 @@ type Owner =
   | { kind: 'shared'; root: string; name: string }
   | { kind: 'project' };
 
-function owner(path: string): Owner {
+function owner({ source: path, root: scope }: { source: string; root: string }): Owner {
+  const prefix = scope ? scope + '/' : '';
   const root = path.match(/^(src\/features\/[^/]+(?:\/operations\/[^/]+)?)(?:\/|$)/u)?.[1];
-  if (root) return { kind: 'feature', root };
+  if (root) return { kind: 'feature', root: prefix + root };
   const name = path.match(/^src\/shared\/([^/]+)(?:\/|$)/u)?.[1];
-  return name ? { kind: 'shared', root: 'src/shared/' + name, name } : { kind: 'project' };
+  return name
+    ? { kind: 'shared', root: prefix + 'src/shared/' + name, name: prefix + name }
+    : { kind: 'project' };
 }
 
 function inSource(path: string) {
@@ -32,20 +35,28 @@ function canImport(from: Owner, to: Owner) {
 function checkImport(
   from: Owner,
   ref: BackendImport,
-  entries: readonly string[],
+  analyzer: BackendAnalyzer<unknown>,
   shared: SharedDependencies,
   rootEntries: ReadonlySet<string>,
+  modulePath: NonNullable<BackendAnalyzer<unknown>['modulePath']>,
 ) {
   const { target } = ref;
   if (target.kind === 'external') return;
   const candidates = target.kind === 'local' ? [target.path] : target.candidates;
   for (const candidate of candidates) {
-    const to = owner(candidate);
+    const module = modulePath(candidate, ref, 'to');
+    const to = owner(module);
+    const path = posix.join(module.root, module.source);
     const entry = !ref.location.file.includes('/') && rootEntries.has(candidate);
-    if ((!inSource(candidate) && !entry) || !canImport(from, to))
+    const facade =
+      from.kind === 'project' &&
+      to.kind === 'feature' &&
+      !to.root.includes('/operations/') &&
+      analyzer.featureEntries?.some((file) => path === to.root + '/' + file);
+    if ((!inSource(module.source) && !entry) || (!facade && !canImport(from, to)))
       return 'Import crosses a private owner or source root.';
     if (to.kind !== 'shared' || (from.kind === 'shared' && from.name === to.name)) continue;
-    if (candidate !== to.root && !entries.some((file) => candidate === to.root + '/' + file))
+    if (path !== to.root && !analyzer.publicEntries.some((file) => path === to.root + '/' + file))
       return 'Import the public entry point of ' + to.root + '.';
     if (from.kind === 'shared' && !ref.typeOnly && target.kind === 'local') {
       const outgoing = shared.get(from.name) ?? new Map<string, SourceLocation>();
@@ -66,7 +77,20 @@ export function analyzeBackendSources<T>(
   const unresolved: BackendImport[] = [];
   const generated: string[] = [];
   const ordered = [...inputs].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-  const paths = new Set(ordered.map((input) => input.path).filter(inSource));
+  const modulePath: NonNullable<BackendAnalyzer<T>['modulePath']> =
+    analyzer.modulePath ?? ((source: string) => ({ source, root: '' }));
+  const paths = new Set(
+    ordered
+      .map((input) => input.path)
+      .filter(
+        (path) =>
+          inSource(modulePath(path).source) &&
+          posix.normalize(path) === path &&
+          !path.startsWith('../') &&
+          !posix.isAbsolute(path) &&
+          !path.includes('\\'),
+      ),
+  );
   const rootEntries = new Set<string>();
   if (options.includeRootEntries) {
     for (const { path } of inputs) {
@@ -104,7 +128,7 @@ export function analyzeBackendSources<T>(
         code: 'backend/path',
         message: 'Duplicate source path.',
       });
-    const from = owner(path);
+    const from = owner(modulePath(path));
     files.set(path, { ...facts, owner: from });
     diagnostics.push(...facts.diagnostics);
     if (facts.diagnostics.length) continue;
@@ -117,7 +141,8 @@ export function analyzeBackendSources<T>(
       });
     for (const ref of facts.imports) {
       if (ref.target.kind === 'unresolved' || ref.target.kind === 'ambiguous') unresolved.push(ref);
-      const message = checkImport(from, ref, analyzer.publicEntries, shared, rootEntries);
+      const origin = analyzer.modulePath ? owner(modulePath(path, ref, 'from')) : from;
+      const message = checkImport(origin, ref, analyzer, shared, rootEntries, modulePath);
       if (message) diagnostics.push({ ...ref.location, code: 'backend/import', message });
     }
   }

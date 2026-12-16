@@ -2,7 +2,7 @@
 
 Run [`srijika backend check`](BACKEND_COMPILER.md) in the API directory. The TypeScript analyzer reads source syntax and local alias settings without starting the application. The shared evaluator checks the line budget, ownership and runtime cycles.
 
-For a standalone service, the [architecture-only check](BACKEND_ARCHITECTURE_ONLY.md) also reports dependency targets and treats unresolved local imports as diagnostics.
+For a standalone service, the [architecture-only check](BACKEND_ARCHITECTURE_ONLY.md) also reports dependency targets and treats unresolved local imports as diagnostics. See [Rust architecture checks](BACKEND_RUST_ARCHITECTURE.md) for Cargo aliases, module visibility, conditional compilation and macro dependencies.
 
 ## Keep code with its owner
 
