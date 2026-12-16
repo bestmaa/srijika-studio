@@ -93,6 +93,12 @@ export function createDispatcher(
       )
         return failure(403, 'Origin denied.');
       const actor = await service.authenticate(message);
+      if (
+        route.canonical === false &&
+        bindings.routeAccess &&
+        (await bindings.routeAccess(actor, route.method + ' ' + route.path)) !== true
+      )
+        return failure(403, 'Operation forbidden.');
       signal.throwIfAborted();
       let input: unknown;
       if (route.method === 'POST' || route.method === 'PATCH') {

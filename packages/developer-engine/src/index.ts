@@ -240,6 +240,12 @@ export {
   typescriptAnalyzer,
   type TypeScriptAnalysisOptions,
 } from './backend/typescript-analyzer.js';
+export {
+  backendTarget,
+  bindingReport,
+  type BackendTarget,
+  type BindingPlan,
+} from './backend/binding-plan.js';
 export { compileBackend, inspectBackend } from './backend/compiler.js';
 export type {
   BackendCompileResult,

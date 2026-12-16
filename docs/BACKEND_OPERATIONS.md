@@ -16,6 +16,8 @@ The generated service resolves a service credential with `authenticate`, then fa
 
 ### Include a custom URL in the role editor
 
+For another URL that runs an existing operation, register a [managed alias](BACKEND_BINDINGS.md#check-route-access). The following example is for an independent handler.
+
 A declared resource action appears alongside the generated CRUD routes. For a separate handler you maintain yourself, register its method, path and unique permission code in the generated `apps/api/srijika.server.ts`. Define these constants after the existing imports, then use the shorthand property `modules,` in the default export in place of the original `modules: createModules(...)` line.
 
 ```ts

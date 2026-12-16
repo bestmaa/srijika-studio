@@ -74,6 +74,7 @@ export function readResource(
   source: ts.SourceFile,
   files: ReadonlyMap<string, ts.SourceFile>,
   locations: Record<string, SourceLocation>,
+  hasRegistration = false,
 ): BackendResource {
   const { root, imports } = resourceDeclaration(source, files);
   const props = objectMembers(root);
@@ -126,7 +127,7 @@ export function readResource(
       );
     }
     locations[id + '/operation/' + name] = location(node);
-    if (isCustomOperation(name)) {
+    if (isCustomOperation(name) && !hasRegistration) {
       const expected = 'src/features/' + id + '/operations/' + name + '/' + name + '.action.ts';
       if (!files.has(expected))
         throw new DeclarationError(node, 'Missing action source ' + expected + '.');

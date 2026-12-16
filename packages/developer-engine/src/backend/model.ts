@@ -1,3 +1,5 @@
+import type { BindingPlan } from './binding-plan.js';
+
 export const fieldTypes = ['uuid', 'text', 'integer', 'boolean', 'timestamp'] as const;
 export type FieldType = (typeof fieldTypes)[number];
 
@@ -41,6 +43,7 @@ export interface BackendDiagnostic extends SourceLocation {
 }
 
 export interface BackendModel {
+  bindings?: BindingPlan;
   version: 1;
   resources: BackendResource[];
   locations: Record<string, SourceLocation>;

@@ -1,3 +1,4 @@
+import { readBindingConfig } from './binding-plan.js';
 import { randomUUID } from 'node:crypto';
 import { open, rename, unlink } from 'node:fs/promises';
 import { relative, join } from 'node:path';
@@ -175,6 +176,7 @@ async function prepare(root: string, change: BackendEdit) {
   const compile = compileBackend(
     [...sources].map(([path, s]) => ({ path, source: path === file ? proposed : s.text })),
     await readTypeScriptOptions(fs),
+    await readBindingConfig(fs),
   );
   if (!compile.model)
     throw new Error(

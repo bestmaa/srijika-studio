@@ -23,6 +23,8 @@ import {
   serviceWorkspaceAt,
   checkServiceWorkspace,
   verifyBackendSetup,
+  backendTarget,
+  bindingReport,
   inspectBackend,
   inspectBackendArchitecture,
   inspectBackendIR,
@@ -114,7 +116,8 @@ Usage:
   srijika backend init [directory] [--database pglite|postgres|sqlite]
   srijika backend promote [directory]
   srijika backend check [directory] [--architecture-only] [--json]
-  srijika backend ir [directory] [--locations]
+  srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]
+  srijika backend ir [directory] [--target typescript|rust|go|python] [--locations]
   srijika backend ir --schema
   srijika backend migrate <inspect|plan|apply> [directory] [--rename orders.old=new] [--dry-run]
   srijika create <directory> --template <vanilla|three|phaser> [--bundle] [--json]
@@ -1249,19 +1252,47 @@ function reportBackendDiagnostics(diagnostics: BackendCompileResult['diagnostics
   }
 }
 
+async function runBackendBindings(parsed: ParsedArguments): Promise<number> {
+  assertKnownOptions(parsed, ['target', 'json']);
+  const [, directory, ...extra] = parsed.positionals;
+  if (extra.length) throw new Error('Expected one API directory.');
+  const target = backendTarget(stringOption(parsed, 'target'));
+  const json = booleanOption(parsed, 'json');
+  const result = await inspectBackend(directory ?? process.cwd(), target);
+  if (!result.model) {
+    if (json) console.log(JSON.stringify({ target, diagnostics: result.diagnostics }, null, 2));
+    else reportBackendDiagnostics(result.diagnostics);
+    return 1;
+  }
+  const report = bindingReport(result.model);
+  if (json) console.log(JSON.stringify(report, null, 2));
+  else {
+    console.log('Backend bindings for ' + target);
+    for (const route of report.routes) {
+      const handler =
+        route.access === 'managed'
+          ? route.operation + ' (' + route.policy + ')'
+          : 'outside managed enforcement';
+      console.log([route.method, route.path, route.access, handler, route.owner].join('  '));
+    }
+  }
+  return 0;
+}
+
 async function runBackendIR(parsed: ParsedArguments): Promise<number> {
-  assertKnownOptions(parsed, ['schema', 'locations']);
+  assertKnownOptions(parsed, ['schema', 'locations', 'target']);
+  const target = stringOption(parsed, 'target');
   const [, directory, ...extra] = parsed.positionals;
   const schema = booleanOption(parsed, 'schema');
   const locations = booleanOption(parsed, 'locations');
   if (schema) {
-    if (locations || directory !== undefined)
-      throw new Error('Use backend ir --schema without a directory or --locations.');
+    if (locations || directory !== undefined || target !== undefined)
+      throw new Error('Use backend ir --schema without a directory, --target or --locations.');
     console.log(JSON.stringify(backendIRSchema, null, 2));
     return 0;
   }
   if (extra.length) throw new Error('Expected one API directory.');
-  const result = await inspectBackendIR(directory ?? process.cwd());
+  const result = await inspectBackendIR(directory ?? process.cwd(), backendTarget(target));
   if (!result.ir) {
     reportBackendDiagnostics(result.diagnostics);
     return 1;
@@ -1289,6 +1320,7 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
   }
   switch (command) {
     case 'backend': {
+      if (parsed.positionals[0] === 'bindings') return runBackendBindings(parsed);
       if (parsed.positionals[0] === 'ir') return runBackendIR(parsed);
       if (parsed.positionals[0] === 'setup') return runSetup(parsed);
       if (parsed.positionals[0] === 'owner') return runOwner(parsed);

@@ -93,6 +93,8 @@ The first request returns 403. The authenticated request returns 200 with an emp
 
 Implement `start(context)` and `close()` on a `BackendAdapter`. Call `startBackendAdapter(root, bindings, adapter, options)` once per service. The optional fourth argument accepts `required` and an `AbortSignal` in `signal`.
 
+The [binding manifest](BACKEND_BINDINGS.md) can add managed aliases or record independently hosted routes. Forward managed aliases unchanged so the dispatcher can check their grants. External routes need their own handler and access checks.
+
 1. Forward the API prefix to `context.dispatch` once. If your router needs individual registrations, use `context.routes` for resource operations and forward the optional paths below separately. Each resource entry provides a method, path, resource, operation name and success status. Translate `:id` to your router's parameter syntax while preserving the original template for grant checks.
 2. Construct a Fetch `Request` with the URL, query, method, headers, body and cancellation signal. Preserve `Authorization`, `Cookie` and `Origin`. For resource operations the dispatcher uses `authenticate`, falls back to `sessionActor` when configured, checks route grants and applies the named policy. Never accept the caller's role from a request body.
 3. Forward the `Response` status, headers and body, including each `Set-Cookie` header separately, cache restrictions and an empty body on 204. Bound request buffering to 1 MiB, including streamed bodies. Oversized requests return 413. Resource writes using POST or PATCH require `application/json` (415 for the wrong type, 400 for malformed JSON). Unmatched operations return 404 and unexpected failures return a generic 500.

@@ -1,3 +1,4 @@
+import type { BackendTarget } from './binding-plan.js';
 import { inspectBackendProject } from './compiler.js';
 import { gatewayFile, type GatewayContract } from './gateway-contract.js';
 import { errors, scalars, type BackendIR, type IRResource } from './ir-schema.js';
@@ -101,8 +102,11 @@ interface BackendIRResult {
   diagnostics: BackendDiagnostic[];
 }
 
-export async function inspectBackendIR(root: string): Promise<BackendIRResult> {
-  const { result, gateways } = await inspectBackendProject(root);
+export async function inspectBackendIR(
+  root: string,
+  target: BackendTarget = 'typescript',
+): Promise<BackendIRResult> {
+  const { result, gateways } = await inspectBackendProject(root, target);
   if (!result.model) return { ir: null, locations: {}, diagnostics: result.diagnostics };
   const { locations } = result.model;
   try {
