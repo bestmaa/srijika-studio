@@ -21,6 +21,7 @@ const guides = [
   '/reference/backend_rust_operations/',
   '/reference/backend_rust_identity/',
   '/reference/backend_rust_permissions/',
+  '/reference/backend_rust_rollout/',
 ];
 const seen = new Set<string>();
 const browser = await chromium.launch();

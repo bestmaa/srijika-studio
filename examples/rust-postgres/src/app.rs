@@ -7,6 +7,7 @@ mod startup;
 use provider::Provider;
 pub struct App {
     api: Service<Postgres, Provider>,
+    pub(crate) health: crate::readiness::Readiness,
     local: Option<Local<Postgres>>,
 }
 impl App {

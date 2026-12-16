@@ -62,6 +62,8 @@ Replace the example predicate in the [staff policy](../examples/rust-postgres/sr
 
 ## Verify the result
 
+Before shifting traffic, [compare the same staff and owner sessions on both hosts](BACKEND_RUST_ROLLOUT.md#repeat-the-release-checks).
+
 Use the prerequisites and `build` directory from [the identity test](BACKEND_RUST_IDENTITY.md#verify-the-workflow-on-a-fresh-database). Run from the repository root.
 
 ```sh

@@ -64,6 +64,8 @@ Keep `.srijika/generated/backend/rust-postgres/` private. It contains resource m
 
 Edit the original declarations and bindings, preview again and apply the new plan. Rebuild after changing any Rust source. Recheck the [public client contract](BACKEND_PUBLIC_API.md) before releasing API changes.
 
+Before deploying this binary, [pin its approved migration history and rehearse rollback](BACKEND_RUST_ROLLOUT.md).
+
 ## Prepare a disposable database
 
 Use an empty PostgreSQL database reserved for this exercise. The next steps write data. For an existing project, retain its [approved migrations](BACKEND_POSTGRES.md) and review changes on a copy first.

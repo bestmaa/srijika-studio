@@ -10,5 +10,11 @@
       "@srijika/tsx-compiler": ["../tsx-compiler/src/index.ts"]
     }
   },
-  "include": ["src", "test", "vitest.config.ts", "../../examples/node-http/*.ts"]
+  "include": [
+    "src",
+    "test",
+    "vitest.config.ts",
+    "../../examples/node-http/*.ts",
+    "../../examples/rust-postgres/release/*.ts"
+  ]
 }

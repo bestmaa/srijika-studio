@@ -121,7 +121,7 @@ export default { ...starter, actions: { 'orders.cancel': cancel } };
   );
 }
 
-async function workspace(work: string, admin: Client, url: string, example?: string) {
+export async function workspace(work: string, admin: Client, url: string, example?: string) {
   const root = join(work, 'shop');
   await createServiceWorkspace(root, 'postgres', ['admin']);
   const api = join(root, 'apps/api');

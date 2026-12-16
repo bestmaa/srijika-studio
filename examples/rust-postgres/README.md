@@ -8,3 +8,5 @@ Follow [Run Rust Orders on PostgreSQL](../../docs/BACKEND_RUST_OPERATIONS.md) to
 - [Items](src/features/items/items.resource.ts) enables all five CRUD operations, including delete.
 
 The sources in this folder are handwritten. The local generation step writes a private, ignored directory under `.srijika/generated/backend/rust-postgres`. Run it before building the example.
+
+[Rehearse a release and rollback](../../docs/BACKEND_RUST_ROLLOUT.md) before switching traffic. This candidate includes a Linux container recipe, a migration history check and a readiness probe.
