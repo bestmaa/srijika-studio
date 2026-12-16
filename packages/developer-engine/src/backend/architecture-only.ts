@@ -1,6 +1,7 @@
 import ts from 'typescript';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import type { BackendImport, BackendSource } from './analyzer.js';
+import { untraceableLoader } from './architecture-loaders.js';
 import { readArchitectureOptions } from './architecture-packages.js';
 import { location } from './declaration.js';
 import type { BackendDiagnostic } from './model.js';
@@ -75,21 +76,14 @@ function unsupportedReferences(tree: ts.SourceFile, diagnostics: BackendDiagnost
       message: 'Use an explicit type import instead of a triple-slash path reference.',
     });
   }
+  const unsupported = untraceableLoader(tree);
   function visit(node: ts.Node) {
-    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
-      const expression = node.expression;
-      if (
-        (ts.isIdentifier(expression.expression) &&
-          ((expression.expression.text === 'module' && expression.name.text === 'require') ||
-            (expression.expression.text === 'require' && expression.name.text === 'resolve'))) ||
-        (ts.isMetaProperty(expression.expression) && expression.name.text.startsWith('glob'))
-      ) {
-        diagnostics.push({
-          ...location(node),
-          code: 'backend/unsupported',
-          message: 'This module loader cannot be traced. Use a literal import or require call.',
-        });
-      }
+    if (unsupported(node)) {
+      diagnostics.push({
+        ...location(node),
+        code: 'backend/unsupported',
+        message: 'This module loader cannot be traced. Use a literal import or require call.',
+      });
     }
     ts.forEachChild(node, visit);
   }
