@@ -2,6 +2,8 @@
 
 Run [`srijika backend check`](BACKEND_COMPILER.md) in the API directory. The TypeScript analyzer reads source syntax and local alias settings without starting the application. The shared evaluator checks the line budget, ownership and runtime cycles.
 
+For a standalone service, the [architecture-only check](BACKEND_ARCHITECTURE_ONLY.md) also reports dependency targets and treats unresolved local imports as diagnostics.
+
 ## Keep code with its owner
 
 Consider a helper in `src/features/orders/operations/cancel/parts/refund.ts`.
@@ -31,7 +33,7 @@ The analyzer reads direct `baseUrl` and `paths` settings only. Exact aliases tak
 
 ## Implement an analyzer in the repository
 
-Implement [`BackendAnalyzer<T>`](../packages/developer-engine/src/backend/analyzer.ts) with a language name, a `publicEntries` list and an `analyze(input, paths)` method. Register public filenames relative to each shared capability's root. The [TypeScript implementation](../packages/developer-engine/src/backend/typescript-analyzer.ts) registers `index`, `index.ts` and `index.js`. Inspect the supplied source against the known API-relative paths without importing or running project code.
+Implement [`BackendAnalyzer<T>`](../packages/developer-engine/src/backend/analyzer.ts) with a language name, a `publicEntries` list and an `analyze(input, paths)` method. Register public filenames relative to each shared capability's root. The [TypeScript implementation](../packages/developer-engine/src/backend/typescript-analyzer.ts) registers `index` and its supported extensions, including `index.ts`, `index.js` and `index.mjs`. Inspect the supplied source against the known API-relative paths without importing or running project code.
 
 Return the syntax tree, source location, syntax diagnostics, one span per meaningful line in source order and import references. Every import carries its specifier (`null` for a computed path), location, type-only flag and target. Use project-relative paths, one-based line and column numbers and half-open UTF-16 offsets `[start, end)` into the original source.
 

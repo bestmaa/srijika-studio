@@ -1,0 +1,90 @@
+# Check an existing backend without changing its runtime
+
+Run `srijika backend check [directory] --architecture-only [--json]` with a locally installed CLI. Omit the directory to check the current package. The check reads project files offline. It does not start your server, load application dependencies, run gateways, connect to a database or write project files. You can keep your HTTP library, ORM and authentication code.
+
+## Start with one package
+
+For example, a bare package at `services/health` can contain just `server.mjs`.
+
+```js
+import { createServer } from 'node:http';
+
+createServer((_request, response) => response.end('ok')).listen(3000, '127.0.0.1');
+```
+
+From the workspace root, run the following command. The checker never opens port 3000.
+
+```sh
+srijika backend check services/health --architecture-only
+```
+
+The scan includes package-root scripts and sources under `src/` with extensions `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs` or `.cjs`. Root scripts can import other root scripts. Local imports from within `src/` must stay inside `src/`. No resource file, Srijika runtime package, database setup or HTTP adapter is required.
+
+## Use existing libraries and local packages
+
+A TypeScript or JavaScript configuration can search the entire source tree with `"paths": { "*": ["src/*"] }`. If that search finds no local source, the checker accepts Node built-ins and dependencies declared in the package manifest without installing them. A matching local file still goes through ownership checks. A missing named alias, a private target or a path outside the package still produces a diagnostic.
+
+In another package, `services/orders`, the following `package.json` declares two external libraries and two ways to reach a local public entry. Substitute your own dependency names and versions. Architecture checks do not require a framework allowlist.
+
+```json
+{
+  "name": "orders-service",
+  "type": "module",
+  "dependencies": { "nanoid": "5", "zod": "4" },
+  "imports": { "#rules": "./src/shared/rules/index.ts" },
+  "exports": { "./rules": "./src/shared/rules/index.ts" }
+}
+```
+
+Save the shared rule in `src/shared/rules/index.ts`.
+
+```ts
+import { z } from 'zod';
+
+export const note = z.string().trim().min(1);
+```
+
+In `src/features/orders/operations/create/handler.ts`, import the rule by its package alias.
+
+```ts
+import { nanoid } from 'nanoid';
+import { note } from '#rules';
+
+export function create(value: unknown) {
+  return { id: nanoid(), note: note.parse(value) };
+}
+```
+
+Changing `#rules` to `orders-service/rules` resolves through the package's own `exports`. Both paths lead to the same public entry. The same [ownership rules](BACKEND_ANALYZERS.md) apply to aliases, relative imports and re-exports.
+
+## Check a mixed workspace
+
+Run one check per backend package. This keeps each package's source root and aliases separate. Leave frontend and other language projects on their own checks. Python (`.py`), Rust (`.rs`) and Go (`.go`) files within the scan produce `backend/unsupported`.
+
+```sh
+srijika backend check services/health --architecture-only --json
+srijika backend check services/orders --architecture-only --json
+```
+
+The JSON report identifies `mode` as `architecture-only`. Look in `files` for each path's owner and meaningful line count. In `dependencies`, the Orders example should have a local edge for `#rules` and external edges for `nanoid` and `zod`. Use `diagnostics` to locate a failure by code, file, line and column. A clean check exits with status 0. Diagnostics produce status 1.
+
+## Fix a failing check
+
+| Diagnostic             | What to change                                                                                                               |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `backend/line-limit`   | Move a cohesive block into a private part. The first excess line is the 29th meaningful line.                                |
+| `backend/import`       | If Billing imports the private Orders handler, move reusable logic to a public shared entry.                                 |
+| `backend/shared-cycle` | Break the runtime cycle or mark a genuinely type-only reference as such.                                                     |
+| `backend/unresolved`   | Correct a missing local file or alias target.                                                                                |
+| `backend/ambiguous`    | Narrow multiple possible local targets to one file.                                                                          |
+| `backend/unsupported`  | For a computed reference such as `import(name)`, use explicit literal imports so the checker can trace the possible targets. |
+
+## Know the limits
+
+Prefer direct calls such as `require('./routes.cjs')` or literal imports. Indirect loaders such as `const load = require`, `(require)(path)`, `module['require'](path)` and `createRequire` from `node:module` can hide the file owner. The checker reports these forms as `backend/unsupported`, along with `require.resolve`, `module.require`, `import.meta.glob` and triple-slash path references. It inspects syntax and cannot follow arbitrary application functions.
+
+Select a nonempty package. The scan accepts up to 2,048 files, 256 KiB per source and 16 MiB of source in total. The checker reads direct `baseUrl` and `paths` from `tsconfig.json`, falling back to `jsconfig.json` if the TypeScript config is absent. Architecture-only mode rejects `extends`. Keep the alias settings local to the package.
+
+The checker reads the package's root manifest and resolves `file:` and `link:` targets inside the source tree. A nested `package.json` in `src/` creates a new alias scope and produces `backend/unsupported`. Select each package separately. Unused workspace dependencies can stay in the manifest. Imported `workspace:` or `portal:` dependencies and paths outside the package require explicit resolution before the check can pass. Keep type checking, dependency installation checks and application tests in your build.
+
+For a managed API, run the [resource compiler](BACKEND_COMPILER.md) separately. Architecture-only mode does not validate resource schemas, create routes, enforce runtime permissions or verify migrations. A clean report establishes source boundaries for the analyzed files.
