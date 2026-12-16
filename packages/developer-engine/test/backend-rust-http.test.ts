@@ -125,7 +125,7 @@ async function errors(origin: string) {
   });
   expect(exact.status).toBe(201);
   expect(await exact.json()).toHaveProperty('data.note', 'at limit');
-  await reject('{}'.padEnd(max + 1, ' '), 413);
+  for (let i = 0; i < 4; i++) await reject('{}'.padEnd(max + 1 + i, ' '), 413);
   const chunked = await upload(origin);
   expect(await chunked.finish('x'.repeat(max))).toBe(413);
 }
