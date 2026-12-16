@@ -154,9 +154,20 @@ impl<R: Repository> Service<R> {
         Self { repository }
     }
     pub fn dispatch(&mut self, request: Request) -> Reply {
-        self.invoke(request).unwrap_or_else(Reply::from)
+        self.dispatch_while(request, || true)
     }
-    fn invoke(&mut self, request: Request) -> Result<Reply, Failure> {
+    pub fn dispatch_while(&mut self, request: Request, active: impl Fn() -> bool) -> Reply {
+        self.invoke(request, active).unwrap_or_else(Reply::from)
+    }
+    fn invoke(&mut self, request: Request, active: impl Fn() -> bool) -> Result<Reply, Failure> {
+        let check = || {
+            if active() {
+                Ok(())
+            } else {
+                Err(Failure::new(504, "Request cancelled."))
+            }
+        };
+        check()?;
         let (path, query) = request.path.split_once('?').unwrap_or((&request.path, ""));
         let (route, id) = crate::ROUTES
             .iter()
@@ -183,9 +194,12 @@ impl<R: Repository> Service<R> {
         } else if !call.input.is_null() {
             return Err(Failure::invalid());
         }
-        let body = self
-            .repository
-            .transaction(route.resource, |rows| route.execute(&call, query, rows))?;
+        let body = self.repository.transaction(route.resource, |rows| {
+            check()?;
+            let output = route.execute(&call, query, rows)?;
+            check()?;
+            Ok(output)
+        })?;
         Ok(Reply {
             status: route.success,
             body,
