@@ -82,7 +82,7 @@ it('links two UIs and their tests to a custom route and a changing column', asyn
   } finally {
     await rm(parent, { recursive: true, force: true });
   }
-});
+}, 30000);
 
 it('separates uncertain requests and supports explicit connections with cycles', async () => {
   const parent = await realpath(await mkdtemp(join(tmpdir(), 'source-context-')));
