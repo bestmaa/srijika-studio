@@ -84,7 +84,10 @@ jobs:
       - name: Verify Payload production Compose reference
         env:
           SRIJIKA_RUN_COMPOSE_SMOKE: '1'
-        run: pnpm --filter @srijika/payload-next-reference test:compose
+        run: |
+          DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/compose-config.XXXXXXXX")"
+          export DOCKER_CONFIG
+          pnpm --filter @srijika/payload-next-reference test:compose
 
       - name: Build workspace and release artifacts
         run: pnpm build && pnpm --filter @srijika/studio verify:bundle && pnpm release:build && pnpm release:verify
