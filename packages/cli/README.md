@@ -18,6 +18,10 @@ npx @srijika/cli backend migrate apply shop/apps/api
 Use `--database postgres` with `DATABASE_URL` for a PostgreSQL server.
 Omit `--apps` for an API-only workspace. New admin workspaces open a [first-owner setup form](https://srijika.com/docs/backend/#create-the-first-owner) at `/admin`. Read the installation code from `apps/api/.srijika/owner-setup.txt` after the first visit. Save the recovery code and sign in. Use **Team access** to manage staff and grant roles access by method and URL. Choose `--auth custom` to start with the editable token example.
 
+### Inspect the backend model for generators
+
+Use `srijika backend ir [directory]` for the portable server model, `srijika backend ir --schema` for its JSON Schema and `srijika backend ir [directory] --locations` for the separate source map. Keep the model private. Use `backend export` for frontend clients. Existing `backend check --json` consumers can keep their reader. See the [backend IR guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_IR.md) for a generator example.
+
 ## Create a frontend
 
 ```bash
