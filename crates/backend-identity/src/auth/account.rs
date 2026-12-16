@@ -5,7 +5,7 @@ use srijika_operations::{Error, Result};
 use srijika_storage::{Param::Text, Row, Transaction};
 mod password;
 mod username;
-pub(super) use password::change;
+pub(super) use password::{change, revoke};
 pub(super) use username::normalize;
 
 #[derive(Deserialize)]

@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 mod access;
 mod fields;
 mod list;
+pub(crate) mod permission;
 mod query;
 mod record;
 mod writes;

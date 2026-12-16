@@ -18,7 +18,9 @@ impl App {
         };
         let provider = Provider(local.clone());
         let api = Service::new(db, provider, generated::RESOURCES)
+            .and_then(|api| api.with_aliases(generated::ALIASES))
             .map_err(|_| "Check generated resource declarations.")?;
+        let local = local.map(|l| l.with_routes(api.codes()));
         Ok(Self { api, local })
     }
 }

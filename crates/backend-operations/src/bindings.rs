@@ -14,6 +14,9 @@ pub struct Call<'a> {
 use crate::Scope;
 pub trait Bindings: Send + Sync + 'static {
     fn authenticate(&self, request: &Request) -> impl Future<Output = Result<Value>> + Send;
+    fn allow(&self, _actor: &Value, _method: &str, _template: &str) -> bool {
+        true
+    }
     fn scope(&self, call: &Call<'_>) -> Result<Scope>;
     fn action(
         &self,

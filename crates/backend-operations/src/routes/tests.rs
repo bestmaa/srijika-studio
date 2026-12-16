@@ -24,3 +24,4 @@ fn rejects_inconsistent_tables_and_routes_at_startup() {
         assert!(compile(&SOURCE.replace(before, after)).is_err());
     }
 }
+mod aliases;

@@ -25,3 +25,5 @@ fn public_user_never_includes_stored_credentials_or_flags() {
     assert!(account.active);
     assert_eq!(json!(account.user), user);
 }
+
+mod require;
