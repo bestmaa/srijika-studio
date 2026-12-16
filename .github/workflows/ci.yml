@@ -52,6 +52,13 @@ jobs:
           go vet ./...
           go test -race ./...
 
+      - name: Prepare the pinned Rust toolchain before parallel builds
+        run: |
+          rustc --version
+          cargo --version
+          cargo fmt --version
+          cargo clippy --version
+
       - name: Verify package contracts
         env:
           SRIJIKA_TEST_PYTHON: python3
