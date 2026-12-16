@@ -2,6 +2,8 @@
 
 Run `pnpm cli:build`, then `pnpm srijika backend check /path/to/api --json` from this repository. The directory must contain `src/features`. The command reads TypeScript sources, returns the versioned model on success and exits with status 1 on diagnostics. It reads declarations as syntax. It has no database or runtime dependency.
 
+For a generator that needs portable JSON, see the [backend intermediate representation](BACKEND_IR.md). Existing consumers of `backend check --json` can keep their current reader.
+
 Save this example at `src/features/orders/orders.resource.ts`.
 
 ```ts

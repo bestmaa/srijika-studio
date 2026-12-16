@@ -46,6 +46,8 @@ jobs:
         run: pnpm verify:fast
 
       - name: Verify package contracts
+        env:
+          SRIJIKA_TEST_PYTHON: python3
         run: pnpm test:packages
 
       - name: Verify Orders across PostgreSQL and generated apps
