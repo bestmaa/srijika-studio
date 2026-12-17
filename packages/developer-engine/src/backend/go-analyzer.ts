@@ -5,7 +5,7 @@ import { goOptions } from './go-options.js';
 import { indexPackages, logicalPackage } from './go-packages.js';
 import { goResolver } from './go-resolver.js';
 import { parseGo, type GoSyntax } from './go-syntax.js';
-import { readGoWorkspace } from './go-workspace.js';
+import { readGoWorkspace, type GoManifestObserver } from './go-workspace.js';
 import type { SourceLocation } from './model.js';
 import { analyzeBackendSources } from './ownership.js';
 
@@ -16,8 +16,11 @@ export async function inspectGoArchitecture(fs: SrijikaProjectFileSystem) {
   return (await analyzeGoProject(fs)).report;
 }
 
-export async function analyzeGoProject(fs: SrijikaProjectFileSystem) {
-  const [workspace, options] = await Promise.all([readGoWorkspace(fs), goOptions(fs)]);
+export async function analyzeGoProject(fs: SrijikaProjectFileSystem, observe?: GoManifestObserver) {
+  const [workspace, options] = await Promise.all([
+    readGoWorkspace(fs, observe),
+    goOptions(fs, observe),
+  ]);
   const syntax = new Map<string, GoSyntax>();
   const active: BackendSource[] = [];
   for (const source of workspace.sources) {

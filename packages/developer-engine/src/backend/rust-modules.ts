@@ -2,6 +2,7 @@ import { posix } from 'node:path';
 import type { BackendImport } from './analyzer.js';
 import type { BackendDiagnostic, SourceLocation } from './model.js';
 import type { RustItem, RustRef, RustSyntax } from './rust-syntax.js';
+import { generatedModule } from './rust-starter.js';
 import type { RustCrate } from './rust-workspace.js';
 
 export interface Module {
@@ -12,7 +13,7 @@ export interface Module {
   members: Map<string, Member>;
 }
 type Member = { visibility: RustItem['visibility'] } & (
-  { child: Module } | { item: RustItem } | { alias: RustRef }
+  { child: Module } | { item: RustItem } | { alias: RustRef } | { external: true }
 );
 
 export function logicalPath(module: Module) {
@@ -30,7 +31,9 @@ function namespace(file: string, crate: RustCrate) {
   const relative = posix.relative(posix.join(crate.root, 'src'), file);
   if (relative.startsWith('../') || crate.entries.includes(file)) return [];
   const parts = relative.slice(0, -3).split('/');
-  if (parts.at(-1) === 'mod') parts.pop();
+  // The generated #[path] hook mounts a named binding at its containing directory.
+  if (parts.at(-1) === 'mod' || (crate.starter?.hooks.has(file) && parts.at(-1) === parts.at(-2)))
+    parts.pop();
   return parts;
 }
 
@@ -69,16 +72,24 @@ export function rustModules(crates: RustCrate[], syntax: Map<string, RustSyntax>
     }
     scope.members.set(key, member);
   }
+  function testRoot(module: Module) {
+    while (module.parent) module = module.parent;
+    return module.file.startsWith(posix.join(module.crate.root, 'tests') + '/')
+      ? module.file
+      : undefined;
+  }
   function candidates(module: Module, item: RustItem) {
+    const test = testRoot(module);
+    const directory = test ? posix.dirname(test) : posix.join(module.crate.root, 'src');
     if (item.path) {
       const base = item.scope.length
-        ? posix.join(module.crate.root, 'src', ...module.scope)
+        ? posix.join(directory, ...module.scope)
         : posix.dirname(module.file);
       const file = posix.join(base, item.path);
       if (
         item.path.includes('\\') ||
         posix.isAbsolute(item.path) ||
-        !file.startsWith(posix.join(module.crate.root, 'src') + '/')
+        !file.startsWith(directory + '/')
       )
         return [];
       return [file];
@@ -86,7 +97,7 @@ export function rustModules(crates: RustCrate[], syntax: Map<string, RustSyntax>
     const base =
       !module.parent && !module.scope.length
         ? posix.join(posix.dirname(module.file), item.name)
-        : posix.join(module.crate.root, 'src', ...module.scope, item.name);
+        : posix.join(directory, ...module.scope, item.name);
     return [base + '.rs', base + '/mod.rs'];
   }
   function hide(file: string) {
@@ -133,6 +144,16 @@ export function rustModules(crates: RustCrate[], syntax: Map<string, RustSyntax>
         nested.set([...item.scope, name].join('/'), child);
         continue;
       }
+      if (unit.crate.starter?.entry === unit.file && generatedModule(item)) {
+        put(scope, name, { visibility, external: true }, location);
+        declarations.push({
+          specifier: name,
+          typeOnly: false,
+          location,
+          target: { kind: 'external' },
+        });
+        continue;
+      }
       const options = candidates(scope, item);
       const found = options.filter((path) => syntax.has(path));
       if (found.length !== 1) {
@@ -155,6 +176,18 @@ export function rustModules(crates: RustCrate[], syntax: Map<string, RustSyntax>
         continue;
       }
       const previous = files.get(target);
+      const test = testRoot(scope);
+      if (previous && test && testRoot(previous) && test !== testRoot(previous)) {
+        // Multiple Cargo integration targets may reuse the same tests/common/mod.rs.
+        put(scope, name, { visibility, child: previous }, location);
+        declarations.push({
+          specifier: name,
+          typeOnly: false,
+          location,
+          target: { kind: 'local', path: target },
+        });
+        continue;
+      }
       if (previous) {
         report(
           location,
@@ -200,7 +233,7 @@ export function rustModules(crates: RustCrate[], syntax: Map<string, RustSyntax>
       populate(make(file, crate, []));
       continue;
     }
-    const key = crate.entries[0] ?? posix.join(crate.root, 'src/lib.rs');
+    const key = crate.starter?.entry ?? crate.entries[0] ?? posix.join(crate.root, 'src/lib.rs');
     let node = roots.get(key);
     if (!node) {
       node = make(file, crate, []);

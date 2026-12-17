@@ -4,6 +4,7 @@ import { analyzeBackendSources } from './ownership.js';
 import { logicalPath, rustModules, type Module } from './rust-modules.js';
 import { rustOptions } from './rust-options.js';
 import { rustResolver } from './rust-resolver.js';
+import { starterMacro } from './rust-starter.js';
 import { parseRust, type RustRef, type RustSyntax } from './rust-syntax.js';
 import { readRustWorkspace } from './rust-workspace.js';
 
@@ -44,22 +45,35 @@ function rustAnalyzer(
 
 export async function inspectRustArchitecture(fs: SrijikaProjectFileSystem) {
   const [workspace, options] = await Promise.all([readRustWorkspace(fs), rustOptions(fs)]);
+  return traceRust(workspace, options).report;
+}
+
+export function traceRust(
+  workspace: Awaited<ReturnType<typeof readRustWorkspace>>,
+  options: Awaited<ReturnType<typeof rustOptions>>,
+  integration?: ReadonlySet<string>,
+) {
   if (!workspace.sources.length)
     throw new Error('No Rust sources. Select a Cargo workspace or a package with .rs files.');
+  const test = new Set([...options.cfg, 'test']);
   const syntax = new Map(
-    workspace.sources.map((input) => [input.path, parseRust(input, options.cfg)]),
+    workspace.sources.map((input) => [
+      input.path,
+      parseRust(input, integration?.has(input.path) ? test : options.cfg),
+    ]),
   );
   const { files, scopes, roots, diagnostics, declarations } = rustModules(workspace.crates, syntax);
   const resolve = rustResolver(roots);
+  const source = new Map(workspace.sources.map((item) => [item.path, item.source]));
   const edges: Edges = new Map();
+  const explicit = new Set<BackendImport>();
   function edge(ref: RustRef, from: Module, target: ImportTarget, to?: Module) {
     const specifier =
       (ref.absolute ? '::' : '') + ref.segments.join('::') + (ref.kind === 'macro' ? '!' : '');
     if (edges.size >= 65536) throw new Error('Rust architecture check exceeds 65536 edges.');
-    edges.set(
-      { location: ref.location, specifier, target, typeOnly: false },
-      { from, ...(to && { to }) },
-    );
+    const dependency = { location: ref.location, specifier, target, typeOnly: false };
+    edges.set(dependency, { from, ...(to && { to }) });
+    return dependency;
   }
   for (const [ref, from] of scopes) {
     const location = ref.location;
@@ -83,6 +97,15 @@ export async function inspectRustArchitecture(fs: SrijikaProjectFileSystem) {
     }
     const key = location.file + ':' + location.line;
     const targets = options.targets(key);
+    if (
+      !targets &&
+      from.crate.starter &&
+      result.kind === 'external' &&
+      starterMacro(ref, syntax.get(from.file)!, source.get(from.file)!, from.crate.starter)
+    ) {
+      edge(ref, from, { kind: 'external' });
+      continue;
+    }
     if (!targets) {
       diagnostics.push({
         ...location,
@@ -106,7 +129,7 @@ export async function inspectRustArchitecture(fs: SrijikaProjectFileSystem) {
         });
         continue;
       }
-      edge(ref, from, { kind: 'local', path }, destination);
+      explicit.add(edge(ref, from, { kind: 'local', path }, destination));
     }
     if (result.kind === 'uncertain' && result.module)
       edge(ref, from, { kind: 'local', path: result.module.file }, result.module);
@@ -119,7 +142,7 @@ export async function inspectRustArchitecture(fs: SrijikaProjectFileSystem) {
   const dependencies = [...declarations, ...edges.keys()].sort((a, b) =>
     order(a.location, b.location),
   );
-  return {
+  const report = {
     mode: 'architecture-only' as const,
     files: Array.from(analysis.files, ([path, facts]) => ({
       path,
@@ -129,4 +152,5 @@ export async function inspectRustArchitecture(fs: SrijikaProjectFileSystem) {
     dependencies,
     diagnostics: diagnostics.sort(order),
   };
+  return { report, active, syntax, explicit, modules: new Set(declarations) };
 }

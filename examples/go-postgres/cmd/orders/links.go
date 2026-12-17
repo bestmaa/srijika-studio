@@ -10,6 +10,12 @@ func (g graph) operation(r, op string, fields object) {
 	operation, client := r+"/operation/"+op, r+"/client/"+op
 	g.node(operation, "operation", r+" · "+op)
 	g.node(client, "client", r+"."+op)
+	grant, contract := r+"/grant/"+op, r+"/contract/"+op
+	g.node(grant, "grant", r+"."+op+" access")
+	g.node(contract, "contract", r+"."+op+" contract")
+	g.link(operation, grant, "Checks route access")
+	g.link(contract, operation, "Describes operation")
+	g.link(client, contract, "Uses public contract")
 	g.link(client, operation, "Calls operation")
 	g.link(operation, r, "Registered on resource")
 	for name, f := range fields {

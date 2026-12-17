@@ -56,7 +56,7 @@ const node = z.object({
   id: text,
   kind: text,
   label: text,
-  location: z.object(location),
+  location: z.object({ ...location, start: count.optional(), end: count.optional() }),
   app: text.optional(),
   resource: text.optional(),
 });

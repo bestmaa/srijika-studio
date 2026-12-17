@@ -200,7 +200,7 @@ function failure(target: Target, error: unknown): never {
   // Browser action logs may contain temporary credentials or installation codes.
   const location =
     error instanceof Error
-      ? error.stack?.match(/static-admin(?:-browser)?\.ts:\d+:\d+/u)?.[0]
+      ? error.stack?.match(/static-admin(?:-browser|-graph)?\.ts:\d+:\d+/u)?.[0]
       : undefined;
   const source = location ? ' at ' + location : '';
   throw new Error('Static admin failed for ' + target + ' during ' + phase + source + '.');

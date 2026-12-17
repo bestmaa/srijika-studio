@@ -1,3 +1,7 @@
+import { moduleImpact } from './impact-modules.js';
+import { bindingImpact } from './impact-bindings.js';
+import { nativeImpact } from './impact-native.js';
+import { jsonLocations } from './impact-locations.js';
 import { sourceImpact } from './context-source.js';
 import { readGateways, gatewayFile, externalDependencies } from './gateway-contract.js';
 import { join } from 'node:path';
@@ -19,7 +23,8 @@ import type { DatabaseSchema } from './postgres-plan.js';
 
 function frontendImpact(app: ServiceApp, model: BackendModel, part: ImpactPart) {
   if (app.kind === 'admin') {
-    const loc = sourceAt(app.root + '/app/[[...segments]]/page.jsx');
+    const file = app.root + '/app/[[...segments]]/page.jsx';
+    const loc = part.nodes.find((n) => n.id === 'file/' + file)?.location ?? sourceAt(file);
     for (const r of model.resources) {
       const id = 'screen/' + app.id + '/' + r.id;
       part.nodes.push({
@@ -77,7 +82,7 @@ export async function declaredImpact(
     conf.nodes.length + conf.edges.length > 2048
   )
     throw new Error('Invalid connections manifest.');
-  const lineCounts = new Map<string, number>();
+  const lineCounts = new Map<string, { offsets: number[]; length: number }>();
   let remaining = 32 * 1024 * 1024;
   async function where(path: string, line: number) {
     if (
@@ -93,12 +98,18 @@ export async function declaredImpact(
     if (lines === undefined) {
       const { source, size } = await fs.readText(path, Math.min(remaining, 512 * 1024));
       remaining -= size;
-      lines = source.split('\n').length;
+      const offsets = [0];
+      for (let i = 0; i < source.length; i++) if (source[i] === '\n') offsets.push(i + 1);
+      lines = { offsets, length: source.length };
       lineCounts.set(path, lines);
       hashes.push(path + ':' + digest(source));
     }
-    if (line > lines) throw new Error('Connection line outside source.');
-    return sourceAt(path, line);
+    if (line > lines.offsets.length) throw new Error('Connection line outside source.');
+    return {
+      ...sourceAt(path, line),
+      start: lines.offsets[line - 1]!,
+      end: lines.offsets[line] ?? lines.length,
+    };
   }
   hashes.push(file + ':' + digest(body));
   const ids = new Set(part.nodes.map((node) => node.id));
@@ -145,7 +156,8 @@ export async function loadBackendImpact(
   const api = ws?.workspace.apps.find((a) => a.kind === 'api');
   const prefix = api ? api.root + '/' : '';
   const root = api ? join(fs.root, api.root) : fs.root;
-  const compiled = await inspectBackend(root, target ?? ws?.choice?.target);
+  const language = target ?? ws?.choice?.target ?? 'typescript';
+  const compiled = await inspectBackend(root, language);
   if (!compiled.model)
     throw new Error(
       compiled.diagnostics.map((d) => d.file + ':' + d.line + ' ' + d.message).join('\n'),
@@ -153,28 +165,36 @@ export async function loadBackendImpact(
   const model = compiled.model,
     part: ImpactPart = { nodes: [], edges: [] },
     hashes: string[] = [];
+  await sourceImpact(fs, index, model, ws?.workspace.apps ?? [], part, hashes);
   for (const app of ws?.workspace.apps ?? [])
     if (app.kind !== 'api') frontendImpact(app, model, part);
-  await sourceImpact(fs, index, model, ws?.workspace.apps ?? [], part, hashes);
   const apiFs = await SrijikaProjectFileSystem.open(root);
+  hashes.push('target:' + language);
+  if (language === 'rust' || language === 'go')
+    await nativeImpact(apiFs, prefix, language, part, hashes);
+  await bindingImpact(fs, prefix, model, part, hashes);
+  await moduleImpact(fs, prefix, model, part, hashes);
   const gateways = await readGateways(root, model);
-  if (gateways.size) hashes.push(digest((await apiFs.readText(gatewayFile, 256 * 1024)).source));
+  const config = gateways.size ? await jsonLocations(fs, prefix + gatewayFile, hashes) : undefined;
   for (const [name, g] of gateways) {
     const id = 'gateway/' + name,
-      loc = sourceAt(prefix + gatewayFile);
+      loc = config!('gateways', name);
     part.nodes.push({ id, kind: 'gateway', label: name, location: loc });
-    for (const call of g.operations) {
+    for (const [i, call] of g.operations.entries()) {
       const [r, op] = call.split('.');
       part.edges.push({
         from: r + '/operation/' + op,
         to: id,
         reason: 'May call typed gateway',
-        location: loc,
+        location: config!('gateways', name, 'operations', i),
       });
     }
     const dependencies = g.manifest ? await externalDependencies(apiFs, g.manifest) : ['opaque'];
-    const where = g.manifest ? sourceAt(prefix + g.manifest) : loc;
-    for (const dependency of dependencies) {
+    const dependencyAt = g.manifest
+      ? await jsonLocations(fs, prefix + g.manifest, hashes)
+      : undefined;
+    for (const [i, dependency] of dependencies.entries()) {
+      const where = dependencyAt?.('dependencies', i) ?? loc;
       const ext = 'external/' + name + '/' + dependency;
       part.nodes.push({
         id: ext,
@@ -195,7 +215,9 @@ export async function loadBackendImpact(
   for (const migration of await readMigrations(root)) {
     hashes.push(migration.checksum);
     if (migration.sqlite) hashes.push(migration.sqlite.checksum);
-    const loc = sourceAt(prefix + 'migrations/srijika/' + migration.id + '/schema.json');
+    const schema = prefix + 'migrations/srijika/' + migration.id + '/schema.json';
+    const loc = sourceAt(schema);
+    const column = await jsonLocations(fs, schema, hashes, 2 * 1024 * 1024);
     const id = 'migration/' + migration.id;
     part.nodes.push({ id, kind: 'migration', label: migration.id, location: loc });
     for (const r of model.resources) {
@@ -205,7 +227,7 @@ export async function loadBackendImpact(
             from: id,
             to: r.id + '/field/' + f,
             reason: 'Migration changed this column',
-            location: loc,
+            location: column(r.id, f),
           });
       }
     }

@@ -93,6 +93,7 @@ function predicate(parts: SyntaxNode[], reader: RustReader, depth: number): bool
 }
 
 export function rustAttributes(nodes: SyntaxNode[], scope: string[], reader: RustReader) {
+  let test = false;
   let active = true,
     path: string | undefined;
   const macros: RustRef[] = [];
@@ -115,6 +116,7 @@ export function rustAttributes(nodes: SyntaxNode[], scope: string[], reader: Rus
         location: reader.location(node),
         ...(absolute && { absolute: true as const }),
       });
+    if (['test', 'tokio::test', 'async_std::test'].includes(name)) test = true;
     if (name === 'cfg' || name === 'cfg_attr') {
       if (parts.length !== 2 || !op) throw new Error();
       const [condition, ...rest] = groups(op);
@@ -152,5 +154,5 @@ export function rustAttributes(nodes: SyntaxNode[], scope: string[], reader: Rus
       );
     }
   }
-  return { active, path, macros };
+  return { active, path, macros, test };
 }

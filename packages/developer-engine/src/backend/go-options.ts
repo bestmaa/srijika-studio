@@ -3,6 +3,7 @@ import { Value } from '@sinclair/typebox/value';
 import type { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import { goArchitectures, goOperatingSystems } from './go-build.js';
 import type { GoOptions } from './go-syntax.js';
+import type { GoManifestObserver } from './go-workspace.js';
 
 const file = 'srijika.go.json';
 const schema = Type.Object(
@@ -21,10 +22,16 @@ const schema = Type.Object(
   { additionalProperties: false },
 );
 
-export async function goOptions(fs: SrijikaProjectFileSystem): Promise<GoOptions> {
-  const config: unknown = (await fs.isRegularFile(file))
-    ? JSON.parse((await fs.readText(file, 128 * 1024)).source)
-    : { version: 1 };
+export async function goOptions(
+  fs: SrijikaProjectFileSystem,
+  observe?: GoManifestObserver,
+): Promise<GoOptions> {
+  let config: unknown = { version: 1 };
+  if (await fs.isRegularFile(file)) {
+    const { source } = await fs.readText(file, 128 * 1024);
+    observe?.(file, source);
+    config = JSON.parse(source);
+  }
   if (!Value.Check(schema, config))
     throw new Error('Expected version 1 with optional os, arch, tags and tests in ' + file + '.');
   const { os = 'linux', arch = 'amd64', tags = [], tests = true } = config;

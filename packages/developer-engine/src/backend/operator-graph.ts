@@ -22,6 +22,13 @@ export function operatorGraph(
         client = r + '/client/' + op;
       add(operation, 'operation', r + ' · ' + op);
       add(client, 'client', r + '.' + op);
+      const grant = r + '/grant/' + op,
+        contract = r + '/contract/' + op;
+      add(grant, 'grant', r + '.' + op + ' access');
+      add(contract, 'contract', r + '.' + op + ' contract');
+      link(operation, grant, 'Checks route access');
+      link(contract, operation, 'Describes operation');
+      link(client, contract, 'Uses public contract');
       link(client, operation, 'Calls operation');
       link(operation, r, 'Registered on resource');
       for (const [name, field] of Object.entries(fields)) {

@@ -100,6 +100,7 @@ export function rustResolver(roots: Map<string, Module>) {
           message: 'The Rust binding ' + key + ' is private at this use site.',
           module: 'child' in member ? member.child : current,
         };
+      if ('external' in member) return { kind: 'external' };
       if ('child' in member) {
         current = member.child;
         continue;

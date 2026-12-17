@@ -145,6 +145,15 @@ describe.each(['Hono', 'Node HTTP'] as const)('%s adapter', (host) => {
     expect(graph.status).toBe(200);
     const text = await graph.text();
     expect(text).toContain('orders/field/note');
+    expect(text).toContain('orders/grant/list');
+    expect(text).toContain('orders/contract/list');
+    for (const hidden of [
+      'orders/grant/create',
+      'orders/contract/update',
+      'src/features',
+      '/policy/',
+    ])
+      expect(text).not.toContain(hidden);
     expect(text).not.toContain('internal_note');
   });
 
