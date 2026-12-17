@@ -8,8 +8,25 @@ func (l *Local) validOrigin(req operations.Request) bool {
 }
 
 func (l *Local) CheckOrigin(req operations.Request) error {
-	if _, sent := req.Headers["cookie"]; sent && !l.validOrigin(req) {
+	return l.prepareOrigin(&req)
+}
+
+func (l *Local) prepareOrigin(req *operations.Request) error {
+	if err := req.NormalizeHeaders(); err != nil {
+		return err
+	}
+	if _, sent := req.Headers["cookie"]; sent && !l.validOrigin(*req) {
 		return operations.OriginDenied()
+	}
+	return nil
+}
+
+func (l *Local) prepareSession(req *operations.Request) error {
+	if err := l.prepareOrigin(req); err != nil {
+		return err
+	}
+	if _, supplied := req.Headers["authorization"]; supplied {
+		return operations.Denied()
 	}
 	return nil
 }

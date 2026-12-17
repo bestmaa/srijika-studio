@@ -62,7 +62,7 @@ export async function buildHosts(work: string) {
   const chi = join(work, 'go-chi');
   const sums = () => readFile(join(chi, 'go.sum'), 'utf8');
   const original = await sums();
-  expect(original).toContain('github.com/go-chi/chi/v5 v5.2.5 h1:');
+  expect(original).toContain('github.com/go-chi/chi/v5 v5.4.0 h1:');
   await go(['work', 'use', './go-chi']);
   env.GOPROXY = process.env['GOPROXY'] ?? 'https://proxy.golang.org';
   await compile('chi');

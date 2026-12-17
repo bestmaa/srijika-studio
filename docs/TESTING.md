@@ -16,6 +16,19 @@ pnpm test:coverage
 
 V8 coverage is enforced for the reusable framework packages at 75% for lines, functions, and statements and 60% for branches. The React editor shell is intentionally measured by the Playwright, visual, and Axe browser gates because those browser executions are not represented in Vitest's V8 process. The report is written to `coverage/`.
 
+## Repeat backend planning checks
+
+The reviewed backend edit and the Go and Rust generation tests create temporary projects, inspect the files, reject stale plans and verify the approved writes. On Windows these three cases have a 15-second deadline each. All other cases keep their existing deadlines.
+
+Run the focused checks from the repository root.
+
+```sh
+pnpm exec vitest run tests/unit/backend-authoring.unit.test.ts
+pnpm --filter @srijika/cli exec vitest run --config vitest.config.ts test/backend-go-generate.test.ts test/backend-rust-generate.test.ts
+```
+
+If a case times out, compare its duration here with a full suite run on the same runner. Check the failing step before changing any deadline.
+
 ## Test layers
 
 - **Contracts:** TypeBox/Ajv acceptance and rejection, canonical JSON round trips, property-based document identifiers, and pinned project toolchain shape.
