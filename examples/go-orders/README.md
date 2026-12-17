@@ -45,3 +45,5 @@ NDJSON
 Expect 403 for missing access, 400 for missing `note`, 201 with an order ID and 200 with the filtered list. Check that `paid` remains `false` and `internal_note` stays private. End of input closes the service.
 
 See [the Go service guide](../../docs/BACKEND_GO_SERVICE.md) to change a policy, implement cancellation, regenerate the module and test it again.
+
+To serve the same operations on loopback, follow the [standard Go server example](../go-http/README.md).
