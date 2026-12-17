@@ -338,3 +338,6 @@ export {
 export type { CatalogTable } from './backend/postgres-catalog.js';
 
 export * from './backend/workspace-choice.js';
+
+export { inspectPythonTypes } from './backend/python-types.js';
+export type { PythonTypeChecker, PythonTypeRequest } from './backend/python-type-adapter.js';

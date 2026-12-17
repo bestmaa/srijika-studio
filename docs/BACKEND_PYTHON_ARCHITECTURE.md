@@ -101,4 +101,4 @@ The analyzer scans UTF-8 `.py` files under the selected directory. It skips gene
 
 Absolute imports resolve from the project root and `src/`. Relative imports resolve from the containing package. Parent directories can be namespace packages. Use a concrete module or `__init__.py` for each imported public entry. A missing local path produces `backend/unresolved`. Multiple matching paths produce `backend/ambiguous`. Keep one definition per module.
 
-The check traces static code. Runtime path changes, reflection, custom import hooks and generated exports can hide dependencies. Prefer direct imports or reviewed loader calls at these boundaries. Keep your own Python syntax, type and application tests in CI.
+The check traces static code. Runtime path changes, reflection, custom import hooks and generated exports can hide dependencies. Prefer direct imports or reviewed loader calls at these boundaries. Add [strict type checking](BACKEND_PYTHON_TYPES.md) for provider signatures and optional values. Keep Python syntax and application tests in CI.
