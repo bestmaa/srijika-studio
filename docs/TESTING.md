@@ -18,11 +18,12 @@ V8 coverage is enforced for the reusable framework packages at 75% for lines, fu
 
 ## Reproduce Windows project creation checks
 
-Windows CI runs one scaffold test file at a time and up to two CLI test files at a time. These suites create and rewrite complete projects. Limiting concurrent filesystem writes reduces contention while keeping the usual test deadlines.
+Windows CI runs the root and scaffold suites one file at a time. The CLI suite runs up to two files at a time. The root suite creates full projects for context, MCP and backend authoring checks. Running those files separately reduces overlapping writes while preserving the test deadlines.
 
 Run the same commands from the workspace root.
 
 ```sh
+pnpm test --maxWorkers=1
 pnpm --filter @srijika/project-scaffold test --maxWorkers=1
 pnpm --filter @srijika/cli test --maxWorkers=2
 ```
