@@ -16,6 +16,7 @@ from ._identity_db import Transaction
 from ._role_views import capabilities, graph
 from ._team import team
 from .adapter import BoundService, Managed
+from .model import ROUTES
 from .runtime import Reply, Request, Route, Row
 
 __all__ = ["Roles"]
@@ -24,6 +25,7 @@ _DEFAULT = (
     "files.read", "files.write", "notifications.send", "notifications.deliver",
     "reports.read", "reports.write", "inventory.read", "inventory.write",
 )
+_CANONICAL = {(route.resource, route.operation): route for route in ROUTES}
 _ADMIN = "/api/_admin/"
 _MODULE = "/api/_modules/"
 _READ = ("auth/list", "roles/list", "roles/matrix", "audit/list")
@@ -68,6 +70,10 @@ class Roles:
         if any(not re.fullmatch(r"[A-Za-z0-9_-]+", name) for name in self._apps or {}):
             raise ValueError("Expected public application names.")
         for route in self._operations:
+            original = _CANONICAL.get((route.resource, route.operation))
+            if original and (original.method != route.method or
+                             original.path.split("/").count(":id") != route.path.split("/").count(":id")):
+                raise ValueError("An alias must preserve the operation method and identifier.")
             if (not re.fullmatch(r"[A-Z]+", route.method) or not route.path.startswith("/")
                     or route.path.startswith((_ADMIN, _MODULE)) or any(c in route.path for c in "?#%\\ ")
                     or any(piece in ("", ".", "..") for piece in route.path.split("/")[1:])):
@@ -104,6 +110,9 @@ class Roles:
         ) is not None
 
     def allow(self, tx: Transaction, user: User, route: Route) -> bool:
+        original = _CANONICAL.get((route.resource, route.operation))
+        if original and route.path != original.path and not self.allows(tx, user, _code(original)):
+            return False
         return self.allows(tx, user, _code(route))
 
     def handle(self, tx: Transaction, request: Request, user: User | None) -> Reply:
