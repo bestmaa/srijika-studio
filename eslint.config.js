@@ -55,7 +55,11 @@ export default tseslint.config(
     },
   },
   {
-    files: ['examples/node-http/*.ts', 'examples/rust-postgres/release/*.ts'],
+    files: [
+      'examples/node-http/*.ts',
+      'examples/rust-postgres/release/*.ts',
+      'examples/go-postgres/release/*.ts',
+    ],
     languageOptions: {
       parserOptions: {
         projectService: false,

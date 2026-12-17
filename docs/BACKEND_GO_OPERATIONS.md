@@ -4,6 +4,8 @@ The [Go Orders host](../examples/go-postgres/README.md) serves managed CRUD oper
 
 This walkthrough uses bearer tokens. For first-owner setup, existing account sessions or a custom identity provider, see [Go identity](BACKEND_GO_IDENTITY.md). Use [Team access](BACKEND_GO_PERMISSIONS.md) for roles, API grants and Connections.
 
+For a static binary, a container or a switch from Hono or Rust, follow [Deploy Go Orders and switch runtimes](BACKEND_GO_ROLLOUT.md).
+
 ## Run the integration test
 
 From a [source checkout](DEVELOPMENT.md) on Linux or WSL, use a non-root account with Go 1.25 or newer, workspace dependencies and PostgreSQL server tools. The test creates its own disposable cluster.

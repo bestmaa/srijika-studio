@@ -11,6 +11,7 @@ import { inspectBackend } from '../src/backend/compiler.js';
 import { exportBackend } from '../src/backend/export.js';
 import { createBackendHttpApp, loadRuntimeBindings } from '../src/backend/http.js';
 import { readMigrations } from '../src/backend/migrations.js';
+import { approved } from './rust-candidate.js';
 import { bounded, type Client, type Tokens } from './rust-operations.js';
 
 export interface Rollout {
@@ -22,17 +23,16 @@ export interface Rollout {
   tokens: Tokens;
 }
 
-export async function artifacts(work: string, api: string, example: string) {
+export async function artifacts(work: string, api: string, example: string, go?: string) {
   const fixture = fileURLToPath(new URL('../../../tests/fixtures/backend/', import.meta.url));
   const action = join(api, 'src/features/orders/operations/cancel');
-  const history = join(work, 'history.json');
+  const history = await approved(work, api);
   const migrations = await readMigrations(api);
   await mkdir(join(api, 'bin'));
   await Promise.all([
     copyFile(join(fixture, 'orders/srijika.gateways.json'), join(api, 'srijika.gateways.json')),
     copyFile(join(fixture, 'orders/cancel.mjs.in'), join(action, 'cancel.mjs')),
     writeFile(join(action, 'cancel.action.ts'), "export { cancel } from './cancel.mjs';\n"),
-    writeFile(history, JSON.stringify(migrations.map(({ id, checksum }) => [id, checksum]))),
     promisify(execFile)(process.env['SRIJIKA_TEST_CC'] ?? 'cc', [
       join(fixture, 'shipping.c'),
       '-O2',
@@ -40,18 +40,24 @@ export async function artifacts(work: string, api: string, example: string) {
       join(api, 'bin/shipping'),
     ]),
   ]);
-  const [ts, rust] = await Promise.all([
+  const [ts, rust, candidate] = await Promise.all([
     exportBackend(api),
     exportBackend(example, undefined, { target: 'rust' }),
+    go ? exportBackend(go, undefined, { target: 'go' }) : undefined,
   ]);
-  // Managed auth has private tables on the TypeScript side. Compare the public HTTP surface.
+  // The managed starter also models private tables without routes. Its OpenAPI must still match.
   const spec = (root: string, directory: string) =>
     readFile(join(root, directory, 'openapi.json'), 'utf8');
-  const [before, after] = await Promise.all([
+  const [original, peer, next] = await Promise.all([
     spec(api, ts.directory),
     spec(example, rust.directory),
+    go && candidate ? spec(go, candidate.directory) : undefined,
   ]);
-  expect(after).toBe(before);
+  expect(peer).toBe(original);
+  if (candidate) {
+    expect(next).toBe(original);
+    expect(candidate.revision).toBe(rust.revision);
+  }
   const sdk = (await import(pathToFileURL(join(api, ts.directory, 'client.mjs')).href)) as Client;
   return { history, sdk, migrations };
 }
@@ -78,7 +84,7 @@ export function client(sdk: Client, cookie: string) {
   };
 }
 
-export async function withHono(config: Rollout, run: (origin: string) => Promise<void>) {
+export async function withHono<T>(config: Rollout, run: (origin: string) => Promise<T>) {
   const { api, runtime, tokens } = config;
   vi.stubEnv('DATABASE_URL', runtime);
   vi.stubEnv('SRIJIKA_ADMIN_ENABLED', 'true');
@@ -117,7 +123,7 @@ export async function withHono(config: Rollout, run: (origin: string) => Promise
         await once(server, 'listening');
         const address = server.address();
         if (!address || typeof address === 'string') throw new Error('Missing Hono port.');
-        await run('http://127.0.0.1:' + address.port);
+        return await run('http://127.0.0.1:' + address.port);
       } finally {
         await new Promise<void>((resolve) => server.close(() => resolve()));
       }
@@ -129,9 +135,9 @@ export async function withHono(config: Rollout, run: (origin: string) => Promise
   }
 }
 
-export async function withRust(
+export async function withNative<T>(
   config: Rollout,
-  run: (origin: string, stop: () => void) => Promise<void>,
+  run: (origin: string, stop: () => void) => Promise<T>,
 ) {
   const { work, api, runtime, binary, tokens, history } = config;
   const child = spawn(binary, ['--port', '0', '--managed', api], {
@@ -155,15 +161,16 @@ export async function withRust(
   const stop = () => {
     if (!child.killed) child.kill('SIGTERM');
   };
+  let result: T;
   try {
     const first = await output.next();
     if (first.done || !/^http:\/\/127\.0\.0\.1:\d+$/u.test(first.value))
-      throw new Error('Rust did not announce a port.');
+      throw new Error('Native release did not announce a port.');
     const origin = first.value;
     const ready = await bounded(origin + '/readyz');
     expect(ready.status).toBe(200);
     expect(await ready.json()).toEqual({ ready: true });
-    await run(origin, stop);
+    result = await run(origin, stop);
   } finally {
     stop();
     const timeout = setTimeout(() => child.kill('SIGKILL'), 10_000);
@@ -171,4 +178,5 @@ export async function withRust(
     clearTimeout(timeout);
   }
   expect(await closed, 'Graceful termination').toBe(0);
+  return result;
 }

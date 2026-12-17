@@ -8,13 +8,14 @@ import (
 	"time"
 )
 
-func (a *app) router(deadline time.Duration) (http.Handler, error) {
+func (a *app) router(deadline time.Duration, h health) (http.Handler, error) {
 	host, err := adapter.New(a, adapter.Options{Concurrency: 32, Deadline: deadline})
 	if err != nil {
 		return nil, err
 	}
 	mux := http.NewServeMux()
 	standard.Register(mux, host, 404)
+	mux.HandleFunc("GET /readyz", h.readiness())
 	if a.local != nil {
 		mux.Handle("/api/_modules/", host.Extra(a.module))
 	}

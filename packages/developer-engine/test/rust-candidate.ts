@@ -14,6 +14,7 @@ const releaseDir = fileURLToPath(
   new URL('../../../examples/rust-postgres/release/', import.meta.url),
 );
 export interface Candidate {
+  language?: 'go' | 'rust';
   work: string;
   binary: string;
   url: string;
@@ -85,7 +86,9 @@ export async function refused(c: Candidate, args = ['--port', '0']) {
   check(exit?.stdout, '', 'No address or reply before verification');
   check(
     exit?.stderr?.trim(),
-    'Error: "Check SRIJIKA_HISTORY_FILE and migration history."',
+    c.language === 'go'
+      ? 'Check SRIJIKA_HISTORY_FILE and migration history.'
+      : 'Error: "Check SRIJIKA_HISTORY_FILE and migration history."',
     'Redacted failure',
   );
 }
@@ -133,7 +136,9 @@ export async function container(c: Candidate, run: (origin: string) => Promise<v
       'build',
       process.execPath,
       '--experimental-strip-types',
-      join(releaseDir, 'image.ts'),
+      c.language === 'go'
+        ? fileURLToPath(new URL('../../../examples/go-postgres/release/image.ts', import.meta.url))
+        : join(releaseDir, 'image.ts'),
       c.binary,
       image,
     ],

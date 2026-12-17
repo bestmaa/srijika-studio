@@ -155,6 +155,8 @@ For a trusted direct client, start `"$bin" --direct --managed "$managed"`. Send 
 
 ## Switch an existing installation
 
+Check the [three-target compatibility table and rollback steps](BACKEND_GO_ROLLOUT.md) before moving an existing workspace to Go.
+
 1. Back up the installation and rehearse on a copy. Keep the existing managed workspace, approved [migration history](BACKEND_POSTGRES.md), client, resources and authentication tables. Build the Go service against matching declarations and bindings. Verify the schema with the restricted runtime role. Keep the same trusted public host and admin path.
 2. Start one managed Go instance on the same test database as the previous host. With admin enabled, expect `GET /api/_modules/auth/status` to report `data.setup: false`. If setup appears, stop. Verify the database, schema and account records before switching traffic. Never clear accounts to reopen setup.
 3. Sign in through the previous host. Reuse that session with Go and confirm `GET me` returns the same user ID. Sign out through Go and check for 401 on the previous host. Repeat in reverse. Test a disabled account and confirm restricted operations stay denied.
