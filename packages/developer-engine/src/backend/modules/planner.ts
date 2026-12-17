@@ -1,10 +1,10 @@
 import { SrijikaProjectFileSystem } from '../../project-filesystem.js';
 import { databaseDriver, configFile } from '../database.js';
-import { readMigrations } from '../migrations.js';
-import { compileBackend, inspectBackend } from '../compiler.js';
 import { serviceWorkspaceAt } from '../workspace.js';
-import { databaseSchema, planDatabase } from '../postgres-plan.js';
-import { planSqlite } from '../sqlite-plan.js';
+import { choiceFile, workspaceChoice, type WorkspaceTarget } from '../workspace-choice.js';
+import { identityRuntime, nativeBindings, nativeSources } from './native.js';
+import { moduleMigration } from './preview.js';
+import { capability } from './support.js';
 import { orderModules, resource, type ModuleDefinition } from './definition.js';
 import { describeFile, digest, readCurrent, writePlan, type PlannedFile } from './files.js';
 import { common, registry, server } from './runtime.js';
@@ -14,6 +14,7 @@ export interface AddOptions {
   ui?: string;
 }
 interface State {
+  target?: WorkspaceTarget;
   version: 1;
   modules: Record<string, number>;
   files: Record<string, string>;
@@ -46,9 +47,33 @@ async function target(root: string, options: AddOptions) {
     throw new Error('Choose an existing workspace dashboard with --ui.');
   const fs = await SrijikaProjectFileSystem.open(entry?.root ?? root);
   const prefix = api ? api.root + '/' : '';
+  const selection =
+    entry?.choice ??
+    (!entry && (await fs.isRegularFile(choiceFile))
+      ? workspaceChoice(JSON.parse((await fs.readText(choiceFile, 64 * 1024)).source), true)
+      : undefined);
+  if (selection?.mode === 'architecture-only')
+    throw new Error('Modules require a managed or hybrid backend.');
+  if (
+    !selection &&
+    ((await fs.isRegularFile(prefix + 'go.mod')) || (await fs.isRegularFile(prefix + 'Cargo.toml')))
+  )
+    throw new Error('Native modules need an explicit target in ' + choiceFile + '.');
   if (!(await fs.isRegularFile(prefix + configFile)))
     throw new Error('Initialize the API with srijika backend init first.');
-  return { fs, app, prefix, ui, api: fs.resolve(prefix || '.') };
+  const apiRoot = fs.resolve(prefix || '.');
+  if (selection && selection.target !== 'typescript') {
+    if (ui) throw new Error('Native modules do not provide --ui pages.');
+    if (selection.auth !== 'builtin')
+      throw new Error('Native modules require --auth builtin and --apps admin.');
+    const driver = await databaseDriver(apiRoot);
+    if (
+      selection.database !== driver &&
+      !(selection.database === 'sqlite' && driver === 'postgres')
+    )
+      throw new Error('Database driver and ' + choiceFile + ' disagree.');
+  }
+  return { fs, app, prefix, ui, api: apiRoot, selection };
 }
 
 export async function planInstall(
@@ -57,14 +82,21 @@ export async function planInstall(
   options: AddOptions,
   catalog: readonly ModuleDefinition[],
 ) {
-  const { fs, app, prefix, ui, api } = await target(root, options);
+  const { fs, app, prefix, ui, api, selection } = await target(root, options);
+  const language = selection?.target ?? 'typescript';
   const lock = prefix + 'srijika.modules.json';
   const current = await readCurrent(fs, lock);
   const installed = state(current);
   const modules = orderModules([...Object.keys(installed.modules), name], catalog);
+  if (current !== undefined && (installed.target ?? 'typescript') !== language)
+    throw new Error('Module lock target does not match the selected backend.');
+  const bindings =
+    language === 'typescript' ? undefined : await nativeBindings(api, language, modules);
+  const identity = language === 'typescript' ? undefined : await identityRuntime(fs, language);
   const files: PlannedFile[] = [];
   const resources: string[] = [];
   const data: State = { version: 1, modules: {}, files: { ...installed.files } };
+  if (language !== 'typescript') data.target = language;
   const included = new Set<string>();
   async function add(relative: string, source: string, raw = false) {
     const path = raw ? relative : prefix + relative;
@@ -75,30 +107,42 @@ export async function planInstall(
     data.files[path] = digest(source);
   }
   const base = 'src/shared/modules/';
-  for (const [file, source] of Object.entries(common)) await add(base + file, source);
+  if (language === 'typescript')
+    for (const [file, source] of Object.entries(common)) await add(base + file, source);
   for (const item of modules) {
     if ((installed.modules[item.name] ?? 0) > item.version)
       throw new Error('Install a newer CLI to read ' + item.name);
     data.modules[item.name] = item.version;
+    if (capability(item.name, language).kind === 'builtin') continue;
     for (const [id, fields] of Object.entries(item.resources)) {
       resources.push(id);
       await add('src/features/' + id + '/' + id + '.resource.ts', resource(id, fields));
     }
-    for (const [file, source] of Object.entries(item.files))
-      await add(base + item.name + '/' + file, source);
+    if (language === 'typescript')
+      for (const [file, source] of Object.entries(item.files))
+        await add(base + item.name + '/' + file, source);
     if (ui && item.page && item.name === name)
       await add(ui.root + '/app/modules/' + item.name + '/page.tsx', item.page, true);
   }
   const names = modules.map((m) => m.name);
-  await add(base + 'index.ts', registry(names));
-  const entry = prefix + 'srijika.server.ts';
-  const existing =
-    (await readCurrent(fs, entry)) ?? (await readCurrent(fs, prefix + 'srijika.server.mjs'));
-  const register =
-    existing !== undefined &&
-    !installed.files[entry] &&
-    !existing.includes('./src/shared/modules/index.ts');
-  if (existing === undefined || installed.files[entry]) await add('srijika.server.ts', server);
+  let host: { registration: string | null; entryHash?: string };
+  if (language === 'typescript') {
+    await add(base + 'index.ts', registry(names));
+    const entry = prefix + 'srijika.server.ts';
+    const existing =
+      (await readCurrent(fs, entry)) ?? (await readCurrent(fs, prefix + 'srijika.server.mjs'));
+    const register =
+      existing !== undefined &&
+      !installed.files[entry] &&
+      !existing.includes('./src/shared/modules/index.ts');
+    if (existing === undefined || installed.files[entry]) await add('srijika.server.ts', server);
+    host = {
+      registration: register
+        ? 'Add modules from ./src/shared/modules/index.ts to the existing server bindings.'
+        : null,
+      ...(existing !== undefined && { entryHash: digest(existing) }),
+    };
+  } else host = await nativeSources(fs, prefix, language, names, add, installed.files);
   files.push(
     await describeFile(
       fs,
@@ -107,50 +151,17 @@ export async function planInstall(
       current === undefined ? undefined : digest(current),
     ),
   );
-  const driver = await databaseDriver(api);
-  const migrations = await readMigrations(api);
-  const before = migrations.at(-1)?.schema ?? {};
-  const compiled = await inspectBackend(api);
-  if (!compiled.model)
-    throw new Error(
-      'Resolve backend diagnostics before installing modules: ' + compiled.diagnostics[0]?.message,
-    );
-  const additions = compileBackend(
-    files
-      .filter((f) => f.path.startsWith(prefix + 'src/') && f.path.endsWith('.ts'))
-      .map((f) => ({ path: f.path.slice(prefix.length), source: f.source })),
-  );
-  if (!additions.model)
-    throw new Error('Invalid module sources: ' + JSON.stringify(additions.diagnostics[0]));
-  const combined = { ...databaseSchema(additions.model), ...databaseSchema(compiled.model) };
-  const next = Object.fromEntries(
-    Object.keys(combined)
-      .sort()
-      .map((id) => [id, combined[id]!]),
-  );
-  for (const f of additions.model.resources) {
-    if (files.find((file) => file.path === prefix + f.file)?.status === 'update')
-      next[f.id] = databaseSchema(additions.model)[f.id]!;
-  }
-  const { sql, warnings } = planDatabase(before, next);
-  const migration = {
-    directory: api,
-    command: 'srijika backend setup .',
-    resources,
-    driver,
-    sql: driver === 'sqlite' ? planSqlite(before, next) : sql,
-    warnings,
-  };
+  const { migration, history } = await moduleMigration(api, language, files, prefix, resources);
   const plan = {
     module: name,
+    target: language,
+    bindings: bindings?.providers ?? {},
     app,
     modules: names,
     versions: data.modules,
     files,
     migration,
-    registration: register
-      ? 'Add modules from ./src/shared/modules/index.ts to the existing server bindings.'
-      : null,
+    registration: host.registration,
   };
   return {
     ...plan,
@@ -159,8 +170,11 @@ export async function planInstall(
         fs.root,
         plan,
         current === undefined ? null : digest(current),
-        existing === undefined ? null : digest(existing),
-        migrations.map((m) => [m.id, m.checksum, m.sqlite?.checksum]),
+        host.entryHash,
+        history,
+        selection,
+        bindings,
+        identity,
       ]),
     ),
   };

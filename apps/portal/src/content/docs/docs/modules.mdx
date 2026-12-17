@@ -16,11 +16,35 @@ Run `srijika help` with CLI 0.11.0 to see module names under `add`.
 Use Node 22.18+ for direct TypeScript imports. Keep server source and lock files
 under version control. Stop the local API before running database setup.
 
-A new `backend workspace create` project with `--apps admin` already includes auth, roles and audit. Follow [first-owner setup](/docs/backend/#create-the-first-owner) for that workflow. The installation example below is for adding modules to an API you manage yourself.
+A new `backend workspace create` project with `--auth builtin --apps admin` already includes auth, roles and audit. Follow [first-owner setup](/docs/backend/#create-the-first-owner) for that workflow. The HTTP routes below describe TypeScript modules.
+
+## Module support by target
+
+Source builds include `srijika add --list`. Use `srijika add --list --json` to check the version, dependencies and each target's `kind`, `requires` and `ui`. These options are newer than the published CLI 0.11.0.
+
+| Module          | Version | Depends on | TypeScript      | Go and Rust                               | Extra native binding |
+| --------------- | ------- | ---------- | --------------- | ----------------------------------------- | -------------------- |
+| `auth`          | 2       | —          | Routes and page | Built-in sessions and accounts            | —                    |
+| `roles`         | 2       | `auth`     | Routes and page | Built-in role checks                      | —                    |
+| `audit`         | 1       | `roles`    | Routes and page | Built-in activity history                 | —                    |
+| `settings`      | 1       | `roles`    | Routes and page | Read and save settings                    | —                    |
+| `file-upload`   | 2       | `roles`    | Routes          | Store a private file and its metadata     | `files`              |
+| `notifications` | 2       | `roles`    | Routes and page | Enqueue and deliver a notice              | `delivery`           |
+| `reporting`     | 1       | `roles`    | Routes and page | Total sales for a department and currency | —                    |
+| `inventory`     | 1       | `roles`    | Routes          | Read balances and record signed movements | —                    |
+
+In managed and hybrid Go or Rust workspaces, use `--auth builtin --apps admin`. New operations are private until you connect them to an authenticated handler. Native installs preserve the shared resource declarations and use the selected server language. Omit `--ui`.
+
+```sh
+srijika add settings --project shop --app api --dry-run --json
+srijika add settings --project shop --app api --plan-id MODULE_PLAN_ID
+```
+
+Check the target, sources and SQL before substituting the returned plan ID. Review the database migration separately. See [native installation and provider bindings](/reference/modules/#install-a-native-module) and [custom business logic](/reference/modules/#add-independent-business-logic) for setup, regeneration and upgrades.
 
 ## Preview one module
 
-Start in an empty directory, run `srijika backend init --database sqlite`, and then run
+For a **TypeScript** API, start in an empty directory. Run `srijika backend init --database sqlite`, and then run
 
 ```sh
 srijika add auth --dry-run --json
@@ -71,11 +95,7 @@ before narrowing the lock to individual business keys.
 
 ## Updating and removing
 
-Every manifest has a version, dependencies, typed resource fields and editable
-files. To author one in the repository, implement `ModuleDefinition`, add it to
-`catalog.ts` and list its name in the engine module entry point. Use a literal
-route table, one public entry per capability, and no more than 28 lines per
-authored server file. Test with a fresh database and a previous installation.
+To add a project-specific rule or publish a reusable module, follow the [module authoring instructions](/reference/modules/#add-independent-business-logic).
 
 Run the same preview to upgrade. Review the entire dependency set. Unchanged
 templates keep local edits, while simultaneous template and local edits block
@@ -86,7 +106,7 @@ A stale ID cannot apply. Cancel by discarding the preview. On a failed write
 the installer attempts to restore renamed files and remove files it created.
 If interrupted inspect `.bak` files and restore your last commit before retrying.
 
-To remove a module first remove dependents. Remove its entry from the router,
+To remove a module first remove dependents. Keep built-in native identity resources in place. Remove its entry from the router,
 handler imports and optional dashboard page. Remove only its corresponding
 version and file records from `srijika.modules.json` after reviewing the diff.
 Keep shared helpers still used by other modules. Removing a resource can drop

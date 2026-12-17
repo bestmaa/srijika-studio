@@ -78,13 +78,22 @@ function declarations(source: string, target: Exclude<BackendTarget, 'typescript
   return depth ? out : out + source.slice(from);
 }
 
-export function implementationNames(target: BackendTarget, file: string, source: string) {
+export function implementationNames(
+  target: BackendTarget,
+  file: string,
+  source: string,
+  exported = false,
+) {
   if (target === 'typescript') return exportsIn(file, source);
   const pattern =
-    target === 'rust'
-      ? /^[ \t]*(?:pub(?:\(crate\))?\s+)?(?:async\s+)?fn\s+(\w+)\s*\(/gmu
-      : target === 'go'
-        ? /^[ \t]*func\s+(\w+)\s*\(/gmu
-        : /^(?:async\s+)?def\s+(\w+)\s*\(/gmu;
+    exported && target === 'rust'
+      ? /^[ \t]*pub\s+(?:async\s+)?fn\s+(\w+)\s*\(/gmu
+      : exported && target === 'go'
+        ? /^[ \t]*func\s+([A-Z]\w*)\s*\(/gmu
+        : target === 'rust'
+          ? /^[ \t]*(?:pub(?:\(crate\))?\s+)?(?:async\s+)?fn\s+(\w+)\s*\(/gmu
+          : target === 'go'
+            ? /^[ \t]*func\s+(\w+)\s*\(/gmu
+            : /^(?:async\s+)?def\s+(\w+)\s*\(/gmu;
   return new Set(Array.from(declarations(source, target).matchAll(pattern), (m) => m[1]!));
 }

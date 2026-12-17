@@ -94,20 +94,28 @@ export async function inspectBackend(
   return (await inspectBackendProject(root, target)).result;
 }
 
-export async function inspectBackendProject(root: string, target: BackendTarget = 'typescript') {
+export async function inspectBackendProject(
+  root: string,
+  target: BackendTarget = 'typescript',
+  proposed: ReadonlyMap<string, string> = new Map(),
+) {
   const fs = await SrijikaProjectFileSystem.open(root);
   await fs.inspectDirectory('src/features');
   const files = await fs.walkFiles(['src'], {
     maximumFiles: 2048,
     acceptFile: (name) => name.endsWith('.ts'),
   });
+  const paths = new Set([...files.map((file) => file.relativePath), ...proposed.keys()]);
+  if (paths.size > 2048) throw new Error('Too many backend sources.');
   const sources = [];
   let total = 0;
-  for (const file of files) {
-    const content = await fs.readText(file.relativePath, 256 * 1024);
-    total += content.size;
+  for (const path of paths) {
+    const source = proposed.get(path) ?? (await fs.readText(path, 256 * 1024)).source;
+    const bytes = Buffer.byteLength(source);
+    if (bytes > 256 * 1024) throw new Error('Backend source too large: ' + path);
+    total += bytes;
     if (total > 16 * 1024 * 1024) throw new Error('Backend sources exceed the 16 MiB scan limit.');
-    sources.push({ path: file.relativePath, source: content.source });
+    sources.push({ path, source });
   }
   let config: BindingConfig | undefined;
   try {

@@ -13,6 +13,7 @@ const BOOLEAN_OPTIONS = new Set([
   'version',
   'install',
   'interactive',
+  'list',
   'json',
   'dry-run',
   'hook',

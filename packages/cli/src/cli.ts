@@ -146,6 +146,7 @@ Usage:
   srijika add feature <Name> [--hook] [--store] [--logic] [--api] [--types]
   srijika context <selector> [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
   srijika context --graph [--format markdown|json] [--project <root>] [--check <file>]
+  srijika add --list [--json]
   srijika add <auth|roles|audit|settings|file-upload|notifications|reporting|inventory> [--project <root>] [--app <name>] [--ui <name>] [--dry-run] [--plan-id <hash>] [--json]
   srijika add slot <Name> --in <feature-folder> [optional capability flags]
   srijika add part <Name> --in <slot-folder> [optional capability flags]
@@ -1566,7 +1567,7 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
     case 'context':
       return runContext(parsed);
     case 'add':
-      if (isModule(parsed.positionals[0])) return runModules(parsed);
+      if (parsed.options.has('list') || isModule(parsed.positionals[0])) return runModules(parsed);
       if (parsed.positionals[0] === 'level') return addLevel(parsed);
       return runAdd(parsed);
     case 'check': {

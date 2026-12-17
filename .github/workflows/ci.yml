@@ -172,6 +172,15 @@ jobs:
           go test -mod=readonly -race ./packages/go-sqlite/...
           CGO_ENABLED=0 go test -mod=readonly ./packages/go-sqlite/...
 
+      - name: Check module operations against SQLite and restricted PostgreSQL
+        env:
+          SRIJIKA_TEST_GO: '1'
+          SRIJIKA_TEST_RUST: '1'
+        run: |
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/srijika-operations"
+          export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts --maxWorkers=1 test/backend-modules-go.test.ts test/backend-modules-rust.test.ts
+
       - name: Exercise native and HTTP gateways across all three backends
         env:
           SRIJIKA_TEST_RUST: '1'
