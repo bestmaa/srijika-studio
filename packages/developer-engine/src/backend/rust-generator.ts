@@ -60,24 +60,7 @@ function routes(ir: BackendIR) {
 }
 
 function composition(ir: BackendIR, bindings: BindingPlan) {
-  const registration = bindings.registration;
-  if (bindings.target !== 'rust' || !registration) throw new Error('Supply named Rust bindings.');
-  if (bindings.routes.some((route) => route.access !== 'managed' || !route.canonical))
-    throw new Error('The Rust example supports canonical managed routes only.');
-  const files = new Map<string, string>();
-  function binding(group: keyof NonNullable<BindingPlan['registration']>, key: string) {
-    const entry = registration?.[group][key];
-    if (!entry) throw new Error('Missing Rust binding: ' + group + '.' + key + '.');
-    const { file, symbol } = entry;
-    if (
-      !/^src\/(?:[a-zA-Z0-9_-]+\/)+[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.rs$/u.test(file) ||
-      !/^[a-zA-Z_][a-zA-Z0-9_]*$/u.test(symbol)
-    )
-      throw new Error('Invalid Rust binding for ' + key + '.');
-    const name = files.get(file) ?? 'binding_' + files.size;
-    files.set(file, name);
-    return name + '::' + symbol;
-  }
+  const { files, binding } = rustBindings(bindings);
   const auth = binding('providers', 'authenticate');
   const policies = ir.requirements.policies.map(
     (key) => '        ' + quote(key) + ' => ' + binding('policies', key) + '(call),',
@@ -163,3 +146,25 @@ export const rustGenerator: BackendGenerator = {
     ];
   },
 };
+
+export function rustBindings(bindings: BindingPlan) {
+  const registration = bindings.registration;
+  if (bindings.target !== 'rust' || !registration) throw new Error('Supply named Rust bindings.');
+  if (bindings.routes.some((route) => route.access !== 'managed' || !route.canonical))
+    throw new Error('The Rust example supports canonical managed routes only.');
+  const files = new Map<string, string>();
+  function binding(group: keyof NonNullable<BindingPlan['registration']>, key: string) {
+    const entry = registration?.[group][key];
+    if (!entry) throw new Error('Missing Rust binding: ' + group + '.' + key + '.');
+    const { file, symbol } = entry;
+    if (
+      !/^src\/(?:[a-zA-Z0-9_-]+\/)+[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.rs$/u.test(file) ||
+      !/^[a-zA-Z_][a-zA-Z0-9_]*$/u.test(symbol)
+    )
+      throw new Error('Invalid Rust binding for ' + key + '.');
+    const name = files.get(file) ?? 'binding_' + files.size;
+    files.set(file, name);
+    return name + '::' + symbol;
+  }
+  return { files, binding };
+}

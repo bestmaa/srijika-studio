@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "edges": [
+    { "file": "src/contract.rs", "line": 3, "targets": [] },
+    { "file": "src/contract.rs", "line": 9, "targets": [] },
+    { "file": "src/contract.rs", "line": 10, "targets": [] },
+    { "file": "src/contract.rs", "line": 12, "targets": [] },
+    { "file": "src/contract.rs", "line": 21, "targets": [] },
+    { "file": "src/execute.rs", "line": 24, "targets": ["src/execute/access.rs"] },
+    { "file": "src/execute.rs", "line": 25, "targets": [] },
+    { "file": "src/execute/list.rs", "line": 22, "targets": [] },
+    { "file": "src/execute/record/action.rs", "line": 7, "targets": [] },
+    { "file": "src/request.rs", "line": 5, "targets": [] },
+    { "file": "src/request.rs", "line": 6, "targets": [] },
+    { "file": "src/request.rs", "line": 10, "targets": [] },
+    { "file": "src/request.rs", "line": 12, "targets": [] },
+    { "file": "src/request.rs", "line": 15, "targets": [] },
+    { "file": "src/request.rs", "line": 24, "targets": [] }
+  ]
+}

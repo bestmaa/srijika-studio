@@ -58,7 +58,7 @@ const decode = `fn decode<T: serde::de::DeserializeOwned + Serialize>(
     serde_json::to_value(typed).map_err(|_| crate::Failure::internal())
 }`;
 
-export function rustModels(ir: BackendIR): string {
+export function rustModels(ir: BackendIR, mode: 'service' | 'types' = 'service'): string {
   const helpers = new Set<string>();
   const modules: string[] = [],
     rows: string[] = [],
@@ -93,6 +93,7 @@ export function rustModels(ir: BackendIR): string {
 ${structures.join('\n\n')}
 }`);
   }
+  if (mode === 'types') return [rustValues(helpers, mode), ...modules].join('\n\n') + '\n';
   writes.push('        _ => Err(crate::Failure::invalid()),');
   rows.push('        _ => Err(crate::Failure::internal()),');
   return [

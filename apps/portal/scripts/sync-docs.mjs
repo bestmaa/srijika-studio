@@ -51,11 +51,12 @@ for (const entry of entries) {
     ? source
         .replaceAll('](../apps/portal/public/', '](/')
         .replace(
-          /\]\((BACKEND_[A-Z_]+)\.md\)/gu,
-          (_match, name) => '](../' + String(name).toLowerCase() + '/)',
+          /\]\((BACKEND_[A-Z_]+|DEVELOPMENT)\.md(#[^)]*)?\)/gu,
+          (_match, name, anchor) =>
+            '](../' + String(name).toLowerCase() + '/' + String(anchor ?? '') + ')',
         )
         .replace(
-          /\]\(\.\.\/((?:tests|packages)\/[^)]+)\)/gu,
+          /\]\(\.\.\/((?:tests|packages|examples|crates)\/[^)]+)\)/gu,
           '](https://github.com/bestmaa/srijika-studio/blob/main/$1)',
         )
     : source;

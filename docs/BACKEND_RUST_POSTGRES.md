@@ -2,6 +2,8 @@
 
 The [`srijika-storage` crate](../crates/backend-storage/Cargo.toml) provides transaction-scoped database access for a custom Rust host. Its default `postgres` feature uses `deadpool-postgres` for pooling and `tokio-postgres` for queries. The [generated Rust service](BACKEND_RUST_SERVICE.md) and [HTTP starter](BACKEND_RUST_HTTP.md) still use their in-memory repository. Setting a database URL alone leaves those examples unchanged.
 
+For a full application using these transactions, see [Rust Orders on PostgreSQL](BACKEND_RUST_OPERATIONS.md).
+
 ## Prepare the database
 
 1. Keep the [same reviewed migration history](BACKEND_POSTGRES.md) when changing backend targets. Back up the database, rehearse the switch on a copy and give only the migration job `MIGRATION_DATABASE_URL`. The Rust adapter never applies SQL migrations.

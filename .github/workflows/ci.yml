@@ -78,6 +78,17 @@ jobs:
           export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
           pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-rust-postgres.test.ts
 
+      - name: Check Rust operations and the release Orders binary
+        env:
+          SRIJIKA_TEST_RUST: '1'
+        run: |
+          manifest=crates/backend-operations/Cargo.toml
+          cargo fmt --manifest-path "$manifest" --check
+          cargo test --manifest-path "$manifest" --locked --lib
+          cargo clippy --manifest-path "$manifest" --locked --all-targets -- -D warnings
+          export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-rust-operations.test.ts
+
       - name: Verify Orders across PostgreSQL and generated apps
         env:
           SRIJIKA_RUN_BACKEND_REFERENCE: '1'

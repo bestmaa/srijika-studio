@@ -1,0 +1,17 @@
+[workspace]
+
+[package]
+name = "srijika-operations"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+srijika-storage = { path = "../backend-storage", default-features = false }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+form_urlencoded = "=1.2.3"
+percent-encoding = "=2.3.2"
+chrono = { version = "=0.4.45", default-features = false, features = ["std"] }
+uuid = "=1.29.3"

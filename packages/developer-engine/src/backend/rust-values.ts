@@ -1,6 +1,4 @@
-const values = `use serde::{Deserialize, Deserializer, Serialize, Serializer};
-use serde_json::Value;
-
+const values = `
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub enum Input<T> {
     #[default]
@@ -65,8 +63,10 @@ const nonNull = `fn non_null<'de, D: Deserializer<'de>, T: Deserialize<'de>>(
     T::deserialize(d).map(Input::Value)
 }`;
 
-export function rustValues(used: ReadonlySet<string>) {
-  const result = [values, uuid, timestamp];
+export function rustValues(used: ReadonlySet<string>, mode: 'service' | 'types' = 'service') {
+  const imports = 'use serde::{Deserialize, Deserializer, Serialize, Serializer};';
+  const json = mode === 'service' ? '\nuse serde_json::Value;' : '';
+  const result = [imports + json + '\n' + values, uuid, timestamp];
   if (used.has('present')) result.push(present);
   if (used.has('non_null')) result.push(nonNull);
   for (const key of ['uuid', 'timestamp']) {

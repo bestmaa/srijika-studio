@@ -3,7 +3,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, it, onTestFinished, vi } from 'vitest';
-import { planBackendGeneration, rustGenerator } from '@srijika/developer-engine';
+import {
+  planBackendGeneration,
+  rustGenerator,
+  rustPostgresGenerator,
+} from '@srijika/developer-engine';
 import { runSrijikaCli } from '../src/cli.js';
 
 const example = fileURLToPath(new URL('../../../examples/rust-orders/', import.meta.url));
@@ -62,4 +66,40 @@ it('reports unsupported constraints and routes before writing any output', async
     await expect(run(root, '--generator', 'rust')).rejects.toThrow(/canonical managed routes/);
   }
   expect(await readdir(root)).not.toContain('.srijika');
+});
+
+it('keeps PostgreSQL generation separate from memory and preserves handwritten actions', async () => {
+  const root = await project();
+  const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+  onTestFinished(() => log.mockRestore());
+  const source = join(root, 'src/features/orders/orders.resource.ts');
+  const file = join(root, 'src/features/orders/operations/cancel/mod.rs');
+  const before = await readFile(file, 'utf8');
+  await writeFile(
+    source,
+    (await readFile(source, 'utf8')).replace(
+      "note: { type: 'text',",
+      "note: { type: 'text', unique: true,",
+    ),
+  );
+  const plan = await planBackendGeneration(root, rustPostgresGenerator);
+  const generate = (...args: string[]) => run(root, '--generator', 'rust-postgres', ...args);
+  expect(await generate('--json')).toBe(0);
+  expect(log).toHaveBeenLastCalledWith(JSON.stringify(plan, null, 2));
+  expect(await readdir(root)).not.toContain('.srijika');
+  await expect(generate('--target', 'go')).rejects.toThrow(/--target rust/);
+  await expect(run(root, '--generator', 'rust')).rejects.toThrow(/constraints/);
+  expect(await generate('--apply', plan.planId)).toBe(0);
+  const output = join(root, plan.directory);
+  expect(await readFile(join(output, 'models.rs'), 'utf8')).toContain('pub struct Action_cancel');
+  expect(await readFile(join(output, 'mod.rs'), 'utf8')).toContain(
+    '::cancel(db, call, row, input).await?',
+  );
+  expect(await readFile(join(output, 'resources.json'), 'utf8')).toContain('"unique": true');
+  expect(await readFile(file, 'utf8')).toBe(before);
+  expect(
+    (await planBackendGeneration(root, rustPostgresGenerator)).changes.every(
+      (c) => c.kind === 'unchanged',
+    ),
+  ).toBe(true);
 });
