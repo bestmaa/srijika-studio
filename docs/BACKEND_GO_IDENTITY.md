@@ -149,7 +149,7 @@ Use the [auth endpoints](../packages/go-identity/auth.go) under `/api/_modules/a
 
 The API issues an eight-hour `sj_session` cookie with `HttpOnly`, `SameSite=Strict` and `Secure`. The generated Next app uses its own `srijika-admin-user` cookie scoped to `/admin`. Use `SRIJIKA_LOCAL_HTTP=1` only for an isolated local API test that needs an insecure cookie. Leave it unset for the browser check and for public traffic.
 
-For a trusted direct client, start `"$bin" --direct --managed "$managed"`. Send one JSON request per line with lowercase header names. Sign-in and sign-out return `headers["set-cookie"]`. On subsequent requests pass only the cookie name and value in the `cookie` header. Protect both streams from logging.
+For a trusted direct client, start `"$bin" --direct --managed "$managed"`. Send one JSON request per line. Header names are case-insensitive. Include each header once. Duplicate names return 400, even if the casing differs. A cookie with a foreign `Origin` cannot authorize a write. Omit `Authorization` when looking up a local session. Sign-in and sign-out return `headers["set-cookie"]`. On subsequent requests pass only the cookie name and value in the `cookie` header. Protect both streams from logging.
 
 ## Switch an existing installation
 

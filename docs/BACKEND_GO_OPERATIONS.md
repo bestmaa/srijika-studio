@@ -202,7 +202,7 @@ PY
 
 ## Debug a request
 
-- Compare both transports using the same actor. Direct mode accepts one JSON request per line, with lowercase headers, and replies with `{status, body}`. HTTP sends the status code and body directly. Use `Content-Type: application/json` for POST and PATCH. Keep direct lines under 1 MiB and HTTP bodies at or below 1 MiB. Keep credentials out of logs.
+- Compare both transports using the same actor. Direct mode accepts one JSON request per line. Header names are case-insensitive. It rejects duplicate names and replies with `{status, body}`. HTTP sends the status code and body directly. Use `Content-Type: application/json` for POST and PATCH. Keep direct lines under 1 MiB and HTTP bodies at or below 1 MiB. Keep credentials out of logs.
 - For 400, verify input types, filters, sorting and page limits. As the reader, try `GET /api/orders?filter.note=Beta%20updated&sort=note&limit=1&offset=0`. Private and unreadable fields cannot be used to filter or sort.
 - Orders disables delete, so an Orders DELETE returns 404. An editor can delete an item and receive 204 with an empty HTTP body or `body: null` in direct mode.
 - A duplicate order note returns 409. A negative weight on an active order simulates a shipping failure and returns 502. Re-read the order to confirm the failed change rolled back.
