@@ -1,0 +1,117 @@
+# Choose a backend and run it locally
+
+Start with the code you want to keep. An existing service can adopt the structure checks alone. For a new API, use managed resources for the standard operations. Choose hybrid when a business action needs its own implementation.
+
+## What you can install
+
+**Published baseline.** The npm release `@srijika/cli@0.11.0` supports the [TypeScript workspace](BACKEND_WORKSPACE.md), Hono, account setup and [local or hosted databases](BACKEND_DATABASE_SETUP.md). For a project on that version, follow the [upgrade rehearsal](BACKEND_UPGRADE.md) before trying a candidate.
+
+**Candidate.** The examples below use a tarball built from this checkout. Target selection, the new host choices, standalone adapter exports and static admin builds require that tarball. A local build can still report `0.11.0`. Check the installed path and `backend workspace options --json`. A plain registry install can select different code with the same version.
+
+**Planned.** Python workspace generation and native deployment support for additional languages are outside this candidate. Inspecting a binding declaration does not imply a runnable target. The current target names are `typescript`, `rust` and `go`.
+
+## Capability matrix
+
+| Target     | Default HTTP host | Custom path                                                          | Data in managed and hybrid modes | Required on the API host                           |
+| ---------- | ----------------- | -------------------------------------------------------------------- | -------------------------------- | -------------------------------------------------- |
+| TypeScript | Hono on Node.js   | Node HTTP starter or [your own adapter](BACKEND_FRAMEWORK_CHOICE.md) | PGlite, SQLite, PostgreSQL       | Node.js, matching CLI and application dependencies |
+| Rust       | Axum with Tokio   | Editable router function, supply its listener                        | PostgreSQL, SQLite               | Compiled executable and its platform libraries     |
+| Go         | `net/http`        | Editable router registration                                         | PostgreSQL, SQLite               | Compiled executable and any linked libraries       |
+
+All three starters support the first owner, URL grants and a [static admin](BACKEND_STATIC_ADMIN.md). The custom TypeScript host also supports built-in accounts and the hosted admin. Custom Go supports non-admin dashboards. The custom Rust router supplies no HTTP listener. Select `--adapter none` for direct dispatch without an HTTP service. See [supported combinations](BACKEND_SELECTION.md) for the full matrix and configuration replay.
+
+Node and pnpm build the CLI and generate sources. Native builds also need their language toolchains and the SQLite examples need a C compiler. A deployed native API with static admin assets can run without Node. A separate Next.js dashboard has its own build and server requirements. Deploy database access, runtime configuration, approved migration history and any static assets alongside your service as described in the target guides.
+
+## Install the candidate
+
+Use Bash on Linux from a checkout with Node.js 22.23.4, pnpm 11.18.0 and npm. Keep one shell open. Each quickstart uses a different subdirectory of the temporary installation. The extra router and type packages support these examples.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm cli:build
+work="$(mktemp -d)"
+(cd packages/cli && npm pack --offline --ignore-scripts --pack-destination "$work")
+printf '%s\n' '{"private":true,"type":"module"}' > "$work/package.json"
+(cd "$work" && npm install --prefix "$work" --ignore-scripts --no-audit --no-fund --omit=optional --save-exact \
+  ./srijika-cli-*.tgz typescript@6.0.3 @types/node@22.19.21 radix3@1.1.2)
+cli="$work/node_modules/@srijika/cli/dist/cli.mjs"
+mkdir "$work"/{adapter,managed,native,upgrade}
+node "$cli" --version
+node "$cli" backend workspace options --json
+```
+
+Expect 21 supported profiles, seven per language. The examples use the installed CLI and type packages from the parent folder. If installing workspace dependencies separately, pin the same candidate archive for the workspace CLI. Keep the scratch project private. It can contain local setup codes, sessions and SQLite files.
+
+## Architecture-only quickstart
+
+Choose this path if your library already handles requests, authentication and storage.
+
+```sh
+node "$cli" backend workspace create "$work/structure" --target typescript --mode architecture-only
+node "$cli" backend check "$work/structure/apps/api" --architecture-only --target typescript
+```
+
+The check reports one file and zero dependencies. Open `apps/api/src/features/orders/public.ts`. A feature owns its operations and their private helpers. Other features use the public entry. Put deliberately reusable code under `src/shared`. Keep each checked handwritten file within 28 meaningful lines. Imports and closing delimiters count. Blank and comment-only lines are free. Move a helper to a separate file within its owner when the 29th line triggers a diagnostic.
+
+The [independent router quickstart](BACKEND_FRAMEWORK_CHOICE.md) uses an unlisted library, exercises the boundary checks and adds a third-party adapter. Run [conformance checks](BACKEND_ADAPTER_TESTS.md) before claiming support for an operation or capability.
+
+## Managed quickstart
+
+Build an Orders API with Hono, local SQLite and the first-owner flow.
+
+```sh
+shop="$work/managed/shop"
+api="$shop/apps/api"
+node "$cli" backend workspace create "$shop" --target typescript --mode managed --database sqlite --apps admin
+node "$cli" backend check "$api"
+node "$cli" backend migrate plan "$api"
+```
+
+The new project has nine resources including account infrastructure. Inspect `migrations/srijika/000001/up.sql` under the API. Check that the proposed SQL creates only the expected tables in the local example.
+
+```sh
+node "$cli" backend migrate apply "$api"
+node "$cli" backend migrate inspect "$api"
+node "$cli" backend export "$api"
+node "$cli" backend impact "$shop" --node orders/field/note --direction downstream --limit 50
+node "$cli" backend admin build "$shop" --out "$work/managed/panel"
+SRIJIKA_ADMIN_DIST="$work/managed/panel" SRIJIKA_LOCAL_HTTP=1 \
+  node "$cli" backend serve "$api" --port 3000
+```
+
+Expect migration `000001` applied and no pending migrations. Changing `note` reaches `orders/client/list` and `screen/admin/orders`. The [impact guide](BACKEND_IMPACT_GRAPH.md) explains dependency paths, VS Code and explicit test links. Use [project context](CONTEXT.md) for a bounded change review.
+
+1. Open `http://127.0.0.1:3000/admin`. Use the one-time code from `apps/api/.srijika/owner-setup.txt` on the server. Enter the first owner's username and password, save the recovery code privately and sign in. The password is entered in the browser.
+2. Under **Team access**, create a staff login. Create a role with only `GET /api/orders` in **Roles & API access** and assign it under `global`. The role can list orders. Creating an order or opening the admin requires separate grants. See [role examples](BACKEND_ADMIN.md).
+3. Take `client.mjs` and `client.d.mts` from the directory printed by `backend export` for an [independent frontend](BACKEND_PUBLIC_API.md). Use the public OpenAPI file for a different language. Keep application tokens on a trusted server. A browser using cookies needs an appropriate origin and cookie policy.
+4. Stop the server. To keep the same account-backed API and remove the admin mount, restart as shown below. Local HTTP is for loopback exercises. Use HTTPS in production.
+
+```sh
+SRIJIKA_ADMIN_ENABLED=false SRIJIKA_LOCAL_HTTP=1 node "$cli" backend serve "$api" --port 3000
+```
+
+The admin path returns 404. An existing signed-in reader can still list orders and gets 403 when writing. For a new headless service with your own identity provider, omit `--apps` and select `--auth custom`. Implement authentication and policies in `srijika.server.ts`.
+
+## Hybrid quickstart
+
+Keep the common resources and write a business operation. Start with the [native quickstart](BACKEND_NATIVE_QUICKSTART.md) for complete build, request and shutdown commands. It uses these two projects. Create each only once.
+
+```sh
+node "$cli" backend workspace create "$work/native/go" --target go --mode hybrid --database sqlite
+node "$cli" backend workspace create "$work/native/rust" --target rust --mode hybrid --database sqlite
+```
+
+Read the shared Orders declaration and locate `orders.cancel` in `srijika.bindings.json` under each API. Edit the feature's implementation and its owned helpers. Keep the operation ID, authorization, inputs and return shape stable when porting it. A policy and an alias can each require a grant. Verify a duplicate request returns the original effect and a forbidden one changes nothing. Treat the generated files under `.srijika/generated` as replaceable. Regenerate them through a [reviewed plan](BACKEND_GENERATION.md).
+
+## Choose a database and plan a switch
+
+- **No database server yet.** Start with SQLite on any starter. TypeScript also offers embedded PGlite. Stop writers, back up the local database and review the [transfer to PostgreSQL](BACKEND_DATABASE_SETUP.md). Follow the [native SQLite limits](BACKEND_NATIVE_SQLITE.md) for native applications.
+- **New PostgreSQL database.** Provision a database and roles, use `--database postgres` and review the migration SQL. Keep the privileged migration URL separate from the API login. Verify [the shared migration history](BACKEND_POSTGRES.md) with the restricted account.
+- **Existing PostgreSQL database.** Restore a staging copy first. [Discover and review the mapping](BACKEND_DISCOVERY.md) using read-only access. Your existing service keeps ownership of those tables. Adoption alone creates no routes, grants or migrations.
+- **Changing hosts.** Pin the current API and client, compare the candidate public contract and check migration history. A runtime-only switch should require no SQL. Drain writes, switch the upstream and reconcile the same requests and sessions. If validation fails, point back to the previous executable with its matching configuration. See the [Rust rollout](BACKEND_RUST_ROLLOUT.md) and [Go return path](BACKEND_GO_ROLLOUT.md). Schema changes need their own recovery plan.
+
+Use [measured API and worker performance](BACKEND_BENCHMARKS.md) to identify the workload that matters. The [restaurant pilot](BACKEND_RESTAURANT.md) checks an open ticket, concurrent updates, role grants and stock across all three hosts. Both exercises document their limits.
+
+## Verify the examples
+
+From the repository root run `pnpm test:backend-guides` with the native toolchains installed and npm registry access. The test builds and installs a fresh tarball, reports its digest, checks the profile matrix, exercises a third-party router and verifies the managed and native examples. It also checks the 0.11.0 upgrade with preserved data, source, migration history and existing clients. It creates its own temporary directories, independent of the manual walkthrough.

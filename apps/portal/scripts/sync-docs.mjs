@@ -51,7 +51,7 @@ for (const entry of entries) {
     ? source
         .replaceAll('](../apps/portal/public/', '](/')
         .replace(
-          /\]\((BACKEND_[A-Z_]+|DEVELOPMENT)\.md(#[^)]*)?\)/gu,
+          /\]\((BACKEND_[A-Z_]+|DEVELOPMENT|CONTEXT)\.md(#[^)]*)?\)/gu,
           (_match, name, anchor) =>
             '](../' + String(name).toLowerCase() + '/' + String(anchor ?? '') + ')',
         )
