@@ -3,6 +3,7 @@ import { resolve, join } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
   findSrijikaWorkspaceRoot,
+  focusImpact,
   projectContext,
   SrijikaProjectFileSystem,
 } from '@srijika/developer-engine';
@@ -14,6 +15,7 @@ import {
   previewInput,
   previewOutput,
 } from './context-schemas';
+import { inspectGraph, inspectionFailure, validSelection } from './backend-inspection.js';
 import { scopedChecks, preview, type Kind } from './project-checks';
 
 const markers = [
@@ -21,6 +23,10 @@ const markers = [
   ['react', 'srijika.config.json'],
   ['workspace', 'srijika.workspace.json'],
   ['api', 'srijika.database.json'],
+  ['api', 'srijika.backend.json'],
+  ['api', 'srijika.bindings.json'],
+  ['api', 'srijika.rust.json'],
+  ['api', 'srijika.go.json'],
 ] as const;
 const annotations = {
   readOnlyHint: true,
@@ -81,16 +87,25 @@ export function registerContextTools(server: McpServer, root: string) {
       inputSchema: contextInput,
       outputSchema: contextOutput,
     },
-    ({ selector, limit, offset, depth, bytes, revision }) =>
-      run(({ fs }) =>
-        projectContext(fs.root, selector, {
-          limit,
-          offset,
-          depth,
-          bytes,
-          ...(revision ? { revision } : {}),
-        }),
-      ),
+    ({ selector, limit, offset, depth, bytes, revision, target }) =>
+      run(async ({ fs }) => {
+        const options = { limit, offset, depth, bytes, ...(revision ? { revision } : {}) };
+        if (!backend) {
+          if (target) throw new Error('Select a backend project to use a backend target.');
+          return projectContext(fs.root, selector, options);
+        }
+        if (!validSelection(selector))
+          throw new Error('Select a graph ID, a project path or a route.');
+        try {
+          const result = await inspectGraph(fs.root, target);
+          return focusImpact(result.graph, selector, {
+            ...options,
+            ...(result.details && { backend: result.backend }),
+          });
+        } catch (error) {
+          throw new Error(inspectionFailure(error), { cause: error });
+        }
+      }),
   );
 
   server.registerTool(

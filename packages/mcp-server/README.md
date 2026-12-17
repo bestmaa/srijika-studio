@@ -19,6 +19,15 @@ or the standalone API directory containing `srijika.database.json`. The server e
 `srijika_backend_inspect` for graph queries, `srijika_backend_plan` for the
 source diff and affected tests, and `srijika_backend_apply` for a reviewed plan ID.
 
+A standalone API with a binding registry can also be selected directly.
+Set `target` to `typescript`, `go` or `rust` for a multi-target registry.
+Ask `srijika_context` for an order field and reuse its revision with
+`srijika_backend_inspect`. Choose `view: "owner"` for the handler or
+`view: "tests"` to page through affected tests. Projects with their own
+architecture-only server expose read-only source dependencies. See the
+[order walkthrough](https://srijika.com/reference/context/#trace-an-order-through-mcp)
+for example requests, bounded response sizes and a reviewed change.
+
 In a monorepo, run one server per declared application root. The generated root
 `.mcp.json` names them `srijika-<project-id>` and passes a different explicit
 `--project` value to each process. Aggregate discovery, architecture, and

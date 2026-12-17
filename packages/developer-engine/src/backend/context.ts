@@ -81,6 +81,11 @@ export async function loadProjectImpact(start: string, index = new BackendImpact
 }
 
 export interface ContextOptions {
+  backend?: {
+    target: 'typescript' | 'rust' | 'go';
+    mode: 'managed' | 'hybrid' | 'architecture-only';
+    readOnly: boolean;
+  };
   depth?: number;
   bytes?: number;
   offset?: number;
@@ -226,6 +231,7 @@ export function focusImpact(
       version: 1 as const,
       revision: graph.revision,
       target,
+      ...(options.backend && { backend: options.backend }),
       owner: ownerOf(target),
       depth,
       total: found.length,

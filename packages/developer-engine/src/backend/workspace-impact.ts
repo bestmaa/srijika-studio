@@ -7,7 +7,7 @@ import { readGateways, gatewayFile, externalDependencies } from './gateway-contr
 import { join } from 'node:path';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import type { BackendTarget } from './binding-plan.js';
-import { inspectBackend } from './compiler.js';
+import { inspectBackendProject } from './compiler.js';
 
 import {
   BackendImpactIndex,
@@ -150,7 +150,7 @@ export async function loadBackendImpact(
   start: string,
   index = new BackendImpactIndex(),
   target?: BackendTarget,
-  options: { standalone?: boolean } = {},
+  options: { standalone?: boolean; proposed?: ReadonlyMap<string, string> } = {},
 ) {
   const ws = options.standalone ? null : await serviceWorkspaceAt(start);
   const fs = await SrijikaProjectFileSystem.open(ws?.root ?? start);
@@ -158,7 +158,7 @@ export async function loadBackendImpact(
   const prefix = api ? api.root + '/' : '';
   const root = api ? join(fs.root, api.root) : fs.root;
   const language = target ?? ws?.choice?.target ?? 'typescript';
-  const compiled = await inspectBackend(root, language);
+  const { result: compiled } = await inspectBackendProject(root, language, options.proposed);
   if (!compiled.model)
     throw new Error(
       compiled.diagnostics.map((d) => d.file + ':' + d.line + ' ' + d.message).join('\n'),
@@ -171,6 +171,9 @@ export async function loadBackendImpact(
     if (app.kind !== 'api') frontendImpact(app, model, part);
   const apiFs = await SrijikaProjectFileSystem.open(root);
   hashes.push('target:' + language);
+  if (ws?.choice) hashes.push('choice:' + JSON.stringify(ws.choice));
+  else if (await fs.isRegularFile('srijika.backend.json'))
+    hashes.push('choice:' + digest((await fs.readText('srijika.backend.json', 64 * 1024)).source));
   if (language === 'rust' || language === 'go')
     await nativeImpact(apiFs, prefix, language, part, hashes);
   await bindingImpact(fs, prefix, model, part, hashes);
@@ -238,6 +241,8 @@ export async function loadBackendImpact(
   return {
     root: fs.root,
     apiRoot: root,
+    target: language,
+    mode: ws?.choice?.mode ?? ('managed' as const),
     graph: index.update(model, prefix, part, digest(hashes.sort().join('\n'))),
   };
 }

@@ -249,6 +249,7 @@ export { goPostgresGenerator } from './backend/go-postgres-generator.js';
 export { goGenerator } from './backend/go-generator.js';
 export { rustGenerator } from './backend/rust-generator.js';
 export { inspectBackendArchitecture } from './backend/architecture-only.js';
+export { architectureImpact } from './backend/architecture-impact.js';
 export { analyzeBackendSources } from './backend/ownership.js';
 export {
   typescriptAnalyzer,
@@ -309,12 +310,14 @@ export {
   type ImpactEdge,
 } from './backend/impact.js';
 export { loadBackendImpact } from './backend/workspace-impact.js';
+export { implementationLocation } from './backend/binding-symbols.js';
 export { nativeImpact } from './backend/impact-native.js';
 
 export {
   applyBackendEdit,
   planBackendEdit,
   queryBackend,
+  queryImpact,
   type BackendEdit,
 } from './backend/authoring.js';
 export * from './browser/index.js';
