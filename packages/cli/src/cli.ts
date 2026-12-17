@@ -119,7 +119,7 @@ Usage:
   srijika backend serve [directory] [--port 3000]
   srijika backend init [directory] [--database pglite|postgres|sqlite]
   srijika backend promote [directory]
-  srijika backend check [directory] [--architecture-only] [--json]
+  srijika backend check [directory] [--architecture-only] [--target typescript|rust] [--json]
   srijika backend generate [directory] [--target typescript|rust|go|python] [--dry-run | --apply <planId>] [--json]
   srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]
   srijika backend ir [directory] [--target typescript|rust|go|python] [--locations]
@@ -1500,13 +1500,18 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
         console.log(JSON.stringify(output, null, 2));
         return 0;
       }
-      assertKnownOptions(parsed, ['architecture-only', 'json']);
+      assertKnownOptions(parsed, ['architecture-only', 'json', 'target']);
       const [operation, root = process.cwd()] = parsed.positionals;
       if (operation !== 'check' || parsed.positionals.length > 2) {
-        throw new Error('Expected backend check [directory] [--architecture-only] [--json].');
+        throw new Error(
+          'Expected backend check [directory] [--architecture-only] [--target typescript|rust] [--json].',
+        );
       }
       if (booleanOption(parsed, 'architecture-only')) {
-        const report = await inspectBackendArchitecture(root);
+        const target = stringOption(parsed, 'target');
+        if (target !== undefined && target !== 'typescript' && target !== 'rust')
+          throw new Error('Choose typescript or rust for --architecture-only.');
+        const report = await inspectBackendArchitecture(root, target);
         if (booleanOption(parsed, 'json')) console.log(JSON.stringify(report, null, 2));
         else {
           console.log(
@@ -1516,6 +1521,7 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
         }
         return report.diagnostics.length ? 1 : 0;
       }
+      if (parsed.options.has('target')) throw new Error('Use --target with --architecture-only.');
       const result = await inspectBackend(root);
       if (booleanOption(parsed, 'json')) console.log(JSON.stringify(result, null, 2));
       else if (result.model) console.log('Backend resources: ' + result.model.resources.length);

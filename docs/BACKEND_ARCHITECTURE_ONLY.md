@@ -59,7 +59,7 @@ Changing `#rules` to `orders-service/rules` resolves through the package's own `
 
 ## Check a mixed workspace
 
-Run one check per backend package. This keeps each package's source root and aliases separate. Leave frontend and other language projects on their own checks. Python (`.py`), Rust (`.rs`) and Go (`.go`) files within the scan produce `backend/unsupported`.
+Run one check per backend package. This keeps each package's source root and aliases separate. In source builds, select [Rust architecture checks](BACKEND_RUST_ARCHITECTURE.md) explicitly with `--target rust` at a Cargo package or workspace root. Select `--target typescript` for JavaScript and TypeScript. Python (`.py`), Rust (`.rs`) and Go (`.go`) files within the JavaScript and TypeScript scan produce `backend/unsupported`.
 
 ```sh
 srijika backend check services/health --architecture-only --json
