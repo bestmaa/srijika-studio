@@ -150,8 +150,9 @@ export async function loadBackendImpact(
   start: string,
   index = new BackendImpactIndex(),
   target?: BackendTarget,
+  options: { standalone?: boolean } = {},
 ) {
-  const ws = await serviceWorkspaceAt(start);
+  const ws = options.standalone ? null : await serviceWorkspaceAt(start);
   const fs = await SrijikaProjectFileSystem.open(ws?.root ?? start);
   const api = ws?.workspace.apps.find((a) => a.kind === 'api');
   const prefix = api ? api.root + '/' : '';

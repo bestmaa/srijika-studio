@@ -1,6 +1,7 @@
 import { implementationNames } from './binding-symbols.js';
 import type { SrijikaProjectFileSystem } from '../project-filesystem.js';
-import type { BackendModel } from './model.js';
+import type { BackendModel, SourceLocation } from './model.js';
+import { jsonSpans } from './impact-locations.js';
 import { registeredRoutes, type RegisteredRoute } from './route-registry.js';
 import { isCustomOperation } from './resource.js';
 
@@ -29,6 +30,25 @@ export interface BindingPlan {
 }
 export interface BindingConfig extends Omit<BindingPlan, 'routes'> {
   routes: unknown;
+  source?: string;
+}
+
+// Keep the captured source out of generated plans. Only index it when a binding fails.
+export class BindingError extends Error {
+  readonly location?: SourceLocation;
+  constructor(message: string, source: string | undefined, ...path: string[]) {
+    super(message);
+    if (source === undefined) return;
+    const at = jsonSpans(bindingFile, source);
+    while (path.length) {
+      const found = at(path);
+      if (found) {
+        this.location = found;
+        return;
+      }
+      path.pop();
+    }
+  }
 }
 
 function record(
@@ -52,7 +72,12 @@ function record(
 }
 
 const extensions = { typescript: 'ts', rust: 'rs', go: 'go', python: 'py' };
-async function readRegistry(fs: SrijikaProjectFileSystem, target: BackendTarget, raw: unknown) {
+async function readRegistry(
+  fs: SrijikaProjectFileSystem,
+  target: BackendTarget,
+  raw: unknown,
+  source: string,
+) {
   const input = record(raw, target, ['actions', 'policies', 'providers']);
   const registration: Registration = {
     actions: Object.create(null) as Entries,
@@ -65,6 +90,8 @@ async function readRegistry(fs: SrijikaProjectFileSystem, target: BackendTarget,
     const refs = record(input[group] === undefined ? {} : input[group], group);
     const symbols = new Map<string, string>();
     for (const [id, ref] of Object.entries(refs)) {
+      const problem = (key: 'file' | 'symbol', message: string) =>
+        new BindingError(message, source, 'targets', target, group, id, key);
       const data = record(ref, id, ['file', 'symbol']);
       const file = data['file'],
         symbol = data['symbol'];
@@ -73,7 +100,7 @@ async function readRegistry(fs: SrijikaProjectFileSystem, target: BackendTarget,
         !/^[a-zA-Z_][a-zA-Z_0-9]{0,127}$/u.test(symbol) ||
         ['__proto__', 'constructor', 'prototype'].includes(symbol)
       )
-        throw new Error('Invalid symbol for ' + id + '.');
+        throw problem('symbol', 'Invalid symbol for ' + id + '.');
       if (
         typeof file !== 'string' ||
         !/^src\/(?:[a-zA-Z0-9_-]+\/)+[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$/u.test(file) ||
@@ -81,7 +108,7 @@ async function readRegistry(fs: SrijikaProjectFileSystem, target: BackendTarget,
         file.endsWith('.d.ts') ||
         file.includes('/node_modules/')
       )
-        throw new Error('Invalid ' + target + ' source for ' + id + '.');
+        throw problem('file', 'Invalid ' + target + ' source for ' + id + '.');
       const [feature, action] = id.split('.');
       const owned =
         group === 'actions'
@@ -89,19 +116,27 @@ async function readRegistry(fs: SrijikaProjectFileSystem, target: BackendTarget,
           : target === 'typescript'
             ? /^src\/shared\/[^/]+\/index\.ts$/u.test(file)
             : /^src\/shared\/[^/]+\/[a-zA-Z0-9_-]+\.[a-z]+$/u.test(file);
-      if (!owned) throw new Error('Source is outside the owner of ' + group + '.' + id + '.');
+      if (!owned) throw problem('file', 'Source is outside the owner of ' + group + '.' + id + '.');
       if (target === 'typescript' && symbols.has(symbol) && symbols.get(symbol) !== file)
-        throw new Error('Ambiguous callback ' + symbol + ' in ' + group + '. Use distinct names.');
+        throw problem(
+          'symbol',
+          'Ambiguous callback ' + symbol + ' in ' + group + '. Use distinct names.',
+        );
       symbols.set(symbol, file);
       if (!seen.has(file)) {
-        const text = await fs.readText(file, 256 * 1024);
+        const text = await fs.readText(file, 256 * 1024).catch(() => {
+          throw problem(
+            'file',
+            'Cannot read binding source ' + file + '. Check the file path, size and permissions.',
+          );
+        });
         bytes += text.size;
         if (bytes > 16 * 1024 * 1024)
           throw new Error('Binding sources exceed the 16 MiB scan limit.');
         seen.set(file, implementationNames(target, file, text.source));
       }
       if (!seen.get(file)?.has(symbol))
-        throw new Error('Missing implementation symbol ' + symbol + ' in ' + file + '.');
+        throw problem('symbol', 'Missing implementation symbol ' + symbol + ' in ' + file + '.');
       registration[group][id] = { file, symbol };
     }
   }
@@ -129,8 +164,17 @@ export async function readBindingConfig(
   if (!Object.hasOwn(manifest, 'targets') && target === 'typescript') return { target, routes };
   const map = record(manifest['targets'], 'targets', targets);
   if (!Object.hasOwn(map, target))
-    throw new Error('Missing ' + target + ' target in ' + bindingFile + '.');
-  return { target, routes, registration: await readRegistry(fs, target, map[target]) };
+    throw new BindingError(
+      'Missing ' + target + ' target in ' + bindingFile + '.',
+      source,
+      'targets',
+    );
+  return {
+    target,
+    routes,
+    source,
+    registration: await readRegistry(fs, target, map[target], source),
+  };
 }
 
 export function planBindings(model: BackendModel, config: BindingConfig): BindingPlan {
@@ -149,9 +193,23 @@ export function planBindings(model: BackendModel, config: BindingConfig): Bindin
     for (const group of ['actions', 'policies', 'providers'] as const) {
       for (const id of expected[group])
         if (!Object.hasOwn(registration[group], id))
-          throw new Error('Missing ' + target + ' binding for ' + group + '.' + id + '.');
+          throw new BindingError(
+            'Missing ' + target + ' binding for ' + group + '.' + id + '.',
+            config.source,
+            'targets',
+            target,
+            group,
+          );
       for (const id of Object.keys(registration[group]))
-        if (!expected[group].has(id)) throw new Error('Unknown ' + group + ' binding: ' + id + '.');
+        if (!expected[group].has(id))
+          throw new BindingError(
+            'Unknown ' + group + ' binding: ' + id + '.',
+            config.source,
+            'targets',
+            target,
+            group,
+            id,
+          );
     }
   }
   return {

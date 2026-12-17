@@ -2,6 +2,12 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## Unreleased
+
+- Select a backend by workspace and inspect TypeScript, Rust and Go source boundaries, including projects with their own server.
+- Open an operation owner, affected tests or an individual step in a dependency path. Refresh the graph after saving.
+- Highlight the first excess line and unresolved registrations. Discard stale diagnostics on edits and renames.
+
 ## 0.11.0 - 2026-12-14
 
 - Align project checks and module previews with the CLI that generates first-owner setup, team access and per-route permissions.

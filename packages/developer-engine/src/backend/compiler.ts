@@ -1,4 +1,5 @@
 import {
+  BindingError,
   bindingFile,
   planBindings,
   readBindingConfig,
@@ -82,6 +83,7 @@ function bindingError(error: unknown) {
     end: 0,
     line: 1,
     column: 1,
+    ...(error instanceof BindingError && error.location),
     code: 'backend/bindings',
     message: error instanceof Error ? error.message : 'Invalid backend bindings.',
   };

@@ -9,6 +9,7 @@ const cli = resolve('packages/cli/dist/cli.mjs');
 const publicRoot = resolve('apps/portal/dist');
 const guides = [
   'code-first-plan',
+  'vscode',
   'backend',
   '/reference/backend_gateways/',
   '/reference/backend_native_gateways/',

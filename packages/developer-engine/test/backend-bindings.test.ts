@@ -274,3 +274,38 @@ it('rejects ambiguous callback names before starting a TypeScript host', async (
   expect(result.model).toBeNull();
   expect(result.diagnostics[0]?.message).toContain('Ambiguous callback revoke');
 });
+
+it('points at the exact invalid binding for the selected target without including JSON in the plan', async () => {
+  const { root, model } = await project();
+  expect(model.bindings).not.toHaveProperty('source');
+  const updated = structuredClone(manifest);
+  updated.targets.typescript.actions['orders.cancel'].symbol = 'missing';
+  const filename = 'srijika.bindings.json';
+  const targets = { rust: updated.targets.typescript, ...updated.targets };
+  const invalid = JSON.stringify({ ...updated, targets }, null, 2).replaceAll('\n', '\r\n');
+  await writeFile(join(root, filename), invalid);
+  const report = await inspectBackend(root);
+  const start = invalid.lastIndexOf('"missing"');
+  const prefix = invalid.slice(0, start).split('\r\n');
+  expect(report.diagnostics).toMatchObject([
+    {
+      file: filename,
+      code: 'backend/bindings',
+      line: prefix.length,
+      column: prefix.at(-1)!.length + 1,
+      start,
+      end: start + 9,
+    },
+  ]);
+  const selected = updated.targets.typescript;
+  const body = JSON.stringify(
+    { ...updated, targets: { typescript: { ...selected, actions: {} } } },
+    null,
+    2,
+  );
+  await writeFile(join(root, filename), body);
+  const problem = (await inspectBackend(root)).diagnostics[0]!;
+  expect(problem.code).toBe('backend/bindings');
+  expect(problem.message).toContain('actions.orders.cancel');
+  expect(body.slice(problem.start, problem.end)).toBe('{}');
+});

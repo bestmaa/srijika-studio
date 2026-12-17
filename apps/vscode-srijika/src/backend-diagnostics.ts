@@ -1,7 +1,13 @@
-import { basename, dirname, join, relative, sep } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
 import * as vscode from 'vscode';
-import { inspectBackend, SrijikaProjectFileSystem } from '@srijika/developer-engine';
-import { sourceSpanToRange } from './diagnostic-model';
+import {
+  inspectBackend,
+  inspectBackendArchitecture,
+  SrijikaProjectFileSystem,
+  type BackendDiagnostic,
+  type BackendTarget,
+  type WorkspaceChoice,
+} from '@srijika/developer-engine';
 
 import { browserProblems } from './check-profile';
 const ignored = new Set([
@@ -18,25 +24,88 @@ const ignored = new Set([
 ]);
 const exclude = '**/{' + [...ignored].join(',') + '}/**';
 
-export async function backendProblems(root: string) {
+export type BackendMode = WorkspaceChoice['mode'];
+
+function issue(file: string, code: string, message: string): BackendDiagnostic {
+  return { file, line: 1, column: 1, start: 0, end: 0, code, message };
+}
+
+async function diagnostics(root: string, target: BackendTarget, mode: BackendMode, marker: string) {
+  if (target !== 'go' && target !== 'rust' && target !== 'typescript')
+    return [
+      issue(
+        marker,
+        'backend/unsupported',
+        'No bundled analyzer for this target. Select TypeScript, Rust or Go. These checks run without a server or compiler toolchain.',
+      ),
+    ];
+  const checks: Promise<{ diagnostics: BackendDiagnostic[] }>[] = [];
+  if (mode !== 'architecture-only') checks.push(inspectBackend(root, target));
+  if (mode === 'architecture-only' || target !== 'typescript')
+    checks.push(inspectBackendArchitecture(root, target));
+  // Preserve the binding diagnostics even when a native manifest is incomplete.
+  const results = await Promise.allSettled(checks);
+  return results.flatMap((result) => {
+    if (result.status === 'fulfilled') return result.value.diagnostics;
+    const error: unknown = result.reason;
+    const message =
+      error instanceof SyntaxError
+        ? 'Invalid JSON. Check the saved backend configuration.'
+        : error instanceof Error
+          ? error.message
+          : 'Could not inspect the saved backend sources.';
+    return [issue(marker, 'backend/inspection', message)];
+  });
+}
+
+function range(item: BackendDiagnostic, source: string) {
+  const line = item.line - 1;
+  const column = item.column - 1;
+  // The compiler uses UTF-16 offsets. Trim the trailing newline on a line limit so
+  // the selection stops on the first excess line, even for a CRLF source.
+  const span = source.slice(item.start, item.end);
+  const parts = (item.code === 'backend/line-limit' ? span.replace(/\r\n?$|\n$/u, '') : span).split(
+    /\r\n?|\n/u,
+  );
+  return new vscode.Range(
+    line,
+    column,
+    line + parts.length - 1,
+    (parts.length === 1 ? column : 0) + parts.at(-1)!.length,
+  );
+}
+
+export async function backendProblems(
+  root: string,
+  target: BackendTarget = 'typescript',
+  mode: BackendMode = 'managed',
+  marker = target === 'rust' ? 'Cargo.toml' : target === 'go' ? 'go.mod' : 'srijika.database.json',
+) {
   const problems = new Map<string, vscode.Diagnostic[]>();
-  const files = await SrijikaProjectFileSystem.open(root);
+  const [files, items] = await Promise.all([
+    SrijikaProjectFileSystem.open(root),
+    diagnostics(root, target, mode, marker),
+  ]);
   const sources = new Map<string, string>();
-  for (const item of (await inspectBackend(root)).diagnostics) {
+  for (const item of items) {
+    // A workspace marker may live above apps/api. Only the controller supplies this
+    // verified URI, and marker diagnostics never need to read that file.
+    const missingBindings =
+      item.code === 'backend/bindings' && !item.end && !(await files.isRegularFile(item.file));
+    const file = missingBindings ? marker : item.file;
+    const path = file === marker && !item.end && isAbsolute(marker) ? marker : files.resolve(file);
     let source = sources.get(item.file);
-    if (source === undefined) {
-      source = item.end ? (await files.readText(item.file, 256 * 1024)).source : '';
+    if (source === undefined && item.end) {
+      source = (await files.readText(item.file, 256 * 1024)).source;
       sources.set(item.file, source);
     }
-    const { start, end } = sourceSpanToRange(source, item);
     const diagnostic = new vscode.Diagnostic(
-      new vscode.Range(start.line, start.character, end.line, end.character),
+      range(item, source ?? ''),
       item.message,
       vscode.DiagnosticSeverity.Error,
     );
     diagnostic.source = 'Srijika Backend';
     diagnostic.code = item.code;
-    const path = join(root, item.file);
     const entries = problems.get(path) ?? [];
     entries.push(diagnostic);
     problems.set(path, entries);

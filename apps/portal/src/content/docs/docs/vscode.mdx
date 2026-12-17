@@ -11,10 +11,55 @@ real Vite runtime, and MCP all work without it.
 
 ## Backend projects
 
-Open an API directory or its service workspace. Saved schema and ownership
-errors from the backend compiler appear in Problems. Run **Srijika: Explore
-Backend Connections** to trace a field to a dashboard, or **Srijika: Edit
-Backend Operation** to preview and apply a resource change.
+Open the whole service workspace to include dashboards and migrations. Open
+only the API directory to keep the graph inside that folder. In a multi-root
+window, start from a file in the project you want to inspect. With no matching
+file, choose the project by directory, target and mode.
+
+The editor reads the saved `srijika.backend.json` and the API entry in
+`srijika.workspace.json`. A standalone API can use a single target in
+`srijika.bindings.json`. With multiple targets, choose one when opening the
+graph. An existing database marker alone selects TypeScript. To check an
+independent Go or Rust package with your own server, save `{"version":1}` in
+`srijika.go.json` or `srijika.rust.json` beside the package manifest. An
+architecture-only project checks source dependencies without starting a server
+or offering managed operation edits.
+
+### Fix a private import
+
+Suppose a Go module named `example.org/shop` imports
+`example.org/shop/features/orders` from `features/billing/entry.go`. Select
+the `backend/import` entry in **Problems** to highlight that import. If both
+features need the same tax calculation, move just that calculation into
+`shared/tax`. Import `example.org/shop/shared/tax` from both features and
+keep the order handler private. Save both files and verify the warning clears.
+
+The first line over the configured limit is highlighted. Split a long handler
+into private parts under its operation. For a broken registration, follow the
+diagnostic to the file or symbol in `srijika.bindings.json`. Match its spelling
+and case to the saved implementation. The bundled analyzers read TypeScript,
+Rust and Go directly. If a target has no bundled analyzer, check the target and
+extension version before installing any toolchain.
+
+### Trace an order change
+
+1. In the Go or Rust hybrid Orders example, save a change to the status field.
+   Run **Srijika: Explore Backend Connections** and search for
+   `orders/field/status`.
+2. Choose **Inspect impact path**. Select a downstream result such as the
+   cancellation client and open a step to see the source of that connection.
+   **Switch direction** shows dependencies.
+3. Select `orders/operation/cancel`. **Open operation owner** opens the
+   implementation. For a built-in operation, it opens the resource declaration.
+   **Affected tests** searches across pages and apps. Choose a test to open it.
+   Missing dynamic connections can be declared in `srijika.connections.json`.
+4. Unsaved edits hide old diagnostics for that project. Save and choose
+   **Refresh after edits**. Reopen the list after changing the workspace or
+   target. **Srijika: Edit Backend Operation** previews a managed policy change
+   and checks the selected API again before applying it.
+
+Use the [Orders walkthrough](/reference/backend_impact_graph/#follow-an-order-across-backends)
+to create the example and compare the same paths in the CLI.
 
 ## Create and open a project
 
