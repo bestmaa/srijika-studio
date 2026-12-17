@@ -80,6 +80,7 @@ try {
     copyFile(join(fixtures, 'orders.resource.ts'), join(feature, 'orders.resource.ts')),
     copyFile(join(fixtures, 'host.ts.in'), join(root, 'host.ts')),
     copyFile(join(fixtures, 'verify.ts.in'), join(root, 'verify.ts')),
+    copyFile(join(fixtures, 'conformance.ts.in'), join(root, 'conformance.ts')),
   ]);
   node(
     join(modules, 'typescript/bin/tsc'),
@@ -98,12 +99,14 @@ try {
     '--types',
     'node',
     'host.ts',
+    'conformance.ts',
     'src/features/orders/orders.resource.ts',
   );
   node(entry, 'backend', 'migrate', 'plan', '.');
   node(entry, 'backend', 'migrate', 'apply', '.');
   node('--experimental-strip-types', 'host.ts');
-  console.log('Verified public adapter types, SQLite dispatch and field projection.');
+  node('--experimental-strip-types', 'conformance.ts');
+  console.log('Verified public adapter types, SQLite dispatch, field projection and conformance.');
 } finally {
   await rm(root, { recursive: true, force: true });
 }

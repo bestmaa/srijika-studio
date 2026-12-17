@@ -35,29 +35,37 @@ await build({
 });
 await chmod(outputFile, 0o755);
 
-const adapter = fileURLToPath(
-  new URL('../../developer-engine/src/backend/adapter.ts', import.meta.url),
-);
-const declaration = ts.transpileDeclaration(await readFile(adapter, 'utf8'), {
-  fileName: adapter,
-  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2023 },
-});
-if (declaration.diagnostics?.length)
-  throw new Error(
-    declaration.diagnostics
-      .map((d) => ts.flattenDiagnosticMessageText(d.messageText, '\n'))
-      .join('\n'),
+async function buildEntry(name, typesOnly = false) {
+  const adapter = fileURLToPath(
+    new URL(`../../developer-engine/src/backend/${name}.ts`, import.meta.url),
   );
-await writeFile(
-  outputDirectory + 'adapter.d.ts',
-  declaration.outputText.replaceAll('./runtime-bindings.js', './backend.js'),
-);
-await build({
-  entryPoints: [adapter],
-  outfile: outputDirectory + 'adapter.mjs',
-  bundle: true,
-  platform: 'node',
-  format: 'esm',
-  target: 'node22',
-  external: ['typescript', 'pg', '@electric-sql/pglite', '@electric-sql/pglite-tools/*'],
-});
+  const declaration = ts.transpileDeclaration(await readFile(adapter, 'utf8'), {
+    fileName: adapter,
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2023 },
+  });
+  if (declaration.diagnostics?.length)
+    throw new Error(
+      declaration.diagnostics
+        .map((d) => ts.flattenDiagnosticMessageText(d.messageText, '\n'))
+        .join('\n'),
+    );
+  await writeFile(
+    outputDirectory + name + '.d.ts',
+    declaration.outputText.replaceAll('./runtime-bindings.js', './backend.js'),
+  );
+  if (typesOnly) return;
+  await build({
+    entryPoints: [adapter],
+    outfile: outputDirectory + name + '.mjs',
+    bundle: true,
+    platform: 'node',
+    format: 'esm',
+    target: 'node22',
+    external: ['typescript', 'pg', '@electric-sql/pglite', '@electric-sql/pglite-tools/*'],
+  });
+}
+await Promise.all([
+  buildEntry('adapter'),
+  buildEntry('adapter-test'),
+  buildEntry('adapter-probes', true),
+]);

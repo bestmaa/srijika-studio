@@ -10,7 +10,7 @@ Use the adapter interface to serve declared resource operations through your own
 | Source build with adapter v1    | Runtime entry point `@srijika/cli/adapter`, including `startBackendAdapter`, `adapterVersion` and the adapter types. Pack the checkout to try it before publication. |
 | Rust, Go and Python             | The mapping below describes the intended behavior for future bindings. These implementations are pending.                                                            |
 
-Adapter version, package version and [backend IR version](BACKEND_IR.md) are independent. An adapter targets one supported interface version. Reject incompatible versions before opening a listener. When upgrading, test the packaged consumer with the version and capabilities you intend to advertise.
+Adapter version, package version and [backend IR version](BACKEND_IR.md) are independent. An adapter targets one supported interface version. Reject incompatible versions before opening a listener. Before publishing, run the [adapter conformance suite](BACKEND_ADAPTER_TESTS.md) against the packaged consumer with the capabilities you intend to advertise.
 
 ## Try a standalone adapter
 
