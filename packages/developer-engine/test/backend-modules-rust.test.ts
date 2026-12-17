@@ -79,6 +79,7 @@ async function sources(root: string) {
     Object.keys(rustModules),
     (path, source) => write(join(root, path), source),
     {},
+    {},
   );
 }
 

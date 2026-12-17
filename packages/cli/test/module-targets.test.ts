@@ -51,6 +51,10 @@ it('publishes the module matrix without selecting a project or installing files'
       },
       go: target,
       rust: target,
+      python: {
+        ...target,
+        optional: name === 'settings' ? ['cache'] : name === 'notifications' ? ['queue'] : [],
+      },
     },
   }));
   const result = (await output('add', '--list')) as { modules: unknown[] };

@@ -1,15 +1,16 @@
 import { catalog } from './catalog.js';
 import type { ModuleDefinition } from './definition.js';
-import type { WorkspaceTarget } from '../workspace-choice.js';
+import type { BackendTarget } from '../binding-plan.js';
+import { pythonModules } from './native-python.js';
 import { goModules } from './native-go.js';
 import { rustModules } from './native-rust.js';
 
-export type Native = Exclude<WorkspaceTarget, 'typescript'>;
-export type Binding = 'files' | 'delivery';
+export type Native = Exclude<BackendTarget, 'typescript'>;
+export type Binding = 'files' | 'delivery' | 'cache' | 'queue';
 const builtin = new Set(['auth', 'roles', 'audit']);
-export const templates = { go: goModules, rust: rustModules };
+export const templates = { go: goModules, rust: rustModules, python: pythonModules };
 
-export function capability(name: string, target: WorkspaceTarget) {
+export function capability(name: string, target: BackendTarget) {
   if (target === 'typescript') return { kind: 'routes', requires: [] } as const;
   if (builtin.has(name)) return { kind: 'builtin', requires: ['builtin'] } as const;
   if (!Object.hasOwn(templates[target], name))
@@ -31,6 +32,11 @@ export function moduleSupport() {
       typescript: { ...capability(name, 'typescript'), ui: !!page },
       go: { ...capability(name, 'go'), ui: false },
       rust: { ...capability(name, 'rust'), ui: false },
+      python: {
+        ...capability(name, 'python'),
+        ui: false,
+        optional: name === 'settings' ? ['cache'] : name === 'notifications' ? ['queue'] : [],
+      },
     },
   }));
 }

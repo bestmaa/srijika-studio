@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "target": "python",
+  "mode": "managed",
+  "adapter": "none",
+  "database": "sqlite",
+  "auth": "builtin",
+  "apps": []
+}
