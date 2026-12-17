@@ -18,8 +18,6 @@ export interface ImpactProject {
 
 export async function impactSnapshot(project: ImpactProject, index = new BackendImpactIndex()) {
   const { root, workspaceRoot, target } = project;
-  if (target === 'python')
-    throw new Error('This extension does not include a Python backend analyzer.');
   const boundary = await SrijikaProjectFileSystem.open(workspaceRoot ?? root);
   boundary.resolve(root);
   const snapshot = project.architectureOnly

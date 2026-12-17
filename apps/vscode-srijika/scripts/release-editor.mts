@@ -239,6 +239,8 @@ async function prepare(cwd: string) {
   };
   if (mode !== 'baseline')
     Object.assign(files, {
+      'python/srijika.python.json': '{"version":1}',
+      'python/app.py': 'from fastapi import FastAPI\n',
       'go/srijika.go.json': '{"version":1}',
       'go/go.mod': 'module example.org/orders\ngo 1.22\n',
       'go/main.go': 'package main\n',
@@ -248,9 +250,9 @@ async function prepare(cwd: string) {
       'rust/Cargo.toml': '[package]\nname="orders"\nversion="0.1.0"\nedition="2024"\n',
       'rust/src/lib.rs': 'pub fn start() {}\n',
     });
-  const folders = (mode === 'baseline' ? ['typescript'] : ['typescript', 'go', 'rust']).map(
-    (path) => ({ path }),
-  );
+  const folders = (
+    mode === 'baseline' ? ['typescript'] : ['typescript', 'go', 'rust', 'python']
+  ).map((path) => ({ path }));
   const settings = {
     'workbench.startupEditor': 'none',
     'update.mode': 'none',

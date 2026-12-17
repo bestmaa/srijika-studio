@@ -11,7 +11,7 @@ export type PythonTypeChecker = (request: PythonTypeRequest) => Promise<{
   report: unknown;
 }>;
 
-function checkerEnvironment() {
+function checkerEnvironment(script: boolean) {
   const env: NodeJS.ProcessEnv = { PYTHONNOUSERSITE: '1', PYTHONSAFEPATH: '1' };
   for (const key of [
     'PATH',
@@ -27,6 +27,7 @@ function checkerEnvironment() {
     const value = process.env[key];
     if (value) env[key] = value;
   }
+  if (script && process.versions['electron']) env['ELECTRON_RUN_AS_NODE'] = '1';
   return env;
 }
 
@@ -42,7 +43,7 @@ export function pythonTypeCommand(executable: string): PythonTypeChecker {
         args,
         {
           cwd: directory,
-          env: checkerEnvironment(),
+          env: checkerEnvironment(script),
           encoding: 'utf8',
           windowsHide: true,
           timeout: 45000,

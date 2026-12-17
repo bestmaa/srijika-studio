@@ -155,3 +155,20 @@ it('rejects missing inputs and untrusted or inconsistent output', async () => {
     ).rejects.toThrow(/diagnostic/);
   }
 });
+
+it('launches a configured JavaScript checker in Node mode from a desktop extension host', async () => {
+  const root = await project({ 'app.py': 'count: int = 2\n' });
+  const entry = join(root, 'checker.cjs');
+  await writeFile(
+    entry,
+    'if(process.env.ELECTRON_RUN_AS_NODE!=="1")process.exit(3); console.log(JSON.stringify({generalDiagnostics:[],summary:{filesAnalyzed:1,errorCount:0}}));',
+  );
+  const previous = Object.getOwnPropertyDescriptor(process.versions, 'electron');
+  Object.defineProperty(process.versions, 'electron', { configurable: true, value: 'test' });
+  try {
+    expect((await inspectPythonTypes(root, entry)).diagnostics).toEqual([]);
+  } finally {
+    if (previous) Object.defineProperty(process.versions, 'electron', previous);
+    else Reflect.deleteProperty(process.versions, 'electron');
+  }
+});

@@ -1,5 +1,7 @@
 # Check Python types and custom bindings
 
+To check saved files in VS Code, follow the [Python editor walkthrough](BACKEND_PYTHON_EDITOR.md).
+
 Start with [architecture checks](BACKEND_PYTHON_ARCHITECTURE.md) if you only need the 28-line rule, import boundaries and ownership. Add a separate type check before shipping a Python service. It checks standard annotations and structural interfaces without selecting a web framework.
 
 ## Check an example

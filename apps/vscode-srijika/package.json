@@ -44,6 +44,8 @@
     "workspaceContains:**/srijika.bindings.json",
     "workspaceContains:**/srijika.go.json",
     "workspaceContains:**/srijika.rust.json",
+    "workspaceContains:**/srijika.python.json",
+    "onLanguage:python",
     "workspaceContains:**/srijika.native.json",
     "workspaceContains:**/*.ui.tsx",
     "onLanguage:typescriptreact",
@@ -294,6 +296,12 @@
     "configuration": {
       "title": "Srijika",
       "properties": {
+        "srijika.pythonChecker": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "Optional absolute path to a trusted strict Python checker executable or JavaScript entry point. Runs after saving in trusted folders. Leave empty for built-in architecture checks only."
+        },
         "srijika.runtime": {
           "type": "string",
           "enum": [

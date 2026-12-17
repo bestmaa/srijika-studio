@@ -1,6 +1,7 @@
 import { basename } from 'node:path';
 import * as vscode from 'vscode';
-import { backendProblems } from './backend-diagnostics';
+import { backendProblems, pythonTypeProblems } from './backend-diagnostics';
+import { plainPython, pythonChecker } from './backend-python';
 import {
   backendProjects,
   ignored,
@@ -12,7 +13,7 @@ import {
 
 const exclude = '**/{' + [...ignored].join(',') + '}/**';
 const include = '**/{' + [...markers].join(',') + '}';
-const source = /\.(?:rs|go|[cm]?[jt]sx?|json|toml|mod|work|lock|sql)$/iu;
+const source = /\.(?:rs|go|pyi?|[cm]?[jt]sx?|json|toml|mod|work|lock|sql)$/iu;
 
 async function discover(output: vscode.OutputChannel) {
   const folders = (vscode.workspace.workspaceFolders ?? []).filter((f) => f.uri.scheme === 'file');
@@ -31,6 +32,10 @@ async function discover(output: vscode.OutputChannel) {
         paths.map((u) => u.fsPath),
         (text) => output.appendLine(text),
       );
+      if (!paths.length) {
+        const project = await plainPython(folder);
+        if (project) rows.push(project);
+      }
       for (const item of rows) if (!projects.has(item.root)) projects.set(item.root, item);
     } catch (error) {
       output.appendLine('Backend discovery failed: ' + String(error));
@@ -51,6 +56,7 @@ function hasEdits(p: BackendProject) {
 
 function monitor(project: BackendProject, output: vscode.OutputChannel, selected = false) {
   const collection = vscode.languages.createDiagnosticCollection();
+  let typing = Promise.resolve();
   let revision = 0;
   let timer: NodeJS.Timeout | undefined;
   function invalidate() {
@@ -81,6 +87,21 @@ function monitor(project: BackendProject, output: vscode.OutputChannel, selected
       for (const [file, entries] of problems) {
         if (inside(project.directory, file)) collection.set(vscode.Uri.file(file), entries);
       }
+      if (project.target !== 'python') return;
+      const checker = pythonChecker();
+      if (!checker) return;
+      const valid = () => current === revision && !hasEdits(project) && pythonChecker() === checker;
+      const check = async () => {
+        if (!valid()) return;
+        const types = await pythonTypeProblems(project.root, project.marker, checker);
+        if (!valid()) return;
+        for (const [file, entries] of types) {
+          if (inside(project.directory, file))
+            collection.set(vscode.Uri.file(file), [...(problems.get(file) ?? []), ...entries]);
+        }
+      };
+      typing = typing.then(check, check);
+      await typing;
     } catch (error) {
       if (current !== revision || hasEdits(project)) return;
       const message = error instanceof Error ? error.message : String(error);
@@ -147,6 +168,13 @@ export function backendController(output: vscode.OutputChannel) {
     if (markers.has(basename(file))) return schedule();
     if (
       structure &&
+      file.endsWith('.py') &&
+      (![...watches.values()].some((w) => inside(w.project.directory, file)) ||
+        [...watches.values()].some((w) => w.project.marker === file))
+    )
+      return schedule();
+    if (
+      structure &&
       (!basename(file).includes('.') || [...watches.keys()].some((root) => inside(file, root)))
     )
       return schedule();
@@ -182,13 +210,24 @@ export function backendController(output: vscode.OutputChannel) {
       if (editing.delete(document.uri.toString())) changed(document.uri);
     }),
   ];
+  function refreshPython() {
+    for (const watch of watches.values()) if (watch.project.target === 'python') watch.refresh();
+  }
+  if (vscode.workspace.onDidChangeConfiguration)
+    events.push(
+      vscode.workspace.onDidChangeConfiguration((event) => {
+        if (event.affectsConfiguration('srijika.pythonChecker')) refreshPython();
+      }),
+    );
+  if (vscode.workspace.onDidGrantWorkspaceTrust)
+    events.push(vscode.workspace.onDidGrantWorkspaceTrust(refreshPython));
   void scan();
   async function select() {
     if (!watches.size) await (timer ? scan() : pending);
     const projects = [...watches.values()].map((w) => w.project);
     if (!projects.length)
       throw new Error(
-        'Open a backend workspace, API folder or architecture-only project with a Srijika marker.',
+        'Open a Python folder, backend workspace, API folder or marked architecture project.',
       );
     const active = vscode.window.activeTextEditor?.document.uri;
     const current = active?.scheme === 'file' ? projectForFile(projects, active.fsPath) : undefined;

@@ -3,6 +3,7 @@ import * as vscode from 'vscode';
 import {
   inspectBackend,
   inspectBackendArchitecture,
+  inspectPythonTypes,
   SrijikaProjectFileSystem,
   type BackendDiagnostic,
   type BackendTarget,
@@ -31,12 +32,12 @@ function issue(file: string, code: string, message: string): BackendDiagnostic {
 }
 
 async function diagnostics(root: string, target: BackendTarget, mode: BackendMode, marker: string) {
-  if (target !== 'go' && target !== 'rust' && target !== 'typescript')
+  if (target !== 'go' && target !== 'rust' && target !== 'typescript' && target !== 'python')
     return [
       issue(
         marker,
         'backend/unsupported',
-        'No bundled analyzer for this target. Select TypeScript, Rust or Go. These checks run without a server or compiler toolchain.',
+        'No bundled analyzer for this target. Select TypeScript, Rust, Go or Python. These checks run without a server or compiler toolchain.',
       ),
     ];
   const checks: Promise<{ diagnostics: BackendDiagnostic[] }>[] = [];
@@ -79,13 +80,39 @@ export async function backendProblems(
   root: string,
   target: BackendTarget = 'typescript',
   mode: BackendMode = 'managed',
-  marker = target === 'rust' ? 'Cargo.toml' : target === 'go' ? 'go.mod' : 'srijika.database.json',
+  marker = target === 'rust'
+    ? 'Cargo.toml'
+    : target === 'go'
+      ? 'go.mod'
+      : target === 'python'
+        ? 'srijika.python.json'
+        : 'srijika.database.json',
 ) {
+  return problemRanges(root, marker, diagnostics(root, target, mode, marker));
+}
+
+export async function pythonTypeProblems(root: string, marker: string, checker: string) {
+  try {
+    return await problemRanges(
+      root,
+      marker,
+      inspectPythonTypes(root, checker).then((r) => r.diagnostics),
+    );
+  } catch {
+    const diagnostic = new vscode.Diagnostic(
+      new vscode.Range(0, 0, 0, 1),
+      'Strict Python checks unavailable. Verify the absolute path in your Srijika Python Checker user setting or clear it. Architecture checks remain active.',
+      vscode.DiagnosticSeverity.Warning,
+    );
+    diagnostic.source = 'Srijika Backend';
+    diagnostic.code = 'backend/python-checker';
+    return new Map([[marker, [diagnostic]]]);
+  }
+}
+
+async function problemRanges(root: string, marker: string, results: Promise<BackendDiagnostic[]>) {
   const problems = new Map<string, vscode.Diagnostic[]>();
-  const [files, items] = await Promise.all([
-    SrijikaProjectFileSystem.open(root),
-    diagnostics(root, target, mode, marker),
-  ]);
+  const [files, items] = await Promise.all([SrijikaProjectFileSystem.open(root), results]);
   const sources = new Map<string, string>();
   for (const item of items) {
     // A workspace marker may live above apps/api. Only the controller supplies this
@@ -96,7 +123,7 @@ export async function backendProblems(
     const path = file === marker && !item.end && isAbsolute(marker) ? marker : files.resolve(file);
     let source = sources.get(item.file);
     if (source === undefined && item.end) {
-      source = (await files.readText(item.file, 256 * 1024)).source;
+      source = (await files.readText(item.file, 1024 * 1024)).source;
       sources.set(item.file, source);
     }
     const diagnostic = new vscode.Diagnostic(
