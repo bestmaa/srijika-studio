@@ -35,7 +35,8 @@ _OTHER = {
     403: ("Record outside policy scope.", "Owner required.", "Invalid recovery details.",
           "Check the installation code.", "Access denied.", "Administration access required."),
     404: ("Record not found.", "Unknown account.", "Unknown record or resource."),
-    409: ("Owner already configured.", "Invalid request.", "Name already taken.", "Keep an active owner."),
+    409: ("Owner already configured.", "Invalid request.", "Name already taken.", "Keep an active owner.",
+          "The operation conflicts with existing data."),
 }
 _SINGLE = {
     "authorization", "proxy-authorization", "x-api-key", "x-auth-token", "origin", "host",

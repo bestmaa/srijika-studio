@@ -12,7 +12,7 @@ export type Target = 'typescript' | 'go' | 'rust';
 const source = fileURLToPath(new URL('../../../../examples/restaurant-pilot/', import.meta.url));
 const features = ['meals', 'tabs', 'preparations', 'receipts', 'movements'];
 
-async function install(root: string) {
+export async function install(root: string) {
   await Promise.all(
     features.map(async (name) => {
       const folder = join('src/features', name);
@@ -23,7 +23,7 @@ async function install(root: string) {
   );
 }
 
-async function disposable(work: string, db: Database) {
+export async function disposable(work: string, db: Database) {
   const {
     rows: [cluster],
   } = await db.admin.query<{ directory: string; port: string; clean: boolean }>(

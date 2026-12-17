@@ -97,13 +97,15 @@ function forward(upstream: string, req: IncomingMessage, res: ServerResponse) {
 
 export async function publicOrigin(work: string, client: string) {
   const [admin, assets] = await Promise.all([panel(work), staff(work, client)]);
+  let forwardAdmin = false;
   let upstream = '',
     origin = '';
   async function serve(req: IncomingMessage, res: ServerResponse) {
     if ('http://' + req.headers.host !== origin || !req.url?.startsWith('/'))
       return res.writeHead(400).end();
     const path = new URL(origin + req.url).pathname;
-    if (path.startsWith('/api/') && upstream) return forward(upstream, req, res);
+    if ((path.startsWith('/api/') || (forwardAdmin && path.startsWith('/admin'))) && upstream)
+      return forward(upstream, req, res);
     const asset = assets.get(path);
     if (asset && req.method === 'GET')
       return res
@@ -131,9 +133,11 @@ export async function publicOrigin(work: string, client: string) {
   origin = 'http://127.0.0.1:' + address.port;
   return {
     origin,
-    pointAt(next: string) {
+    directory: join(work, 'admin-dist'),
+    pointAt(next: string, serveAdmin = false) {
       if (next && (!/^http:\/\/127\.0\.0\.1:\d+$/u.test(next) || new URL(next).origin !== next))
         throw new Error('Invalid upstream.');
+      forwardAdmin = serveAdmin;
       upstream = next;
     },
     close: () =>

@@ -1,15 +1,18 @@
 """Exercise the generated service without importing a driver into application code."""
 
+from collections.abc import Generator
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from pathlib import Path
 from time import sleep
 from typing import cast
-from uuid import UUID
+from uuid import UUID, uuid4
 import sys
 
 from srijika_service import Call, Failure, Memory, Repository, Request, ROUTES, Row, Service, create_service
 from srijika_service.bindings import allowed, authenticate
 from srijika_service.postgres import HistoryError, Postgres
+from srijika_service.runtime import Rows, Scope
 
 ROOT = Path.cwd()
 AUTH = {"authorization": "Bearer demo"}
@@ -52,6 +55,45 @@ def contract(database: Repository) -> None:
     value(service, "GET", path, 404)
 
 
+def generated_ids(database: Postgres) -> None:
+    class CustomRows(dict[str, Row]):
+        def insert_generated(self) -> None:
+            raise AssertionError("A method name alone must not opt in a custom mapping")
+
+    class CustomStore:
+        @contextmanager
+        def transaction(self, resource: str) -> Generator[Rows, None, None]:
+            yield CustomRows()
+
+    value(create_service(CustomStore()), "POST", ORDERS, 201, {"note": "mapping"})
+    fixed = str(uuid4())
+    scoped = Service(
+        ROUTES, authenticate,
+        lambda *_: Scope(where={"id": fixed}, readable=("id",)),
+        lambda _, row: row, database,
+    )
+    assert value(scoped, "POST", ORDERS, 201, {"note": "fixed"}) == {"data": {"id": fixed}}
+    value(scoped, "POST", ORDERS, 409, {"note": "duplicate"})
+    value(scoped, "DELETE", ORDERS + "/" + fixed, 204)
+
+    class Probe:
+        rows: Rows | None = None
+
+        @contextmanager
+        def transaction(self, resource: str) -> Generator[Rows, None, None]:
+            with database.transaction(resource) as rows:
+                self.rows = rows
+                yield rows
+
+        def cancelled(self) -> bool:
+            return self.rows is not None and any(row["note"] == "pending" for row in self.rows.values())
+
+    probe = Probe()
+    request = Request("POST", ORDERS, AUTH, {"note": "pending"})
+    assert create_service(probe).dispatch(request, cancelled=probe.cancelled).status == 504
+    assert value(create_service(database), "GET", ORDERS + "?filter.note=pending", 200)["data"] == []
+
+
 def overlap(database: Postgres) -> None:
     def increment(call: Call, row: Row) -> Row:
         sleep(0.03)
@@ -90,6 +132,7 @@ def live(review: str) -> None:
                 raise AssertionError("hidden resource")
         except Failure as error:
             assert error.status == 403
+        generated_ids(db)
         overlap(db)
         assert db.mapped_read("old_orders", EXISTING, review_id=review) == {"note": "mapped"}
         try:

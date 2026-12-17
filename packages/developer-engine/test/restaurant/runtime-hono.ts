@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { once } from 'node:events';
 import { serve } from '@hono/node-server';
 import { inspectBackend } from '../../src/backend/compiler.js';
@@ -8,9 +9,11 @@ const { model } = await inspectBackend(api);
 if (!model) throw new Error('Invalid pilot API.');
 const service = await createBackendHttpApp(api, model, {
   ...(await loadRuntimeBindings(api)),
-  gateways: {
-    shipping: { executables: { [process.platform + '-' + process.arch]: 'bin/shipping' } },
-  },
+  ...(existsSync('srijika.gateways.json') && {
+    gateways: {
+      shipping: { executables: { [process.platform + '-' + process.arch]: 'bin/shipping' } },
+    },
+  }),
 });
 try {
   const server = serve({
