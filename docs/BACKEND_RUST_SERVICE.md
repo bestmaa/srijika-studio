@@ -1,6 +1,6 @@
 # Generate a Rust service
 
-Use `srijika backend generate [directory] --generator rust` in a source build to produce a Cargo package with typed rows, inputs, operation dispatch and a small executable. The resource declaration and [Rust bindings](BACKEND_BINDINGS.md) are build inputs. The compiled service handles requests without Node.js or a JavaScript host.
+Use `srijika backend generate [directory] --generator rust` with [CLI 0.12.0](BACKEND_PATHS.md#install-the-candidate) to produce a Cargo package with typed rows, inputs, operation dispatch and a small executable. The resource declaration and [Rust bindings](BACKEND_BINDINGS.md) are build inputs. The compiled service handles requests without Node.js or a JavaScript host.
 
 Start with [Rust Orders](../examples/rust-orders/README.md). Its commands create a disposable copy, preview and apply a generation plan, build the package and run a smoke test. Use the repository's pinned Node.js, pnpm and Rust toolchains for this build. Cargo needs the locked crates from the registry or a local cache. Add `--offline` to the Cargo command when those crates are cached.
 

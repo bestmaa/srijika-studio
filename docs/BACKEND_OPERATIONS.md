@@ -42,7 +42,7 @@ Supply the host's verified identity resolver and use the same `permitted` helper
 
 ## TypeScript server bindings
 
-New service workspaces include strict TypeScript bindings and a type check in the API build. For an existing project, install `@srijika/cli@0.11.0` in the API package, use ESM (`"type": "module"`), and rename the bindings file to `srijika.server.ts`. The CLI checks this file first. Only when it is absent does the CLI load `srijika.server.mjs`. A broken TypeScript file stops startup.
+New service workspaces include strict TypeScript bindings and a type check in the API build. For an existing project, pin the same CLI version in the API package as in your build, use ESM (`"type": "module"`), and rename the bindings file to `srijika.server.ts`. The CLI checks this file first. Only when it is absent does the CLI load `srijika.server.mjs`. A broken TypeScript file stops startup.
 
 The following minimal example is for a custom API-only service. In a built-in admin workspace retain the generated module, session, route and admin bindings.
 
@@ -65,6 +65,6 @@ The example permits authenticated reads and denies edits. Use Node 22.23.4 or la
 
 ## Write a custom HTTP adapter
 
-The CLI's `backend serve` uses Hono on Node.js. The [Node HTTP example](../examples/node-http/README.md) replaces the listener and keeps the API directory, server file, database and client URL unchanged. Adapter v1 is available in source builds. The published 0.11.0 package provides the `@srijika/cli/backend` types only.
+The CLI's `backend serve` uses Hono on Node.js. The [Node HTTP example](../examples/node-http/README.md) replaces the listener and keeps the API directory, server file, database and client URL unchanged. Use [CLI 0.12.0](BACKEND_PATHS.md#install-the-candidate) for adapter v1. The 0.11.0 baseline provides the `@srijika/cli/backend` types only.
 
 Import `loadRuntimeBindings` and `startBackendAdapter` from `@srijika/cli/adapter`. Load your server bindings once at startup and use them with the same API directory. Both hosts use the [public dispatcher](BACKEND_ADAPTERS.md#mount-the-declared-routes), including [protected module and admin APIs](BACKEND_ADAPTERS.md#keep-protected-apis-on-the-same-dispatcher) when configured. For a separate application calling an already running server, [export a public client](BACKEND_PUBLIC_API.md).

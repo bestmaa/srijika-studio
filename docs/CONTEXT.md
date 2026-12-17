@@ -1,9 +1,9 @@
 # Source graph and focused context
 
-Use a build whose help lists `srijika context`. Version 0.9.1 provides
-`backend impact` for service workspaces. It predates the broader source graph.
-The new context command reads local files without starting the project or
-opening a database. Keep the existing CLI available during upgrades.
+Use [CLI 0.12.0](https://srijika.com/reference/backend_paths/#install-the-candidate)
+to trace changes across TypeScript, Go and Rust. The 0.11.0 baseline already
+supports `srijika context` for TypeScript. The command reads local files without
+starting the project or opening a database.
 
 ## Trace a change
 
@@ -112,8 +112,8 @@ omits later results. Measurements vary with source, configuration and version.
 
 ## Trace an order through MCP
 
-Use a build that lists `target` and `view` on `srijika_backend_inspect`. The
-0.11.0 release predates these options. To reproduce the example from a source
+Use the 0.12.0 MCP server for the `target` and `view` options on
+`srijika_backend_inspect`. To reproduce the example from a source
 checkout, build the server and give an MCP client the following stdio command
 from the repository root. The server waits for protocol messages.
 

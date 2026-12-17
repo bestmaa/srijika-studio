@@ -47,20 +47,25 @@ for (const entry of entries) {
   const heading = source.match(/^#\s+(.+)$/m)?.[1]?.trim();
   const title = titleOverrides.get(entry.name) ?? heading ?? basename(entry.name, '.md');
   const description = `Canonical engineering reference for ${title}.`;
-  const linked =
-    entry.name.startsWith('BACKEND_') || entry.name.endsWith('_RELEASE.md')
-      ? source
-          .replaceAll('](../apps/portal/public/', '](/')
-          .replace(
-            /\]\((BACKEND_[A-Z_]+|DEVELOPMENT|CONTEXT)\.md(#[^)]*)?\)/gu,
-            (_match, name, anchor) =>
-              '](../' + String(name).toLowerCase() + '/' + String(anchor ?? '') + ')',
-          )
-          .replace(
-            /\]\(\.\.\/((?:tests|packages|examples|crates)\/[^)]+)\)/gu,
-            '](https://github.com/bestmaa/srijika-studio/blob/main/$1)',
-          )
-      : source;
+  const linked = source
+    .replaceAll('](../apps/portal/public/', '](/')
+    .replace(
+      /\]\(\.\.\/apps\/portal\/src\/content\/docs\/docs\/([a-z0-9-]+)\.mdx(#[^)]*)?\)/gu,
+      '](/docs/$1/$2)',
+    )
+    .replace(
+      /\]\((?:\.\/)?([A-Z0-9_]+)\.md(#[^)]*)?\)/gu,
+      (_match, name, anchor) =>
+        '](../' + String(name).toLowerCase() + '/' + String(anchor ?? '') + ')',
+    )
+    .replaceAll(
+      '](../apps/payload-next-reference)',
+      '](https://github.com/bestmaa/srijika-studio/tree/main/apps/payload-next-reference)',
+    )
+    .replace(
+      /\]\(\.\.\/((?:tests|packages|examples|crates)\/[^)]+)\)/gu,
+      '](https://github.com/bestmaa/srijika-studio/blob/main/$1)',
+    );
   const withoutFirstHeading = linked.replace(/^#\s+.+\r?\n+/, '');
   const frontmatter = [
     '---',

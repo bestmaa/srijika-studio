@@ -12,9 +12,9 @@ Native workspaces support SQLite in managed and hybrid mode with starter, custom
 
 ## Preview the workspace
 
-Use a [source build](DEVELOPMENT.md) on Linux or WSL. The published CLI 0.11.0 predates native workspace selection. The CLI, the sample client check and the optional Next admin use Node.js. The compiled service runs without it.
+Use [CLI 0.12.0](BACKEND_PATHS.md#install-the-candidate) on Linux or WSL. For a [source build](DEVELOPMENT.md), start at the repository root. If you already set `cli` in the installation shell, skip the first two lines. The CLI, the sample client check and the optional Next admin use Node.js. The compiled service runs without it.
 
-Start at the repository root. Keep the commands in one Bash session. Set `target=go` or `target=rust`. Use a separate directory and disposable data for each run. Stop and resolve any errors before proceeding.
+Keep the commands in one Bash session. Set `target=go` or `target=rust`. Use a separate directory and disposable data for each run. Stop and resolve any errors before proceeding.
 
 ```sh
 pnpm cli:build

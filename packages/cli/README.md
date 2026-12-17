@@ -4,19 +4,19 @@ The Srijika CLI is the fast, scriptable adapter for the same Feature → Slot �
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
 
-For the [backend decision guide and tested quickstarts](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PATHS.md), use a candidate tarball built from the matching checkout. It covers architecture checks, managed resources, hybrid actions and a custom adapter. The published 0.11.0 baseline uses TypeScript and Hono.
+The [0.12.0 backend quickstarts](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PATHS.md) cover architecture checks, managed resources, hybrid actions and a custom adapter. Use the matching VS Code extension and MCP server for native projects. [Rehearse the upgrade from 0.11.0](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_UPGRADE.md) on a staging copy.
 
-These guides cover 0.11.0 and upgrading from 0.9.1. Check the local CLI help before adopting a new workflow.
+Install a packed 0.12.0 CLI before publication. Once the package is available on npm, run `npm install --save-exact @srijika/cli@0.12.0` in your project. Check `./node_modules/.bin/srijika --version`. Keep the package available at runtime for a TypeScript service using its server or adapter. Go and Rust use the CLI at build time and run as compiled executables.
 
 ## Check an existing backend
 
 Run `srijika backend check [directory] --architecture-only [--json]` to check JavaScript or TypeScript ownership, dependencies and the 28-line limit offline. Keep your own server and libraries. See the [adoption guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ARCHITECTURE_ONLY.md) for package aliases and mixed workspaces.
 
-In a source build, use `srijika backend check [directory] --architecture-only --target rust [--json]` for [Rust modules, Cargo aliases and macro dependencies](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_RUST_ARCHITECTURE.md).
+Add `--target rust` for [Rust modules, Cargo aliases and macro dependencies](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_RUST_ARCHITECTURE.md) or `--target go` for [Go packages and workspaces](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_GO_ARCHITECTURE.md).
 
 ## Choose a backend
 
-In a source build, run `srijika backend workspace options` to see supported combinations or `srijika backend workspace create shop --interactive` to select them. See [languages, modes, adapters and configuration replay](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_SELECTION.md). TypeScript and Hono remain the default.
+Run `srijika backend workspace options` to see supported combinations or `srijika backend workspace create shop --interactive` to select them. See [languages, modes, adapters and configuration replay](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_SELECTION.md). TypeScript and Hono remain the default.
 
 Rust and Go default to PostgreSQL. Use `srijika backend workspace create shop --target go --database sqlite --dry-run` to preview local setup. Substitute `rust` for Go. See [native SQLite builds and reviewed transfer to PostgreSQL](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_NATIVE_SQLITE.md).
 
@@ -34,43 +34,43 @@ Omit `--apps` for an API-only workspace. New admin workspaces open a [first-owne
 
 ### Choose a service module
 
-In a source build, run `srijika add --list --json` to inspect dependencies and support for TypeScript, Go and Rust. Preview `srijika add settings --project shop --app api --dry-run --json` before applying the reviewed plan. See the [support table and native setup](https://srijika.com/docs/modules/#module-support-by-target) for required providers and separate migration steps.
+Run `srijika add --list --json` to inspect dependencies and support for TypeScript, Go and Rust. Preview `srijika add settings --project shop --app api --dry-run --json` before applying the reviewed plan. See the [support table and native setup](https://srijika.com/docs/modules/#module-support-by-target) for required providers and separate migration steps.
 
 ### Serve a static admin
 
-With a source build and a built-in starter, run `srijika backend admin build shop --out admin-dist --mount /ops/desk --brand "Test Kitchen"`. Point `SRIJIKA_ADMIN_DIST` on the API at the absolute output directory and restart the service. The [static admin guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_STATIC_ADMIN.md) covers TypeScript, Go, Rust, same-origin hosting and disabling the panel.
+For a starter with built-in accounts, run `srijika backend admin build shop --out admin-dist --mount /ops/desk --brand "Test Kitchen"`. Point `SRIJIKA_ADMIN_DIST` on the API at the absolute output directory and restart the service. The [static admin guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_STATIC_ADMIN.md) covers TypeScript, Go, Rust, same-origin hosting and disabling the panel.
 
 ### Run background jobs
 
-Source builds expose `openQueue` and `createWorker` from `@srijika/cli/queue`. See the [background job guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_QUEUES.md) for a restart example, delivery guarantees and how to connect the notifications module.
+CLI 0.12.0 exposes `openQueue` and `createWorker` from `@srijika/cli/queue`. See the [background job guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_QUEUES.md) for a restart example, delivery guarantees and how to connect the notifications module.
 
 ### Cache an authorized read
 
-Source builds expose `memoryCache` and `slotCache` from `@srijika/cli/cache`. Caching is off by default. The [cache guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_CACHE.md) compares both providers with uncached reads and checks access after revocation.
+CLI 0.12.0 exposes `memoryCache` and `slotCache` from `@srijika/cli/cache`. Caching is off by default. The [cache guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_CACHE.md) compares both providers with uncached reads and checks access after revocation.
 
 ### Share a PostgreSQL history
 
-For externally owned tables, use `srijika backend discover [directory] --schemas legacy,public --json` in a source build. See [read-only discovery and reviewed mapping](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_DISCOVERY.md) for partial adoption and verification.
+For externally owned tables, use `srijika backend discover [directory] --schemas legacy,public --json`. See [read-only discovery and reviewed mapping](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_DISCOVERY.md) for partial adoption and verification.
 
-In a source build, compare `srijika backend migrate plan [directory] --target rust --dry-run` with the TypeScript plan. Changing only bindings leaves the schema unchanged. Use `backend migrate inspect` to check pending versions and `backend migrate apply --review <reviewId>` when review is required. Run `backend migrate verify [directory] --target rust` with only the runtime `DATABASE_URL`. See [PostgreSQL deployment and rollback](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_POSTGRES.md).
+Compare `srijika backend migrate plan [directory] --target rust --dry-run` with the TypeScript plan. Changing only bindings leaves the schema unchanged. Use `backend migrate inspect` to check pending versions and `backend migrate apply --review <reviewId>` when review is required. Run `backend migrate verify [directory] --target rust` with only the runtime `DATABASE_URL`. See [PostgreSQL deployment and rollback](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_POSTGRES.md).
 
 ### Inspect the backend model for generators
 
 Use `srijika backend ir [directory]` for the portable server model, `srijika backend ir --schema` for its JSON Schema and `srijika backend ir [directory] --locations` for the separate source map. Keep the model private. Use `backend export` for frontend clients. Existing `backend check --json` consumers can keep their reader. See the [backend IR guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_IR.md) for a generator example.
 
-In a source build, run `srijika backend export [directory] [--target typescript|rust|go|python] [--previous contract.json] [--react] [--json]` for OpenAPI, a typed Fetch client and optional hooks. Supply the approved contract with `--previous` to [check compatibility before rollout](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PUBLIC_API.md). Breaking changes produce a report and exit status 1.
+Run `srijika backend export [directory] [--target typescript|rust|go|python] [--previous contract.json] [--react] [--json]` for OpenAPI, a typed Fetch client and optional hooks. Supply the approved contract with `--previous` to [check compatibility before rollout](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PUBLIC_API.md). Breaking changes produce a report and exit status 1.
 
-In a source build, preview server-side TypeScript with `srijika backend generate [directory] --dry-run --json`. Review the changes and repeat with `--apply <planId>` in place of `--dry-run`. The optional `--target` selects input bindings. See [backend generation](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_GENERATION.md) for file ownership and a custom generator.
+Preview server-side TypeScript with `srijika backend generate [directory] --dry-run --json`. Review the changes and repeat with `--apply <planId>` in place of `--dry-run`. The optional `--target` selects input bindings. See [backend generation](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_GENERATION.md) for file ownership and a custom generator.
 
 For a [Rust service](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_RUST_SERVICE.md), use `--generator rust` for both preview and apply. The [Orders example](https://github.com/bestmaa/srijika-studio/tree/main/examples/rust-orders) builds a locked Cargo package and uses an in-memory store and newline-delimited JSON.
 
 ### Connect a custom HTTP host
 
-In a source build, run `srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]` to inspect [named implementations and route ownership](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_BINDINGS.md). Use the same `--target` with `backend ir` to validate that mapping and emit the portable model. Both commands default to TypeScript and read sources without starting a server.
+Run `srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]` to inspect [named implementations and route ownership](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_BINDINGS.md). Use the same `--target` with `backend ir` to validate that mapping and emit the portable model. Both commands default to TypeScript and read sources without starting a server.
 
-Source builds expose adapter v1 via `@srijika/cli/adapter` for declared resource operations. Import `RuntimeBindings` as a type from `@srijika/cli/backend`. The 0.11.0 release predates the adapter entry point. See the [adapter author guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ADAPTERS.md) for a standalone example and capability checks.
+CLI 0.12.0 exposes adapter v1 via `@srijika/cli/adapter` for declared resource operations. Import `RuntimeBindings` as a type from `@srijika/cli/backend`. The 0.11.0 release predates the adapter entry point. See the [adapter author guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ADAPTERS.md) for a standalone example and capability checks.
 
-Use [`@srijika/cli/adapter-test`](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ADAPTER_TESTS.md) from the source build to test a custom host locally or in CI and produce a versioned JSON report.
+Use [`@srijika/cli/adapter-test`](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ADAPTER_TESTS.md) to test a custom host locally or in CI and produce a versioned JSON report.
 
 ## Create a frontend
 

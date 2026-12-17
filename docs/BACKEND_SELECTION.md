@@ -1,6 +1,6 @@
 # Choose a backend during setup
 
-Start with TypeScript and Hono, select a native server or keep your existing libraries. The choices below use a [source build](DEVELOPMENT.md). The published CLI 0.11.0 predates the selection flags. You can do everything here from a terminal.
+Start with TypeScript and Hono, select a native server or keep your existing libraries. The selection flags require [CLI 0.12.0](BACKEND_PATHS.md#install-the-candidate). The commands below use a [source checkout](DEVELOPMENT.md). With the installed package, run `node "$cli" backend workspace options` in the installation shell to see the same choices.
 
 ## See available choices
 
@@ -72,7 +72,7 @@ node "$cli" backend workspace create "$work/desk" --target go --mode hybrid \
   --adapter custom --database postgres --auth custom
 ```
 
-**TypeScript.** Edit the Node listener under `apps/api/src/host` or the `annotate` action in the Orders feature. Use a CLI package matching the source build for unpublished APIs. This local example packs the build above and previews the SQLite setup.
+**TypeScript.** Edit the Node listener under `apps/api/src/host` or the `annotate` action in the Orders feature. Use the same CLI version in the API package and the workspace generator. This local example packs the build above and previews the SQLite setup.
 
 ```sh
 (cd packages/cli && npm pack --offline --ignore-scripts --pack-destination "$work")

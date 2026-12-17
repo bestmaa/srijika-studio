@@ -21,7 +21,8 @@ flowchart LR
 ```
 
 Generated React projects include `.mcp.json`, `.vscode/mcp.json` and project instructions.
-`npx -y @srijika/mcp-server@0.11.0 --project .` bounds all code-project tools to
+Before npm publication, [run the local MCP build](https://srijika.com/docs/studio-bridge/#update-a-project-connection).
+Once published, `npx -y @srijika/mcp-server@0.12.0 --project .` bounds all code-project tools to
 that project. The read tools publish metadata, canonical files, and diagnostics;
 the plan/apply pair uses the same atomic no-overwrite scaffold service as CLI and
 VS Code. A missing Studio descriptor affects only visual document/preview tools.
