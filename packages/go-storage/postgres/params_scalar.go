@@ -25,5 +25,5 @@ func timeParam(value string) (any, error) {
 	if err != nil || !instant.MatchString(value) || utc.Year() < 0 || utc.Year() > 9999 {
 		return nil, storage.ErrInvalid
 	}
-	return utc.Truncate(time.Millisecond), nil
+	return utc.Truncate(time.Microsecond), nil
 }

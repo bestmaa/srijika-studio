@@ -69,6 +69,8 @@ export function rustStarter(
       if (builtin || !key.startsWith('crates/backend-identity/')) workspace[key] = text;
       continue;
     }
+    if (config.database === 'sqlite' && key.startsWith('crates/backend-sqlite/'))
+      workspace[key] = text;
     if (!key.startsWith(source)) continue;
     const file = key.slice(source.length);
     if (
@@ -81,11 +83,54 @@ export function rustStarter(
     if (config.mode === 'managed' && file.startsWith('src/features/')) continue;
     files[file] = text;
   }
+  if (config.database === 'sqlite') {
+    files['Cargo.toml'] += 'srijika-sqlite = { path = "../../crates/backend-sqlite" }\n';
+    files['Cargo.lock'] = assets['packages/cli/scripts/sqlite-orders.lock']!;
+  }
   files['Cargo.toml'] = rustManifest(files['Cargo.toml']!, http, builtin);
   files['Cargo.lock'] = rustLock(files['Cargo.lock']!, http, builtin);
   if (config.mode === 'managed') managed(files);
   if (!http) Object.assign(files, rustDirect(config.adapter === 'custom'));
   else if (!builtin) bearerHost(files);
+  if (config.database === 'sqlite') localStorage(files, builtin);
   for (const [path, text] of Object.entries(files)) workspace['apps/api/' + path] = text;
   return workspace;
+}
+
+function localStorage(files: Record<string, string>, builtin: boolean) {
+  for (const [key, text] of Object.entries(files)) {
+    if (!key.endsWith('.rs')) continue;
+    const root = builtin ? (key === 'src/main.rs' ? 'root.as_deref()' : 'root') : 'None';
+    files[key] = text
+      .replace('Readiness::open()', 'Readiness::open(' + root + ')')
+      .replace('use srijika_storage::Postgres;', 'use srijika_sqlite::Local as Store;')
+      .replaceAll(/\bPostgres\b/gu, 'Store');
+  }
+  files['src/readiness.rs'] = files['src/readiness.rs']!.replace(
+    'mod ping;',
+    'mod local;\nmod ping;',
+  )
+    .replace('use srijika_sqlite::Local as Store;', '')
+    .replace('pub async fn open()', 'pub async fn open(root: Option<&str>)')
+    .replace('pub db: Store,', 'pub db: srijika_sqlite::Local,')
+    .replace(
+      'Store::from_env(Default::default())',
+      'srijika_sqlite::Local::open(local::root(root), Default::default())',
+    )
+    .replace(
+      'Check DATABASE_URL and TLS settings.',
+      'Check database selection, migrations, owner.lock and DATABASE_URL.',
+    );
+  files['src/readiness/local.rs'] = `use std::path::Path;
+
+pub(super) fn root(managed: Option<&str>) -> &Path {
+    if let Some(dir) = managed {
+        return Path::new(dir);
+    }
+    if matches!(Path::new("srijika.database.json").try_exists(), Ok(false)) {
+        return Path::new("apps/api");
+    }
+    Path::new(".")
+}
+`;
 }

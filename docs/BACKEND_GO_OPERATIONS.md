@@ -2,6 +2,8 @@
 
 The [Go Orders host](../examples/go-postgres/README.md) serves managed CRUD operations and a handwritten cancellation action. It uses the [Go storage adapter](BACKEND_GO_POSTGRES.md) and a single [operation dispatcher](../packages/go-operations/go.mod) for HTTP and direct calls. The compiled executable runs without Node.js.
 
+To run a local workspace without a PostgreSQL server, choose [SQLite during workspace setup](BACKEND_NATIVE_SQLITE.md). The example below uses PostgreSQL.
+
 This walkthrough uses bearer tokens. For first-owner setup, existing account sessions or a custom identity provider, see [Go identity](BACKEND_GO_IDENTITY.md). Use [Team access](BACKEND_GO_PERMISSIONS.md) for roles, API grants and Connections.
 
 For a static binary, a container or a switch from Hono or Rust, follow [Deploy Go Orders and switch runtimes](BACKEND_GO_ROLLOUT.md).

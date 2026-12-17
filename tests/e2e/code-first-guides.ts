@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium } from '@playwright/test';
@@ -12,6 +12,7 @@ const guides = [
   'backend',
   '/reference/backend_gateways/',
   '/reference/backend_native_gateways/',
+  '/reference/backend_native_sqlite/',
   '/reference/backend_selection/',
   'backend-setup',
   'typed-consumers',
@@ -108,6 +109,40 @@ try {
     apps: [],
   });
   console.log('Verified architecture-only setup and configuration replay.');
+
+  for (const target of ['rust', 'go']) {
+    const project = join(root, 'local-' + target);
+    const args = [
+      ...create,
+      project,
+      '--target',
+      target,
+      '--database',
+      'sqlite',
+      '--apps',
+      'admin',
+    ];
+    const plan = JSON.parse(run(root, ...args, '--dry-run')) as {
+      driver: string;
+      choice: { target: string };
+      migration: { sql: string };
+    };
+    assert.equal(plan.driver, 'sqlite');
+    assert.equal(plan.choice.target, target);
+    assert.match(plan.migration.sql, /CREATE TABLE "srijika_data_orders"/);
+    assert.match(plan.migration.sql, /CREATE TABLE "srijika_data_accounts"/);
+    assert.equal(existsSync(project), false);
+    run(root, ...args);
+    const service = join(project, 'apps/api');
+    assert.equal(
+      JSON.parse(readFileSync(join(service, 'srijika.database.json'), 'utf8')).driver,
+      'sqlite',
+    );
+    const preview = run(service, 'backend', 'migrate', 'plan', '--target', target, '--dry-run');
+    assert.equal(JSON.parse(preview).sql, plan.migration.sql);
+    assert.equal(existsSync(join(service, '.srijika/local-db/data.sqlite')), false);
+  }
+  console.log('Verified Rust and Go SQLite previews against the generated workspaces.');
 
   run(
     root,

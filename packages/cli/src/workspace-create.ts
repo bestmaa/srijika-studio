@@ -1,7 +1,9 @@
 import { createInterface } from 'node:readline';
 import { stdin, stderr } from 'node:process';
-import { readFile, lstat } from 'node:fs/promises';
-import { createConfiguredWorkspace } from '@srijika/developer-engine';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { readFile, lstat, mkdtemp, rm } from 'node:fs/promises';
+import { createConfiguredWorkspace, planBackendMigration } from '@srijika/developer-engine';
 import { workspaceAssets } from '../scripts/workspace-assets.mjs';
 import {
   assertKnownOptions,
@@ -102,7 +104,7 @@ async function promptWorkspace() {
 }
 
 async function selection(parsed: ParsedArguments, legacyDatabase: () => Promise<string>) {
-  assertKnownOptions(parsed, [...names, 'config', 'interactive', 'json']);
+  assertKnownOptions(parsed, [...names, 'config', 'interactive', 'json', 'dry-run']);
   booleanOption(parsed, 'json');
   const file = stringOption(parsed, 'config');
   const interactive = booleanOption(parsed, 'interactive');
@@ -173,6 +175,24 @@ export async function runWorkspaceCreate(
   }
   if (assets['LICENSE']) files['SRIJIKA-LICENSE'] = assets['LICENSE'];
   files['README.md'] = workspaceGuide(choice);
+  if (booleanOption(parsed, 'dry-run')) {
+    const scratch = await mkdtemp(join(tmpdir(), 'srijika-preview-'));
+    try {
+      const root = join(scratch, 'preview');
+      await createConfiguredWorkspace(root, choice, files);
+      const migration =
+        choice.database === 'none'
+          ? null
+          : await planBackendMigration(join(root, 'apps/api'), {
+              target: choice.target,
+              dryRun: true,
+            });
+      console.log(JSON.stringify({ driver: choice.database, choice, migration }, null, 2));
+      return 0;
+    } finally {
+      await rm(scratch, { recursive: true, force: true });
+    }
+  }
   const output = await createConfiguredWorkspace(target, choice, files);
   console.log(JSON.stringify(output, null, 2));
   return 0;
@@ -216,6 +236,21 @@ function workspaceGuide(c: WorkspaceChoice) {
     if (c.target !== 'typescript')
       text.push(
         'Source includes the initial generated bindings locally. On a fresh checkout, review the generation plan above and repeat it with --apply <planId> instead of --dry-run before building.',
+        '',
+      );
+    if (c.database === 'sqlite' && c.target !== 'typescript')
+      text.push(
+        'Apply local migrations before starting. Run the binary from the workspace or API directory. Stop it before migration or transfer.',
+        c.target === 'go'
+          ? 'Build with CGO_ENABLED=1 and a C compiler.'
+          : 'Building bundled SQLite requires a C compiler.',
+        '',
+        'Set the PostgreSQL runtime and migration URLs and review the transfer before switching.',
+        '',
+        '    srijika backend promote apps/api --target ' + c.target + ' --dry-run',
+        '    srijika backend promote apps/api --target ' + c.target + ' --review <reviewId>',
+        '',
+        '[SQLite setup and transfer](https://srijika.com/reference/backend_native_sqlite/)',
         '',
       );
     if (c.target === 'go') text.push('    go build -mod=readonly -o orders ./apps/api/cmd/orders');

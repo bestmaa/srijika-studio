@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import type { BackendTarget } from './binding-plan.js';
 import { inspectBackend } from './compiler.js';
 import { openSqliteDatabase, type SqlConnection } from './database.js';
 import { requireSqliteHistory, sqliteHistory, type Migration } from './migrations.js';
@@ -12,9 +14,13 @@ import { sqliteTable } from './sqlite.js';
 
 const batchSize = 200;
 
-export async function openSqlitePromotionSource(root: string, migrations: Migration[]) {
+export async function openSqlitePromotionSource(
+  root: string,
+  migrations: Migration[],
+  target: BackendTarget,
+) {
   const schema = migrations.at(-1)!.schema;
-  const { model } = await inspectBackend(root);
+  const { model } = await inspectBackend(root, target);
   if (!model || JSON.stringify(databaseSchema(model)) !== JSON.stringify(schema))
     throw new Error('Plan and apply all resource schema changes before transferring SQLite.');
   const expected = requireSqliteHistory(migrations).map(({ id, checksum }) => ({ id, checksum }));
@@ -30,6 +36,15 @@ export async function openSqlitePromotionSource(root: string, migrations: Migrat
     const counts = await inspectSource(local, schema);
     return {
       counts,
+      async fingerprint() {
+        const digest = createHash('sha256');
+        for (const [name, fields] of Object.entries(schema)) {
+          digest.update(JSON.stringify([name, fields]));
+          for await (const rows of batches(local, name, fields))
+            digest.update(JSON.stringify(rows));
+        }
+        return digest.digest('hex');
+      },
       async restore(remote: SqlConnection) {
         await applyPostgresHistory(remote, migrations);
         await ensureCopyCompatible(remote);
@@ -133,12 +148,7 @@ async function deferForeignKeys(remote: SqlConnection, schema: DatabaseSchema, d
   }
 }
 
-async function copyTable(
-  local: SqlConnection,
-  remote: SqlConnection,
-  name: string,
-  fields: DatabaseSchema[string],
-) {
+async function* batches(local: SqlConnection, name: string, fields: DatabaseSchema[string]) {
   const keys = Object.keys(fields);
   const columns = keys.map(identifier).join(', ');
   // PostgreSQL statements have a finite parameter budget.
@@ -156,6 +166,20 @@ async function copyTable(
       cursor === undefined ? [] : [cursor],
     );
     if (!rows.length) break;
+    yield rows;
+    cursor = rows.at(-1)!.id;
+  }
+}
+
+async function copyTable(
+  local: SqlConnection,
+  remote: SqlConnection,
+  name: string,
+  fields: DatabaseSchema[string],
+) {
+  const keys = Object.keys(fields);
+  const columns = keys.map(identifier).join(', ');
+  for await (const rows of batches(local, name, fields)) {
     const values: unknown[] = [];
     const tuples = rows.map(
       (row) =>
@@ -184,6 +208,5 @@ async function copyTable(
       JSON.stringify(rows.map(({ id }) => id).sort())
     )
       throw new Error('Restored record IDs differ for ' + name + '.');
-    cursor = rows.at(-1)!.id;
   }
 }
