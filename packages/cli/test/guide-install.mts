@@ -9,7 +9,7 @@ import { promisify } from 'node:util';
 const source = fileURLToPath(new URL('../', import.meta.url));
 const exec = promisify(execFile);
 export const tools = ['typescript@6.0.3', '@types/node@22.19.21', 'radix3@1.1.2'];
-export async function installCandidate(root: string) {
+export async function installCandidate(root: string, archives?: string[]) {
   assert.deepEqual(await readdir(root), []);
   const env = {
     PATH: process.env['PATH'],
@@ -19,14 +19,17 @@ export async function installCandidate(root: string) {
   await writeFile(join(root, 'package.json'), JSON.stringify({ private: true, type: 'module' }), {
     flag: 'wx',
   });
-  await exec('npm', ['pack', '--offline', '--ignore-scripts', '--pack-destination', root], {
-    cwd: source,
-    env,
-    timeout: 60000,
-  });
-  const files = (await readdir(root)).filter((file) => file.endsWith('.tgz'));
-  assert.equal(files.length, 1);
-  const archive = join(root, files[0]!);
+  if (!archives) {
+    await exec('npm', ['pack', '--offline', '--ignore-scripts', '--pack-destination', root], {
+      cwd: source,
+      env,
+      timeout: 60000,
+    });
+    const files = (await readdir(root)).filter((file) => file.endsWith('.tgz'));
+    assert.equal(files.length, 1);
+    archives = [join(root, files[0]!)];
+  }
+  const archive = archives[0]!;
   await exec(
     'npm',
     [
@@ -38,7 +41,7 @@ export async function installCandidate(root: string) {
       '--no-fund',
       '--omit=optional',
       '--save-exact',
-      archive,
+      ...archives,
       ...tools,
     ],
     { env, cwd: root, timeout: 180000 },

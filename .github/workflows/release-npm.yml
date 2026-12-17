@@ -25,6 +25,10 @@ on:
       - 'packages/mcp-server/**'
       - 'packages/project-scaffold/**'
       - 'scripts/*npm*.mjs'
+      - 'scripts/release-*'
+      - 'apps/vscode-srijika/**'
+      - 'tests/e2e/release-guides.ts'
+      - 'docs/BACKEND_RELEASE.md'
       - 'package.json'
       - 'pnpm-lock.yaml'
   release:
@@ -130,10 +134,95 @@ jobs:
       - name: Verify Native preview release boundaries
         run: node --test scripts/native-npm-preview.test.mjs
 
+  candidate:
+    name: Verify installed backend and editor distributions
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    outputs:
+      sha256: ${{ steps.manifest.outputs.sha256 }}
+      editor: ${{ steps.editor.outputs.digest }}
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag || '' }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6
+
+      - name: Install Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Match the npm pack and publish versions
+        run: |
+          npm install --global npm@12.0.2
+          test "$(npm --version)" = '12.0.2'
+
+      - name: Install frozen workspace
+        run: pnpm install --frozen-lockfile
+
+      - name: Install browser and editor dependencies
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          command -v xvfb-run
+          command -v dbus-run-session
+          command -v xauth
+          rustc --version
+          cargo --version
+          toolchain=$(rustup show active-toolchain | cut -d' ' -f1)
+          echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
+          go version
+          pg_config --version
+          echo "SRIJIKA_TEST_POSTGRES_BIN=$(pg_config --bindir)" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_DIR=$RUNNER_TEMP/backend-release" >> "$GITHUB_ENV"
+
+      - name: Build the coordinated release
+        run: |
+          pnpm release:build
+          pnpm release:verify
+          pnpm release:pack
+          pnpm --filter @srijika/portal build
+          pnpm --filter srijika-language-support build
+          version=$(node -p "require('./packages/cli/package.json').version")
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Record candidate hashes before installation
+        id: manifest
+        run: echo "sha256=$(sha256sum release-bundles/npm/artifacts.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Run compatibility, permission, graph and migration tests
+        env:
+          SRIJIKA_TEST_GO: '1'
+          SRIJIKA_TEST_RUST: '1'
+        run: |
+          test -x "$SRIJIKA_TEST_POSTGRES_BIN/initdb"
+          pnpm test:orders-compat
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts --maxWorkers=1 test/backend-migrations.test.ts test/backend-target-history.test.ts test/backend-postgres-drift.test.ts test/backend-rust-permissions.test.ts test/backend-go-permissions.test.ts test/backend-impact.test.ts test/backend-impact-rust.test.ts test/backend-impact-go.test.ts test/restaurant-schema.test.ts test/restaurant-impact.test.ts
+
+      - name: Verify both deployment images and the three installed targets
+        env:
+          SRIJIKA_RELEASE_SHA256: ${{ steps.manifest.outputs.sha256 }}
+        run: |
+          pnpm release:consumer images
+          pnpm release:consumer candidate
+
+      - name: Exercise the installed extension in an isolated editor
+        id: editor
+        run: |
+          pnpm --filter srijika-language-support test
+          pnpm release:editor candidate "$RUNNER_TEMP/editor" "$VERSION"
+          digest=$(node -p "require(process.env.RUNNER_TEMP + '/editor/candidate.json').payloadChecksum")
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
   publish:
     name: Publish to npm
     if: github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main')
-    needs: verify
+    needs: [verify, candidate]
     runs-on: ubuntu-latest
     environment: npm-release
     permissions:
@@ -177,9 +266,82 @@ jobs:
       - name: Build and re-verify release artifacts
         run: pnpm --filter @srijika/developer-engine test && pnpm --filter @srijika/cli test && pnpm release:build && pnpm test:mcp:isolated && pnpm release:verify
 
+      - name: Pack the stable archives for comparison with the tested candidate
+        if: ${{ !inputs.native_preview }}
+        run: pnpm release:pack
+
       - name: Publish verified npm packages
         env:
+          SRIJIKA_RELEASE_SHA256: ${{ needs.candidate.outputs.sha256 }}
           SRIJIKA_NATIVE_PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.native_preview }}
           NPM_CONFIG_LOGLEVEL: verbose
           NPM_CONFIG_PROVENANCE: 'true'
         run: pnpm release:publish
+
+  published:
+    name: Check public packages, editor listing and guides
+    needs: [candidate, publish]
+    if: ${{ !inputs.native_preview }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    permissions:
+      contents: read
+    env:
+      SRIJIKA_RELEASE_SHA256: ${{ needs.candidate.outputs.sha256 }}
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6
+
+      - name: Install Node.js
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Match the npm pack and publish versions
+        run: |
+          npm install --global npm@12.0.2
+          test "$(npm --version)" = '12.0.2'
+
+      - name: Install frozen workspace
+        run: pnpm install --frozen-lockfile
+
+      - name: Install browser and editor dependencies
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          command -v xvfb-run
+          command -v dbus-run-session
+          command -v xauth
+          rustc --version
+          cargo --version
+          toolchain=$(rustup show active-toolchain | cut -d' ' -f1)
+          echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
+          go version
+          pg_config --version
+          echo "SRIJIKA_TEST_POSTGRES_BIN=$(pg_config --bindir)" >> "$GITHUB_ENV"
+          echo "CARGO_TARGET_DIR=$RUNNER_TEMP/backend-release" >> "$GITHUB_ENV"
+
+      - name: Build the coordinated release
+        run: |
+          pnpm release:build
+          pnpm release:verify
+          pnpm release:pack
+          pnpm --filter @srijika/portal build
+          pnpm --filter srijika-language-support build
+          version=$(node -p "require('./packages/cli/package.json').version")
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Repeat the consumer checks with downloads from npm
+        run: pnpm release:consumer published
+
+      - name: Compare the public extension and guide content with this release
+        env:
+          SRIJIKA_EDITOR_SHA256: ${{ needs.candidate.outputs.editor }}
+        run: |
+          pnpm release:editor candidate "$RUNNER_TEMP/editor" "$VERSION"
+          pnpm release:editor published "$RUNNER_TEMP/editor" "$VERSION"
+          pnpm release:guides

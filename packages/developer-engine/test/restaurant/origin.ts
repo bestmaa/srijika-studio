@@ -13,7 +13,7 @@ export const pilot = join(repo, 'examples/restaurant-pilot');
 const run = promisify(execFile);
 
 async function panel(work: string) {
-  const cli = join(repo, 'packages/cli/dist/cli.mjs');
+  const cli = process.env['SRIJIKA_RELEASE_CLI'] ?? join(repo, 'packages/cli/dist/cli.mjs');
   const shop = join(work, 'admin-workspace');
   const out = join(work, 'admin-dist');
   const options = {

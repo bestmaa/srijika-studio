@@ -12,7 +12,9 @@ import { chromium, expect, type Browser } from '@playwright/test';
 import type * as Panel from './static-admin-browser.js';
 
 const execute = promisify(execFile);
-const script = resolve(import.meta.dirname, '../../packages/cli/dist/cli.mjs');
+const script =
+  process.env['SRIJIKA_RELEASE_CLI'] ??
+  resolve(import.meta.dirname, '../../packages/cli/dist/cli.mjs');
 const panel = (await import(
   new URL('./static-admin-browser.ts', import.meta.url).href
 )) as typeof Panel;

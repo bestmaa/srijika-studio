@@ -7,12 +7,12 @@ import { createInterface } from 'node:readline';
 import { promisify } from 'node:util';
 
 const exec = promisify(execFile);
-type Target = 'rust' | 'go';
+export type Target = 'rust' | 'go';
 const api = 'apps/api';
 const operation = 'src/features/orders/operations/cancel/';
 const local = { PATH: process.env['PATH'], HOME: process.env['HOME'] };
 
-async function backend(cli: string, cwd: string, ...args: string[]) {
+export async function backend(cli: string, cwd: string, ...args: string[]) {
   const { stdout } = await exec(process.execPath, [cli, 'backend', ...args, '--json'], {
     cwd,
     env: local,
@@ -70,7 +70,7 @@ async function edit(cli: string, cwd: string, target: Target) {
   return async () => assert.equal(await readFile(shipping, 'utf8'), updated);
 }
 
-async function generated(cli: string, cwd: string, target: Target) {
+export async function generated(cli: string, cwd: string, target: Target) {
   const generator = target + '-postgres';
   const args = ['generate', api, '--generator', generator];
   const plan = (await backend(cli, cwd, ...args, '--dry-run')) as {
@@ -93,25 +93,29 @@ async function generated(cli: string, cwd: string, target: Target) {
       assert.equal(createHash('sha256').update(buf).digest('hex'), f.hash);
     }),
   );
-  const types = await readFile(join(out, model), 'utf8');
-  assert(types.includes(target === 'go' ? 'F_grams int32' : 'f_grams: i32'));
+  return readFile(join(out, model), 'utf8');
 }
 
-async function build(cwd: string, target: Target) {
+export async function build(cwd: string, target: Target, release = false) {
   const timeout = 600_000;
   if (target === 'go') {
-    await exec('go', ['build', '-mod=readonly', '-o', 'orders', './apps/api/cmd/orders'], {
-      cwd,
-      timeout,
-      env: {
-        ...process.env,
-        CGO_ENABLED: '1',
-        GOENV: 'off',
-        GOWORK: join(cwd, 'go.work'),
-        GOTOOLCHAIN: 'local',
-        GOCACHE: join(cwd, '.go-cache'),
+    const flags = release ? ['-trimpath', '-ldflags=-s -w'] : [];
+    await exec(
+      'go',
+      ['build', '-mod=readonly', ...flags, '-o', 'orders', './apps/api/cmd/orders'],
+      {
+        cwd,
+        timeout,
+        env: {
+          ...process.env,
+          CGO_ENABLED: '1',
+          GOENV: 'off',
+          GOWORK: join(cwd, 'go.work'),
+          GOTOOLCHAIN: 'local',
+          GOCACHE: join(cwd, '.go-cache'),
+        },
       },
-    });
+    );
     return join(cwd, 'orders');
   }
   await exec(
@@ -119,6 +123,7 @@ async function build(cwd: string, target: Target) {
     [
       'build',
       '--quiet',
+      ...(release ? ['--release'] : []),
       '--locked',
       '--manifest-path',
       'apps/api/Cargo.toml',
@@ -127,7 +132,7 @@ async function build(cwd: string, target: Target) {
     ],
     { cwd, timeout },
   );
-  return join(cwd, 'target/debug/srijika-orders');
+  return join(cwd, 'target', release ? 'release' : 'debug', 'srijika-orders');
 }
 
 const exercise = `import { createClient } from './packages/api-client/client.mjs';
@@ -152,11 +157,16 @@ const replay = await cancel();
 if (data.shipping_cents !== 135 || replay.data.cancel_count !== 1) throw Error('Cancellation');
 console.log(data.status, data.shipping_cents, replay.data.cancel_count);`;
 
-async function run(binary: string, cwd: string) {
-  const key = randomUUID();
-  const child = spawn(binary, ['--port', '0'], {
+export async function withNative(
+  binary: string,
+  cwd: string,
+  args: string[],
+  env: Record<string, string>,
+  check: (origin: string) => Promise<void>,
+) {
+  const child = spawn(binary, ['--port', '0', ...args], {
     cwd,
-    env: { PATH: '', SRIJIKA_EDITOR_TOKEN: key },
+    env: { ...env, PATH: '' },
     stdio: ['ignore', 'pipe', 'ignore'],
   });
   const lines = createInterface({ input: child.stdout });
@@ -181,13 +191,7 @@ async function run(binary: string, cwd: string) {
     });
     await denied.body?.cancel();
     assert.equal(denied.status, 403);
-    const client = exec(process.execPath, ['--input-type=module', '-'], {
-      cwd,
-      env: { PATH: '', SRIJIKA_EDITOR_TOKEN: key, API: url },
-      timeout: 15000,
-    });
-    client.child.stdin?.end(exercise);
-    assert.equal((await client).stdout.trim(), 'cancelled 135 1');
+    await check(url);
   } finally {
     clearTimeout(limit);
     lines.close();
@@ -198,6 +202,19 @@ async function run(binary: string, cwd: string) {
   }
   assert.equal(await ended, 0);
   assert(!(await readdir(join(cwd, api, '.srijika/local-db'))).includes('owner.lock'));
+}
+
+async function run(binary: string, cwd: string) {
+  const key = randomUUID();
+  await withNative(binary, cwd, [], { SRIJIKA_EDITOR_TOKEN: key }, async (url) => {
+    const client = exec(process.execPath, ['--input-type=module', '-'], {
+      cwd,
+      env: { PATH: '', SRIJIKA_EDITOR_TOKEN: key, API: url },
+      timeout: 15000,
+    });
+    client.child.stdin?.end(exercise);
+    assert.equal((await client).stdout.trim(), 'cancelled 135 1');
+  });
 }
 
 export async function verifyNative(cli: string, work: string): Promise<void> {
@@ -235,7 +252,8 @@ export async function verifyNative(cli: string, work: string): Promise<void> {
       apps: [],
     });
     const unchanged = await edit(cli, cwd, target);
-    await generated(cli, cwd, target);
+    const types = await generated(cli, cwd, target);
+    assert(types.includes(target === 'go' ? 'F_grams int32' : 'f_grams: i32'));
     await unchanged();
     const migration = (await backend(cli, cwd, 'migrate', 'plan', api, '--target', target)) as {
       id: string;

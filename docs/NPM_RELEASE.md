@@ -1,5 +1,7 @@
 # npm and GitHub automatic release
 
+For coordinated backend changes, follow the [release checks and recovery procedure](BACKEND_RELEASE.md) before publishing. Use the same checkout, CLI, VSIX and website build for every check.
+
 Srijika prepares four public packages in dependency order:
 
 1. `@srijika/cli`
@@ -28,6 +30,7 @@ scope. Log in locally with 2FA, verify `npm whoami`, then run the release checks
 ```bash
 pnpm release:build
 pnpm release:verify
+pnpm release:pack
 ```
 
 Configure **Trusted Publisher → GitHub Actions** on each npm package's
@@ -83,13 +86,11 @@ pnpm release:version 0.11.0
 pnpm install --lockfile-only
 pnpm release:build
 pnpm release:verify
+pnpm release:pack
 ```
 
 Merge that change, create tag `v0.11.0`, and publish a GitHub Release from the tag.
-The workflow verifies the tag against all four package versions, runs the complete
-quality gate, builds exact tarballs, skips versions already present after a partial
-retry, and publishes with npm Trusted Publishing and provenance from this public
-repository.
+The workflow verifies the tag against all four package versions and installs the packaged candidate in a clean directory. It compares the rebuilt archives with the recorded digest and publishes those tarballs using npm Trusted Publishing with provenance. A retry checks any existing version against its expected integrity. The final read-only job checks public npm downloads, the Marketplace and live guides.
 
 The workflow can also be run manually with **Publish** disabled. That is a safe
 release dry run and never writes to npm.
