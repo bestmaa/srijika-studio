@@ -1,13 +1,13 @@
-import { execFile, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { cp, mkdir, readFile } from 'node:fs/promises';
 import { createConnection } from 'node:net';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { promisify } from 'node:util';
 import { expect, vi } from 'vitest';
 import { inspectBackendArchitecture } from '../src/backend/architecture-only.js';
+import { tools } from './go-tools.js';
 import type { Host } from './rust-http.js';
 
 const source = fileURLToPath(new URL('../../../examples/', import.meta.url));
@@ -24,41 +24,6 @@ export async function checkHosts() {
       expect(report.files.some((file) => file.path.startsWith('cmd/'))).toBe(true);
     }),
   );
-}
-
-function tools(work: string) {
-  const keep = [
-    'HOME',
-    'USERPROFILE',
-    'PATH',
-    'SYSTEMROOT',
-    'TMP',
-    'TEMP',
-    'GOROOT',
-    'GOCACHE',
-    'GOMODCACHE',
-    'LOCALAPPDATA',
-  ];
-  const env = {
-    ...Object.fromEntries(keep.map((key) => [key, process.env[key]])),
-    GOENV: 'off',
-    GOTOOLCHAIN: 'local',
-    CGO_ENABLED: '0',
-    GOWORK: join(work, 'go.work'),
-    GOPROXY: 'off',
-    GOSUMDB: 'sum.golang.org',
-  };
-  const go = (args: string[], cwd = work, overrides: Record<string, string> = {}) =>
-    promisify(execFile)('go', args, { cwd, env: { ...env, ...overrides }, timeout: 180_000 });
-  const format = async (name: string) => {
-    const { stdout } = await promisify(execFile)('gofmt', ['-l', name], {
-      cwd: work,
-      env,
-      timeout: 15_000,
-    });
-    expect(stdout).toBe('');
-  };
-  return { go, format, env };
 }
 
 export async function buildHosts(work: string) {

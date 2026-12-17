@@ -1,4 +1,4 @@
-package server
+package listener
 
 import (
 	"context"
@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-func serve(handler http.Handler, port int, deadline time.Duration) error {
+func Serve(handler http.Handler, port int, deadline time.Duration) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	listener, err := net.Listen("tcp4", "127.0.0.1:"+strconv.Itoa(port))

@@ -6,10 +6,10 @@ import { actionType } from './go-models.js';
 const quote = (s: string) => JSON.stringify(s);
 type Registration = NonNullable<BindingPlan['registration']>;
 
-function importsFor(module: string, bindings: BindingPlan) {
+export function importsFor(module: string, bindings: BindingPlan, allowAliases = false) {
   const registration = bindings.registration;
   if (bindings.target !== 'go' || !registration) throw new Error('Supply named Go bindings.');
-  if (bindings.routes.some((r) => r.access !== 'managed' || !r.canonical))
+  if (!allowAliases && bindings.routes.some((r) => r.access !== 'managed' || !r.canonical))
     throw new Error('The Go service supports canonical managed routes only.');
   const packages = new Map<string, string>();
   function hook(group: keyof Registration, key: string) {

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "routes": [
+    {
+      "access": "managed",
+      "method": "GET",
+      "path": "/api/tickets/:id",
+      "operation": "orders.read"
+    }
+  ],
+  "targets": {
+    "go": {
+      "providers": {
+        "authenticate": {
+          "file": "src/shared/access/access.go",
+          "symbol": "Identify"
+        }
+      },
+      "policies": {
+        "reader": {
+          "file": "src/shared/access/policy.go",
+          "symbol": "Reader"
+        },
+        "editor": {
+          "file": "src/shared/access/policy.go",
+          "symbol": "Editor"
+        }
+      },
+      "actions": {
+        "orders.cancel": {
+          "file": "src/features/orders/operations/cancel/cancel.go",
+          "symbol": "Cancel"
+        }
+      }
+    }
+  }
+}

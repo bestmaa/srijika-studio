@@ -2,7 +2,7 @@
 
 Start with the [standard server](../examples/go-http/README.md). It builds offline with Go 1.22 or newer once the [Go service](BACKEND_GO_SERVICE.md) is generated. Then [switch to Chi](../examples/go-chi/README.md) in the same workspace. Only the Chi module imports the third-party router. Keep the same resource, Go bindings and [generated client](BACKEND_PUBLIC_API.md). Change the client's base URL to the listener's address.
 
-These source examples run on loopback. Each process starts with an empty in-memory store and recognizes `Bearer demo`. Replace the demo identity and repository before using real data. For a host with custom SQL actions, see [PostgreSQL from Go](BACKEND_GO_POSTGRES.md).
+These source examples run on loopback. Each process starts with an empty in-memory store and recognizes `Bearer demo`. Replace the demo identity and repository before using real data. For a host that uses the adapter with persistent data, see [Go Orders on PostgreSQL](BACKEND_GO_OPERATIONS.md).
 
 ## Mount in an existing server
 

@@ -3,6 +3,7 @@ import { goContract, goHost } from './go-host.js';
 import { goInvoke } from './go-invoke.js';
 import { goModels } from './go-models.js';
 import { goModule } from './go-module.js';
+import { goRequest } from './go-request.js';
 import { goRuntimeFiles } from './go-runtime.js';
 import type { BackendGenerator } from './generation-model.js';
 
@@ -25,6 +26,7 @@ export const goGenerator: BackendGenerator = {
     return [
       { path: 'go.mod', content: goModule(source), sources },
       { path: 'model/contract.go', content: goContract, sources },
+      { path: 'model/request.go', content: goRequest, sources },
       { path: 'model/models.go', content: goModels(ir), sources: [...fields, ...operations] },
       { path: 'bindings.go', content, sources: [...sources, ...operations, ...fields] },
       { path: 'invoke.go', content: goInvoke, sources: operations },
