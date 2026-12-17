@@ -1,12 +1,20 @@
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, open, rename, rm, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import { databaseDriver, openBackendDatabase, type SqlConnection } from './database.js';
 import { planSqlite } from './sqlite-plan.js';
 import { sqliteTable } from './sqlite.js';
-import { inspectBackend } from './compiler.js';
-import { databaseSchema, planDatabase, type DatabaseSchema } from './postgres-plan.js';
+import type { BackendTarget } from './binding-plan.js';
+import { inspectBackendIR } from './ir.js';
+import { assertPostgresSchema } from './postgres-drift.js';
+import { checkReview, HistoryError, recordedHistory, reviewPending } from './postgres-history.js';
+import {
+  databaseSchema,
+  planDatabase,
+  sameDatabaseSchema,
+  type DatabaseSchema,
+} from './postgres-plan.js';
 
 export interface Migration {
   id: string;
@@ -50,18 +58,44 @@ export async function readMigrations(root: string): Promise<Migration[]> {
   return migrations;
 }
 
-export async function planBackendMigration(
-  root: string,
-  options: { rename?: string; dryRun?: boolean } = {},
-) {
-  const result = await inspectBackend(root);
-  if (!result.model)
-    throw new Error(
-      result.diagnostics.map((d) => d.file + ':' + d.line + ' ' + d.message).join('\n'),
-    );
+interface MigrationOptions {
+  rename?: string;
+  dryRun?: boolean;
+  target?: BackendTarget;
+}
+
+async function compiledSchema(root: string, target: BackendTarget = 'typescript') {
+  const { ir, diagnostics } = await inspectBackendIR(root, target);
+  if (!ir)
+    throw new Error(diagnostics.map((d) => d.file + ':' + d.line + ' ' + d.message).join('\n'));
+  return databaseSchema(ir);
+}
+
+export async function planBackendMigration(root: string, options: MigrationOptions = {}) {
   const fs = await SrijikaProjectFileSystem.open(root);
+  if (options.dryRun) return prepareMigration(fs, options);
+  const path = fs.resolve('.srijika-migration-plan.lock');
+  const lock = await open(path, 'wx', 0o600).catch((error: unknown) => {
+    if (error instanceof Error && 'code' in error && error.code === 'EEXIST')
+      throw new Error(
+        'Migration planner is locked. Check .srijika-migration-plan.lock before retrying.',
+      );
+    throw error;
+  });
+  try {
+    await lock.writeFile(String(process.pid) + '\n');
+    return await prepareMigration(fs, options);
+  } finally {
+    const owner = await lock.stat();
+    await lock.close();
+    const live = await fs.inspectRegularFile(path);
+    if (owner.ino === live.ino && owner.dev === live.dev) await unlink(path);
+  }
+}
+
+async function prepareMigration(fs: SrijikaProjectFileSystem, options: MigrationOptions) {
+  const schema = await compiledSchema(fs.root, options.target);
   const migrations = await readMigrations(fs.root);
-  const schema = databaseSchema(result.model);
   const previous = migrations.at(-1)?.schema ?? {};
   const { sql, warnings } = planDatabase(previous, schema, options.rename);
   const sqlite = (await databaseDriver(fs.root)) === 'sqlite';
@@ -99,16 +133,85 @@ export async function planBackendMigration(
   };
 }
 
+export async function verifyBackendRuntime(
+  root: string,
+  target: BackendTarget = 'typescript',
+  connectionString?: string,
+) {
+  return verifyRuntimeSchema(root, await compiledSchema(root, target), connectionString);
+}
+
+export async function verifyRuntimeSchema(
+  root: string,
+  schema: DatabaseSchema,
+  connectionString?: string,
+) {
+  if (!connectionString && (await databaseDriver(root)) !== 'postgres')
+    throw new Error('Runtime migration verification requires PostgreSQL.');
+  const migrations = await readMigrations(root);
+  if (!sameDatabaseSchema(migrations.at(-1)?.schema ?? {}, schema))
+    throw new HistoryError(
+      'Schema drift against the last migration. Plan the current declarations before serving.',
+    );
+  const db = await openBackendDatabase(root, 'runtime', connectionString);
+  try {
+    await db.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+    const recorded = await recordedHistory(db, migrations);
+    if (recorded.length !== migrations.length)
+      throw new HistoryError(
+        'Unapplied migrations: ' +
+          migrations
+            .slice(recorded.length)
+            .map((m) => m.id)
+            .join(', ') +
+          '.',
+      );
+    await assertPostgresSchema(db, schema);
+    await db.query('COMMIT');
+    return { verified: true, applied: recorded.map((m) => m.id) };
+  } catch (error) {
+    await db.query('ROLLBACK').catch(() => undefined);
+    if (error instanceof HistoryError || isDrift(error)) throw error;
+    throw runtimeFailure(error);
+  } finally {
+    await db.close();
+  }
+}
+
+function runtimeFailure(error: unknown) {
+  return new Error(
+    'Runtime verification failed' +
+      databaseCode(error) +
+      '. Check DATABASE_URL and read access to srijika_meta.migrations and srijika_data.',
+  );
+}
+
+function isDrift(error: unknown) {
+  return error instanceof Error && error.message.startsWith('Schema drift at ');
+}
+
+interface MigrationStatus {
+  applied: string[];
+  pending: string[];
+  reviewId?: string;
+}
+
 export async function runBackendMigrations(
   root: string,
   mode: 'inspect' | 'apply',
   connectionString?: string,
-) {
+  options: { review?: string } = {},
+): Promise<MigrationStatus> {
+  const postgres = !!connectionString || (await databaseDriver(root)) === 'postgres';
+  if (options.review !== undefined && (!postgres || mode !== 'apply'))
+    throw new Error('Use --review only for PostgreSQL apply.');
   const migrations = await readMigrations(root);
   const client = await openBackendDatabase(root, 'migration', connectionString);
   try {
     if (client.dialect === 'sqlite') return await runSqliteMigrations(client, mode, migrations);
-    await client.query('BEGIN');
+    await client.query(
+      mode === 'inspect' && postgres ? 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY' : 'BEGIN',
+    );
     if (mode === 'apply') {
       await client.query("SELECT pg_advisory_xact_lock(hashtext('srijika.backend.migrations'))");
       await client.query('CREATE SCHEMA IF NOT EXISTS srijika_data');
@@ -117,22 +220,12 @@ export async function runBackendMigrations(
         'CREATE TABLE IF NOT EXISTS srijika_meta.migrations (id text PRIMARY KEY, checksum text NOT NULL)',
       );
     }
-    const exists = await client.query<{ name: string | null }>(
-      "SELECT to_regclass('srijika_meta.migrations')::text AS name",
-    );
-    const recorded = exists.rows[0]?.name
-      ? (
-          await client.query<{ id: string; checksum: string }>(
-            'SELECT id, checksum FROM srijika_meta.migrations ORDER BY id',
-          )
-        ).rows
-      : [];
-    for (const [index, row] of recorded.entries()) {
-      if (migrations[index]?.id !== row.id || migrations[index]?.checksum !== row.checksum)
-        throw new Error('Migration history conflict at ' + row.id + '.');
-    }
+    const recorded = await recordedHistory(client, migrations);
     const pending = migrations.slice(recorded.length);
-    if (mode === 'apply')
+    const reviewId = postgres ? reviewPending(migrations, recorded.length) : undefined;
+    if (postgres) await assertPostgresSchema(client, migrations[recorded.length - 1]?.schema ?? {});
+    if (mode === 'apply') {
+      if (postgres) checkReview(migrations, reviewId, options.review);
       for (const migration of pending) {
         await client.script(migration.sql);
         await client.query('INSERT INTO srijika_meta.migrations (id, checksum) VALUES ($1,$2)', [
@@ -140,15 +233,18 @@ export async function runBackendMigrations(
           migration.checksum,
         ]);
       }
+      if (postgres && pending.length)
+        await assertPostgresSchema(client, migrations.at(-1)?.schema ?? {});
+    }
     await client.query('COMMIT');
     return {
+      ...(mode === 'inspect' && reviewId && { reviewId }),
       applied: (mode === 'apply' ? migrations : recorded).map((m) => m.id),
       pending: mode === 'inspect' ? pending.map((m) => m.id) : [],
     };
   } catch (error) {
     await client.query('ROLLBACK').catch(() => undefined);
-    if (error instanceof Error && error.message.startsWith('Migration history conflict at '))
-      throw error;
+    if (error instanceof HistoryError || isDrift(error)) throw error;
     if (error instanceof SqliteMigrationError) throw error;
     throw migrationFailure(error, client.dialect);
   } finally {
@@ -157,18 +253,20 @@ export async function runBackendMigrations(
 }
 
 // Database errors can include row values and connection details. Only expose SQLSTATE.
-function migrationFailure(error: unknown, dialect?: SqlConnection['dialect']): Error {
-  const code =
-    error instanceof Error &&
+function databaseCode(error: unknown) {
+  return error instanceof Error &&
     'code' in error &&
     typeof error.code === 'string' &&
     /^[A-Z0-9]{5}$/u.test(error.code)
-      ? ' (' + error.code + ')'
-      : '';
+    ? ' (' + error.code + ')'
+    : '';
+}
+
+function migrationFailure(error: unknown, dialect?: SqlConnection['dialect']): Error {
   return new Error(
     (dialect === 'sqlite' ? 'SQLite' : 'PostgreSQL') +
       ' migration failed' +
-      code +
+      databaseCode(error) +
       '. Review the unapplied SQL and database constraints.',
   );
 }

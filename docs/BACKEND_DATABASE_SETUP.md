@@ -27,6 +27,8 @@ Resource types map to SQLite STRICT tables. The service converts booleans and ti
 
 ## Start directly on PostgreSQL
 
+For a source build, see [shared PostgreSQL migrations](BACKEND_POSTGRES.md) before deploying an existing project or changing targets. The new `migrate verify`, `--target` and `--review` options require that build. The commands below use the published CLI for a new database.
+
 Create a database in your hosting dashboard and copy its PostgreSQL connection URL, including any TLS options. For a self-managed server, a role with `CREATEDB` can run `createdb -h localhost -U shop_owner -W shop`. The database and login must already exist when the CLI connects.
 
 The Bash commands below use one database-owner login for setup and runtime. Replace the URL with your own. Keep it in the shell or deployment environment and out of Git. Run these commands from the directory that will contain the new `shop` workspace.
@@ -76,7 +78,9 @@ GRANT SELECT, INSERT, DELETE ON TABLE
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE srijika_data.recoverykeys TO shop_app;
 ```
 
-When you enable delete, add the corresponding `DELETE` privilege. Grant access to new tables as you introduce them. Keep migration credentials in the migration job. The running API uses its application login.
+When you enable delete, add the corresponding `DELETE` privilege. Grant access to new tables as you introduce them. Keep migration credentials in the migration job. The running API uses its application login. Give it read access to the history table without permission to change migration records or create schema objects.
+
+After applying grants, run the source build's [read-only verification](BACKEND_POSTGRES.md#verify-before-serving) with the application login before serving. An empty local plan only describes the files. Check the server for pending versions using `backend migrate inspect` in the migration job.
 
 ## Start locally with PGlite
 

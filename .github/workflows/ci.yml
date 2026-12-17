@@ -59,7 +59,7 @@ jobs:
           test -x "$SRIJIKA_TEST_POSTGRES_BIN/initdb"
           pnpm test:orders-compat
           pnpm cli:build
-          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-reference.test.ts test/local-database.test.ts test/backend-migrations.test.ts test/modules.test.ts
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-reference.test.ts test/local-database.test.ts test/backend-migrations.test.ts test/backend-target-history.test.ts test/backend-postgres-drift.test.ts test/modules.test.ts
 
       - name: Verify the public backend adapter in a standalone package
         run: pnpm --filter @srijika/cli exec node --experimental-strip-types test/adapter-external.mts

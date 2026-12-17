@@ -82,7 +82,10 @@ it.skipIf(!bin)(
         sql.replace('ALTER COLUMN "qty" SET NOT NULL', 'ALTER COLUMN "qty" SET DEFAULT 1').trim() +
           '\nUPDATE srijika_data.orders SET qty=1;\nALTER TABLE srijika_data.orders ALTER COLUMN qty SET NOT NULL;\n',
       );
-      await runBackendMigrations(root, 'apply', url);
+      const { reviewId } = await runBackendMigrations(root, 'inspect', url);
+      if (!reviewId) throw new Error('Expected a review of the hand-edited backfill.');
+      await expect(runBackendMigrations(root, 'apply', url)).rejects.toThrow(/review/i);
+      await runBackendMigrations(root, 'apply', url, { review: reviewId });
       expect((await planBackendMigration(root)).id).toBeNull();
       await appendFile(last, '-- changed\n');
       await expect(runBackendMigrations(root, 'apply', url)).rejects.toThrow('history conflict');
