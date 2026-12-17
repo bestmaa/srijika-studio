@@ -5,7 +5,7 @@ from math import isfinite
 import re
 from typing import cast
 
-from ._types import Failure, Field, Route, Row
+from ._types import Failure, Field, Route, Row, Scope
 
 _UUID = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
 _INSTANT = re.compile(
@@ -93,7 +93,15 @@ def preview(value: object) -> Row | None:
     return as_row(cast(dict[object, object], value)) if type(value) is dict else None
 
 
-def prepare(route: Route, body: object) -> Row:
+class InvalidInput(Failure):
+    """Only use fixed text and declared field identifiers. Never include a request value."""
+
+    def __init__(self, message: str, status: int = 400) -> None:
+        super().__init__(status)
+        self.message = message
+
+
+def prepare(route: Route, body: object, scope: Scope) -> Row:
     if route.method not in ("POST", "PATCH"):
         if body is not None:
             raise Failure(400)
@@ -103,19 +111,34 @@ def prepare(route: Route, body: object) -> Row:
     values = as_row(body)
     fields = route.inputs if route.action else route.fields
     update = route.operation == "update"
-    if fields is None or (update and not values):
+    if fields is None:
         raise Failure(400)
+    if update and not values:
+        raise InvalidInput("Provide at least one writable field.")
     for name, value in values.items():
         field = fields.get(name)
-        if field is None or (
-            not route.action and (field.primary or field.private or not field.writable)
+        if field is None:
+            raise InvalidInput("Unknown field.")
+        if not route.action and (
+            field.primary or field.private or not field.writable
+            or (scope.writable is not None and name not in scope.writable)
         ):
-            raise Failure(400)
-        values[name] = scalar(field, value)
+            raise InvalidInput(f"Field cannot be written: {name}")
+        try:
+            values[name] = scalar(field, value)
+        except Failure:
+            raise InvalidInput(f"Invalid value for {name}.") from None
+    if route.operation == "create":
+        for name, expected in scope.where.items():
+            if name in values and values[name] != expected:
+                raise InvalidInput("Record outside policy scope.", 403)
+            values[name] = expected
     if not update:
         for name, field in fields.items():
             if field.required and not field.primary and name not in values:
-                raise Failure(400)
+                if field.private or (not route.action and scope.writable is not None and name not in scope.writable):
+                    raise Failure(400)
+                raise InvalidInput(f"Required field: {name}")
     return values
 
 
@@ -129,6 +152,9 @@ def checked(route: Route, key: str, value: object) -> Row:
         raise Failure(500) from None
 
 
-def project(route: Route, row: Row) -> Row:
-    return {key: row[key] for key, field in route.fields.items() if not field.private}
+def project(route: Route, row: Row, scope: Scope) -> Row:
+    return {
+        key: row[key] for key, field in route.fields.items()
+        if not field.private and (scope.readable is None or key in scope.readable)
+    }
 `;

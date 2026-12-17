@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "targets": {
+    "python": {
+      "providers": {
+        "authenticate": {
+          "file": "src/shared/access/access.py",
+          "symbol": "authenticate"
+        }
+      },
+      "policies": {
+        "reader": {
+          "file": "src/shared/access/access.py",
+          "symbol": "reader"
+        },
+        "editor": {
+          "file": "src/shared/access/access.py",
+          "symbol": "editor"
+        }
+      },
+      "actions": {
+        "orders.cancel": {
+          "file": "src/features/orders/operations/cancel/cancel.py",
+          "symbol": "cancel"
+        }
+      }
+    }
+  }
+}

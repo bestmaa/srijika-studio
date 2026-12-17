@@ -17,11 +17,16 @@ _ERRORS = {
     413: "Request too large.",
     415: "Expected application/json.",
     500: "Internal error.",
+    502: "Gateway worker stopped.",
     503: "Service busy.",
     504: "Request cancelled.",
 }
 _OTHER = {
-    400: ("Invalid pagination.", "Invalid query parameters.", "Unknown query field."),
+    400: (
+        "Invalid pagination.", "Invalid query parameters.", "Unknown query field.",
+        "Unsupported query field.", "Provide at least one writable field.", "Unknown field.",
+    ),
+    403: ("Record outside policy scope.",),
     404: ("Record not found.",),
 }
 _SINGLE = {
@@ -148,8 +153,14 @@ def _safe(reply: Reply) -> Reply:
     body = reply.body
     if type(body) is dict:
         error = cast(dict[object, object], body).get("error")
-        if type(error) is str and error in _OTHER.get(reply.status, ()):
-            return Reply(reply.status, {"error": error})
+        if type(error) is str:
+            if error in _OTHER.get(reply.status, ()):
+                return Reply(reply.status, {"error": error})
+            if reply.status == 400 and re.fullmatch(
+                r"(?:Invalid value for [a-z][a-z0-9_]*\.|(?:Required field|Field cannot be written): [a-z][a-z0-9_]*)",
+                error,
+            ):
+                return Reply(400, {"error": error})
     return failure(reply.status)
 
 
