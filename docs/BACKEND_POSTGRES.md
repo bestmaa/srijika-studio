@@ -6,6 +6,8 @@ This guide uses the repository build. The published CLI 0.11.0 predates target s
 
 For tables managed by another application, start with [read-only discovery and reviewed mapping](BACKEND_DISCOVERY.md). Their history stays with the original owner.
 
+For connection pooling and custom actions in a Rust host, see [Rust PostgreSQL storage](BACKEND_RUST_POSTGRES.md).
+
 ## Check a target switch
 
 Start at the repository root with [dependencies installed](DEVELOPMENT.md). Set `api` to the API directory containing `src/features` and its migration history. These examples use an existing PostgreSQL project with TypeScript and Rust bindings. Choose a configured target from `typescript` (the default), `rust`, `go` or `python`.

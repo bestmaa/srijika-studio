@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "cfg": ["unix", "feature=postgres"],
+  "edges": [
+    { "file": "src/codec/cell.rs", "line": 8, "targets": [] },
+    { "file": "src/codec/null.rs", "line": 18, "targets": [] }
+  ]
+}

@@ -68,6 +68,8 @@ Deploy the resulting `$work/build/release/srijika-service` for a matching operat
 
 For a network listener, use the [Axum and Hyper hosts](BACKEND_RUST_HTTP.md) with the same generated package.
 
+For transaction-scoped SQL in a custom Rust host, see [PostgreSQL storage](BACKEND_RUST_POSTGRES.md).
+
 For another transport, construct a `Request`, call `Service::new(Memory::default())` once and reuse the service's `dispatch(request)` method to obtain a `Reply`. Keep the transport and the `Repository` implementation separate from business logic. A repository transaction must isolate changes and commit them only when the operation succeeds. Replace the fixed demo authentication and in-memory repository before handling real users or persistent data.
 
 This generator requires explicit Rust bindings and canonical managed routes. It rejects route aliases, external routes, gateways, resource references, non-primary unique constraints and required fields without a writable value on create. The service supplies the UUID primary key.
