@@ -59,6 +59,8 @@ export function createDispatcher(
 ) {
   const special = protectedRoutes(root, model, bindings, service);
   const sessions = !!bindings.sessionActor;
+  // Node forwards aborts through weak references. Retain both requests until dispatch settles.
+  const pending = new Set<Request[]>();
   return async (request: Request, signal: AbortSignal) => {
     const url = new URL(request.url);
     const reserved =
@@ -66,6 +68,8 @@ export function createDispatcher(
     const headers = sessions || reserved ? { 'cache-control': 'private, no-store' } : new Headers();
     const failure = (status: number, error: string) =>
       Response.json({ error }, { status, headers });
+    const requests = [request];
+    pending.add(requests);
     try {
       signal.throwIfAborted();
       if (Number(request.headers.get('content-length')) > limit)
@@ -79,6 +83,7 @@ export function createDispatcher(
         signal,
         ...(body && { body }),
       });
+      requests.push(message);
       if (reserved) return (await special(message, url)) ?? failure(404, 'Unknown operation.');
       const found = match(routes, request.method, url.pathname);
       if (!found) return failure(404, 'Unknown operation.');
@@ -130,6 +135,8 @@ export function createDispatcher(
       if (error instanceof OperationError) return failure(error.status, error.message);
       if (error instanceof URIError) return failure(400, 'Invalid record identifier.');
       return failure(500, 'Operation failed.');
+    } finally {
+      pending.delete(requests);
     }
   };
 }
