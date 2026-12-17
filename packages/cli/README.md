@@ -14,6 +14,8 @@ Run `srijika backend check [directory] --architecture-only [--json]` to check Ja
 
 Add `--target rust` for [Rust modules, Cargo aliases and macro dependencies](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_RUST_ARCHITECTURE.md) or `--target go` for [Go packages and workspaces](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_GO_ARCHITECTURE.md).
 
+See the [Python support matrix and host switch](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PYTHON_PATHS.md) for plain projects, SQLite, managed APIs and a separate worker. WSGI works with Python 3.11+ and its standard library. ASGI needs an async server. Only the FastAPI example needs FastAPI.
+
 For an existing Python service, run `srijika backend check ./service --architecture-only --target python` with a build that includes the Python analyzer. [Check public imports and split long functions](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PYTHON_ARCHITECTURE.md) without installing the application dependencies. Use [the separate type check](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PYTHON_TYPES.md) for annotations, optional fields and custom bindings. With a CLI build that offers `--generator python`, [generate a Python service](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PYTHON_SERVICE.md) and call it directly.
 
 ## Choose a backend
@@ -42,7 +44,7 @@ Run `srijika add --list --json` to inspect dependencies and support for TypeScri
 
 ### Serve a static admin
 
-For a starter with built-in accounts, run `srijika backend admin build shop --out admin-dist --mount /ops/desk --brand "Test Kitchen"`. Point `SRIJIKA_ADMIN_DIST` on the API at the absolute output directory and restart the service. The [static admin guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_STATIC_ADMIN.md) covers TypeScript, Go, Rust, same-origin hosting and disabling the panel.
+For a starter with built-in accounts, run `srijika backend admin build shop --out admin-dist --mount /ops/desk --brand "Test Kitchen"`. Point `SRIJIKA_ADMIN_DIST` on the API at the absolute output directory and restart the service. The [static admin guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_STATIC_ADMIN.md) covers TypeScript, Go, Rust, Python, same-origin hosting and disabling the panel.
 
 ### Run background jobs
 

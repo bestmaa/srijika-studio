@@ -5,15 +5,16 @@ description: Create an API, set up the first owner, grant roles access by method
 
 ## Choose a backend
 
-TypeScript and Hono remain the default for projects upgrading from 0.11.0. CLI 0.12.0 adds Rust and Go. [Install the packed CLI](/reference/backend_paths/#install-the-candidate) for pre-release testing or [use the exact npm package after publication](/reference/backend_paths/#install-from-npm-after-publication). Python project creation is planned. For an existing service, [check Python sources offline](/reference/backend_python_architecture/) with a build that includes the Python analyzer. For type-safe provider bindings, [run the optional strict Python check](/reference/backend_python_types/).
+TypeScript and Hono remain the default for projects upgrading from 0.11.0. CLI 0.12.0 adds Rust and Go. [Install the packed CLI](/reference/backend_paths/#install-the-candidate) for pre-release testing or [use the exact npm package after publication](/reference/backend_paths/#install-from-npm-after-publication). [Python workspaces](/docs/python/) support WSGI, ASGI and custom hosts. Start with the [installed client walkthrough](/reference/backend_python_paths/) to change hosts without editing business logic.
 
-| Target     | HTTP starter    | Local development | Production API    |
-| ---------- | --------------- | ----------------- | ----------------- |
-| TypeScript | Hono            | SQLite or PGlite  | Node.js           |
-| Rust       | Axum with Tokio | SQLite            | Native executable |
-| Go         | `net/http`      | SQLite            | Native executable |
+| Target     | HTTP starter      | Local development | Production API    |
+| ---------- | ----------------- | ----------------- | ----------------- |
+| TypeScript | Hono              | SQLite or PGlite  | Node.js           |
+| Rust       | Axum with Tokio   | SQLite            | Native executable |
+| Go         | `net/http`        | SQLite            | Native executable |
+| Python     | ASGI with Uvicorn | SQLite            | Python 3.11+      |
 
-All three can use PostgreSQL. Node.js runs the CLI. Once compiled, Go and Rust can serve a [static admin](/reference/backend_static_admin/) without Node.js. A separate Next.js dashboard needs its own runtime. Start with [ownership checks for your library](/reference/backend_framework_choice/), a [managed API with a first owner](/reference/backend_paths/#managed-quickstart) or a [hybrid service with a custom action](/reference/backend_native_quickstart/). For a project already using Srijika, [rehearse the upgrade](/reference/backend_upgrade/) on a copy.
+All four can use PostgreSQL. Node.js runs the CLI. Go, Rust and Python can serve a [static admin](/reference/backend_static_admin/) without Node.js. A separate Next.js dashboard needs its own runtime. Start with [ownership checks for your library](/reference/backend_framework_choice/), a [managed API with a first owner](/reference/backend_paths/#managed-quickstart) or a [hybrid service with a custom action](/reference/backend_native_quickstart/). For a project already using Srijika, [rehearse the upgrade](/reference/backend_upgrade/) on a copy.
 
 ## Choose where your data lives
 

@@ -44,6 +44,7 @@ export default defineConfig({
             { label: 'Getting started', slug: 'docs/getting-started' },
             { label: 'Studio bridge and MCP', slug: 'docs/studio-bridge' },
             { label: 'Backend and databases', slug: 'docs/backend' },
+            { label: 'Python backends', slug: 'docs/python' },
             { label: 'Review database setup', slug: 'docs/backend-setup' },
             { label: 'Typed API clients', slug: 'docs/typed-consumers' },
             { label: 'Service modules', slug: 'docs/modules' },

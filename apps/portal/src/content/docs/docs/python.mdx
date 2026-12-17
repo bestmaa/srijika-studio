@@ -1,0 +1,55 @@
+---
+title: Python backends
+description: Check an existing package, generate an API, run a worker or switch HTTP hosts without rewriting business logic or the frontend.
+---
+
+Start with the [Python decision table and tested commands](/reference/backend_python_paths/). For these examples, install a [packed CLI](/reference/backend_paths/#install-the-candidate) that lists Python in `backend workspace options`. Keep the same Bash shell with `cli` and `work` set. TypeScript with Hono remains the default when you omit the target.
+
+## Keep your application
+
+Replace `./service` with the folder containing your Python project.
+
+```sh
+node "$cli" backend \
+  check ./service \
+  --target python \
+  --architecture-only
+```
+
+The checker reads source and reports ownership, private imports and the 28-line limit. You can use any library. It will not import the application or open a connection. Add [strict typing](/reference/backend_python_types/) when you want signature checks. Trace a change in [VS Code](/reference/backend_python_editor/), the [CLI](/reference/backend_python_impact/) or [MCP](/reference/backend_python_mcp/).
+
+## Choose how to run an API
+
+| Your application                                                     | Start here                                                                                                    |
+| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Python package, service or worker                                    | [Check the existing layout](/reference/backend_python_architecture/)                                          |
+| Local HTTP API with no framework packages                            | [Start WSGI on SQLite](/reference/backend_python_paths/#start-orders-without-fastapi)                         |
+| Async service                                                        | [ASGI with Uvicorn](/reference/backend_python_asgi/)                                                          |
+| Existing FastAPI host                                                | [Try the optional FastAPI mount](/reference/backend_python_paths/#switch-http-hosts-without-rewriting-orders) |
+| A router, dependency injection library or other host you already use | [Implement and test a custom adapter](/reference/backend_python_adapters/)                                    |
+| A separate Python process called by another backend                  | [Use a typed gateway](/reference/backend_python_gateways/)                                                    |
+
+The [Orders walkthrough](/reference/backend_python_paths/) changes the listener from WSGI to ASGI and then to FastAPI. The same client loads the same SQLite record at each step. Only the last environment needs FastAPI.
+
+## Start with an owner
+
+For a new application, preview an API with a cancellation action and a separate admin folder.
+
+```sh
+node "$cli" backend \
+  workspace create \
+  "$work/cafe" \
+  --target python \
+  --mode hybrid \
+  --adapter wsgi \
+  --database sqlite \
+  --apps admin --dry-run
+```
+
+Review the plan. Continue with [workspace setup and migration](/reference/backend_python_workspace/), then [create the owner](/reference/backend_python_identity/) and grant staff specific [methods and URLs](/reference/backend_python_roles/). For example, listing orders and cancelling an order need separate grants. The app still applies its own business rules.
+
+Edit the [declaration](/reference/backend_python_declarations/) and [handwritten actions](/reference/backend_python_operations/) in the API source. Review regeneration before applying it. A host must send requests through the dispatcher to use managed validation, permissions and transactions. Handwritten routes outside this boundary need their own controls.
+
+## Deploy and recover
+
+Use [PostgreSQL from the start](/reference/backend_python_postgres/) or [move a local SQLite database](/reference/backend_python_sqlite/) after a backup. Build a [static admin](/reference/backend_static_admin/), deploy it independently or run headlessly. Compare [workload results](/reference/backend_python_benchmarks/), then [rehearse a runtime switch and rollback](/reference/backend_python_restaurant/) with the original client and sessions.
