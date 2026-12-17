@@ -4,6 +4,7 @@
     "types": ["node", "vitest/globals"],
     "allowImportingTsExtensions": true,
     "paths": {
+      "@srijika/cli/cache": ["./src/backend/cache.ts"],
       "@srijika/cli/queue": ["./src/backend/queue.ts"],
       "@srijika/cli/backend": ["./src/backend/runtime-bindings.ts"],
       "@srijika/cli/adapter": ["./src/backend/adapter.ts"],

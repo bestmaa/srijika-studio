@@ -19,6 +19,10 @@
       "types": "./dist/adapter.d.ts",
       "import": "./dist/adapter.mjs"
     },
+    "./cache": {
+      "types": "./dist/cache.d.ts",
+      "import": "./dist/cache.mjs"
+    },
     "./queue": {
       "types": "./dist/queue.d.ts",
       "import": "./dist/queue.mjs"

@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import { memoryCache, slotCache, type CacheBinding } from '@srijika/cli/cache';
+import type { RuntimeBindings } from '@srijika/cli/backend';
+
+for(const provider of [memoryCache(), slotCache()]) {
+  const cache: CacheBinding = {
+    provider,
+    namespace:'orders',
+    ttlMs:10000,
+    scope(call) {
+      if(call.resource!=='orders'||typeof call.actor!=='string')return false;
+      return {kind:'actor',tenant:'shop',actor:call.actor};
+    },
+  };
+  const bindings: Pick<RuntimeBindings,'cache'> = {cache};
+  assert.equal(bindings.cache?.provider,provider);
+  const key=cache.namespace+':entry';
+  await provider.write(key,'order',cache.ttlMs);
+  assert.equal(await provider.read(key),'order');
+  await provider.invalidate(cache.namespace);
+  assert.equal(await provider.read(key),null);
+}

@@ -1,3 +1,4 @@
+import { readCache } from './cache/runtime.js';
 import { moduleResult } from './module-result.js';
 import { resolveRuntimeBindings } from './binding-runtime.js';
 import { verifyRuntimeSchema } from './migrations.js';
@@ -148,6 +149,7 @@ async function startService(root: string, model: BackendModel, bindings: Runtime
       )
         throw new Error('Missing action: ' + resource.id + '.' + name);
     }
+  const cache = readCache(bindings.cache);
   const gateways = await createGateways(root, model, bindings.gateways);
   const db = await databaseSessions(root, model).catch(async (error: unknown) => {
     await gateways.close();
@@ -161,10 +163,18 @@ async function startService(root: string, model: BackendModel, bindings: Runtime
       await db.close();
     }
   }
-  async function runTransaction<T>(work: SessionWork<T>, signal?: AbortSignal) {
+  async function runTransaction<T>(
+    work: SessionWork<T>,
+    signal?: AbortSignal,
+    committed?: () => Promise<void>,
+  ) {
     checkCancellation(signal);
     if (closing) throw new OperationError(503, 'Service closed.');
-    return db.run((conn) => inTransaction(conn, work, signal));
+    return db.run(async (conn) => {
+      const result = await inTransaction(conn, work, signal);
+      if (committed) await committed();
+      return result;
+    });
   }
   const routeEntries =
     model.bindings?.routes.filter((route) => route.access === 'managed') ??
@@ -184,7 +194,7 @@ async function startService(root: string, model: BackendModel, bindings: Runtime
     },
     close: () => (closing ??= shutdown()),
     transaction<T>(task: (db: ActionDatabase) => Promise<T>, signal?: AbortSignal): Promise<T> {
-      return runTransaction((conn) => withDatabase(conn, task, signal), signal);
+      return runTransaction((conn) => withDatabase(conn, task, signal), signal, cache?.invalidate);
     },
     async moduleRequest(request: Request) {
       const handle = bindings.modules;
@@ -208,7 +218,20 @@ async function startService(root: string, model: BackendModel, bindings: Runtime
             // Serialize ledger decisions and first-owner creation across processes.
             if (conn.dialect !== 'sqlite')
               await conn.query("SELECT pg_advisory_xact_lock(hashtext('srijika.backend.modules'))");
+            const changes = async () =>
+              (await conn.query('SELECT total_changes() AS count')).rows[0]?.['count'];
+            const measured = cache && conn.dialect === 'sqlite';
+            const before = measured ? await changes() : undefined;
             const response = await handle(request, conn, effects);
+            if (
+              cache &&
+              response.ok &&
+              (measured
+                ? before !== (await changes())
+                : !['GET', 'HEAD', 'OPTIONS'].includes(request.method))
+            ) {
+              committed.unshift(cache.invalidate);
+            }
             if (request.signal.aborted && response.ok)
               return Response.json({ error: 'Request cancelled.' }, { status: 499 });
             return response;
@@ -249,20 +272,41 @@ async function startService(root: string, model: BackendModel, bindings: Runtime
         throw new OperationError(403, 'Operation forbidden.');
       if (op.path.includes('/:id') !== (call.id !== undefined))
         throw new OperationError(400, 'Invalid record identifier.');
+      let after: (() => Promise<void>) | undefined;
+      if (call.operation !== 'read' && call.operation !== 'list') after = cache?.invalidate;
       return runTransaction(
-        (conn) =>
-          executeOperation(conn, resource, call, scope, bindings, async (name, input, accept) => {
-            const result = await gateways.call(
-              resource.id + '.' + call.operation,
-              name,
-              input,
-              call.signal,
-            );
-            if (accept && accept(result) !== true)
-              throw new OperationError(502, 'Invalid gateway response.');
-            return result;
-          }),
+        async (conn) => {
+          const entry = cache && (await cache.lookup(conn, resource, call, scope));
+          if (entry?.hit) return entry.hit;
+          const output = await executeOperation(
+            conn,
+            resource,
+            call,
+            scope,
+            bindings,
+            async (name, input, accept) => {
+              const result = await gateways.call(
+                resource.id + '.' + call.operation,
+                name,
+                input,
+                call.signal,
+              );
+              if (accept && accept(result) !== true)
+                throw new OperationError(502, 'Invalid gateway response.');
+              return result;
+            },
+          );
+          if (entry?.publish && output.data && !Array.isArray(output.data)) {
+            const { publish } = entry;
+            const data = output.data;
+            after = () => publish(data);
+          }
+          return output;
+        },
         call.signal,
+        async () => {
+          await after?.();
+        },
       );
     },
   };
