@@ -122,11 +122,18 @@ export default { ...starter, actions: { 'orders.cancel': cancel } };
   );
 }
 
-export async function workspace(work: string, admin: Client, url: string, example?: string) {
+export async function workspace(
+  work: string,
+  admin: Client,
+  url: string,
+  example?: string,
+  install?: (root: string) => Promise<void>,
+) {
   const root = join(work, 'shop');
   await createServiceWorkspace(root, 'postgres', ['admin']);
   const api = join(root, 'apps/api');
   if (example) await installOperations(api, example);
+  await install?.(api);
   await planBackendMigration(api);
   await runBackendMigrations(api, 'apply', url);
   await admin.query(`

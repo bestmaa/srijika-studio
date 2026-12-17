@@ -9,7 +9,7 @@ import { tools } from './go-tools.js';
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
 const generated = '.srijika/generated/backend/go-postgres';
 
-export async function prepare(work: string) {
+export async function prepare(work: string, install?: (root: string) => Promise<void>) {
   const source = join(repo, 'examples/go-postgres');
   const root = join(work, 'go-postgres');
   await mkdir(root);
@@ -18,6 +18,7 @@ export async function prepare(work: string) {
       cp(join(source, file), join(root, file), { recursive: true }),
     ),
   );
+  await install?.(root);
   const plan = await planBackendGeneration(root, goPostgresGenerator, 'go');
   expect(plan.directory).toBe(generated);
   expect(plan.manifest).toMatchObject({ generator: 'go-postgres', target: 'go' });
