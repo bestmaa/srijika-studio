@@ -1,3 +1,4 @@
+import { moduleResult } from './module-result.js';
 import { resolveRuntimeBindings } from './binding-runtime.js';
 import { verifyRuntimeSchema } from './migrations.js';
 import { databaseSchema } from './postgres-plan.js';
@@ -201,20 +202,20 @@ async function startService(root: string, model: BackendModel, bindings: Runtime
             aborted.push(task);
           },
         };
-        let result: Response;
-        try {
-          // Serialize ledger decisions and first-owner creation across processes.
-          if (conn.dialect !== 'sqlite')
-            await conn.query("SELECT pg_advisory_xact_lock(hashtext('srijika.backend.modules'))");
-          result = await handle(request, conn, effects);
-          await conn.query(result.ok ? 'COMMIT' : 'ROLLBACK');
-        } catch (error) {
-          await conn.query('ROLLBACK').catch(() => undefined);
-          for (const undo of aborted.reverse()) await undo();
-          throw error;
-        }
-        for (const task of result.ok ? committed : aborted.reverse()) await task();
-        return result;
+        return moduleResult(
+          (sql) => conn.query(sql),
+          async () => {
+            // Serialize ledger decisions and first-owner creation across processes.
+            if (conn.dialect !== 'sqlite')
+              await conn.query("SELECT pg_advisory_xact_lock(hashtext('srijika.backend.modules'))");
+            const response = await handle(request, conn, effects);
+            if (request.signal.aborted && response.ok)
+              return Response.json({ error: 'Request cancelled.' }, { status: 499 });
+            return response;
+          },
+          committed,
+          aborted,
+        );
       });
     },
     async withinRecordScope(this: void, call: Call, scope: Scope) {

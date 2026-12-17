@@ -1,3 +1,5 @@
+import { memory } from '../../../examples/file-provider/memory.ts';
+import type { Contract, Storage } from '../../../examples/file-provider/memory-data.ts';
 import { execFileSync } from 'node:child_process';
 import { readdir } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
@@ -341,11 +343,11 @@ it('replaces and deletes unshared files, protects private content and cleans int
     expect(png.headers.get('content-type')).toBe('image/png');
     expect(Buffer.from(await png.arrayBuffer()).toString('base64')).toBe(base64);
     await call('file-upload/delete', { id: logo.id });
-    const { useStore } = (await import(
+    const { useStore: registerStore } = (await import(
       pathToFileURL(join(root, 'src/shared/modules/file-upload/store.ts')).href
     )) as { useStore: (s: object) => void };
     const pending = new Set<string>();
-    useStore({
+    registerStore({
       write: (key: string) => {
         pending.add(key);
         return Promise.reject(new Error('interrupted'));
@@ -354,6 +356,15 @@ it('replaces and deletes unshared files, protects private content and cleans int
     });
     expect((await send(command, owner, upload)).status).toBe(500);
     expect(pending.size).toBe(0);
+    for (const cause of [{ code: 'EEXIST' }, { status: 409 }]) {
+      const remove = vi.fn(() => Promise.resolve());
+      registerStore({
+        write: () => Promise.reject(Object.assign(new Error('collision'), cause)),
+        delete: remove,
+      });
+      expect((await send(command, owner, upload)).status).toBe(409);
+      expect(remove).not.toHaveBeenCalled();
+    }
   } finally {
     await api.close();
   }
@@ -445,6 +456,90 @@ function sqlEngines(title: string, run: (driver: 'sqlite' | 'postgres') => Promi
     60000,
   );
 }
+
+sqlEngines('retains private links and public IDs across file providers', async (driver) => {
+  const { api, root, owner, worker, send, call, server } = await start('file-upload', driver);
+  const dir = await temp();
+  vi.stubEnv('SRIJIKA_FILE_ROOT', dir);
+  const upload = 'file-upload/upload';
+  const payload = { mime: 'text/plain', base64: Buffer.from('private menu').toString('base64') };
+  try {
+    const { id } = await call<{ id: string }>(upload, payload);
+    const route = 'file-upload/content?id=' + id;
+    const read = async () => (await send(route, owner)).text();
+    expect(await read()).toBe('private menu');
+    await call('file-upload/attach', { id, reference: 'menu' });
+    const [key] = await readdir(dir);
+    expect(key).toBeTruthy();
+    expect(key).not.toBe(id);
+
+    const file = (name: string) =>
+      pathToFileURL(join(root, 'src/shared/modules/file-upload', name + '.ts')).href;
+    const { useProvider } = (await import(file('store'))) as {
+      useProvider: (store: Storage) => void;
+    };
+    const { local } = (await import(file('local'))) as { local: (root: string) => Storage };
+    const contract = (await import(file('provider'))) as Contract;
+    const replacement = memory(contract);
+    const options = { limit: 524288 };
+    await replacement.write(key!, local(dir).read(key!, options), options);
+    const stat = vi.spyOn(replacement, 'stat');
+    const fetch = vi.spyOn(replacement, 'read');
+    useProvider(replacement);
+    expect((await send(route, worker)).status).toBe(403);
+    expect((await send(route, '')).status).toBe(401);
+    expect(stat).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(await read()).toBe('private menu');
+    expect((await send('file-upload/delete', owner, { id })).status).toBe(409);
+
+    const write = vi.spyOn(replacement, 'write');
+    const original = server.modules!;
+    server.modules = async (...args) => {
+      expect((await original(...args)).status).toBe(200);
+      return Response.json(null, { status: 409 });
+    };
+    expect((await send(upload, owner, payload)).status).toBe(409);
+    server.modules = original;
+    const other = write.mock.calls[0]![0];
+    await expect(replacement.stat(other, options)).rejects.toMatchObject({ status: 404 });
+    expect(await read()).toBe('private menu');
+
+    stat.mockRejectedValueOnce(new Error('provider secret'));
+    const failure = await send(route, owner);
+    expect(failure.status).toBe(503);
+    expect(await failure.json()).toEqual({ error: 'File operation failed.' });
+    await call('file-upload/detach', { id, reference: 'menu' });
+    const cancel = new AbortController();
+    server.modules = async (...args) => {
+      const result = await original(...args);
+      cancel.abort();
+      return result;
+    };
+    const stopped = await api.app.request('/api/_modules/file-upload/replace', {
+      method: 'POST',
+      signal: cancel.signal,
+      headers: { cookie: owner, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        ...payload,
+        id,
+        base64: Buffer.from('aborted change').toString('base64'),
+      }),
+    });
+    server.modules = original;
+    expect(stopped.status).toBe(499);
+    expect(write).toHaveBeenCalledTimes(2);
+    await expect(replacement.stat(write.mock.calls[1]![0], options)).rejects.toMatchObject({
+      status: 404,
+    });
+    expect(await read()).toBe('private menu');
+    await call('file-upload/delete', { id });
+    await expect(replacement.stat(key!, options)).rejects.toMatchObject({ status: 404 });
+    expect(await readdir(dir)).toEqual([key]);
+  } finally {
+    await api.close();
+  }
+});
 
 sqlEngines(
   'groups sales by local day, keeps exact totals and enforces departmental scope',
