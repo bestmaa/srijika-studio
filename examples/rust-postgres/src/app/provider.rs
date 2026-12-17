@@ -10,7 +10,7 @@ impl Bindings for Provider {
         };
         local.check_origin(request)?;
         let actor = Hooks.authenticate(request).await?;
-        if !actor.is_null() {
+        if !actor.is_null() || request.headers.contains_key("authorization") {
             return Ok(actor);
         }
         Ok(local.principal(request).await?.unwrap_or_default())
