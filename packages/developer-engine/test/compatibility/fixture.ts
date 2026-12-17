@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { serve } from '@hono/node-server';
 import { vi } from 'vitest';
+import { createNodeHost } from '../../../../examples/node-http/host.js';
+import { startBackendAdapter, type RuntimeBindings } from '../../src/backend/adapter.js';
 import { inspectBackend } from '../../src/backend/compiler.js';
 import { createBackendHttpApp, loadRuntimeBindings } from '../../src/backend/http.js';
 import { planBackendMigration, runBackendMigrations } from '../../src/backend/migrations.js';
@@ -47,13 +49,15 @@ async function prepareOrders(shop: string, url: string) {
   return api;
 }
 
-async function startOrders(api: string, editorToken: string, readerToken: string) {
-  const { model, diagnostics } = await inspectBackend(api);
-  if (!model) throw new Error(JSON.stringify(diagnostics));
+async function ordersBindings(
+  api: string,
+  editorToken: string,
+  readerToken: string,
+): Promise<RuntimeBindings> {
   const bindings = await loadRuntimeBindings(api);
   const read = ['GET /api/orders', 'GET /api/orders/:id'];
   const write = ['POST /api/orders', 'PATCH /api/orders/:id', 'POST /api/orders/:id/cancel'];
-  return createBackendHttpApp(api, model, {
+  return {
     ...bindings,
     authenticate(request) {
       const header = request.headers.get('authorization');
@@ -73,7 +77,7 @@ async function startOrders(api: string, editorToken: string, readerToken: string
         return operation === 'create' ? { where: { internal_note: 'staff only' } } : {};
       },
     },
-  });
+  };
 }
 
 async function bootstrapOwner(api: string, target: OrdersTarget) {
@@ -97,10 +101,14 @@ async function bootstrapOwner(api: string, target: OrdersTarget) {
   if (!created.ok) throw new Error('Cannot create fixture owner: ' + created.status);
 }
 
-async function serveOrders(api: string, run: (target: OrdersTarget) => Promise<void>) {
-  const editorToken = randomUUID(),
-    readerToken = randomUUID();
-  const service = await startOrders(api, editorToken, readerToken);
+async function serveHono(
+  api: string,
+  bindings: RuntimeBindings,
+  run: (baseUrl: string) => Promise<void>,
+) {
+  const { model, diagnostics } = await inspectBackend(api);
+  if (!model) throw new Error(JSON.stringify(diagnostics));
+  const service = await createBackendHttpApp(api, model, bindings);
   try {
     const server = serve({
       fetch: service.app.fetch,
@@ -112,15 +120,7 @@ async function serveOrders(api: string, run: (target: OrdersTarget) => Promise<v
       await once(server, 'listening');
       const address = server.address();
       if (!address || typeof address === 'string') throw new Error('Missing fixture port');
-      const target = {
-        baseUrl: 'http://127.0.0.1:' + address.port,
-        username: 'owner',
-        password: randomUUID(),
-        editorToken,
-        readerToken,
-      };
-      await bootstrapOwner(api, target);
-      await run(target);
+      await run('http://127.0.0.1:' + address.port);
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
@@ -129,7 +129,33 @@ async function serveOrders(api: string, run: (target: OrdersTarget) => Promise<v
   }
 }
 
+type OrdersHost = 'Hono' | 'Node HTTP';
+
+async function serveOrders(
+  api: string,
+  host: OrdersHost,
+  run: (target: OrdersTarget) => Promise<void>,
+) {
+  const editorToken = randomUUID(),
+    readerToken = randomUUID();
+  const bindings = await ordersBindings(api, editorToken, readerToken);
+  async function verify(baseUrl: string) {
+    const target = { baseUrl, username: 'owner', password: randomUUID(), editorToken, readerToken };
+    await bootstrapOwner(api, target);
+    await run(target);
+  }
+  if (host === 'Hono') return serveHono(api, bindings, verify);
+  const node = createNodeHost();
+  const service = await startBackendAdapter(api, bindings, node.adapter);
+  try {
+    await verify(node.origin());
+  } finally {
+    await service.close();
+  }
+}
+
 export async function withOrdersFixture(
+  host: OrdersHost,
   run: (target: OrdersTarget) => Promise<void>,
 ): Promise<void> {
   const bin = process.env['SRIJIKA_TEST_POSTGRES_BIN'];
@@ -155,7 +181,7 @@ export async function withOrdersFixture(
     vi.stubEnv('SRIJIKA_ADMIN_ENABLED', 'true');
     vi.stubEnv('SRIJIKA_LOCAL_HTTP', undefined);
     const api = await prepareOrders(join(root, 'shop'), url);
-    await serveOrders(api, run);
+    await serveOrders(api, host, run);
   } finally {
     vi.unstubAllEnvs();
     if (existsSync(join(pg, 'postmaster.pid'))) await exec(ctl, ['-D', pg, '-w', 'stop']);

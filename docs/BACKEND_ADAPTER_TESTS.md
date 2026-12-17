@@ -34,6 +34,16 @@ node check.ts
 
 Expect `contractVersion: 1`, `ok: true` and a `cases` array. Each case contains an `id`, a `status` and an optional `message`. The reference host passes eight core cases covering startup, routing, authentication, denied operations, public field projection, rollback, timeout and shutdown. Its five optional capabilities appear as `unsupported`.
 
+## Compare the two HTTP hosts
+
+From the repository root with [workspace dependencies installed](DEVELOPMENT.md), run the suite against Hono and the [standalone Node HTTP host](../examples/node-http/README.md).
+
+```sh
+pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-http-adapters.test.ts
+```
+
+Also run the [Orders compatibility checks](BACKEND_ORDERS_COMPATIBILITY.md) to compare the same resource actions, permissions, gateway failures and session lifecycle over HTTP on PostgreSQL.
+
 ## Exercise your own host
 
 Replace `createExampleSubject()` in `check.ts` with an `AdapterSubject` from your installed adapter package. Supply its `adapter` and a `request(request: Request): Promise<Response>` function that goes through the actual host. Calling the dispatcher directly in the test could hide a broken transport.

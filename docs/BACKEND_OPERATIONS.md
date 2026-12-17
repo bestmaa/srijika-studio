@@ -6,7 +6,7 @@ List requests accept equality filters as `filter.<field>`, a sortable field with
 
 Run `pnpm srijika backend serve apps/api` after applying migrations. The app supplies `srijika.server.ts`, whose default export has an `authenticate(request)` function, a `policies` registry and an `actions` registry keyed by `resource.operation`. For a read-only resource, a policy can return `{ where: { customer: actor.customer } }` after validating the user's identity, or `false` to deny the operation. Keep secrets in the server process. Supply complete role and field rules for the application's own identities.
 
-The runtime reuses a local PGlite connection or checks out a PostgreSQL connection from a pool per operation. Hono maps HTTP to the same execution interface used for direct calls. A custom action receives its locked row, input, actor and transaction connection. Return its updated record for the normal field projection. Use server-owned columns for state controlled by these actions. External side effects belong after commit, with an idempotent delivery record when required.
+The runtime reuses a local SQLite or PGlite connection or checks out a PostgreSQL connection from a pool per operation. The default Hono host and the Node HTTP example dispatch operations to the same execution interface used for direct calls. A direct caller still supplies a trusted actor. The route grant and named policy still apply. A custom action receives its locked row, input, actor and transaction connection. Return its updated record for the normal field projection. Use server-owned columns for state controlled by these actions. External side effects belong after commit, with an idempotent delivery record when required.
 
 ## Apply role grants to a route
 
@@ -63,6 +63,6 @@ The example permits authenticated reads and denies edits. Use Node 22.23.4 or la
 
 ## Write a custom HTTP adapter
 
-The CLI's `backend serve` uses Hono on Node.js. Keep that command for the generated admin, module routes and graph. For a custom host serving declared resource operations, follow the [public adapter guide](BACKEND_ADAPTERS.md). Adapter v1 is available in source builds. The published 0.11.0 package provides the `@srijika/cli/backend` types only.
+The CLI's `backend serve` uses Hono on Node.js. The [Node HTTP example](../examples/node-http/README.md) replaces the listener and keeps the API directory, server file, database and client URL unchanged. Adapter v1 is available in source builds. The published 0.11.0 package provides the `@srijika/cli/backend` types only.
 
-Replace direct service imports with `startBackendAdapter` from `@srijika/cli/adapter`. Pass your API directory and existing server bindings once at startup. Convert an incoming request into a Fetch `Request`, then forward the result of `context.dispatch(request)` with its status, headers and body. For a separate application calling an already running server, [export a public client](BACKEND_PUBLIC_API.md).
+Import `loadRuntimeBindings` and `startBackendAdapter` from `@srijika/cli/adapter`. Load your server bindings once at startup and use them with the same API directory. Both hosts use the [public dispatcher](BACKEND_ADAPTERS.md#mount-the-declared-routes), including [protected module and admin APIs](BACKEND_ADAPTERS.md#keep-protected-apis-on-the-same-dispatcher) when configured. For a separate application calling an already running server, [export a public client](BACKEND_PUBLIC_API.md).

@@ -1,14 +1,16 @@
 # Connect a custom HTTP host to Srijika
 
-Use the adapter interface to serve declared resource operations through your own router. The host owns the listener and translates requests. Srijika resolves the caller, runs policies and executes operations. A separate frontend can call the same API with an [exported client](BACKEND_PUBLIC_API.md).
+`srijika backend serve` uses Hono by default. A custom host can use the same dispatcher through the public adapter interface. The host owns the listener and translates requests. Srijika resolves the caller, runs policies and executes operations. Existing direct service calls still work without HTTP.
+
+To replace the listener while keeping your API directory, credentials, permissions and [exported client](BACKEND_PUBLIC_API.md), follow the [Node HTTP example](../examples/node-http/README.md). It runs the same client against both hosts at one URL. The shorter example below works entirely in memory at the HTTP layer.
 
 ## Choose a compatible package
 
-| Package or target               | What you can use                                                                                                                                                     |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Published `@srijika/cli@0.11.0` | Type-only server bindings at `@srijika/cli/backend`. Use `backend serve` for the supplied host.                                                                      |
-| Source build with adapter v1    | Runtime entry point `@srijika/cli/adapter`, including `startBackendAdapter`, `adapterVersion` and the adapter types. Pack the checkout to try it before publication. |
-| Rust, Go and Python             | The mapping below describes the intended behavior for future bindings. These implementations are pending.                                                            |
+| Package or target               | What you can use                                                                                                                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Published `@srijika/cli@0.11.0` | Type-only server bindings at `@srijika/cli/backend`. Use `backend serve` for the supplied host.                                                                                             |
+| Source build with adapter v1    | Runtime entry point `@srijika/cli/adapter`, including `loadRuntimeBindings`, `startBackendAdapter`, `adapterVersion` and the adapter types. Pack the checkout to try it before publication. |
+| Rust, Go and Python             | The mapping below describes the intended behavior for future bindings. These implementations are pending.                                                                                   |
 
 Adapter version, package version and [backend IR version](BACKEND_IR.md) are independent. An adapter targets one supported interface version. Reject incompatible versions before opening a listener. Before publishing, run the [adapter conformance suite](BACKEND_ADAPTER_TESTS.md) against the packaged consumer with the capabilities you intend to advertise.
 
@@ -85,17 +87,29 @@ pnpm exec tsc --noEmit --allowImportingTsExtensions --strict --module nodenext -
 node demo.ts
 ```
 
-The first request returns 403. The authenticated request returns 200 with an empty list and pagination metadata. For your own service, supply the API directory and [runtime bindings](BACKEND_OPERATIONS.md#typescript-server-bindings) for that project.
+The first request returns 403. The authenticated request returns 200 with an empty list and pagination metadata. For an existing service, import `loadRuntimeBindings` alongside `startBackendAdapter`. Use `const bindings = await loadRuntimeBindings(root)` to load its [server file](BACKEND_OPERATIONS.md#typescript-server-bindings) from the API directory. The loader executes project code. Only use trusted projects.
 
 ## Mount the declared routes
 
 Implement `start(context)` and `close()` on a `BackendAdapter`. Call `startBackendAdapter(root, bindings, adapter, options)` once per service. The optional fourth argument accepts `required` and an `AbortSignal` in `signal`.
 
-1. In `start`, register each `context.routes` entry by `method` and `path`. Each entry also gives the resource, operation name and success status. Translate `:id` to your router's parameter syntax. Keep the original template for grant checks.
-2. Convert each incoming request to a Fetch `Request` with the actual URL, query, method, headers, body and cancellation signal. Pass it to `context.dispatch`. The dispatcher uses `authenticate`, falls back to `sessionActor` when configured, checks route grants and applies the named policy. Never accept the caller's role from a request body.
-3. Forward the returned `Response` with its status, headers and body. Preserve the empty body on a 204. The dispatcher returns 404 for an unmatched operation, 413 for a request body over 1 MiB and a generic 500 for unexpected failures.
+1. Forward the API prefix to `context.dispatch` once. If your router needs individual registrations, use `context.routes` for resource operations and forward the optional paths below separately. Each resource entry provides a method, path, resource, operation name and success status. Translate `:id` to your router's parameter syntax while preserving the original template for grant checks.
+2. Construct a Fetch `Request` with the URL, query, method, headers, body and cancellation signal. Preserve `Authorization`, `Cookie` and `Origin`. For resource operations the dispatcher uses `authenticate`, falls back to `sessionActor` when configured, checks route grants and applies the named policy. Never accept the caller's role from a request body.
+3. Forward the `Response` status, headers and body, including each `Set-Cookie` header separately, cache restrictions and an empty body on 204. Bound request buffering to 1 MiB, including streamed bodies. Oversized requests return 413. Resource writes using POST or PATCH require `application/json` (415 for the wrong type, 400 for malformed JSON). Unmatched operations return 404 and unexpected failures return a generic 500.
 
-Dispatch covers declared resources and their actions. Keep the generated admin, graph and module endpoints on the supplied host. Avoid registering those routes twice. A custom URL outside the resource model needs its [own handler and access checks](BACKEND_OPERATIONS.md#include-a-custom-url-in-the-role-editor).
+## Keep protected APIs on the same dispatcher
+
+The existing bindings opt in to these endpoints on both hosts. Forward them through the dispatcher so a host change preserves the application's access checks.
+
+| Path                           | Binding and access                                                                                                                         |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/api/_modules/*`              | `modules` handles the request with its own authentication and permission rules. Keep the generated session and owner setup logic together. |
+| `GET /api/_admin/capabilities` | `admin.allow` must admit the authenticated actor. Resource and record permissions still apply.                                             |
+| `GET /api/_admin/graph`        | Requires admin admission and `admin.graphApps` authorization for the requested view.                                                       |
+
+Without the corresponding binding, the endpoint returns 404. In a generated managed workspace, `SRIJIKA_ADMIN_ENABLED=false` disables the admin APIs while leaving the module binding in place. The [admin frontend](BACKEND_ADMIN.md) remains a separate app. A custom URL outside these routes needs its [own handler and access checks](BACKEND_OPERATIONS.md#include-a-custom-url-in-the-role-editor).
+
+Keep the frontend's API proxy on the same public origin. When that origin differs from the listener's internal address, set `SRIJIKA_ORIGIN` on the API process to the trusted browser origin, including the scheme and any non-default port, without a trailing slash. A mismatched `Origin` on a cookie-backed resource write returns 403. Preserve secure cookie attributes across the proxy.
 
 ## Declare capabilities
 

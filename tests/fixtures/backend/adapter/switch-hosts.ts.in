@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { once } from 'node:events';
+import { join } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
+import { pathToFileURL } from 'node:url';
+import { loadRuntimeBindings, startBackendAdapter } from '@srijika/cli/adapter';
+import { createNodeHost } from './node-http/host.ts';
+
+const entry = process.argv[2]!;
+const auth = randomUUID();
+const root = process.cwd();
+const exported = JSON.parse(execFileSync(process.execPath, [entry, 'backend', 'export', root], {
+  encoding: 'utf8', timeout: 10000,
+})) as { directory: string };
+const { createClient } = await import(pathToFileURL(join(root, exported.directory, 'client.mjs')).href) as {
+  createClient(opts: unknown): { orders: { create(args: unknown): Promise<{data:{id:string;note:string}}> } };
+};
+
+const host = createNodeHost();
+process.env['ORDERS_TEST_AUTH'] = auth;
+const handle = await startBackendAdapter(root, await loadRuntimeBindings(root), host.adapter);
+const baseUrl = host.origin();
+const client = createClient({ baseUrl, headers: { authorization: auth } });
+async function check(note: string) {
+  const { data } = await client.orders.create({input:{note},signal:AbortSignal.timeout(5000)});
+  assert.equal(data.note,note);
+  assert.deepEqual(Object.keys(data).sort(),['id','note']);
+  assert.ok(data.id);
+}
+try {
+  await check('Node HTTP');
+} finally {
+  await handle.close();
+}
+
+async function ready(server: ChildProcess) {
+  for(let attempt=0;attempt<100;attempt++) {
+    assert.equal(server.exitCode,null);
+    const res=await fetch(baseUrl+'/api/not-a-resource',{signal:AbortSignal.timeout(1000)}).catch(()=>null);
+    if(res) {
+      await res.body?.cancel();
+      assert.equal(res.status,404);
+      return;
+    }
+    await wait(50);
+  }
+  throw new Error('Hono did not start.');
+}
+const server = spawn(process.execPath, ['--experimental-strip-types',entry,'backend','serve',root,'--port',new URL(baseUrl).port], {
+  stdio:'inherit',env:{...process.env,HOST:'127.0.0.1'},
+});
+try {
+  await ready(server);
+  await check('Hono');
+} finally {
+  if(server.exitCode===null && server.signalCode===null) {
+    const done=once(server,'exit');
+    const deadline=setTimeout(()=>server.kill('SIGKILL'),5000);
+    server.kill('SIGTERM');
+    const [code]=await done;
+    clearTimeout(deadline);
+    assert.equal(code,0);
+  }
+}
+console.log('Verified the same Orders client and URL on both hosts.');

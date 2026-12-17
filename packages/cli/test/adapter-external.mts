@@ -76,12 +76,22 @@ try {
   node(entry, 'backend', 'init', '.', '--database', 'sqlite');
   const feature = join(root, 'src/features/orders');
   await mkdir(feature);
+  const example = fileURLToPath(new URL('../../../examples/node-http/', import.meta.url));
+  const consumer = join(root, 'node-http');
+  await mkdir(consumer);
+  const files = (await readdir(example)).filter(
+    (name) => name.endsWith('.ts') || name === 'tsconfig.json' || name === 'package.json',
+  );
   await Promise.all([
+    ...files.map((name) => copyFile(join(example, name), join(consumer, name))),
+    copyFile(join(fixtures, 'switch-hosts.ts.in'), join(root, 'switch-hosts.ts')),
+    copyFile(join(fixtures, 'srijika.server.ts.in'), join(root, 'srijika.server.ts')),
     copyFile(join(fixtures, 'orders.resource.ts'), join(feature, 'orders.resource.ts')),
     copyFile(join(fixtures, 'host.ts.in'), join(root, 'host.ts')),
     copyFile(join(fixtures, 'verify.ts.in'), join(root, 'verify.ts')),
     copyFile(join(fixtures, 'conformance.ts.in'), join(root, 'conformance.ts')),
   ]);
+  node(join(modules, 'typescript/bin/tsc'), '-p', consumer);
   node(
     join(modules, 'typescript/bin/tsc'),
     '--ignoreConfig',
@@ -100,12 +110,15 @@ try {
     'node',
     'host.ts',
     'conformance.ts',
+    'srijika.server.ts',
+    'switch-hosts.ts',
     'src/features/orders/orders.resource.ts',
   );
   node(entry, 'backend', 'migrate', 'plan', '.');
   node(entry, 'backend', 'migrate', 'apply', '.');
   node('--experimental-strip-types', 'host.ts');
   node('--experimental-strip-types', 'conformance.ts');
+  node('--experimental-strip-types', 'switch-hosts.ts', entry);
   console.log('Verified public adapter types, SQLite dispatch, field projection and conformance.');
 } finally {
   await rm(root, { recursive: true, force: true });

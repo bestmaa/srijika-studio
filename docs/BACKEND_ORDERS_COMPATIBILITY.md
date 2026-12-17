@@ -2,7 +2,7 @@
 
 Run the same HTTP requests against the default TypeScript service and a candidate backend. The checks compare observable responses and follow-up reads. The server can use any language or HTTP library.
 
-## Run the default service locally
+## Run both HTTP hosts locally
 
 Start at the repository root on Linux or WSL with the [workspace toolchain](DEVELOPMENT.md), a C compiler and PostgreSQL server binaries. Use a non-root account so `initdb` can create a cluster. Leave `SRIJIKA_ORDERS_BASE_URL` unset.
 
@@ -11,9 +11,11 @@ pnpm install --frozen-lockfile
 SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)" pnpm test:orders-compat
 ```
 
-The fixture creates a temporary PostgreSQL cluster, compiles the [shipping worker](../tests/fixtures/backend/shipping.c), starts Hono on loopback and sets up a synthetic owner. It stops the service and removes the cluster after the run. No browser is required. For dashboard builds and browser checks, use the [full Orders reference](BACKEND_ORDERS_REFERENCE.md).
+Local mode runs the same checks against the default Hono host and the [Node HTTP example](../examples/node-http/README.md). Each gets a temporary PostgreSQL cluster, a compiled [shipping worker](../tests/fixtures/backend/shipping.c), a loopback listener and a synthetic owner. The fixture stops the service and removes the cluster after each run. No browser is required. For transport checks use the [adapter suite](BACKEND_ADAPTER_TESTS.md#compare-the-two-http-hosts). For dashboard builds and browser checks, use the [full Orders reference](BACKEND_ORDERS_REFERENCE.md).
 
 ## Check another backend
+
+Setting `SRIJIKA_ORDERS_BASE_URL` selects one external backend and skips both local hosts.
 
 **Use an isolated, disposable service with an empty Orders table.** The tests create, update and cancel orders, attempt sign-in and revoke a session. They leave data on external services. Destroy the test instance after the run and provision a fresh one before repeating it. Never point this command at production.
 

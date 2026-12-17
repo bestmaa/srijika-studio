@@ -2,11 +2,13 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "types": ["node", "vitest/globals"],
+    "allowImportingTsExtensions": true,
     "paths": {
+      "@srijika/cli/adapter": ["./src/backend/adapter.ts"],
       "@srijika/architecture-rules": ["../architecture-rules/src/index.ts"],
       "@srijika/project-scaffold": ["../project-scaffold/src/index.ts"],
       "@srijika/tsx-compiler": ["../tsx-compiler/src/index.ts"]
     }
   },
-  "include": ["src", "test", "vitest.config.ts"]
+  "include": ["src", "test", "vitest.config.ts", "../../examples/node-http/*.ts"]
 }
