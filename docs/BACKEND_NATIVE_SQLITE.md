@@ -95,6 +95,8 @@ To check account continuity, start the generated admin in a second terminal from
 node "$cli" backend promote "$api" --target "$target" --dry-run
 ```
 
+The preview checks column types, primary keys and nullability against the applied migrations. It stops on an invalid boolean value. A non-null SQLite boolean must be the integer 0 or 1. If validation fails, keep the original file, compare the schema and values with the backup, correct the source and repeat the preview.
+
 Match `driver`, `destination`, `target`, `rows` and `migrations` to the approved source. Review the companion SQL again. Managed resource rows replace any seed rows those scripts insert. Deploy custom objects separately and add user triggers after the transfer. Substitute the returned `reviewId` for `REVIEW_ID` only after approval. A change to the rows, migration history, target or connection URLs requires a new preview.
 
 ```sh
