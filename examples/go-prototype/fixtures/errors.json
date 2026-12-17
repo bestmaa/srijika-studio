@@ -1,0 +1,19 @@
+{
+  "forbidden": { "status": 403, "body": { "error": "Operation forbidden." } },
+  "missing": { "status": 404, "body": { "error": "Record not found." } },
+  "invalid": { "status": 400, "body": { "error": "Invalid input." } },
+  "invalidWrites": [
+    { "input": {}, "honoError": "Required field: note" },
+    { "input": { "note": null }, "honoError": "Invalid value for note." },
+    { "input": { "note": "x", "paid": 1 }, "honoError": "Invalid value for paid." },
+    { "input": { "note": "x", "amount": -2147483649 }, "honoError": "Invalid value for amount." },
+    { "input": { "note": "x", "amount": 2147483648 }, "honoError": "Invalid value for amount." },
+    { "input": { "note": "x", "amount": 1.5 }, "honoError": "Invalid value for amount." },
+    { "input": { "note": "x", "amount": "2" }, "honoError": "Invalid value for amount." },
+    { "input": { "note": "x", "placed": "invalid" }, "honoError": "Invalid value for placed." },
+    {
+      "input": { "note": "x", "internal_note": "private" },
+      "honoError": "Field cannot be written: internal_note"
+    }
+  ]
+}

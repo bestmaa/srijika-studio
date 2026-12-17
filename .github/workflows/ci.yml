@@ -45,10 +45,25 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=4096
         run: pnpm verify:fast
 
+      - name: Check the standalone Go Orders prototype
+        working-directory: examples/go-prototype
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go test -race ./...
+
+      - name: Prepare the pinned Rust toolchain before parallel builds
+        run: |
+          rustc --version
+          cargo --version
+          cargo fmt --version
+          cargo clippy --version
+
       - name: Verify package contracts
         env:
           SRIJIKA_TEST_PYTHON: python3
           SRIJIKA_TEST_RUST: '1'
+          SRIJIKA_TEST_GO: '1'
         run: pnpm test:packages
 
       - name: Verify Orders across PostgreSQL and generated apps

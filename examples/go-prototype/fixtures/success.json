@@ -1,0 +1,37 @@
+[
+  {
+    "input": {
+      "note": "चाय & coffee + 50%",
+      "paid": false,
+      "amount": -2147483648,
+      "placed": "2026-01-02T00:15:30.456+05:30"
+    },
+    "body": {
+      "data": {
+        "id": "$id",
+        "note": "चाय & coffee + 50%",
+        "paid": false,
+        "amount": -2147483648,
+        "placed": "2026-01-01T18:45:30.456Z"
+      }
+    }
+  },
+  {
+    "input": { "note": "Omitted" },
+    "body": {
+      "data": { "id": "$id", "note": "Omitted", "paid": null, "amount": null, "placed": null }
+    }
+  },
+  {
+    "input": { "note": "Cleared", "amount": null, "paid": null, "placed": null },
+    "body": {
+      "data": { "id": "$id", "note": "Cleared", "paid": null, "amount": null, "placed": null }
+    }
+  },
+  {
+    "input": { "note": "Paid", "amount": 2147483647, "paid": true },
+    "body": {
+      "data": { "id": "$id", "note": "Paid", "paid": true, "amount": 2147483647, "placed": null }
+    }
+  }
+]
