@@ -2,27 +2,28 @@ package main
 
 import (
 	"context"
-	"flag"
+
 	"github.com/bestmaa/srijika-studio/packages/go-storage/postgres"
 )
 
 func run() error {
-	port := flag.Int("port", 0, "Loopback port")
-	direct := flag.Bool("direct", false, "Read one JSON request per line")
-	root := flag.String("managed", "", "Enable local accounts with the API directory")
-	flag.Parse()
-	if flag.NArg() != 0 || *port < 0 || *port > 65535 || *direct && *port != 0 {
-		return flag.ErrHelp
+	cfg, err := options()
+	if err != nil {
+		return err
 	}
 	db, err := postgres.FromEnv(context.Background(), postgres.Settings{})
 	if err != nil {
 		return err
 	}
 	defer db.Close()
-	if !*direct {
-		return serve(db, *port, *root)
+	h, err := preflight(db)
+	if err != nil {
+		return err
 	}
-	a, err := application(db, *root, "")
+	if !cfg.direct {
+		return h.serve(cfg.port, cfg.root)
+	}
+	a, err := application(db, cfg.root, "")
 	if err != nil {
 		return err
 	}

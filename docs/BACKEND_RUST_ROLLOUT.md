@@ -2,6 +2,8 @@
 
 Treat [Rust Orders](../examples/rust-postgres/README.md) as a **release candidate**. Hono remains the default. Rehearse with the existing client, the same public origin and a private copy of the database. A runtime-only switch must require **zero migration changes**.
 
+See [the three-target compatibility table](BACKEND_GO_ROLLOUT.md#three-target-compatibility) when switching between Hono, Rust and Go.
+
 ## Support matrix
 
 | Component       | Verified configuration                                                 | Limits                                                                                                                            |

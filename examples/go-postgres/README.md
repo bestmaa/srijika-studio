@@ -2,6 +2,8 @@
 
 Follow [Run Go Orders on PostgreSQL](../../docs/BACKEND_GO_OPERATIONS.md) to generate typed bindings and build the example with Go 1.25 or newer. Start with the [disposable database test](../../docs/BACKEND_GO_OPERATIONS.md#run-the-integration-test) to exercise both loopback HTTP and direct calls.
 
+To deploy a static executable, check readiness or roll back to Hono or Rust, follow the [Go rollout guide](../../docs/BACKEND_GO_ROLLOUT.md).
+
 | Change                                          | Edit                                                                                                                     |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Enable operations or define fields              | [Orders](src/features/orders/orders.resource.ts) and [Items](src/features/items/items.resource.ts)                       |

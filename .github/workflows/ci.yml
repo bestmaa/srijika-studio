@@ -135,18 +135,19 @@ jobs:
           root="$PWD"
           (cd "$work" && go work init "$api" "$api/.srijika/generated/backend/go-postgres" "$root/examples/go-http" "$root/packages/go-storage" "$root/packages/go-operations" "$root/packages/go-identity")
           export GOWORK="$work/go.work"
-          go test -race -mod=readonly ./packages/go-identity/... ./packages/go-operations/...
-          go build -mod=readonly -trimpath -ldflags='-s -w' -o "$work/orders" ./examples/go-postgres/cmd/orders
+          go test -race -mod=readonly ./packages/go-identity/... ./packages/go-operations/... ./examples/go-postgres/...
+          CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags='-s -w' -o "$work/orders" ./examples/go-postgres/cmd/orders
           node --experimental-strip-types tests/e2e/rust-owner.ts "$work/orders" --go
 
-      - name: Rehearse the Rust candidate rollout and recovery
+      - name: Rehearse Rust and Go rollouts and recovery
         env:
+          SRIJIKA_TEST_GO: '1'
           SRIJIKA_TEST_RUST: '1'
           SRIJIKA_TEST_DOCKER: '1'
         run: |
           export CARGO_TARGET_DIR="$RUNNER_TEMP/srijika-operations"
           export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
-          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts --maxWorkers=1 test/backend-rust-readiness.test.ts test/backend-rust-rollout.test.ts
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts --maxWorkers=1 test/backend-rust-readiness.test.ts test/backend-rust-rollout.test.ts test/backend-go-readiness.test.ts test/backend-go-rollout.test.ts
 
       - name: Verify Orders across PostgreSQL and generated apps
         env:

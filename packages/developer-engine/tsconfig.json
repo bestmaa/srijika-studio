@@ -15,6 +15,7 @@
     "test",
     "vitest.config.ts",
     "../../examples/node-http/*.ts",
-    "../../examples/rust-postgres/release/*.ts"
+    "../../examples/rust-postgres/release/*.ts",
+    "../../examples/go-postgres/release/*.ts"
   ]
 }
