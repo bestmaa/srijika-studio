@@ -8,7 +8,7 @@ import (
 
 // Access reads current grants on every request, including long-lived sessions.
 func (l *Local) Access(ctx context.Context, req operations.Request) (*Access, error) {
-	if err := l.CheckOrigin(req); err != nil || token(req) == "" {
+	if err := l.prepareSession(&req); err != nil || token(req) == "" {
 		return nil, err
 	}
 	var access *Access
