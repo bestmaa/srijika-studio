@@ -2,6 +2,8 @@
 
 The [Rust application](../examples/rust-postgres/src/main.rs) can use the generated Next admin and the existing PostgreSQL accounts, sessions and recovery keys. Managed login is opt-in. A fresh installation opens **Create your first owner** at `/admin`. Choose the credentials there. There is no default password.
 
+To serve the panel on the Rust API port, use the [static admin guide](BACKEND_STATIC_ADMIN.md). It uses the same built-in accounts.
+
 ## Verify the workflow on a fresh database
 
 Start in a [source checkout](DEVELOPMENT.md) on Linux or WSL as a non-root user. Install workspace dependencies, the pinned Rust toolchain, OpenSSL development files, PostgreSQL server tools and Playwright Chromium. The tests use temporary clusters and synthetic credentials.

@@ -91,6 +91,12 @@ function host(config: WorkspaceChoice, assets: Assets) {
   if (builtin)
     common.push(
       'admin',
+      'assets',
+      'asset_config',
+      'asset_file',
+      'asset_path',
+      'asset_policy',
+      'asset_route',
       'app',
       'capabilities',
       'field',

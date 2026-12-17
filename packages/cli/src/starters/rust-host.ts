@@ -70,7 +70,9 @@ export function bearerHost(files: Record<string, string>) {
   files['src/server.rs'] = files['src/server.rs']!.replace(
     'port: u16, root: Option<&str>',
     'port: u16',
-  ).replace('App::open(root, format!("http://{address}"), health)?', 'App::open(health)?');
+  )
+    .replace('App::open(root, format!("http://{address}"), health)?', 'App::open(health)?')
+    .replace('http::Panel::configured(root.is_some())?', 'http::Panel::configured(false)?');
   for (const path of ['src/direct.rs', 'src/http.rs']) {
     files[path] = files[path]!.replace('use srijika_identity::Outcome;\n', '').replace(
       'use crate::App;',

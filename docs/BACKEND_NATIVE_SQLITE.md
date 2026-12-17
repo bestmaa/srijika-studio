@@ -83,6 +83,8 @@ saved="$(order)"
 order "$saved"
 ```
 
+You can also [serve a static admin from the native API](BACKEND_STATIC_ADMIN.md#build-the-public-files). Build the files and set `SRIJIKA_ADMIN_DIST` before starting the API.
+
 To check account continuity, start the generated admin in a second terminal from the workspace root with `pnpm install` and `pnpm --filter admin dev --hostname 127.0.0.1 --port 3001`. Open `http://127.0.0.1:3001/admin`. Use `apps/api/.srijika/owner-setup.txt` to [set up the owner](BACKEND_ADMIN.md). Store the recovery code privately. Give a staff member [read-only admin access](BACKEND_ADMIN.md#give-a-colleague-read-only-access) using a global role with `admin.access`, `GET /api/orders` and `GET /api/orders/:id`. The member should see the saved order and receive 403 for a write.
 
 ## Review and transfer

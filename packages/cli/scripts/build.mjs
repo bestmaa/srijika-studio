@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import { build } from 'esbuild';
 import ts from 'typescript';
+import { bundleAdmin } from './static-admin.mts';
 import { workspaceAssets } from './workspace-assets.mts';
 
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -23,7 +24,7 @@ await copyFile(
 await build({
   entryPoints: [`${packageRoot}src/cli.ts`],
   outfile: outputFile,
-  define: { __SRIJIKA_PACKAGED__: 'true' },
+  define: { __SRIJIKA_PACKAGED__: 'true', __SRIJIKA_ADMIN__: JSON.stringify(await bundleAdmin()) },
   bundle: true,
   platform: 'node',
   format: 'esm',
