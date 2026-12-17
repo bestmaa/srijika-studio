@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import { resolve } from 'node:path';
+import { openQueue, createWorker, type JobQueue } from '@srijika/cli/queue';
+
+interface Order { number: number }
+const options = { path: resolve('jobs.sqlite'), concurrency: 1, leaseMs: 30000 };
+const send: JobQueue<Order> = await openQueue<Order>(options);
+const order = { id: 'order-42', payload: { number: 42 }, deadlineMs: Date.now() + 60000, maxAttempts: 3 };
+await send.enqueue(order);
+await send.close();
+const receive = await openQueue<Order>(options);
+const handled: number[] = [];
+const worker = createWorker(receive, (job) => {
+  handled.push(job.payload.number);
+  return Promise.resolve();
+}, { retryMs: 1000 });
+assert.equal(await worker.runOne(), true);
+await receive.enqueue(order);
+assert.equal(await worker.runOne(), false);
+await worker.stop();
+assert.deepEqual(handled, [42]);
+assert.equal(await receive.status(order.id), 'done');
+await receive.close();

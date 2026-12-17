@@ -1,4 +1,5 @@
 import { memory } from '../../../examples/file-provider/memory.ts';
+import { openQueue, createWorker } from '../src/backend/queue.js';
 import type { Contract, Storage } from '../../../examples/file-provider/memory-data.ts';
 import { execFileSync } from 'node:child_process';
 import { readdir } from 'node:fs/promises';
@@ -456,6 +457,94 @@ function sqlEngines(title: string, run: (driver: 'sqlite' | 'postgres') => Promi
     60000,
   );
 }
+
+sqlEngines(
+  'relays committed order notifications and catches up after a disconnected queue',
+  async (driver) => {
+    const { root, api, owner, worker, call, send, server } = await start('notifications', driver);
+    type Notice = { id: string; created: string };
+    type Publish = (notice: Notice) => Promise<void>;
+    const queue = await openQueue<Notice>({ concurrency: 1, leaseMs: 30000 });
+    try {
+      const file = (name: string) =>
+        pathToFileURL(join(root, 'src/shared/modules/notifications', name + '.ts')).href;
+      const { useOutbox: register } = (await import(file('outbox'))) as {
+        useOutbox: (f: Publish) => void;
+      };
+      const { useDelivery: deliver } = (await import(file('worker'))) as {
+        useDelivery: (f: (recipient: string, message: string, id: string) => Promise<void>) => void;
+      };
+      const publish = vi.fn((notice: Notice) =>
+        queue.enqueue({
+          id: notice.id,
+          payload: notice,
+          deadlineMs: Date.parse(notice.created) + 60000,
+          maxAttempts: 3,
+        }),
+      );
+      expect((await send('notifications/replay', owner, {})).status).toBe(503);
+      register(publish);
+      const provider = vi.fn(() => Promise.resolve());
+      deliver(provider);
+      const operation = 'notifications/send';
+      const data = { username: 'staff', order: '47', event: 'order-47', status: 'ready' };
+      const original = server.modules!;
+      server.modules = async (...args) => {
+        expect((await original(...args)).status).toBe(200);
+        return Response.json(null, { status: 409 });
+      };
+      expect((await send(operation, owner, data)).status).toBe(409);
+      server.modules = original;
+      expect(publish).not.toHaveBeenCalled();
+      expect(await queue.claim()).toBeNull();
+
+      const log = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      publish.mockRejectedValueOnce(new Error('transport details'));
+      const first = await call<{ id: string }>(operation, data);
+      expect(log).toHaveBeenCalledWith('Notification pending. Replay the outbox.');
+      expect(await queue.status(first.id)).toBeNull();
+      const second = await call<{ id: string }>(operation, {
+        ...data,
+        event: 'order-48',
+        order: '48',
+      });
+      expect(await call(operation, { ...data, event: 'order-48', order: '48' })).toEqual(second);
+      const dispatch = 'notifications/deliver';
+      expect((await send(dispatch, worker, second)).status).toBe(403);
+      expect((await send(dispatch, owner, { id: 'unknown' })).status).toBe(400);
+      expect(provider).not.toHaveBeenCalled();
+
+      const consumer = createWorker(
+        queue,
+        async (job) => {
+          const result = await call<{ state: string }>(dispatch, { id: job.payload.id });
+          if (result.state === 'queued') throw new Error('Retry delivery.');
+        },
+        { retryMs: 0 },
+      );
+      expect(await consumer.runOne()).toBe(true);
+      expect(provider).toHaveBeenCalledWith(expect.any(String), 'Order 48 is ready', second.id);
+      expect(await call(dispatch, second)).toEqual({ state: 'idle' });
+      expect(await consumer.runOne()).toBe(false);
+
+      expect((await send('notifications/replay', worker, {})).status).toBe(403);
+      expect((await send('notifications/replay', owner, { after: 'invalid' })).status).toBe(400);
+      const page = { next: null, count: 1 };
+      expect(await call('notifications/replay', {})).toEqual(page);
+      expect(await call('notifications/replay', {})).toEqual(page);
+      expect(await queue.status(first.id)).toBe('pending');
+      await call('notifications/preferences', { enabled: false }, worker);
+      expect(await consumer.runOne()).toBe(true);
+      expect(await queue.status(first.id)).toBe('done');
+      expect(provider).toHaveBeenCalledTimes(1);
+      expect(await call('notifications/replay', {})).toEqual({ next: null, count: 0 });
+      await consumer.stop();
+    } finally {
+      await queue.close();
+      await api.close();
+    }
+  },
+);
 
 sqlEngines('retains private links and public IDs across file providers', async (driver) => {
   const { api, root, owner, worker, send, call, server } = await start('file-upload', driver);

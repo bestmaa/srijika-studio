@@ -75,6 +75,7 @@ async function buildEntry(name, typesOnly = false) {
 }
 await Promise.all([
   buildEntry('adapter'),
+  buildEntry('queue'),
   buildEntry('adapter-test'),
   buildEntry('adapter-probes', true),
 ]);

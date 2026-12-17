@@ -34,6 +34,10 @@ Omit `--apps` for an API-only workspace. New admin workspaces open a [first-owne
 
 With a source build and a built-in starter, run `srijika backend admin build shop --out admin-dist --mount /ops/desk --brand "Test Kitchen"`. Point `SRIJIKA_ADMIN_DIST` on the API at the absolute output directory and restart the service. The [static admin guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_STATIC_ADMIN.md) covers TypeScript, Go, Rust, same-origin hosting and disabling the panel.
 
+### Run background jobs
+
+Source builds expose `openQueue` and `createWorker` from `@srijika/cli/queue`. See the [background job guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_QUEUES.md) for a restart example, delivery guarantees and how to connect the notifications module.
+
 ### Share a PostgreSQL history
 
 For externally owned tables, use `srijika backend discover [directory] --schemas legacy,public --json` in a source build. See [read-only discovery and reviewed mapping](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_DISCOVERY.md) for partial adoption and verification.

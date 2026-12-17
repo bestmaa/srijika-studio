@@ -19,6 +19,10 @@
       "types": "./dist/adapter.d.ts",
       "import": "./dist/adapter.mjs"
     },
+    "./queue": {
+      "types": "./dist/queue.d.ts",
+      "import": "./dist/queue.mjs"
+    },
     "./backend": {
       "types": "./dist/backend.d.ts"
     }
