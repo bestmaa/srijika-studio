@@ -39,6 +39,7 @@ export interface ModuleEffects {
   afterRollback(task: () => Promise<void>): void;
 }
 export interface RuntimeBindings {
+  providers?: Record<string, (request: Request) => unknown>;
   sessionActor?: (request: Request, db: ActionDatabase) => Promise<unknown>;
   routeAccess?: (actor: unknown, code: string) => boolean | Promise<boolean>;
   modules?: (request: Request, db: ActionDatabase, effects: ModuleEffects) => Promise<Response>;

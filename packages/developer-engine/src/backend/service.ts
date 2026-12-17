@@ -1,3 +1,4 @@
+import { resolveRuntimeBindings } from './binding-runtime.js';
 import { createGateways } from './gateways.js';
 import { databaseDriver, openBackendDatabase, type SqlConnection } from './database.js';
 import type { BackendModel } from './model.js';
@@ -114,6 +115,19 @@ export async function createBackendService(
   model: BackendModel,
   bindings: RuntimeBindings,
 ) {
+  return (await openBackendService(root, model, bindings)).service;
+}
+
+export async function openBackendService(
+  root: string,
+  model: BackendModel,
+  input: RuntimeBindings,
+) {
+  const bindings = resolveRuntimeBindings(model, input);
+  return { bindings, service: await startService(root, model, bindings) };
+}
+
+async function startService(root: string, model: BackendModel, bindings: RuntimeBindings) {
   if (typeof bindings.authenticate !== 'function')
     throw new Error('Configure an authentication function.');
   const resources = new Map(model.resources.map((r) => [r.id, r]));
@@ -148,13 +162,14 @@ export async function createBackendService(
     if (closing) throw new OperationError(503, 'Service closed.');
     return db.run((conn) => inTransaction(conn, work, signal));
   }
-  const routes = model.resources.flatMap((resource) =>
-    Object.values(resource.operations).map(({ method, path }) => ({
-      method,
-      path,
-      code: method + ' ' + path,
-    })),
-  );
+  const routeEntries =
+    model.bindings?.routes.filter((route) => route.access === 'managed') ??
+    model.resources.flatMap((resource) => Object.values(resource.operations));
+  const routes = routeEntries.map(({ method, path }) => ({
+    method,
+    path,
+    code: method + ' ' + path,
+  }));
   return {
     async authenticate(request: Request) {
       const actor = await bindings.authenticate(request);

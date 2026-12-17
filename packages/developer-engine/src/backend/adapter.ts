@@ -13,6 +13,9 @@ export interface AdapterRoute {
   readonly method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   readonly path: string;
   readonly success: 200 | 201 | 204;
+  readonly owner?: string;
+  readonly policy?: string;
+  readonly canonical?: boolean;
 }
 
 export interface AdapterContext {

@@ -19,7 +19,9 @@ export default {
 } as const;
 ```
 
-Field types are `uuid`, `text`, `integer`, `boolean` and `timestamp`. Use boolean flags for `primary`, `required`, `unique`, `private`, `writable`, `filter` and `sort`. A relation uses `references: 'customers.id'` and must point to a primary or unique field of the same type. The server owns the primary UUID field `id`. Built-in operations are list, read, create, update and delete. Other operation names resolve to an owner-local `operations/<name>/<name>.action.ts` and receive a POST route. Each operation declares its policy.
+Field types are `uuid`, `text`, `integer`, `boolean` and `timestamp`. Use boolean flags for `primary`, `required`, `unique`, `private`, `writable`, `filter` and `sort`. A relation uses `references: 'customers.id'` and must point to a primary or unique field of the same type. The server owns the primary UUID field `id`. Built-in operations are list, read, create, update and delete. Other operation names receive a POST route and default to an owner-local `operations/<name>/<name>.action.ts`. Each operation declares its policy.
+
+Use [target-specific bindings](BACKEND_BINDINGS.md) to select a different implementation file or register additional paths. Inspect the operation, policy and route owners with `srijika backend bindings [directory] --json`.
 
 Keep handwritten files within 28 meaningful lines. For a large schema, default-import a literal field group from `./fields/<name>.fields` and spread it inside `fields`. Keys must be unique after composition.
 

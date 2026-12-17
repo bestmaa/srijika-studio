@@ -1,3 +1,10 @@
+import {
+  bindingFile,
+  planBindings,
+  readBindingConfig,
+  type BackendTarget,
+  type BindingConfig,
+} from './binding-plan.js';
 import { readGateways, gatewayFile, externalDependencies } from './gateway-contract.js';
 import type { BackendSource } from './analyzer.js';
 import { analyzeBackendSources } from './ownership.js';
@@ -14,6 +21,7 @@ import { readResource } from './resource.js';
 export function compileBackend(
   sources: readonly BackendSource[],
   options: TypeScriptAnalysisOptions = {},
+  config?: BindingConfig,
 ): BackendCompileResult {
   const analysis = analyzeBackendSources(sources, typescriptAnalyzer(options));
   const diagnostics = analysis.diagnostics;
@@ -27,7 +35,7 @@ export function compileBackend(
   for (const [path, source] of files) {
     if (!path.endsWith('.resource.ts')) continue;
     try {
-      model.resources.push(readResource(source, files, model.locations));
+      model.resources.push(readResource(source, files, model.locations, !!config?.registration));
     } catch (error) {
       if (!(error instanceof DeclarationError)) throw error;
       diagnostics.push({
@@ -57,14 +65,36 @@ export function compileBackend(
       } else model.dependencies.push({ from, to: id + '/field/' + key });
     }
   }
+  if (config && !diagnostics.length) {
+    try {
+      model.bindings = planBindings(model, config);
+    } catch (error) {
+      diagnostics.push(bindingError(error));
+    }
+  }
   return { model: diagnostics.length ? null : model, diagnostics };
 }
 
-export async function inspectBackend(root: string): Promise<BackendCompileResult> {
-  return (await inspectBackendProject(root)).result;
+function bindingError(error: unknown) {
+  return {
+    file: bindingFile,
+    start: 0,
+    end: 0,
+    line: 1,
+    column: 1,
+    code: 'backend/bindings',
+    message: error instanceof Error ? error.message : 'Invalid backend bindings.',
+  };
 }
 
-export async function inspectBackendProject(root: string) {
+export async function inspectBackend(
+  root: string,
+  target: BackendTarget = 'typescript',
+): Promise<BackendCompileResult> {
+  return (await inspectBackendProject(root, target)).result;
+}
+
+export async function inspectBackendProject(root: string, target: BackendTarget = 'typescript') {
   const fs = await SrijikaProjectFileSystem.open(root);
   await fs.inspectDirectory('src/features');
   const files = await fs.walkFiles(['src'], {
@@ -79,7 +109,13 @@ export async function inspectBackendProject(root: string) {
     if (total > 16 * 1024 * 1024) throw new Error('Backend sources exceed the 16 MiB scan limit.');
     sources.push({ path: file.relativePath, source: content.source });
   }
-  const result = compileBackend(sources, await readTypeScriptOptions(fs));
+  let config: BindingConfig | undefined;
+  try {
+    config = await readBindingConfig(fs, target);
+  } catch (error) {
+    return { result: { model: null, diagnostics: [bindingError(error)] } };
+  }
+  const result = compileBackend(sources, await readTypeScriptOptions(fs), config);
   if (!result.model) return { result };
   try {
     const gateways = await readGateways(fs.root, result.model);

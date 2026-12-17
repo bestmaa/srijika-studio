@@ -28,6 +28,8 @@ Use `srijika backend ir [directory]` for the portable server model, `srijika bac
 
 ### Connect a custom HTTP host
 
+In a source build, run `srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]` to inspect [named implementations and route ownership](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_BINDINGS.md). Use the same `--target` with `backend ir` to validate that mapping and emit the portable model. Both commands default to TypeScript and read sources without starting a server.
+
 Source builds expose adapter v1 via `@srijika/cli/adapter` for declared resource operations. Import `RuntimeBindings` as a type from `@srijika/cli/backend`. The 0.11.0 release predates the adapter entry point. See the [adapter author guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ADAPTERS.md) for a standalone example and capability checks.
 
 Use [`@srijika/cli/adapter-test`](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ADAPTER_TESTS.md) from the source build to test a custom host locally or in CI and produce a versioned JSON report.

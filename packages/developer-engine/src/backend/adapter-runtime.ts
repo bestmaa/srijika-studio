@@ -11,7 +11,7 @@ import type { BackendModel } from './model.js';
 import type { RuntimeBindings } from './runtime-bindings.js';
 import { inspectBackendProject } from './compiler.js';
 import { createBackendIR } from './ir.js';
-import { createBackendService } from './service.js';
+import { openBackendService } from './service.js';
 import { createDispatcher } from './adapter-dispatch.js';
 const capabilities = new Set<AdapterCapability>([
   'sessions',
@@ -84,17 +84,32 @@ export async function startAdapterRuntime(
   if (bindings.sessionActor) needs.add('sessions');
   if (ir.requirements.capabilities.includes('gateways')) needs.add('gateways');
   verifyAdapter(adapter, [...needs]);
-  const routes: readonly AdapterRoute[] = Object.freeze(
-    ir.resources.flatMap(({ id, operations }) =>
-      Object.entries(operations).map(([operation, { method, path, success }]) =>
-        Object.freeze({ resource: id, operation, method, path, success }),
-      ),
+  const canonical = ir.resources.flatMap(({ id, operations }) =>
+    Object.entries(operations).map(([operation, { method, path, success }]) =>
+      Object.freeze({ resource: id, operation, method, path, success }),
     ),
   );
+  const index = new Map(canonical.map((route) => [route.resource + '.' + route.operation, route]));
+  const routes: readonly AdapterRoute[] = Object.freeze(
+    result.model.bindings?.routes.flatMap((route) => {
+      if (route.access !== 'managed') return [];
+      const op = index.get(route.operation);
+      if (!op) throw new Error('Unknown managed operation.');
+      return [
+        Object.freeze({
+          ...op,
+          path: route.path,
+          owner: route.owner,
+          policy: route.policy,
+          canonical: route.canonical,
+        }),
+      ];
+    }) ?? canonical,
+  );
   ensureActive(signal);
-  const service = await createBackendService(root, result.model, bindings);
+  const { service, bindings: active } = await openBackendService(root, result.model, bindings);
   const inflight = new Set<Promise<unknown>>();
-  const dispatch = createDispatcher(routes, service, root, result.model, bindings);
+  const dispatch = createDispatcher(routes, service, root, result.model, active);
   async function track<T>(task: () => Promise<T>): Promise<T> {
     if (closing) throw new DOMException('Adapter closed.', 'AbortError');
     ensureActive(signal);
