@@ -244,6 +244,7 @@ export {
   type BackendGenerator,
   type GeneratedBackendFile,
 } from './backend/generation.js';
+export { rustGenerator } from './backend/rust-generator.js';
 export { inspectBackendArchitecture } from './backend/architecture-only.js';
 export { analyzeBackendSources } from './backend/ownership.js';
 export {

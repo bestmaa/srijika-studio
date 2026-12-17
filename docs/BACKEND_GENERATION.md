@@ -2,7 +2,7 @@
 
 Use `srijika backend generate [directory]` to preview files derived from the [backend IR](BACKEND_IR.md) and [bindings](BACKEND_BINDINGS.md). This command is available in source builds. The published CLI 0.11.0 predates it.
 
-The built-in generator emits a TypeScript `StoredRow` interface and a `resource` constant per resource. **Keep these files server-side.** They can contain private field definitions. Use [backend export](BACKEND_PUBLIC_API.md) for a frontend client. Generation leaves database setup, migrations and server startup to separate commands.
+The default generator emits a TypeScript `StoredRow` interface and a `resource` constant per resource. Choose `--generator rust` for a [buildable Rust service](BACKEND_RUST_SERVICE.md). **Keep generated backend files server-side.** They can contain private field definitions. Use [backend export](BACKEND_PUBLIC_API.md) for a frontend client. Generation leaves database setup, migrations and server startup to separate commands.
 
 ## Preview and apply
 
@@ -48,7 +48,7 @@ node "$cli" backend generate "$api"
 
 Apply returns the reviewed plan. The final preview should show unchanged output. Each manifest records its generator, binding target and revision. `files` lists output-relative paths, SHA-256 hashes and source identifiers. Look up `orders/field/id` in `locations` to find the original declaration. Keep the manifest alongside its files.
 
-Use `--target typescript|rust|go|python` to select the **input bindings** for both preview and apply. TypeScript is the default. For example, `--target rust` requires Rust bindings and the built-in generator still writes TypeScript. Switching the target for the same generator uses the same output directory. Review the resulting changes. The command does not build or start a native server.
+Use `--target typescript|rust|go|python` to select the **input bindings** for both preview and apply. The default generator still writes TypeScript when given `--target rust`. Use `--generator rust` to select Rust output and Rust bindings together. Switching the target for the same generator uses the same output directory. Review the resulting changes. The command leaves compilation and startup to you.
 
 ## Protect handwritten work
 

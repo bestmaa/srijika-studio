@@ -12,6 +12,7 @@ export interface GeneratedBackendFile {
 }
 
 export interface BackendGenerator {
+  target?: BackendTarget;
   id: string;
   version: 1;
   capabilities: readonly Capability[];

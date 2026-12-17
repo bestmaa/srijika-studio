@@ -38,6 +38,8 @@ In a source build, run `srijika backend export [directory] [--target typescript|
 
 In a source build, preview server-side TypeScript with `srijika backend generate [directory] --dry-run --json`. Review the changes and repeat with `--apply <planId>` in place of `--dry-run`. The optional `--target` selects input bindings. See [backend generation](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_GENERATION.md) for file ownership and a custom generator.
 
+For a [Rust service](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_RUST_SERVICE.md), use `--generator rust` for both preview and apply. The [Orders example](https://github.com/bestmaa/srijika-studio/tree/main/examples/rust-orders) builds a locked Cargo package and uses an in-memory store and newline-delimited JSON.
+
 ### Connect a custom HTTP host
 
 In a source build, run `srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]` to inspect [named implementations and route ownership](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_BINDINGS.md). Use the same `--target` with `backend ir` to validate that mapping and emit the portable model. Both commands default to TypeScript and read sources without starting a server.
