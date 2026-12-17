@@ -19,6 +19,7 @@
     "@srijika/tsx-compiler": "workspace:*",
     "@lezer/common": "1.5.7",
     "@lezer/go": "1.0.3",
+    "@lezer/python": "1.1.22",
     "@lezer/rust": "1.0.3",
     "smol-toml": "1.9.1",
     "@sinclair/typebox": "0.34.52",

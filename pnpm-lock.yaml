@@ -436,6 +436,9 @@ importers:
       '@lezer/go':
         specifier: 1.0.3
         version: 1.0.3
+      '@lezer/python':
+        specifier: 1.1.22
+        version: 1.1.22
       '@lezer/rust':
         specifier: 1.0.3
         version: 1.0.3
@@ -2033,6 +2036,9 @@ packages:
 
   '@lezer/lr@1.4.14':
     resolution: {integrity: sha512-f1RBJ41YrcpBXZZyQ29T47mF0QiMlkyPzmAfjejqBIl4pbtsF2lXMVcxI6KR4JjDvT4Jn3Jl2KlQECP74L8r3Q==}
+
+  '@lezer/python@1.1.22':
+    resolution: {integrity: sha512-GWrnkZE2KAHPIcuMXiWlYsqR8yMj/1Nb2zQCeA4KpdmQWoJLPnXAVHRL2sZlJVCsgEfgAuyQF/n2hVmPyn7zEw==}
 
   '@lezer/rust@1.0.3':
     resolution: {integrity: sha512-XxErOjZzQ7yJt1agUT4fu9qQvESZ3acgoxpPaPTPOiUx+duCjaVAtZGFIgphkHxlN05djdVAIOy/wItShMEjqQ==}
@@ -8299,6 +8305,12 @@ snapshots:
   '@lezer/lr@1.4.14':
     dependencies:
       '@lezer/common': 1.5.7
+
+  '@lezer/python@1.1.22':
+    dependencies:
+      '@lezer/common': 1.5.7
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.14
 
   '@lezer/rust@1.0.3':
     dependencies:
