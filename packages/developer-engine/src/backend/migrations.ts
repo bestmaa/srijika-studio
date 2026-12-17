@@ -7,6 +7,7 @@ import { planSqlite } from './sqlite-plan.js';
 import { sqliteTable } from './sqlite.js';
 import type { BackendTarget } from './binding-plan.js';
 import { inspectBackendIR } from './ir.js';
+import { assertExternalOwners } from './postgres-baseline.js';
 import { assertPostgresSchema } from './postgres-drift.js';
 import { checkReview, HistoryError, recordedHistory, reviewPending } from './postgres-history.js';
 import {
@@ -97,6 +98,7 @@ async function prepareMigration(fs: SrijikaProjectFileSystem, options: Migration
   const schema = await compiledSchema(fs.root, options.target);
   const migrations = await readMigrations(fs.root);
   const previous = migrations.at(-1)?.schema ?? {};
+  await assertExternalOwners(fs, [...Object.keys(previous), ...Object.keys(schema)]);
   const { sql, warnings } = planDatabase(previous, schema, options.rename);
   const sqlite = (await databaseDriver(fs.root)) === 'sqlite';
   if (sqlite) requireSqliteHistory(migrations);
@@ -153,6 +155,7 @@ export async function verifyRuntimeSchema(
     throw new HistoryError(
       'Schema drift against the last migration. Plan the current declarations before serving.',
     );
+  await assertExternalOwners(await SrijikaProjectFileSystem.open(root), Object.keys(schema));
   const db = await openBackendDatabase(root, 'runtime', connectionString);
   try {
     await db.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
@@ -206,6 +209,11 @@ export async function runBackendMigrations(
   if (options.review !== undefined && (!postgres || mode !== 'apply'))
     throw new Error('Use --review only for PostgreSQL apply.');
   const migrations = await readMigrations(root);
+  if (postgres && mode === 'apply')
+    await assertExternalOwners(
+      await SrijikaProjectFileSystem.open(root),
+      Object.keys(migrations.at(-1)?.schema ?? {}),
+    );
   const client = await openBackendDatabase(root, 'migration', connectionString);
   try {
     if (client.dialect === 'sqlite') return await runSqliteMigrations(client, mode, migrations);

@@ -24,6 +24,8 @@ Omit `--apps` for an API-only workspace. New admin workspaces open a [first-owne
 
 ### Share a PostgreSQL history
 
+For externally owned tables, use `srijika backend discover [directory] --schemas legacy,public --json` in a source build. See [read-only discovery and reviewed mapping](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_DISCOVERY.md) for partial adoption and verification.
+
 In a source build, compare `srijika backend migrate plan [directory] --target rust --dry-run` with the TypeScript plan. Changing only bindings leaves the schema unchanged. Use `backend migrate inspect` to check pending versions and `backend migrate apply --review <reviewId>` when review is required. Run `backend migrate verify [directory] --target rust` with only the runtime `DATABASE_URL`. See [PostgreSQL deployment and rollback](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_POSTGRES.md).
 
 ### Inspect the backend model for generators

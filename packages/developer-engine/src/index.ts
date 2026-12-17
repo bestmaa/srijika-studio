@@ -311,3 +311,10 @@ export {
 export * from './browser/index.js';
 export * from './backend/context.js';
 export { moduleNames, isModule, planModules, applyModules } from './backend/modules/index.js';
+
+export {
+  discoverBackendDatabase,
+  type DiscoveryOptions,
+  type DiscoveryReport,
+} from './backend/postgres-discovery.js';
+export type { CatalogTable } from './backend/postgres-catalog.js';

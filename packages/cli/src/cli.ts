@@ -41,6 +41,7 @@ import {
   planBackendMigration,
   runBackendMigrations,
   verifyBackendRuntime,
+  discoverBackendDatabase,
   inspectSrijikaProject,
   inspectSrijikaWorkspace,
   initializeSrijikaWorkspace,
@@ -123,6 +124,8 @@ Usage:
   srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]
   srijika backend ir [directory] [--target typescript|rust|go|python] [--locations]
   srijika backend ir --schema
+  srijika backend discover [directory] --schemas <schema,...> [--map <file> [--adopt <reviewId>]] [--json]
+  srijika backend discover [directory] --verify [--json]
   srijika backend migrate plan [directory] [--target typescript|rust|go|python] [--rename orders.old=new] [--dry-run]
   srijika backend migrate inspect [directory]
   srijika backend migrate apply [directory] [--review <reviewId>]
@@ -1259,6 +1262,29 @@ function reportBackendDiagnostics(diagnostics: BackendCompileResult['diagnostics
   }
 }
 
+async function runBackendDiscovery(parsed: ParsedArguments) {
+  assertKnownOptions(parsed, ['schemas', 'map', 'adopt', 'verify', 'json']);
+  const [, root = process.cwd(), ...extra] = parsed.positionals;
+  if (extra.length) throw new Error('Expected one API directory.');
+  const verify = booleanOption(parsed, 'verify');
+  const schemas = stringOption(parsed, 'schemas')
+    ?.split(',')
+    .map((s) => s.trim());
+  const map = stringOption(parsed, 'map');
+  const adopt = stringOption(parsed, 'adopt');
+  booleanOption(parsed, 'json');
+  if (!verify && !schemas)
+    throw new Error('Select schemas with --schemas or check the baseline with --verify.');
+  const report = await discoverBackendDatabase(root, {
+    verify,
+    ...(schemas && { schemas }),
+    ...(map && { map }),
+    ...(adopt && { adopt }),
+  });
+  console.log(JSON.stringify(report, null, 2));
+  return 0;
+}
+
 async function runBackendGeneration(parsed: ParsedArguments): Promise<number> {
   assertKnownOptions(parsed, ['target', 'json', 'apply', 'dry-run']);
   const [, directory, ...extra] = parsed.positionals;
@@ -1358,6 +1384,7 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
   }
   switch (command) {
     case 'backend': {
+      if (parsed.positionals[0] === 'discover') return runBackendDiscovery(parsed);
       if (parsed.positionals[0] === 'generate') return runBackendGeneration(parsed);
       if (parsed.positionals[0] === 'bindings') return runBackendBindings(parsed);
       if (parsed.positionals[0] === 'ir') return runBackendIR(parsed);
