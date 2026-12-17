@@ -114,3 +114,117 @@ it('reports nested package boundaries with their own alias scopes', async () => 
     }),
   ]);
 });
+
+it('reports indirect loaders even when wrapped, assigned or imported under another name', async () => {
+  const root = await project({
+    'src/features/orders/parts/tax.cjs': 'module.exports = 1;',
+    'src/features/billing/report.cjs': [
+      "require('../orders/parts/tax.cjs');",
+      "(require)('../orders/parts/tax.cjs');",
+      "module['require']('../orders/parts/tax.cjs');",
+      "const load = require; load('../orders/parts/tax.cjs');",
+      "const { createRequire: bind } = require('node:module');",
+      "bind(__filename)('../orders/parts/tax.cjs');",
+      "const { require: read } = module; read('../orders/parts/tax.cjs');",
+      "require['resolve']('../orders/parts/tax.cjs');",
+      "const key = 'require'; module[key]('../orders/parts/tax.cjs');",
+    ].join('\n'),
+    'src/features/billing/server.mjs': [
+      "import { createRequire as bind } from 'node:module';",
+      "import * as modules from 'module';",
+      "modules.createRequire(import.meta.url)('../orders/parts/tax.cjs');",
+      "bind(import.meta.url)('../orders/parts/tax.cjs');",
+    ].join('\n'),
+  });
+  const result = await inspectBackendArchitecture(root);
+  expect(result.diagnostics.map((item) => [item.line, item.code])).toEqual([
+    [1, 'backend/import'],
+    ...[2, 3, 4, 5, 7, 8, 9, 1, 3].map((line) => [line, 'backend/unsupported']),
+  ]);
+});
+
+it('keeps unrelated library methods and built-in module utilities available', async () => {
+  const root = await project({
+    'src/server.ts': [
+      "import { builtinModules } from 'node:module';",
+      "import { createRequire } from 'custom-router';",
+      'const scope = createRequire(builtinModules);',
+      "scope.require('example');",
+      "scope['require']('example');",
+      "scope.createRequire('example');",
+    ].join('\n'),
+  });
+  expect((await inspectBackendArchitecture(root)).diagnostics).toEqual([]);
+});
+
+it('falls through a global path search only for declared packages and built-ins', async () => {
+  const file = 'src/features/billing/check.ts';
+  const tax = 'src/features/orders/parts/tax.ts';
+  const config = {
+    compilerOptions: { baseUrl: '.', paths: { '*': ['src/*'], alias: ['src/absent'] } },
+  };
+  const root = await project({
+    'package.json': JSON.stringify({
+      dependencies: {
+        nanoid: '5',
+        alias: '2',
+        features: '1',
+        '@lib/api': '4',
+        local: 'workspace:*',
+      },
+      imports: { '#id': 'nanoid' },
+    }),
+    'tsconfig.json': JSON.stringify(config),
+    [tax]: 'export {};',
+    [file]: [
+      "import 'nanoid';",
+      "import '@lib/api/server';",
+      "import 'node:http';",
+      "import 'fs/promises';",
+      "import '#id';",
+      "import 'features/orders/parts/tax';",
+      "import 'features/orders/parts/missing';",
+      "import 'alias';",
+      "import 'local';",
+      "import 'unknown';",
+    ].join('\n'),
+  });
+  const result = await inspectBackendArchitecture(root);
+  expect(result.dependencies.slice(0, 5).map((edge) => edge.target.kind)).toEqual(
+    Array<string>(5).fill('external'),
+  );
+  expect(result.dependencies[5]?.target).toEqual({ kind: 'local', path: tax });
+  expect(result.diagnostics.map((item) => [item.line, item.code])).toEqual([
+    [6, 'backend/import'],
+    [7, 'backend/import'],
+    [8, 'backend/unresolved'],
+    [9, 'backend/unresolved'],
+    [10, 'backend/unresolved'],
+  ]);
+});
+
+it.each(['src/features/orders/parts/*', '../*', 'src/shared/finance/parts/*'])(
+  'keeps missing private or out-of-project wildcard targets under %s in the ownership check',
+  async (target) => {
+    const root = await project({
+      'package.json': JSON.stringify({ dependencies: { nanoid: '5' } }),
+      'tsconfig.json': JSON.stringify({ compilerOptions: { paths: { '*': [target] } } }),
+      'src/features/billing/report.ts': "import 'nanoid';",
+    });
+    expect((await inspectBackendArchitecture(root)).diagnostics).toMatchObject([
+      { code: 'backend/import' },
+    ]);
+  },
+);
+
+it('retains a local source shadowing a declared library in a catch-all search', async () => {
+  const root = await project({
+    'package.json': JSON.stringify({ dependencies: { nanoid: '5' } }),
+    'jsconfig.json': JSON.stringify({ compilerOptions: { baseUrl: 'src', paths: { '*': ['*'] } } }),
+    'src/nanoid.ts': 'export {};',
+    'src/server.js': "import 'nanoid';",
+  });
+  expect((await inspectBackendArchitecture(root)).dependencies).toMatchObject([
+    { target: { kind: 'local', path: 'src/nanoid.ts' } },
+  ]);
+});
