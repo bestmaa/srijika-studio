@@ -22,7 +22,7 @@ from ._identity_accounts import recover, reset, setup
 from ._identity_auth import Problem, User, data, record, signed, text
 from ._identity_db import Store, Transaction
 from ._identity_proof import installation
-from ._identity_sessions import current, login, logout
+from ._identity_sessions import current, login, logout, session_values
 from ._validation import preview
 from .adapter import BoundService, Managed
 from .runtime import Failure, Reply, Request, Route, Row, Service
@@ -84,10 +84,7 @@ class _Local:
             raise Failure(403)
 
     def session(self, request: Request, route: Route) -> str | None:
-        if "authorization" in request.headers or not any(
-            item.lstrip(" \\t").startswith("sj_session=")
-            for item in request.headers.get("cookie", "").split(";")
-        ):
+        if "authorization" in request.headers or not session_values(request):
             return None
         self._guard(request)
         with self._store.identity_transaction() as tx:
