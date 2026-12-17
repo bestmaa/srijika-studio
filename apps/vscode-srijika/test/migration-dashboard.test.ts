@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { ReactMigrationSession } from '@srijika/developer-engine';
 
 import { renderSrijikaMigrationDashboard } from '../src/migration-dashboard';
+import { migrationHandoff } from '../src/migration-handoff';
 
 function migrationSession(): ReactMigrationSession {
   return {
@@ -92,17 +93,11 @@ describe('Srijika VS Code migration dashboard', () => {
       currentWorkspace: '/workspace/current',
       busy: false,
       session: migrationSession(),
-      connectors: {
-        codex: { detected: true, label: 'openai.chatgpt is installed.' },
-        mcp: {
-          configured: true,
-          label: 'Srijika MCP configured.',
-          paths: ['.vscode/mcp.json', '.mcp.json'],
-        },
-      },
+      connectors: { scope: 'target', paths: ['.vscode/mcp.json', '.mcp.json'] },
     });
 
-    expect(html).toContain('React → Srijika Migration');
+    expect(html).toContain('Srijika Studio');
+    expect(html).toContain('React migration');
     expect(html).toContain('New target folder · Recommended');
     expect(html).toContain('Current workspace target');
     expect(html).toContain('Start / Resume Migration');
@@ -111,7 +106,12 @@ describe('Srijika VS Code migration dashboard', () => {
     expect(html).toContain('Planned architecture');
     expect(html).toContain('Home &lt;safe&gt;');
     expect(html).toContain('feature-home');
-    expect(html).toContain('Codex for VS Code');
+    expect(html).toContain('Srijika Language Support');
+    expect(html).toContain('>Active<');
+    expect(html).toContain('MCP configuration');
+    expect(html).toContain('Srijika server in this target');
+    expect(html).toContain('>Configured<');
+    expect(html).toContain('>Copy migration handoff<');
     expect(html).toContain('.vscode/mcp.json');
     expect(html).toContain("script-src 'nonce-migration-nonce'");
     expect(html).not.toContain("'unsafe-inline'");
@@ -124,13 +124,57 @@ describe('Srijika VS Code migration dashboard', () => {
       target: '',
       targetMode: 'new',
       busy: false,
-      connectors: {
-        codex: { detected: false, label: 'Not detected.' },
-        mcp: { configured: false, label: 'Not configured.', paths: [] },
-      },
+      connectors: { paths: [] },
     });
     expect(html).toContain('id="start" class="primary" disabled');
     expect(html).toContain('source is never modified');
-    expect(html).toContain('authenticated live connection is confirmed by the MCP client');
+    expect(html).toContain('>Unchecked<');
+    expect(html).toContain('id="copy-handoff" class="secondary" disabled');
+    expect(html).toContain('Check authentication and the live connection in your MCP client');
+  });
+
+  it('keeps local migration and handoff available without a client', () => {
+    const session = migrationSession();
+    const html = renderSrijikaMigrationDashboard({
+      nonce: 'local',
+      source: session.sourceRoot,
+      target: session.targetRoot,
+      targetMode: 'new',
+      busy: false,
+      connectors: { scope: 'workspace', paths: [] },
+    });
+    expect(html).toContain('>Not found<');
+    expect(html).toContain('No readable Srijika server entry in this workspace.');
+    expect(html).toContain('id="start" class="primary">');
+    expect(html).toContain('id="copy-handoff" class="secondary">');
+  });
+
+  it('copies only the selected target, keeping the review and verification gates', () => {
+    const session = migrationSession();
+    const current = migrationHandoff(session.targetRoot, session);
+    expect(current).toContain('The last recorded phase was "migrating".');
+    expect(current).toContain('feature-home');
+    expect(current).toContain('unchanged review token');
+    expect(current).toContain('browser parity tests');
+    const other = migrationHandoff('/workspace/other', session);
+    expect(other).toContain('/workspace/other');
+    expect(other).not.toContain('feature-home');
+    expect(other).not.toContain(session.targetRoot);
+    expect(() => migrationHandoff('relative')).toThrow('absolute');
+  });
+
+  it('quotes project values without letting them insert extra handoff lines', () => {
+    const target = '/workspace/first\nsecond"';
+    const session = migrationSession();
+    const title = 'Home"\r\nNew text\u2028Next part';
+    const unusual = {
+      ...session,
+      targetRoot: target,
+      plan: { ...session.plan, slices: session.plan.slices.map((slice) => ({ ...slice, title })) },
+    };
+    const text = migrationHandoff(target, unusual);
+    expect(text.split(/[\r\n\u2028\u2029]/u)).toHaveLength(6);
+    expect(text).toContain(JSON.stringify(target));
+    expect(text).toContain('"Home\\"\\r\\nNew text\\u2028Next part"');
   });
 });

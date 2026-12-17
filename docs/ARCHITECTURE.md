@@ -72,7 +72,7 @@ resolved UI source ── parse restricted TSX ── Srijika diagnostics/source
                  └── bounded AST edit → hash-checked save → compile again
 ```
 
-The existing command/history engine remains useful for derived-document tests and migration tooling, but it is not an authoring authority. Palette drops, hierarchy moves, old Inspector setters, JSON imports, and bridge operations that mutate `UiDocument` are absent from the active code-first shell. Future AI and visual tools must propose TSX source edits.
+The existing command/history engine remains useful for derived-document tests and migration tooling, but it is not an authoring authority. Palette drops, hierarchy moves, old Inspector setters, JSON imports, and bridge operations that mutate `UiDocument` are absent from the active code-first shell. MCP clients and visual tools must propose TSX source edits.
 
 ## Persisted source versus derived/session state
 
@@ -178,6 +178,6 @@ Node/Vite remain generated-project run/build tools. The Studio read model uses t
 
 The current repository does **not** check platform Node/package-manager binaries into source control. Development builds resolve the validated declared manager from the host environment; release packaging can provide verified sidecars behind the same native runner. Windows, macOS, and Linux desktop artifacts must be built and signed on their native CI runners; a WSL build produces a Linux application.
 
-## AI boundary
+## MCP source editing
 
-AI receives the same Srijika TSX rules and diagnostics as a developer. It should edit files ending in the resolved UI suffix and matching Connector files, never mutate or persist derived `UiDocument`. Compiler quick fixes are machine-readable source edits, which gives future AI tools a bounded, reviewable correction path.
+MCP clients use the same Srijika TSX rules and diagnostics as developers. Edit the files with the configured UI suffix and their matching Connector files. Keep the derived `UiDocument` read-only. Review the compiler’s proposed source edits before applying them.

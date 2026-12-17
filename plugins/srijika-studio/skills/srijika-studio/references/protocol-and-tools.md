@@ -92,7 +92,7 @@ be distinct, non-overlapping, and new or a recognizable clean generated starter.
 | `srijika_verify_react_migration`            | Execute gates and optionally run engine-owned browser parity.       |
 | `srijika_finalize_react_migration`          | Rerun gates/capture; accepts only the target.                       |
 
-The engine inventories and guards the migration. Codex performs semantic slice
+The engine inventories and guards the migration. The client performs semantic slice
 analysis and supplies reviewed target writes and source mappings. Unsupported
 or ambiguous behavior is a blocker. Never describe these tools as an arbitrary
 automatic rewrite or guaranteed zero-loss conversion.

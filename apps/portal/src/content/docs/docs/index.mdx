@@ -6,9 +6,7 @@ description: Create and govern code-first React applications from CLI, VS Code, 
 import { Card, CardGrid, LinkButton } from '@astrojs/starlight/components';
 
 Srijika is a **CLI-first toolchain for a code-first React application studio**.
-Create a complete project directly from npm; then use a terminal, VS Code,
-Codex/MCP, or optional Desktop Studio against the same source and architecture
-rules.
+Create a project from npm. Use a terminal, VS Code, an [MCP client](/docs/studio-bridge/) or the optional desktop app with the same source and architecture rules.
 
 ```bash
 npm create srijika@latest my-app
@@ -26,7 +24,7 @@ default starter remains minimal, with TanStack Query available only through the
 explicit `--react-query` create option.
 
 :::caution[Public alpha]
-The current milestone is a working code-first UI foundation. Rust-backed generated APIs and business logic are planned for Phase 2; they are not part of the current product.
+The 0.11.0 baseline uses TypeScript and Hono for APIs. The [0.12.0 candidate](/reference/backend_paths/) adds Go and Rust starters. A unified visual workflow for API deployment remains on the roadmap.
 :::
 
 <CardGrid>
@@ -50,8 +48,8 @@ The current milestone is a working code-first UI foundation. Rust-backed generat
     owner-test evidence.
   </Card>
   <Card title="Migrate an existing React app" icon="seti:react">
-    Keep the source immutable while Codex converts reviewed slices into a distinct, traceable,
-    verified Srijika target.
+    Keep the source unchanged. Use the migration handoff to convert and verify one reviewed slice at
+    a time in a separate target.
   </Card>
   <Card title="Understand the architecture" icon="seti:typescript">
     Follow source through the restricted compiler, derived document, workbench, renderer, and native

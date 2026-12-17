@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import { randomBytes } from 'node:crypto';
 import { basename, dirname, isAbsolute, join } from 'node:path';
 
@@ -8,9 +7,13 @@ import type { ReactMigrationSession } from '@srijika/developer-engine';
 
 import {
   renderSrijikaMigrationDashboard,
-  type SrijikaMigrationConnectorStatus,
   type SrijikaMigrationTargetMode,
 } from './migration-dashboard';
+import {
+  inspectMcpConfiguration,
+  migrationHandoff,
+  type SrijikaMigrationConnectorStatus,
+} from './migration-handoff';
 import { SrijikaMigrationArchitecturePanel } from './migration-architecture-panel';
 import {
   describeReactMigrationResult,
@@ -18,7 +21,6 @@ import {
   validateReactMigrationRequest,
 } from './react-migration-adapter';
 
-const MAX_MCP_CONFIG_BYTES = 256 * 1024;
 type MigrationDashboardOperation = 'start' | 'status' | 'verify';
 
 interface MigrationViewMessage {
@@ -58,59 +60,8 @@ function isMigrationViewMessage(value: unknown): value is MigrationViewMessage {
   ].includes(String(value.type));
 }
 
-async function configuredMcpPaths(target: string): Promise<readonly string[]> {
-  if (!target || !isAbsolute(target)) return [];
-  const configured: string[] = [];
-  for (const relativePath of ['.vscode/mcp.json', '.mcp.json']) {
-    const absolutePath = join(target, relativePath);
-    try {
-      const source = await readFile(absolutePath);
-      if (source.byteLength > MAX_MCP_CONFIG_BYTES) continue;
-      const text = source.toString('utf8');
-      JSON.parse(text);
-      if (/srijika/iu.test(text)) configured.push(relativePath);
-    } catch {
-      // A missing, unreadable, oversized, or malformed file is not reported as configured.
-    }
-  }
-  return configured;
-}
-
-function detectedCodexExtension(): vscode.Extension<unknown> | undefined {
-  return vscode.extensions.all.find((extension) => {
-    if (extension.id.toLowerCase() === 'openai.chatgpt') return true;
-    const manifest = extension.packageJSON as {
-      name?: unknown;
-      displayName?: unknown;
-      publisher?: unknown;
-    };
-    const publisher = typeof manifest.publisher === 'string' ? manifest.publisher : '';
-    const name = typeof manifest.name === 'string' ? manifest.name : '';
-    const displayName = typeof manifest.displayName === 'string' ? manifest.displayName : '';
-    const label = `${name} ${displayName}`;
-    return publisher.toLowerCase() === 'openai' && /codex|chatgpt/iu.test(label);
-  });
-}
-
 function defaultTargetFor(source: string): string {
   return source ? join(dirname(source), `${basename(source)}-srijika`) : '';
-}
-
-function migrationHandoff(target: string, session: ReactMigrationSession | undefined): string {
-  const phase = session?.phase ?? 'not-started';
-  const nextSlice = session?.plan.slices.find(
-    ({ id }) => !session.appliedSlices.some((applied) => applied.id === id && applied.verified),
-  );
-  return [
-    `Continue the Srijika React migration at ${target}.`,
-    `Current persisted phase: ${phase}.`,
-    nextSlice
-      ? `Next unverified engine slice: ${nextSlice.id} (${nextSlice.title}).`
-      : 'Read the persisted status and choose the next engine-owned completion gate.',
-    'Use the Srijika MCP migration tools and the persisted plan; keep the source immutable.',
-    'Read bounded slice context, review one native slice, apply its unchanged review token, verify it, then repeat.',
-    'Do not copy the legacy runtime, invent freehand target paths, bypass blockers, or report completion without engine-owned verification and browser parity evidence.',
-  ].join('\n');
 }
 
 export class SrijikaMigrationViewProvider implements vscode.WebviewViewProvider, vscode.Disposable {
@@ -124,14 +75,8 @@ export class SrijikaMigrationViewProvider implements vscode.WebviewViewProvider,
   #activity: string | undefined;
   #error: string | undefined;
   #session: ReactMigrationSession | undefined;
-  #connectors: SrijikaMigrationConnectorStatus = {
-    codex: { detected: false, label: 'Codex extension has not been inspected yet.' },
-    mcp: {
-      configured: false,
-      label: 'Choose a target to inspect its MCP configuration.',
-      paths: [],
-    },
-  };
+  #connectors: SrijikaMigrationConnectorStatus = { paths: [] };
+  #inspection = 0;
 
   constructor(output: vscode.OutputChannel) {
     this.#output = output;
@@ -169,25 +114,24 @@ export class SrijikaMigrationViewProvider implements vscode.WebviewViewProvider,
   }
 
   async refreshConnectors(): Promise<void> {
-    const codex = detectedCodexExtension();
-    const paths = await configuredMcpPaths(this.#target || this.#currentWorkspace());
-    this.#connectors = {
-      codex: {
-        detected: Boolean(codex),
-        label: codex
-          ? `${codex.id} is installed${codex.isActive ? ' and active' : ''}.`
-          : 'No OpenAI Codex/ChatGPT VS Code extension was detected in this extension host.',
-      },
-      mcp: {
-        configured: paths.length > 0,
-        label:
-          paths.length > 0
-            ? 'Target contains a readable Srijika MCP server configuration.'
-            : 'No readable Srijika entry was found in .vscode/mcp.json or .mcp.json.',
-        paths,
-      },
-    };
+    const inspection = ++this.#inspection;
+    const result = await inspectMcpConfiguration(
+      this.#target || this.#currentWorkspace(),
+      this.#target ? 'target' : 'workspace',
+    );
+    if (inspection !== this.#inspection) return;
+    this.#connectors = result;
     this.#render();
+  }
+
+  #setTarget(target: string): void {
+    if (this.#target === target) return;
+    this.#target = target;
+    ++this.#inspection;
+    this.#connectors = { paths: [] };
+    this.#session = undefined;
+    this.#activity = undefined;
+    this.#error = undefined;
   }
 
   #currentWorkspace(): string {
@@ -200,17 +144,16 @@ export class SrijikaMigrationViewProvider implements vscode.WebviewViewProvider,
 
   #updateFromMessage(message: MigrationViewMessage): void {
     if (typeof message.source === 'string') this.#source = message.source.trim();
-    if (typeof message.target === 'string') this.#target = message.target.trim();
     if (message.targetMode === 'new' || message.targetMode === 'current') {
       this.#targetMode = message.targetMode;
-      if (message.targetMode === 'current') this.#target = this.#currentWorkspace();
-      else if (!this.#target || this.#target === this.#currentWorkspace()) {
-        this.#target = defaultTargetFor(this.#source);
-      }
     }
+    if (this.#targetMode === 'current') this.#setTarget(this.#currentWorkspace());
+    else if (message.type === 'targetMode') this.#setTarget(defaultTargetFor(this.#source));
+    else if (typeof message.target === 'string') this.#setTarget(message.target.trim());
   }
 
   async #handleMessage(message: MigrationViewMessage): Promise<void> {
+    if (this.#busy) return;
     this.#updateFromMessage(message);
     switch (message.type) {
       case 'selectSource':
@@ -257,9 +200,9 @@ export class SrijikaMigrationViewProvider implements vscode.WebviewViewProvider,
         await this.refreshConnectors();
         return;
       case 'copyHandoff':
-        if (this.#target) {
+        if (isAbsolute(this.#target)) {
           await vscode.env.clipboard.writeText(migrationHandoff(this.#target, this.#session));
-          void vscode.window.showInformationMessage('Srijika Codex migration handoff copied.');
+          void vscode.window.showInformationMessage('Migration handoff copied.');
         }
         return;
       case 'openDocs':
@@ -281,7 +224,7 @@ export class SrijikaMigrationViewProvider implements vscode.WebviewViewProvider,
     const previousDefault = defaultTargetFor(this.#source);
     this.#source = source;
     if (this.#targetMode === 'new' && (!this.#target || this.#target === previousDefault)) {
-      this.#target = defaultTargetFor(source);
+      this.#setTarget(defaultTargetFor(source));
     }
     this.#error = undefined;
     this.#render();
@@ -299,7 +242,7 @@ export class SrijikaMigrationViewProvider implements vscode.WebviewViewProvider,
     });
     const target = selected?.[0]?.fsPath;
     if (!target) return;
-    this.#target = target;
+    this.#setTarget(target);
     this.#error = undefined;
     this.#render();
     await this.refreshConnectors();

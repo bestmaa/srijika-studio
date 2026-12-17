@@ -46,10 +46,11 @@ The session lives at
 `<target>/.srijika/migrations/react/session.json`. CLI, MCP, VS Code, and Studio
 all read the same session and call the same migration engine.
 
-## Use Codex with MCP
+## Use the migration handoff
 
-Ask Codex to convert the absolute source path into the absolute target path and
-explicitly say the source must not change. Codex follows this tool sequence:
+Give your MCP client the absolute paths of the read-only source and separate target.
+The migration handoff identifies the session and the next slice to review.
+Follow this sequence to convert and verify each slice.
 
 1. `srijika_create_react_migration`
 2. `srijika_scan_react_migration_source`
@@ -102,10 +103,10 @@ pass claims. When route or visual parity applies, the engine prepares an
 isolated temporary source copy and the converted target, selects separate
 loopback ports, derives routes, captures fixed-viewport semantic DOM, redirects,
 console/page errors, and PNGs, applies fixed thresholds, and persists a
-source/target-snapshot-bound manifest. Codex supplies only `target` and optional
+source/target-snapshot-bound manifest. The MCP client supplies only `target` and optional
 `includeInstall`.
 
-Codex inventories routes and layouts, components and typed contracts, hooks,
+The MCP client inventories routes and layouts, components and typed contracts, hooks,
 context/state/query behavior, API and authentication boundaries, CSS and assets,
 forms, environment use, loading/error/responsive states, and tests. It maps one
 coherent route or dependency slice at a time into canonical Feature, Slot, Part,
@@ -121,11 +122,11 @@ files regardless of the selected UI mode.
 
 The dashboard shows the shared inventory, canonical owner tree and roles,
 ordered slices, applied/verified progress, blockers, and verification status.
-Refresh sees work performed through CLI, MCP, Studio, or another agent because
-nothing important is stored only in the webview. The connector card reports
-local Codex detection and Srijika MCP configuration separately from live MCP
-authentication, and **Copy Codex handoff** produces a safe session-aware resume
-instruction.
+Use **Refresh** to read the session after changes in the CLI, Studio or an MCP
+client. Select an absolute target and choose **Copy migration handoff**.
+Review the text before sending it to the client. **Configured** only confirms
+that a Srijika server entry was found. Use the [connection checks](/docs/studio-bridge/)
+to verify project access or the optional live Studio bridge.
 
 Use **Full session JSON** to inspect the complete uncapped machine-readable
 inventory and plan behind the compact dashboard.
@@ -185,7 +186,7 @@ the source baseline has not changed.
 
 Browser capture requires Playwright and Chromium. The published MCP package
 declares Playwright as optional; if Chromium is missing, run
-`npx playwright install chromium`. A bundled Codex plugin fails closed when its
+`npx playwright install chromium`. The Srijika Studio plugin stops capture when its
 host cannot resolve Playwright or launch Chromium—caller screenshots never become
 a substitute.
 

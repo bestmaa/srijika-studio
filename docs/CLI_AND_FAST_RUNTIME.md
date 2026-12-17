@@ -1,14 +1,14 @@
 # CLI and Fast Runtime
 
 Srijika exposes one developer workflow through four adapters: CLI, VS Code,
-Desktop Studio, and Codex/MCP. The adapters must not invent their own project,
+Desktop Studio and MCP clients. The adapters must not invent their own project,
 ownership, validation, or runtime rules.
 
 ```text
 CLI ───────────┐
 VS Code ───────┼─> shared Srijika developer engine
 Desktop ───────┤      ├─ project and lockfile detection
-Codex / MCP ───┘      ├─ Feature → Slot → Part scaffold contract
+MCP client ────┘      ├─ Feature → Slot → Part scaffold contract
                        ├─ strict Shared UI / Widget / Capability contract
                        ├─ incremental architecture validation
                        └─ Vite / Next.js runtime command planning
@@ -103,8 +103,8 @@ server per app, then aggregates architecture and owner-test verification. See
    Code is available;
 5. open the same folder in Desktop Studio when Studio is installed, otherwise
    continue successfully without it.
-6. write generic and VS Code MCP configs plus `AGENTS.md`, allowing Codex or any
-   MCP client to inspect, validate, plan, and scaffold the project without Studio.
+6. write project instructions and MCP configuration for VS Code and other MCP clients.
+   Project inspection, validation and scaffolding work without the desktop app.
 
 `init` remains the low-level scaffold-only primitive for scripts that want to
 control every later step. `create --no-open` is the CI-safe complete setup;
@@ -216,7 +216,7 @@ exact 200/300/16 UI limits are exceeded.
 
 ## Surface parity
 
-| Operation                 | CLI      | VS Code                  | Desktop          | Codex/MCP          |
+| Operation                 | CLI      | VS Code                  | Desktop          | MCP client         |
 | ------------------------- | -------- | ------------------------ | ---------------- | ------------------ |
 | Inspect project/toolchain | `doctor` | Doctor                   | Runtime bar      | Read-only guidance |
 | Create owner/capability   | `add`    | Structure `+` / Explorer | Structure dialog | Shared contract    |
@@ -231,19 +231,16 @@ changes a CLI-created project.
 
 ## MCP without Desktop Studio
 
-Every generated project contains `.mcp.json` and `.vscode/mcp.json` pointing to
-the pinned Srijika MCP server, plus `AGENTS.md` with the architecture contract.
+Generated React projects include architecture guidance and `.mcp.json` and `.vscode/mcp.json` files pointing to the pinned Srijika MCP server.
 The server is bounded to that project and exposes:
 
 - `srijika_get_code_project` — metadata and bounded canonical file inventory;
 - `srijika_check_code_project` — shared strict diagnostics;
 - `srijika_plan_code_structure` — exact no-write file and rewire plan;
-- `srijika_owner_tests` — framework-detected safe sync, full verification, or bounded owner evidence and AI repair scope;
+- `srijika_owner_tests` — framework-detected safe sync, full verification, or bounded owner evidence and a bounded repair scope.
 - `srijika_apply_code_structure` — atomic no-overwrite Feature/Slot/Part/Shared creation.
 
-Studio bridge tools appear in the same MCP server but remain optional. If Studio
-is absent, only visual document, layout, and preview operations are unavailable;
-all code-project tools continue to work.
+The [Studio bridge](https://srijika.com/docs/studio-bridge/) adds authenticated document, layout and preview operations. Project tools continue to work with the desktop closed.
 
 The CLI passes `--project <absolute-path>` when launching the Desktop. The native
 app validates and opens that project through the same bounded project service.
@@ -257,7 +254,7 @@ Before publishing the CLI or extension:
 3. Verify Node command planning and explicit Bun fallback/turbo behavior.
 4. Build the VS Code bundle and run its extension-host activation smoke.
 5. Run Studio TypeScript and Rust checks, plus the desktop runtime smoke.
-6. Build the documentation portal and validate the Codex plugin.
+6. Build the documentation portal and validate the Srijika Studio plugin.
 
 Release verification runs on both the declared Node floor (`22.13.0`) and Node 24. Publication remains on Node 24 for npm Trusted Publishing. The MCP gates
 include unit, stdio, isolated-plugin, and code-project smokes; the isolated

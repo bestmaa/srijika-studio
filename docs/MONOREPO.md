@@ -38,8 +38,7 @@ and type-only packages do not need a Srijika project contract.
 
 Desktop Studio opens one application root at a time. VS Code can open every
 application as a multi-root workspace. The root MCP configuration starts one
-bounded server per application, so AI tools never guess which product they are
-changing.
+bounded server per application. Select it in the MCP client by the application ID.
 
 ## Requirements
 
@@ -80,7 +79,7 @@ npx @srijika/cli workspace check .
 If `.mcp.json` or `srijika.code-workspace` already exists, Srijika preserves it
 and reports that fact. Merge the generated content shown by
 `workspace init --dry-run --json`; Srijika never silently replaces existing
-editor or AI configuration. An existing `srijika.workspace.json` also fails
+editor or MCP configuration. An existing `srijika.workspace.json` also fails
 closed instead of being regenerated.
 
 ## Workspace contract
@@ -226,7 +225,7 @@ The root `srijika.code-workspace` is generated only once. After manually
 changing `projects` or `sharedPackages`, update its `folders` list explicitly;
 the CLI will not overwrite editor customizations.
 
-## Codex and MCP
+## MCP clients
 
 Generated `.mcp.json` uses a separate server name and explicit `--project` for
 each application:
@@ -243,7 +242,7 @@ each application:
 }
 ```
 
-An AI agent should select the server matching the manifest project ID, inspect
+An MCP client should select the server matching the manifest project ID, inspect
 before writing, use canonical Feature/Slot/Part operations, synchronize owner
 tests, and return evidence. A shared MCP process is deliberately not allowed to
 guess a target application from a filename.
@@ -306,6 +305,4 @@ application's generated setup.
 9. Open `srijika.code-workspace` for daily development.
 10. Open one declared project at a time in Desktop Studio.
 
-This setup keeps the monorepo convenient for humans and deterministic for AI:
-every command names a bounded application, every owner has a test contract, and
-every verification run produces machine-readable evidence.
+Every command names a bounded application. Every owner has a test contract and every verification run produces machine-readable evidence.

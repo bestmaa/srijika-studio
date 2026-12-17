@@ -81,22 +81,22 @@ across Features.
 
 ## Product implementation matrix
 
-| Area                            | Implemented behavior                                                                                                      | Result |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------ |
-| Feature creation                | UI + locked required Connector; optional Hook, Store, Logic, API, Types checkboxes                                        | ✅     |
-| Slot creation                   | Same six capability choices at the Slot owner root                                                                        | ✅     |
-| Part creation                   | Same six capability choices at the Part owner root                                                                        | ✅     |
-| Bundled first Part              | UI + required Connector are always selected when a Slot includes its first Part                                           | ✅     |
-| Standalone capability actions   | Connector, Hook, Store, Logic, API, and Types can be added at the exact selected owner                                    | ✅     |
-| Canonical Hook and Store        | Starts flat; the first named helper atomically moves the public gateway into `hooks/` or `stores/` with no mixed layout   | ✅     |
-| Atomic scaffold                 | Multi-file plans preflight every path, do not overwrite, and roll back partial writes                                     | ✅     |
-| Highest-available templates     | Newly generated files import the next available lower capability                                                          | ✅     |
-| Studio Problems                 | Errors block; recommendations are amber, separate, and do not falsely mark the architecture invalid                       | ✅     |
-| VS Code parity                  | Same numeric code, semantic `ruleId`, severity, message, rule guidance, and quick-action model                            | ✅     |
-| Portable/browser validator      | Same suffix classification, required Connector, no-jump, reverse-dependency, and recommendation behavior                  | ✅     |
-| Generated project               | Minimal starter omits TanStack Query; both default and `--react-query` frozen-lock install/typecheck/build flows verified | ✅     |
-| MCP/Codex architecture resource | Read-only `srijika://docs/code-first-architecture`, contract ID `srijika.progressive-behavior-chain`                      | ✅     |
-| Product/website documentation   | Studio Structure guide, engineering docs, portal Project Anatomy, generated reference, and Codex plugin guidance aligned  | ✅     |
+| Area                          | Implemented behavior                                                                                                              | Result |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Feature creation              | UI + locked required Connector; optional Hook, Store, Logic, API, Types checkboxes                                                | ✅     |
+| Slot creation                 | Same six capability choices at the Slot owner root                                                                                | ✅     |
+| Part creation                 | Same six capability choices at the Part owner root                                                                                | ✅     |
+| Bundled first Part            | UI + required Connector are always selected when a Slot includes its first Part                                                   | ✅     |
+| Standalone capability actions | Connector, Hook, Store, Logic, API, and Types can be added at the exact selected owner                                            | ✅     |
+| Canonical Hook and Store      | Starts flat; the first named helper atomically moves the public gateway into `hooks/` or `stores/` with no mixed layout           | ✅     |
+| Atomic scaffold               | Multi-file plans preflight every path, do not overwrite, and roll back partial writes                                             | ✅     |
+| Highest-available templates   | Newly generated files import the next available lower capability                                                                  | ✅     |
+| Studio Problems               | Errors block; recommendations are amber, separate, and do not falsely mark the architecture invalid                               | ✅     |
+| VS Code parity                | Same numeric code, semantic `ruleId`, severity, message, rule guidance, and quick-action model                                    | ✅     |
+| Portable/browser validator    | Same suffix classification, required Connector, no-jump, reverse-dependency, and recommendation behavior                          | ✅     |
+| Generated project             | Minimal starter omits TanStack Query; both default and `--react-query` frozen-lock install/typecheck/build flows verified         | ✅     |
+| MCP architecture resource     | Read-only `srijika://docs/code-first-architecture`, contract ID `srijika.progressive-behavior-chain`                              | ✅     |
+| Product/website documentation | Studio Structure guide, engineering docs, portal Project Anatomy, generated reference, and Srijika Studio plugin guidance aligned | ✅     |
 
 ## Enforced errors
 
@@ -155,13 +155,13 @@ the end of this audit as `/target/debug/srijika-studio`.
 The session screenshots are stored in the Windows temporary directory:
 
 ```text
-C:\Users\beste\AppData\Local\Temp\srijika-native-current.png
-C:\Users\beste\AppData\Local\Temp\srijika-native-project.png
-C:\Users\beste\AppData\Local\Temp\srijika-native-home-selected.png
-C:\Users\beste\AppData\Local\Temp\srijika-native-runtime-guide.png
-C:\Users\beste\AppData\Local\Temp\srijika-native-focus-chain.png
-C:\Users\beste\AppData\Local\Temp\srijika-native-capabilities.png
-C:\Users\beste\AppData\Local\Temp\srijika-native-created-chain.png
+%TEMP%\srijika-native-current.png
+%TEMP%\srijika-native-project.png
+%TEMP%\srijika-native-home-selected.png
+%TEMP%\srijika-native-runtime-guide.png
+%TEMP%\srijika-native-focus-chain.png
+%TEMP%\srijika-native-capabilities.png
+%TEMP%\srijika-native-created-chain.png
 ```
 
 ### Real generated artifact
@@ -170,7 +170,7 @@ The native audit intentionally left this user-visible Feature in the opened
 test project:
 
 ```text
-/home/beste/project/<audit-project>/srijika-app/srijika-app/
+$HOME/project/<audit-project>/srijika-app/srijika-app/
 └─ src/features/native-audit-feature/
    ├─ NativeAuditFeature.ui.tsx
    ├─ NativeAuditFeature.connector.tsx
@@ -205,14 +205,14 @@ routing, and the exact single-file capability copy.
 | Browser import failure remains user-visible and safe      | ✅                                       |
 | Post-change live browser click/console pass               | ⚠️ blocked by browser-control URL policy |
 
-## Codex/Srijika bridge audit
+## Studio bridge audit
 
 The Srijika Studio skill was loaded and its capability probe was run before and
 after the native application launch. Both probes returned `bridge_unreachable`.
 Per the skill contract, no Srijika mutation tools were called after that probe.
 The native product itself remained usable and was audited through real system
 input. This is an authenticated local MCP bridge connectivity limitation for
-the current Codex task, not a claim that the desktop editor failed.
+the client session tested here. The desktop editor was checked separately.
 
 ## Strict creation-surface follow-up
 
@@ -230,7 +230,7 @@ the current Codex task, not a claim that the desktop editor failed.
 | VS Code local installation      | Installed in Windows, WSL, and WSL-server extension roots                                                        | Pass   |
 | MCP machine-readable resource   | Publishes the same owner actions, naming policy, required/optional files, and write policy                       | Pass   |
 | MCP packaged stdio bundle       | Starts successfully and publishes all four documentation resources                                               | Pass   |
-| Codex plugin skill              | Strict owner resolution and no-arbitrary-write workflow documented; plugin and skill validators pass             | Pass   |
+| Studio plugin guidance          | Strict owner resolution and no-arbitrary-write workflow documented; plugin and skill validators pass             | Pass   |
 | Website/reference documentation | Portal project anatomy and generated architecture reference include the same strict creation matrix              | Pass   |
 | Exact architecture profile      | Explicit architecture requires `feature-slot-part-v1`; missing/unsupported profiles fail closed                  | Pass   |
 | Live generated validator config | Generated validation reloads current roots/directories/suffixes rather than a baked scaffold snapshot            | Pass   |
@@ -242,8 +242,8 @@ the current Codex task, not a claim that the desktop editor failed.
 Native follow-up evidence:
 
 ```text
-C:\Users\beste\AppData\Local\Temp\srijika-native-right-click-dialog.png
-C:\Users\beste\AppData\Local\Temp\srijika-native-strict-feature-preview2.png
+%TEMP%\srijika-native-right-click-dialog.png
+%TEMP%\srijika-native-strict-feature-preview2.png
 ```
 
 ## Automated verification
@@ -288,7 +288,7 @@ performance follow-up.
 - [x] Verify Logic, Hook, Store, and Hook-above-Store recommendation evidence.
 - [x] Confirm recommendations do not turn the green architecture status red.
 - [x] Verify Studio, portable/browser validator, and VS Code diagnostic parity.
-- [x] Verify MCP resource, Codex skill guidance, website docs, and generated
+- [x] Verify MCP resource, Studio plugin guidance, website docs, and generated
       portal reference.
 - [x] Generate a new project; frozen install, validate, typecheck, and build.
 - [x] Run full TypeScript, Rust, lint, diff, and production build gates.
@@ -296,7 +296,7 @@ performance follow-up.
 - [x] Open the same strict creation dialog from folder `+` and right-click.
 - [x] Reject missing Connectors at the native writer boundary.
 - [x] Install and validate the VS Code Explorer creation command locally.
-- [x] Validate the packaged Codex/MCP bundle and strict creation resource.
+- [x] Validate the packaged Studio plugin bundle and strict creation resource.
 
 ### Audit history
 
@@ -305,7 +305,7 @@ performance follow-up.
   green; post-change live browser control and current-task MCP bridge limits
   documented.
 - 2026-08-13: strict ownership-aware folder creation unified across Studio,
-  native writer, VS Code Explorer, MCP resource, Codex skill, and portal docs;
+  native writer, VS Code Explorer, MCP resource, Studio plugin guidance, and portal docs;
   native input/focus/path preview and packaged MCP startup re-audited.
 - 2026-08-16: release-blocker parity hardened: explicit architecture profiles
   fail closed, generated validation reads current config, filtered watch mode

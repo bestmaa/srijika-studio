@@ -157,7 +157,7 @@ The reported “shared query file not found” phrase does not exist in the Srij
 2. A newly created folder did not immediately appear in GTK Recent during the same session. Manual folder navigation worked and reopen/persistence passed, but Recent-folder refresh is a small native chooser UX follow-up.
 3. The full-app preview intentionally renders the project entry application. Isolated selected-source rendering belongs to Derived Preview and Fullscreen Preview; both now work.
 4. The production Studio bundle is correct but the main minified JavaScript chunk remains about 4.25 MB. Code splitting is a performance follow-up.
-5. After WSL restart, the already-open Codex task retained a stale authenticated local MCP descriptor even though the native Studio bridge restarted. A new task reloads the descriptor; credentials should never be copied manually between runs.
+5. After WSL restart, the existing MCP client session retained a stale authenticated local MCP descriptor even though the native Studio bridge restarted. A new task reloads the descriptor; credentials should never be copied manually between runs.
 
 ## Reusable release audit checklist
 

@@ -2,7 +2,7 @@
 
 > This document describes the retained `UiDocument` command engine used by legacy component tests, migrations, and derived-IR tooling. The active code-first Studio does not use these commands for authoring. It edits `.ui.tsx`, recompiles, and replaces the derived read model only after successful validation.
 
-Every legacy IR change is represented by a serializable `DocumentCommand` and dispatched through a versioned envelope:
+Every legacy IR change uses a serializable `DocumentCommand` in a versioned envelope. The existing document engine defines `CommandOrigin` and preserves its serialized values.
 
 ```ts
 interface CommandEnvelope {
@@ -10,12 +10,12 @@ interface CommandEnvelope {
   commandId: string;
   documentId: string;
   baseRevision: number;
-  origin: 'user' | 'ai' | 'migration';
+  origin: CommandOrigin;
   command: DocumentCommand;
 }
 ```
 
-The document ID must match the active document and `baseRevision` must equal its current revision. These checks make stale UI, future migration, and future AI callers obey the same concurrency boundary.
+The document ID must match the active document and `baseRevision` must equal its current revision. These checks reject stale commands from any caller.
 
 ## Implemented commands
 
@@ -61,4 +61,4 @@ Code-first project save atomically writes the active `.ui.tsx` with an expected 
 
 ## Future callers
 
-The `origin` field remains useful for migrations. New AI and visual-authoring callers must produce reviewable TSX source edits rather than dispatching IR commands; compilation and semantic validation remain the acceptance boundary.
+The `origin` field remains useful for migrations. MCP clients and visual editors must propose reviewable TSX source edits that pass compilation and semantic validation.

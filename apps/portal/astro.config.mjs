@@ -42,6 +42,7 @@ export default defineConfig({
             { label: 'Documentation', slug: 'docs' },
             { label: 'Product status', slug: 'docs/product-status' },
             { label: 'Getting started', slug: 'docs/getting-started' },
+            { label: 'Studio bridge and MCP', slug: 'docs/studio-bridge' },
             { label: 'Backend and databases', slug: 'docs/backend' },
             { label: 'Review database setup', slug: 'docs/backend-setup' },
             { label: 'Typed API clients', slug: 'docs/typed-consumers' },

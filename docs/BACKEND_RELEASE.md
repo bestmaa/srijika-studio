@@ -69,7 +69,7 @@ pnpm release:guides
 pnpm release:consumer published
 ```
 
-The guide check compares the homepage release link and ten live articles with the local build. The consumer requires the exact version under each npm latest tag, verifies the downloaded bytes, installs them into a new directory and repeats the service exercises. A stale mirror or a partial deployment fails the check. Recheck propagation before deciding whether to publish a fix.
+The guide check compares the homepage release link and twelve live articles with the local build. The consumer requires the exact version under each npm latest tag, verifies the downloaded bytes, installs them into a new directory and repeats the service exercises. A stale mirror or a partial deployment fails the check. Recheck propagation before deciding whether to publish a fix.
 
 ## Roll back safely
 

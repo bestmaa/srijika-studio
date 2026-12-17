@@ -43,4 +43,4 @@ The initial adapter registry is intentionally transport-independent so future St
 
 Keep an alias only when it maps without semantic loss. Capabilities must mark it deprecated. Skill instructions must use the canonical name. Remove the alias only in a declared breaking protocol/tool release.
 
-The initial `srijika_import_design_image` wording is a compatibility alias for `srijika_import_design_plan`; the canonical tool makes clear that Codex performs visual analysis and sends a structured plan.
+The initial `srijika_import_design_image` wording is a compatibility alias for `srijika_import_design_plan`; the canonical tool makes clear that the client performs visual analysis and sends a structured plan.

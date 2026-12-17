@@ -6,14 +6,14 @@ import { PROTOCOL_VERSION, SRIJIKA_RPC_METHODS, TOOL_VERSION } from '@srijika/au
 import { literal } from '@srijika/contracts';
 
 import {
-  CODEX_BRIDGE_READY_COMMAND,
-  CODEX_BRIDGE_REQUEST_EVENT,
-  CODEX_BRIDGE_RESOLVE_COMMAND,
-  CodexBridgeLifecycle,
+  STUDIO_BRIDGE_READY_COMMAND,
+  STUDIO_BRIDGE_REQUEST_EVENT,
+  STUDIO_BRIDGE_RESOLVE_COMMAND,
+  StudioBridgeLifecycle,
   dispatchStudioBridgeRpc,
-  type CodexBridgeRuntime,
+  type StudioBridgeRuntime,
   type StudioBridgeRpcError,
-} from '../../apps/studio/src/lib/codex-bridge';
+} from '../../apps/studio/src/lib/studio-bridge';
 import { StudioApp } from '../../apps/studio/src/app/StudioApp';
 import {
   DEFAULT_CODE_PROJECT_FILE_NAME,
@@ -42,7 +42,7 @@ function resultRecord(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
-describe('Studio Codex bridge RPC dispatcher', () => {
+describe('Studio bridge RPC dispatcher', () => {
   beforeEach(() => {
     useStudioStore.getState().resetProject();
   });
@@ -185,7 +185,7 @@ describe('Studio Codex bridge RPC dispatcher', () => {
           operationId: 'copy',
           id: 'text_copy',
           parentId: 'container_card',
-          value: literal('Created through Codex'),
+          value: literal('Created through MCP'),
         },
       ],
     });
@@ -509,36 +509,40 @@ describe('Studio Codex bridge RPC dispatcher', () => {
 
     expect(screen.getByText('TSX → UiDocument')).toBeInTheDocument();
     expect(screen.getByText('React Compiler project policy: enabled')).toBeInTheDocument();
-    expect(screen.queryByText(/Codex bridge/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Studio bridge/)).not.toBeInTheDocument();
   });
 });
 
-describe('Tauri Codex bridge lifecycle', () => {
+describe('Tauri Studio bridge lifecycle', () => {
   it('keeps one StrictMode-safe listener and resolves structured success and errors', async () => {
     let eventListener: ((payload: unknown) => void) | null = null;
     const unlisten = vi.fn();
-    const listen = vi.fn<CodexBridgeRuntime['listen']>((eventName, listener) => {
-      expect(eventName).toBe(CODEX_BRIDGE_REQUEST_EVENT);
+    const listen = vi.fn<StudioBridgeRuntime['listen']>((eventName, listener) => {
+      expect(eventName).toBe(STUDIO_BRIDGE_REQUEST_EVENT);
       eventListener = listener;
       return Promise.resolve(unlisten);
     });
-    const invoke = vi.fn<CodexBridgeRuntime['invoke']>(() => Promise.resolve(undefined));
-    const runtime: CodexBridgeRuntime = {
+    const invoke = vi.fn<StudioBridgeRuntime['invoke']>(() => Promise.resolve(undefined));
+    const runtime: StudioBridgeRuntime = {
       isDesktop: () => true,
       listen,
       invoke,
     };
     const dispatcher = vi.fn(() => Promise.resolve({ ok: true, pageId: 'page_home' }));
-    const lifecycle = new CodexBridgeLifecycle(runtime, dispatcher);
+    const lifecycle = new StudioBridgeLifecycle(runtime, dispatcher);
     const statuses: string[] = [];
 
     const unsubscribeFirst = lifecycle.subscribe((status) => statuses.push(status.phase));
     await waitFor(() => expect(statuses).toContain('ready'));
     unsubscribeFirst();
-    const unsubscribeSecond = lifecycle.subscribe((status) => statuses.push(status.phase));
+    const messages: string[] = [];
+    const unsubscribeSecond = lifecycle.subscribe((status) => {
+      statuses.push(status.phase);
+      messages.push(status.message);
+    });
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(listen).toHaveBeenCalledTimes(1);
-    expect(invoke).toHaveBeenCalledWith(CODEX_BRIDGE_READY_COMMAND, { ready: true });
+    expect(invoke).toHaveBeenCalledWith(STUDIO_BRIDGE_READY_COMMAND, { ready: true });
 
     if (!eventListener) throw new Error('Expected the Tauri event listener');
     const sendEvent = eventListener as (payload: unknown) => void;
@@ -549,7 +553,7 @@ describe('Tauri Codex bridge lifecycle', () => {
       params: {},
     });
     await waitFor(() =>
-      expect(invoke).toHaveBeenCalledWith(CODEX_BRIDGE_RESOLVE_COMMAND, {
+      expect(invoke).toHaveBeenCalledWith(STUDIO_BRIDGE_RESOLVE_COMMAND, {
         response: {
           requestId: 'request_success',
           result: { ok: true, pageId: 'page_home' },
@@ -558,6 +562,7 @@ describe('Tauri Codex bridge lifecycle', () => {
     );
     expect(dispatcher).toHaveBeenCalledWith(SRIJIKA_RPC_METHODS.getCapabilities, {});
     expect(statuses).toContain('connected');
+    expect(messages).toContain('MCP connected');
 
     sendEvent({
       requestId: 'request_wrong_version',
@@ -566,7 +571,7 @@ describe('Tauri Codex bridge lifecycle', () => {
       params: {},
     });
     await waitFor(() =>
-      expect(invoke).toHaveBeenCalledWith(CODEX_BRIDGE_RESOLVE_COMMAND, {
+      expect(invoke).toHaveBeenCalledWith(STUDIO_BRIDGE_RESOLVE_COMMAND, {
         response: {
           requestId: 'request_wrong_version',
           error: {
@@ -581,7 +586,7 @@ describe('Tauri Codex bridge lifecycle', () => {
     unsubscribeSecond();
     await lifecycle.stop();
     expect(unlisten).toHaveBeenCalledTimes(1);
-    expect(invoke).toHaveBeenCalledWith(CODEX_BRIDGE_READY_COMMAND, { ready: false });
+    expect(invoke).toHaveBeenCalledWith(STUDIO_BRIDGE_READY_COMMAND, { ready: false });
   });
 
   it('can restart after being stopped while its first listener is still initializing', async () => {
@@ -592,11 +597,11 @@ describe('Tauri Codex bridge lifecycle', () => {
       resolveFirstListener = resolve;
     });
     const listen = vi
-      .fn<CodexBridgeRuntime['listen']>()
+      .fn<StudioBridgeRuntime['listen']>()
       .mockReturnValueOnce(firstListener)
       .mockResolvedValueOnce(secondUnlisten);
-    const invoke = vi.fn<CodexBridgeRuntime['invoke']>(() => Promise.resolve(undefined));
-    const lifecycle = new CodexBridgeLifecycle({ isDesktop: () => true, listen, invoke }, () =>
+    const invoke = vi.fn<StudioBridgeRuntime['invoke']>(() => Promise.resolve(undefined));
+    const lifecycle = new StudioBridgeLifecycle({ isDesktop: () => true, listen, invoke }, () =>
       Promise.resolve({ ok: true }),
     );
 
@@ -606,7 +611,11 @@ describe('Tauri Codex bridge lifecycle', () => {
     await lifecycle.stop();
 
     const statuses: string[] = [];
-    const unsubscribeSecond = lifecycle.subscribe((status) => statuses.push(status.phase));
+    const messages: string[] = [];
+    const unsubscribeSecond = lifecycle.subscribe((status) => {
+      statuses.push(status.phase);
+      messages.push(status.message);
+    });
     await waitFor(() => expect(statuses).toContain('ready'));
     expect(listen).toHaveBeenCalledTimes(2);
 

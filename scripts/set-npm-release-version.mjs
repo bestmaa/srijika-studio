@@ -40,7 +40,7 @@ const replacements = [
     'packages/project-scaffold/src/templates.ts',
     'packages/project-scaffold/test/project-scaffold.test.ts',
     'docs/MONOREPO.md',
-    'docs/codex-plugin-architecture.md',
+    'docs/STUDIO_PLUGIN_ARCHITECTURE.md',
     'plugins/srijika-studio/skills/srijika-studio/references/cli-and-runtime.md',
     'apps/portal/src/content/docs/docs/vscode.mdx',
     'apps/portal/src/content/docs/docs/cli-runtime.mdx',

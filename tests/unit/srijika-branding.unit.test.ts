@@ -9,8 +9,8 @@ const oldBrand = ['su', 'tra'].join('');
 const ignoredDirectories = new Set(['.next', 'dist', 'node_modules', 'target']);
 const allowedLegacyCompatibilityFiles = new Set([
   'apps/portal/scripts/sync-docs.mjs',
-  'apps/studio/src/lib/codex-bridge.ts',
-  'tests/integration/codex-bridge.integration.test.ts',
+  'apps/studio/src/lib/studio-bridge.ts',
+  'tests/integration/studio-bridge.integration.test.ts',
 ]);
 const textExtensions = new Set([
   '.cmd',

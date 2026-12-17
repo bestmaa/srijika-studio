@@ -8,7 +8,7 @@ import { Card, CardGrid, LinkButton } from '@astrojs/starlight/components';
 Srijika is **CLI first**. Desktop Studio is an optional visual workbench, not a
 project runtime or installation requirement. A project created from npm is a
 normal pinned React workspace that can be developed entirely from a terminal,
-VS Code, Codex, or another MCP client.
+VS Code or an MCP client.
 
 ## Create your first project
 
@@ -34,7 +34,7 @@ launcher delegates to the matching
 4. installs or recommends Srijika Language Support when VS Code is available;
 5. opens the exact generated folder in VS Code when available;
 6. opens Desktop Studio only when it is installed; and
-7. writes MCP and Codex project guidance automatically.
+7. writes MCP configuration and project guidance.
 
 If VS Code or Studio is missing, creation still succeeds. Nothing is downloaded
 or emulated as a hidden replacement for those applications.
@@ -82,8 +82,8 @@ srijika migrate react --source ../old-react-app --target ../new-srijika-app
 
 Use `srijika migrate status --target ../new-srijika-app` to resume and
 `srijika migrate verify --target ../new-srijika-app` to run the current gates.
-Read [React migration](/docs/react-migration/) for source/target safety, Codex
-ownership-plan/native-slice review, token-only apply, MCP tools, traceability,
+Read [React migration](/docs/react-migration/) for source and target safety, the
+migration handoff, ownership and slice review, approval tokens, traceability,
 and completion evidence.
 
 ## Start the real application
@@ -304,30 +304,28 @@ Structure actions, generated tasks, settings, commands, MCP, and troubleshooting
 
 ## MCP without Desktop Studio
 
-Every generated project contains:
+Generated React projects include these configuration files.
 
 ```text
 .mcp.json
 .vscode/mcp.json
-AGENTS.md
 ```
 
 Those files point to the pinned
 [`@srijika/mcp-server`](https://www.npmjs.com/package/@srijika/mcp-server)
-release and describe the architecture contract to Codex or another MCP client.
+release. The generated project instructions describe the architecture rules.
 The MCP server can work directly against project code without a running desktop
 application.
 
-Its software-independent tools can:
+Use its project tools to
 
 - inspect the project and owner hierarchy;
 - validate architecture and return stable diagnostic identifiers;
 - preview exact Feature/Slot/Part and strict shared-owner scaffold plans; and
 - apply validated plans atomically without overwriting existing files.
 
-Studio bridge tools appear from the same MCP server only when Desktop Studio is
-running and authenticated. They add live visual document and preview operations;
-they are not required for code-project tools.
+For live documents and previews, [connect the Studio bridge](/docs/studio-bridge/).
+File inspection and scaffolding work with the desktop closed.
 
 For a manual MCP launch from the project root:
 
@@ -352,8 +350,8 @@ the project, and the same TSX files remain authoritative.
 ## What gets generated
 
 The starter includes the application shell, pinned toolchain, architecture
-configuration, example owners, portable validation, VS Code tasks, and MCP/Codex
-metadata. A typical feature follows this structure:
+configuration, example owners, portable validation, VS Code tasks and MCP
+configuration. A typical feature follows this structure:
 
 ```text
 src/features/dashboard/

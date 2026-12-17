@@ -4,7 +4,7 @@
 
 Srijika now uses one deterministic ownership contract across the public CLI,
 generated projects, VS Code extension, Studio desktop application, portable
-project validator, MCP server, Codex plugin, and documentation website.
+project validator, MCP server, Srijika Studio plugin, and documentation website.
 
 The cross-feature boundary is no longer a freehand `src/shared` directory. It
 contains exactly three public owner shapes:
@@ -188,10 +188,10 @@ No surface retains or reconstructs a hardcoded `src`/default-suffix snapshot.
 | ----------------- | ------------------------------------------------------------------------------------------------ | ------ |
 | Public starter    | `npm create srijika@latest [name]`; missing name is prompted                                     | ✅     |
 | CLI               | `srijika add shared-ui`, `shared-widget`, and `shared-capability`                                | ✅     |
-| Generated project | MCP config, portable validator, AGENTS contract, and canonical folders                           | ✅     |
+| Generated project | MCP config, portable validator, project guidance, and canonical folders                          | ✅     |
 | VS Code           | Shared tree, contextual `+`/right-click creation, checklist, flat-to-folder Hook/Store promotion | ✅     |
 | Studio            | Same three Shared cards, exact preview, safe native apply, configured paths                      | ✅     |
-| MCP/Codex         | Inspect, check, preview, and apply the same canonical plans                                      | ✅     |
+| MCP client        | Inspect, check, preview, and apply the same canonical plans                                      | ✅     |
 | Portal            | CLI, VS Code, Studio, anatomy, architecture, and authoring docs synchronized                     | ✅     |
 
 Hook and Store gateways start flat for a small owner. Adding a second named
@@ -234,10 +234,7 @@ Native screenshot evidence is written to:
 test-results/tauri-code-first-shared.png
 ```
 
-The built Codex plugin bundle and manifest validate successfully. Reinstalling
-that local plugin from WSL is ⚠️ blocked only by the host WindowsApps Codex
-executable permission boundary (`exit 126`); this does not affect the validated
-plugin source or bundle.
+The Srijika Studio plugin bundle and manifest passed validation. Reinstallation from WSL was blocked by WindowsApps executable permissions on the host (`exit 126`). The local installation could not be verified.
 
 The existing Vite large-chunk advisory remains a non-blocking production-build
 warning. No architecture, type, lint, test, or release gate is waived for it.

@@ -1,18 +1,36 @@
 # Srijika Studio bridge
 
 `studio-bridge` is the authenticated local transport between the Srijika Studio desktop
-process and external Codex/MCP tooling. It transports versioned RPC envelopes only;
-document behavior stays in the Studio frontend and document engine.
+process and external MCP clients. It transports versioned RPC envelopes. The Studio
+frontend and document engine handle document behavior.
 
 ## Discovery and authentication
 
-Studio writes `codex-bridge-v1.json` beneath Tauri's per-user local app-data directory.
+Studio writes `studio-bridge-v1.json` beneath Tauri's per-user local app-data directory.
 Set `SRIJIKA_STUDIO_BRIDGE_DESCRIPTOR` to an absolute path when a launcher or test needs a
 different location. The descriptor contains the ephemeral `http://127.0.0.1:<port>`
 endpoint, a process-unique 256-bit bearer token, protocol/app versions, pid, instance id,
 start time, and health path.
 
-Every request, including health, requires:
+## Connecting different Studio and MCP releases
+
+Releases using protocol `1.0` can share an explicit descriptor when their default filenames
+differ. Set `SRIJIKA_STUDIO_BRIDGE_DESCRIPTOR` in both launch environments to the same
+private, absolute file path, then restart Studio and the MCP client. For example, on Linux
+run this in both shells before starting the processes.
+
+```sh
+export SRIJIKA_STUDIO_BRIDGE_DESCRIPTOR="$HOME/.local/share/studio.srijika.desktop/shared-bridge.json"
+```
+
+For a Windows client connecting to Studio in WSL, use the WSL network path to the same
+file. An explicit descriptor takes precedence over discovery. The client still checks the
+protocol version, loopback endpoint and authenticated process identity. After upgrading
+both components, unset the override and restart both processes to return to discovery.
+
+## Request authentication
+
+Every request, including health, requires the bearer token.
 
 ```text
 Authorization: Bearer <descriptor.token>

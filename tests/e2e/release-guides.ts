@@ -9,6 +9,8 @@ const pages = [
   '/docs/backend/',
   '/docs/code-first-plan/',
   '/docs/vscode/',
+  '/docs/studio-bridge/',
+  '/reference/studio_plugin_architecture/',
   '/reference/backend_release/',
   '/reference/backend_paths/',
   '/reference/backend_upgrade/',

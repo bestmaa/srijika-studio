@@ -31,7 +31,12 @@ describe('Settings appearance editor', () => {
     expect(darkChoice).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByLabelText('Theme preset')).toHaveValue('srijika');
     expect(screen.getByLabelText('Theme preset')).toHaveDisplayValue('Srijika');
-    expect(screen.queryByRole('option', { name: 'Codex' })).not.toBeInTheDocument();
+    expect(
+      Array.from(
+        screen.getByLabelText('Theme preset').querySelectorAll('option'),
+        (option) => option.textContent,
+      ),
+    ).toEqual(['Srijika', 'Custom']);
 
     await waitFor(() => expect(darkChoice).toHaveFocus());
     fireEvent.keyDown(darkChoice, { key: 'ArrowLeft' });

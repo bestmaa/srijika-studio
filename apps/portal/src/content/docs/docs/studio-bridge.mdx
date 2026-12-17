@@ -1,0 +1,109 @@
+---
+title: Connect an MCP client to Srijika Studio
+description: Check project access, reconnect the optional Studio bridge and resume a migration with different versions installed.
+---
+
+Use the CLI on its own to create, check and run projects. An MCP client can also
+work with your project files. Open the desktop application only when you want
+the client to inspect a live document or preview in a desktop build that
+supports these operations.
+
+## Choose what to update
+
+| What you use                      | What to update                                                                                                                                  |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Terminal or VS Code               | Update the CLI and Srijika Language Support for the [0.12.0 workflow](/docs/code-first-plan/#choose-your-version). No bridge setup is needed.   |
+| Project tools in an MCP client    | Update `@srijika/mcp-server` in the client configuration. Keep the project root and any custom settings.                                        |
+| A live Studio document or preview | Match the desktop build, MCP server and any bundled plugin launcher. Use an explicit path when the two sides expect different descriptor names. |
+
+The 0.11.0 tools can keep using their matching desktop build. The 0.12.0 MCP
+server and the corresponding Studio source build use `studio-bridge-v1.json`.
+Updating an npm package or editor extension leaves a separately installed
+desktop application and bundled plugin unchanged.
+
+## Update a project connection
+
+1. Back up your current client configuration. Locate the Srijika entry in
+   `.mcp.json`, `.vscode/mcp.json` or the settings of your MCP client.
+2. Before publication, [prepare the checkout](/reference/development/) and run
+   `pnpm --filter @srijika/mcp-server build`. Set the program to `node` and pass
+   the absolute path to `packages/mcp-server/dist/cli.mjs` followed by
+   `--project` and the absolute project path as separate arguments.
+   Once 0.12.0 is available on npm, you can instead run `npx` with
+   `-y`, `@srijika/mcp-server@0.12.0`, `--project` and that project path
+   as separate arguments. If your client launches a bundled server, update the plugin
+   through that client instead. Keep the host's required filenames and keys.
+3. Restart the configured server. In the client, call `srijika_get_code_project`
+   for a Srijika project and confirm the project root. This checks file access.
+   The desktop can stay closed.
+
+## Connect different versions
+
+The Studio bridge listens on loopback. Each desktop launch writes a private
+descriptor containing a temporary credential. Never copy its contents into
+project settings, source control, logs or a handoff.
+
+| Desktop environment | Default location for the new build                                                                               |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Windows             | `%LOCALAPPDATA%\studio.srijika.desktop\studio-bridge-v1.json`                                                    |
+| macOS               | `~/Library/Application Support/studio.srijika.desktop/studio-bridge-v1.json`                                     |
+| Linux or WSL        | `$XDG_DATA_HOME/studio.srijika.desktop/studio-bridge-v1.json`, using `~/.local/share` when the variable is unset |
+
+For compatible bridge protocol 1.0 builds that expect different filenames,
+set `SRIJIKA_STUDIO_BRIDGE_DESCRIPTOR` to the **same private file** for both
+processes. The value must be an absolute path. The explicit path takes
+precedence over discovery.
+
+1. Save your work. Quit Studio and stop the MCP server.
+2. Set the variable before starting Studio. Start the MCP client with the same
+   environment or set the variable in its private server launch settings.
+   Use the expanded path in a settings field. An already open client will
+   need a restart to inherit a new environment.
+3. Start Studio as the same user and open a project. Restart the MCP server,
+   then call `srijika_get_capabilities` with `{}` in the client. A successful
+   reply confirms that the running desktop build accepted an authenticated
+   request. Use only the capabilities that build returns.
+
+For PowerShell, use a session variable before launching both applications.
+
+```powershell
+$env:SRIJIKA_STUDIO_BRIDGE_DESCRIPTOR = Join-Path $env:LOCALAPPDATA 'studio.srijika.desktop\studio-bridge-v1.json'
+```
+
+For Linux or WSL, set the path in the shell that starts each process.
+
+```sh
+export SRIJIKA_STUDIO_BRIDGE_DESCRIPTOR="$HOME/.local/share/studio.srijika.desktop/studio-bridge-v1.json"
+```
+
+On macOS, use `"$HOME/Library/Application Support/studio.srijika.desktop/studio-bridge-v1.json"`
+in the export command. For WSL, the simplest setup runs both processes in the
+same distribution. If you use the Windows plugin launcher with Studio in WSL,
+give the launcher the matching `\\wsl.localhost\Ubuntu\home\<user>\.local\share\studio.srijika.desktop\studio-bridge-v1.json`
+path. Replace the user and distribution and set `SRIJIKA_STUDIO_WSL_DISTRO`
+when the distribution differs from `Ubuntu`.
+
+## Recover a connection
+
+- If a desktop process cannot be relaunched with an override, point the MCP
+  server at that running process's actual descriptor. Keep the file where
+  Studio wrote it. Check the account, path and platform first. Never
+  point the override at another user’s file.
+- After a restart, reconnect the client so it uses the fresh credential.
+  Keep the private file permissions and loopback address intact.
+- When both builds share the default, remove the override from both launch
+  environments and restart them. In the current shell, use
+  `unset SRIJIKA_STUDIO_BRIDGE_DESCRIPTOR` or, in PowerShell,
+  `Remove-Item Env:SRIJIKA_STUDIO_BRIDGE_DESCRIPTOR`. For rollback, restore
+  the previous configuration and matching pair of builds together.
+
+## Resume a migration
+
+Open **Srijika → Migration** in VS Code. Select the separate target directory
+and choose **Refresh**. **Active** refers to Srijika Language Support.
+**Configured** means that the extension found a readable Srijika server entry.
+The MCP client confirms the live connection.
+
+Choose **Copy migration handoff** and review the text before giving it to your
+client. The [migration guide](/docs/react-migration/) explains how to resume
+one reviewed slice at a time while keeping the original project unchanged.

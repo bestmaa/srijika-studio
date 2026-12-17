@@ -569,7 +569,7 @@ export function createSrijikaMcpServer(options: SrijikaMcpServerOptions = {}): M
     {
       title: 'Get React migration ownership plan',
       description:
-        'Read deterministic graph, owner/role decisions, native obligations, slices, adapter hints, and blockers. Codex implements this plan.',
+        'Read deterministic graph, owner/role decisions, native obligations, slices, adapter hints, and blockers. Use the plan to implement the migration.',
       inputSchema: migrationPlanInput,
       annotations: READ_ONLY,
     },
@@ -1077,7 +1077,7 @@ export function createSrijikaMcpServer(options: SrijikaMcpServerOptions = {}): M
     {
       title: 'Import a structured design plan',
       description:
-        'Apply the operation plan produced by Codex after visually analyzing a supplied design image. The image itself stays outside the local bridge.',
+        'Apply a structured operation plan for the supplied design. The image itself stays outside the local bridge.',
       inputSchema: toolInputs.importDesignPlan,
       annotations: DESTRUCTIVE,
     },
@@ -1089,7 +1089,7 @@ export function createSrijikaMcpServer(options: SrijikaMcpServerOptions = {}): M
     {
       title: 'Import design image plan (deprecated)',
       description:
-        'Deprecated compatibility alias. Send a Codex-produced structured operation plan; prefer srijika_import_design_plan.',
+        'Deprecated compatibility alias. Send structured operations through srijika_import_design_plan.',
       inputSchema: toolInputs.importDesignImage,
       annotations: DESTRUCTIVE,
     },

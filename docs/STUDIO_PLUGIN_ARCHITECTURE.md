@@ -1,16 +1,14 @@
-# Srijika Studio Codex plugin architecture
+# Srijika Studio plugin architecture
 
 ## Purpose
 
-The MCP server has two independent adapters. Code-project tools let Codex inspect,
+The MCP server has two independent adapters. Project tools let an MCP client inspect,
 validate, plan, and safely scaffold the canonical TSX project without Desktop
-Studio. When Studio is running, bridge tools additionally expose its canonical
-`UiDocument`, canvas, hierarchy, inspector, renderer, and history. Neither adapter
-maintains a second editable source tree.
+Studio. With an authenticated [Studio bridge](https://srijika.com/docs/studio-bridge/), a client can inspect the live document, hierarchy, layout and preview. The visual tools use the document operations supported by the current desktop build. Keep the TSX files as the source of truth for code-first projects.
 
 ```mermaid
 flowchart LR
-  C["Codex or MCP client"] --> M["Srijika MCP stdio server"]
+  C["MCP client"] --> M["Srijika MCP stdio server"]
   M --> P["CLI-first project adapter"]
   P --> E["Shared developer engine"]
   E --> T["TSX + Feature / Slot / Part files"]
@@ -22,26 +20,26 @@ flowchart LR
   D --> V["Canvas, hierarchy, inspector, preview, TSX"]
 ```
 
-Generated projects include `.mcp.json`, `.vscode/mcp.json`, and `AGENTS.md`.
-`npx -y @srijika/mcp-server@0.10.1 --project .` bounds all code-project tools to
+Generated React projects include `.mcp.json`, `.vscode/mcp.json` and project instructions.
+`npx -y @srijika/mcp-server@0.11.0 --project .` bounds all code-project tools to
 that project. The read tools publish metadata, canonical files, and diagnostics;
 the plan/apply pair uses the same atomic no-overwrite scaffold service as CLI and
 VS Code. A missing Studio descriptor affects only visual document/preview tools.
 
 ## Layers
 
-| Layer               | Source                                | Responsibility                                                                      |
-| ------------------- | ------------------------------------- | ----------------------------------------------------------------------------------- |
-| Plugin package      | `plugins/srijika-studio`              | Install metadata, skill, launcher, MCP bundle, protocol manifest                    |
-| MCP server          | `packages/mcp-server`                 | Focused tools/resources, schemas, structured errors, bridge discovery               |
-| Automation protocol | `packages/automation-protocol`        | Version constants, read models, high-level operations, atomic executor, adapters    |
-| Tauri relay         | `crates/studio-bridge`                | Per-process auth, bounded loopback HTTP, frontend event relay                       |
-| Desktop integration | `apps/studio/src-tauri`               | Descriptor lifecycle and Tauri commands/events                                      |
-| Frontend dispatcher | `apps/studio/src/lib/codex-bridge.ts` | Route RPC methods to the active Studio store and commit one validated history entry |
+| Layer               | Source                                 | Responsibility                                                                      |
+| ------------------- | -------------------------------------- | ----------------------------------------------------------------------------------- |
+| Plugin package      | `plugins/srijika-studio`               | Install metadata, skill, launcher, MCP bundle, protocol manifest                    |
+| MCP server          | `packages/mcp-server`                  | Focused tools/resources, schemas, structured errors, bridge discovery               |
+| Automation protocol | `packages/automation-protocol`         | Version constants, read models, high-level operations, atomic executor, adapters    |
+| Tauri relay         | `crates/studio-bridge`                 | Per-process auth, bounded loopback HTTP, frontend event relay                       |
+| Desktop integration | `apps/studio/src-tauri`                | Descriptor lifecycle and Tauri commands/events                                      |
+| Frontend dispatcher | `apps/studio/src/lib/studio-bridge.ts` | Route RPC methods to the active Studio store and commit one validated history entry |
 
 ## Write transaction
 
-1. Codex reads the current page revision.
+1. The MCP client reads the current page revision.
 2. The MCP server validates the tool payload.
 3. The bridge authenticates the request and relays it to the editor.
 4. `applyOperations` executes against a private working document.
@@ -49,12 +47,12 @@ VS Code. A missing Studio descriptor affects only visual document/preview tools.
 6. On success, Studio commits the final document once and returns generated IDs plus the new revision.
 7. On any failure, Studio keeps the original document unchanged.
 
-This makes a batch one undoable history entry and prevents stale agents from overwriting newer user work.
+This makes a batch one undoable history entry and prevents a stale request from overwriting newer work.
 
 ## Code-first architecture guidance
 
 The MCP server exposes `srijika://docs/code-first-architecture` as a compact,
-read-only JSON contract. It gives Codex the same Feature → Slot → Part rules as
+read-only JSON contract. It gives MCP clients the same Feature → Slot → Part rules as
 Studio, VS Code, and generated-project validation:
 
 ```text
@@ -70,8 +68,7 @@ ownership, child-Connector composition, and Part → Slot → Feature → resolv
 `{sharedRoot}` (`src/shared` by default) promotion rules. This is a documentation resource only; it does
 not change the bridge protocol or document format.
 
-The resource makes two source boundaries explicit rather than leaving them to
-agent interpretation:
+The resource defines the source boundaries below.
 
 ```text
 SRIJIKA4101  SRIJIKA-ARCH-UI-RUNTIME-IMPORT
@@ -109,8 +106,7 @@ inside the scanned configured Feature/Shared roots or fail with `SRIJIKA4121`.
 CSS and static assets are exempt; external dependencies use bare npm specifiers.
 
 The resolved `{sharedRoot}` (`src/shared` by default) is a strict ownership
-root, not agent scratch space. The resource defines exactly three composite
-kinds:
+root. Place reusable code in one of the three composite kinds below.
 
 | Shared kind                | Required                  | Optional                       | Forbidden                        |
 | -------------------------- | ------------------------- | ------------------------------ | -------------------------------- |
@@ -118,7 +114,7 @@ kinds:
 | Shared Widget              | UI + Connector            | Hook, Store, Logic, API, Types | arbitrary folders/files          |
 | Shared Headless Capability | one runtime layer minimum | Hook, Store, Logic, API, Types | UI and Connector                 |
 
-Agents create them with the public structure kinds `shared-ui`,
+MCP clients create them with the public structure kinds `shared-ui`,
 `shared-widget`, and `shared-capability`. A primitive receives everything by
 typed props/events. A widget is consumed through its Connector. A headless
 capability is consumed through its highest available Hook, Store, Logic, or API
@@ -137,8 +133,7 @@ source tree, and removes the root file. TS/JS family sources are considered;
 declarations, vendor/build directories, and nested Srijika projects are not.
 Unsafe entries, symlinks, incomplete scans, stale source, or byte-limit failures
 abort before the first write. The MCP resource marks mixed layouts, alternate
-names, `index.ts`, private imports, and deeper capability folders as hard errors
-rather than agent discretion.
+names, `index.ts`, private imports, and deeper capability folders as errors.
 
 The resource also publishes the validated `srijika.config.json` architecture
 surface. Custom Feature/Shared roots are bounded project-relative and
@@ -196,7 +191,7 @@ points at the nearest common Part → Slot → Feature → Shared owner.
 only above the exact 200/300/16 UI guardrails (201/301/17).
 
 The companion `srijika://docs/cli-runtime` resource publishes the shared
-developer-workflow contract. Codex should prefer `srijika create`, `init`, `add`, `check`,
+developer-workflow contract. MCP clients should prefer `srijika create`, `init`, `add`, `check`,
 `doctor`, `dev`, `build`, and `studio` instead of reconstructing package-manager
 or runtime decisions. Node is the compatibility default; Bun is explicit,
 Vite-only, and never changes dependency resolution.
@@ -208,6 +203,15 @@ This is independent of Node versus Bun selection.
 
 ## Authentication and local security
 
+The 0.12.0 MCP server and corresponding desktop source build use
+`studio-bridge-v1.json` in the user's local `studio.srijika.desktop` data
+directory. An existing matched installation can retain its own default.
+For a protocol 1.0 mixed installation, set `SRIJIKA_STUDIO_BRIDGE_DESCRIPTOR`
+to the same private absolute file for the desktop and the MCP server. See
+[Connect different versions](https://srijika.com/docs/studio-bridge/#connect-different-versions)
+for the Windows, WSL, macOS and Linux steps. Restart both processes and call
+`srijika_get_capabilities` to verify the authenticated connection.
+
 - Studio binds only `127.0.0.1` on an OS-selected ephemeral port.
 - Every Studio process creates a fresh 256-bit bearer token.
 - The endpoint/token descriptor is atomically stored in the current user's application-data directory. Unix permissions are `0600`; Windows relies on the per-user LocalAppData ACL.
@@ -218,9 +222,11 @@ This is independent of Node versus Bun selection.
 
 ## Image-to-UI path
 
-Codex uses its existing image understanding to inspect a screenshot. It queries the compact component catalog, decomposes the layout, and calls `srijika_import_design_plan` with versioned JSON operations. The bridge does not upload the image and does not require a separate vision API key.
-
-The first release reports render-ready preview metadata and focuses the requested Studio viewport. Pixel comparison uses an available Codex browser/screenshot capability. Native webview bitmap capture can be added later behind a capability flag without changing operation semantics.
+An MCP client that supports image inspection can use a screenshot to plan a layout.
+Query the component catalog, then send versioned JSON operations through
+`srijika_import_design_plan`. The image stays outside the Studio bridge.
+Inspect the preview and use the capabilities reported by the running build
+to check the result.
 
 ## Independent versions
 
@@ -236,25 +242,29 @@ Compatible changes add optional response fields, new operation kinds, or capabil
 
 ## Local build and validation
 
-Repository tooling and the standalone plugin bundle require Node.js
-`>=22.13.0`. The npm release verification job tests the declared floor and Node
-24, while publication remains on Node 24 for Trusted Publishing.
+Use Node.js 22.23.4 or newer, pnpm 11.18.0 and the repository Rust toolchain.
+From the repository root, build the MCP package and the bundled server together.
 
 ```bash
-pnpm install
+pnpm install --frozen-lockfile
 pnpm --filter @srijika/mcp-server build
-pnpm verify
-cargo test -p studio-bridge -p srijika-studio
+pnpm test:mcp
+pnpm test:mcp:isolated
+cargo test --locked -p studio-bridge -p srijika-studio
 ```
 
-Plugin and skill validation use the Codex-bundled creators:
+Validate the plugin manifest and its instructions using your client's
+plugin validation tools. Keep the client's required filenames and metadata
+keys. For clients that support the repository marketplace, install
+`srijika-studio@srijika-studio-local` and reload the configured server.
 
-```bash
-python3 "$CODEX_HOME/skills/.system/plugin-creator/scripts/validate_plugin.py" plugins/srijika-studio
-python3 "$CODEX_HOME/skills/.system/skill-creator/scripts/quick_validate.py" plugins/srijika-studio/skills/srijika-studio
-```
-
-The repository marketplace is `.agents/plugins/marketplace.json`. After adding that marketplace to Codex, install `srijika-studio@srijika-studio-local` and restart or reload MCP servers. The checked-in `.mcp.json` invokes the portable `node scripts/run-mcp.mjs` bootstrap so stdio stays byte-for-byte transparent. That bootstrap keeps MCP in Windows for a native Studio descriptor and re-executes the bundled server inside WSL for a WSL descriptor, preserving loopback isolation on both sides. WSL defaults are distribution `Ubuntu` and the Windows username; environment overrides cover different installations. `scripts/run-mcp.cmd` remains the explicit Windows smoke/fallback launcher, while `scripts/run-mcp.sh` is the Unix launcher for future platform-specific packaging.
+The plugin's `.mcp.json` starts `node scripts/run-mcp.mjs`. On Windows,
+the launcher uses the native server for a Windows desktop and starts the
+bundled server inside WSL for a WSL desktop. This keeps both endpoints on
+the same loopback interface. Set `SRIJIKA_STUDIO_WSL_DISTRO` or
+`SRIJIKA_STUDIO_WSL_USER` if the defaults of `Ubuntu` and the Windows
+username do not apply. Use `scripts/run-mcp.cmd` for an explicit Windows
+launch or `scripts/run-mcp.sh` on Unix.
 
 The installed plugin does not rely on repository workspaces or a neighboring
 `node_modules`: its MCP entry point is one self-contained bundle, including the

@@ -28,7 +28,7 @@ surface over the same project contract.
 | Architecture graph  | Shows the live configured project and migration sessions as Feature → Slot → Part modules, imports, exports, and violations.  |
 | Owner test evidence | Generates and verifies owner-aware Vitest and Playwright artifacts from the same architecture contract.                       |
 | Shared CLI          | Creates strict owners, checks architecture, audits toolchains, runs Vite, and optionally hands off to VS Code or Studio.      |
-| Software-free MCP   | Generated MCP configuration supports inspection, validation, and safe scaffolding without a running desktop application.      |
+| MCP client access   | Generated MCP configuration supports inspection, validation, and safe scaffolding without a running desktop application.      |
 | Monorepo workflow   | Discovers bounded Vite/Next apps, generates VS Code/MCP routing, and aggregates architecture plus owner-test verification.    |
 | Optional Bun mode   | Runs detected Vite projects through an explicit Bun turbo path while keeping Node as the compatibility default.               |
 | Native safety       | Uses Rust for path containment, bounded reads, optimistic hash checks, atomic saves, and managed processes.                   |
@@ -53,7 +53,7 @@ The public alpha is distributed as three coordinated npm packages:
 
 - [`create-srijika`](https://www.npmjs.com/package/create-srijika) — the `npm create` launcher;
 - [`@srijika/cli`](https://www.npmjs.com/package/@srijika/cli) — project creation, scaffolding, validation, and runtime commands; and
-- [`@srijika/mcp-server`](https://www.npmjs.com/package/@srijika/mcp-server) — project-aware tools for Codex and other MCP clients.
+- [`@srijika/mcp-server`](https://www.npmjs.com/package/@srijika/mcp-server) — project tools for [MCP clients](/docs/studio-bridge/).
 
 The matching
 [`Srijika Language Support`](https://marketplace.visualstudio.com/items?itemName=srijika.srijika-language-support)
@@ -67,7 +67,7 @@ Publishing with provenance. See the [current GitHub release](https://github.com/
 
 Rust is already used in the Tauri desktop boundary and core project services. It validates filesystem access, persistence rules, process management, and stable document envelopes.
 
-**Generated Rust application backends are not implemented yet.** Phase 2 introduces versioned API documents, typed payloads, Rust routes, validation, workflows, endpoint composition, and a unified deployment target.
+The [0.12.0 candidate](/reference/backend_paths/) adds Rust and Go backend generation to the CLI. Select a starter, compile the server and deploy it with its platform dependencies. The planned visual API workflow and unified deployment are separate roadmap items.
 
 ## Alpha communication rule
 

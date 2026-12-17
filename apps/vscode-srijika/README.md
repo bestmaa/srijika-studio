@@ -181,18 +181,24 @@ an alternate plan in extension storage.
 4. Run **Start / Resume Migration**. The dashboard displays the bounded file
    inventory, canonical Feature / Slot / Part / Shared owner tree, ordered
    migration slices, applied/verified progress, and exact blockers.
-5. Use **Refresh status** after CLI, MCP, Studio, or another agent advances the
-   same session. Use **Run verification** for engine-owned project checks and
+5. Use **Refresh status** after the CLI, Srijika Studio or an MCP client
+   advances the same session. Use **Run verification** for engine-owned project checks and
    **Full session JSON** for the complete uncapped machine-readable plan, or
    **Open target** to continue in a separate VS Code window.
 
-The readiness card inspects the current extension host for the OpenAI
-Codex/ChatGPT extension and checks the selected target for a readable Srijika
-entry in `.vscode/mcp.json` or `.mcp.json`. **Detected** and **Configured** mean
-the local pieces exist; the MCP client remains responsible for reporting its
-authenticated live connection. **Copy Codex handoff** copies a target- and
-session-aware instruction that tells Codex to resume through the fixed Srijika
-MCP review/apply/verify sequence.
+### Migration handoff
+
+**Srijika Language Support** shows **Active** when this dashboard is running.
+To use an optional MCP client, choose **Refresh** under **Migration handoff**.
+The extension checks only `.vscode/mcp.json` and `.mcp.json` in the selected
+target, or the current workspace before you select a target. **Configured**
+means a readable Srijika server entry exists. Confirm authentication and the
+live connection in your MCP client. You can also migrate entirely in VS Code.
+
+With an absolute target path, choose **Copy migration handoff** to share the
+target and the next unverified slice of the loaded session. Review the path
+before sharing it. The handoff includes no connection settings. After switching
+targets, use **Refresh status** to load the new session before copying.
 
 VS Code decides where an Activity Bar container is placed, so an extension
 cannot force itself onto the right edge. To keep Migration on the right, enable
