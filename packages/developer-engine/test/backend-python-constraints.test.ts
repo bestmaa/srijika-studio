@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { expect, it } from 'vitest';
+import { it } from 'vitest';
 import { applyBackendGeneration, planBackendGeneration } from '../src/backend/generation.js';
 import { pythonGenerator } from '../src/backend/python-generator.js';
 import { pythonOrdersSource } from './python-orders.js';
