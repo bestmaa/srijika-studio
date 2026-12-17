@@ -1,12 +1,12 @@
 export const pythonTypes = String.raw`"""Protocol shared by the direct service, bindings and optional providers."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, MutableMapping
 from contextlib import AbstractContextManager
 from dataclasses import dataclass, field
 from typing import Protocol
 
 Row = dict[str, object]
-Rows = dict[str, Row]
+Rows = MutableMapping[str, Row]
 
 
 @dataclass(frozen=True)
@@ -18,6 +18,8 @@ class Field:
     writable: bool = False
     filter: bool = False
     sort: bool = False
+    unique: bool = False
+    references: str | None = None
 
 
 @dataclass(frozen=True)
@@ -68,7 +70,7 @@ class Failure(Exception):
 
 
 class Repository(Protocol):
-    """Yield an exclusive snapshot. Commit only on normal exit."""
+    """Yield transaction-scoped rows. Commit only on normal exit."""
 
     def transaction(self, resource: str) -> AbstractContextManager[Rows]: ...
 `;

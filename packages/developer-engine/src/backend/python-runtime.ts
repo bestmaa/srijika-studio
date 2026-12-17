@@ -10,10 +10,12 @@ export const pythonRuntimeFiles: Record<string, string> = {
   '_validation.py': pythonValidation,
   'runtime.py': String.raw`"""Framework-independent operation dispatcher. No server is started on import."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, MutableMapping, Sequence
+from contextlib import AbstractContextManager
 from dataclasses import replace
 from inspect import iscoroutinefunction
 from types import MappingProxyType
+from typing import Protocol, runtime_checkable
 from uuid import uuid4
 
 from ._memory import Memory
@@ -32,6 +34,7 @@ _MESSAGES = {
     404: "Record not found.",
     409: "Conflict.",
     500: "Internal error.",
+    503: "Service busy.",
     504: "Request cancelled.",
 }
 
@@ -68,6 +71,15 @@ def _checkpoint(cancelled: Callable[[], bool]) -> None:
         raise Failure(504)
 
 
+def _valid_rows(rows: object) -> bool:
+    return isinstance(rows, MutableMapping)
+
+
+@runtime_checkable
+class _Scoped(Protocol):
+    def transaction_for(self, resource: str, *, write: bool) -> AbstractContextManager[Rows]: ...
+
+
 class Service:
     def __init__(
         self,
@@ -86,6 +98,12 @@ class Service:
         self._allowed = allowed
         self._apply_action = apply_action
         self._repository: Repository = Memory() if repository is None else repository
+        constrained = any(
+            field.references is not None or (field.unique and not field.primary)
+            for route in self._routes for field in route.fields.values()
+        )
+        if constrained and getattr(self._repository, "constraints", False) is not True:
+            raise ValueError("The repository must enforce unique and foreign key constraints.")
 
         for hook in (authenticate, allowed, apply_action, self._repository.transaction):
             if not callable(hook) or iscoroutinefunction(hook) or iscoroutinefunction(getattr(hook, "__call__", None)):
@@ -148,9 +166,14 @@ class Service:
         # A provider that suppresses exceptions must never turn an error into success.
         replies: list[Reply] = []
         _checkpoint(cancelled)
-        with self._repository.transaction(route.resource) as rows:
+        repository = self._repository
+        transaction = (
+            repository.transaction_for(route.resource, write=route.operation not in ("list", "read"))
+            if isinstance(repository, _Scoped) else repository.transaction(route.resource)
+        )
+        with transaction as rows:
             _checkpoint(cancelled)
-            if type(rows) is not dict:
+            if not _valid_rows(rows):
                 raise Failure(500)
             result = self._execute(route, call, query, rows, cancelled)
             _checkpoint(cancelled)
@@ -187,6 +210,6 @@ class Service:
             _checkpoint(cancelled)
             row = self._apply_action(call, row)
         rows[key] = checked(route, key, row)
-        return {"data": project(route, rows[key])}
+        return {"data": project(route, checked(route, key, rows[key]))}
 `,
 };

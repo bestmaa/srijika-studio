@@ -3,12 +3,13 @@ import type { BackendField } from './model.js';
 
 const quote = (value: string) => JSON.stringify(value);
 function mapping(fields: Record<string, BackendField>) {
-  const flags = ['primary', 'required', 'private', 'writable', 'filter', 'sort'] as const;
+  const flags = ['primary', 'required', 'private', 'writable', 'filter', 'sort', 'unique'] as const;
   const values = Object.entries(fields).map(([name, field]) => {
     const args = [
       quote(field.type),
       ...flags.filter((key) => field[key]).map((key) => key + '=True'),
     ];
+    if (field.references) args.push('references=' + quote(field.references));
     return quote(name) + ': Field(' + args.join(', ') + ')';
   });
   return '{' + values.join(', ') + '}';
@@ -19,8 +20,6 @@ export function pythonModel(ir: BackendIR) {
   const routes: string[] = [];
   for (const { id, fields, operations } of ir.resources) {
     for (const [key, field] of Object.entries(fields)) {
-      if (field.references || (field.unique && !field.primary))
-        throw new Error('In-memory storage cannot enforce constraints on ' + id + '.' + key + '.');
       if (operations['create'] && field.required && !field.writable && !field.primary)
         throw new Error('Missing default for required field ' + id + '.' + key + '.');
     }
