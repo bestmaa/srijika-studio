@@ -1,3 +1,4 @@
+import { routeId } from './impact-bindings.js';
 import { posix } from 'node:path';
 import ts from 'typescript';
 import { collectImportReferences } from '@srijika/architecture-rules';
@@ -32,8 +33,7 @@ const script = /\.[cm]?[jt]sx?$/i;
 const verbs = new Set(['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'HEAD', 'OPTIONS']);
 const pathShape = /^\/(?!\/)[a-zA-Z0-9_./:-]{0,240}$/;
 const symbolAt = (n: ts.Node) => {
-  const { file, line, column } = location(n);
-  return sourceAt(file, line, column);
+  return location(n);
 };
 
 export function sourceKind(file: string): ImpactKind {
@@ -269,7 +269,7 @@ export async function sourceImpact(
       id: 'file/' + file,
       kind: sourceKind(file),
       label: posix.basename(file),
-      location: sourceAt(file),
+      location: { ...sourceAt(file), start: 0, end: source.length },
       ...(app && { app: app.id }),
     });
   }
@@ -282,23 +282,24 @@ export async function sourceImpact(
   for (const resource of model.resources) {
     const file = posix.join(apiRoot, resource.file);
     if (files.has(file)) {
-      edge('file/' + file, resource.id, 'Declares resource', sourceAt(file));
+      edge('file/' + file, resource.id, 'Declares resource', {
+        ...model.locations[resource.id]!,
+        file,
+      });
       for (const name of Object.keys(resource.fields)) {
         const field = resource.id + '/field/' + name;
         const loc = model.locations[field]!;
-        edge(
-          'file/' + file,
-          field,
-          'Declares field',
-          sourceAt(posix.join(apiRoot, loc.file), loc.line, loc.column),
-        );
+        edge('file/' + file, field, 'Declares field', {
+          ...loc,
+          file: posix.join(apiRoot, loc.file),
+        });
       }
     }
     for (const [op, { method, path }] of Object.entries(resource.operations)) {
       const key = resource.id + '/operation/' + op,
         id = resource.id + '/contract/' + op;
       const loc = model.locations[key]!;
-      const at = sourceAt(posix.join(apiRoot, loc.file), loc.line, loc.column);
+      const at = { ...loc, file: posix.join(apiRoot, loc.file) };
       part.nodes.push({
         id,
         kind: 'contract',
@@ -310,6 +311,8 @@ export async function sourceImpact(
       const client = resource.id + '/client/' + op;
       clients.add(client);
       edge(client, id, 'Uses public contract', at);
+      routes.push({ id, method, path });
+      if (model.bindings?.registration) continue;
       const action = posix.join(
         apiRoot,
         'src/features',
@@ -319,8 +322,11 @@ export async function sourceImpact(
         op + '.action.ts',
       );
       if (files.has(action)) edge(key, 'file/' + action, 'Runs custom action', at);
-      routes.push({ id, method, path });
     }
+  }
+  for (const route of model.bindings?.routes ?? []) {
+    if (route.access === 'external' || !route.canonical)
+      routes.push({ id: routeId(route), method: route.method, path: route.path });
   }
   const requests: { id: string; link: Link }[] = [];
   for (const [file, summary] of files) {
@@ -333,6 +339,17 @@ export async function sourceImpact(
       if (kind === 'import' && target) {
         const resolved = resolveImport(file, target, localAliases, files);
         if (resolved) edge(from, 'file/' + resolved, 'Imports module', at);
+        else if (!standaloneReact && target.startsWith('.')) {
+          const id =
+            'uncertain/import/' + digest(file + ':' + at.line + ':' + at.column).slice(0, 24);
+          part.nodes.push({
+            id,
+            kind: 'uncertain',
+            label: 'Unresolved local import',
+            location: at,
+          });
+          edge(from, id, 'Declare an explicit connection', at);
+        }
         continue;
       }
       if (kind === 'operation' && target) {

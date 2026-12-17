@@ -2,6 +2,7 @@ import { posix } from 'node:path';
 import type { BackendImport, BackendSource } from './analyzer.js';
 import type { BackendDiagnostic, SourceLocation } from './model.js';
 import { parseRust, type RustItem, type RustRef, type RustSyntax } from './rust-syntax.js';
+import { generatedModule } from './rust-starter.js';
 import type { RustCrate } from './rust-workspace.js';
 
 export interface Module {
@@ -14,7 +15,7 @@ export interface Module {
   members: Map<string, Member>;
 }
 type Member = { visibility: RustItem['visibility'] } & (
-  { child: Module } | { item: RustItem } | { alias: RustRef }
+  { child: Module } | { item: RustItem } | { alias: RustRef } | { external: true }
 );
 
 export function logicalPath(module: Module) {
@@ -32,7 +33,9 @@ function namespace(file: string, crate: RustCrate) {
   const relative = posix.relative(posix.join(crate.root, 'src'), file);
   if (relative.startsWith('../') || crate.entries.includes(file)) return [];
   const parts = relative.slice(0, -3).split('/');
-  if (parts.at(-1) === 'mod') parts.pop();
+  // The generated #[path] hook mounts a named binding at its containing directory.
+  if (parts.at(-1) === 'mod' || (crate.starter?.hooks.has(file) && parts.at(-1) === parts.at(-2)))
+    parts.pop();
   return parts;
 }
 
@@ -40,7 +43,9 @@ export function rustModules(
   crates: RustCrate[],
   sources: BackendSource[],
   cfg: ReadonlySet<string>,
+  integration?: ReadonlySet<string>,
 ) {
+  const testCfg = new Set([...cfg, 'test']);
   const inputs = new Map(sources.map((input) => [input.path, input]));
   const syntax = new Map<string, RustSyntax>();
   const diagnostics: BackendDiagnostic[] = [];
@@ -86,14 +91,22 @@ export function rustModules(
     }
     scope.members.set(key, member);
   }
+  function testRoot(module: Module) {
+    while (module.parent) module = module.parent;
+    return module.file.startsWith(posix.join(module.crate.root, 'tests') + '/')
+      ? module.file
+      : undefined;
+  }
   function candidates(module: Module, item: RustItem) {
+    const test = testRoot(module);
+    const directory = test ? posix.dirname(test) : posix.join(module.crate.root, 'src');
     if (item.path) {
       const base = item.scope.length ? module.directory : posix.dirname(module.file);
       const file = posix.join(base, item.path);
       if (
         item.path.includes('\\') ||
         posix.isAbsolute(item.path) ||
-        !file.startsWith(posix.join(module.crate.root, 'src') + '/')
+        !file.startsWith(directory + '/')
       )
         return [];
       return [file];
@@ -110,7 +123,11 @@ export function rustModules(
     if (handled.has(unit.file)) return;
     handled.add(unit.file);
     files.set(unit.file, unit);
-    const facts = parseRust(inputs.get(unit.file)!, cfg, unit.shadows);
+    const facts = parseRust(
+      inputs.get(unit.file)!,
+      integration?.has(unit.file) ? testCfg : cfg,
+      unit.shadows,
+    );
     syntax.set(unit.file, facts);
     const nested = new Map<string, Module>([['', unit]]);
     for (const item of facts.items) {
@@ -146,6 +163,16 @@ export function rustModules(
         nested.set([...item.scope, name].join('/'), child);
         continue;
       }
+      if (unit.crate.starter?.entry === unit.file && generatedModule(item)) {
+        put(scope, name, { visibility, external: true }, location);
+        declarations.push({
+          specifier: name,
+          typeOnly: false,
+          location,
+          target: { kind: 'external' },
+        });
+        continue;
+      }
       const options = candidates(scope, item);
       const found = options.filter((path) => inputs.has(path));
       if (found.length !== 1) {
@@ -165,6 +192,18 @@ export function rustModules(
         continue;
       }
       const previous = files.get(target);
+      const test = testRoot(scope);
+      if (previous && test && testRoot(previous) && test !== testRoot(previous)) {
+        // Multiple Cargo integration targets may reuse the same tests/common/mod.rs.
+        put(scope, name, { visibility, child: previous }, location);
+        declarations.push({
+          specifier: name,
+          typeOnly: false,
+          location,
+          target: { kind: 'local', path: target },
+        });
+        continue;
+      }
       if (previous) {
         report(
           location,
@@ -217,7 +256,7 @@ export function rustModules(
       populate(make(file, crate, []));
       continue;
     }
-    const key = crate.entries[0] ?? posix.join(crate.root, 'src/lib.rs');
+    const key = crate.starter?.entry ?? crate.entries[0] ?? posix.join(crate.root, 'src/lib.rs');
     let node = roots.get(key);
     if (!node) {
       node = make(file, crate, [], undefined, posix.join(crate.root, 'src'));
@@ -238,20 +277,20 @@ export function rustModules(
       populate(make(file, crate, parts, node.parent, posix.join(crate.root, 'src', ...parts)));
       continue;
     }
-    if (
+    const duplicate =
       !ambiguous.has(file) &&
       node.file !== file &&
       files.has(node.file) &&
-      (node.scope.length === 0 || matchingPath)
-    ) {
+      (node.scope.length === 0 || matchingPath);
+    node.file = file;
+    populate(node);
+    if (duplicate) {
       report(
         syntax.get(file)!.location,
         'ambiguous',
         'Two source files claim the same Rust module.',
       );
     }
-    node.file = file;
-    populate(node);
   }
   return { files, scopes, roots, diagnostics, declarations, syntax };
 }

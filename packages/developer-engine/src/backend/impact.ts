@@ -6,6 +6,7 @@ export type ImpactKind =
   | 'field'
   | 'operation'
   | 'policy'
+  | 'grant'
   | 'client'
   | 'filter'
   | 'screen'
@@ -25,6 +26,8 @@ export type ImpactKind =
   | 'event'
   | 'external';
 export interface ImpactLocation {
+  start?: number;
+  end?: number;
   file: string;
   line: number;
   column: number;
@@ -67,7 +70,7 @@ function resourcePart(
     edges: ImpactEdge[] = [];
   function at(key: string) {
     const s = locations[key]!;
-    return sourceAt(prefix + s.file, s.line, s.column);
+    return { ...s, file: prefix + s.file };
   }
   function node(id: string, kind: ImpactKind, label: string, where: ImpactLocation) {
     nodes.push({ id, kind, label, resource: r.id, location: where });
@@ -178,6 +181,10 @@ export function traceImpact(
   )
     throw new Error('Invalid impact query.');
   const nodes = new Map(graph.nodes.map((n) => [n.id, n]));
+  if (!nodes.has(id) && id.startsWith('file/')) {
+    const file = id.slice(5);
+    id = graph.nodes.find((n) => n.id.startsWith('file/') && n.location.file === file)?.id ?? id;
+  }
   if (!nodes.has(id)) throw new Error('Unknown graph node: ' + id);
   const adjacency = new Map<string, ImpactEdge[]>();
   for (const e of graph.edges) {

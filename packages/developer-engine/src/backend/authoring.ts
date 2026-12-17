@@ -57,7 +57,9 @@ export async function queryBackend(
     throw new Error('Invalid page.');
   if (!id) {
     const term = (options.search ?? '').toLowerCase().slice(0, 160);
-    const hits = graph.nodes.filter((n) => (n.id + ' ' + n.label).toLowerCase().includes(term));
+    const hits = graph.nodes.filter((n) =>
+      (n.id + ' ' + n.label + ' ' + n.location.file).toLowerCase().includes(term),
+    );
     return {
       revision: graph.revision,
       total: hits.length,

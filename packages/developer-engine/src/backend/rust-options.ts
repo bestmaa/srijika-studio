@@ -31,11 +31,16 @@ const schema = Type.Object(
   { additionalProperties: false },
 );
 
-export async function rustOptions(fs: SrijikaProjectFileSystem) {
+export async function rustOptions(
+  fs: SrijikaProjectFileSystem,
+  input?: (file: string, source: string) => void,
+) {
   const cfg = new Set<string>();
   const edges = new Map<string, string[]>();
   if (await fs.isRegularFile(file)) {
-    const config: unknown = JSON.parse((await fs.readText(file, 256 * 1024)).source);
+    const { source } = await fs.readText(file, 256 * 1024);
+    input?.(file, source);
+    const config: unknown = JSON.parse(source);
     if (!Value.Check(schema, config))
       throw new Error('Expected version 1 with optional cfg and edges in ' + file + '.');
     for (const flag of config.cfg ?? []) cfg.add(flag);

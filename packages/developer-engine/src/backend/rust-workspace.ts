@@ -10,7 +10,14 @@ import {
   rustWorkspace,
 } from './rust-manifest.js';
 
+import { starterEntry, type RustStarter } from './rust-starter.js';
+
+export interface RustScan {
+  tests?: boolean;
+  input?: (path: string, source: string) => void;
+}
 export interface RustCrate {
+  starter?: RustStarter;
   root: string;
   name: string;
   entries: string[];
@@ -21,7 +28,8 @@ const maxSources = 2048;
 const maxEntries = 16384;
 const maxCrates = 128;
 
-function reader(fs: SrijikaProjectFileSystem) {
+function reader(fs: SrijikaProjectFileSystem, scan: RustScan) {
+  const contents = new Map<string, string>();
   let bytes = 0;
   let remaining = maxEntries;
   const cache = new Map<string, Dirent[]>();
@@ -38,11 +46,18 @@ function reader(fs: SrijikaProjectFileSystem) {
     return entries;
   }
   async function text(path: string) {
+    const cached = contents.get(path);
+    if (cached !== undefined) return cached;
     const content = await fs.readText(path, 256 * 1024);
     bytes += content.size;
     if (bytes > 16 * 1024 * 1024)
       throw new Error('Rust sources and manifests exceed the 16 MiB scan limit.');
+    contents.set(path, content.source);
+    if (!path.endsWith('.rs')) scan.input?.(path, content.source);
     return content.source;
+  }
+  async function optional(path: string) {
+    return (await fs.isRegularFile(path)) ? text(path) : undefined;
   }
   async function manifest(root: string) {
     const path = posix.join(root, 'Cargo.toml');
@@ -70,7 +85,11 @@ function reader(fs: SrijikaProjectFileSystem) {
     for (const root of roots) for (const script of await scripts(root)) paths.add(script);
     if (remaining < 1) throw new Error('Rust scan exceeds the 16384-entry limit.');
     const nested = await fs.walkFiles(
-      roots.map((root) => posix.join(root, 'src')),
+      roots.flatMap((root) =>
+        scan.tests
+          ? [posix.join(root, 'src'), posix.join(root, 'tests')]
+          : [posix.join(root, 'src')],
+      ),
       {
         maximumFiles: Math.min(maxSources, remaining),
         maximumEntries: remaining,
@@ -87,7 +106,7 @@ function reader(fs: SrijikaProjectFileSystem) {
     if (paths.size > maxSources) throw new Error('Rust check exceeds the 2048-file limit.');
     return paths;
   }
-  return { manifest, expand, files, scripts, text };
+  return { manifest, expand, files, scripts, text, optional };
 }
 
 type Reader = ReturnType<typeof reader>;
@@ -95,6 +114,7 @@ type Package = ReturnType<typeof rustPackage>;
 async function packages(scan: Reader) {
   const manifest = await scan.manifest('');
   const workspace = rustWorkspace(manifest);
+  const starter = await starterEntry(manifest, scan.optional);
   const roots = new Set<string>();
   const excluded = new Set<string>();
   function include(root: string) {
@@ -116,7 +136,7 @@ async function packages(scan: Reader) {
     const data = root ? await scan.manifest(root) : manifest;
     if (root && data['workspace'])
       throw new Error('Nested Cargo workspace. Select its directory separately.');
-    const pkg = rustPackage(root, data, workspace.dependencies);
+    const pkg = rustPackage(root, data, workspace.dependencies, root ? undefined : starter);
     result.set(root, pkg);
     for (const dep of pkg.local) include(dep.root);
   }
@@ -150,13 +170,25 @@ function describe(root: string, all: Map<string, Package>, paths: Set<string>): 
       throw new Error('Ambiguous local Cargo dependency ' + alias + '. Use distinct aliases.');
     dependencies.set(alias, path);
   }
-  return { root, name: pkg?.name ?? 'crate', entries, dependencies };
+  const tests = posix.join(root, 'tests') + '/';
+  for (const path of [...paths].sort()) {
+    if (path.startsWith(tests) && /^(?:[^/]+|[^/]+\/main)\.rs$/u.test(path.slice(tests.length)))
+      entries.push(path);
+  }
+  return {
+    root,
+    name: pkg?.name ?? 'crate',
+    entries,
+    dependencies,
+    ...(pkg?.starter && { starter: pkg.starter }),
+  };
 }
 
 export async function readRustWorkspace(
   fs: SrijikaProjectFileSystem,
+  options: RustScan = {},
 ): Promise<{ sources: BackendSource[]; crates: RustCrate[] }> {
-  const scan = reader(fs);
+  const scan = reader(fs, options);
   const all = (await fs.isRegularFile('Cargo.toml'))
     ? await packages(scan)
     : new Map<string, Package>();

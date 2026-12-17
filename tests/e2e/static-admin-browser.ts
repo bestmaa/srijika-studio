@@ -3,6 +3,11 @@ import { randomUUID } from 'node:crypto';
 import { access, readFile } from 'node:fs/promises';
 import { expect, type Page } from '@playwright/test';
 
+import type * as Graph from './static-admin-graph.js';
+const graph = (await import(
+  new URL('./static-admin-graph.ts', import.meta.url).href
+)) as typeof Graph;
+
 export const mount = '/ops/desk';
 export const brand = 'Test Kitchen';
 const orders = mount + '/resources/orders';
@@ -132,6 +137,7 @@ async function team(page: Page, origin: string, staff: Account, step: Step) {
   await result.click();
   await expect(page).toHaveURL(/\/graph\?node=.+/u);
   await expect(page.getByRole('heading', { name: /orders/i, level: 2 })).toBeVisible();
+  await graph.inspect(page, step);
 }
 
 async function expired(page: Page, origin: string, owner: Account, step: Step) {
@@ -228,6 +234,7 @@ async function restricted(owner: Page, origin: string, staff: Account, step: Ste
     await reader.goto(origin + mount + '/graph');
     await expect(title(reader, 'Access denied')).toBeVisible();
     assert.equal((await reader.request.get(origin + '/api/_admin/graph')).status(), 403);
+    await graph.filtered(owner, reader, step);
   } finally {
     await reader.context().close();
   }

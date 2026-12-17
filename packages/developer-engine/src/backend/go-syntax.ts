@@ -2,6 +2,7 @@ import type { SyntaxNode } from '@lezer/common';
 import { parser } from '@lezer/go';
 import type { BackendSource } from './analyzer.js';
 import { goBuild } from './go-build.js';
+import { goTestName } from './go-test-functions.js';
 import type { BackendDiagnostic, SourceLocation } from './model.js';
 
 export interface GoOptions {
@@ -18,6 +19,7 @@ export interface GoSyntax {
   name: string;
   imports: { specifier: string; alias?: string; location: SourceLocation }[];
   exports: string[];
+  tests: { name: string; line: number; column: number }[];
 }
 
 type Span = Pick<SyntaxNode, 'from' | 'to'>;
@@ -167,6 +169,7 @@ export function parseGo(input: BackendSource, options: GoOptions): GoSyntax | un
   const { location, hide, lines } = positions(input);
   const diagnostics: BackendDiagnostic[] = [],
     imports: GoSyntax['imports'] = [],
+    tests: GoSyntax['tests'] = [],
     exports: string[] = [];
   function error(at: Span, message = 'Invalid or unsupported Go syntax.') {
     if (diagnostics.length < 32)
@@ -184,6 +187,13 @@ export function parseGo(input: BackendSource, options: GoOptions): GoSyntax | un
   for (let node = tree.topNode.firstChild; node; node = node.nextSibling) {
     if (declarations.has(node.name)) {
       for (const exported of exportedNames(node, source)) exports.push(exported);
+      if (input.path.endsWith('_test.go') && node.name === 'FunctionDecl') {
+        const test = goTestName(node, text);
+        if (test) {
+          const { line, column } = location(test);
+          tests.push({ name: text(test), line, column });
+        }
+      }
     } else if (
       !['PackageClause', 'ImportDecl', 'LineComment', 'BlockComment', ';'].includes(node.name)
     )
@@ -226,5 +236,6 @@ export function parseGo(input: BackendSource, options: GoOptions): GoSyntax | un
     name,
     imports,
     exports,
+    tests,
   };
 }

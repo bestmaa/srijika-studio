@@ -552,9 +552,68 @@ td .secondary {
   overflow-y: auto;
   max-height: 52vh;
 }
-.stack > .edge {
-  align-self: stretch;
-  padding: 0.8rem 0;
+.node-list a {
+  justify-content: space-between;
+}
+.node-list a:focus-visible {
+  outline-offset: -3px;
+}
+.graph-results {
+  gap: 0.75rem;
+}
+.graph-results .row {
+  gap: 0.5rem;
+  justify-content: space-between;
+}
+.impact {
+  overflow-wrap: anywhere;
+}
+.impact .row > h2 {
+  min-width: 0;
+}
+.impact > code {
+  margin-top: -0.7rem;
+}
+.impact .tabs {
+  gap: 0.4rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+.destinations {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.destinations .edge {
+  padding: 0.88rem 0.5rem;
+}
+.trace {
+  padding: 0 0.5rem 1rem;
+}
+.trace summary {
+  width: fit-content;
+  color: var(--accent);
+  font-size: 0.89rem;
+}
+.trace ol {
+  margin: 0;
+  padding: 0.7rem 1rem 0.7rem 2.6rem;
+  background: var(--canvas);
+  border-radius: 9px;
+}
+.trace li {
+  padding: 0.45rem 0.3rem;
+}
+.trace .row {
+  justify-content: flex-start;
+  gap: 0.55rem;
+}
+.trace li::marker {
+  color: var(--muted);
+}
+.trace small {
+  display: block;
+  margin-top: 0.1rem;
 }
 .tabs a {
   padding: 0.5rem 0.9rem;

@@ -221,6 +221,8 @@ npx @srijika/cli backend inspect shop --search orders
 npx @srijika/cli backend impact shop --node orders/field/note --direction downstream
 ```
 
+Follow [an order from its status field to the API, tests and admin screen](/reference/backend_impact_graph/#follow-an-order-across-backends). The source guide also covers upstream route checks and [dynamic connections](/reference/backend_impact_graph/#declare-a-dynamic-connection).
+
 Use **Explore Backend Connections** in VS Code to inspect paths, open source lines and switch direction. In the admin, **Connections** shows the graph permitted for that operator. Set `SRIJIKA_PROJECT_ROOT` when launching the MCP server to use the same inspection, revision-bound plan and apply operations. In desktop Studio choose **Projects → Backend operations** to enable operations through a reviewed change.
 
 Use the [file provider guide](/reference/backend_files/) to add private uploads, choose local or custom storage and migrate existing files without changing client URLs. The guide includes TypeScript, Go and Rust examples.

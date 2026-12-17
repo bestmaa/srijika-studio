@@ -1,6 +1,8 @@
 import { posix } from 'node:path';
 import { parse, type TomlTableWithoutBigInt as Table } from 'smol-toml';
 
+import { runtimePath, type RustStarter } from './rust-starter.js';
+
 export const ignoredRustRoots = new Set(['node_modules', '.git', '.srijika', 'target']);
 
 export function rustDirectory(from: string, value: unknown): string {
@@ -112,7 +114,7 @@ function localDependency(
   };
 }
 
-function localDependencies(root: string, manifest: Table, inherited: Table) {
+function localDependencies(root: string, manifest: Table, inherited: Table, starter?: RustStarter) {
   const paths: Dependency[] = [];
   // Read conditional, build and development paths without evaluating build scripts.
   const sections = [manifest, ...Object.values(table(manifest['target'])).map(table)];
@@ -125,6 +127,13 @@ function localDependencies(root: string, manifest: Table, inherited: Table) {
       'build_dependencies',
     ]) {
       for (const [name, spec] of Object.entries(table(section[key]))) {
+        if (
+          starter &&
+          section === manifest &&
+          key === 'dependencies' &&
+          runtimePath(name, spec, starter.gateways)
+        )
+          continue;
         const dep = localDependency(name, spec, root, inherited);
         if (dep) paths.push(dep);
         if (paths.length > 2048) throw new Error('Too many local Cargo dependencies.');
@@ -134,7 +143,12 @@ function localDependencies(root: string, manifest: Table, inherited: Table) {
   return paths;
 }
 
-export function rustPackage(root: string, manifest: Table, inherited: Table) {
+export function rustPackage(
+  root: string,
+  manifest: Table,
+  inherited: Table,
+  starter?: RustStarter,
+) {
   const pkg = table(manifest['package']);
   const packageName = identifier(pkg['name']);
   if (pkg['workspace'] !== undefined && rustDirectory(root, pkg['workspace']) !== '')
@@ -158,6 +172,7 @@ export function rustPackage(root: string, manifest: Table, inherited: Table) {
     name: identifier(lib['name'] ?? packageName).replaceAll('-', '_'),
     needsLibrary: manifest['lib'] !== undefined,
     needsBinary: bins.length > 0,
-    local: localDependencies(root, manifest, inherited),
+    ...(starter && { starter }),
+    local: localDependencies(root, manifest, inherited, starter),
   };
 }

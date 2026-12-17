@@ -14,6 +14,7 @@ export interface RustItem {
   path?: string;
   inactive?: true;
   shadowsBuiltin?: true;
+  test?: true;
 }
 export interface RustRef {
   scope: string[];
@@ -137,6 +138,7 @@ export function parseRust(
     moduleLevel: boolean,
     depth: number,
     override?: string,
+    test = false,
   ): void {
     if (depth > 256)
       return reader.error(node, 'backend/syntax', 'Rust syntax exceeds the supported depth.');
@@ -159,6 +161,7 @@ export function parseRust(
     if (attrs.length) {
       const config = rustAttributes(attrs, scope, reader);
       override = config.path ?? override;
+      test ||= config.test;
       active = active && config.active;
       if (active) references.push(...config.macros);
       else hide(node.from, node.to);
@@ -196,6 +199,7 @@ export function parseRust(
             ...(kind === 'MacroDefinition' &&
               standardMacro([name]) && { shadowsBuiltin: true as const }),
             ...(override && { path: override }),
+            ...(test && kind === 'FunctionItem' && { test: true as const }),
             ...(!active && { inactive: true as const }),
           });
         if (inline) scope = [...scope, name];
@@ -250,7 +254,15 @@ export function parseRust(
         continue;
       }
       if (part.firstChild || part.name === 'ModItem')
-        visit(part, scope, active, nested, depth + 1, wrapper ? override : undefined);
+        visit(
+          part,
+          scope,
+          active,
+          nested,
+          depth + 1,
+          wrapper ? override : undefined,
+          wrapper && test,
+        );
     }
   }
   visit(tree.topNode, [], true, true, 0);

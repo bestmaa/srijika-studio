@@ -17,6 +17,7 @@ const guides = [
   '/reference/backend_files/',
   '/reference/backend_queues/',
   '/reference/backend_cache/',
+  '/reference/backend_impact_graph/',
   '/reference/backend_selection/',
   'backend-setup',
   'typed-consumers',

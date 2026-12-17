@@ -21,7 +21,9 @@ export interface GoWorkspace {
   resolve(file: string, specifier: string): GoResolution;
 }
 
-function reader(fs: SrijikaProjectFileSystem) {
+export type GoManifestObserver = (path: string, source: string) => void;
+
+function reader(fs: SrijikaProjectFileSystem, observe?: GoManifestObserver) {
   let bytes = 0;
   let remaining = 16384;
   let directories = 0;
@@ -30,6 +32,7 @@ function reader(fs: SrijikaProjectFileSystem) {
     bytes += content.size;
     if (bytes > 16 * 1024 * 1024)
       throw new Error('Go sources and manifests exceed the 16 MiB scan limit.');
+    if (!path.endsWith('.go')) observe?.(path, content.source);
     return content.source;
   }
   async function manifest(root: string) {
@@ -147,8 +150,11 @@ function parent(path: string) {
   return dir === '.' || dir === path ? '' : dir;
 }
 
-export async function readGoWorkspace(fs: SrijikaProjectFileSystem): Promise<GoWorkspace> {
-  const scan = reader(fs);
+export async function readGoWorkspace(
+  fs: SrijikaProjectFileSystem,
+  observe?: GoManifestObserver,
+): Promise<GoWorkspace> {
+  const scan = reader(fs, observe);
   const { targets, names, diagnostics } = await modules(fs, scan);
   const sources = await scan.sources(names.keys());
   const packages = new Set(sources.map(({ path }) => parent(path)));
