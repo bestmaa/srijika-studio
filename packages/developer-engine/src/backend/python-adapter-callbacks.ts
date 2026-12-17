@@ -9,6 +9,7 @@ from inspect import isawaitable, iscoroutinefunction, signature
 from threading import Event
 from typing import TypeAlias, TypeVar, cast
 
+from .gateway import GatewayClient
 from .runtime import Call, Failure, Repository, Request, Route, Row, Scope, Service
 
 Authenticator: TypeAlias = Callable[[Request], str | Awaitable[str]]
@@ -96,6 +97,7 @@ def bind(
     repository: Repository | None = None,
     *,
     async_only: bool = False,
+    gateways: GatewayClient | None = None,
 ) -> BoundService:
     """Bind each declared operation before a listener starts. Keep callbacks in owned code."""
     require_callback(authenticate, 1, "authenticator")
@@ -128,5 +130,6 @@ def bind(
     def execute(call: Call, row: Row) -> Row:
         return resolve(handlers[call.resource + "." + call.operation](call, row))
 
-    return BoundService(Service(routes, identity, authorize, execute, repository), asynchronous_hooks)
+    service = Service(routes, identity, authorize, execute, repository, gateways=gateways)
+    return BoundService(service, asynchronous_hooks)
 `;

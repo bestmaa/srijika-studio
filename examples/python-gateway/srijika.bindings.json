@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "targets": {
+    "typescript": {
+      "providers": {
+        "authenticate": {
+          "file": "src/shared/access/index.ts",
+          "symbol": "local"
+        }
+      },
+      "policies": {
+        "operator": {
+          "file": "src/shared/access/index.ts",
+          "symbol": "operator"
+        }
+      },
+      "actions": {
+        "orders.summary": {
+          "file": "src/features/orders/operations/summary/summary.ts",
+          "symbol": "summary"
+        }
+      }
+    },
+    "python": {
+      "providers": {
+        "authenticate": {
+          "file": "src/shared/access/access.py",
+          "symbol": "local"
+        }
+      },
+      "policies": {
+        "operator": {
+          "file": "src/shared/access/access.py",
+          "symbol": "operator"
+        }
+      },
+      "actions": {
+        "orders.summary": {
+          "file": "src/features/orders/operations/summary/summary.py",
+          "symbol": "summary"
+        }
+      }
+    }
+  }
+}

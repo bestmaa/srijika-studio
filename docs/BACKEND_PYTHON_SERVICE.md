@@ -25,6 +25,8 @@ Start locally with [SQLite and the transfer checklist](BACKEND_PYTHON_SQLITE.md)
 
 To enable first-owner setup, local sessions and recovery, follow the [identity guide](BACKEND_PYTHON_IDENTITY.md). Then attach [team roles and route grants](BACKEND_PYTHON_ROLES.md) to a managed service.
 
+Call an external worker or expose a Python package through a [typed gateway](BACKEND_PYTHON_GATEWAYS.md). Only declared operations receive gateway access.
+
 ## Run Orders locally
 
 Start at the repository root in Bash. Use a disposable copy. The demo accepts a fixed bearer token and keeps all records in process memory. Restarting the example discards the rows. Use real authentication and persistent storage before deployment.
