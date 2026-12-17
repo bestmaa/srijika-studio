@@ -76,12 +76,39 @@ async function inspectSource(local: SqlConnection, schema: DatabaseSchema) {
   const counts = new Map<string, string>();
   for (const [name, fields] of Object.entries(schema)) {
     const source = sqliteTable(name);
-    const columns = await local.query<{ name: string }>('PRAGMA table_xinfo(' + source + ')');
-    if (
-      JSON.stringify(columns.rows.map(({ name }) => name).sort()) !==
-      JSON.stringify(Object.keys(fields).sort())
-    )
+    const columns = await local.query<{
+      name: string;
+      type: string;
+      notnull: number;
+      pk: number;
+      hidden: number;
+    }>('PRAGMA table_xinfo(' + source + ')');
+    const matches = columns.rows.every((column) => {
+      const field = Object.hasOwn(fields, column.name) && fields[column.name];
+      if (!field) return false;
+      const integer = field.type === 'boolean' || field.type === 'integer';
+      return (
+        column.type === (integer ? 'INTEGER' : 'TEXT') &&
+        column.pk === Number(!!field.primary) &&
+        column.notnull === Number(!!field.primary || !!field.required) &&
+        column.hidden === 0
+      );
+    });
+    if (!matches || columns.rows.length !== Object.keys(fields).length)
       throw new Error('SQLite columns differ from the applied schema for ' + name + '.');
+    const invalid = Object.keys(fields)
+      .filter((key) => fields[key]!.type === 'boolean')
+      .map(identifier)
+      .map(
+        (key) =>
+          key + ' IS NOT NULL AND (typeof(' + key + ") <> 'integer' OR " + key + ' NOT IN (0, 1))',
+      );
+    if (
+      invalid.length &&
+      (await local.query('SELECT 1 FROM ' + source + ' WHERE ' + invalid.join(' OR ') + ' LIMIT 1'))
+        .rows.length
+    )
+      throw new Error('Invalid SQLite boolean in ' + name + '. Correct the data before transfer.');
     const textColumns = Object.keys(fields).filter((key) =>
       ['uuid', 'text', 'timestamp'].includes(fields[key]!.type),
     );
