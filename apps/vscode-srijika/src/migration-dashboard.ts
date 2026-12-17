@@ -1,18 +1,9 @@
+import { isAbsolute } from 'node:path';
 import type { ReactMigrationSession } from '@srijika/developer-engine';
 
-export type SrijikaMigrationTargetMode = 'new' | 'current';
+import type { SrijikaMigrationConnectorStatus } from './migration-handoff';
 
-export interface SrijikaMigrationConnectorStatus {
-  codex: {
-    detected: boolean;
-    label: string;
-  };
-  mcp: {
-    configured: boolean;
-    label: string;
-    paths: readonly string[];
-  };
-}
+export type SrijikaMigrationTargetMode = 'new' | 'current';
 
 export interface SrijikaMigrationDashboardModel {
   nonce: string;
@@ -137,10 +128,18 @@ export function renderSrijikaMigrationDashboard(model: SrijikaMigrationDashboard
     source: model.source,
     target: model.target,
     targetMode: model.targetMode,
+    windows: process.platform === 'win32',
+    busy: model.busy,
   }).replaceAll('<', '\\u003c');
-  const mcpPaths = model.connectors.mcp.paths
-    .map((path) => `<code>${escapeHtml(path)}</code>`)
-    .join('');
+  const { paths, scope } = model.connectors;
+  const configured = paths.length > 0;
+  const status = configured ? 'Configured' : scope ? 'Not found' : 'Unchecked';
+  const details = !scope
+    ? 'Choose a target or open a workspace.'
+    : configured
+      ? `Srijika server in this ${scope}`
+      : `No readable Srijika server entry in this ${scope}.`;
+  const mcpPaths = paths.map((path) => `<code>${escapeHtml(path)}</code>`).join('');
 
   return `<!doctype html>
 <html lang="en">
@@ -171,8 +170,8 @@ export function renderSrijikaMigrationDashboard(model: SrijikaMigrationDashboard
     .badge { display: inline-block; white-space: nowrap; padding: 2px 6px; border-radius: 10px; font-size: 9px; font-weight: 700; text-transform: uppercase; }
     .badge.ok { color: var(--vscode-testing-iconPassed); background: color-mix(in srgb, var(--vscode-testing-iconPassed) 14%, transparent); }
     .badge.warn { color: var(--vscode-notificationsWarningIcon-foreground); background: color-mix(in srgb, var(--vscode-notificationsWarningIcon-foreground) 14%, transparent); }
-    .connector { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding: 7px 0; border-top: 1px solid var(--vscode-panel-border); }
-    .connector:first-of-type { border-top: 0; }
+    .connector { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; overflow-wrap: anywhere; gap: 4px 8px; padding: 7px 0; border-top: 1px solid var(--vscode-panel-border); }
+    .badge.neutral { color: var(--vscode-descriptionForeground); background: var(--vscode-sideBar-background); }
     .progress { height: 6px; overflow: hidden; border-radius: 4px; background: var(--vscode-progressBar-background, var(--vscode-panel-border)); }
     .progress span { display: block; width: ${progress}%; height: 100%; background: var(--vscode-testing-iconPassed); }
     .progress-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; }
@@ -192,17 +191,17 @@ export function renderSrijikaMigrationDashboard(model: SrijikaMigrationDashboard
   </style>
 </head>
 <body>
-  <div class="eyebrow">Source-immutable native conversion</div>
-  <h1>React → Srijika Migration</h1>
-  <p class="muted">Choose a read-only source and a separate target. The source is never modified. Submit creates or resumes one engine-owned migration session.</p>
+  <div class="eyebrow">Srijika Studio</div>
+  <h1>React migration</h1>
+  <p class="muted">Choose a React project and a separate Srijika target. The source is never modified.</p>
 
   <section class="card">
     <h2>1 · Source and target</h2>
     <label class="field">React source (read-only)
       <div class="input-row"><input id="source" type="text" value="${escapeHtml(model.source)}" readonly placeholder="Select the existing React project" /><button id="select-source" class="secondary">Browse</button></div>
     </label>
-    <label class="mode"><input type="radio" name="target-mode" value="new"${model.targetMode === 'new' ? ' checked' : ''} /><span><strong>New target folder · Recommended</strong><small>Create or resume a separate Srijika project. You may type a new absolute path.</small></span></label>
-    <label class="mode"><input type="radio" name="target-mode" value="current"${model.targetMode === 'current' ? ' checked' : ''}${model.currentWorkspace ? '' : ' disabled'} /><span><strong>Current workspace target</strong><small>Only an eligible empty target or an existing resumable migration is accepted. Existing product files are never overwritten blindly.</small></span></label>
+    <label class="mode"><input type="radio" name="target-mode" value="new"${model.targetMode === 'new' ? ' checked' : ''} /><span><strong>New target folder · Recommended</strong><small>Browse or enter an absolute path.</small></span></label>
+    <label class="mode"><input type="radio" name="target-mode" value="current"${model.targetMode === 'current' ? ' checked' : ''}${model.currentWorkspace ? '' : ' disabled'} /><span><strong>Current workspace target</strong><small>Use an empty folder or resume its existing migration.</small></span></label>
     <label class="field">Srijika target
       <div class="input-row"><input id="target" type="text" value="${escapeHtml(model.target)}"${model.targetMode === 'current' ? ' readonly' : ''} placeholder="Absolute target path" /><button id="select-target" class="secondary"${model.targetMode === 'current' ? ' disabled' : ''}>Browse</button></div>
     </label>
@@ -213,11 +212,11 @@ export function renderSrijikaMigrationDashboard(model: SrijikaMigrationDashboard
   </section>
 
   <section class="card">
-    <div class="card-head"><h2>2 · AI and MCP readiness</h2><button id="refresh-connectors" class="secondary">Refresh</button></div>
-    <div class="connector"><span><strong>Codex for VS Code</strong><small>${escapeHtml(model.connectors.codex.label)}</small></span>${connectorBadge(model.connectors.codex.detected, 'detected', 'not detected')}</div>
-    <div class="connector"><span><strong>Srijika MCP configuration</strong><small>${escapeHtml(model.connectors.mcp.label)}</small>${mcpPaths}</span>${connectorBadge(model.connectors.mcp.configured, 'configured', 'missing')}</div>
-    <p class="muted">Detected/configured means the local integration is present; authenticated live connection is confirmed by the MCP client itself.</p>
-    <div class="actions"><button id="copy-handoff" class="secondary"${!model.target ? ' disabled' : ''}>Copy Codex handoff</button><button id="open-docs" class="secondary">Open migration guide</button></div>
+    <div class="card-head"><h2>2 · Migration handoff</h2><button id="refresh-connectors" class="secondary">Refresh</button></div>
+    <div class="connector"><strong>Srijika Language Support</strong>${connectorBadge(true, 'Active', '')}</div>
+    <div class="connector" aria-live="polite"><span><strong>MCP configuration</strong><small id="mcp-details">${escapeHtml(details)}${mcpPaths}</small></span><span id="mcp-status" class="badge ${configured ? 'ok' : 'neutral'}">${status}</span></div>
+    <p class="muted">MCP is optional. Check authentication and the live connection in your MCP client.</p>
+    <div class="actions"><button id="copy-handoff" class="secondary"${model.busy || !isAbsolute(model.target) ? ' disabled' : ''}>Copy migration handoff</button><button id="open-docs" class="secondary">Open migration guide</button></div>
   </section>
 
   <section class="card">
@@ -249,7 +248,18 @@ export function renderSrijikaMigrationDashboard(model: SrijikaMigrationDashboard
     document.getElementById('copy-handoff').addEventListener('click', () => send('copyHandoff'));
     document.getElementById('open-docs').addEventListener('click', () => send('openDocs'));
     document.querySelectorAll('input[name=target-mode]').forEach((input) => input.addEventListener('change', () => send('targetMode')));
-    target.addEventListener('change', () => vscode.setState({ ...initial, target: target.value }));
+    if (initial.busy) document.querySelectorAll('button,input').forEach((field) => field.disabled = true);
+    target.addEventListener('input', () => {
+      const value = target.value.trim();
+      const absolute = initial.windows ? /^(?:[a-z]:)?[\\\\/]/i.test(value) : value.startsWith('/');
+      document.getElementById('copy-handoff').disabled = !absolute;
+      document.getElementById('start').disabled = !source.value || !absolute;
+      document.getElementById('mcp-details').textContent = 'Refresh to inspect this target.';
+      const status = document.getElementById('mcp-status');
+      status.className = 'badge neutral';
+      status.textContent = 'Unchecked';
+      vscode.setState({ ...initial, target: value });
+    });
   </script>
 </body>
 </html>`;

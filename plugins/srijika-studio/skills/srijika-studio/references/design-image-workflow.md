@@ -45,7 +45,7 @@ Call `srijika_get_project_summary` and capture the revision. Create a compact pl
 - Public props, event ports, and responsive changes encoded as ordered operations
 - Known visual limitations recorded in `assumptions`
 
-Use `srijika_import_design_plan`; its source width and height set the custom Studio viewport. Codex performs image understanding; the local bridge receives structured JSON only. This keeps the bridge offline and avoids a second vision model or API key. `requiredRegions` and `acceptance` are caller-tracked metadata echoed in the result; Codex must enforce them with validation, layout, and capture reads.
+Use `srijika_import_design_plan`; its source width and height set the custom Studio viewport. The client interprets the image and sends structured JSON to the local bridge. This keeps the bridge offline and avoids a second vision model or API key. `requiredRegions` and `acceptance` are caller-tracked metadata echoed in the result. The client must enforce them with validation, layout, and capture reads.
 
 The top-level payload is limited to this shape; put props, events, components, and breakpoint styles inside `operations`:
 

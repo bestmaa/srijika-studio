@@ -124,10 +124,14 @@ overlap and unknown files.
 
 Start/Resume shows the engine inventory, canonical owner architecture, ordered
 slices, progress, and blockers. Refresh observes the same persisted session
-after CLI, MCP, Studio, or another agent changes it. The readiness card reports
-whether Codex is detected and Srijika MCP files are configured, without
-mislabeling those local facts as an authenticated live connection. **Copy Codex
-handoff** prepares the safe one-slice-at-a-time MCP instruction.
+after changes in the CLI, an MCP client or Srijika Studio. Select an absolute
+target and choose **Copy migration handoff** to resume one reviewed slice at
+a time. Review the copied text before sharing it.
+
+**Active** describes Srijika Language Support. **Configured** means the
+extension found a Srijika server entry in `.vscode/mcp.json` or `.mcp.json`.
+The extension does not search for a particular client. Check the connection
+in your [MCP client](/docs/studio-bridge/).
 
 **Full session JSON** opens the complete uncapped machine-readable plan when the
 compact owner list is not enough.
@@ -165,7 +169,6 @@ workflow from the integrated terminal. See
 ├── tasks.json        Run App, Check Architecture, Build App
 └── mcp.json          pinned project MCP server for VS Code
 .mcp.json             portable MCP configuration
-AGENTS.md              architecture instructions for AI agents
 ```
 
 The project remains usable when the extension is not installed. Run the same
@@ -375,7 +378,7 @@ The runtime default is Node. To request Bun for a detected Vite project, set:
 
 Changing runtime never changes the project's package manager or lockfile.
 
-## Connect Codex or another MCP client
+## Connect an MCP client
 
 Generated `.vscode/mcp.json` starts the pinned
 `@srijika/mcp-server@0.11.0` process with `${workspaceFolder}` as the project.
@@ -383,8 +386,9 @@ The MCP server can inspect, validate, preview scaffold plans, and atomically
 apply approved Feature/Slot/Part and shared-owner structure without Desktop
 Studio.
 
-Studio-only visual bridge tools appear only when Studio is running and
-authenticated. Code-project tools do not depend on that bridge.
+Live document and preview requests need the authenticated Studio bridge.
+Project tools work independently. See [Connect different versions](/docs/studio-bridge/#connect-different-versions)
+if your desktop build and MCP server use different descriptor filenames.
 
 Read [MCP without Desktop Studio](/docs/cli-runtime/#mcp-without-desktop-studio)
 for the portable configuration and manual launch command.

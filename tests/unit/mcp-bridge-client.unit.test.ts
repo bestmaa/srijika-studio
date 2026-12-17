@@ -1,9 +1,9 @@
 import { createServer, type RequestListener } from 'node:http';
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 import {
   SrijikaBridgeClient,
@@ -40,9 +40,11 @@ async function listen(
 async function descriptor(
   endpoint: string,
   overrides: Record<string, unknown> = {},
+  filename = 'studio-bridge-v1.json',
 ): Promise<string> {
   const directory = await mkdtemp(join(tmpdir(), 'srijika-bridge-client-'));
-  const path = join(directory, 'codex-bridge-v1.json');
+  onTestFinished(() => rm(directory, { recursive: true, force: true }));
+  const path = join(directory, filename);
   await writeFile(
     path,
     JSON.stringify({
@@ -66,7 +68,7 @@ describe('SrijikaBridgeClient', () => {
         homeDirectory: '/home/srijika',
         environment: {},
       }),
-    ).toEqual(['/home/srijika/.local/share/studio.srijika.desktop/codex-bridge-v1.json']);
+    ).toEqual(['/home/srijika/.local/share/studio.srijika.desktop/studio-bridge-v1.json']);
     expect(
       descriptorCandidates({
         operatingSystem: 'win32',
@@ -74,8 +76,8 @@ describe('SrijikaBridgeClient', () => {
         environment: { LOCALAPPDATA: 'C:\\Users\\srijika\\AppData\\Local' },
       }),
     ).toEqual([
-      'C:\\Users\\srijika\\AppData\\Local\\studio.srijika.desktop\\codex-bridge-v1.json',
-      '\\\\wsl.localhost\\Ubuntu\\home\\srijika\\.local\\share\\studio.srijika.desktop\\codex-bridge-v1.json',
+      'C:\\Users\\srijika\\AppData\\Local\\studio.srijika.desktop\\studio-bridge-v1.json',
+      '\\\\wsl.localhost\\Ubuntu\\home\\srijika\\.local\\share\\studio.srijika.desktop\\studio-bridge-v1.json',
     ]);
     expect(
       descriptorCandidates({
@@ -87,8 +89,36 @@ describe('SrijikaBridgeClient', () => {
         },
       }),
     ).toEqual([
-      '\\\\wsl.localhost\\Ubuntu-24.04\\home\\srijika\\.local\\share\\studio.srijika.desktop\\codex-bridge-v1.json',
+      '\\\\wsl.localhost\\Ubuntu-24.04\\home\\srijika\\.local\\share\\studio.srijika.desktop\\studio-bridge-v1.json',
     ]);
+  });
+
+  it('connects mixed releases through one explicit descriptor and never substitutes another', async () => {
+    const { endpoint } = await listen((request, response) => {
+      response.writeHead(200, { 'content-type': 'application/json' });
+      response.end(
+        JSON.stringify({
+          ok: true,
+          protocolVersion: '1.0',
+          ...(request.method === 'GET'
+            ? { instanceId: 'studio-test-instance', pid: process.pid, frontendReady: true }
+            : { requestId: 'shared-file', result: { revision: 3 } }),
+        }),
+      );
+    });
+    const custom = await descriptor(endpoint, {}, 'shared-bridge.json');
+    const options = {
+      environment: { SRIJIKA_STUDIO_BRIDGE_DESCRIPTOR: custom },
+      discoveryPaths: [await descriptor(endpoint)],
+    };
+    expect(descriptorCandidates(options)).toEqual([custom]);
+    const client = new SrijikaBridgeClient(options);
+    await expect(client.call('srijika.getProjectSummary')).resolves.toEqual({ revision: 3 });
+    await rm(custom);
+    await expect(client.call('srijika.getProjectSummary')).rejects.toMatchObject({
+      code: 'studio_not_running',
+      details: { checked: [custom] },
+    });
   });
 
   it('authenticates a loopback RPC call without putting the token in its JSON body', async () => {
@@ -247,7 +277,8 @@ describe('SrijikaBridgeClient', () => {
     expect(healthyRequests).toBe(0);
 
     const malformedDirectory = await mkdtemp(join(tmpdir(), 'srijika-malformed-descriptor-'));
-    const malformedPath = join(malformedDirectory, 'codex-bridge-v1.json');
+    onTestFinished(() => rm(malformedDirectory, { recursive: true, force: true }));
+    const malformedPath = join(malformedDirectory, 'studio-bridge-v1.json');
     await writeFile(malformedPath, '{invalid json');
     await expect(
       new SrijikaBridgeClient({

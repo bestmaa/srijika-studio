@@ -4,7 +4,7 @@ import { posix, resolve, win32 } from 'node:path';
 
 import { PROTOCOL_VERSION } from '@srijika/automation-protocol';
 
-const DESCRIPTOR_FILE_NAME = 'codex-bridge-v1.json';
+const DESCRIPTOR_FILE_NAME = 'studio-bridge-v1.json';
 const DEFAULT_TIMEOUT_MS = 30_000;
 
 export interface BridgeDescriptor {
@@ -403,7 +403,7 @@ export class SrijikaBridgeClient {
     throw new SrijikaBridgeError({
       code: 'studio_not_running',
       message:
-        'Srijika Studio is not connected. Start the desktop application and wait for its Codex bridge to become ready.',
+        'Srijika Studio is not connected. Start the desktop application and wait for its MCP bridge to become ready.',
       retryable: true,
       details: { checked: candidates },
     });

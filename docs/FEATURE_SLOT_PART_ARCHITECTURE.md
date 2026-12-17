@@ -14,7 +14,7 @@ needs, but it must never jump over a more senior capability that already exists
 for the same behavior.
 
 This contract applies equally to code created in Studio, VS Code, a generated
-project, or by Codex through the Srijika plugin. The resolved `{sharedRoot}` uses the same
+project, or by an MCP client through the Srijika Studio plugin. The resolved `{sharedRoot}` uses the same
 capability language through three strict shared owner kinds described below;
 it is never a freehand utility directory.
 
@@ -61,7 +61,7 @@ files are added only when selected or recommended.
 ### Strict ownership-aware creation
 
 Studio folder `+`, Studio folder right-click, the VS Code Explorer command, and
-Codex all use one creation matrix:
+MCP clients all use the same creation matrix.
 
 ```text
 src/features -> New Feature
@@ -156,8 +156,7 @@ src/
 
 The framework-neutral architecture engine emits
 `srijika-test-contract-v1` for the same owner tree. This is the source of truth
-for automatic test generation; an AI caller does not decide that a Part is too
-small to test or invent its own affected-file list.
+for automatic test generation. Use its affected-file list and test every Part.
 
 Each discovered Feature, Slot, Part, Shared UI Primitive, Shared Widget, and
 Shared Headless Capability records:
@@ -804,7 +803,7 @@ contract consumed by:
 2. Srijika Language Support in VS Code;
 3. generated-project validation and build commands;
 4. the Srijika portal documentation;
-5. the Codex skill and the MCP resource
+5. the Srijika Studio plugin guidance and MCP resource
    `srijika://docs/code-first-architecture`.
 
 Every consumer must preserve the same capability order, ownership promotion,

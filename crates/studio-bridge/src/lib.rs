@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 
-//! Authenticated, process-local bridge between Srijika Studio's webview and Codex tools.
+//! Authenticated, process-local bridge between Srijika Studio's webview and MCP clients.
 //!
 //! The HTTP surface is deliberately small. The server binds an ephemeral IPv4 loopback
 //! port, authenticates every route, and relays generic RPC envelopes to a frontend event
@@ -41,7 +41,7 @@ use tokio::{
 
 pub const PROTOCOL_VERSION: &str = "1.0";
 pub const BRIDGE_RPC_EVENT: &str = "srijika://bridge-rpc-request";
-pub const DEFAULT_DESCRIPTOR_FILE_NAME: &str = "codex-bridge-v1.json";
+pub const DEFAULT_DESCRIPTOR_FILE_NAME: &str = "studio-bridge-v1.json";
 
 const DEFAULT_BODY_LIMIT_BYTES: usize = 256 * 1024;
 const DEFAULT_HEADER_LIMIT_BYTES: usize = 8 * 1024;
@@ -1196,6 +1196,24 @@ mod tests {
 
         server.shutdown();
         assert!(!descriptor_path.exists());
+    }
+
+    #[tokio::test]
+    async fn explicit_descriptor_preserves_the_default_instance_file() {
+        assert_eq!(DEFAULT_DESCRIPTOR_FILE_NAME, "studio-bridge-v1.json");
+        let directory = tempfile::tempdir().unwrap();
+        let default = directory.path().join(DEFAULT_DESCRIPTOR_FILE_NAME);
+        fs::write(&default, b"occupied").unwrap();
+        let custom = directory.path().join("shared-bridge.json");
+        let config = BridgeServerConfig::new(&custom, "Srijika Studio", "0.1.0");
+        let server = BridgeServer::start(config, Arc::new(RecordingSink::default()))
+            .await
+            .unwrap();
+        assert_eq!(server.descriptor_path(), custom);
+        assert!(custom.is_file());
+        server.shutdown();
+        assert!(!custom.exists());
+        assert_eq!(fs::read(&default).unwrap(), b"occupied");
     }
 
     #[test]

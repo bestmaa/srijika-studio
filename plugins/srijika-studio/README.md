@@ -1,6 +1,6 @@
-# Srijika Studio Codex plugin
+# Srijika Studio plugin
 
-This package connects Codex to Srijika projects with or without the desktop app. The bundled MCP server can inspect a code-first project, run the shared architecture validator, plan canonical Feature → Slot → Part files, and apply a reviewed one-time plan directly on disk. When Studio is running, the same server also reads and edits the canonical visual document through its authenticated loopback bridge.
+This package connects an MCP client to Srijika projects with or without the desktop app. The bundled MCP server can inspect a code-first project, run the shared architecture validator, plan canonical Feature → Slot → Part files, and apply a reviewed one-time plan directly on disk. When Studio is running, the same server also reads and edits the canonical visual document through its authenticated loopback bridge.
 
 For monorepos, one installed plugin serves any number of declared Srijika
 applications without sharing their write boundary. `srijika workspace init`
@@ -15,8 +15,7 @@ a source baseline, inventories every bounded source, builds a deterministic
 import/ownership graph, persists reviewed payloads and source-to-target
 traceability, applies them by bound review token, and fails
 closed when behavior is unsupported or verification evidence is incomplete.
-Codex performs semantic slice analysis; the plugin does not claim an arbitrary
-automatic rewrite or guaranteed zero-loss conversion.
+Review each slice with the client before applying it. The engine checks the resulting ownership graph and recorded evidence.
 Compatibility and adapter findings are planning hints only and cannot be reviewed
 or applied. Native completion also
 rejects generic runtime ignores, bookkeeping-only mappings to starter files,
@@ -29,7 +28,7 @@ isolated plugin copy without a repository-level `node_modules` and must not
 contain a bare runtime import of `typescript`; package consumers of
 `@srijika/mcp-server` continue to resolve declared package dependencies normally.
 
-For code-first filesystem work, the plugin also publishes the strict Feature → Slot → Part → Shared creation contract. Codex resolves an exact owner boundary before writing, creates only the required files for that owner kind, preflights every canonical path, and never invents alternate folders or overwrites existing files. The resolved Shared root (`src/shared` by default) is limited to pure UI Primitives, UI+Connector Widgets, and UI-less Headless Capabilities; shared code never imports Features and consumers use only public shared boundaries.
+For code-first filesystem work, the plugin also publishes the strict Feature → Slot → Part → Shared creation contract. The client resolves an exact owner boundary before writing, creates only the required files for that owner kind, preflights every canonical path, and never invents alternate folders or overwrites existing files. The resolved Shared root (`src/shared` by default) is limited to pure UI Primitives, UI+Connector Widgets, and UI-less Headless Capabilities; shared code never imports Features and consumers use only public shared boundaries.
 
 The bundled machine-readable contract also enforces behavior-free UI and
 passive Types. Only a matching Connector renders an owner UI; the sole
@@ -81,16 +80,10 @@ removing the flat gateway; it never commits a partial migration.
 
 ## Use
 
-1. Add this repository as a local Codex marketplace:
-
-   ```bash
-   codex plugin marketplace add /path/to/srijika-studio
-   codex plugin add srijika-studio@srijika-studio-local
-   ```
-
-2. Start a new Codex task or reload plugins, then ask Codex to use `$srijika-studio`.
-3. Open a generated Srijika folder. Codex can immediately call `srijika_get_code_project`, `srijika_check_code_project`, and the reviewed plan/apply tools; Studio is not required.
-4. To convert an existing React app, ask Codex to create a migration from an
+1. In a compatible host, add the repository directory as a local plugin marketplace. Select `srijika-studio@srijika-studio-local`.
+2. Reload the plugin, then start a session with the Srijika Studio skill enabled. To use the standalone server, follow the [MCP setup guide](https://srijika.com/docs/studio-bridge/).
+3. Open a generated Srijika folder. The MCP client can call `srijika_get_code_project`, `srijika_check_code_project` and the reviewed plan and apply tools without opening Studio.
+4. To convert an existing React app, create a migration from an
    absolute source path to a separate new target path. Review the scan and fixed
    ownership plan, read one byte-bounded immutable slice context, submit that
    native slice for review, apply its returned token,
@@ -101,7 +94,7 @@ removing the flat gateway; it never commits a partial migration.
    artifact paths. For parity, call verify with `target` and optional
    `includeInstall`; the engine prepares isolated source/target runtimes, selects
    loopback ports, derives routes, and captures snapshot-bound DOM/PNG evidence.
-5. Start Srijika Studio only for visual-document editing, hierarchy/layout inspection, or preview capture. Its status bar reports `Codex connected` after the first bridge tool call.
+5. Start Srijika Studio only for visual-document editing, hierarchy/layout inspection, or preview capture. Confirm the connection with a successful `srijika_get_capabilities` call.
 
 The Windows launcher supports a native Windows Studio process and a Studio process started inside WSL. WSL defaults are distribution `Ubuntu` and the Windows username. Override unusual installations with `SRIJIKA_STUDIO_WSL_DISTRO`, `SRIJIKA_STUDIO_WSL_USER`, or `SRIJIKA_STUDIO_WSL_DATA_HOME`.
 
@@ -117,7 +110,7 @@ pnpm test:mcp:windows
 pnpm test:mcp:tauri
 ```
 
-Run the plugin and skill validators before installation. After changing an already installed local plugin, use the plugin-creator cachebuster script and reinstall it so Codex does not retain an older cached copy.
+Validate the plugin before installation. After updating a cached copy, reinstall it through the host and reload the session.
 
 Browser parity additionally needs a Playwright runtime and Chromium on the
 plugin host. If either is unavailable the capture and finalization remain

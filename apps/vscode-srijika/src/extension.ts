@@ -782,7 +782,13 @@ export function activate(context: vscode.ExtensionContext): void {
   );
 
   const showSetup = vscode.commands.registerCommand('srijika.showSetup', async () => {
-    const readme = vscode.Uri.joinPath(context.extensionUri, 'README.md');
+    // Installed packages can lowercase the README on case-sensitive hosts.
+    let readme = vscode.Uri.joinPath(context.extensionUri, 'README.md');
+    try {
+      await vscode.workspace.fs.stat(readme);
+    } catch {
+      readme = vscode.Uri.joinPath(context.extensionUri, 'readme.md');
+    }
     await vscode.commands.executeCommand('markdown.showPreview', readme);
   });
 

@@ -134,8 +134,8 @@ metadata, server actions, middleware, public assets, environment usage, and
 Next configuration. Both commands use the same session implementation and
 never write to the source: they capture a bounded hash inventory,
 create or resume a distinct target, and persist the reviewed slice plan and
-source-to-target mappings under `.srijika/migrations/react/`. Apply semantic
-slices through Codex/MCP. Every slice requires zero Srijika diagnostics,
+source-to-target mappings under `.srijika/migrations/react/`. Use the [migration handoff](https://srijika.com/docs/studio-bridge/#resume-a-migration)
+to review and apply one slice at a time through an MCP client. Every slice requires zero Srijika diagnostics,
 architecture pass, TypeScript pass, and production build pass before the next
 slice. Then use `migrate verify`; completion requires an unchanged source, full
 mapped-or-ignored traceability, verified slices, and typecheck/build/test evidence.

@@ -136,7 +136,7 @@ try {
     name: 'srijika_plan_code_structure',
     arguments: {
       kind: 'feature',
-      name: 'AgentAudit',
+      name: 'OrderAudit',
       optionalCapabilities: ['hook', 'logic', 'types'],
     },
   });
@@ -150,8 +150,8 @@ try {
   });
   assert.equal(applied.isError, undefined, JSON.stringify(applied));
   assert.match(
-    await readFile(join(project, 'src/features/agent-audit/AgentAudit.connector.tsx'), 'utf8'),
-    /useAgentAudit/,
+    await readFile(join(project, 'src/features/order-audit/OrderAudit.connector.tsx'), 'utf8'),
+    /useOrderAudit/,
   );
 
   const sharedPlan = await client.callTool({

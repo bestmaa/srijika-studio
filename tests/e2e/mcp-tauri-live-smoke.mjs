@@ -14,7 +14,7 @@ const application =
 const bundle = resolve(repositoryRoot, 'plugins/srijika-studio/mcp-server/srijika-mcp.mjs');
 const descriptorPath =
   process.env.SRIJIKA_STUDIO_BRIDGE_DESCRIPTOR ??
-  join(homedir(), '.local/share/studio.srijika.desktop/codex-bridge-v1.json');
+  join(homedir(), '.local/share/studio.srijika.desktop/studio-bridge-v1.json');
 const keepApplicationOpen = process.env.SRIJIKA_KEEP_OPEN === '1';
 const screenshotPath =
   process.env.SRIJIKA_MCP_TAURI_SCREENSHOT ??
@@ -344,7 +344,7 @@ try {
   const bridgeLabel = await execute(
     "return document.querySelector('.status-bridge')?.textContent?.trim() ?? '';",
   );
-  assert.equal(bridgeLabel, 'Codex connected');
+  assert.equal(bridgeLabel, 'MCP connected');
 
   const screenshot = await driverCommand('GET', `${sessionPath}/screenshot`);
   await mkdir(dirname(screenshotPath), { recursive: true });

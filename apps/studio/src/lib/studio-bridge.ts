@@ -29,9 +29,9 @@ import {
 } from './render-inspection';
 import { useStudioStore, type StudioPanel, type ViewportPreset } from '../store/studio-store';
 
-export const CODEX_BRIDGE_REQUEST_EVENT = 'srijika://bridge-rpc-request';
-export const CODEX_BRIDGE_RESOLVE_COMMAND = 'resolve_bridge_rpc';
-export const CODEX_BRIDGE_READY_COMMAND = 'set_bridge_frontend_ready';
+export const STUDIO_BRIDGE_REQUEST_EVENT = 'srijika://bridge-rpc-request';
+export const STUDIO_BRIDGE_RESOLVE_COMMAND = 'resolve_bridge_rpc';
+export const STUDIO_BRIDGE_READY_COMMAND = 'set_bridge_frontend_ready';
 
 type StudioStoreSnapshot = ReturnType<typeof useStudioStore.getState>;
 
@@ -707,20 +707,20 @@ export function dispatchStudioBridgeRpc(
   }
 }
 
-export type CodexBridgePhase = 'unavailable' | 'connecting' | 'ready' | 'connected' | 'error';
+export type StudioBridgePhase = 'unavailable' | 'connecting' | 'ready' | 'connected' | 'error';
 
-export interface CodexBridgeStatus {
-  phase: CodexBridgePhase;
+export interface StudioBridgeStatus {
+  phase: StudioBridgePhase;
   message: string;
 }
 
-export interface CodexBridgeRuntime {
+export interface StudioBridgeRuntime {
   isDesktop: () => boolean;
   listen: (eventName: string, listener: (payload: unknown) => void) => Promise<() => void>;
   invoke: (command: string, args: Record<string, unknown>) => Promise<unknown>;
 }
 
-function defaultRuntime(): CodexBridgeRuntime {
+function defaultRuntime(): StudioBridgeRuntime {
   return {
     isDesktop: isTauriDesktop,
     listen: async (eventName, listener) => {
@@ -749,13 +749,13 @@ function bridgeError(error: unknown): { code: string; message: string; details?:
   };
 }
 
-export class CodexBridgeLifecycle {
-  readonly #runtime: CodexBridgeRuntime;
+export class StudioBridgeLifecycle {
+  readonly #runtime: StudioBridgeRuntime;
   readonly #dispatcher: (method: string, params: unknown) => Promise<unknown>;
-  readonly #listeners = new Set<(status: CodexBridgeStatus) => void>();
-  #status: CodexBridgeStatus = {
+  readonly #listeners = new Set<(status: StudioBridgeStatus) => void>();
+  #status: StudioBridgeStatus = {
     phase: 'unavailable',
-    message: 'Codex bridge requires the desktop app',
+    message: 'Studio bridge requires the desktop app',
   };
   #unlisten: (() => void) | null = null;
   #startPromise: Promise<void> | null = null;
@@ -764,7 +764,7 @@ export class CodexBridgeLifecycle {
   #ready = false;
 
   constructor(
-    runtime: CodexBridgeRuntime,
+    runtime: StudioBridgeRuntime,
     dispatcher: (method: string, params: unknown) => Promise<unknown> = (method, params) =>
       Promise.resolve(dispatchStudioBridgeRpc(method, params)),
   ) {
@@ -772,7 +772,7 @@ export class CodexBridgeLifecycle {
     this.#dispatcher = dispatcher;
   }
 
-  subscribe(listener: (status: CodexBridgeStatus) => void): () => void {
+  subscribe(listener: (status: StudioBridgeStatus) => void): () => void {
     if (this.#stopTimer) {
       clearTimeout(this.#stopTimer);
       this.#stopTimer = null;
@@ -805,7 +805,7 @@ export class CodexBridgeLifecycle {
     await this.#stop();
   }
 
-  #emit(status: CodexBridgeStatus): void {
+  #emit(status: StudioBridgeStatus): void {
     this.#status = status;
     for (const listener of this.#listeners) listener(status);
   }
@@ -813,7 +813,7 @@ export class CodexBridgeLifecycle {
   #start(): Promise<void> {
     if (this.#unlisten || this.#startPromise) return this.#startPromise ?? Promise.resolve();
     const generation = ++this.#generation;
-    this.#emit({ phase: 'connecting', message: 'Connecting Codex bridge' });
+    this.#emit({ phase: 'connecting', message: 'Connecting Studio bridge' });
     const starting = this.#initialize(generation);
     this.#startPromise = starting;
     void starting.finally(() => {
@@ -825,7 +825,7 @@ export class CodexBridgeLifecycle {
   async #initialize(generation: number): Promise<void> {
     let unlisten: (() => void) | null = null;
     try {
-      unlisten = await this.#runtime.listen(CODEX_BRIDGE_REQUEST_EVENT, (payload) => {
+      unlisten = await this.#runtime.listen(STUDIO_BRIDGE_REQUEST_EVENT, (payload) => {
         void this.#handlePayload(payload);
       });
       if (this.#generation !== generation || this.#listeners.size === 0) {
@@ -833,16 +833,16 @@ export class CodexBridgeLifecycle {
         return;
       }
       this.#unlisten = unlisten;
-      await this.#runtime.invoke(CODEX_BRIDGE_READY_COMMAND, { ready: true });
+      await this.#runtime.invoke(STUDIO_BRIDGE_READY_COMMAND, { ready: true });
       this.#ready = true;
       if (this.#generation !== generation || this.#listeners.size === 0) {
         this.#unlisten = null;
         unlisten();
         this.#ready = false;
-        await this.#runtime.invoke(CODEX_BRIDGE_READY_COMMAND, { ready: false });
+        await this.#runtime.invoke(STUDIO_BRIDGE_READY_COMMAND, { ready: false });
         return;
       }
-      this.#emit({ phase: 'ready', message: 'Codex bridge ready' });
+      this.#emit({ phase: 'ready', message: 'Studio bridge ready' });
     } catch (error) {
       if (this.#unlisten === unlisten) this.#unlisten = null;
       unlisten?.();
@@ -850,7 +850,7 @@ export class CodexBridgeLifecycle {
       if (this.#generation === generation) {
         this.#emit({
           phase: 'error',
-          message: error instanceof Error ? error.message : 'Codex bridge failed to start',
+          message: error instanceof Error ? error.message : 'Studio bridge failed to start',
         });
       }
     }
@@ -866,7 +866,7 @@ export class CodexBridgeLifecycle {
     this.#ready = false;
     if (shouldNotify && this.#runtime.isDesktop()) {
       try {
-        await this.#runtime.invoke(CODEX_BRIDGE_READY_COMMAND, { ready: false });
+        await this.#runtime.invoke(STUDIO_BRIDGE_READY_COMMAND, { ready: false });
       } catch {
         // The app may already be shutting down; there is no active consumer to notify.
       }
@@ -874,8 +874,8 @@ export class CodexBridgeLifecycle {
     this.#emit({
       phase: 'unavailable',
       message: this.#runtime.isDesktop()
-        ? 'Codex bridge stopped'
-        : 'Codex bridge requires the desktop app',
+        ? 'Studio bridge stopped'
+        : 'Studio bridge requires the desktop app',
     });
   }
 
@@ -883,7 +883,7 @@ export class CodexBridgeLifecycle {
     const value = isRecord(payload) ? payload : {};
     const requestId = typeof value['requestId'] === 'string' ? value['requestId'] : null;
     if (!requestId) {
-      this.#emit({ phase: 'error', message: 'Codex bridge received an invalid request' });
+      this.#emit({ phase: 'error', message: 'Studio bridge received an invalid request' });
       return;
     }
 
@@ -898,14 +898,14 @@ export class CodexBridgeLifecycle {
       if (typeof value['method'] !== 'string' || !value['method']) {
         throw new StudioBridgeRpcError('invalid_request', 'RPC method must be a non-empty string.');
       }
-      this.#emit({ phase: 'connected', message: 'Codex connected' });
+      this.#emit({ phase: 'connected', message: 'MCP connected' });
       const result = await this.#dispatcher(value['method'], value['params'] ?? {});
-      await this.#runtime.invoke(CODEX_BRIDGE_RESOLVE_COMMAND, {
+      await this.#runtime.invoke(STUDIO_BRIDGE_RESOLVE_COMMAND, {
         response: { requestId, result },
       });
     } catch (error) {
       try {
-        await this.#runtime.invoke(CODEX_BRIDGE_RESOLVE_COMMAND, {
+        await this.#runtime.invoke(STUDIO_BRIDGE_RESOLVE_COMMAND, {
           response: { requestId, error: bridgeError(error) },
         });
       } catch (resolutionError) {
@@ -914,17 +914,17 @@ export class CodexBridgeLifecycle {
           message:
             resolutionError instanceof Error
               ? resolutionError.message
-              : 'Codex bridge could not return the response',
+              : 'Studio bridge could not return the response',
         });
       }
     }
   }
 }
 
-const codexBridgeLifecycle = new CodexBridgeLifecycle(defaultRuntime());
+const studioBridgeLifecycle = new StudioBridgeLifecycle(defaultRuntime());
 
-export function subscribeCodexBridgeStatus(
-  listener: (status: CodexBridgeStatus) => void,
+export function subscribeStudioBridgeStatus(
+  listener: (status: StudioBridgeStatus) => void,
 ): () => void {
-  return codexBridgeLifecycle.subscribe(listener);
+  return studioBridgeLifecycle.subscribe(listener);
 }

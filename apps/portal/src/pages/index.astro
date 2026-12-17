@@ -24,7 +24,7 @@ const principles = [
   },
   {
     title: "One rule set everywhere",
-    body: "Studio, the VS Code extension, generated builds, and future AI workflows consume the same compiler and architecture contract.",
+    body: "Srijika Studio, VS Code, generated builds and MCP clients use the same compiler and architecture rules.",
   },
 ];
 
@@ -63,8 +63,8 @@ const currentStatus = [
     status: "Available now",
   },
   {
-    title: "Software-independent MCP",
-    body: "Every generated project includes MCP and Codex metadata, so architecture-aware inspection and scaffolding work without Desktop Studio.",
+    title: "Optional MCP integration",
+    body: "Connect an MCP client to a generated React project to inspect owners, preview changes and scaffold files without opening the desktop app.",
     status: "Available now",
   },
   {
@@ -83,9 +83,9 @@ const currentStatus = [
     status: "Available now",
   },
   {
-    title: "Rust application backend",
-    body: "Typed API documents, Rust routes, actions, validation, workflows, and single-binary generation belong to Phase 2 and are not shipped today.",
-    status: "Planned",
+    title: "TypeScript, Go and Rust APIs",
+    body: "The 0.12.0 candidate adds Go and Rust starters. Keep TypeScript with Hono by default or choose a native server when creating your workspace.",
+    status: "Release candidate",
     future: true,
   },
 ];
@@ -120,7 +120,7 @@ export function HomeUI(props: HomeUIProps) {
     <meta name="robots" content="index, follow" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://srijika.com/" />
-    <meta property="og:title" content="Srijika — CLI first. Studio when you want it." />
+    <meta property="og:title" content="Srijika Studio — Start with the CLI" />
     <meta
       property="og:description"
       content="Create from npm, work in VS Code or MCP, and use Desktop Studio as an optional visual layer."
@@ -130,7 +130,7 @@ export function HomeUI(props: HomeUIProps) {
     <meta name="twitter:image" content="https://srijika.com/srijika-social.png" />
     <link rel="canonical" href="https://srijika.com/" />
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <title>Srijika — CLI first. Studio when you want it.</title>
+    <title>Srijika Studio — Start with the CLI</title>
   </head>
   <body>
     <header class="site-header">
@@ -156,9 +156,8 @@ export function HomeUI(props: HomeUIProps) {
           <p class="eyebrow">CLI-first React application system</p>
           <h1>Start in the terminal. <span>Add Studio when you want it.</span></h1>
           <p class="hero-copy">
-            Create a complete Srijika project from npm, work entirely in VS Code, and connect Codex
-            or any MCP client to the same strict architecture. Desktop Studio is an optional visual
-            workbench—not a requirement.
+            Create a project from npm and edit it in VS Code. An optional MCP client can inspect the
+            same files. Open Srijika Studio on your desktop for a live visual preview.
           </p>
           <div class="hero-command" aria-label="Create a Srijika project from npm">
             <span class="hero-command__prompt">$</span>
@@ -172,7 +171,7 @@ export function HomeUI(props: HomeUIProps) {
             <span>npm create</span>
             <span>React 19</span>
             <span>VS Code</span>
-            <span>Codex + MCP</span>
+            <span>MCP client</span>
             <span>Studio optional</span>
           </div>
         </div>
@@ -235,12 +234,12 @@ npx @srijika/cli dev</code></pre>
             <span class="quick-path__label">02 · VS Code + MCP</span>
             <h3>Architecture-aware work in your editor.</h3>
             <p>
-              Generated projects include VS Code tasks, <code>.mcp.json</code>,
-              <code>.vscode/mcp.json</code>, and <code>AGENTS.md</code> automatically.
+              Use the generated VS Code tasks and MCP configuration to inspect and change project files.
             </p>
             <pre><code>npx @srijika/cli add feature Dashboard \
   --hook --store --logic --api --types</code></pre>
             <a href="/docs/vscode/">Open the VS Code workflow →</a>
+            <a href="/docs/studio-bridge/">Connect an MCP client or update the Studio bridge →</a>
           </article>
 
           <article class="quick-path">
@@ -272,8 +271,8 @@ npx @srijika/cli studio</code></pre>
             <h2>Visual tooling with engineering discipline.</h2>
           </div>
           <p>
-            Srijika is designed around a small set of hard guarantees. They keep visual work,
-            developer edits, generated projects, and future AI operations understandable and safe.
+            The compiler checks the same ownership and source rules for visual edits, handwritten
+            code and changes proposed through an MCP client.
           </p>
         </div>
         <div class="principles">
@@ -369,8 +368,8 @@ npx @srijika/cli studio</code></pre>
             <h2>Clear about what exists—and what comes next.</h2>
           </div>
           <p>
-            The current milestone is a code-first UI foundation. Rust is already part of the secure
-            desktop boundary; generated Rust business backends remain a future product phase.
+            Use the code-first React workflow today. For the 0.12.0 candidate, explore the
+            <a href="/reference/backend_paths/">backend options</a> and their build requirements.
           </p>
         </div>
         <div class="status-grid">
@@ -408,12 +407,12 @@ npx @srijika/cli studio</code></pre>
           </article>
           <article class="phase">
             <small>Phase 2</small>
-            <h3>Rust APIs and business logic</h3>
-            <p>Typed requests, routes, actions, validation, workflows, and a unified deployable server.</p>
+            <h3>Integrated API workflows</h3>
+            <p>Connect visual workflows to typed requests, validation and actions in a unified deployment.</p>
           </article>
           <article class="phase">
             <small>Phase 3</small>
-            <h3>AI and extensibility</h3>
+            <h3>Plugins and collaboration</h3>
             <p>Compiler-aware source transactions, capability permissions, plugins, and collaboration transport.</p>
           </article>
         </div>

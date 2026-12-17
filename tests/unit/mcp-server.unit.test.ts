@@ -468,6 +468,7 @@ describe('Srijika MCP server', () => {
     if (!('text' in cliRuntime.contents[0]!)) throw new Error('Expected text resource');
     expect(JSON.parse(cliRuntime.contents[0].text)).toMatchObject({
       contractId: 'srijika.fast-developer-workflow',
+      adapters: ['cli', 'vscode', 'desktop', 'mcp'],
       runtime: {
         default: 'node',
         optional: ['bun'],
@@ -489,6 +490,16 @@ describe('Srijika MCP server', () => {
     const reactMigrationContract: unknown = JSON.parse(reactMigration.contents[0].text);
     expect(reactMigrationContract).toMatchObject({
       contractId: 'srijika.react-migration-native-v2',
+      adapters: ['cli', 'mcp', 'vscode', 'desktop'],
+      responsibility: {
+        mcp: [
+          'semantic-source-analysis',
+          'semantic-route-discovery-beyond-filename-classification',
+          'implement-deterministic-owner-plan',
+          'reviewed-slice-implementation',
+          'blocker-and-assumption-reporting',
+        ],
+      },
       sourceContract: {
         immutable: true,
         finalBaselineMatchRequired: true,

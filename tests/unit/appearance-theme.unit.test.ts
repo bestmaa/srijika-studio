@@ -52,11 +52,11 @@ describe('Studio appearance model', () => {
     expect(normalizeHexColor('rgb(1, 2, 3)')).toBeNull();
   });
 
-  it('migrates the former built-in preset and blue accent to the current Srijika default', () => {
+  it('migrates an earlier built-in preset and blue accent to the current Srijika default', () => {
     const appearance = normalizeAppearancePreferences({
       version: 1,
       mode: 'dark',
-      preset: 'codex',
+      preset: 'legacy',
       themes: {
         dark: { accent: '#0169cc', background: '#111111', foreground: '#fcfcfc' },
         light: { accent: '#0169cc', background: '#f7f7f8', foreground: '#171717' },

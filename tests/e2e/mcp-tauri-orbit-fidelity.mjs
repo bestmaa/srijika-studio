@@ -109,7 +109,7 @@ for (const requiredPath of [application, bundle, fixturePath, tauriDriver, xvfbR
 }
 
 const temporary = await mkdtemp(join(tmpdir(), 'srijika-native-orbit-'));
-const descriptorPath = join(temporary, 'bridge/codex-bridge-v1.json');
+const descriptorPath = join(temporary, 'bridge/studio-bridge-v1.json');
 const driverPort = await availablePort();
 const nativePort = await availablePort();
 const driverUrl = `http://127.0.0.1:${driverPort}`;

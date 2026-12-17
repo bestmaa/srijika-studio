@@ -1,12 +1,12 @@
 # Srijika MCP Server
 
-This stdio MCP server lets Codex and other MCP clients understand, validate, plan,
+This stdio MCP server lets MCP clients understand, validate, plan,
 and safely scaffold a CLI-first Srijika TSX project without Desktop Studio. It
 also coordinates immutable-source React and Next.js App Router migration into a
 distinct new Srijika target through the same canonical developer engine used by
 CLI and editor adapters.
 
-Node.js `>=22.13.0` is required. The npm package uses its declared runtime dependencies. The Codex plugin build is
+Node.js `>=22.13.0` is required. The npm package uses its declared runtime dependencies. The Srijika Studio plugin build is
 separate and self-contained, including the TypeScript parser, so an installed
 plugin does not depend on an ancestor repository `node_modules` directory.
 
@@ -63,9 +63,7 @@ unavailable.
 Unsupported or ambiguous behavior remains blocking. Compatibility and adapter findings are planning hints only and cannot be reviewed or applied;
 generic runtime ignores, wrappers, copied legacy trees, source dependencies,
 open target graphs, and unowned target modules block completion. The read-only `srijika://docs/react-migration` resource is the
-machine-readable contract. The server does not claim arbitrary automatic
-rewriting or guaranteed zero context loss; Codex performs reviewed semantic
-slice analysis.
+machine-readable contract. Review each source slice before implementing it. The migration and runtime resources use the adapter label `mcp`. Read migration responsibilities from `responsibility.mcp`. The bridge setup guide explains mixed-version connections and the override path at [Studio bridge and MCP](https://srijika.com/docs/studio-bridge/).
 
 The create tool accepts optional `framework: "next-app-router"` to fail closed
 unless the source is a Next.js App Router application. Without that selector,

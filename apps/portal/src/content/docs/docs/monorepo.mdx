@@ -29,7 +29,7 @@ company-products/
 
 Desktop Studio opens one application root at a time. VS Code opens every
 declared app as a multi-root workspace. MCP starts one bounded server per app,
-so AI tools never infer the product they are allowed to change.
+so each MCP client can select the application by name.
 
 ## Initialize
 
@@ -138,7 +138,7 @@ and evidence support. Full Next.js Desktop live-preview parity and
 root-lockfile-aware Desktop installation remain separate work and are not
 implied by workspace registration.
 
-## VS Code and AI
+## VS Code and MCP
 
 Open all application roots with:
 
@@ -158,7 +158,7 @@ Part / Shared graph, import/export directions, Connector/Hook/Store/UI
 capabilities, and validator violations remain scoped to the selected package.
 
 Generated `.mcp.json` names servers `srijika-<project-id>` and passes an explicit
-`--project <root>`. An AI should choose the declared server, inspect before
+`--project <root>`. An MCP client should choose the declared server, inspect before
 writing, use canonical creation operations, synchronize tests, and return
 evidence. One server is never allowed to guess between apps.
 
@@ -194,7 +194,7 @@ policy and affected-project calculation are planned workspace-v2 work.
 ```
 
 Commit generated owner contracts and tests. This makes the same boundaries and
-evidence available to maintainers, CI, Desktop Studio, VS Code, and AI agents.
+evidence available to maintainers, CI, Desktop Studio, VS Code, and MCP clients.
 
 For the exhaustive safety limits, adoption checklist, and operational notes,
 see the repository reference **Srijika in a monorepo**.

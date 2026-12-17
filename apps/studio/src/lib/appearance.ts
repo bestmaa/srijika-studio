@@ -101,9 +101,7 @@ export function normalizeAppearancePreferences(value: unknown): StudioAppearance
   const rawPreset = value['preset'];
   const rawThemes = isRecord(value['themes']) ? value['themes'] : {};
   const rawContrast = value['contrast'];
-  // `codex` was the name of the original built-in appearance preset. Treat it
-  // as Srijika and refresh its colors so existing installations migrate away
-  // from the former blue accent without requiring a manual reset.
+  // Refresh older built-in palettes while keeping custom colors.
   const preset: StudioThemePreset = rawPreset === 'custom' ? 'custom' : 'srijika';
   return {
     version: 1,

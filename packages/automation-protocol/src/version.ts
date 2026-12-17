@@ -26,7 +26,7 @@ export const SRIJIKA_RPC_METHODS = {
   undo: 'srijika.undo',
   redo: 'srijika.redo',
   importDesignPlan: 'srijika.importDesignPlan',
-  /** @deprecated Send the Codex-produced structured design plan instead. */
+  /** @deprecated Send the structured design plan instead. */
   importDesignImage: 'srijika.importDesignImage',
 } as const;
 
@@ -47,7 +47,7 @@ export const SRIJIKA_TOOL_NAMES = {
   undo: 'srijika_undo',
   redo: 'srijika_redo',
   importDesignPlan: 'srijika_import_design_plan',
-  /** @deprecated Send the Codex-produced structured design plan instead. */
+  /** @deprecated Send the structured design plan instead. */
   importDesignImage: 'srijika_import_design_image',
 } as const;
 

@@ -22,8 +22,9 @@ npm create srijika@latest my-srijika-app -- --from /absolute/path/to/old-react-a
 
 This creates the new target, captures a bounded source inventory and immutable
 baseline, and writes the reviewed migration session under
-`.srijika/migrations/react/`. Codex/MCP then migrates and verifies the planned
-slices; the command never rewrites the source project in place.
+`.srijika/migrations/react/`. Use the [migration handoff](https://srijika.com/docs/studio-bridge/#resume-a-migration)
+with an MCP client to review and verify the planned slices. The original project
+stays unchanged.
 
 The command scaffolds the project, installs its frozen dependency graph, validates
 the Feature → Slot → Part architecture, recommends/installs the VS Code extension,

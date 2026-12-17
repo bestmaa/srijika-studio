@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 
 import { CodeFirstStudio } from '../components/code-first/CodeFirstStudio';
-import { subscribeCodexBridgeStatus } from '../lib/codex-bridge';
+import { subscribeStudioBridgeStatus } from '../lib/studio-bridge';
 import { AppearanceProvider } from './AppearanceProvider';
 
 export function StudioApp() {
-  useEffect(() => subscribeCodexBridgeStatus(() => undefined), []);
+  useEffect(() => subscribeStudioBridgeStatus(() => undefined), []);
 
   return (
     <AppearanceProvider>

@@ -32,12 +32,12 @@ function toWslPath(value) {
 
 const explicitDescriptor = process.env['SRIJIKA_STUDIO_BRIDGE_DESCRIPTOR'];
 const nativeDescriptor = process.env['LOCALAPPDATA']
-  ? win32.join(process.env['LOCALAPPDATA'], 'studio.srijika.desktop', 'codex-bridge-v1.json')
+  ? win32.join(process.env['LOCALAPPDATA'], 'studio.srijika.desktop', 'studio-bridge-v1.json')
   : undefined;
 const wslDataHome =
   process.env['SRIJIKA_STUDIO_WSL_DATA_HOME'] ??
   win32.join(`\\\\wsl.localhost\\${distribution}`, 'home', windowsUser, '.local', 'share');
-const wslDescriptor = win32.join(wslDataHome, 'studio.srijika.desktop', 'codex-bridge-v1.json');
+const wslDescriptor = win32.join(wslDataHome, 'studio.srijika.desktop', 'studio-bridge-v1.json');
 const explicitIsWsl =
   explicitDescriptor !== undefined && /^\\\\wsl(?:\.localhost|\$)\\/i.test(explicitDescriptor);
 
@@ -56,7 +56,8 @@ function nativeDescriptorProcessMayBeAlive(path) {
   }
 }
 
-const nativeDescriptorMayBeLive = nativeDescriptorProcessMayBeAlive(nativeDescriptor);
+const nativeDescriptorMayBeLive =
+  !explicitDescriptor && nativeDescriptorProcessMayBeAlive(nativeDescriptor);
 const shouldUseWsl =
   process.platform === 'win32' &&
   (explicitIsWsl ||

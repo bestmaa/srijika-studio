@@ -12,8 +12,7 @@ The migration engine is the single implementation used by CLI, MCP, VS Code,
 and Desktop Studio adapters. It owns canonical path checks, source inventory,
 the baseline, deterministic source/import/ownership graph, plan/session state,
 review-token-bound payloads, atomic target writes, traceability, native target
-graph inspection, and verification. Codex implements each fixed owner/role
-obligation with semantic React code; it does not invent ownership from scratch.
+graph inspection, and verification. Implement each planned owner and role in React. Keep the ownership assigned by the engine.
 
 ## Safety contract
 
@@ -82,9 +81,9 @@ srijika migrate finalize --target ../new-app
 Parity launches engine-owned isolated source/target runtimes. Add `--include-install`
 only when dependency downloads are explicitly permitted.
 
-## Codex and MCP
+## Migration handoff
 
-Use the tools in this order:
+Use the [migration handoff](https://srijika.com/docs/studio-bridge/#resume-a-migration) to resume the session in an MCP client. Use the tools in this order.
 
 1. `srijika_create_react_migration` — preflight paths, capture the source
    baseline, create the target scaffold, and persist a session. It never writes
@@ -134,7 +133,7 @@ Use the tools in this order:
     and revalidate engine-owned browser parity, rerun gates, and complete only when every runtime mapping is
     native, the target graph is closed, and no unsupported finding remains.
 
-Codex must inventory routes/layouts, components and contracts, hooks/context and
+The MCP client must inventory routes/layouts, components and contracts, hooks/context and
 state, queries and API boundaries, authentication, CSS and assets, forms,
 environment variables, loading/error/responsive states, and tests. It migrates
 one coherent route or dependency slice at a time. Computed imports, runtime code
@@ -159,16 +158,16 @@ The form has two guarded target modes:
 After Start/Resume, the view renders file-category counts, canonical owners and
 roles, ordered dependency slices, applied and verified counts, and blockers
 from the persisted session. Refresh observes work performed by CLI, MCP,
-Studio, or another agent. Verify calls the engine-owned verification adapter;
+Studio or another editor. Verify calls the engine-owned verification adapter.
 Full session JSON opens the complete uncapped persisted plan, and Open target
 creates a separate VS Code window.
 
-The readiness card detects whether an OpenAI Codex/ChatGPT extension is present
-in the current extension host and whether the target contains a readable
-Srijika entry in `.vscode/mcp.json` or `.mcp.json`. Those states deliberately
-say **detected/configured**, not **connected**: authenticated live MCP state is
-owned by the client. **Copy Codex handoff** produces a session-aware prompt
-that preserves the immutable-source and one-slice-at-a-time contract.
+The Migration dashboard shows **Active** for Srijika Language Support.
+**Configured** means the extension found a readable Srijika entry in
+`.vscode/mcp.json` or `.mcp.json`. Verify the live connection in your MCP
+client. Select an absolute target and use **Copy migration handoff** to
+prepare instructions for the current session. Review the text before sharing it.
+Keep the source unchanged and review one slice at a time.
 
 VS Code owns view placement. Enable **View → Appearance → Secondary Side Bar**
 and choose **Move View → Secondary Side Bar** from the Migration view menu to
@@ -238,7 +237,7 @@ baseline is still unchanged.
 
 Browser capture needs a resolvable Playwright runtime and Chromium. A published
 MCP installation includes Playwright as an optional dependency, but Chromium
-may still require `npx playwright install chromium`. A bundled Codex plugin
+may still require `npx playwright install chromium`. The Srijika Studio plugin
 fails closed when the host cannot resolve Playwright or launch Chromium; the
 other project, planning, review, apply, and architecture tools remain usable.
 

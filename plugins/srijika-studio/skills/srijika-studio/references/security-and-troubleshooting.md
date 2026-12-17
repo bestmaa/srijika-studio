@@ -13,16 +13,16 @@ The Studio process binds an ephemeral HTTP server to loopback only and creates a
 
 Never output, log, copy, commit, or ask the user to paste the token. Never change the endpoint to a LAN address. The MCP server must reject non-loopback descriptor endpoints even if the descriptor was modified.
 
-Read tools may run without document mutation. Write tools remain explicit, revision-checked, validated, and subject to Codex tool approval policy.
+Read tools may run without document mutation. Write tools remain explicit, revision-checked, validated, and subject to the approval settings of the host.
 
 ## Connection recovery
 
-If no `srijika_*` tools are registered at all, this is not `studio_not_running`. After installing or updating the plugin, start a new Codex task so its skill and MCP registrations are loaded; only then diagnose the desktop bridge.
+If no `srijika_*` tools are registered at all, this is not `studio_not_running`. After installing or updating the plugin, reload the client to register the skill and MCP tools before diagnosing the desktop bridge.
 
 For `studio_not_running`:
 
 1. Ask the user to start the Srijika Studio desktop app.
-2. Retry `srijika_get_capabilities` after the status bar reports Codex bridge readiness.
+2. Retry `srijika_get_capabilities` after Studio starts and the local bridge is ready.
 3. If Studio is open, inspect only the descriptor path diagnostic—not its contents.
 
 For `bridge_unreachable`, the descriptor may be stale. Restart Studio so it rewrites the endpoint and token. Do not reuse a token from an earlier run.

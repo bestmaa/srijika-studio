@@ -3,7 +3,7 @@
 Use this workflow to convert an existing React project into a distinct Srijika
 project while keeping the source tree unchanged. The migration engine owns
 inventory, path safety, sessions, checkpoints, traceability, and verification.
-Codex owns semantic analysis and the reviewed source-to-Srijika mapping.
+The client owns semantic analysis and the reviewed source-to-Srijika mapping.
 
 ## Non-negotiable invariants
 

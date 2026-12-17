@@ -128,7 +128,7 @@ operations for a canonical TSX ownership change.
 ## Migrate an existing React project
 
 Treat migration as a reviewable, resumable program rather than a bulk copy. Call
-`srijika_create_react_migration`, scan and inspect the plan, then let Codex
+`srijika_create_react_migration`, scan and inspect the plan, then let the MCP client
 read the bounded immutable slice context. If that context disproves an inferred
 owner, use bounded canonical ownership review before any migration work. Then
 analyze one source slice, submit it to `srijika_review_react_migration_slice`,
@@ -139,7 +139,7 @@ Every slice has one fixed gate: **zero Srijika diagnostics → architecture pass
 
 Never edit the source root. Never use a target that is the source, contains the
 source, is contained by the source, or is a nonempty unrelated project. The
-engine inventories and guards the filesystem; Codex remains responsible for the
+engine inventories and guards the filesystem. The client remains responsible for the
 semantic mapping of routes, layouts, components, state, requests, auth, styles,
 assets, forms, environment use, and tests. Unsupported or ambiguous behavior is
 a blocker, not permission to guess.
@@ -167,7 +167,7 @@ verification to aggregate the per-app Vite or Next.js owner evidence.
 
 ## Recreate a design image
 
-Interpret the image in Codex, not in the MCP bridge. Decompose it into regions, select registered components, then send a structured design plan through `srijika_import_design_plan`. This avoids uploading the image or requiring another vision API key.
+Interpret the image in the MCP client. Decompose it into regions, select registered components, then send a structured design plan through `srijika_import_design_plan`. This avoids uploading the image or requiring another vision API key.
 
 Read [design-image-workflow.md](references/design-image-workflow.md) before recreating a supplied screenshot or mockup.
 

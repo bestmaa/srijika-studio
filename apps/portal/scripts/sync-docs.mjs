@@ -14,7 +14,7 @@ const titleOverrides = new Map([
   ['FEATURE_SLOT_PART_ARCHITECTURE.md', 'Feature, Slot, Part, and Shared Architecture'],
   ['MVP_ACCEPTANCE.md', 'UI MVP Acceptance'],
   ['UI_DOCUMENT_FORMAT.md', 'UI Document Format'],
-  ['codex-plugin-architecture.md', 'Codex Plugin Architecture'],
+  ['STUDIO_PLUGIN_ARCHITECTURE.md', 'Studio plugin architecture'],
 ]);
 
 /** @param {string} value */

@@ -46,6 +46,9 @@ test.describe('Srijika code-first authoring', () => {
 
     await page.getByRole('button', { name: 'Open settings' }).click();
     const dialog = page.getByRole('dialog', { name: 'Settings' });
+    const preset = dialog.getByLabel('Theme preset');
+    await expect(preset).toHaveValue('srijika');
+    await expect(preset.locator('option')).toHaveText(['Srijika', 'Custom']);
     const accent = dialog.getByLabel('Accent', { exact: true });
     await accent.fill('#229955');
     await accent.press('Tab');

@@ -4,6 +4,7 @@ All notable changes to Srijika Language Support are documented here.
 
 ## Unreleased
 
+- Copy a migration handoff for any MCP client and check the selected target for a Srijika server entry. Authentication stays with the client.
 - Select a backend by workspace and inspect TypeScript, Rust and Go source boundaries, including projects with their own server.
 - Open an operation owner, affected tests or an individual step in a dependency path. Refresh the graph after saving.
 - Highlight the first excess line and unresolved registrations. Discard stale diagnostics on edits and renames.
@@ -89,7 +90,7 @@ All notable changes to Srijika Language Support are documented here.
   and complete verification commands.
 - Added bounded monorepo workspace discovery and shared VS Code, MCP, and test
   orchestration for Vite and Next.js applications.
-- Added Codex/MCP readiness reporting and safe migration handoff generation.
+- Added MCP configuration reporting and safe migration handoff generation.
 
 ## 0.3.2 — 2026-08-16
 

@@ -1,6 +1,6 @@
 ---
 title: Product Roadmap
-description: The staged evolution from the current code-first UI foundation to Rust application backends and AI extensibility.
+description: The staged evolution from the current code-first UI foundation to integrated API workflows, plugins and collaboration.
 ---
 
 See the [code-first plan](/docs/code-first-plan/) for CLI validation, backend modules and [browser game development](/docs/browser-games/).
@@ -25,6 +25,8 @@ See the [code-first plan](/docs/code-first-plan/) for CLI validation, backend mo
 
 ## Phase 2 — API and business logic
 
+The [0.12.0 CLI candidate](/reference/backend_paths/) includes Go and Rust server generation. The remaining work integrates API workflows into the visual workbench.
+
 - Versioned API documents and typed payload schemas
 - Rust routes, actions, validation, and workflow graph
 - Endpoint composition, data binding, diagnostics, and local execution
@@ -33,7 +35,7 @@ See the [code-first plan](/docs/code-first-plan/) for CLI validation, backend mo
 
 Restricted UI TSX continues to describe presentation and typed connections. Backend business logic does not move into visual UI files.
 
-## Phase 3 — AI and extensibility
+## Phase 3 — Plugins and collaboration
 
 - Compiler-aware natural-language project edits
 - Reviewable source transactions with expected hashes and semantic validation

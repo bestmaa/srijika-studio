@@ -1,6 +1,6 @@
 # UI MVP acceptance checklist
 
-This checklist defines the first Srijika Studio milestone. “Done” means implemented and covered by the repository's automated checks; it does not pull later API, AI, or release-platform work into the UI MVP.
+This checklist defines the first Srijika Studio milestone. “Done” means implemented and covered by the repository's automated checks; it does not pull later API, integration or release-platform work into the UI MVP.
 
 | Capability                     | Status               | Acceptance evidence                                                                                                        |
 | ------------------------------ | -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -41,7 +41,7 @@ pnpm tauri dev
 ## Explicitly outside this milestone
 
 - API endpoint authoring, business workflows, and monolithic generated server output;
-- AI model integration or a natural-language generation panel;
+- a natural-language project editing panel;
 - multi-page project management;
 - project-wide token/class/variant management;
 - third-party runtime/codegen adapter packaging;

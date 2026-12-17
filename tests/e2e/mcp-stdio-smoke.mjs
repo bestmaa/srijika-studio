@@ -65,7 +65,7 @@ async function launchFromManifest(manifestPath) {
 }
 
 const isolatedLaunch = useIsolatedBundle ? await launchFromManifest(isolatedManifest) : undefined;
-const descriptorPath = join(temporary, 'codex-bridge-v1.json');
+const descriptorPath = join(temporary, 'shared-bridge.json');
 const token = 'b'.repeat(64);
 const instanceId = 'stdio-smoke-instance';
 const observed = [];

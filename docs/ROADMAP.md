@@ -50,7 +50,7 @@ These remain beyond the current milestone:
 
 Restricted UI TSX will continue to describe presentation and typed connections; it will not contain backend business logic.
 
-## Phase 3 — AI and extensibility
+## Phase 3 — Plugins and collaboration
 
 - schema- and compiler-aware natural-language project edits;
 - reviewable source transactions using expected hashes, compiler diagnostics, and the semantic validator;
@@ -58,4 +58,4 @@ Restricted UI TSX will continue to describe presentation and typed connections; 
 - plugin SDK and reusable component marketplace boundaries; and
 - collaboration transport and eventual CRDT support.
 
-AI will propose typed TSX/connector source edits, never patch derived JSON or mutate the design DOM directly.
+Clients will propose typed TSX and Connector source edits. Derived JSON and the preview DOM stay read-only.

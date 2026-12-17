@@ -86,12 +86,12 @@ export const SRIJIKA_DOCUMENTATION: readonly DocumentationResource[] = [
   {
     uri: 'srijika://docs/design-plan',
     title: 'Srijika design plan contract',
-    description: 'How Codex converts a visible design into a compact atomic operation plan.',
+    description: 'How to convert a design into a compact operation plan.',
     value: {
       schemaVersion: 1,
       canonicalTool: SRIJIKA_TOOL_NAMES.importDesignPlan,
       imageHandling:
-        'Codex analyzes the supplied image; the local bridge receives structured JSON operations only.',
+        'The MCP client interprets the image. The local bridge receives only JSON operations.',
       planFields: [
         'pageId',
         'expectedRevision',
@@ -713,7 +713,7 @@ export const SRIJIKA_DOCUMENTATION: readonly DocumentationResource[] = [
       schemaVersion: 2,
       contractId: 'srijika.react-migration-native-v2',
       sessionFile: '.srijika/migrations/react/session.json',
-      adapters: ['cli', 'codex-mcp', 'vscode', 'desktop'],
+      adapters: ['cli', 'mcp', 'vscode', 'desktop'],
       frameworkAdapters: {
         react: ['vite', 'create-react-app'],
         next: {
@@ -756,7 +756,7 @@ export const SRIJIKA_DOCUMENTATION: readonly DocumentationResource[] = [
           'wrapper-and-runtime-fallback-rejection',
           'fail-closed-verification',
         ],
-        codex: [
+        mcp: [
           'semantic-source-analysis',
           'semantic-route-discovery-beyond-filename-classification',
           'implement-deterministic-owner-plan',
@@ -962,7 +962,7 @@ export const SRIJIKA_DOCUMENTATION: readonly DocumentationResource[] = [
     value: {
       schemaVersion: 1,
       contractId: 'srijika.fast-developer-workflow',
-      adapters: ['cli', 'vscode', 'desktop', 'codex-mcp'],
+      adapters: ['cli', 'vscode', 'desktop', 'mcp'],
       engineResponsibilities: [
         'project-detection',
         'lockfile-detection',

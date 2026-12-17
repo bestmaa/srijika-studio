@@ -78,7 +78,7 @@ srijika tests evidence . --json
 Each adapter writes bounded JSON reports below `test-results/srijika/` or
 `test-results/srijika-next/`. The evidence manifest maps those reports back to
 owner requirement IDs. Missing or uncovered evidence never becomes green. A
-failed owner includes an AI repair scope containing only its governed source
+failed owner includes a repair scope containing only its governed source
 files, failing generated artifacts, bounded failure messages, and exact rerun
 scripts and `verify` runs the bounded architecture, typecheck, Vitest, and
 Playwright pipeline. MCP exposes all three actions through compact
