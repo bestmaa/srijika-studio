@@ -5,17 +5,20 @@ import json
 import re
 from typing import Never, cast
 
+from ._identity_sessions import SessionReply
 from .runtime import Reply, Request, Route
 
 LIMIT = 1024 * 1024
 _ERRORS = {
     400: "Invalid input.",
+    401: "Sign in first.",
     403: "Operation forbidden.",
     404: "Unknown operation.",
     405: "Method not allowed.",
     409: "Conflict.",
     413: "Request too large.",
     415: "Expected application/json.",
+    429: "Try again in five minutes.",
     500: "Internal error.",
     502: "Gateway worker stopped.",
     503: "Service busy.",
@@ -23,11 +26,16 @@ _ERRORS = {
 }
 _OTHER = {
     400: (
+        "Invalid request.", "Invalid setup", "Invalid username", "Invalid recovery",
+        "Invalid password", "Use 12 to 256 characters.",
         "Invalid pagination.", "Invalid query parameters.", "Unknown query field.",
         "Unsupported query field.", "Provide at least one writable field.", "Unknown field.",
     ),
-    403: ("Record outside policy scope.",),
-    404: ("Record not found.",),
+    401: ("Invalid login.",),
+    403: ("Record outside policy scope.", "Owner required.", "Invalid recovery details.",
+          "Check the installation code."),
+    404: ("Record not found.", "Unknown account."),
+    409: ("Owner already configured.",),
 }
 _SINGLE = {
     "authorization", "proxy-authorization", "x-api-key", "x-auth-token", "origin", "host",
@@ -175,7 +183,15 @@ def response(reply: Reply) -> tuple[int, list[tuple[bytes, bytes]], bytes]:
         if safe.status == 204:
             return 204, headers[1:], b""
         data = json.dumps(safe.body, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
-        return safe.status, headers, data.encode("utf-8")
+        body = data.encode("utf-8")
+        if isinstance(safe, SessionReply):
+            if safe.status != 200 or not re.fullmatch(
+                r"sj_session=(?:[a-f0-9]{64}; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800"
+                r"|; HttpOnly; SameSite=Strict; Path=/; Max-Age=0)(?:; Secure)?", safe.cookie,
+            ):
+                raise ValueError()
+            headers.append((b"set-cookie", safe.cookie.encode("ascii")))
+        return safe.status, headers, body
     except (TypeError, ValueError, RecursionError):
         return 500, headers, b'{"error":"Internal error."}'
 `;

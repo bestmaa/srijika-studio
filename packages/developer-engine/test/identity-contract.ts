@@ -1,7 +1,12 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { chmod, link, lstat, readFile, rename, symlink, unlink } from 'node:fs/promises';
 import { expect, vi } from 'vitest';
-import { check, type Host, type IdentityFixture } from './rust-identity.js';
+import { check, type Host, type IdentityFixture as NativeFixture } from './rust-identity.js';
+
+type IdentityFixture = Omit<NativeFixture, 'rust' | 'http'> & {
+  native: Host;
+  verifyLinks?: boolean;
+};
 
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/u;
 const username = 'studio.owner';
@@ -10,8 +15,8 @@ const capabilities = '/api/_admin/capabilities?resource=orders';
 type Identity = { id: string; username: string; owner: boolean };
 type Credentials = { username: string; password: string };
 
-function hosts({ ts, rust, go }: IdentityFixture) {
-  return go ? [ts, rust, go] : [ts, rust];
+function hosts({ ts, native, go }: IdentityFixture) {
+  return go ? [ts, native, go] : [ts, native];
 }
 
 function recoveryKey(body: unknown, account?: Identity) {
@@ -34,7 +39,7 @@ async function deny(
 
 async function bootstrap(fixture: IdentityFixture) {
   const { disabled, admin, setupPath } = fixture;
-  const primary = fixture.go ?? fixture.rust;
+  const primary = fixture.go ?? fixture.native;
   const backends = hosts(fixture);
   const credentials = { username: username.toUpperCase(), password: randomUUID() };
   await disabled('status', 404);
@@ -58,7 +63,7 @@ async function bootstrap(fixture: IdentityFixture) {
   await chmod(setupPath, 0o644);
   await deny(primary, 'bootstrap', 403, body, 'Check the installation code.');
   await chmod(setupPath, 0o600);
-  if (fixture.go) {
+  if (fixture.go || fixture.verifyLinks) {
     const copy = setupPath + '.copy';
     await link(setupPath, copy);
     await deny(primary, 'bootstrap', 403, body, 'Check the installation code.');
@@ -164,8 +169,8 @@ async function logout(host: Host, cookie: string) {
 }
 
 async function continuity(fixture: IdentityFixture, user: Identity, credentials: Credentials) {
-  const { rust, go, ts, disabled, external, reader, admin } = fixture;
-  const primary = go ?? rust;
+  const { native: peer, go, ts, disabled, external, reader, admin } = fixture;
+  const primary = go ?? peer;
   const backends = hosts(fixture);
   const sessions: string[] = [];
   await fixture.direct(async (call) => {
@@ -194,7 +199,7 @@ async function continuity(fixture: IdentityFixture, user: Identity, credentials:
   await primary(orders, 200, { cookie: browser });
   await ts(orders, 200, { cookie: native });
   if (go) {
-    const legacy = await login(rust, credentials, user);
+    const legacy = await login(peer, credentials, user);
     sessions.push(legacy);
     await me(ts, legacy, user);
     await me(go, legacy, user);
@@ -208,7 +213,7 @@ async function continuity(fixture: IdentityFixture, user: Identity, credentials:
     await admin.query("INSERT INTO srijika_data.orders(id,note) VALUES ($1,'Lunch')", [id]);
     const alias = '/api/tickets/' + id;
     const expected = await ts(alias, 200, { cookie: legacy });
-    for (const host of [go, rust])
+    for (const host of [go, peer])
       check(
         (await host(alias, 200, { cookie: legacy })).body,
         expected.body,
@@ -260,7 +265,7 @@ async function continuity(fixture: IdentityFixture, user: Identity, credentials:
 
 async function rotate(fixture: IdentityFixture, owner: Awaited<ReturnType<typeof bootstrap>>) {
   const { ts } = fixture;
-  const primary = fixture.go ?? fixture.rust;
+  const primary = fixture.go ?? fixture.native;
   const backends = hosts(fixture);
   const { user, credentials, setup } = owner;
   // Consume each recovery key on a different runtime and replay the old key on its issuer.
@@ -312,7 +317,7 @@ async function rotate(fixture: IdentityFixture, owner: Awaited<ReturnType<typeof
 
 async function staff(fixture: IdentityFixture, owner: string) {
   const { ts, admin } = fixture;
-  const primary = fixture.go ?? fixture.rust;
+  const primary = fixture.go ?? fixture.native;
   const body = { username: 'floor.staff', password: randomUUID() };
   const reply = await ts('create', 200, { body, cookie: owner });
   const member = (reply.body as { data: Identity }).data;
@@ -344,7 +349,7 @@ async function throttle(fixture: IdentityFixture) {
     [previous],
   );
   expect(moved.rowCount).toBe(8);
-  await deny(fixture.go ?? fixture.rust, 'sign-in', 401, body, 'Invalid login.');
+  await deny(fixture.go ?? fixture.native, 'sign-in', 401, body, 'Invalid login.');
   return body.password;
 }
 
@@ -380,7 +385,8 @@ async function audit(fixture: IdentityFixture, owner: string, member: string, se
   expect(count('denied')).toBe(fixture.go ? 13 : 12);
 }
 
-export async function verifyIdentity(fixture: IdentityFixture) {
+export async function verifyIdentity(input: IdentityFixture | NativeFixture) {
+  const fixture: IdentityFixture = 'rust' in input ? { ...input, native: input.rust } : input;
   const owner = await bootstrap(fixture);
   const tokens = await continuity(fixture, owner.user, owner.credentials);
   const { cookie, secrets } = await rotate(fixture, owner);

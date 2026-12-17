@@ -84,6 +84,13 @@ class _Scoped(Protocol):
     def transaction_for(self, resource: str, *, write: bool) -> AbstractContextManager[Rows]: ...
 
 
+class IdentityHooks(Protocol):
+    @property
+    def routes(self) -> tuple[Route, ...]: ...
+    def module(self, request: Request, cancelled: Callable[[], bool]) -> Reply | None: ...
+    def session(self, request: Request, route: Route) -> str | None: ...
+
+
 class Service:
     def __init__(
         self,
@@ -98,6 +105,7 @@ class Service:
                     inputs=MappingProxyType(dict(r.inputs)) if r.inputs is not None else None)
             for r in routes
         )
+        self._identity: IdentityHooks | None = None
         self._authenticate = authenticate
         self._allowed = allowed
         self._apply_action = apply_action
@@ -115,7 +123,16 @@ class Service:
 
     @property
     def routes(self) -> tuple[Route, ...]:
-        return self._routes
+        return self._routes if self._identity is None else self._routes + self._identity.routes
+
+    @property
+    def repository(self) -> Repository:
+        return self._repository
+
+    def using_identity(self, hooks: IdentityHooks) -> "Service":
+        service = Service(self._routes, self._authenticate, self._allowed, self._apply_action, self._repository)
+        service._identity = hooks
+        return service
 
     def dispatch(
         self, request: Request, *, cancelled: Callable[[], bool] = lambda: False,
@@ -140,12 +157,18 @@ class Service:
     def _dispatch(self, request: Request, cancelled: Callable[[], bool]) -> Reply:
         _checkpoint(cancelled)
         path, _, query = request.path.partition("?")
+        if self._identity is not None and path.startswith(("/api/_modules/", "/api/_admin/")):
+            response = self._identity.module(_request(request), cancelled)
+            if response is not None:
+                return response
         matched = _match(self._routes, request.method, path)
         if matched is None:
             return Reply(404, {"error": "Unknown operation."})
         route, key = matched
         _checkpoint(cancelled)
-        principal = self._authenticate(_request(request))
+        normalized = _request(request)
+        member = self._identity.session(normalized, route) if self._identity is not None else None
+        principal = self._authenticate(normalized) if member is None else member
         if type(principal) is not str:
             raise Failure(500)
         raw = preview(request.body) or {}

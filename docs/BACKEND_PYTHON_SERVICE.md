@@ -23,6 +23,8 @@ The optional [FastAPI starter](../examples/python-fastapi/README.md) uses the sa
 
 Start locally with [SQLite and the transfer checklist](BACKEND_PYTHON_SQLITE.md). Use the [PostgreSQL provider](BACKEND_PYTHON_POSTGRES.md) for persistent storage, restricted accounts, transactions and existing databases.
 
+To enable first-owner setup, local sessions and recovery, follow the [identity guide](BACKEND_PYTHON_IDENTITY.md).
+
 ## Run Orders locally
 
 Start at the repository root in Bash. Use a disposable copy. The demo accepts a fixed bearer token and keeps all records in process memory. Restarting the example discards the rows. Use real authentication and persistent storage before deployment.

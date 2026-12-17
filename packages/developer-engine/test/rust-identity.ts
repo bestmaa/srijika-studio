@@ -39,7 +39,7 @@ function session(headers: Headers, active: boolean) {
   return pair;
 }
 
-function host(origin: string, send: typeof fetch = bounded) {
+export function host(origin: string, send: typeof fetch = bounded) {
   return async (route: string, status: number, options: Options = {}) => {
     const { body, cookie } = options;
     const path = route.startsWith('/') ? route : '/api/_modules/auth/' + route;

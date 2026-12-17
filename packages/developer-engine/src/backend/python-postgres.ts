@@ -629,6 +629,7 @@ from ._pg_driver import connection, pool
 from ._pg_mapping import external, read
 from ._pg_rows import Table
 from ._pg_verify import check
+from ._identity_db import Transaction, transaction as managed
 from .runtime import Failure, Route, Row, Rows
 
 __all__ = ["HistoryError", "Postgres"]
@@ -668,6 +669,11 @@ class Postgres:
 
     def close(self) -> None:
         self._pool.close()
+
+    @contextmanager
+    def identity_transaction(self) -> Generator[Transaction, None, None]:
+        with connection(self._pool) as db, managed(db) as tx:
+            yield tx
 
     def transaction(self, resource: str) -> AbstractContextManager[Rows]:
         return self.transaction_for(resource, write=True)
