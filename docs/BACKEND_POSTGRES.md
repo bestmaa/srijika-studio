@@ -6,7 +6,7 @@ This guide uses the repository build. The published CLI 0.11.0 predates target s
 
 For tables managed by another application, start with [read-only discovery and reviewed mapping](BACKEND_DISCOVERY.md). Their history stays with the original owner.
 
-For connection pooling and custom actions in a Rust host, see [Rust PostgreSQL storage](BACKEND_RUST_POSTGRES.md).
+For connection pooling and custom SQL actions, see [Go PostgreSQL storage](BACKEND_GO_POSTGRES.md) or [Rust PostgreSQL storage](BACKEND_RUST_POSTGRES.md).
 
 ## Check a target switch
 

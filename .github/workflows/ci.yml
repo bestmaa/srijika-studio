@@ -66,6 +66,21 @@ jobs:
           SRIJIKA_TEST_GO: '1'
         run: pnpm test:packages
 
+      - name: Verify the Go pool against a disposable PostgreSQL server
+        env:
+          SRIJIKA_TEST_GO: '1'
+        run: |
+          (
+            cd packages/go-storage
+            test -z "$(gofmt -l .)"
+            go mod download
+            go mod verify
+            go vet -mod=readonly ./...
+            go test -mod=readonly -race ./...
+          )
+          export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-go-postgres.test.ts
+
       - name: Verify Rust storage against a disposable PostgreSQL server
         env:
           SRIJIKA_TEST_RUST: '1'
