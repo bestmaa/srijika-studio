@@ -12,4 +12,6 @@ Follow [Run Go Orders on PostgreSQL](../../docs/BACKEND_GO_OPERATIONS.md) to gen
 
 Start the [host](cmd/orders/run.go) with `--port 0` for loopback HTTP or `--direct` for one JSON request per line. Both use the same dispatcher, policy and PostgreSQL tables. Keep the generated module under `.srijika/generated/backend/go-postgres/` private.
 
+To use a managed account, [set up the first owner](../../docs/BACKEND_GO_IDENTITY.md) in a PostgreSQL workspace with built-in accounts. Add `--managed` with the workspace API directory to the command. Without it, the host exposes only the bearer example.
+
 The bearer credentials and note filter demonstrate access control on test data. Replace them with your own identity and authorization rules before deployment.

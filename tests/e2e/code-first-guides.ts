@@ -21,6 +21,7 @@ const guides = [
   '/reference/backend_go_http/',
   '/reference/backend_go_postgres/',
   '/reference/backend_go_operations/',
+  '/reference/backend_go_identity/',
   '/reference/backend_rust_http/',
   '/reference/backend_rust_postgres/',
   '/reference/backend_rust_operations/',

@@ -3,23 +3,18 @@ package adapter
 import (
 	"context"
 	"net/http"
-
-	"srijika.local/service/model"
 )
 
-func (a *Adapter) serve(ctx context.Context, w http.ResponseWriter, r *http.Request) {
+func (a *Adapter) serve(ctx context.Context, w http.ResponseWriter, r *http.Request, module Module) {
 	defer recoverReply(w)
-	h, ok := headers(r)
+	req, ok := parse(ctx, w, r)
 	if !ok {
-		Reject(w, 400)
 		return
 	}
-	body, status := read(ctx, w, r, h["content-type"])
-	if status != 0 {
-		Reject(w, status)
+	if module != nil {
+		module.respond(ctx, w, req)
 		return
 	}
-	req := model.Request{Method: r.Method, Path: r.URL.RequestURI(), Headers: h, Body: body}
 	reply := a.dispatcher.Dispatch(ctx, req)
 	if ctx.Err() != nil {
 		Reject(w, 504)

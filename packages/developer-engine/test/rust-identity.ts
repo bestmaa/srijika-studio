@@ -74,6 +74,7 @@ export interface IdentityFixture {
   admin: Client;
   ts: Host;
   rust: Host;
+  go?: Host;
   disabled: Host;
   external: Host;
   http: Call;
@@ -139,14 +140,17 @@ export async function workspace(work: string, admin: Client, url: string, exampl
 export async function withIdentity(
   bin: string,
   run: (fixture: IdentityFixture) => Promise<void>,
-  options: { operations?: boolean } = {},
+  options: { operations?: boolean; go?: { prepare: typeof prepare; release: typeof release } } = {},
 ) {
-  const work = await realpath(await mkdtemp(join(tmpdir(), 'managed-rust-')));
+  const work = await realpath(await mkdtemp(join(tmpdir(), 'managed-identity-')));
   try {
     const cwd = join(work, 'host');
     await mkdir(cwd);
     const example = await prepare(work);
-    const binary = await release(example, work);
+    const rust = await release(example, work);
+    const binary = options.go
+      ? await options.go.release(await options.go.prepare(work), work)
+      : rust;
     await withPostgres(work, bin, async ({ admin, runtime, url }) => {
       const api = await workspace(work, admin, url, options.operations ? example : undefined);
       vi.stubEnv('DATABASE_URL', runtime);
@@ -166,17 +170,25 @@ export async function withIdentity(
         await withOrders(managed, 'http', async (http, active) => {
           await withOrders({ ...managed, admin: false }, 'http', async (_, off) => {
             await withOrders(config, 'http', async (_, custom) => {
-              await run({
-                http,
-                direct: (run) => withOrders(managed, 'direct', run),
-                ts,
-                admin,
-                setupPath,
-                reader,
-                rust: host(active),
-                disabled: host(off),
-                external: host(custom),
-              });
+              const verify = (primary: Host, peer?: Host) =>
+                run({
+                  http,
+                  direct: (run) => withOrders(managed, 'direct', run),
+                  ts,
+                  admin,
+                  setupPath,
+                  reader,
+                  rust: peer ?? primary,
+                  ...(peer && { go: primary }),
+                  disabled: host(off),
+                  external: host(custom),
+                });
+              const primary = host(active);
+              if (options.go)
+                await withOrders({ ...managed, binary: rust }, 'http', (_, peer) =>
+                  verify(primary, host(peer)),
+                );
+              else await verify(primary);
             });
           });
         });

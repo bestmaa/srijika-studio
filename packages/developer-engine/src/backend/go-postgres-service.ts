@@ -23,15 +23,21 @@ func Operations() []Operation {
 	return r.Operations()
 }
 func New(db storage.Database) (*Service, error) {
+	return NewWithBindings(db, Bindings())
+}
+func NewWithBindings(db storage.Database, hooks operations.Hooks) (*Service, error) {
 	r, err := operations.Parse(routes)
 	if err != nil {
 		return nil, err
 	}
-	d, err := r.New(db, Bindings())
+	d, err := r.New(db, hooks)
 	if err != nil {
 		return nil, err
 	}
 	return &Service{d}, nil
+}
+func (s *Service) Capabilities(ctx context.Context, principal, resource, id string) operations.Reply {
+	return s.dispatch.Capabilities(ctx, principal, resource, id)
 }
 func (s *Service) Dispatch(ctx context.Context, req model.Request) model.Reply {
 	return model.Reply(s.dispatch.Dispatch(ctx, operations.Request(req)))

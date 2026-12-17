@@ -2,7 +2,7 @@
 
 When you include `admin` in a new service workspace, the first visit to `/admin` opens owner setup. Later visits ask for a username and password. There is no shared default password, and you do not need to set an environment variable to create the first account.
 
-For the Rust host, see [browser setup and shared sessions](BACKEND_RUST_IDENTITY.md) for its supported routes and current limits.
+For a native host, follow the browser setup and session guide for [Go](BACKEND_GO_IDENTITY.md) or [Rust](BACKEND_RUST_IDENTITY.md). Those guides explain which admin features each host supports.
 
 ## Create the first owner
 

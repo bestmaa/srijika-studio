@@ -1,22 +1,19 @@
 package main
 
 import (
-	"example.org/orders-http/adapter"
 	"example.org/orders-http/listener"
-	"example.org/orders-http/routing"
-	"example.org/orders-http/standard"
+	"github.com/bestmaa/srijika-studio/packages/go-storage"
 	"net/http"
 	"time"
 )
 
-func serve(s adapter.Dispatcher, port int) error {
+func serve(db storage.Database, port int, root string) error {
 	const deadline = 5 * time.Second
-	a, err := adapter.New(s, adapter.Options{Concurrency: 32, Deadline: deadline})
-	if err != nil {
-		return err
-	}
-	mux := http.NewServeMux()
-	standard.Register(mux, a, 404)
-	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) { adapter.Reject(w, 404) })
-	return listener.Serve(routing.Canonical(mux), port, deadline)
+	return listener.Listen(port, deadline, func(origin string) (http.Handler, error) {
+		a, err := application(db, root, origin)
+		if err != nil {
+			return nil, err
+		}
+		return a.router(deadline)
+	})
 }

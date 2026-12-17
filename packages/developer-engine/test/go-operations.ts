@@ -28,16 +28,18 @@ export async function prepare(work: string) {
 export async function release(root: string, work: string) {
   const { go, env, format } = tools(work);
   const operations = join(repo, 'packages/go-operations');
+  const identity = join(repo, 'packages/go-identity');
   const modules = [
     root,
     join(root, generated),
     join(repo, 'examples/go-http'),
     join(repo, 'packages/go-storage'),
     operations,
+    identity,
   ];
   await go(['work', 'init', ...modules], work, { GOWORK: 'off' });
   env.GOPROXY = process.env['GOPROXY'] ?? 'https://proxy.golang.org';
-  for (const dir of [operations, root]) {
+  for (const dir of [operations, identity, root]) {
     await format(dir);
     await go(['vet', '-mod=readonly', './...'], dir);
     await go(['test', '-mod=readonly', './...'], dir);
