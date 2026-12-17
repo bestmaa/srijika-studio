@@ -61,7 +61,7 @@ The generated dispatcher matches each request again. It authenticates the caller
 
 ## Verify both routers
 
-From the repository root with Go on `PATH` and Chi v5.2.5 available, run the [shared test](../packages/developer-engine/test/backend-go-http.test.ts).
+From the repository root with Go 1.24 or newer on `PATH` and Chi v5.4.0 available, run the [shared test](../packages/developer-engine/test/backend-go-http.test.ts).
 
 ```sh
 SRIJIKA_TEST_GO=1 pnpm --filter @srijika/developer-engine exec vitest run \

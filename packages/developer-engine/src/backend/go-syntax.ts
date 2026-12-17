@@ -52,11 +52,35 @@ function positions({ path: file, source }: BackendSource) {
   return { location, hide, lines };
 }
 
+function adjacent(node: SyntaxNode, direction: 'prevSibling' | 'nextSibling') {
+  let sibling = node[direction];
+  while (sibling?.name === 'LineComment' || sibling?.name === 'BlockComment')
+    sibling = sibling[direction];
+  return sibling;
+}
+
+// The parser may mistake the body of 'for range x.Items {}' for a composite
+// literal. Check the expression and block on the second parse.
+function rangeLoop(node: SyntaxNode) {
+  if (node.parent?.name !== 'ForStatement') return;
+  const keyword = node.getChild('range');
+  if (!keyword || keyword.from !== node.from || keyword.to !== node.to) return;
+  const loop = adjacent(node, 'prevSibling');
+  if (loop?.name === 'for') return loop.from;
+}
+
+function hasRangeShape(loop: SyntaxNode) {
+  if (loop.name !== 'for' || loop.parent?.name !== 'ForStatement') return false;
+  const operand = adjacent(loop, 'nextSibling');
+  return operand?.type.is('Expr') && adjacent(operand, 'nextSibling')?.name === 'Block';
+}
+
 function syntax(source: string, hide: (span: Span) => void) {
   const tree = parser.parse(source);
   let failed = false,
     start = 0;
   const parts: string[] = [];
+  const ranges: number[] = [];
   // The grammar misses Go's automatic semicolons after true, false, nil and
   // trailing block comments. Retry with ordinary identifiers and whitespace,
   // preserving every offset and retaining the original source for extraction.
@@ -68,17 +92,21 @@ function syntax(source: string, hide: (span: Span) => void) {
         node.name === 'BlockComment' &&
         node.to - node.from >= 4 &&
         source.slice(node.to - 2, node.to) === '*/';
-      if (comment || node.name === 'Bool' || node.name === 'Nil') {
+      const loop = node.type.isError ? rangeLoop(node.node) : undefined;
+      const range = loop !== undefined;
+      if (range) ranges.push(loop);
+      if (comment || range || node.name === 'Bool' || node.name === 'Nil') {
         parts.push(source.slice(start, node.from));
         const token = source.slice(node.from, node.to);
-        parts.push(comment ? token.replace(/[^\r\n]/g, ' ') : '_' + token.slice(1));
+        parts.push(comment || range ? token.replace(/[^\r\n]/g, ' ') : '_' + token.slice(1));
         start = node.to;
       }
     },
   });
   if (!failed || !parts.length) return tree;
   parts.push(source.slice(start));
-  return parser.parse(parts.join(''));
+  const retry = parser.parse(parts.join(''));
+  return ranges.every((at) => hasRangeShape(retry.resolve(at, 1))) ? retry : tree;
 }
 
 const identifier = /^[\p{L}_][\p{L}\p{Nd}_]*$/u;

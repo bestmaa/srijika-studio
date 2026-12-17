@@ -24,6 +24,7 @@ import {
   runBackendMigrations,
   verifyBackendRuntime,
 } from '../src/backend/migrations.js';
+import { planDatabase } from '../src/backend/postgres-plan.js';
 
 const exec = promisify(execFile);
 const bin = process.env['SRIJIKA_TEST_POSTGRES_BIN'];
@@ -48,7 +49,7 @@ function access(file: string) {
   };
 }
 
-async function project() {
+async function project(declaration = orders()) {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'sj-history-')));
   onTestFinished(() => rm(root, { recursive: true, force: true }));
   await initializeBackend(root, 'postgres');
@@ -64,7 +65,7 @@ async function project() {
     ),
   );
   await Promise.all([
-    writeFile(source, orders()),
+    writeFile(source, declaration),
     writeFile(
       extra,
       "export default { id: 'receipts', fields: { id: { type: 'uuid', primary: true } }, operations: {} };",
@@ -105,8 +106,23 @@ it('publishes one shared history entry when different targets plan concurrently'
   expect(await readMigrations(root)).toEqual(first);
 });
 
-async function populated() {
-  const fixture = await project();
+it('leaves foreign keys and input snapshots intact when schema keys are reordered', () => {
+  const id = { type: 'uuid', primary: true } as const;
+  const before = {
+    orders: { id },
+    receipts: { id, order_id: { type: 'uuid', references: 'orders.id' } },
+  } as const;
+  const after = {
+    receipts: { order_id: { references: 'orders.id', type: 'uuid' }, id },
+    orders: { id },
+  } as const;
+  const original = structuredClone([before, after]);
+  expect(planDatabase(before, after)).toEqual({ sql: [], warnings: [] });
+  expect([before, after]).toEqual(original);
+});
+
+async function populated(declaration?: string) {
+  const fixture = await project(declaration);
   const { root } = fixture;
   const data = join(root, 'pg');
   const ctl = join(bin!, 'pg_ctl');
@@ -214,6 +230,35 @@ it.skipIf(!bin)(
     await appendFile(join(history, '000001/up.sql'), '-- edited after apply\n');
     await expect(verifyBackendRuntime(root, 'typescript')).rejects.toThrow(/checksum|history/i);
     expect(await snapshot(db)).toEqual(before);
+  },
+  30000,
+);
+
+it.skipIf(!bin).each([true, false])(
+  'keeps the original PostgreSQL history when the primary required flag was explicit=%s',
+  async (wasExplicit) => {
+    const implicit = orders();
+    const explicit = implicit.replace('primary: true', 'primary: true, required: true');
+    const { root, db, source } = await populated(wasExplicit ? explicit : implicit);
+    const original = await readMigrations(root);
+    const before = await snapshot(db);
+    const current = wasExplicit ? implicit : explicit;
+    await writeFile(source, current);
+    expect((await planBackendMigration(root, { target: 'rust' })).id).toBeNull();
+    expect(await verifyBackendRuntime(root, 'rust')).toEqual({
+      verified: true,
+      applied: ['000001'],
+    });
+    const bindings = { authenticate: () => 'staff', policies: { staff: () => ({}) } };
+    const service = await startBackendAdapter(root, bindings, createHonoHost().adapter);
+    await service.close();
+
+    await writeFile(source, current.replace('required: true, unique: true', 'unique: true'));
+    const plan = await planBackendMigration(root, { dryRun: true });
+    expect(plan.sql).toContain('ALTER COLUMN "note" DROP NOT NULL');
+    await expect(verifyBackendRuntime(root)).rejects.toThrow(/schema drift/i);
+    expect(await snapshot(db)).toEqual(before);
+    expect(await readMigrations(root)).toEqual(original);
   },
   30000,
 );
