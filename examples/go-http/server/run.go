@@ -6,6 +6,7 @@ import (
 	"os"
 
 	"example.org/orders-http/adapter"
+	"example.org/orders-http/listener"
 	"srijika.local/service"
 )
 
@@ -16,7 +17,7 @@ func Run(router func(*adapter.Adapter) http.Handler) {
 		fmt.Fprintln(os.Stderr, "Invalid concurrency or deadline.")
 		os.Exit(2)
 	}
-	if err := serve(router(host), port, deadline); err != nil {
+	if err := listener.Serve(router(host), port, deadline); err != nil {
 		fmt.Fprintln(os.Stderr, "HTTP server stopped unexpectedly.")
 		os.Exit(1)
 	}

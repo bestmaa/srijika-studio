@@ -95,7 +95,7 @@ A custom `service.Repository` implements `Transaction(context.Context, string, f
 
 The generator supports canonical managed routes. It rejects aliases, external routes, gateway bindings, resource references and non-primary unique constraints. Creation requires writable values for required fields other than the generated UUID key.
 
-The supplied executable opens no network port. Each process starts with an empty store and loses its data on exit. To serve requests over HTTP, use the [Go HTTP adapters](BACKEND_GO_HTTP.md) with the standard library, Chi or a custom router. Supply a persistent repository for deployment. For custom actions that use SQL transactions, see [PostgreSQL from Go](BACKEND_GO_POSTGRES.md).
+The supplied executable opens no network port. Each process starts with an empty store and loses its data on exit. To serve requests over HTTP, use the [Go HTTP adapters](BACKEND_GO_HTTP.md) with the standard library, Chi or a custom router. For persistent CRUD, managed URL aliases and transactional actions, see [Go Orders on PostgreSQL](BACKEND_GO_OPERATIONS.md). For the storage interface alone, see [PostgreSQL from Go](BACKEND_GO_POSTGRES.md).
 
 ## Verify a regenerated project
 

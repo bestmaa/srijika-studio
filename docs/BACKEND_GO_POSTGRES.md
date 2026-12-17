@@ -2,7 +2,7 @@
 
 Use the [Go storage module](../packages/go-storage/go.mod) for transaction-scoped actions in a custom Go host. It requires Go 1.25 or newer. The `postgres` package uses pgx v5.13.0. Business code imports the driver-independent `storage` package.
 
-The [generated Go binary](BACKEND_GO_SERVICE.md) and [HTTP examples](BACKEND_GO_HTTP.md) keep orders in memory. Setting `DATABASE_URL` alone leaves them unchanged. The database interface below executes SQL. To persist generated operations, the host also needs a `service.Repository` implementation.
+The [generated Go binary](BACKEND_GO_SERVICE.md) and [HTTP examples](BACKEND_GO_HTTP.md) keep orders in memory. Setting `DATABASE_URL` alone leaves them unchanged. The database interface below executes SQL. For persistent CRUD and custom actions in one service, follow [Go Orders on PostgreSQL](BACKEND_GO_OPERATIONS.md).
 
 ## Prepare the database
 

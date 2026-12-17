@@ -3,22 +3,26 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, it, onTestFinished, vi } from 'vitest';
-import { goGenerator, planBackendGeneration } from '@srijika/developer-engine';
+import { goGenerator, goPostgresGenerator, planBackendGeneration } from '@srijika/developer-engine';
 import { runSrijikaCli } from '../src/cli.js';
 
 const example = fileURLToPath(new URL('../../../examples/go-orders/', import.meta.url));
-async function project() {
+async function project(generator = 'go') {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'go-service-cli-')));
   onTestFinished(() => rm(root, { recursive: true, force: true }));
   await Promise.all(
     ['src', 'go.mod', 'srijika.bindings.json'].map((file) =>
-      cp(join(example, file), join(root, file), { recursive: true }),
+      cp(
+        join(generator === 'go' ? example : join(example, '../go-postgres'), file),
+        join(root, file),
+        { recursive: true },
+      ),
     ),
   );
   const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
   onTestFinished(() => log.mockRestore());
   const run = (...args: string[]) =>
-    runSrijikaCli(['backend', 'generate', root, '--generator', 'go', ...args]);
+    runSrijikaCli(['backend', 'generate', root, '--generator', generator, ...args]);
   return { root, log, run };
 }
 
@@ -82,4 +86,20 @@ it('refuses to drop unsupported aliases or storage constraints', async () => {
   );
   await expect(run()).rejects.toThrow(/constraints on orders.note/);
   expect(await readdir(root)).not.toContain('.srijika');
+});
+
+it('keeps the PostgreSQL host opt-in and applies only a matching Go plan', async () => {
+  const { root, run } = await project('go-postgres');
+  const first = await planBackendGeneration(root, goPostgresGenerator);
+  await expect(run('--target', 'rust')).rejects.toThrow(/--target go/);
+  await expect(planBackendGeneration(root, goGenerator)).rejects.toThrow(
+    /canonical managed routes/,
+  );
+  expect(await readdir(root)).not.toContain('.srijika');
+  expect(await run('--target', 'go', '--apply', first.planId)).toBe(0);
+  const output = join(root, first.directory);
+  expect(await readFile(join(output, 'bindings.go'), 'utf8')).toContain(
+    'operations.Bind[model.Row_orders, model.Action_orders_cancel]',
+  );
+  expect(await readdir(join(output, '..'))).toEqual(['go-postgres']);
 });

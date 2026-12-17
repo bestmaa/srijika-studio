@@ -11,6 +11,7 @@ var messages = map[int]string{
 	413: "Request too large.",
 	415: "Expected application/json.",
 	500: "Internal error.",
+	502: "Gateway worker stopped.",
 	503: "Service busy.",
 	504: "Request cancelled.",
 }

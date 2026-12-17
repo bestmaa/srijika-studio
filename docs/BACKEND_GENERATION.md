@@ -2,7 +2,9 @@
 
 Use `srijika backend generate [directory]` to preview files derived from the [backend IR](BACKEND_IR.md) and [bindings](BACKEND_BINDINGS.md). This command is available in source builds. The published CLI 0.11.0 predates it.
 
-The default generator emits a TypeScript `StoredRow` interface and a `resource` constant per resource. Choose `--generator rust` for a [Rust service](BACKEND_RUST_SERVICE.md) or `--generator go` for a [Go service](BACKEND_GO_SERVICE.md). **Keep generated backend files server-side.** They can contain private field definitions. Use [backend export](BACKEND_PUBLIC_API.md) for a frontend client. Generation leaves database setup, migrations and server startup to separate commands.
+The default generator emits a TypeScript `StoredRow` interface and a `resource` constant per resource. Choose `--generator rust` for a [Rust service](BACKEND_RUST_SERVICE.md) or `--generator go` for a [Go service](BACKEND_GO_SERVICE.md). For PostgreSQL operations, see [`--generator go-postgres`](BACKEND_GO_OPERATIONS.md) and [`--generator rust-postgres`](BACKEND_RUST_OPERATIONS.md).
+
+**Keep generated backend files server-side.** They can contain private field definitions. Use [backend export](BACKEND_PUBLIC_API.md) for a frontend client. Generation leaves database setup, migrations and server startup to separate commands.
 
 ## Preview and apply
 

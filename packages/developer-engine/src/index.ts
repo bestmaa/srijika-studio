@@ -245,6 +245,7 @@ export {
   type GeneratedBackendFile,
 } from './backend/generation.js';
 export { rustPostgresGenerator } from './backend/rust-postgres-generator.js';
+export { goPostgresGenerator } from './backend/go-postgres-generator.js';
 export { goGenerator } from './backend/go-generator.js';
 export { rustGenerator } from './backend/rust-generator.js';
 export { inspectBackendArchitecture } from './backend/architecture-only.js';
