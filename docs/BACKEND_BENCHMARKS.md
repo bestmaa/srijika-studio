@@ -2,6 +2,8 @@
 
 Pick the path that matters for your application. For a cashier looking up an order, start with the authenticated API and its p95 latency. For a worker converting large batches, compare the JSON task. Keep separate budgets for startup, RAM and failures.
 
+The [Python host and worker benchmark](BACKEND_PYTHON_BENCHMARKS.md) uses the same authenticated Items cycle. It separates direct dispatch, ASGI, WSGI and background work.
+
 ## Reproduce the comparison
 
 Use a quiet Linux machine with two or more allowed logical CPUs, local temporary storage, loopback networking, `/proc`, `/usr/bin/taskset` and `/usr/bin/getconf`. Run as a regular user so `initdb` can create a temporary PostgreSQL cluster. Use the Node, pnpm, Rust, Go and PostgreSQL server tools below, with dependencies available from their registries or local caches.

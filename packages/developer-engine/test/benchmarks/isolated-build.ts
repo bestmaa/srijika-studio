@@ -12,7 +12,7 @@ const source = join(root, 'examples/backend-bench');
 const compiler = createRequire(join(root, 'packages/cli/package.json')).resolve(
   'esbuild/bin/esbuild',
 );
-const orders = Array.from({ length: 4096 }, (_, n) => [
+export const orders = Array.from({ length: 4096 }, (_, n) => [
   n + 1,
   (n % 13) + 1,
   ((n * 17) % 2500) + 75,

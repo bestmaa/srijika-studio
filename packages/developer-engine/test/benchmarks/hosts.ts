@@ -15,7 +15,7 @@ export interface Host {
 }
 
 // Never take the migration destination or startup credentials from the parent environment.
-async function provision(work: string, api: string, db: Database) {
+export async function provision(work: string, api: string, db: Database) {
   const { rows } = await db.admin.query<{ directory: string; port: string; clean: boolean }>(
     "SELECT current_setting('data_directory') AS directory, current_setting('port') AS port, " +
       "to_regnamespace('srijika_data') IS NULL AND to_regnamespace('srijika_meta') IS NULL AS clean",
