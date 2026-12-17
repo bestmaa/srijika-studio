@@ -42,7 +42,21 @@ export interface ModuleEffects {
   afterCommit(task: () => Promise<void>): void;
   afterRollback(task: () => Promise<void>): void;
 }
+export interface CacheProvider {
+  read(key: string): string | null | Promise<string | null>;
+  write(key: string, value: string, ttlMs: number): void | Promise<void>;
+  invalidate(namespace: string): void | Promise<void>;
+}
+export type CacheScope =
+  { kind: 'public'; tenant: string } | { kind: 'actor'; actor: string; tenant: string };
+export interface CacheBinding {
+  namespace: string;
+  ttlMs: number;
+  provider: CacheProvider;
+  scope(call: Readonly<Call>, policy: Readonly<Scope>): CacheScope | false;
+}
 export interface RuntimeBindings {
+  cache?: CacheBinding;
   providers?: Record<string, (request: Request) => unknown>;
   sessionActor?: (request: Request, db: ActionDatabase) => Promise<unknown>;
   routeAccess?: (actor: unknown, code: string) => boolean | Promise<boolean>;

@@ -1,0 +1,23 @@
+[workspace]
+
+[package]
+name = "srijika-cache"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[features]
+default = []
+sqlite = ["dep:rusqlite"]
+
+[dependencies]
+serde_json = { version = "=1.0.157", features = ["float_roundtrip"] }
+sha2 = "=0.11.3"
+uuid = { version = "=1.29.3", features = ["v4"] }
+rusqlite = { version = "=0.44.0", optional = true, default-features = false, features = ["bundled"] }
+
+[[example]]
+name = "orders"
+path = "examples/orders/main.rs"
+test = true

@@ -38,6 +38,10 @@ With a source build and a built-in starter, run `srijika backend admin build sho
 
 Source builds expose `openQueue` and `createWorker` from `@srijika/cli/queue`. See the [background job guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_QUEUES.md) for a restart example, delivery guarantees and how to connect the notifications module.
 
+### Cache an authorized read
+
+Source builds expose `memoryCache` and `slotCache` from `@srijika/cli/cache`. Caching is off by default. The [cache guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_CACHE.md) compares both providers with uncached reads and checks access after revocation.
+
 ### Share a PostgreSQL history
 
 For externally owned tables, use `srijika backend discover [directory] --schemas legacy,public --json` in a source build. See [read-only discovery and reviewed mapping](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_DISCOVERY.md) for partial adoption and verification.

@@ -115,6 +115,7 @@ try {
   );
   await Promise.all([
     ...files.map((name) => copyFile(join(example, name), join(consumer, name))),
+    copyFile(join(fixtures, 'scoped-cache.ts.in'), join(root, 'scoped-cache.ts')),
     copyFile(join(fixtures, 'job-queue.ts.in'), join(root, 'job-queue.ts')),
     copyFile(join(fixtures, 'switch-hosts.ts.in'), join(root, 'switch-hosts.ts')),
     copyFile(join(fixtures, 'srijika.server.ts.in'), join(root, 'srijika.server.ts')),
@@ -145,6 +146,7 @@ try {
     'srijika.server.ts',
     'switch-hosts.ts',
     'job-queue.ts',
+    'scoped-cache.ts',
     'src/features/orders/orders.resource.ts',
   );
   node(entry, 'backend', 'migrate', 'plan', '.');
@@ -152,6 +154,7 @@ try {
   node('--experimental-strip-types', 'host.ts');
   node('--experimental-strip-types', 'conformance.ts');
   node('--experimental-strip-types', 'job-queue.ts');
+  node('--experimental-strip-types', 'scoped-cache.ts');
   node('--experimental-strip-types', 'switch-hosts.ts', entry);
   console.log('Verified public adapter types, SQLite dispatch, field projection and conformance.');
 } finally {
