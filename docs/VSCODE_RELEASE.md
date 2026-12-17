@@ -23,6 +23,10 @@ RELEASE_TAG=v0.11.0 pnpm release:verify
 generated workspace MCP configuration, plugin references, and public website on
 the same release number.
 
+## Verify the packaged backend extension
+
+Follow the [coordinated release checklist](BACKEND_RELEASE.md) on Linux. It packages the candidate, records checksums and verifies the installed extension in a temporary VS Code profile. Keep the same directory for the published check. The manual packaging instructions below are an alternative for preparing a separate local build.
+
 ## Package and smoke-test the VSIX
 
 ```bash
@@ -54,7 +58,7 @@ Never add a Marketplace token to the repository, command history, release
 artifact, or documentation. Keep it in the publisher portal or an encrypted CI
 secret.
 
-After Marketplace verification, push the reviewed release commit and tag, then
+After verifying the Marketplace against the merged release commit, tag it and
 publish the matching GitHub Release. The GitHub release event runs the guarded
 npm publication workflow for the four public packages. Finally verify the
 Marketplace version, npm versions, GitHub Release assets, and deployed

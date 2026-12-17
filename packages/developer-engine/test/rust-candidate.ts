@@ -8,6 +8,7 @@ import { promisify } from 'node:util';
 import { expect } from 'vitest';
 import { readMigrations } from '../src/backend/migrations.js';
 import { check } from './rust-identity.js';
+import { inspectImage } from './release-image.js';
 
 const exec = promisify(execFile);
 const releaseDir = fileURLToPath(
@@ -172,8 +173,7 @@ export async function container(c: Candidate, run: (origin: string) => Promise<v
       ],
       { ...process.env, ...environment(c) },
     );
-    const settings = await docker(['inspect', '--format', '{{.Config.User}}', name]);
-    expect(settings.stdout.trim()).toBe('65532:65532');
+    await inspectImage(image, name, c.binary, c.work);
     let origin = '';
     await expect
       .poll(

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { chromium } from '@playwright/test';
 
-const cli = resolve('packages/cli/dist/cli.mjs');
+const cli = process.env['SRIJIKA_RELEASE_CLI'] ?? resolve('packages/cli/dist/cli.mjs');
 const publicRoot = resolve('apps/portal/dist');
 const guides = [
   'code-first-plan',
@@ -21,6 +21,9 @@ const guides = [
   '/reference/backend_impact_graph/',
   '/reference/backend_selection/',
   '/reference/backend_paths/',
+  '/reference/backend_release/',
+  '/reference/npm_release/',
+  '/reference/vscode_release/',
   '/reference/backend_native_quickstart/',
   '/reference/backend_framework_choice/',
   '/reference/backend_upgrade/',

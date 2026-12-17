@@ -16,12 +16,15 @@ import {
 import { check, workspace } from './rust-identity.js';
 import * as rust from './rust-operations.js';
 import { withPostgres } from './rust-postgres.js';
+import { releaseSources } from './release-image.js';
 
 export async function verifyReadiness(language: 'rust' | 'go', bin: string, image = false) {
   const builder = language === 'go' ? go : rust;
   const work = await realpath(await mkdtemp(join(tmpdir(), 'candidate-')));
   try {
     const example = await builder.prepare(work);
+    const cli = process.env['SRIJIKA_RELEASE_CLI'];
+    if (image && cli) await releaseSources(example, language, work, cli);
     const binary = await builder.release(example, work);
     if (language === 'rust') await testHost(example, work);
     await withPostgres(work, bin, async ({ runtime, admin, url }) => {
@@ -111,6 +114,22 @@ async function probe(c: Candidate, admin: Client, host: typeof native) {
       { data: [], page: { limit: 25, offset: 0, hasMore: false } },
       'Existing Orders response',
     );
+    const id = randomUUID();
+    await admin.query('INSERT INTO srijika_data.orders (id,note,internal_note) VALUES ($1,$2,$3)', [
+      id,
+      marker,
+      'private',
+    ]);
+    check(
+      await get('/api/orders/' + id, 200, { headers }),
+      { data: { id, note: marker, status: null, shipping_cents: null, cancel_count: null } },
+      'Read the persisted order without private fields',
+    );
+    await get('/api/orders', 403, {
+      method: 'POST',
+      headers: { ...headers, 'content-type': 'application/json' },
+      body: JSON.stringify({ note: 'forbidden' }),
+    });
     await get('/api/orders', 400, {
       method: 'POST',
       headers: { ...headers, 'content-type': 'application/json' },
