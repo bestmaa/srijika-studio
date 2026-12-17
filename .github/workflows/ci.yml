@@ -76,6 +76,13 @@ jobs:
           export SRIJIKA_TEST_ASGI=1
           pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-python-asgi.test.ts
 
+      - name: Exercise the Python WSGI host
+        run: |
+          export SRIJIKA_TEST_PYTHON=python3
+          export SRIJIKA_TEST_FLASK="$RUNNER_TEMP/python-wsgi"
+          python3 -I -B -m pip --isolated --disable-pip-version-check install --no-compile --only-binary=:all: --target "$SRIJIKA_TEST_FLASK" Flask==3.1.3
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-python-wsgi.test.ts
+
       - name: Verify package contracts
         env:
           SRIJIKA_TEST_PYTHON: python3
