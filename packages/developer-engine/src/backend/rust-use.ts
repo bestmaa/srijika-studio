@@ -131,7 +131,7 @@ const standard = new Set([
   'writeln',
 ]);
 
-function standardMacro(path: string[]) {
+export function standardMacro(path: string[]) {
   return (
     (path.length === 1 || (path.length === 2 && ['std', 'core', 'alloc'].includes(path[0]!))) &&
     standard.has(path.at(-1)!)
