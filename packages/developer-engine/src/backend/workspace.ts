@@ -1,6 +1,8 @@
 import { lstat, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import ts from 'typescript';
-import { managedServer, accessSource, installationSource } from './admin-access.js';
+import { choiceFile, workspaceChoice, type WorkspaceChoice } from './workspace-choice.js';
+import { starterFiles, generateNative, identityTables } from './workspace-starter.js';
+import { inspectBackendArchitecture } from './architecture-only.js';
 import { resource, text, relation } from './modules/definition.js';
 import { planModules, applyModules } from './modules/index.js';
 import { adminTemplates } from './admin-templates.js';
@@ -82,6 +84,10 @@ function frontend(id: string): ServiceApp {
 
 async function writeFiles(root: string, files: Record<string, string>) {
   for (const [file, content] of Object.entries(files)) {
+    if (
+      file.split('/').some((part) => !part || part === '.' || part === '..' || /[\\:]/u.test(part))
+    )
+      throw new Error('Expected a relative workspace file.');
     await mkdir(dirname(join(root, file)), { recursive: true });
     await writeFile(join(root, file), content, { flag: 'wx' });
   }
@@ -134,7 +140,28 @@ export async function createServiceWorkspace(
   frontends: string[],
   auth: 'builtin' | 'custom' = 'builtin',
 ) {
-  const builtin = auth === 'builtin' && frontends.includes('admin');
+  return createConfiguredWorkspace(
+    target,
+    workspaceChoice({
+      database: driver,
+      apps: frontends,
+      auth: frontends.includes('admin') ? auth : 'custom',
+    }),
+    {},
+  );
+}
+
+export async function createConfiguredWorkspace(
+  target: string,
+  input: WorkspaceChoice,
+  files: Record<string, string>,
+) {
+  const choice = workspaceChoice(input, true);
+  const frontends = choice.apps;
+  const builtin = choice.auth === 'builtin';
+  const native = choice.target !== 'typescript';
+  const standalone = choice.mode === 'architecture-only';
+  const prepared = starterFiles(choice, files);
   const absolute = resolve(target);
   const parent = await SrijikaProjectFileSystem.open(dirname(absolute));
   await assertMissing(absolute);
@@ -157,78 +184,17 @@ export async function createServiceWorkspace(
         packageManager: 'pnpm@11.18.0',
       }),
       'pnpm-workspace.yaml': `packages:\n  - 'apps/*'\n  - 'packages/*'\nminimumReleaseAgeExclude:\n  - '@srijika/cli@${SRIJIKA_PACKAGE_VERSION}'\n`,
-      '.gitignore': 'node_modules/\n.next/\n.srijika/\n.env\n.env.local\n',
-      'apps/api/package.json': json({
-        name: 'api',
-        private: true,
-        type: 'module',
-        scripts: {
-          dev: 'srijika backend serve .',
-          build: 'srijika backend check . && tsc --noEmit',
-        },
-        devDependencies: {
-          '@srijika/cli': SRIJIKA_PACKAGE_VERSION,
-          '@types/node': '22.19.21',
-          typescript: '6.0.3',
-        },
-      }),
-      'apps/api/tsconfig.json': json({
-        compilerOptions: {
-          target: 'ES2023',
-          module: 'NodeNext',
-          types: ['node'],
-          strict: true,
-          exactOptionalPropertyTypes: true,
-          noUncheckedIndexedAccess: true,
-          erasableSyntaxOnly: true,
-          allowImportingTsExtensions: true,
-          noEmit: true,
-          verbatimModuleSyntax: true,
-        },
-        include: ['srijika.server.ts', 'src'],
-      }),
-      'apps/api/src/features/orders/orders.resource.ts':
-        "export default {\n  id: 'orders',\n  fields: {id:{type:'uuid',primary:true},note:{type:'text',writable:true,filter:true,sort:true}},\n  operations:{list:{policy:'reader'},read:{policy:'reader'},create:{policy:'editor'},update:{policy:'editor'}},\n} as const;\n",
-      ...(builtin && {
-        'apps/api/src/shared/access.ts': accessSource,
-        'apps/api/src/shared/installation.ts': installationSource,
-      }),
-      'apps/api/srijika.server.ts': builtin
-        ? managedServer
-        : `import { timingSafeEqual } from 'node:crypto';
-import type { RuntimeBindings } from '@srijika/cli/backend';
-
-function matches(left: string, right: string) {
-  const a = Buffer.from(left);
-  const b = Buffer.from(right);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
-export default {
-  authenticate(req) {
-    const token = req.headers.get('authorization') ?? '';
-    if (process.env.ORDERS_EDIT_TOKEN && matches(token, 'Bearer ' + process.env.ORDERS_EDIT_TOKEN)) return 'editor';
-    if (process.env.ORDERS_READ_TOKEN && matches(token, 'Bearer ' + process.env.ORDERS_READ_TOKEN)) return 'reader';
-    return null;
-  },
-  ...(process.env.SRIJIKA_ADMIN_ENABLED === 'true' && {
-    admin: {
-      allow: (actor: unknown) => actor === 'editor' || actor === 'reader',
-      graphApps: (actor: unknown) => actor === 'editor' ? ['admin', 'seller', 'storefront'] as const : false as const,
-    },
-  }),
-  policies: {
-    reader: ({ actor }) => actor ? {} : false,
-    editor: ({ actor }) => actor === 'editor' ? {} : false,
-  },
-} satisfies RuntimeBindings;
-`,
+      '.gitignore':
+        'node_modules/\n.next/\n.srijika/\n.env\n.env.local\n' +
+        (native ? 'target/\n/orders\n/orders.exe\n' : ''),
+      [choiceFile]: json(choice),
+      ...prepared,
     });
     const api = join(tmp, 'apps/api');
-    await initializeBackend(api, driver);
+    if (choice.database !== 'none') await initializeBackend(api, choice.database);
     for (const app of workspace.apps.filter((a) => a.kind !== 'api'))
       await writeFiles(join(tmp, app.root), dashboardFiles(app, builtin));
-    if (builtin) {
+    if (builtin && !native) {
       const options = { app: 'api' };
       const plan = await planModules(tmp, 'audit', options);
       await applyModules(tmp, 'audit', plan.planId, options);
@@ -239,18 +205,26 @@ export default {
         }),
       });
     }
-    const exported = await exportBackend(api);
-    const files: Record<string, string> = {
-      'package.json': json({
-        name: '@workspace/api-client',
-        private: true,
-        type: 'module',
-        exports: { '.': { types: './client.d.mts', import: './client.mjs' } },
-      }),
-    };
-    for (const name of exported.files)
-      files[name] = await readFile(join(api, exported.directory, name), 'utf8');
-    await writeFiles(join(tmp, 'packages/api-client'), files);
+    if (native && builtin) await writeFiles(api, identityTables());
+    if (standalone) {
+      const report = await inspectBackendArchitecture(api, choice.target);
+      if (report.diagnostics.length)
+        throw new Error(report.diagnostics.map((d) => d.file + ' ' + d.message).join('\n'));
+    } else {
+      if (native) await generateNative(api, choice.target);
+      const exported = await exportBackend(api, undefined, { target: choice.target });
+      const files: Record<string, string> = {
+        'package.json': json({
+          name: '@workspace/api-client',
+          private: true,
+          type: 'module',
+          exports: { '.': { types: './client.d.mts', import: './client.mjs' } },
+        }),
+      };
+      for (const name of exported.files)
+        files[name] = await readFile(join(api, exported.directory, name), 'utf8');
+      await writeFiles(join(tmp, 'packages/api-client'), files);
+    }
 
     await assertMissing(absolute);
     await rename(tmp, absolute);
@@ -316,14 +290,22 @@ export async function serviceWorkspaceAt(start: string) {
       }
     }
   }
-  return { root, workspace };
+  const choice = (await fs.isRegularFile(choiceFile))
+    ? workspaceChoice(JSON.parse((await fs.readText(choiceFile, 64 * 1024)).source), true)
+    : undefined;
+  return { root, workspace, ...(choice && { choice }) };
 }
 
 export async function checkServiceWorkspace(start: string) {
   const entry = await serviceWorkspaceAt(start);
   if (!entry) throw new Error('Expected a service workspace.');
   const api = entry.workspace.apps.find((a) => a.kind === 'api')!;
-  return { ...entry, diagnostics: (await inspectBackend(join(entry.root, api.root))).diagnostics };
+  const root = join(entry.root, api.root);
+  const result =
+    entry.choice?.mode === 'architecture-only'
+      ? await inspectBackendArchitecture(root, entry.choice.target)
+      : await inspectBackend(root, entry.choice?.target);
+  return { ...entry, diagnostics: result.diagnostics };
 }
 
 export async function addServiceDashboard(start: string, id: string) {
@@ -340,16 +322,38 @@ export async function addServiceDashboard(start: string, id: string) {
       apps: [...current.workspace.apps, app],
     };
     validateServiceWorkspace(updated);
+    const choice =
+      current.choice &&
+      workspaceChoice(
+        {
+          ...current.choice,
+          apps: updated.apps.filter((a) => a.kind !== 'api').map((a) => a.id),
+        },
+        true,
+      );
     const dest = join(entry.root, app.root);
     await assertMissing(dest);
     const tmp = await mkdtemp(join(entry.root, 'apps/.pending-'));
     const pending = join(entry.root, '.workspace-' + randomUUID() + '.tmp');
+    const saved = pending + '.config';
+    const rollback = pending + '.original';
+    const config = join(entry.root, choiceFile);
     try {
-      await writeFiles(tmp, dashboardFiles(app));
+      await writeFiles(tmp, dashboardFiles(app, choice?.auth === 'builtin'));
+      if (choice) {
+        await writeFile(saved, json(choice), { flag: 'wx' });
+        await writeFile(rollback, await readFile(config), { flag: 'wx' });
+      }
       await writeFile(pending, json(updated), { flag: 'wx' });
       await rename(tmp, dest);
       try {
-        await rename(pending, join(entry.root, filename));
+        if (choice) await rename(saved, config);
+        try {
+          await rename(pending, join(entry.root, filename));
+        } catch (error) {
+          if (choice) await rename(rollback, config);
+          throw error;
+        }
       } catch (e) {
         await rm(dest, { recursive: true, force: true });
         throw e;
@@ -357,6 +361,8 @@ export async function addServiceDashboard(start: string, id: string) {
     } finally {
       await rm(tmp, { recursive: true, force: true });
       await rm(pending, { force: true });
+      await rm(saved, { force: true });
+      await rm(rollback, { force: true });
     }
     return updated;
   } finally {

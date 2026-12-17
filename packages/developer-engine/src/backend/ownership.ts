@@ -50,6 +50,7 @@ function checkImport(
     const entry = !ref.location.file.includes('/') && rootEntries.has(candidate);
     const facade =
       from.kind === 'project' &&
+      (analyzer.language !== 'typescript' || rootEntries.has(ref.location.file)) &&
       to.kind === 'feature' &&
       !to.root.includes('/operations/') &&
       analyzer.featureEntries?.some((file) => path === to.root + '/' + file);

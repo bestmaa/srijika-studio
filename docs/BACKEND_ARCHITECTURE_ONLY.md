@@ -2,6 +2,8 @@
 
 Run `srijika backend check [directory] --architecture-only [--json]` with a locally installed CLI. Omit the directory to check the current package. The check reads project files offline. It does not start your server, load application dependencies, run gateways, connect to a database or write project files. You can keep your HTTP library, ORM and authentication code.
 
+For a new project, [create an architecture-only workspace](BACKEND_SELECTION.md#start-with-ownership-checks) in TypeScript, Rust or Go. For an existing project, run the checks in place.
+
 ## Start with one package
 
 For example, a bare package at `services/health` can contain just `server.mjs`.
@@ -82,6 +84,8 @@ The JSON report identifies `mode` as `architecture-only`. Look in `files` for ea
 ## Know the limits
 
 Prefer direct calls such as `require('./routes.cjs')` or literal imports. Indirect loaders such as `const load = require`, `(require)(path)`, `module['require'](path)` and `createRequire` from `node:module` can hide the file owner. The checker reports these forms as `backend/unsupported`, along with `require.resolve`, `module.require`, `import.meta.glob` and triple-slash path references. It inspects syntax and cannot follow arbitrary application functions.
+
+A TypeScript entry at the project root can import a feature through its explicit public file, for example `src/features/orders/public.ts`. Export the intended actions there. Keep implementation files inside their feature. This entry does not grant sibling features access to private operations.
 
 Select a nonempty package. The scan accepts up to 2,048 files, 256 KiB per source and 16 MiB of source in total. The checker reads direct `baseUrl` and `paths` from `tsconfig.json`, falling back to `jsconfig.json` if the TypeScript config is absent. Architecture-only mode rejects `extends`. Keep the alias settings local to the package.
 

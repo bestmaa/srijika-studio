@@ -149,6 +149,14 @@ jobs:
           export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
           pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts --maxWorkers=1 test/backend-rust-readiness.test.ts test/backend-rust-rollout.test.ts test/backend-go-readiness.test.ts test/backend-go-rollout.test.ts
 
+      - name: Build generated backend workspaces and verify custom adapters
+        env:
+          SRIJIKA_TEST_RUST: '1'
+          SRIJIKA_TEST_GO: '1'
+        run: |
+          export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
+          pnpm --filter @srijika/cli exec vitest run --config vitest.config.ts --maxWorkers=1 test/workspace-go.test.ts test/workspace-rust.test.ts
+
       - name: Verify Orders across PostgreSQL and generated apps
         env:
           SRIJIKA_RUN_BACKEND_REFERENCE: '1'

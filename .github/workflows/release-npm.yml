@@ -4,6 +4,17 @@ on:
   pull_request:
     paths:
       - '.github/workflows/release-npm.yml'
+      - 'LICENSE'
+      - 'crates/backend-identity/**'
+      - 'crates/backend-operations/**'
+      - 'crates/backend-storage/**'
+      - 'examples/go-http/**'
+      - 'examples/go-postgres/**'
+      - 'examples/node-http/**'
+      - 'examples/rust-postgres/**'
+      - 'packages/go-identity/**'
+      - 'packages/go-operations/**'
+      - 'packages/go-storage/**'
       - 'packages/cli/**'
       - 'packages/create-srijika/**'
       - 'packages/native/**'
