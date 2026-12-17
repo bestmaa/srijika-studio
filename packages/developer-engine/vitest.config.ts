@@ -7,8 +7,10 @@ export default defineConfig(({ mode }) => ({
   test: {
     environment: 'node',
     include:
-      mode === 'orders-compat'
-        ? ['test/compatibility/*.contract.ts', 'test/compatibility/*.test.ts']
-        : ['test/**/*.test.ts'],
+      mode === 'benchmarks'
+        ? ['test/benchmarks/run.contract.ts']
+        : mode === 'orders-compat'
+          ? ['test/compatibility/*.contract.ts', 'test/compatibility/*.test.ts']
+          : ['test/**/*.test.ts'],
   },
 }));

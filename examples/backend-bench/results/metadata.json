@@ -1,0 +1,137 @@
+{
+  "linux": "6.18.33.2-microsoft-standard-WSL2",
+  "arch": "x64",
+  "cpu": "AMD Ryzen 7 8700G w/ Radeon 780M Graphics",
+  "logicalCpus": 16,
+  "cpuset": "14,15",
+  "memoryBytes": 16300789760,
+  "node": "v22.23.4",
+  "rust": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+  "go": "go version go1.26.8 linux/amd64",
+  "settings": [
+    {
+      "name": "fsync",
+      "setting": "on",
+      "unit": null
+    },
+    {
+      "name": "full_page_writes",
+      "setting": "on",
+      "unit": null
+    },
+    {
+      "name": "max_connections",
+      "setting": "100",
+      "unit": null
+    },
+    {
+      "name": "server_version",
+      "setting": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "unit": null
+    },
+    {
+      "name": "shared_buffers",
+      "setting": "16384",
+      "unit": "8kB"
+    },
+    {
+      "name": "synchronous_commit",
+      "setting": "on",
+      "unit": null
+    },
+    {
+      "name": "track_activities",
+      "setting": "on",
+      "unit": null
+    },
+    {
+      "name": "wal_level",
+      "setting": "replica",
+      "unit": null
+    },
+    {
+      "name": "work_mem",
+      "setting": "4096",
+      "unit": "kB"
+    }
+  ],
+  "poolLimit": 8,
+  "plan": {
+    "order": [
+      ["typescript", "rust", "go"],
+      ["rust", "go", "typescript"],
+      ["go", "typescript", "rust"]
+    ],
+    "concurrency": [1, 4, 16],
+    "warmCycles": 32,
+    "cycles": 256,
+    "isolatedBatch": 256,
+    "batches": {
+      "json": 1,
+      "gateway": 2,
+      "queue": 16
+    }
+  },
+  "builds": {
+    "rust": "cargo build --release --locked",
+    "go": "CGO_ENABLED=0 go build -mod=readonly -trimpath -ldflags=\"-s -w\"",
+    "typescript": "--platform=node --target=node22 --bundle --format=esm"
+  },
+  "valid": true,
+  "cold": [
+    {
+      "target": "typescript",
+      "repeat": 1,
+      "startupMs": 342.320671999998,
+      "firstReadMs": 13.261622
+    },
+    {
+      "target": "rust",
+      "repeat": 1,
+      "startupMs": 20.061914000001707,
+      "firstReadMs": 1.878208
+    },
+    {
+      "target": "go",
+      "repeat": 1,
+      "startupMs": 12.835768999997526,
+      "firstReadMs": 1.887588
+    },
+    {
+      "target": "rust",
+      "repeat": 2,
+      "startupMs": 18.076420999997936,
+      "firstReadMs": 1.831525
+    },
+    {
+      "target": "go",
+      "repeat": 2,
+      "startupMs": 17.695458999995026,
+      "firstReadMs": 2.495863
+    },
+    {
+      "target": "typescript",
+      "repeat": 2,
+      "startupMs": 340.3027839999995,
+      "firstReadMs": 14.625203
+    },
+    {
+      "target": "go",
+      "repeat": 3,
+      "startupMs": 14.603991000003589,
+      "firstReadMs": 2.095701
+    },
+    {
+      "target": "typescript",
+      "repeat": 3,
+      "startupMs": 336.3282259999978,
+      "firstReadMs": 12.594534
+    },
+    {
+      "target": "rust",
+      "repeat": 3,
+      "startupMs": 22.10049799999979,
+      "firstReadMs": 2.139966
+    }
+  ]
+}

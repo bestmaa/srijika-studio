@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "gateways": {
+    "shipping": {
+      "mode": "http",
+      "operations": ["orders.quote"],
+      "input": { "grams": "integer" },
+      "output": { "cents": "integer" },
+      "timeoutMs": 3000,
+      "concurrency": 16
+    }
+  }
+}
