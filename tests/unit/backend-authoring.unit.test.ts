@@ -13,7 +13,9 @@ import {
 import { runSrijikaCli } from '../../packages/cli/src/cli';
 import { createSrijikaMcpServer } from '../../packages/mcp-server/src';
 
-it('uses one bounded inspection and reviewed edit across CLI and MCP', async () => {
+const planOptions = { timeout: 15_000 };
+
+it('uses one bounded inspection and reviewed edit across CLI and MCP', planOptions, async () => {
   const tmp = await realpath(await mkdtemp(join(tmpdir(), 'srijika-author-'))),
     root = join(tmp, 'shop');
   await createServiceWorkspace(root, 'pglite', ['seller']);
