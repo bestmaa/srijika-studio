@@ -43,6 +43,7 @@ Python is a future workspace target. The CLI can inspect [Python binding declara
 
 - **API only**. Omit `--apps` or use `--apps none`. The default `--auth custom` gives you an editable credential provider. Use the [public contract](BACKEND_PUBLIC_API.md) to connect a separate frontend.
 - **First owner**. Include `admin` in `--apps` to select `--auth builtin` by default. Use any starter or the custom TypeScript host. Native admin requires built-in accounts. TypeScript also allows `--apps admin --auth custom` for its [custom login example](BACKEND_ADMIN.md#choose-the-authentication-model).
+- **Static admin**. Select the starter with built-in accounts and [serve a static admin on the API port](BACKEND_STATIC_ADMIN.md). You can keep the hosted Next.js app in the same workspace.
 - **Other dashboards**. Choose unique names such as `--apps storefront,seller`. The name `api` is reserved. All starters, custom TypeScript and custom Go support these frontends. Custom Go excludes `admin`. Custom Rust and direct-only projects have no HTTP frontend.
 
 The two uses of `custom` are independent. For example, `--adapter starter --auth custom` keeps the supplied router while you change authentication.

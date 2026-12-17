@@ -278,6 +278,7 @@ export {
   verifyBackendRuntime,
 } from './backend/migrations.js';
 export { initializeBackend, isDatabaseDriver, openBackendDatabase } from './backend/database.js';
+export { staticAdminConfig } from './backend/static-admin.js';
 export { promoteLocalDatabase } from './backend/promote.js';
 export { createBackendHttpApp, serveBackend } from './backend/http.js';
 export { createBackendService } from './backend/service.js';

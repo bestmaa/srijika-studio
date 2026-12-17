@@ -13,6 +13,7 @@ const guides = [
   '/reference/backend_gateways/',
   '/reference/backend_native_gateways/',
   '/reference/backend_native_sqlite/',
+  '/reference/backend_static_admin/',
   '/reference/backend_selection/',
   'backend-setup',
   'typed-consumers',
