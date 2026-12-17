@@ -16,6 +16,19 @@ pnpm test:coverage
 
 V8 coverage is enforced for the reusable framework packages at 75% for lines, functions, and statements and 60% for branches. The React editor shell is intentionally measured by the Playwright, visual, and Axe browser gates because those browser executions are not represented in Vitest's V8 process. The report is written to `coverage/`.
 
+## Reproduce Windows project creation checks
+
+Windows CI runs one scaffold test file at a time and up to two CLI test files at a time. These suites create and rewrite complete projects. Limiting concurrent filesystem writes reduces contention while keeping the usual test deadlines.
+
+Run the same commands from the workspace root.
+
+```sh
+pnpm --filter @srijika/project-scaffold test --maxWorkers=1
+pnpm --filter @srijika/cli test --maxWorkers=2
+```
+
+If a write times out, inspect the first failure before diagnosing cleanup errors. Check whether the test still has pending writes. A permission error while creating a symbolic link is a separate setup problem. The full Windows suite needs a runner with symbolic link support.
+
 ## Repeat backend planning checks
 
 The reviewed backend edit and the Go and Rust generation tests create temporary projects, inspect the files, reject stale plans and verify the approved writes. On Windows these three cases have a 15-second deadline each. All other cases keep their existing deadlines.
