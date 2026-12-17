@@ -22,6 +22,8 @@ The scan includes package-root scripts and sources under `src/` with extensions 
 
 ## Use existing libraries and local packages
 
+A TypeScript or JavaScript configuration can search the entire source tree with `"paths": { "*": ["src/*"] }`. If that search finds no local source, the checker accepts Node built-ins and dependencies declared in the package manifest without installing them. A matching local file still goes through ownership checks. A missing named alias, a private target or a path outside the package still produces a diagnostic.
+
 In another package, `services/orders`, the following `package.json` declares two external libraries and two ways to reach a local public entry. Substitute your own dependency names and versions. Architecture checks do not require a framework allowlist.
 
 ```json
@@ -79,7 +81,7 @@ The JSON report identifies `mode` as `architecture-only`. Look in `files` for ea
 
 ## Know the limits
 
-The checker flags `require.resolve`, `module.require`, `import.meta.glob` and triple-slash path references as unsupported. Prefer literal module references and explicit type imports.
+Prefer direct calls such as `require('./routes.cjs')` or literal imports. Indirect loaders such as `const load = require`, `(require)(path)`, `module['require'](path)` and `createRequire` from `node:module` can hide the file owner. The checker reports these forms as `backend/unsupported`, along with `require.resolve`, `module.require`, `import.meta.glob` and triple-slash path references. It inspects syntax and cannot follow arbitrary application functions.
 
 Select a nonempty package. The scan accepts up to 2,048 files, 256 KiB per source and 16 MiB of source in total. The checker reads direct `baseUrl` and `paths` from `tsconfig.json`, falling back to `jsconfig.json` if the TypeScript config is absent. Architecture-only mode rejects `extends`. Keep the alias settings local to the package.
 
