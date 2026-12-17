@@ -127,7 +127,8 @@ export type Call = (
 ) => Promise<Reply>;
 function headers(token: string) {
   return {
-    ...(token && { authorization: 'Bearer ' + token }),
+    // Exercise mixed-case credentials on both HTTP and direct transports.
+    ...(token && { Authorization: 'Bearer ' + token }),
     'content-type': 'application/json',
   };
 }
