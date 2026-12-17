@@ -71,7 +71,7 @@ For an external provider, replace [`identify`](../examples/rust-postgres/src/sha
 
 Under `/api/_modules/auth/`, use `GET status` for setup state, `POST sign-in` with a JSON username and password, `GET me` for the signed-in user and `POST sign-out` with an empty JSON object to revoke the session.
 
-For trusted direct callers, start `"$bin" --direct --managed "$managed"`. Send one JSON request per line. On identity writes, include `"headers":{"content-type":"application/json"}` and a JSON object in `body`. Successful sign-in and sign-out replies include `headers["set-cookie"]`. Keep only the cookie name and value for the lowercase `cookie` request header on subsequent calls. Protect both streams from logging or capture.
+For trusted direct callers, start `"$bin" --direct --managed "$managed"`. Send one JSON request per line. Direct requests match header names case-insensitively and reject duplicate names with HTTP status 400. An invalid `Authorization` value cannot fall back to a session cookie for application operations. On identity writes, include `"headers":{"content-type":"application/json"}` and a JSON object in `body`. Successful sign-in and sign-out replies include `headers["set-cookie"]`. Keep only the cookie name and value for the lowercase `cookie` request header on subsequent calls. Protect both streams from logging or capture.
 
 The API issues an eight-hour `sj_session` cookie with `HttpOnly`, `Secure` and `SameSite=Strict`. Next uses its own `srijika-admin-user` cookie scoped to the panel. Serve public traffic over HTTPS. Keep `SRIJIKA_LOCAL_HTTP` unset. If the public origin differs from the internal listener, set `SRIJIKA_ORIGIN` on the API to the exact trusted origin. A mismatched browser origin on an identity write returns 403.
 
