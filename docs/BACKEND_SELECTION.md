@@ -13,7 +13,7 @@ work="$(mktemp -d)"
 node "$cli" backend workspace options
 ```
 
-For a machine-readable list, add `--json` to `workspace options`. For guided setup, run `node "$cli" backend workspace create "$work/guided" --interactive`. Enter the language and mode first. The remaining questions depend on those choices. For scripts, select options explicitly or [replay a configuration](#repeat-a-configuration). Use a new destination each time. Invalid combinations fail before creating a project. An existing destination stays intact. For example, `--target go --database sqlite` fails. Select PostgreSQL or use TypeScript for SQLite.
+For a machine-readable list, add `--json` to `workspace options`. For guided setup, run `node "$cli" backend workspace create "$work/guided" --interactive`. Enter the language and mode first. The remaining questions depend on those choices. For scripts, select options explicitly or [replay a configuration](#repeat-a-configuration). Use a new destination each time. Invalid combinations fail before creating a project. An existing destination stays intact. For example, `--target go --database pglite` fails. Choose `sqlite` to work locally with Go or Rust.
 
 With no selection flags, `backend workspace create shop` keeps the TypeScript, Hono and managed defaults. It prompts for the database in a terminal and defaults to local PGlite. For the [original workflow](BACKEND_WORKSPACE.md) with a database selected in advance, run the following command.
 
@@ -36,10 +36,10 @@ Use this table for `managed` and `hybrid`. Omitting `--adapter` selects `starter
 | `--target`   | `--adapter starter` | `--adapter custom`                                                  | `--adapter none`                      | `--database`                     |
 | ------------ | ------------------- | ------------------------------------------------------------------- | ------------------------------------- | -------------------------------- |
 | `typescript` | Hono                | Node HTTP in `apps/api/src/host/server.ts`                          | `openService` in `apps/api/direct.ts` | `pglite`, `sqlite` or `postgres` |
-| `rust`       | Axum and Tokio      | Router function in `apps/api/src/router.rs`, no listener            | `--direct`                            | `postgres`                       |
-| `go`         | `net/http`          | Editable `net/http` registration in `apps/api/cmd/orders/router.go` | `--direct`                            | `postgres`                       |
+| `rust`       | Axum and Tokio      | Router function in `apps/api/src/router.rs`, no listener            | `--direct`                            | `postgres` or `sqlite`           |
+| `go`         | `net/http`          | Editable `net/http` registration in `apps/api/cmd/orders/router.go` | `--direct`                            | `postgres` or `sqlite`           |
 
-Python is a future workspace target. The CLI can inspect [Python binding declarations](BACKEND_BINDINGS.md) separately. Native PostgreSQL workspaces include generated code and local support packages. The compiled API runs without Node.js. The CLI and Next.js apps still use Node.js.
+Python is a future workspace target. The CLI can inspect [Python binding declarations](BACKEND_BINDINGS.md) separately. Rust and Go default to PostgreSQL. Choose [SQLite for local development](BACKEND_NATIVE_SQLITE.md) to start without a server and transfer the data later. Add `--dry-run` to `backend workspace create` to review the selected driver and proposed migration before creating a managed or hybrid workspace. Native workspaces include generated code and local support packages. The compiled API runs without Node.js. The CLI and Next.js apps still use Node.js.
 
 - **API only**. Omit `--apps` or use `--apps none`. The default `--auth custom` gives you an editable credential provider. Use the [public contract](BACKEND_PUBLIC_API.md) to connect a separate frontend.
 - **First owner**. Include `admin` in `--apps` to select `--auth builtin` by default. Use any starter or the custom TypeScript host. Native admin requires built-in accounts. TypeScript also allows `--apps admin --auth custom` for its [custom login example](BACKEND_ADMIN.md#choose-the-authentication-model).

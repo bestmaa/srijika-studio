@@ -1,5 +1,6 @@
 import { rename, writeFile, unlink } from 'node:fs/promises';
-import { randomBytes, randomUUID } from 'node:crypto';
+import type { BackendTarget } from './binding-plan.js';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import {
   configFile,
@@ -37,12 +38,56 @@ async function verifyRuntimeTarget(migration: SqlConnection, runtimeUrl: string)
   }
 }
 
-export async function promoteLocalDatabase(root: string, destinationUrl?: string) {
+interface PromotionOptions {
+  target?: BackendTarget;
+  dryRun?: boolean;
+  review?: string;
+}
+
+async function promotionId(
+  remote: SqlConnection,
+  url: string,
+  runtimeUrl: string,
+  target: BackendTarget,
+  migrations: Migration[],
+  source: string,
+) {
+  const database = await remote.query(
+    'SELECT current_database() AS name, oid::text AS id FROM pg_database WHERE datname=current_database()',
+  );
+  const history = migrations.map((m) => [m.id, m.checksum, m.sqlite?.checksum]);
+  return createHash('sha256')
+    .update(
+      JSON.stringify([
+        'sqlite-postgres-v1',
+        target,
+        database.rows,
+        url,
+        runtimeUrl,
+        history,
+        source,
+      ]),
+    )
+    .digest('hex');
+}
+
+export async function promoteLocalDatabase(
+  root: string,
+  destinationUrl?: string,
+  options: PromotionOptions = {},
+) {
+  const { target = 'typescript', dryRun = false, review } = options;
+  if (target === 'python') throw new Error('Choose typescript, rust or go for promotion.');
+  if (dryRun && review !== undefined) throw new Error('Choose --dry-run or --review separately.');
+  if (target !== 'typescript' && !dryRun && !review)
+    throw new Error('Preview the transfer with --dry-run and apply with --review <reviewId>.');
+  const driver = await databaseDriver(root);
+  if (driver !== 'sqlite' && (target !== 'typescript' || dryRun || review !== undefined))
+    throw new Error('Reviewed transfers require a SQLite source.');
   const runtimeUrl = process.env['DATABASE_URL'] || destinationUrl;
   if (!runtimeUrl)
     throw new Error('Set DATABASE_URL for the runtime before transferring local data.');
   const url = destinationUrl || process.env['MIGRATION_DATABASE_URL'] || runtimeUrl;
-  const driver = await databaseDriver(root);
   if (driver === 'postgres')
     throw new Error('Select a local PGlite or SQLite project to transfer.');
   const fs = await SrijikaProjectFileSystem.open(root);
@@ -52,7 +97,7 @@ export async function promoteLocalDatabase(root: string, destinationUrl?: string
   const expected = migrations.map(({ id, checksum }) => ({ id, checksum }));
   const source =
     driver === 'sqlite'
-      ? await openSqlitePromotionSource(root, migrations)
+      ? await openSqlitePromotionSource(root, migrations, target)
       : await openPglitePromotionSource(root, expected);
   try {
     const remote = await openServerDatabase(url);
@@ -69,6 +114,29 @@ export async function promoteLocalDatabase(root: string, destinationUrl?: string
         throw new Error(
           'The destination already contains managed schemas. Choose a clean database.',
         );
+      if (source.fingerprint && (dryRun || review !== undefined)) {
+        const reviewId = await promotionId(
+          remote,
+          url,
+          runtimeUrl,
+          target,
+          migrations,
+          await source.fingerprint(),
+        );
+        if (dryRun) {
+          await remote.query('ROLLBACK');
+          return {
+            driver: 'sqlite',
+            destination: 'postgres',
+            target,
+            rows: Object.fromEntries(source.counts),
+            migrations: expected.length,
+            reviewId,
+          };
+        }
+        if (review !== reviewId)
+          throw new Error('Transfer review is stale. Repeat --dry-run and review the changes.');
+      }
       await source.restore(remote);
       const restored = (await remote.query<HistoryRow>(historySql)).rows;
       if (JSON.stringify(restored) !== JSON.stringify(expected))
@@ -127,6 +195,7 @@ async function openPglitePromotionSource(
     });
     return {
       counts,
+      fingerprint: undefined,
       async restore(remote: SqlConnection) {
         await remote.script(await dump.text());
       },
@@ -146,7 +215,10 @@ function transferError(e: unknown, committed: boolean): Error {
         configFile +
         '.',
     );
-  if (e instanceof Error && /^(The destination|Restored |The database selection)/u.test(e.message))
+  if (
+    e instanceof Error &&
+    /^(The destination|Restored |Transfer review |The database selection)/u.test(e.message)
+  )
     return e;
   return new Error(
     'PostgreSQL could not complete the transfer. Check destination privileges and version compatibility.',

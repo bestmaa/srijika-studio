@@ -7,6 +7,8 @@ description: Create an API, set up the first owner, grant roles access by method
 
 This guide uses the default TypeScript and Hono backend. With a source build you can also [choose Rust, Go, a custom router or architecture checks alone](/reference/backend_selection/).
 
+Rust and Go default to PostgreSQL. To work without a database server, [preview a native SQLite project and transfer it later](/reference/backend_native_sqlite/). PGlite is available with TypeScript.
+
 Use PostgreSQL from day one if you have a server or hosted database, or if several API processes need to share records. Choose PGlite for embedded PostgreSQL or SQLite if your project needs a local SQLite file. All three run the same resource declarations.
 
 - [Start a new project directly on PostgreSQL](#start-directly-on-postgresql)

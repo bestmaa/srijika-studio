@@ -21,7 +21,7 @@ pub(super) fn timestamp(value: &str) -> Result<DateTime<Utc>, Fault> {
     if value.as_bytes().get(10) != Some(&b'T') || !supported(time) {
         return Err(Fault::Invalid);
     }
-    DateTime::from_timestamp_millis(time.timestamp_millis()).ok_or(Fault::Invalid)
+    DateTime::from_timestamp_micros(time.timestamp_micros()).ok_or(Fault::Invalid)
 }
 
 pub(super) fn format(time: DateTime<Utc>) -> Result<String, DriverError> {

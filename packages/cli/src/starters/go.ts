@@ -61,6 +61,7 @@ func (o Order) Summary() string {
 function runtime(config: WorkspaceChoice, assets: Assets) {
   const files: Record<string, string> = {};
   const modules = ['go-operations', 'go-storage'];
+  if (config.database === 'sqlite') modules.push('go-sqlite');
   if (config.auth === 'builtin') modules.push('go-identity');
   if (config.adapter !== 'none') modules.push('go-http');
   for (const name of modules) {
@@ -110,6 +111,37 @@ function host(config: WorkspaceChoice, assets: Assets) {
     else files['router.go'] = router(config.adapter === 'custom');
   }
   for (const file of common) files[file + '.go'] = asset(assets, example + command + file + '.go');
+  if (config.database === 'sqlite') {
+    files['run.go'] = files['run.go']!.replace(/import \([^)]*\)\r?\n\r?\n/u, '').replace(
+      'postgres.FromEnv(context.Background(), postgres.Settings{})',
+      builtin ? 'openDatabase(cfg.root)' : 'openDatabase("")',
+    );
+    files['local.go'] = `package main
+
+import (
+	"context"
+	"os"
+
+	"github.com/bestmaa/srijika-studio/packages/go-sqlite"
+	"github.com/bestmaa/srijika-studio/packages/go-storage"
+	"github.com/bestmaa/srijika-studio/packages/go-storage/postgres"
+)
+
+func openDatabase(root string) (storage.Database, error) {
+	if root == "" {
+		root = databaseRoot()
+	}
+	return sqlite.Open(context.Background(), root, postgres.Settings{})
+}
+
+func databaseRoot() string {
+	if _, err := os.Lstat("srijika.database.json"); os.IsNotExist(err) {
+		return "apps/api"
+	}
+	return "."
+}
+`;
+  }
   return Object.fromEntries(
     Object.entries(files).map(([file, body]) => [app + command + file, body]),
   );

@@ -1,4 +1,4 @@
-use super::roundtrip::round_trip;
+use super::{roundtrip::round_trip, scalars::timestamp};
 use crate::Param;
 use serde_json::json;
 use tokio_postgres::types::Type;
@@ -18,7 +18,9 @@ fn scalars_retain_wire_values() {
 
 #[test]
 fn negative_bigints_and_pre_epoch_times_keep_their_sign() {
-    let start = Param::Timestamp("1969-12-31T23:59:59.999999Z".into());
+    let text = "1969-12-31T23:59:59.999999Z";
+    assert_eq!(timestamp(text).unwrap().timestamp_micros(), -1);
+    let start = Param::Timestamp(text.into());
     assert_eq!(
         round_trip(start, Type::TIMESTAMPTZ),
         "1969-12-31T23:59:59.999Z"

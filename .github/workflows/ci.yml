@@ -155,7 +155,19 @@ jobs:
           SRIJIKA_TEST_GO: '1'
         run: |
           export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
-          pnpm --filter @srijika/cli exec vitest run --config vitest.config.ts --maxWorkers=1 test/workspace-go.test.ts test/workspace-rust.test.ts
+          pnpm --filter @srijika/cli exec vitest run --config vitest.config.ts --maxWorkers=1 test/workspace-go.test.ts test/workspace-rust.test.ts test/workspace-sqlite.test.ts
+
+      - name: Check local SQLite adapters and migration history
+        run: |
+          cargo test --locked --manifest-path crates/backend-sqlite/Cargo.toml
+          cargo clippy --locked --all-targets --manifest-path crates/backend-sqlite/Cargo.toml -- -D warnings
+          work=$(mktemp -d)
+          root="$PWD"
+          (cd "$work" && go work init "$root/packages/go-sqlite" "$root/packages/go-storage")
+          export GOWORK="$work/go.work"
+          go vet -mod=readonly ./packages/go-sqlite/...
+          go test -mod=readonly -race ./packages/go-sqlite/...
+          CGO_ENABLED=0 go test -mod=readonly ./packages/go-sqlite/...
 
       - name: Exercise native and HTTP gateways across all three backends
         env:

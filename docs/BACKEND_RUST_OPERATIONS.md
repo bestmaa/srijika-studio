@@ -2,6 +2,8 @@
 
 The [Orders application](../examples/rust-postgres/Cargo.toml) runs the same authorized operations over loopback HTTP and through direct calls. The CLI generates Rust bindings and typed models at build time. The release binary needs PostgreSQL and runs without Node.js.
 
+To run a local workspace without a PostgreSQL server, choose [SQLite during workspace setup](BACKEND_NATIVE_SQLITE.md). The example below uses PostgreSQL.
+
 This walkthrough uses bearer tokens. For browser setup and managed login, see [Rust identity](BACKEND_RUST_IDENTITY.md). Use [Team access](BACKEND_RUST_PERMISSIONS.md) to grant routes, control the panel and restrict individual accounts.
 
 The sample calculates shipping locally. To call a compiled worker or an HTTP service through a typed action, see [Rust and Go gateways](BACKEND_NATIVE_GATEWAYS.md).

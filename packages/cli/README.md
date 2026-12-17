@@ -16,6 +16,8 @@ In a source build, use `srijika backend check [directory] --architecture-only --
 
 In a source build, run `srijika backend workspace options` to see supported combinations or `srijika backend workspace create shop --interactive` to select them. See [languages, modes, adapters and configuration replay](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_SELECTION.md). TypeScript and Hono remain the default.
 
+Rust and Go default to PostgreSQL. Use `srijika backend workspace create shop --target go --database sqlite --dry-run` to preview local setup. Substitute `rust` for Go. See [native SQLite builds and reviewed transfer to PostgreSQL](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_NATIVE_SQLITE.md).
+
 ## Create an API
 
 ```sh

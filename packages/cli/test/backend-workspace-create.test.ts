@@ -156,8 +156,9 @@ it('replays a complete selection byte for byte without copying local edits', asy
 it('rejects conflicts before writing and leaves existing projects intact', async () => {
   const path = join(root, 'untouched');
   for (const args of [
-    ['--target', 'go', '--database', 'sqlite'],
+    ['--target', 'go', '--database', 'pglite'],
     ['--target', 'rust', '--database', 'pglite'],
+    ['--mode', 'architecture-only', '--database', 'sqlite'],
     ['--adapter', 'none', '--apps', 'admin'],
     ['--target', 'rust', '--adapter', 'custom', '--apps', 'shop'],
     ['--target', 'go', '--apps', 'admin', '--auth', 'custom'],

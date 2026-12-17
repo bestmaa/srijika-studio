@@ -116,15 +116,15 @@ Usage:
   srijika backend impact [directory] [--target language] --node id [--direction upstream|downstream]
   srijika backend <plan|apply> [directory] --resource id --operation name --enabled true|false [--policy name] [--plan-id id]
   srijika backend workspace options [--json]
-  srijika backend workspace create <directory> [--interactive | --config srijika.backend.json]
-  srijika backend workspace create <directory> [--target typescript|rust|go] [--mode managed|hybrid|architecture-only] [--adapter starter|custom|none] [--apps admin,storefront,seller] [--auth builtin|custom] [--database pglite|postgres|sqlite]
+  srijika backend workspace create <directory> [--dry-run] [--interactive | --config srijika.backend.json]
+  srijika backend workspace create <directory> [--dry-run] [--target typescript|rust|go] [--mode managed|hybrid|architecture-only] [--adapter starter|custom|none] [--apps admin,storefront,seller] [--auth builtin|custom] [--database pglite|postgres|sqlite]
   srijika backend workspace add <directory> --app <name>
   srijika backend export [directory] [--previous contract.json] [--react] [--target typescript|rust|go|python] [--json]
   srijika backend setup [directory] [--apply <plan-id>|--verify] [--json]
   srijika backend owner <create|recover> [directory] --username <name>  (password from stdin)
   srijika backend serve [directory] [--port 3000]
   srijika backend init [directory] [--database pglite|postgres|sqlite]
-  srijika backend promote [directory]
+  srijika backend promote [directory] [--target typescript|rust|go] [--dry-run | --review <reviewId>]
   srijika backend check [directory] [--architecture-only] [--target typescript|rust|go] [--json]
   srijika backend generate [directory] [--generator typescript|rust|rust-postgres|go|go-postgres] [--target typescript|rust|go|python] [--dry-run | --apply <planId>] [--json]
   srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]
@@ -1466,10 +1466,24 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       }
       if (parsed.positionals[0] === 'init' || parsed.positionals[0] === 'promote') {
         const [operation, root = process.cwd()] = parsed.positionals;
-        assertKnownOptions(parsed, operation === 'init' ? ['database', 'json'] : ['json']);
+        assertKnownOptions(
+          parsed,
+          operation === 'init' ? ['database', 'json'] : ['target', 'dry-run', 'review', 'json'],
+        );
         if (parsed.positionals.length > 2) throw new Error('Expected one API directory.');
         if (operation === 'promote') {
-          console.log(JSON.stringify(await promoteLocalDatabase(root)));
+          const target = backendTarget(stringOption(parsed, 'target'));
+          const review = stringOption(parsed, 'review');
+          const dryRun = booleanOption(parsed, 'dry-run');
+          console.log(
+            JSON.stringify(
+              await promoteLocalDatabase(root, undefined, {
+                target,
+                dryRun,
+                ...(review !== undefined && { review }),
+              }),
+            ),
+          );
           return 0;
         }
         const driver = await selectDatabase(parsed);

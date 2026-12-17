@@ -2,7 +2,9 @@
 
 PGlite runs embedded PostgreSQL in the API process and persists data in a project directory. Start here if you have Node.js and no database server. Choose PostgreSQL if your team already shares a database or your deployment needs multiple server processes. SQLite is also available when development requires a persistent SQLite file. The three drivers use the same resource declarations.
 
-The examples below create an API-only workspace with sample token bindings. To add browser-based sign-in, append `--apps admin` to the **workspace create** command. Review the extra account, role and activity tables in the migration. After applying it, use [first-owner setup](BACKEND_ADMIN.md) instead of the sample token instructions.
+For Rust or Go, follow [native SQLite setup and reviewed PostgreSQL transfer](BACKEND_NATIVE_SQLITE.md). The native targets default to PostgreSQL. PGlite is available with TypeScript.
+
+The TypeScript examples below create an API-only workspace with sample token bindings. To add browser-based sign-in, append `--apps admin` to the **workspace create** command. Review the extra account, role and activity tables in the migration. After applying it, use [first-owner setup](BACKEND_ADMIN.md) instead of the sample token instructions.
 
 ## Start locally with SQLite
 
@@ -96,6 +98,8 @@ Local storage lives under `shop/apps/api/.srijika/local-db/data`. The enclosing 
 For an existing empty API directory, use `npx @srijika/cli backend init apps/api --database postgres` or the local choices `--database sqlite` and `--database pglite`, then add the [Orders declaration](BACKEND_COMPILER.md). Setup creates `src/features` and `srijika.database.json`. Omitting the flag prompts in an interactive terminal and defaults to PGlite in a noninteractive invocation. An existing API without a selection file keeps the original PostgreSQL migration behavior.
 
 ## Move a populated SQLite project to PostgreSQL
+
+These commands use the TypeScript target. For Go or Rust, [preview the transfer with the matching target](BACKEND_NATIVE_SQLITE.md#review-and-transfer) and apply the reviewed ID.
 
 1. Stop the API and any other local writers. Back up `.srijika/local-db/data.sqlite` and keep the original `sqlite` selection. Run `backend migrate plan`, review the paired scripts, then run `backend migrate apply` and `backend migrate inspect` against the original API directory. Confirm `pending` is empty.
 2. Provision a PostgreSQL database with neither managed schema, `srijika_data` and `srijika_meta`. The transfer uses `up.sql` to create the PostgreSQL schema and migration history. Set both URLs as above when you use separate roles.

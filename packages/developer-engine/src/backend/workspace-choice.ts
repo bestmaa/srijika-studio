@@ -36,7 +36,7 @@ function supported(
       ? (['none'] as const)
       : target === 'typescript'
         ? (['pglite', 'postgres', 'sqlite'] as const)
-        : (['postgres'] as const),
+        : (['postgres', 'sqlite'] as const),
     auth: standalone
       ? (['none'] as const)
       : admin
