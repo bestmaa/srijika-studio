@@ -23,6 +23,22 @@ type Route struct {
 	Input                                             map[string]Field
 }
 
+// Operation exposes the declared permission key without exporting mutable routing state.
+type Operation struct {
+	Method, Path, Resource, Operation, Policy string
+}
+
+func Operations() []Operation {
+	result := make([]Operation, len(routes))
+	for i, r := range routes {
+		result[i] = Operation{
+			Method: r.Method, Path: r.Path, Resource: r.Resource,
+			Operation: r.Operation, Policy: r.Policy,
+		}
+	}
+	return result
+}
+
 type Service struct{ repository Repository }
 
 func New(repository Repository) *Service {
@@ -75,7 +91,11 @@ func (s *Service) Dispatch(ctx context.Context, req model.Request) (reply model.
 	if err != nil {
 		return failure(err)
 	}
-	call := model.Call{Resource: route.Resource, Operation: route.Operation, ID: id, Principal: principal, Input: req.Body}
+	call := model.Call{
+		Method: route.Method, Path: route.Path, Policy: route.Policy,
+		Resource: route.Resource, Operation: route.Operation, ID: id,
+		Principal: principal, Input: req.Body,
+	}
 	permit := allowed(ctx, route.Policy, call)
 	if err := ctx.Err(); err != nil {
 		return failure(err)

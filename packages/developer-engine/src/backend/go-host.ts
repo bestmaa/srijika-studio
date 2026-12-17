@@ -17,6 +17,7 @@ type Reply struct {
 }
 
 type Call struct {
+	Method, Path, Policy               string
 	Resource, Operation, ID, Principal string
 	Input                              json.RawMessage
 }
