@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { orderedResources, type BackendField, type BackendResource } from './model.js';
 
 export type Column = Pick<BackendField, 'type' | 'primary' | 'required' | 'unique' | 'references'>;
@@ -62,11 +63,25 @@ function definition(name: string, field: Column) {
   );
 }
 
+// A primary key already implies NOT NULL. Keep the original snapshots intact for checksums.
+function effectiveSchema(schema: DatabaseSchema): DatabaseSchema {
+  return Object.fromEntries(
+    Object.entries(schema).map(([name, fields]) => {
+      const id = fields['id'];
+      return [name, id?.primary ? { ...fields, id: { ...id, required: true } } : fields] as const;
+    }),
+  );
+}
+
+export function sameDatabaseSchema(previous: DatabaseSchema, next: DatabaseSchema) {
+  return isDeepStrictEqual(effectiveSchema(previous), effectiveSchema(next));
+}
+
 export function planDatabase(previous: DatabaseSchema, next: DatabaseSchema, rename?: string) {
-  const before = structuredClone(previous);
   const sql: string[] = [];
   const warnings: string[] = [];
-  if (JSON.stringify(previous) === JSON.stringify(next) && !rename) return { sql, warnings };
+  if (!rename && sameDatabaseSchema(previous, next)) return { sql, warnings };
+  const before = structuredClone(previous);
   // Drop references before changing a target column or its unique constraint.
   for (const [name, fields] of Object.entries(before))
     for (const [key, field] of Object.entries(fields)) {
