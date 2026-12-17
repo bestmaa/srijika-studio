@@ -7,7 +7,7 @@ import (
 )
 
 func (l *Local) Principal(ctx context.Context, req operations.Request) (*User, error) {
-	if err := l.CheckOrigin(req); err != nil {
+	if err := l.prepareSession(&req); err != nil {
 		return nil, err
 	}
 	if token(req) == "" {
