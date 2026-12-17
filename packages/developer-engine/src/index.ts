@@ -234,6 +234,16 @@ export type {
   ImportTarget,
   SourceFacts,
 } from './backend/analyzer.js';
+export {
+  planBackendGeneration,
+  applyBackendGeneration,
+  typescriptGenerator,
+  type GenerationManifest,
+  type GenerationPlan,
+  type GenerationChange,
+  type BackendGenerator,
+  type GeneratedBackendFile,
+} from './backend/generation.js';
 export { inspectBackendArchitecture } from './backend/architecture-only.js';
 export { analyzeBackendSources } from './backend/ownership.js';
 export {

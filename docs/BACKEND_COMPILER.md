@@ -6,6 +6,8 @@ Run `pnpm cli:build`, then `pnpm srijika backend check /path/to/api --json` from
 
 For a generator that needs portable JSON, see the [backend intermediate representation](BACKEND_IR.md). Existing consumers of `backend check --json` can keep their current reader.
 
+Use [backend generation](BACKEND_GENERATION.md) to preview server files, inspect their source references and apply a reviewed plan.
+
 Save this example at `src/features/orders/orders.resource.ts`.
 
 ```ts
