@@ -4,6 +4,7 @@ import { pythonContracts } from './python-contracts.js';
 import { pythonModel } from './python-model.js';
 import { pythonBindings } from './python-bindings.js';
 import { pythonAdapterFiles } from './python-adapter.js';
+import { pythonAsgiFiles } from './python-asgi.js';
 import { pythonRuntimeFiles } from './python-runtime.js';
 
 const metadata = `[build-system]
@@ -58,6 +59,7 @@ export const pythonGenerator: BackendGenerator = {
     const files = {
       ...pythonRuntimeFiles,
       ...pythonAdapterFiles,
+      ...pythonAsgiFiles,
       '__init__.py': init(digest ?? hash(encode(openApi(publicContract(ir))))),
       'contracts.py': pythonContracts(ir),
       'model.py': pythonModel(ir),

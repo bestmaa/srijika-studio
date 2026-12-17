@@ -13,6 +13,8 @@ Read the [adapter guide](BACKEND_PYTHON_ADAPTERS.md) to connect your own host, p
 | Run direct calls          | Python 3.11 or newer, the generated package and your own modules                       |
 | Check types               | A [compatible strict checker](BACKEND_PYTHON_TYPES.md) in your development environment |
 
+For asynchronous HTTP servers, follow the [ASGI guide](BACKEND_PYTHON_ASGI.md). It covers the standalone application and mounting it in an existing framework.
+
 ## Run Orders locally
 
 Start at the repository root in Bash. Use a disposable copy. The demo accepts a fixed bearer token and keeps all records in process memory. Restarting the example discards the rows. Use real authentication and persistent storage before deployment.
