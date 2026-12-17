@@ -22,6 +22,7 @@ const apply = preview.extend({ planId: digest });
 
 const reasons = new Set([
   'Architecture-only projects are read-only.',
+  'Edit the native resource declaration manually and run backend ir --target python.',
   'Stale graph revision.',
   'Stale change plan. Review the current declaration.',
   'The selected backend changed. Reopen the API before editing.',
