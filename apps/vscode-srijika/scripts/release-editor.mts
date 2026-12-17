@@ -1,7 +1,19 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cp, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
+import {
+  cp,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  realpath,
+  rename,
+  rm,
+  lstat,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,7 +64,28 @@ async function editorRoot() {
   );
   assert.equal(sha(data), editorHash, 'Verify the VS Code distribution before extraction');
   execFileSync('tar', ['-xzf', '-', '-C', scratch], { input: data });
-  return join(scratch, 'VSCode-linux-x64');
+  const editor = join(scratch, 'VSCode-linux-x64');
+  if (
+    process.env['GITHUB_ACTIONS'] === 'true' &&
+    process.env['RUNNER_ENVIRONMENT'] === 'github-hosted'
+  ) {
+    await linkRunnerSandbox(editor);
+  }
+  return editor;
+}
+
+async function linkRunnerSandbox(editor: string) {
+  // The downloaded archive belongs to the runner account. Chromium needs a trusted helper.
+  const helper = '/opt/google/chrome/chrome-sandbox';
+  assert.equal(await realpath(helper), helper);
+  const file = await lstat(helper);
+  assert(
+    file.isFile() && file.uid === 0 && (file.mode & 0o7777) === 0o4755,
+    'Unexpected sandbox helper',
+  );
+  const bundled = join(editor, 'chrome-sandbox');
+  await rename(bundled, bundled + '.original');
+  await symlink(helper, bundled);
 }
 
 async function publisherTool() {

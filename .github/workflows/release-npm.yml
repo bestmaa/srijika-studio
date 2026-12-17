@@ -195,6 +195,14 @@ jobs:
         id: manifest
         run: echo "sha256=$(sha256sum release-bundles/npm/artifacts.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
+      - name: Exercise the installed extension in an isolated editor
+        id: editor
+        run: |
+          pnpm --filter srijika-language-support test
+          pnpm release:editor candidate "$RUNNER_TEMP/editor" "$VERSION"
+          digest=$(node -p "require(process.env.RUNNER_TEMP + '/editor/candidate.json').payloadChecksum")
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
       - name: Run compatibility, permission, graph and migration tests
         env:
           SRIJIKA_TEST_GO: '1'
@@ -210,14 +218,6 @@ jobs:
         run: |
           pnpm release:consumer images
           pnpm release:consumer candidate
-
-      - name: Exercise the installed extension in an isolated editor
-        id: editor
-        run: |
-          pnpm --filter srijika-language-support test
-          pnpm release:editor candidate "$RUNNER_TEMP/editor" "$VERSION"
-          digest=$(node -p "require(process.env.RUNNER_TEMP + '/editor/candidate.json').payloadChecksum")
-          echo "digest=$digest" >> "$GITHUB_OUTPUT"
 
   publish:
     name: Publish to npm
