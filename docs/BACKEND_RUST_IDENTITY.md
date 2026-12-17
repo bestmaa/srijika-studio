@@ -61,11 +61,11 @@ Use one Unix host during initial setup. Its service account must own the writabl
 
 | Mode                                            | Behavior                                                                                                                                                               |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--port 3000 --managed "$managed"`              | Enable local identity routes. Application operations first consult the configured provider and can fall back to a managed session.                                     |
+| `--port 3000 --managed "$managed"`              | Enable local identity routes. Application operations use the configured provider for requests with an `Authorization` header.                                          |
 | Managed with `SRIJIKA_ADMIN_ENABLED=false`      | Disable the admin and first-owner setup. Existing accounts can still use the sign-in API. Disable the Next panel separately with the same setting or leave it stopped. |
 | `--port 3000` or `--direct` without `--managed` | Local auth endpoints are absent. The sample uses its bearer provider. A managed cookie alone grants no access.                                                         |
 
-For an external provider, replace [`identify`](../examples/rust-postgres/src/shared/access/mod.rs) or update its [binding](../examples/rust-postgres/srijika.bindings.json) and regenerate. Verify credentials in trusted code. Return an actor recognized by your own policies, and reject invalid credentials. The [provider](../examples/rust-postgres/src/app/provider.rs) tries a managed cookie only if the first provider returns `Value::Null` and local identity is enabled. Omit `--managed` to keep login entirely external.
+For an external provider, replace [`identify`](../examples/rust-postgres/src/shared/access/mod.rs) or update its [binding](../examples/rust-postgres/srijika.bindings.json) and regenerate. Verify credentials in trusted code. Return an actor recognized by your own policies, and reject invalid credentials. The [provider](../examples/rust-postgres/src/app/provider.rs) uses a managed cookie for application operations when local identity is enabled, the request omits `Authorization` and the configured provider returns `Value::Null`. Omit `--managed` to keep login entirely external.
 
 ## Sessions and recovery
 
