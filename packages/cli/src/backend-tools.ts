@@ -1,6 +1,8 @@
 import { isAbsolute } from 'node:path';
 import {
   applyBackendEdit,
+  architectureImpact,
+  queryImpact,
   backendTarget,
   planBackendEdit,
   queryBackend,
@@ -21,6 +23,7 @@ export async function runBackendTools(parsed: ParsedArguments) {
     assertKnownOptions(parsed, [
       'node',
       'search',
+      'architecture-only',
       'target',
       'direction',
       'revision',
@@ -32,20 +35,22 @@ export async function runBackendTools(parsed: ParsedArguments) {
     if (direction !== 'upstream' && direction !== 'downstream')
       throw new Error('Choose upstream or downstream.');
     if (mode === 'impact' && !get('node')) throw new Error('Provide --node <id>.');
-    console.log(
-      JSON.stringify(
-        await queryBackend(root, get('node'), {
-          ...(get('target') && { target: backendTarget(get('target')) }),
-          direction,
-          limit: Number(get('limit') ?? 20),
-          offset: Number(get('offset') ?? 0),
-          ...(get('search') && { search: get('search')! }),
-          ...(get('revision') && { revision: get('revision')! }),
-        }),
-        null,
-        2,
-      ),
-    );
+    const options = {
+      ...(get('target') && { target: backendTarget(get('target')) }),
+      direction,
+      limit: Number(get('limit') ?? 20),
+      offset: Number(get('offset') ?? 0),
+      ...(get('search') && { search: get('search')! }),
+      ...(get('revision') && { revision: get('revision')! }),
+    } as const;
+    const result = booleanOption(parsed, 'architecture-only')
+      ? queryImpact(
+          (await architectureImpact(root, options.target ?? 'typescript')).graph,
+          get('node'),
+          options,
+        )
+      : await queryBackend(root, get('node'), options);
+    console.log(JSON.stringify(result, null, 2));
     return 0;
   }
   assertKnownOptions(parsed, [

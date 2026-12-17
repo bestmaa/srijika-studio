@@ -99,8 +99,31 @@ export function pythonStarter(c: WorkspaceChoice, assets: Readonly<Record<string
   save('src/shared/access/access.py', asset('access.py'));
   save('srijika.bindings.json', bindings(hybrid));
   let main = asset(builtin ? 'identity.py' : 'main.py');
-  if (admin)
-    main = main.replace('admin=False', 'admin=os.getenv("SRIJIKA_ADMIN_ENABLED") != "false"');
+  if (builtin && admin) {
+    const operations = [
+      'list',
+      'read',
+      'create',
+      'update',
+      'delete',
+      ...(hybrid ? ['cancel'] : []),
+    ];
+    const screens = c.apps
+      .map((name) => {
+        const clients = (name === 'admin' ? operations : ['list']).map((op) =>
+          JSON.stringify('orders/client/' + op),
+        );
+        return JSON.stringify(name) + ': (' + clients.join(', ') + ',)';
+      })
+      .join(', ');
+    main = main
+      .replace(
+        '        roles = Roles(',
+        '        enabled = os.getenv("SRIJIKA_ADMIN_ENABLED") != "false"\n        roles = Roles(',
+      )
+      .replace('graph={}', 'graph={' + screens + '} if enabled else None')
+      .replace('admin=False', 'admin=enabled');
+  } else if (builtin) main = main.replace('graph={}', 'graph=None');
   save('src/main.py', main);
 
   if (c.adapter === 'none' || c.adapter === 'custom') {

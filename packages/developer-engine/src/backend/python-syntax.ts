@@ -2,7 +2,7 @@ import type { SyntaxNode } from '@lezer/common';
 import { parser } from '@lezer/python';
 import type { BackendSource } from './analyzer.js';
 import type { BackendDiagnostic, SourceLocation } from './model.js';
-import { children, plainString, pythonImports } from './python-imports.js';
+import { children, plainString, pythonImports, type PythonText } from './python-imports.js';
 
 function positions({ path: file, source }: BackendSource) {
   const starts = [0];
@@ -66,7 +66,10 @@ function bareYield(error: SyntaxNode): boolean {
   return false;
 }
 
-export function parsePython(source: BackendSource) {
+export function parsePython(
+  source: BackendSource,
+  observe?: (node: SyntaxNode, span: PythonText) => void,
+) {
   const tree = parser.parse(source.source);
   const span = positions(source);
   const imports = pythonImports(span);
@@ -100,6 +103,7 @@ export function parsePython(source: BackendSource) {
         return false;
       }
       const { name, node } = cursor;
+      observe?.(node, span);
       if (name === 'Comment') span.comment(node);
       if (name === 'CallExpression') calls.push(node);
       if (

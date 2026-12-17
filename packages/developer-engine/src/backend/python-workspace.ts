@@ -63,10 +63,14 @@ const schema = Type.Object(
   { additionalProperties: false },
 );
 
-export async function pythonEdges(fs: SrijikaProjectFileSystem) {
+export async function pythonEdges(
+  fs: SrijikaProjectFileSystem,
+  input?: (file: string, source: string) => void,
+) {
   const edges = new Map<string, string[]>();
   if (await fs.isRegularFile(config)) {
     const { source } = await fs.readText(config, 256 * 1024);
+    input?.(config, source);
     const data: unknown = JSON.parse(source);
     if (!Value.Check(schema, data))
       throw new Error('Expected version 1 with optional edges in ' + config + '.');

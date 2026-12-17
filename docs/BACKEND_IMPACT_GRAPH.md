@@ -1,5 +1,7 @@
 # Trace a backend change
 
+[Trace a Python worker, its frontend and affected tests](BACKEND_PYTHON_IMPACT.md) from a single order field.
+
 The backend compiler and workspace index expose one directed graph. Each edge points from a consumer to a dependency. An upstream trace answers what a node uses. A downstream trace answers which nodes could change when that dependency changes.
 
 A field has a stable ID such as `orders/field/status`. Its list filter, operation, typed client method and generated admin screen have their own IDs. Each connection records a reason and a project-relative file, line and column. Declared foreign keys can connect resources. Migration snapshots connect changed columns to versioned migrations. The external-consumers node records the boundary where privately deployed clients cannot be enumerated.
