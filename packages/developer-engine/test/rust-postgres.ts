@@ -115,6 +115,7 @@ export interface Verifier {
 }
 
 export async function withVerifier(
+  language: 'Rust' | 'Go',
   binary: string,
   runtime: string,
   checksum: string,
@@ -136,7 +137,7 @@ export async function withVerifier(
     diagnostic +=
       chunk
         .toString()
-        .match(/Error: [a-z]+|verify\/[a-z]+\.rs:\d+|(?:left|right): Err\([a-z]+\)/giu)
+        .match(/Error: [a-z]+|verify\/[a-z_]+\.(?:rs|go):\d+|(?:left|right): Err\([a-z]+\)/giu)
         ?.join(' ') ?? '';
   });
   try {
@@ -146,7 +147,7 @@ export async function withVerifier(
       },
       async read(step) {
         const next = await lines.next();
-        if (next.done) throw new Error('Rust stopped during ' + step + '. ' + diagnostic);
+        if (next.done) throw new Error(language + ' stopped during ' + step + '. ' + diagnostic);
         return JSON.parse(next.value) as unknown;
       },
     });
