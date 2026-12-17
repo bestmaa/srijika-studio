@@ -45,3 +45,5 @@ NDJSON
 Expect four JSON replies. The first two return 403 for missing access and 400 for missing `note`. Creation returns 201 with an ID. The last request returns 200 with the matching order and page metadata. The process exits at end of input and discards its rows.
 
 Continue with the [Rust service guide](../../docs/BACKEND_RUST_SERVICE.md) to update, cancel and delete an order, change the handwritten action, and rebuild.
+
+To serve these operations over HTTP, follow the [Axum and Hyper walkthrough](../rust-http/README.md).
