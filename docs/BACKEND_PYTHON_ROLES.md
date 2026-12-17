@@ -37,7 +37,7 @@ The sample Orders policy expects the literal principal `staff`. For that exercis
 | View Connections                                                          | Allowed when enabled | Denied                                 | `admin.access` and `admin.graph` |
 | Create accounts, assign roles, reset another password or inspect activity | Allowed              | Denied                                 | Owner only                       |
 
-These are route checks. [Business policies](BACKEND_PYTHON_OPERATIONS.md) still apply to owners and members. They can deny the operation or narrow records and fields. A registered custom URL has its own method and path grant, even if it calls the same action as another URL. Private fields and ungranted operations stay out of the graph. The last active owner cannot be deactivated or demoted. Creating, changing or removing memberships is recorded in the activity log.
+These are route checks. [Business policies](BACKEND_PYTHON_OPERATIONS.md) still apply to owners and members. They can deny the operation or narrow records and fields. A registered alias requires both its own grant and the original operation grant. For example, a member using `POST /api/desk/:id/void` for `orders.cancel` needs both that permission and `POST /api/orders/:id/cancel`. Revoking either blocks the alias on the next request. Keep the original method and identifier requirement. A standalone custom operation has its own method and path grant. Private fields and ungranted operations stay out of the graph. The last active owner cannot be deactivated or demoted. Creating, changing or removing memberships is recorded in the activity log.
 
 ## Supply a custom resolver
 

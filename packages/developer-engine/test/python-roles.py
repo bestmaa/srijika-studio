@@ -122,10 +122,16 @@ def check(direct, web):
         assert "screen/admin/orders" in nodes and "screen/private/orders" not in nodes
         send(host, item + "/cancel", {"reason": "late"}, member)
     special = "/api/desk/" + first["id"] + "/void"
-    send(web, special, {"reason": "late"}, member, 403)
-    save(["POST /api/desk/:id/void"])
-    send(direct, special, {"reason": "late"}, member)
-    send(web, item + "/cancel", {"reason": "late"}, member, 403)
+    canonical = "POST /api/orders/:id/cancel"
+    alias_code = "POST /api/desk/:id/void"
+    for codes, requested, original in (
+        ([canonical], 403, 200), ([alias_code], 403, 403),
+        ([canonical, alias_code], 200, 200), ([alias_code], 403, 403),
+    ):
+        save(codes)
+        for host in (direct, web):
+            send(host, special, {"reason": "late"}, member, requested)
+            send(host, item + "/cancel", {"reason": "late"}, member, original)
     assert send(direct, roles + "matrix", who=member)["data"]
     save([])
     send(web, orders, who=member, expected=403)
@@ -145,7 +151,14 @@ with open_local(root, ROUTES) as repository:
         return row
 
     alias = replace(next(route for route in ROUTES if route.operation == "cancel"), path="/api/desk/:id/void")
-    base = Service((*ROUTES, alias), lambda _: "", policy, action, repository)
+    for invalid in (replace(alias, method="GET"), replace(alias, path="/api/desk/void")):
+        try:
+            Roles(Service((*ROUTES, invalid), lambda _: "", policy, action, repository))
+        except ValueError as error:
+            assert "alias" in str(error)
+        else:
+            raise AssertionError("Invalid alias accepted")
+    base = Service((alias, *ROUTES), lambda _: "", policy, action, repository)
     screens = {"admin": ("orders/client/read",), "private": ("orders/client/create",)}
     access = Roles(base, graph=screens)
     service = with_identity(base, root, origin=origin, local_http=True, access=access)
