@@ -2,6 +2,8 @@
 
 Run an Orders service directly from Python. The example uses six operations, a staff policy and a handwritten cancellation action. The generated package works without a router, a validation library, an ORM or a Node.js process at runtime.
 
+Read the [adapter guide](BACKEND_PYTHON_ADAPTERS.md) to connect your own host, package it independently and run the shared checks.
+
 ## Choose dependencies
 
 | Stage                     | Requirements                                                                           |

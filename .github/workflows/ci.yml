@@ -65,7 +65,8 @@ jobs:
           export SRIJIKA_TEST_PYTHON="$RUNNER_TEMP/python-service/bin/python"
           "$SRIJIKA_TEST_PYTHON" -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
           export SRIJIKA_TEST_PYTHON_WHEEL=1
-          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-python-service.test.ts
+          export SRIJIKA_TEST_PYTHON_ADAPTER=1
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-python-service.test.ts test/backend-python-adapter.test.ts
 
       - name: Verify package contracts
         env:

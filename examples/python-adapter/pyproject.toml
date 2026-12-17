@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "srijika-example-adapter"
+version = "0.1.0"
+description = "Direct and optional signal-based hosts for a generated service"
+requires-python = ">=3.11"
+dependencies = ["srijika-service==0.1.0"]
+
+[project.optional-dependencies]
+signals = ["blinker==1.9.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+order_adapter = ["py.typed"]
