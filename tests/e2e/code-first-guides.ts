@@ -145,6 +145,13 @@ try {
     );
     const preview = run(service, 'backend', 'migrate', 'plan', '--target', target, '--dry-run');
     assert.equal(JSON.parse(preview).sql, plan.migration.sql);
+    const module = JSON.parse(
+      run(root, 'add', 'settings', '--project', project, '--app', 'api', '--dry-run', '--json'),
+    ) as { applied: boolean; target: string; migration: { script: string } };
+    assert.equal(module.target, target);
+    assert.equal(module.applied, false);
+    assert.match(module.migration.script, /CREATE TABLE "srijika_data_settings"/);
+    assert.equal(existsSync(join(service, 'src/features/settings/settings.resource.ts')), false);
     assert.equal(existsSync(join(service, '.srijika/local-db/data.sqlite')), false);
   }
   console.log('Verified Rust and Go SQLite previews against the generated workspaces.');
@@ -197,7 +204,8 @@ try {
     assert.ok(exported.files.includes(file));
   const plan = JSON.parse(
     run(shop, 'add', 'auth', '--app', 'api', '--ui', 'seller', '--dry-run', '--json'),
-  ) as { applied: boolean; modules: string[] };
+  ) as { applied: boolean; target: string; modules: string[] };
+  assert.equal(plan.target, 'typescript');
   assert.equal(plan.applied, false);
   assert.deepEqual(plan.modules, ['auth']);
   console.log('Verified workspace, context, setup, client export and module preview.');

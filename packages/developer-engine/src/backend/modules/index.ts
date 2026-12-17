@@ -1,5 +1,6 @@
 import { planInstall, install, type AddOptions } from './planner.js';
 import { catalog } from './catalog.js';
+export { moduleSupport } from './support.js';
 export type { AddOptions } from './planner.js';
 export const moduleNames = [
   'auth',

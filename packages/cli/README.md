@@ -30,6 +30,10 @@ npx @srijika/cli backend migrate apply shop/apps/api
 Use `--database postgres` with `DATABASE_URL` for a PostgreSQL server.
 Omit `--apps` for an API-only workspace. New admin workspaces open a [first-owner setup form](https://srijika.com/docs/backend/#create-the-first-owner) at `/admin`. Read the installation code from `apps/api/.srijika/owner-setup.txt` after the first visit. Save the recovery code and sign in. Use **Team access** to manage staff and grant roles access by method and URL. Choose `--auth custom` to start with the editable token example.
 
+### Choose a service module
+
+In a source build, run `srijika add --list --json` to inspect dependencies and support for TypeScript, Go and Rust. Preview `srijika add settings --project shop --app api --dry-run --json` before applying the reviewed plan. See the [support table and native setup](https://srijika.com/docs/modules/#module-support-by-target) for required providers and separate migration steps.
+
 ### Serve a static admin
 
 With a source build and a built-in starter, run `srijika backend admin build shop --out admin-dist --mount /ops/desk --brand "Test Kitchen"`. Point `SRIJIKA_ADMIN_DIST` on the API at the absolute output directory and restart the service. The [static admin guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_STATIC_ADMIN.md) covers TypeScript, Go, Rust, same-origin hosting and disabling the panel.

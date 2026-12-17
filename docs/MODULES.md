@@ -4,11 +4,96 @@ Run `srijika help` with CLI 0.11.0 to see module names under `add`.
 Use Node 22.18+ for direct TypeScript imports. Keep server source and lock files
 under version control. Stop the local API before running database setup.
 
-A new `backend workspace create` project with `--apps admin` already includes auth, roles and audit. Follow [first-owner setup](https://srijika.com/docs/backend/#create-the-first-owner) for that workflow. The installation example below is for adding modules to an API you manage yourself.
+A new `backend workspace create` project with `--auth builtin --apps admin` already includes auth, roles and audit. Follow [first-owner setup](https://srijika.com/docs/backend/#create-the-first-owner) for that workflow. Choose the installation steps for your server language.
+
+## Module support by target
+
+In a source build, run `srijika add --list` from any directory. Use `srijika add --list --json` for tools. Each item in `modules` includes `name`, `version`, `depends` and three entries in `targets`. Read `targets.go.kind`, `targets.go.requires` and `targets.go.ui` for Go, or use the `rust` or `typescript` key. The published CLI 0.11.0 predates target selection for modules.
+
+| Module          | Version | Depends on | TypeScript      | Go and Rust                               | Extra native binding |
+| --------------- | ------- | ---------- | --------------- | ----------------------------------------- | -------------------- |
+| `auth`          | 2       | —          | Routes and page | Built-in sessions and accounts            | —                    |
+| `roles`         | 2       | `auth`     | Routes and page | Built-in role checks                      | —                    |
+| `audit`         | 1       | `roles`    | Routes and page | Built-in activity history                 | —                    |
+| `settings`      | 1       | `roles`    | Routes and page | Read and save settings                    | —                    |
+| `file-upload`   | 2       | `roles`    | Routes          | Store a private file and its metadata     | `files`              |
+| `notifications` | 2       | `roles`    | Routes and page | Enqueue and deliver a notice              | `delivery`           |
+| `reporting`     | 1       | `roles`    | Routes and page | Total sales for a department and currency | —                    |
+| `inventory`     | 1       | `roles`    | Routes          | Read balances and record signed movements | —                    |
+
+TypeScript installs editable handlers (`routes`). The `ui` flag identifies modules with an optional page for an existing dashboard. Go and Rust require a managed or hybrid workspace with `--auth builtin --apps admin`. These targets reuse the existing identity, roles and audit implementation (`builtin`). Other native modules install callable functions (`operations`). They start private. The application decides whether to expose them through a command, a route or an existing action. A target marked `unsupported` cannot be installed. On TypeScript, `--ui` skips the page for modules with `ui: false`. The HTTP examples later in this guide describe the TypeScript router.
+
+## Install a native module
+
+Start at the repository root in Linux or WSL. Keep these commands in one shell. Set `target=rust` to run the Rust version instead. For an existing project set `project` to its workspace directory and skip creation. The installer reads the saved target from `srijika.backend.json`. After a SQLite to PostgreSQL transfer, the active driver in `srijika.database.json` selects the migration SQL. Native installation excludes dashboard scaffolding, so omit `--ui`.
+
+```sh
+pnpm cli:build
+cli="$PWD/packages/cli/dist/cli.mjs"
+target=go
+project="$(mktemp -d)/shop"
+node "$cli" backend workspace create "$project" --target "$target" --database sqlite --auth builtin --apps admin
+node "$cli" add settings --project "$project" --app api --dry-run --json
+```
+
+Check `target`, the ordered `modules`, file paths, statuses, proposed source, registration instructions and `migration.sql`. The `migration.script` field shows the SQL as the migration planner will render it. The `*.resource.ts` files are shared schema declarations. Native plans keep the executable handlers in the selected language. A preview writes nothing. Resolve any conflicts and replace `MODULE_PLAN_ID` with the reviewed `planId` before proceeding.
+
+```sh
+node "$cli" add settings --project "$project" --app api --plan-id MODULE_PLAN_ID
+cd "$project"
+api=apps/api
+node "$cli" backend migrate plan "$api" --target "$target" --dry-run
+node "$cli" backend migrate plan "$api" --target "$target"
+```
+
+Module installation changes source only. Stop the local API. Review the migration files under `apps/api/migrations/srijika` and back up existing data before applying. On PostgreSQL, follow the [migration review and role instructions](https://srijika.com/reference/backend_postgres/) for production. On the disposable SQLite project, continue with the following commands.
+
+```sh
+node "$cli" backend migrate apply "$api"
+node "$cli" backend migrate inspect "$api"
+node "$cli" backend generate "$api" --generator "${target}-postgres" --json
+```
+
+Check that no migrations are pending and review the generated changes. Use the generator's own `planId` in place of `GENERATION_PLAN_ID`. The same generator supports SQLite and PostgreSQL.
+
+```sh
+node "$cli" backend generate "$api" --generator "${target}-postgres" --apply GENERATION_PLAN_ID
+if [ "$target" = go ]; then
+  (cd "$api" && go test -mod=readonly ./src/shared/modules/...)
+else
+  cargo check --locked --manifest-path "$api/Cargo.toml"
+fi
+```
+
+### Call an operation
+
+Supply a database transaction and the verified account from the host. The operations check for an active owner. Keep that check when adding a route. Never accept the account or an owner flag from the request body. For example, to save the dark theme inside a transaction, use the settings package under `apps/api/src/shared/modules/settings`.
+
+- **Go** calls `settings.Save(tx, user, "theme", "dark")` and returns the error to the transaction owner. Read settings with `settings.Read(tx, user)`.
+- **Rust** calls `modules::settings::save(tx, &user, "theme", "dark").await?`. Read with `modules::settings::read(tx, &user).await?`. Import `srijika_orders::modules` in the binary. The installer creates `src/lib.rs` and `src/shared/mod.rs` when both entry points are free. If you already own either, put `pub mod modules;` in your shared entry point (`src/shared/mod.rs` or `src/shared.rs`). Expose it with `pub mod shared;` and `pub use shared::modules;` in `src/lib.rs` before building.
+
+Compile the host, then test a permitted and a denied account before making an endpoint public. A module name with a hyphen uses an underscore in native directories, for example `file_upload`.
+
+### Declare a file or delivery provider
+
+Create the provider in the API's `src/shared/` tree before previewing the module. Add `apps/api/srijika.module-providers.json`. This Go example declares both bindings. Keep only the entries your installed modules need.
+
+```json
+{
+  "version": 1,
+  "files": { "file": "src/shared/adapters/files.go", "symbol": "NewStore" },
+  "delivery": { "file": "src/shared/adapters/delivery.go", "symbol": "NewSender" }
+}
+```
+
+Each path is relative to the API and follows `src/shared/<directory>/<file>`. Use a directory other than `modules` or `node_modules` and avoid test files. Use exported Go functions or, for Rust, paths ending in `.rs` and the names of `pub fn` or `pub async fn` functions. Preview checks the source and symbol without calling the provider. Construct it in trusted host code, pass it into the operation and compile the call against the installed interface. A successful preview cannot validate credentials or connectivity.
+
+- **Files** require private, create-only storage and idempotent deletion. In Go, retain the receipt from `fileupload.Upload` and use `File.Rollback` after a confirmed rollback. In Rust, pass a fresh `file_upload::Pending` to `store` and retain a clone for `discard` after a confirmed rollback. If the commit outcome is unknown, reconcile the object and row before deletion. See [file providers](https://srijika.com/reference/backend_files/).
+- **Notifications** require a sender that honors the notice ID as an idempotency key. Use `notifications.Enqueue` in Go or `notifications::enqueue` in Rust in the order transaction. Call `Deliver` or `deliver` from a worker only after commit. See [background jobs](https://srijika.com/reference/backend_queues/).
 
 ## Preview one module
 
-Start in an empty directory, run `srijika backend init --database sqlite`, and then run
+For a **TypeScript** API, start in an empty directory. Run `srijika backend init --database sqlite`, and then run
 
 ```sh
 srijika add auth --dry-run --json
@@ -59,11 +144,13 @@ before narrowing the lock to individual business keys.
 
 ## Updating and removing
 
-Every manifest has a version, dependencies, typed resource fields and editable
-files. To author one in the repository, implement `ModuleDefinition`, add it to
-`catalog.ts` and list its name in the engine module entry point. Use a literal
-route table, one public entry per capability, and no more than 28 lines per
-authored server file. Test with a fresh database and a previous installation.
+### Add independent business logic
+
+For a project-only feature, put new code in its own feature directory and call the installed module through its public functions. For example, a restaurant can permit only its own palette before saving settings. Keep the account check and save in the same transaction. Test rejection and rollback. To change the implementation itself, edit the installed source and keep your changes in version control. Rebuild the host after changes.
+
+To add a reusable module to a source build, work under `packages/developer-engine/src/backend/modules/`. Define a `ModuleDefinition` with a distinct name, version, dependencies, resource fields and TypeScript files. Add it to `catalog.ts` and the module names in `index.ts`. Declare the supported targets and required providers in `support.ts`. Supply native source templates for supported native operations. Keep one public entry per capability, literal TypeScript routes and at most 28 meaningful lines per authored server file. Test the matrix, a new installation, an upgrade with local edits, missing prerequisites and rollback before advertising support.
+
+### Review upgrades and removals
 
 Run the same preview to upgrade. Review the entire dependency set. Unchanged
 templates keep local edits, while simultaneous template and local edits block
@@ -74,7 +161,7 @@ A stale ID cannot apply. Cancel by discarding the preview. On a failed write
 the installer attempts to restore renamed files and remove files it created.
 If interrupted inspect `.bak` files and restore your last commit before retrying.
 
-To remove a module first remove dependents. Remove its entry from the router,
+To remove a module first remove dependents. Keep built-in native identity resources in place. Remove its entry from the router,
 handler imports and optional dashboard page. Remove only its corresponding
 version and file records from `srijika.modules.json` after reviewing the diff.
 Keep shared helpers still used by other modules. Removing a resource can drop

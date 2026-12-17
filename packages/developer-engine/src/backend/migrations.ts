@@ -94,8 +94,11 @@ export async function planBackendMigration(root: string, options: MigrationOptio
   }
 }
 
-async function prepareMigration(fs: SrijikaProjectFileSystem, options: MigrationOptions) {
-  const schema = await compiledSchema(fs.root, options.target);
+export async function migrationPreview(
+  fs: SrijikaProjectFileSystem,
+  schema: DatabaseSchema,
+  options: MigrationOptions = {},
+) {
   const migrations = await readMigrations(fs.root);
   const previous = migrations.at(-1)?.schema ?? {};
   await assertExternalOwners(fs, [...Object.keys(previous), ...Object.keys(schema)]);
@@ -105,7 +108,19 @@ async function prepareMigration(fs: SrijikaProjectFileSystem, options: Migration
   const sqliteStatements = sqlite ? planSqlite(previous, schema, options.rename) : [];
   const id = String(migrations.length + 1).padStart(6, '0');
   const script = serializeSql(sql);
-  if (sql.length && !options.dryRun) {
+  const statements = sqlite ? sqliteStatements : sql;
+  const summary = {
+    id: sql.length ? id : null,
+    warnings,
+    sql: sql.length ? serializeSql(statements) : '',
+  };
+  return { migrations, statements, summary, script, sqlite, id };
+}
+
+async function prepareMigration(fs: SrijikaProjectFileSystem, options: MigrationOptions) {
+  const schema = await compiledSchema(fs.root, options.target);
+  const { summary, script, sqlite, id } = await migrationPreview(fs, schema, options);
+  if (summary.id && !options.dryRun) {
     for (const dir of ['migrations', 'migrations/srijika']) {
       try {
         await mkdir(fs.resolve(dir));
@@ -118,8 +133,7 @@ async function prepareMigration(fs: SrijikaProjectFileSystem, options: Migration
     const tmp = await mkdtemp(join(parent, '.pending-'));
     try {
       await writeFile(join(tmp, 'up.sql'), script, { flag: 'wx' });
-      if (sqlite)
-        await writeFile(join(tmp, 'sqlite.sql'), serializeSql(sqliteStatements), { flag: 'wx' });
+      if (sqlite) await writeFile(join(tmp, 'sqlite.sql'), summary.sql, { flag: 'wx' });
       await writeFile(join(tmp, 'schema.json'), JSON.stringify(schema, null, 2) + '\n', {
         flag: 'wx',
       });
@@ -128,11 +142,7 @@ async function prepareMigration(fs: SrijikaProjectFileSystem, options: Migration
       await rm(tmp, { recursive: true, force: true });
     }
   }
-  return {
-    id: sql.length ? id : null,
-    warnings,
-    sql: sql.length ? (sqlite ? serializeSql(sqliteStatements) : script) : '',
-  };
+  return summary;
 }
 
 export async function verifyBackendRuntime(
