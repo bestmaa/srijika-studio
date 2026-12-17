@@ -250,6 +250,8 @@ The `routes` alias now points to an external dependency. The same checks still p
 
 ## Diagnose a failed check
 
+The checker accepts range loops with or without iteration variables, including `for range 40 { poll() }` in Go 1.22 and later. Use the Go compiler to check the operand type and the version selected in `go.mod`.
+
 | Diagnostic             | What to check                                                                                                        |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `backend/import`       | Use the feature or shared package entry. Check `internal` visibility and avoid importing a command package.          |
