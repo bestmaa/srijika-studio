@@ -19,7 +19,7 @@ For synchronous servers, see [WSGI hosting](BACKEND_PYTHON_WSGI.md) and the Flas
 
 The optional [FastAPI starter](../examples/python-fastapi/README.md) uses the same ASGI application. Install its dependencies only when selecting that host.
 
-Use the [PostgreSQL provider](BACKEND_PYTHON_POSTGRES.md) for persistent storage, restricted accounts, transactions and existing databases.
+Start locally with [SQLite and the transfer checklist](BACKEND_PYTHON_SQLITE.md). Use the [PostgreSQL provider](BACKEND_PYTHON_POSTGRES.md) for persistent storage, restricted accounts, transactions and existing databases.
 
 ## Run Orders locally
 

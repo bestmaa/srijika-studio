@@ -128,7 +128,7 @@ Usage:
   srijika backend owner <create|recover> [directory] --username <name>  (password from stdin)
   srijika backend serve [directory] [--port 3000]
   srijika backend init [directory] [--database pglite|postgres|sqlite]
-  srijika backend promote [directory] [--target typescript|rust|go] [--dry-run | --review <reviewId>]
+  srijika backend promote [directory] [--target typescript|rust|go|python] [--dry-run | --review <reviewId>]
   srijika backend check [directory] [--architecture-only] [--target typescript|rust|go|python] [--json]
   srijika backend generate [directory] [--generator typescript|rust|rust-postgres|go|go-postgres|python] [--target typescript|rust|go|python] [--dry-run | --apply <planId>] [--json]
   srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]

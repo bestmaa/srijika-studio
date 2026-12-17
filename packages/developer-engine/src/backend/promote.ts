@@ -77,7 +77,6 @@ export async function promoteLocalDatabase(
   options: PromotionOptions = {},
 ) {
   const { target = 'typescript', dryRun = false, review } = options;
-  if (target === 'python') throw new Error('Choose typescript, rust or go for promotion.');
   if (dryRun && review !== undefined) throw new Error('Choose --dry-run or --review separately.');
   if (target !== 'typescript' && !dryRun && !review)
     throw new Error('Preview the transfer with --dry-run and apply with --review <reviewId>.');
