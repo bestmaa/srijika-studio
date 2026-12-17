@@ -176,6 +176,7 @@ async function continuity(fixture: IdentityFixture, user: Identity, credentials:
     expect(/^sj_session=[a-f0-9]{64}$/u.test(cookie)).toBe(true);
     await me(ts, cookie, user);
     expect((await call('', 'GET', orders, undefined, cookie)).status).toBe(200);
+    expect((await call('invalid', 'GET', orders, undefined, cookie)).status).toBe(403);
     const revoked = await call('', 'POST', prefix + 'sign-out', {}, cookie);
     expect(revoked.status).toBe(200);
     expect(revoked.headers?.['set-cookie']?.includes('Max-Age=0')).toBe(true);
@@ -187,6 +188,7 @@ async function continuity(fixture: IdentityFixture, user: Identity, credentials:
   await me(ts, native, user);
   await me(rust, browser, user);
   await rust(orders, 200, { cookie: browser });
+  await rust(orders, 403, { cookie: browser, headers: { authorization: 'Bearer invalid' } });
   await ts(orders, 200, { cookie: native });
   await rust(capabilities, 403);
   await disabled(capabilities, 404, { cookie: browser });
