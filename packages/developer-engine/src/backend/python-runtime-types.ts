@@ -1,0 +1,74 @@
+export const pythonTypes = String.raw`"""Protocol shared by the direct service, bindings and optional providers."""
+
+from collections.abc import Mapping
+from contextlib import AbstractContextManager
+from dataclasses import dataclass, field
+from typing import Protocol
+
+Row = dict[str, object]
+Rows = dict[str, Row]
+
+
+@dataclass(frozen=True)
+class Field:
+    kind: str
+    primary: bool = False
+    required: bool = False
+    private: bool = False
+    writable: bool = False
+    filter: bool = False
+    sort: bool = False
+
+
+@dataclass(frozen=True)
+class Route:
+    method: str
+    path: str
+    resource: str
+    operation: str
+    policy: str
+    success: int
+    fields: Mapping[str, Field]
+    action: str = ""
+    inputs: Mapping[str, Field] | None = None
+
+
+@dataclass(frozen=True)
+class Request:
+    method: str
+    path: str
+    headers: Mapping[str, str] = field(default_factory=dict[str, str])
+    body: object = None
+
+
+@dataclass(frozen=True)
+class Call:
+    resource: str
+    operation: str
+    id: str
+    principal: str
+    input: Row
+    method: str
+    path: str
+    policy: str
+
+
+@dataclass(frozen=True)
+class Reply:
+    status: int
+    body: object
+
+
+class Failure(Exception):
+    """A binding can request a documented failure without exposing its message."""
+
+    def __init__(self, status: int) -> None:
+        super().__init__()
+        self.status = status
+
+
+class Repository(Protocol):
+    """Yield an exclusive snapshot. Commit only on normal exit."""
+
+    def transaction(self, resource: str) -> AbstractContextManager[Rows]: ...
+`;

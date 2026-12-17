@@ -14,7 +14,7 @@ Run `srijika backend check [directory] --architecture-only [--json]` to check Ja
 
 Add `--target rust` for [Rust modules, Cargo aliases and macro dependencies](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_RUST_ARCHITECTURE.md) or `--target go` for [Go packages and workspaces](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_GO_ARCHITECTURE.md).
 
-For an existing Python service, run `srijika backend check ./service --architecture-only --target python` with a build that includes the Python analyzer. [Check public imports and split long functions](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PYTHON_ARCHITECTURE.md) without installing the application dependencies. Use [the separate type check](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PYTHON_TYPES.md) for annotations, optional fields and custom bindings.
+For an existing Python service, run `srijika backend check ./service --architecture-only --target python` with a build that includes the Python analyzer. [Check public imports and split long functions](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PYTHON_ARCHITECTURE.md) without installing the application dependencies. Use [the separate type check](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PYTHON_TYPES.md) for annotations, optional fields and custom bindings. With a CLI build that offers `--generator python`, [generate a Python service](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PYTHON_SERVICE.md) and call it directly.
 
 ## Choose a backend
 

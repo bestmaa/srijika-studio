@@ -19,6 +19,7 @@ export interface GoModuleSource {
 export type GatewayModes = Readonly<Record<string, 'native' | 'http'>>;
 export interface BackendGenerator {
   source?: 'go-module';
+  includeOpenApiDigest?: boolean;
   target?: BackendTarget;
   id: string;
   version: 1;
@@ -28,6 +29,7 @@ export interface BackendGenerator {
     bindings: BindingPlan,
     source?: GoModuleSource,
     modes?: GatewayModes,
+    openApiDigest?: string,
   ): readonly GeneratedBackendFile[];
 }
 
