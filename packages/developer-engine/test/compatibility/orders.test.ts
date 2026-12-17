@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { cancelled, checkReply, order } from './orders.js';
+import { checkOwnerAccess } from './sessions.js';
 import { externalTarget } from './target.js';
 
 const row = order('00000000-0000-4000-8000-000000000001', 'Alpha');
@@ -58,5 +59,11 @@ it('keeps unexpected service data out of diagnostics', async () => {
   await expect(checkReply('list', nonempty, 200, { data: [] })).rejects.toThrow(/^list response:/);
   expect(() => externalTarget({ ...env, SRIJIKA_ORDERS_READER_TOKEN: 'sensitive\ndata' })).toThrow(
     /^Invalid token format for READER_TOKEN$/,
+  );
+});
+
+it('rejects missing Orders permissions even when the management flags pass', () => {
+  expect(() => checkOwnerAccess({ canManage: true, canExplore: true, resources: {} })).toThrow(
+    /Orders permissions/,
   );
 });

@@ -113,7 +113,7 @@ Usage:
   srijika backend <plan|apply> [directory] --resource id --operation name --enabled true|false [--policy name] [--plan-id id]
   srijika backend workspace create <directory> [--apps admin,storefront,seller] [--auth builtin|custom] [--database pglite|postgres|sqlite]
   srijika backend workspace add <directory> --app <name>
-  srijika backend export [directory] [--previous contract.json] [--react]
+  srijika backend export [directory] [--previous contract.json] [--react] [--target typescript|rust|go|python] [--json]
   srijika backend setup [directory] [--apply <plan-id>|--verify] [--json]
   srijika backend owner <create|recover> [directory] --username <name>  (password from stdin)
   srijika backend serve [directory] [--port 3000]
@@ -1419,12 +1419,16 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
         return 0;
       }
       if (parsed.positionals[0] === 'export') {
-        assertKnownOptions(parsed, ['previous', 'json', 'react']);
+        assertKnownOptions(parsed, ['previous', 'json', 'react', 'target']);
+        booleanOption(parsed, 'json');
         if (parsed.positionals.length > 2) throw new Error('Expected one API directory.');
         const output = await exportBackend(
           parsed.positionals[1] ?? process.cwd(),
           stringOption(parsed, 'previous'),
-          { react: booleanOption(parsed, 'react') },
+          {
+            react: booleanOption(parsed, 'react'),
+            target: backendTarget(stringOption(parsed, 'target')),
+          },
         );
         console.log(JSON.stringify(output, null, 2));
         return output.breakingChanges.length ? 1 : 0;

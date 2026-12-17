@@ -1,4 +1,6 @@
-import type { BackendModel, BackendOperation, FieldType } from './model.js';
+import type { BackendResource, BackendOperation, FieldType } from './model.js';
+import { successStatus } from './ir-validation.js';
+export { breakingChanges } from './contract-comparison.js';
 
 export interface PublicField {
   type: FieldType;
@@ -16,7 +18,9 @@ export interface PublicContract {
   version: 1;
   resources: Record<string, PublicResource>;
 }
-export function publicContract(model: BackendModel): PublicContract {
+export function publicContract(model: {
+  resources: readonly Pick<BackendResource, 'id' | 'fields' | 'operations'>[];
+}): PublicContract {
   return {
     version: 1,
     resources: Object.fromEntries(
@@ -43,73 +47,30 @@ export function publicContract(model: BackendModel): PublicContract {
                 },
               ]),
           ),
-          operations: r.operations,
+          operations: Object.fromEntries(
+            Object.entries(r.operations).map(([name, { method, path, policy, input }]) => [
+              name,
+              { method, path, policy, ...(input && { input }) },
+            ]),
+          ),
         },
       ]),
     ),
   };
 }
 
-export function breakingChanges(before: PublicContract, after: PublicContract) {
-  if (before.version !== 1 || !before.resources)
-    throw new Error('Expected a version 1 public contract.');
-  const changes: { resource: string; operations: string[]; reason: string }[] = [];
-  for (const [id, r] of Object.entries(before.resources)) {
-    const next = Object.hasOwn(after.resources, id) ? after.resources[id] : undefined;
-    const operations = Object.keys(r.operations);
-    const all = (reason: string) => changes.push({ resource: id, operations, reason });
-    if (!next) {
-      all('Resource removed');
-      continue;
-    }
-    for (const [name, op] of Object.entries(r.operations)) {
-      const updated = Object.hasOwn(next.operations, name) ? next.operations[name] : undefined;
-      if (
-        !updated ||
-        updated.method !== op.method ||
-        updated.path !== op.path ||
-        updated.policy !== op.policy ||
-        JSON.stringify(updated.input) !== JSON.stringify(op.input)
-      )
-        changes.push({
-          resource: id,
-          operations: [name],
-          reason: 'Operation removed or route or policy changed',
-        });
-    }
-    for (const [key, field] of Object.entries(r.fields)) {
-      const updated = Object.hasOwn(next.fields, key) ? next.fields[key] : undefined;
-      if (
-        !updated ||
-        updated.type !== field.type ||
-        updated.references !== field.references ||
-        updated.nullable !== field.nullable ||
-        (field.writable && !updated.writable) ||
-        (field.filter && !updated.filter) ||
-        (field.sort && !updated.sort)
-      )
-        all('Field contract changed: ' + key);
-    }
-    for (const [key, field] of Object.entries(next.fields))
-      if (
-        !Object.hasOwn(r.fields, key) &&
-        field.writable &&
-        !field.nullable &&
-        r.operations['create']
-      )
-        changes.push({
-          resource: id,
-          operations: ['create'],
-          reason: 'Required input added: ' + key,
-        });
-  }
-  return changes;
-}
-
-function schema(f: Pick<PublicField, 'type' | 'nullable'>) {
+function schema(f: Pick<PublicField, 'type' | 'nullable'>, response = false) {
   const type = f.type === 'boolean' ? 'boolean' : f.type === 'integer' ? 'integer' : 'string';
   const format = f.type === 'uuid' ? 'uuid' : f.type === 'timestamp' ? 'date-time' : undefined;
-  return { type: f.nullable ? [type, 'null'] : type, ...(format && { format }) };
+  return {
+    type: f.nullable ? [type, 'null'] : type,
+    ...(format && { format }),
+    ...(f.type === 'integer' && { format: 'int32', minimum: -2147483648, maximum: 2147483647 }),
+    ...(response &&
+      f.type === 'timestamp' && {
+        pattern: '^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$',
+      }),
+  };
 }
 export function openApi(contract: PublicContract) {
   const paths: Record<string, Record<string, unknown>> = {};
@@ -117,7 +78,12 @@ export function openApi(contract: PublicContract) {
     description: 'Operation error',
     content: {
       'application/json': {
-        schema: { type: 'object', required: ['error'], properties: { error: { type: 'string' } } },
+        schema: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['error'],
+          properties: { error: { type: 'string' } },
+        },
       },
     },
   };
@@ -126,7 +92,7 @@ export function openApi(contract: PublicContract) {
     const record = {
       type: 'object',
       additionalProperties: false,
-      properties: Object.fromEntries(fields.map(([k, f]) => [k, schema(f)])),
+      properties: Object.fromEntries(fields.map(([k, f]) => [k, schema(f, true)])),
     };
     for (const [name, op] of Object.entries(resource.operations)) {
       const path = op.path.replace('/:id', '/{id}');
@@ -145,7 +111,11 @@ export function openApi(contract: PublicContract) {
             name: 'limit',
             schema: { type: 'integer', minimum: 1, maximum: 100, default: 25 },
           },
-          { in: 'query', name: 'offset', schema: { type: 'integer', minimum: 0 } },
+          {
+            in: 'query',
+            name: 'offset',
+            schema: { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER, default: 0 },
+          },
         );
         const sort = fields.filter(([, f]) => f.sort).flatMap(([k]) => [k, '-' + k]);
         if (sort.length)
@@ -184,10 +154,11 @@ export function openApi(contract: PublicContract) {
           : { type: 'object', additionalProperties: true };
       const page = {
         type: 'object',
+        additionalProperties: false,
         required: ['limit', 'offset', 'hasMore'],
         properties: {
-          limit: { type: 'integer' },
-          offset: { type: 'integer' },
+          limit: { type: 'integer', minimum: 1, maximum: 100 },
+          offset: { type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER },
           hasMore: { type: 'boolean' },
         },
       };
@@ -195,11 +166,17 @@ export function openApi(contract: PublicContract) {
         name === 'list'
           ? {
               type: 'object',
+              additionalProperties: false,
               required: ['data', 'page'],
               properties: { data: { type: 'array', items: record }, page },
             }
-          : { type: 'object', required: ['data'], properties: { data: record } };
-      const status = name === 'delete' ? '204' : name === 'create' ? '201' : '200';
+          : {
+              type: 'object',
+              additionalProperties: false,
+              required: ['data'],
+              properties: { data: record },
+            };
+      const status = successStatus(name);
       (paths[path] ??= {})[op.method.toLowerCase()] = {
         operationId: id + '.' + name,
         parameters,

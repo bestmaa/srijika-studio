@@ -45,4 +45,4 @@ For one origin, configure the ingress to preserve paths and route `/api/*` to th
 
 ## Add an app
 
-Run `srijika backend workspace add shop --app support` to create `apps/support`. The CLI checks the new ID and mount and refuses to overwrite an existing destination. Frontends import the shared client as `@workspace/api-client`. Workspace checks resolve relative imports inside each app and detect direct dependencies on sibling apps. After a schema change, run `srijika backend export apps/api`, review compatibility and copy the four exported files into `packages/api-client` before rebuilding consumers.
+Run `srijika backend workspace add shop --app support` to create `apps/support`. The CLI checks the new ID and mount and refuses to overwrite an existing destination. Frontends import the shared client as `@workspace/api-client`. Workspace checks resolve relative imports inside each app and detect direct dependencies on sibling apps. After a schema change, [compare the export with the released contract](BACKEND_PUBLIC_API.md#export-and-compare) and copy the listed public files into `packages/api-client` before rebuilding consumers.
