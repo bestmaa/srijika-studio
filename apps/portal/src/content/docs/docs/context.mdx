@@ -62,6 +62,19 @@ In a [browser project](/docs/browser-games/), select `file:public/src/main.js`
 or a level ID such as `level:harbor` for an enabled grid game. In a React
 project, select a component, hook or shared module by path.
 
+## Follow an operation through MCP
+
+Use a server build with the target and view options. Start a service server at
+the workspace root. Ask `srijika_context` for a field, then pass the returned
+graph revision to `srijika_backend_inspect`. Use the owner view for the
+implementation and the tests view for downstream coverage. The selected
+language determines which source files the graph follows.
+
+The [order walkthrough](/reference/context/#trace-an-order-through-mcp)
+covers TypeScript, Go and Rust, exact request arguments, response sizes and a
+reviewed field change. Choose architecture-only mode to inspect dependencies
+while keeping your own server and routes.
+
 ## Check profiles and change context in VS Code
 
 Open the project root in VS Code and save the files. In a service workspace,

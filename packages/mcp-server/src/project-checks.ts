@@ -4,12 +4,15 @@ import {
   checkSrijikaArchitecture,
   checkSrijikaUiDiagnostics,
   inspectBackend,
+  inspectBackendArchitecture,
   inspectBrowserProject,
   inspectBackendSetup,
   planModules,
-  serviceWorkspaceAt,
+  type BackendDiagnostic,
   type SrijikaProjectFileSystem,
 } from '@srijika/developer-engine';
+import { validSelection, inspectionFailure } from './backend-inspection';
+import { backendScope, type BackendScope } from './backend-scope';
 import type { z } from 'zod/v4';
 import type { checkInput, previewInput } from './context-schemas';
 
@@ -19,6 +22,9 @@ type Scope = { fs: SrijikaProjectFileSystem; kind: Kind };
 type Finding = {
   group: 'visual' | 'code' | 'backend' | 'browser';
   file: string;
+  id?: string;
+  start?: number;
+  end?: number;
   line: number;
   column: number;
   code: string;
@@ -26,26 +32,141 @@ type Finding = {
   message: string;
 };
 
-async function apiRoot({ fs, kind }: Scope, app?: string) {
-  if (kind === 'api') return { root: fs.root, prefix: '' };
-  if (kind !== 'workspace') throw new Error('Select an initialized API or a service workspace.');
-  if (!app) throw new Error('Select the API explicitly with app set to api.');
-  const entry = await serviceWorkspaceAt(fs.root);
-  const target = entry?.workspace.apps.find((item) => item.kind === 'api' && item.id === app);
-  if (!target || entry?.root !== fs.root)
-    throw new Error('Select a service workspace with an API app.');
-  return { root: fs.resolve(target.root), prefix: target.root + '/' };
+async function selectBackend(
+  { fs, kind }: Scope,
+  request: { app?: string | undefined; target?: BackendScope['target'] | undefined },
+) {
+  if (kind !== 'api' && kind !== 'workspace')
+    throw new Error('Select an initialized API or a service workspace.');
+  if (kind === 'workspace' && request.app !== 'api')
+    throw new Error('Select the API explicitly with app set to api.');
+  const selected = await backendScope(fs.root, request.target).catch((error: unknown) => {
+    throw new Error(inspectionFailure(error));
+  });
+  if (
+    selected.standalone !== (kind === 'api') ||
+    (!selected.standalone && selected.prefix !== 'apps/api/')
+  )
+    throw new Error('API selection changed. Reconnect to the project root.');
+  return selected;
+}
+
+function digest(values: unknown[]) {
+  return createHash('sha256').update(JSON.stringify(values)).digest('hex');
+}
+
+// Compiler messages can quote arbitrary source text, import specifiers or configuration.
+const reasons: Record<string, string> = {
+  'backend/import': 'Import crosses an owner boundary. Use the public entry point.',
+  'backend/line-limit':
+    'This file exceeds 28 meaningful lines. Extract a private part or field group.',
+  'backend/bindings':
+    'Check the registered file, exported symbol and operation owner for this target.',
+  'backend/declaration': 'Check this resource declaration against the supported literal schema.',
+  'backend/gateway': 'Check the gateway contract and its declared dependencies.',
+  'backend/go-cycle': 'Remove the Go package import cycle.',
+  'backend/shared-cycle': 'Break the cycle between shared owners.',
+  'backend/rust-visibility': 'Check Rust module and item visibility at this reference.',
+  'backend/rust-cfg': 'Check the active Rust configuration.',
+  'backend/rust-edge': 'Declare the local targets for this Rust reference.',
+  'backend/unresolved': 'Local reference could not be resolved. Check the path and active target.',
+  'backend/ambiguous': 'Choose a single local target for this reference.',
+  'backend/unsupported': 'Use a supported source type and statically traceable references.',
+  'backend/relation': 'Reference a compatible primary or unique field.',
+  'backend/syntax': 'Correct the syntax at this location.',
+};
+
+function checkPath(path: string) {
+  if (
+    path.length > 1024 ||
+    !validSelection(path) ||
+    /[\p{Cc}:]/u.test(path) ||
+    path
+      .split('/')
+      .some(
+        (segment) =>
+          !segment ||
+          segment.startsWith('.') ||
+          /^(?:node_modules|target|dist|coverage|vendor|secrets?)$/iu.test(segment),
+      )
+  )
+    throw new Error('Choose a saved source inside the API app.');
+}
+
+async function backendChecks(
+  fs: SrijikaProjectFileSystem,
+  backend: BackendScope,
+  selected?: string,
+) {
+  const { apiRoot, target, mode, prefix } = backend;
+  if (selected) {
+    if (!selected.startsWith(prefix)) throw new Error('Choose a file inside the API app.');
+    const path = selected.slice(prefix.length);
+    checkPath(path);
+    if (
+      !/\.(?:[cm]?[jt]s|[jt]sx|rs|go)$|(?:^|\/)(?:Cargo\.toml|go\.(?:mod|work)|srijika\.(?:bindings|gateways|rust|go)\.json)$/u.test(
+        path,
+      )
+    )
+      throw new Error('Choose an API source or analyzer manifest.');
+    await fs.inspectRegularFile(selected);
+  }
+  const checks: Promise<{ diagnostics: BackendDiagnostic[] }>[] = [];
+  if (mode !== 'architecture-only') checks.push(inspectBackend(apiRoot, target));
+  if (mode === 'architecture-only' || target !== 'typescript')
+    checks.push(inspectBackendArchitecture(apiRoot, target));
+  const reports = await Promise.allSettled(checks);
+  const blocked = reports.some((r) => r.status === 'rejected');
+  const diagnostics = reports.flatMap((r) => (r.status === 'fulfilled' ? r.value.diagnostics : []));
+  if (blocked && !diagnostics.length)
+    throw new Error(
+      'Could not inspect this API. Check source paths and the selected target manifests.',
+    );
+  const items = new Map<string, Finding>();
+  for (const d of diagnostics) {
+    const file = prefix + d.file;
+    if (selected && file !== selected) continue;
+    checkPath(file);
+    const { line, column, code, start } = d;
+    let end = d.end;
+    if (code === 'backend/line-limit') {
+      const { source } = await fs.readText(file, 256 * 1024);
+      end = start + source.slice(start, end).replace(/\r\n?$|\n$/u, '').length;
+    }
+    const id = digest([target, file, code, start, end]);
+    items.set(id, {
+      group: 'backend',
+      file,
+      id,
+      line,
+      column,
+      code,
+      start,
+      end,
+      severity: 'error',
+      message: reasons[code] ?? 'Review this location with the local backend checker.',
+    });
+  }
+  return { blocked, items: [...items.values()] };
 }
 
 function pagination<T>(items: T[], { offset, limit }: { offset: number; limit: number }) {
   if (offset > items.length) throw new Error('Offset exceeds the number of results.');
-  const next = offset + limit;
+  const page: T[] = [];
+  let bytes = 0;
+  for (const item of items.slice(offset, offset + limit)) {
+    bytes += Buffer.byteLength(JSON.stringify(item)) + 1;
+    if (bytes > 80 * 1024) break;
+    page.push(item);
+  }
+  if (offset < items.length && !page.length) throw new Error('Result too large to return safely.');
+  const next = offset + page.length;
   return {
     total: items.length,
     offset,
     nextOffset: next < items.length ? next : null,
     truncated: next < items.length,
-    items: items.slice(offset, next),
+    items: page,
   };
 }
 
@@ -55,9 +176,11 @@ export async function scopedChecks(scope: Scope, request: z.infer<typeof checkIn
   const results: Finding[] = [];
   if (kind !== 'react' && profile === 'visual')
     throw new Error('Use the code profile for backend and browser projects.');
-  if ((kind === 'react' || kind === 'browser') && app)
-    throw new Error('Remove app for this project.');
-  if (file) await fs.inspectRegularFile(file);
+  const backend =
+    kind === 'workspace' || kind === 'api' ? await selectBackend(scope, request) : undefined;
+  if (!backend && (app || request.target))
+    throw new Error('Remove app and target for this project.');
+  if (!backend && file) await fs.inspectRegularFile(file);
   let blocked = false;
   if (kind === 'browser') {
     const report = await inspectBrowserProject(fs.root);
@@ -93,33 +216,31 @@ export async function scopedChecks(scope: Scope, request: z.infer<typeof checkIn
         });
       }
     }
-  } else {
-    const { root, prefix } = await apiRoot(scope, app);
-    if (file && !file.startsWith(prefix)) throw new Error('Choose a file inside the API app.');
-    for (const item of (await inspectBackend(root)).diagnostics) {
-      results.push({
-        group: 'backend',
-        file: prefix + item.file,
-        line: item.line,
-        column: item.column,
-        code: item.code,
-        message: item.message,
-        severity: 'error',
-      });
-    }
+  } else if (backend) {
+    const report = await backendChecks(fs, backend, file);
+    blocked = report.blocked;
+    for (const item of report.items) results.push(item);
   }
+  const selection = backend ? { target: backend.target, mode: backend.mode } : {};
   const matches = results
     .filter((row) => !file || row.file === file)
     .map((row) => ({ ...row, message: row.message.replaceAll(fs.root, '.').slice(0, 1024) }));
-  const revision = createHash('sha256')
-    .update(JSON.stringify([kind, profile, app, file, blocked, matches]))
-    .digest('hex');
+  const revision = digest([
+    kind,
+    profile,
+    app,
+    file,
+    blocked,
+    ...(backend ? [selection] : []),
+    matches,
+  ]);
   if (request.revision && revision !== request.revision)
     throw new Error('Diagnostics changed. Repeat the first page.');
   return {
     version: 1,
     kind,
     profile,
+    ...selection,
     revision,
     blocked,
     documentation,
@@ -128,19 +249,27 @@ export async function scopedChecks(scope: Scope, request: z.infer<typeof checkIn
 }
 
 export async function preview(scope: Scope, request: z.infer<typeof previewInput>) {
-  const { app, ui, kind, expectedPlanId } = request;
-  const { root } = await apiRoot(scope, app);
+  const { ui, kind, expectedPlanId } = request;
+  const { apiRoot: root, target, mode } = await selectBackend(scope, request);
+  if (mode === 'architecture-only') throw new Error('Previews require a managed or hybrid API.');
   function verify(planId: string) {
     if (expectedPlanId && planId !== expectedPlanId)
       throw new Error('Stale plan. Request a fresh preview before review.');
   }
-  const info = { version: 1, kind, app: 'api', documentation };
+  const info = { version: 1, kind, target, mode, app: 'api', documentation };
   if (kind === 'module') {
     if (!request.module) throw new Error('Select a module for the preview.');
+    if (ui && target !== 'typescript')
+      throw new Error('Native modules do not provide dashboard pages.');
     const plan = await planModules(scope.fs.root, request.module, {
       app: 'api',
       ...(ui ? { ui } : {}),
+    }).catch(() => {
+      throw new Error(
+        'Cannot preview this module. Check the API, providers and module prerequisites.',
+      );
     });
+    if (plan.target !== target) throw new Error('Module target does not match the selected API.');
     verify(plan.planId);
     const changes = plan.files.map(({ path, status, edited }) => ({ path, status, edited }));
     return {
@@ -155,7 +284,15 @@ export async function preview(scope: Scope, request: z.infer<typeof previewInput
     };
   }
   if (request.module || ui) throw new Error('Remove module and ui for setup previews.');
-  const plan = await inspectBackendSetup(root);
+  if (target !== 'typescript')
+    throw new Error(
+      'For a native setup preview, run srijika backend migrate plan . --target ' +
+        target +
+        ' --dry-run in the API directory.',
+    );
+  const plan = await inspectBackendSetup(root).catch(() => {
+    throw new Error('Cannot preview setup. Check the API and migration history.');
+  });
   verify(plan.planId);
   const changes = plan.migrations.map(({ id, checksum }) => ({ id, checksum, status: 'recorded' }));
   return {

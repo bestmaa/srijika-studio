@@ -23,6 +23,7 @@ const guides = [
   'backend-setup',
   'typed-consumers',
   'context',
+  '/reference/context/',
   'modules',
   '/reference/modules/',
   'browser-games',

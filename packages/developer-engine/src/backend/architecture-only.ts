@@ -128,8 +128,16 @@ export async function inspectBackendArchitecture(
     if (rust) return inspectRustArchitecture(fs);
     if (module || workspace) return inspectGoArchitecture(fs);
   }
+  return inspectTypeScriptArchitecture(fs);
+}
+
+export async function inspectTypeScriptArchitecture(
+  fs: SrijikaProjectFileSystem,
+  onSource?: (path: string, source: string) => void,
+) {
   const diagnostics: BackendDiagnostic[] = [];
   const sources = await readSources(fs, diagnostics);
+  if (onSource) for (const { path, source } of sources) onSource(path, source);
   const analyzer = typescriptAnalyzer(await readArchitectureOptions(fs));
   analyzer.featureEntries = ['public.ts'];
   const analysis = analyzeBackendSources(sources, analyzer, { includeRootEntries: true });

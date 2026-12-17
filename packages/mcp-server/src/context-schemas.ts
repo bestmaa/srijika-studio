@@ -11,10 +11,14 @@ const page = {
 };
 const revision = hash.optional();
 const app = z.literal('api').optional();
+export const backendTargetInput = z.enum(['typescript', 'go', 'rust']);
+const backendMode = z.enum(['managed', 'hybrid', 'architecture-only']);
+const selection = { target: backendTargetInput.optional(), mode: backendMode.optional() };
 const profile = z.enum(['all', 'code', 'visual']);
 const kind = z.enum(['module', 'setup']);
 export const contextInput = z.strictObject({
   ...page,
+  target: backendTargetInput.optional(),
   revision,
   selector: z.string().min(1).max(1024),
   depth: z.number().int().min(1).max(16).default(8),
@@ -22,6 +26,7 @@ export const contextInput = z.strictObject({
 });
 export const checkInput = z.strictObject({
   ...page,
+  target: backendTargetInput.optional(),
   revision,
   app,
   profile: profile.default('all'),
@@ -34,6 +39,7 @@ export const checkInput = z.strictObject({
 });
 export const previewInput = z.strictObject({
   ...page,
+  target: backendTargetInput.optional(),
   app,
   kind,
   module: z.enum(moduleNames).optional(),
@@ -65,6 +71,9 @@ export const contextOutput = {
     ...fields,
     revision: hash,
     target: node,
+    backend: z
+      .object({ target: backendTargetInput, mode: backendMode, readOnly: z.boolean() })
+      .optional(),
     owner: text,
     depth: count,
     depthLimited: z.boolean(),
@@ -84,6 +93,7 @@ export const contextOutput = {
 export const checkOutput = {
   result: z.object({
     ...fields,
+    ...selection,
     revision: hash,
     profile,
     blocked: z.boolean(),
@@ -91,6 +101,9 @@ export const checkOutput = {
     items: z.array(
       z.object({
         ...location,
+        id: hash.optional(),
+        start: count.optional(),
+        end: count.optional(),
         code: text,
         severity: z.enum(['error', 'warning']),
         message: text,
@@ -102,6 +115,7 @@ export const checkOutput = {
 export const previewOutput = {
   result: z.object({
     ...fields,
+    ...selection,
     planId: hash,
     app: text,
     kind,

@@ -109,3 +109,131 @@ three-item first page for `orders` with `JSON.stringify`, then compare
 `Buffer.byteLength` on each string. On the initial fixture the full graph was
 16,891 bytes and the first page was 1,530 bytes. The first page deliberately
 omits later results. Measurements vary with source, configuration and version.
+
+## Trace an order through MCP
+
+Use a build that lists `target` and `view` on `srijika_backend_inspect`. The
+0.11.0 release predates these options. To reproduce the example from a source
+checkout, build the server and give an MCP client the following stdio command
+from the repository root. The server waits for protocol messages.
+
+```sh
+pnpm --filter @srijika/mcp-server build
+node packages/mcp-server/dist/cli.mjs --project examples/native-gateways
+```
+
+Select a service workspace at its root or a standalone API. A nested API cannot
+expand the server's scope to a parent workspace. The server uses the saved
+backend selection when available. The example registry has three targets.
+Pass `typescript`, `go` or `rust` consistently, including on later pages.
+
+### Find the owner and tests
+
+Send these arguments to **srijika_context** to start from the shipping charge.
+
+```json
+{
+  "target": "go",
+  "selector": "orders/field/shipping_cents",
+  "limit": 2,
+  "bytes": 4096
+}
+```
+
+Read `structuredContent.result`. Keep its `revision` for the following requests.
+The field ID stays the same across languages. The revision belongs to this
+target and source snapshot. To page, repeat the same tool and arguments with
+`offset` set to `nextOffset` and the original revision. Stop at `null`. If the
+revision has changed, start over. The default size budget is 16,384 UTF-8
+bytes for the result. Choose 1,024 to 98,304 bytes. Increase the budget if one
+item cannot fit.
+
+Use **srijika_backend_inspect** with each of the following argument objects.
+Replace `GRAPH_REVISION` with the returned 64-character digest.
+
+```json
+{
+  "target": "go",
+  "node": "orders/operation/quote",
+  "view": "owner",
+  "revision": "GRAPH_REVISION"
+}
+```
+
+`owner.location` points into `quote.go` at the implementation of `Quote`.
+`binding.location` points to its registration in `srijika.bindings.json`.
+Built-in operations point to their resource declaration. Lines and columns
+start at one. UTF-16 offsets start at zero with an exclusive end. Use the
+locations to open local code. Inspection omits source bodies.
+
+```json
+{
+  "target": "go",
+  "node": "orders/field/shipping_cents",
+  "view": "tests",
+  "limit": 5,
+  "revision": "GRAPH_REVISION"
+}
+```
+
+Begin with the closest test covering the operation you intend to change.
+Check the edge reasons before adding broader tests. The response includes up
+to eight edges per path and the full `pathLength`. Inspect an intermediate ID
+to continue longer paths. Go package dependencies can include neighboring
+tests. The unmodified gateway sample has no linked tests for this field. An
+empty list means no test was discovered. Run the service's normal contract
+checks and declare any missing dynamic links. The
+test in `tests/unit/backend-inspection.unit.test.ts` adds a test
+in each language to show how selection works.
+
+For a saved ownership violation, call **srijika_project_checks** with
+`{"target":"go","profile":"code","file":"src/features/orders/operations/quote/quote.go"}`.
+In service workspaces include `"app":"api"` and use a workspace-relative path.
+Keep the checks revision separate from the graph revision. A diagnostic ID
+identifies a finding. Read its location and check `blocked` before proceeding.
+
+### Review a field edit
+
+Request this preview with **srijika_backend_plan**. Use a disposable copy if
+you want to apply the example.
+
+```json
+{
+  "target": "go",
+  "revision": "GRAPH_REVISION",
+  "change": {
+    "resource": "orders",
+    "field": "shipping_cents",
+    "flag": "filter",
+    "enabled": true
+  }
+}
+```
+
+Review the file, range, before and after text, and affected tests. If approved,
+send the same arguments to **srijika_backend_apply** with the returned
+`planId` alongside `change`. The server rechecks the project, target and source.
+An edit or a target change requires a new plan. Check the diff locally,
+regenerate any derived artifacts and run the relevant tests. Review database
+changes separately.
+
+Only field flags and operation declarations support reviewed edits. Keep
+handwritten handlers, permissions code and private helpers under direct source
+control. Architecture-only projects expose a read-only dependency graph.
+Inspection, checks and module previews never authorize writes. For a native
+database setup, use the target-specific migration planner in the API folder.
+
+### Compare the same field change
+
+These are the measured UTF-8 byte counts for `JSON.stringify(structuredContent.result)`
+on the unmodified example, with the requests above. The counts exclude the
+transport envelope. They vary with project content.
+
+| Target     | Context | Owner | Affected tests | Field plan |
+| ---------- | ------: | ----: | -------------: | ---------: |
+| TypeScript |    1287 |   791 |            273 |        413 |
+| Go         |    1279 |   773 |            265 |        405 |
+| Rust       |    1281 |   773 |            267 |        407 |
+
+The same test query with linked fixtures returned 1,314 bytes for TypeScript,
+1,684 for Go and 1,452 for Rust. Do not put secrets in public route names or connection metadata.
