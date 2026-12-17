@@ -80,7 +80,11 @@ it.runIf(unix && python)(
       const setup = (await readFile(proof, 'utf8')).trim();
       await first('bootstrap', 200, { body: { ...account, setup } });
       cookie = (await first('sign-in', 200, { body: account })).cookie;
+      const separated = 'other=value;\t' + cookie;
+      await first('me', 200, { cookie: separated });
+      await first('/api/orders', 200, { cookie: separated });
       await first('me', 401, { cookie: cookie + '; ' + cookie });
+      await first('/api/orders', 403, { cookie: separated + '; ' + cookie });
       await first('/api/orders', 403, {
         cookie,
         body: { note: 'declined' },

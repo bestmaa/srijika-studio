@@ -18,9 +18,13 @@ class SessionReply(Reply):
     cookie: str = field(repr=False)
 
 
+def session_values(request: Request) -> list[str]:
+    parts = (p.lstrip(" \t") for p in request.headers.get("cookie", "").split(";"))
+    return [p[11:] for p in parts if p.startswith("sj_session=")]
+
+
 def _token(request: Request) -> str:
-    parts = [p.lstrip(" \t") for p in request.headers.get("cookie", "").split(";")]
-    values = [p[11:] for p in parts if p.startswith("sj_session=")]
+    values = session_values(request)
     if len(values) != 1 or not re.fullmatch("[a-f0-9]{64}", values[0]):
         return ""
     return values[0]
