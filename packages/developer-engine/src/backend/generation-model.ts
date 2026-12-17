@@ -11,12 +11,22 @@ export interface GeneratedBackendFile {
   sources: readonly string[];
 }
 
+export interface GoModuleSource {
+  path: string;
+  goVersion: string;
+}
+
 export interface BackendGenerator {
+  source?: 'go-module';
   target?: BackendTarget;
   id: string;
   version: 1;
   capabilities: readonly Capability[];
-  render(ir: BackendIR, bindings: BindingPlan): readonly GeneratedBackendFile[];
+  render(
+    ir: BackendIR,
+    bindings: BindingPlan,
+    source?: GoModuleSource,
+  ): readonly GeneratedBackendFile[];
 }
 
 export interface GenerationManifest {

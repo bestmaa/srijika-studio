@@ -25,6 +25,7 @@ import {
   verifyBackendSetup,
   applyBackendGeneration,
   planBackendGeneration,
+  goGenerator,
   rustGenerator,
   rustPostgresGenerator,
   backendTarget,
@@ -122,7 +123,7 @@ Usage:
   srijika backend init [directory] [--database pglite|postgres|sqlite]
   srijika backend promote [directory]
   srijika backend check [directory] [--architecture-only] [--target typescript|rust|go] [--json]
-  srijika backend generate [directory] [--generator typescript|rust|rust-postgres] [--target typescript|rust|go|python] [--dry-run | --apply <planId>] [--json]
+  srijika backend generate [directory] [--generator typescript|rust|rust-postgres|go] [--target typescript|rust|go|python] [--dry-run | --apply <planId>] [--json]
   srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]
   srijika backend ir [directory] [--target typescript|rust|go|python] [--locations]
   srijika backend ir --schema
@@ -1290,10 +1291,12 @@ async function runBackendDiscovery(parsed: ParsedArguments) {
 async function runBackendGeneration(parsed: ParsedArguments): Promise<number> {
   assertKnownOptions(parsed, ['target', 'json', 'apply', 'dry-run', 'generator']);
   const name = stringOption(parsed, 'generator') ?? 'typescript';
-  if (name !== 'typescript' && name !== 'rust' && name !== 'rust-postgres')
-    throw new Error('Choose --generator typescript, rust or rust-postgres.');
+  if (name !== 'typescript' && name !== 'rust' && name !== 'rust-postgres' && name !== 'go')
+    throw new Error('Choose --generator typescript, rust, rust-postgres or go.');
   const generator =
-    name === 'rust-postgres' ? rustPostgresGenerator : name === 'rust' ? rustGenerator : undefined;
+    name === 'typescript'
+      ? undefined
+      : { rust: rustGenerator, 'rust-postgres': rustPostgresGenerator, go: goGenerator }[name];
   const [, directory, ...extra] = parsed.positionals;
   if (extra.length) throw new Error('Expected one API directory.');
   const root = directory ?? process.cwd();

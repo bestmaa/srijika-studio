@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "targets": {
+    "go": {
+      "providers": {
+        "authenticate": { "file": "src/shared/access/access.go", "symbol": "Identify" }
+      },
+      "policies": {
+        "staff": { "file": "src/shared/access/access.go", "symbol": "Staff" }
+      },
+      "actions": {
+        "orders.cancel": {
+          "file": "src/features/orders/operations/cancel/cancel.go",
+          "symbol": "Cancel"
+        }
+      }
+    }
+  }
+}
