@@ -16,6 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "benchmark:backends": "pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts --mode benchmarks --maxWorkers=1",
     "test:orders-compat": "pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts --mode orders-compat",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
