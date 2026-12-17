@@ -3,11 +3,10 @@ package main
 import (
 	"bufio"
 	"encoding/json"
-	"example.org/orders-http/adapter"
 	"os"
 )
 
-func stdio(s adapter.Dispatcher) error {
+func stdio(s *app) error {
 	lines := bufio.NewScanner(os.Stdin)
 	lines.Buffer(nil, 1<<20)
 	output := json.NewEncoder(os.Stdout)

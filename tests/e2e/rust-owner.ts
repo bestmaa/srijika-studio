@@ -22,6 +22,10 @@ import { chromium, expect, type Page } from '@playwright/test';
 import type * as Team from './rust-team.js';
 
 const binary = process.argv[2];
+const go = process.argv[3] === '--go';
+const target = go ? 'Go' : 'Rust';
+const dbSecret = randomUUID();
+const pgPort = await port();
 const pg = process.env['SRIJIKA_TEST_POSTGRES_BIN'];
 assert(binary && pg, 'Set SRIJIKA_TEST_POSTGRES_BIN and supply the srijika-orders binary.');
 const execute = promisify(execFile);
@@ -91,7 +95,11 @@ async function build() {
 }
 
 function database(user: string) {
-  return 'postgresql://' + user + '@/postgres?host=' + encodeURIComponent(data);
+  if (go && user === 'identity_app')
+    return (
+      'postgresql://identity_app:' + dbSecret + '@127.0.0.1:' + pgPort + '/postgres?sslmode=disable'
+    );
+  return 'postgresql://' + user + '@/postgres?host=' + encodeURIComponent(data) + '&port=' + pgPort;
 }
 
 async function migrate(bin: string) {
@@ -100,7 +108,7 @@ async function migrate(bin: string) {
     await execute(process.execPath, [script, 'backend', 'migrate', step, api], options);
   }
   const grants = `
-    CREATE ROLE identity_app LOGIN;
+    CREATE ROLE identity_app LOGIN PASSWORD '${dbSecret}';
     GRANT USAGE ON SCHEMA srijika_data, srijika_meta TO identity_app;
     GRANT SELECT ON srijika_meta.migrations TO identity_app;
     GRANT SELECT ON ALL TABLES IN SCHEMA srijika_data TO identity_app;
@@ -109,9 +117,25 @@ async function migrate(bin: string) {
     GRANT INSERT, DELETE ON srijika_data.sessions, srijika_data.activity,
       srijika_data.permissions, srijika_data.memberships TO identity_app;
     GRANT INSERT, UPDATE, DELETE ON srijika_data.recoverykeys, srijika_data.items TO identity_app;`;
+  const sql = join(root, 'grants.sql');
+  await writeFile(sql, grants, { mode: 0o600, flag: 'wx' });
   await execute(
     join(bin, 'psql'),
-    ['-X', '-h', data, '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-c', grants],
+    [
+      '-X',
+      '-h',
+      data,
+      '-p',
+      String(pgPort),
+      '-U',
+      'postgres',
+      '-d',
+      'postgres',
+      '-v',
+      'ON_ERROR_STOP=1',
+      '-f',
+      sql,
+    ],
     { env },
   );
 }
@@ -201,7 +225,7 @@ async function exercise(page: Page, url: string, origin: string) {
   const second = await setPassword('Reset password');
   assert(first.code !== second.code);
   phase = 'recovered session and sign-out';
-  await verifySession(second.password, true);
+  await verifySession(second.password, !go);
 }
 
 async function runAdmin(origin: string) {
@@ -249,7 +273,7 @@ async function runAdmin(origin: string) {
 }
 
 async function runHost() {
-  phase = 'Rust host startup';
+  phase = target + ' host startup';
   const child = spawn(executable, ['--port', '0', '--managed', api], {
     cwd: root,
     stdio: ['ignore', 'pipe', 'ignore'],
@@ -271,9 +295,21 @@ const control = join(pg, 'pg_ctl');
 try {
   await build();
   phase = 'PostgreSQL startup';
-  await execute(join(pg, 'initdb'), ['-D', data, '-U', 'postgres', '-A', 'trust', '--no-locale'], {
-    env,
-  });
+  await execute(
+    join(pg, 'initdb'),
+    [
+      '-D',
+      data,
+      '-U',
+      'postgres',
+      '--auth-local=trust',
+      '--auth-host=scram-sha-256',
+      '--no-locale',
+    ],
+    {
+      env,
+    },
+  );
   await execute(
     control,
     [
@@ -282,7 +318,7 @@ try {
       '-l',
       join(root, 'server.log'),
       '-o',
-      "-c listen_addresses='' -k .",
+      '-c listen_addresses=' + (go ? '127.0.0.1' : "''") + ' -k . -p ' + pgPort,
       '-w',
       'start',
     ],
@@ -293,11 +329,11 @@ try {
   await runHost();
 } catch {
   // Browser diagnostics can contain installation proofs, recovery codes and passwords.
-  throw new Error('Rust owner check failed during ' + phase + '.');
+  throw new Error(target + ' owner check failed during ' + phase + '.');
 } finally {
   if (existsSync(join(data, 'postmaster.pid'))) {
     await execute(control, ['-D', data, '-w', 'stop'], { env });
   }
   await rm(root, { recursive: true, force: true });
 }
-console.log('Rust owner setup, session revocation, recovery and team permissions passed.');
+console.log(target + ' owner setup, session revocation and recovery passed.');

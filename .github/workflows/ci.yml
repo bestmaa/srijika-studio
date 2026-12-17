@@ -78,6 +78,7 @@ jobs:
             go vet -mod=readonly ./...
             go test -mod=readonly -race ./...
           )
+          (cd packages/go-identity && go mod download golang.org/x/crypto && go mod verify)
           export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
           pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-go-postgres.test.ts test/backend-go-operations.test.ts
 
@@ -118,6 +119,25 @@ jobs:
           pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts --maxWorkers=1 test/backend-rust-identity.test.ts test/backend-rust-permissions.test.ts
           pnpm cli:build
           node --experimental-strip-types tests/e2e/rust-owner.ts "$CARGO_TARGET_DIR/release/srijika-orders"
+
+      - name: Verify Go identity with shared sessions and the browser admin
+        env:
+          SRIJIKA_TEST_GO: '1'
+        run: |
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/srijika-operations"
+          export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-go-identity.test.ts
+          api="$PWD/examples/go-postgres"
+          cli="$PWD/packages/cli/dist/cli.mjs"
+          work="$(mktemp -d)"
+          plan=$(node "$cli" backend generate "$api" --generator go-postgres --json | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).planId")
+          node "$cli" backend generate "$api" --generator go-postgres --apply "$plan"
+          root="$PWD"
+          (cd "$work" && go work init "$api" "$api/.srijika/generated/backend/go-postgres" "$root/examples/go-http" "$root/packages/go-storage" "$root/packages/go-operations" "$root/packages/go-identity")
+          export GOWORK="$work/go.work"
+          go test -race -mod=readonly ./packages/go-identity/... ./packages/go-operations/...
+          go build -mod=readonly -trimpath -ldflags='-s -w' -o "$work/orders" ./examples/go-postgres/cmd/orders
+          node --experimental-strip-types tests/e2e/rust-owner.ts "$work/orders" --go
 
       - name: Rehearse the Rust candidate rollout and recovery
         env:
