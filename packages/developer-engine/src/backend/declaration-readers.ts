@@ -1,9 +1,11 @@
 import type { BackendSource } from './analyzer.js';
 import type { NativeDeclaration } from './declaration-native.js';
+import { readGoDeclaration } from './declaration-go.js';
 import { readRustDeclaration } from './declaration-rust.js';
 
 type NativeReader = (input: BackendSource) => NativeDeclaration;
 const nativeReaders: Record<string, NativeReader> = {
+  '.resource.go': readGoDeclaration,
   '.resource.rs': readRustDeclaration,
 };
 

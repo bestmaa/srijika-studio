@@ -4,6 +4,8 @@ Run `srijika backend generate [directory] --generator go` with [CLI 0.12.0](BACK
 
 Start with [Go Orders](../examples/go-orders/README.md) to preview, apply and build in a temporary copy. It uses the same [Orders declaration](../examples/go-orders/src/features/orders/orders.resource.ts) as the [Rust service](BACKEND_RUST_SERVICE.md). The fixed `Bearer demo` credential and in-memory store are for local testing.
 
+To keep the resource in Go as well, follow [Declare a resource in Go](BACKEND_GO_DECLARATIONS.md). It includes a conversion check for the Orders contract, permissions and migration plan.
+
 ## Exercise the API
 
 In the same shell as the example, run `"$bin"` again. The process reads one JSON request per line and writes one `{status, body}` reply. Keep each UTF-8 request within 1 MiB. Create an order and copy `body.data.id`.
