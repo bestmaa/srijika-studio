@@ -45,6 +45,8 @@ Python is a future workspace target. The CLI can inspect [Python binding declara
 - **First owner**. Include `admin` in `--apps` to select `--auth builtin` by default. Use any starter or the custom TypeScript host. Native admin requires built-in accounts. TypeScript also allows `--apps admin --auth custom` for its [custom login example](BACKEND_ADMIN.md#choose-the-authentication-model).
 - **Other dashboards**. Choose unique names such as `--apps storefront,seller`. The name `api` is reserved. All starters, custom TypeScript and custom Go support these frontends. Custom Go excludes `admin`. Custom Rust and direct-only projects have no HTTP frontend.
 
+Use up to 127 dashboard names, each 1–64 characters. Start with a lowercase English letter and use lowercase letters, digits and single hyphens between words. The names `next`, `react`, `react-dom`, `constructor`, `con`, `prn`, `aux`, `nul`, `com0`–`com9` and `lpt0`–`lpt9` are also reserved for compatibility with dependencies, pnpm and Windows. When adding a dashboard, avoid names already used as dependencies by other frontends.
+
 The two uses of `custom` are independent. For example, `--adapter starter --auth custom` keeps the supplied router while you change authentication.
 
 ## Start with ownership checks
@@ -107,7 +109,7 @@ For the sample storefront or seller app, set `API_ORIGIN` to the API URL on the 
 
 ## Repeat a configuration
 
-Each creation saves the selected options at the new workspace root. Adding a dashboard with `workspace add` also updates the saved app list. For the Go example, `srijika.backend.json` contains these values.
+Each creation saves the selected options at the new workspace root. For example, `srijika backend workspace add shop --app support` adds a dashboard and updates the saved app list. For the Go example, `srijika.backend.json` contains these values.
 
 ```json
 {
@@ -127,3 +129,13 @@ cmp "$work/desk/srijika.backend.json" "$work/replay/srijika.backend.json"
 ```
 
 Use `--config` alone with an absolute path or a path relative to the current directory. Supply a regular JSON file up to 64 KiB with exactly the seven fields shown. Pin the CLI build with the configuration for repeatable scaffolding. Keep credentials separate. Replay creates a fresh template and leaves your application edits, data and migration history in the original workspace.
+
+## Check the Rust starter before packaging
+
+The CLI bundles only reviewed paths from [the starter input list](../packages/cli/scripts/workspace-inputs.json). When adding a Rust runtime module, include its source and any nested test modules in that list. Run the [starter checks](../packages/cli/test/workspace-rust.test.ts) from the repository root before building a new package.
+
+```sh
+pnpm --filter @srijika/cli exec vitest run --config vitest.config.ts test/workspace-rust.test.ts
+```
+
+The file comparison checks the hybrid PostgreSQL starter without Cargo. Set `SRIJIKA_TEST_RUST=1` for the locked build and dispatch tests as well.

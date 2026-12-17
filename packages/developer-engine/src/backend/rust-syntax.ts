@@ -3,7 +3,7 @@ import { parser } from '@lezer/rust';
 import type { BackendSource } from './analyzer.js';
 import type { BackendDiagnostic, SourceLocation } from './model.js';
 import { rustAttributes } from './rust-cfg.js';
-import { children, expandImport, macroReferences, pathParts } from './rust-use.js';
+import { children, expandImport, macroReferences, pathParts, standardMacro } from './rust-use.js';
 
 export interface RustItem {
   scope: string[];
@@ -13,6 +13,7 @@ export interface RustItem {
   location: SourceLocation;
   path?: string;
   inactive?: true;
+  shadowsBuiltin?: true;
 }
 export interface RustRef {
   scope: string[];
@@ -94,14 +95,18 @@ function positions({ source, path: file }: BackendSource) {
   return { location, hide, lines };
 }
 
-export function parseRust(input: BackendSource, cfg: ReadonlySet<string>): RustSyntax {
+export function parseRust(
+  input: BackendSource,
+  cfg: ReadonlySet<string>,
+  inherited: ReadonlySet<string> = new Set(),
+): RustSyntax {
   const tree = parser.parse(input.source);
   const diagnostics: BackendDiagnostic[] = [],
     items: RustItem[] = [],
     references: RustRef[] = [];
   const { location, hide, lines } = positions(input);
   const invocations: { node: SyntaxNode; scope: string[] }[] = [];
-  const shadows = new Set<string>();
+  const shadows = new Set(inherited);
   const reader: RustReader = {
     cfg,
     references,
@@ -188,6 +193,8 @@ export function parseRust(input: BackendSource, cfg: ReadonlySet<string>): RustS
             kind: inline ? 'inline' : kind === 'ModItem' ? 'module' : 'item',
             visibility: visibility(node, reader),
             location: location(id),
+            ...(kind === 'MacroDefinition' &&
+              standardMacro([name]) && { shadowsBuiltin: true as const }),
             ...(override && { path: override }),
             ...(!active && { inactive: true as const }),
           });
