@@ -133,16 +133,19 @@ export async function withHost(work: string, router: Router, run: (host: Host) =
 
 // Pass distinct HTTP header lines without Fetch combining their values.
 export function readWithHeaders(url: string, headers: string[]) {
+  const address = new URL(url);
   return new Promise<number>((resolve, reject) => {
     const req = request(
-      url,
+      address,
       {
-        headers: ['Host', new URL(url).host, 'Connection', 'close', ...headers],
+        createConnection: () => createConnection(Number(address.port), address.hostname),
+        headers: ['Host', address.host, 'Connection', 'close', ...headers],
         signal: AbortSignal.timeout(5000),
       },
       (response) => {
+        response.once('error', reject);
+        response.once('end', () => resolve(response.statusCode ?? 0));
         response.resume();
-        resolve(response.statusCode ?? 0);
       },
     );
     req.once('error', reject);
