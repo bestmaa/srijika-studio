@@ -1,6 +1,8 @@
 import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { Session } from 'node:inspector/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setImmediate } from 'node:timers/promises';
 import { afterEach, expect, it, vi } from 'vitest';
 import {
   startBackendAdapter,
@@ -231,3 +233,46 @@ it('applies session protections and cancels dispatch and shutdown without leakin
   }
   expect(close).toHaveBeenCalledOnce();
 });
+
+it.each(['disconnect', 'shutdown'])(
+  'cancels pending authentication on %s after garbage collection',
+  async (reason) => {
+    const { adapter, context } = host();
+    let entered!: () => void;
+    const started = new Promise<void>((resolve) => {
+      entered = resolve;
+    });
+    const handle = await startBackendAdapter(
+      await project(),
+      {
+        ...bindings,
+        authenticate(request) {
+          return new Promise<null>((resolve) => {
+            request.signal.addEventListener('abort', () => resolve(null), { once: true });
+            entered();
+          });
+        },
+      },
+      adapter,
+    );
+    const controller = new AbortController();
+    const pending = context().dispatch(
+      new Request('https://shop.example/api/orders', { signal: controller.signal }),
+    );
+    const cancelled = expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+    const session = new Session();
+    try {
+      await started;
+      // WeakRef targets stay alive through the turn in which they were created.
+      await setImmediate();
+      session.connect();
+      await session.post('HeapProfiler.collectGarbage');
+      if (reason === 'disconnect') controller.abort();
+      else await handle.close();
+      await cancelled;
+    } finally {
+      session.disconnect();
+      await handle.close();
+    }
+  },
+);

@@ -1,3 +1,4 @@
+import { isBuiltin } from 'node:module';
 import type { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import { readTypeScriptOptions, type TypeScriptAnalysisOptions } from './typescript-resolution.js';
 
@@ -45,7 +46,8 @@ function subpaths(map: unknown, field: 'imports' | 'exports') {
   };
 }
 
-function localDependencies(manifest: Manifest) {
+function packageDependencies(manifest: Manifest) {
+  const declared = new Set<string>();
   const dependencies = new Map<string, string>();
   for (const field of [
     'dependencies',
@@ -58,6 +60,7 @@ function localDependencies(manifest: Manifest) {
     if (!object(entries)) throw new Error('Expected an object for package.json ' + field + '.');
     for (const [name, version] of Object.entries(entries)) {
       if (typeof version !== 'string') throw new Error('Expected package.json dependency strings.');
+      declared.add(name);
       const spec = version.trim().replaceAll('\\', '/');
       if (!/^(?:file:|link:|portal:|workspace:|git\+file:|[A-Za-z]:|\.{1,2}\/|~\/|\/)/iu.test(spec))
         continue;
@@ -67,7 +70,7 @@ function localDependencies(manifest: Manifest) {
       dependencies.set(name, previous && previous !== spec ? 'unsupported' : spec);
     }
   }
-  return dependencies;
+  return { dependencies, declared };
 }
 
 function packageResolver(manifest: Manifest) {
@@ -77,9 +80,21 @@ function packageResolver(manifest: Manifest) {
     object(entry) && Object.keys(entry).some((key) => key.startsWith('.')) ? entry : { '.': entry },
     'exports',
   );
-  const dependencies = localDependencies(manifest);
+  const { dependencies, declared } = packageDependencies(manifest);
 
-  return (specifier: string) => {
+  function allowExternalFallback(name: string, path: string) {
+    const parts = name.split('/');
+    if (parts.some((part) => !part || part === '.' || part === '..')) return false;
+    const dependency = parts.slice(0, name.startsWith('@') ? 2 : 1).join('/');
+    // An unindexed target inside an owner or outside the source root still needs a diagnostic.
+    const projectSearch = path.startsWith('src/') && !/^src\/(?:features|shared)\//u.test(path);
+    return (
+      (isBuiltin(name) || name.startsWith('#') || declared.has(dependency)) &&
+      ((path === name && !path.startsWith('src/')) || projectSearch)
+    );
+  }
+
+  function packageTargets(specifier: string) {
     const candidates = new Set<string>();
     let external = false;
     let unsupported = false;
@@ -156,7 +171,8 @@ function packageResolver(manifest: Manifest) {
     resolve(specifier, 0);
     if (unsupported) return [];
     return candidates.size ? [...candidates] : external ? undefined : [];
-  };
+  }
+  return { packageTargets, allowExternalFallback };
 }
 
 export async function readArchitectureOptions(
@@ -166,5 +182,5 @@ export async function readArchitectureOptions(
     readTypeScriptOptions(fs, 'architecture'),
     readManifest(fs),
   ]);
-  return { ...options, packageTargets: packageResolver(manifest) };
+  return { ...options, ...packageResolver(manifest) };
 }
