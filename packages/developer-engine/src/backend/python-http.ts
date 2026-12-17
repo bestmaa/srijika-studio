@@ -28,14 +28,14 @@ _OTHER = {
     400: (
         "Invalid request.", "Invalid setup", "Invalid username", "Invalid recovery",
         "Invalid password", "Use 12 to 256 characters.",
-        "Invalid pagination.", "Invalid query parameters.", "Unknown query field.",
+        "Invalid request.", "Unknown role.", "Invalid pagination.", "Invalid query parameters.", "Unknown query field.",
         "Unsupported query field.", "Provide at least one writable field.", "Unknown field.",
     ),
     401: ("Invalid login.",),
     403: ("Record outside policy scope.", "Owner required.", "Invalid recovery details.",
-          "Check the installation code."),
-    404: ("Record not found.", "Unknown account."),
-    409: ("Owner already configured.",),
+          "Check the installation code.", "Access denied.", "Administration access required."),
+    404: ("Record not found.", "Unknown account.", "Unknown record or resource."),
+    409: ("Owner already configured.", "Invalid request.", "Name already taken.", "Keep an active owner."),
 }
 _SINGLE = {
     "authorization", "proxy-authorization", "x-api-key", "x-auth-token", "origin", "host",
