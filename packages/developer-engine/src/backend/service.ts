@@ -176,7 +176,9 @@ async function startService(root: string, model: BackendModel, bindings: Runtime
   return {
     async authenticate(request: Request) {
       const actor = await bindings.authenticate(request);
-      if (actor != null || !bindings.sessionActor) return actor;
+      // Explicit credentials must never inherit privileges from an unrelated session cookie.
+      if (actor != null || request.headers.has('authorization') || !bindings.sessionActor)
+        return actor;
       return db.run((conn) => bindings.sessionActor!(request, conn));
     },
     close: () => (closing ??= shutdown()),

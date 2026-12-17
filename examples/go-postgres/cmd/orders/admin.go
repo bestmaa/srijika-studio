@@ -8,18 +8,22 @@ import (
 )
 
 func (a *app) adminPage(ctx context.Context, req model.Request) model.Reply {
-	u, err := url.ParseRequestURI(req.Path)
-	if err != nil || req.Method != "GET" || u.Path != "/api/_admin/capabilities" {
+	path, err := url.ParseRequestURI(req.Path)
+	if err != nil || req.Method != "GET" || path.Path != "/api/_admin/capabilities" && path.Path != "/api/_admin/graph" {
 		return model.Reply{Status: 404, Body: map[string]string{"error": "Unknown operation."}}
 	}
-	user, err := a.local.Principal(ctx, operations.Request(req))
+	graph := path.Path == "/api/_admin/graph"
+	user, err := a.local.Access(ctx, operations.Request(req))
 	_, bearer := req.Headers["authorization"]
-	if err != nil || user == nil || !user.Owner || bearer {
-		return model.Reply{Status: 403, Body: map[string]string{"error": "Administration access required."}}
+	if err != nil || bearer || !user.Allows("admin.access") || graph && !user.Allows("admin.graph") {
+		reason := "Administration access required."
+		if graph {
+			reason = "Access denied."
+		}
+		return model.Reply{Status: 403, Body: map[string]string{"error": reason}}
 	}
-	reply := a.Capabilities(ctx, "editor", u.Query().Get("resource"), u.Query().Get("id"))
-	if reply.Status == 200 {
-		reply.Body = map[string]any{"resources": reply.Body, "canManage": false, "canExplore": false}
+	if graph {
+		return a.graph(ctx, managed(user))
 	}
-	return model.Reply(reply)
+	return a.capabilities(ctx, user, path)
 }

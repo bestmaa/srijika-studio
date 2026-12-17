@@ -102,6 +102,27 @@ describe.each(['Hono', 'Node HTTP'] as const)('%s adapter', (host) => {
     expect(await list.json()).toMatchObject({ data: [] });
   });
 
+  it('keeps explicit credentials separate from cookie privileges', async () => {
+    const sessionActor = vi.fn(bindings.sessionActor);
+    const send = await start(await project(), host, {
+      ...bindings,
+      authenticate: (request) =>
+        request.headers.get('authorization') === 'Bearer staff' ? 'staff' : null,
+      sessionActor,
+      admin: { allow: (actor) => actor === 'staff' },
+    });
+    const cookie = 'role=staff';
+    for (const path of ['orders', '_admin/capabilities']) {
+      const failed = await send(path, { headers: { cookie, authorization: 'Bearer unknown' } });
+      expect(failed.status).toBe(403);
+    }
+    const token = await send('orders', { headers: { authorization: 'Bearer staff' } });
+    expect(token.status).toBe(200);
+    expect(sessionActor).not.toHaveBeenCalled();
+    expect((await send('orders', { headers: { cookie } })).status).toBe(200);
+    expect(sessionActor).toHaveBeenCalledOnce();
+  });
+
   it('exposes only authorized operations and public fields to administration', async () => {
     const send = await start(await project(), host, {
       ...bindings,

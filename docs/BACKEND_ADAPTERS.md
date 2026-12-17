@@ -4,6 +4,8 @@
 
 To replace the listener while keeping your API directory, credentials, permissions and [exported client](BACKEND_PUBLIC_API.md), follow the [Node HTTP example](../examples/node-http/README.md). It runs the same client against both hosts at one URL. The shorter example below works entirely in memory at the HTTP layer.
 
+For managed operations and admin capabilities, `authenticate` handles an explicit `Authorization` header. An unrecognized value cannot fall back to the browser cookie. The service consults `sessionActor` only when the header is absent and the provider returned no principal. Put any custom header authentication in `authenticate`.
+
 ## Choose a compatible package
 
 | Package or target               | What you can use                                                                                                                                                                            |

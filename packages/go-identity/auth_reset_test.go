@@ -13,7 +13,7 @@ func TestResetRevocation(t *testing.T) {
 	target := storage.Row{"id": "one", "username": "alice", "owner": false, "active": false, "verifier": random(32)}
 	tx := &authTrace{results: [][]storage.Row{{target}}}
 	body := storage.Row{"username": "alice", "password": random(16)}
-	out, err := reset(tx, body, &User{ID: "other", Owner: true})
+	out, err := manage(tx, body, &User{ID: "other", Owner: true}, "reset")
 	if err != nil || out.Status != 200 || out.Cookie != "" || len(tx.writes) != 3 {
 		t.Fatal("password reset failed")
 	}

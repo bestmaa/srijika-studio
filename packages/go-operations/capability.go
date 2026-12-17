@@ -5,8 +5,8 @@ import (
 	"strings"
 )
 
-func (s *Service) capability(ctx context.Context, r endpoint, actor, id string) (map[string]any, error) {
-	call := Call{Resource: r.Resource, Operation: r.Operation.Operation, Policy: r.Policy, Principal: actor,
+func (s *Service) capability(ctx context.Context, r endpoint, actor Actor, id string) (map[string]any, error) {
+	call := Call{Resource: r.Resource, Operation: r.Operation.Operation, Policy: r.Policy, Principal: actor.Principal, Account: actor.Account,
 		Method: r.Method, Path: r.Path, Canonical: r.Path, Fields: r.Fields, InputFields: r.Input}
 	if strings.Contains(r.Path, "/:id") {
 		call.ID = id

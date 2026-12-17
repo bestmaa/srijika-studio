@@ -225,7 +225,7 @@ async function exercise(page: Page, url: string, origin: string) {
   const second = await setPassword('Reset password');
   assert(first.code !== second.code);
   phase = 'recovered session and sign-out';
-  await verifySession(second.password, !go);
+  await verifySession(second.password, true);
 }
 
 async function runAdmin(origin: string) {
@@ -336,4 +336,4 @@ try {
   }
   await rm(root, { recursive: true, force: true });
 }
-console.log(target + ' owner setup, session revocation and recovery passed.');
+console.log(target + ' owner setup, session revocation, recovery and team permissions passed.');

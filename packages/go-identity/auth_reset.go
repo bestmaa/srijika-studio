@@ -2,7 +2,7 @@ package identity
 
 import storage "github.com/bestmaa/srijika-studio/packages/go-storage"
 
-func reset(tx storage.Transaction, body storage.Row, user *User) (Outcome, error) {
+func manage(tx storage.Transaction, body storage.Row, user *User, key string) (Outcome, error) {
 	if err := owner(user); err != nil {
 		return Outcome{}, err
 	}
@@ -17,10 +17,10 @@ func reset(tx storage.Transaction, body storage.Row, user *User) (Outcome, error
 	if a == nil {
 		return Outcome{}, problem(404, "Unknown account.")
 	}
-	if err := a.changePassword(tx, body); err != nil {
+	if err := a.change(tx, key, body); err != nil {
 		return Outcome{}, err
 	}
-	if err := record(tx, user.ID, "auth.reset", a.user.ID); err != nil {
+	if err := record(tx, user.ID, "auth."+key, a.user.ID); err != nil {
 		return Outcome{}, err
 	}
 	return data(struct {

@@ -22,7 +22,7 @@ func (s *Service) Dispatch(ctx context.Context, req Request) (reply Reply) {
 	if err = req.validate(); err != nil {
 		return reject(err)
 	}
-	actor, err := s.hooks.Authenticate(ctx, req.clone())
+	actor, err := s.resolve(ctx, req.clone())
 	if err != nil {
 		return reject(err)
 	}

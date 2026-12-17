@@ -5,13 +5,13 @@ import (
 	"slices"
 )
 
-func (s *Service) Capabilities(ctx context.Context, actor, resource, id string) Reply {
+func (s *Service) CapabilitiesFor(ctx context.Context, actor Actor, resource, id string) Reply {
 	if id != "" && (resource == "" || !validUUID(id)) || resource != "" && !slices.ContainsFunc(s.routes, func(r endpoint) bool { return r.Resource == resource }) {
 		return reject(problem(404, "Unknown record or resource."))
 	}
 	results := map[string]map[string]any{}
 	for _, r := range s.routes {
-		if r.Path != r.Canonical || resource != "" && r.Resource != resource {
+		if r.Path != r.Canonical || resource != "" && r.Resource != resource || !actor.allows(r) {
 			continue
 		}
 		fields, err := s.capability(ctx, r, actor, id)

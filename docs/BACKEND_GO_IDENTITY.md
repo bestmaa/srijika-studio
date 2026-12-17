@@ -15,7 +15,7 @@ export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
 node --experimental-strip-types tests/e2e/rust-owner.ts "$bin" --go
 ```
 
-The [browser check](../tests/e2e/rust-owner.ts) builds a disposable Next admin, creates the owner, signs in, verifies session revocation, recovers the account and signs in again. It removes its temporary database and workspace. Use the following steps to run your own copy.
+The [browser check](../tests/e2e/rust-owner.ts) builds a disposable Next admin, creates the owner, signs in, verifies session revocation, recovers the account and signs in again. It then checks [roles and Connections](BACKEND_GO_PERMISSIONS.md) in separate owner and staff sessions. It removes its temporary database and workspace. Use the following steps to run your own copy.
 
 ## Create a fresh managed example
 
@@ -90,8 +90,10 @@ As the migration owner, grant access to the [restricted runtime login](BACKEND_G
 GRANT USAGE ON SCHEMA srijika_data, srijika_meta TO shop_app;
 GRANT SELECT ON srijika_meta.migrations TO shop_app;
 GRANT SELECT ON ALL TABLES IN SCHEMA srijika_data TO shop_app;
-GRANT INSERT, UPDATE ON srijika_data.accounts, srijika_data.departments, srijika_data.orders TO shop_app;
-GRANT INSERT, DELETE ON srijika_data.sessions TO shop_app;
+GRANT INSERT, UPDATE ON srijika_data.accounts, srijika_data.departments,
+  srijika_data.roles, srijika_data.orders TO shop_app;
+GRANT INSERT, DELETE ON srijika_data.sessions, srijika_data.permissions,
+  srijika_data.memberships TO shop_app;
 GRANT INSERT ON srijika_data.activity TO shop_app;
 GRANT INSERT, UPDATE, DELETE ON srijika_data.recoverykeys, srijika_data.items TO shop_app;
 ```
@@ -125,13 +127,13 @@ Use one Unix instance for initial setup. Keep the writable `.srijika` directory 
 
 | API mode                                       | Access                                                                                                                                                                          |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--port 3000 --managed "$managed"`             | Built-in sign-in and setup. Owner sessions can use the example API. Staff accounts can sign in but have no data access by default.                                              |
+| `--port 3000 --managed "$managed"`             | Built-in sign-in and setup. Owner sessions can use the example API. Staff accounts need role grants for data and panel access.                                                  |
 | `SRIJIKA_ADMIN_ENABLED=false` with `--managed` | Hide the admin and prevent first-owner setup. Existing accounts can still sign in through the API. Leave the Next panel stopped or disable it separately with the same setting. |
 | Omit `--managed`                               | No local auth or admin endpoints. The example uses its [bearer provider](BACKEND_GO_OPERATIONS.md#set-access-for-both-transports). A session cookie alone grants no access.     |
 
-To replace the bearer provider, implement `Identify(ctx context.Context, req operations.Request) (string, error)` in the [access package](../examples/go-postgres/src/shared/access/access.go) or update `targets.go.providers.authenticate` in the [binding map](../examples/go-postgres/srijika.bindings.json). Verify credentials in trusted code, return a principal understood by your [policies](../examples/go-postgres/src/shared/access/policy.go) and reject invalid credentials. Regenerate the bindings if you change the mapping, then rebuild the service.
+To replace the bearer provider, implement `Identify(ctx context.Context, req operations.Request) (string, error)` in the [access package](../examples/go-postgres/src/shared/access/access.go) or update `targets.go.providers.authenticate` in the [binding map](../examples/go-postgres/srijika.bindings.json). Verify credentials in trusted code, return a principal understood by your [reader](../examples/go-postgres/src/shared/access/policy.go) and [editor](../examples/go-postgres/src/shared/access/editor.go) policies and reject invalid credentials. Regenerate the bindings if you change the mapping, then rebuild the service.
 
-On a data request with an `Authorization` header, the [configured provider](../examples/go-postgres/cmd/orders/provider.go) decides access. An invalid bearer token cannot fall back to a valid session. Omit the header when using a managed cookie. Check data access separately from sign-in before a rollout. The [admin capabilities endpoint](../examples/go-postgres/cmd/orders/admin.go) requires a managed owner session. This example does not enable Team access or the Connections graph.
+On a data request with an `Authorization` header, the [configured provider](../examples/go-postgres/cmd/orders/provider.go) decides access. An invalid bearer token cannot fall back to a valid session. Omit the header when using a managed cookie. Check data access separately from sign-in before a rollout. The [admin capabilities endpoint](../examples/go-postgres/cmd/orders/admin.go) requires an owner session or a managed member with panel access. See [Go API permissions](BACKEND_GO_PERMISSIONS.md) to grant staff access, enable Connections or integrate a custom authorization provider.
 
 ## Sessions and recovery
 

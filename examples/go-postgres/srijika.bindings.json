@@ -22,7 +22,7 @@
           "symbol": "Reader"
         },
         "editor": {
-          "file": "src/shared/access/policy.go",
+          "file": "src/shared/access/editor.go",
           "symbol": "Editor"
         }
       },

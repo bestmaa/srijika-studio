@@ -7,6 +7,9 @@ import (
 )
 
 func Reader(ctx context.Context, call operations.Call) (operations.Scope, error) {
+	if call.Account != nil {
+		return Staff(ctx, call)
+	}
 	switch call.Principal {
 	case "editor", "reader":
 		return operations.Scope{}, ctx.Err()
@@ -17,10 +20,4 @@ func Reader(ctx context.Context, call operations.Call) (operations.Scope, error)
 		}
 	}
 	return operations.Scope{}, operations.Denied()
-}
-func Editor(ctx context.Context, call operations.Call) (operations.Scope, error) {
-	if call.Principal != "editor" {
-		return operations.Scope{}, operations.Denied()
-	}
-	return operations.Scope{}, ctx.Err()
 }

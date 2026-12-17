@@ -6,6 +6,10 @@ import (
 )
 
 func (call Call) clone() Call {
+	if call.Account != nil {
+		value := *call.Account
+		call.Account = &value
+	}
 	call.Fields = maps.Clone(call.Fields)
 	call.InputFields = maps.Clone(call.InputFields)
 	call.Input = slices.Clone(call.Input)

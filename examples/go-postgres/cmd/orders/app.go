@@ -15,7 +15,7 @@ func application(db storage.Database, root, origin string) (*app, error) {
 		if v := os.Getenv("SRIJIKA_ORIGIN"); v != "" {
 			origin = v
 		}
-		a.local, err = identity.New(db, identity.Config{Directory: root, Origin: origin, Admin: a.admin, LocalHTTP: os.Getenv("SRIJIKA_LOCAL_HTTP") == "1"})
+		a.local, err = identity.New(db, identity.Config{Routes: routeCodes(), Directory: root, Origin: origin, Admin: a.admin, LocalHTTP: os.Getenv("SRIJIKA_LOCAL_HTTP") == "1"})
 		if err != nil {
 			return nil, err
 		}

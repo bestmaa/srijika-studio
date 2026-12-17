@@ -18,13 +18,13 @@ func (l *Local) module(ctx context.Context, req operations.Request, action strin
 		if err != nil {
 			return err
 		}
-		result, err = l.auth(tx, req, action, user, body)
+		result, err = l.route(tx, req, action, user, body)
 		return err
 	})
 	if err != nil {
 		return failed(err)
 	}
-	if action == "bootstrap" && req.Method == "POST" && result.Status == 200 {
+	if action == "auth/bootstrap" && req.Method == "POST" && result.Status == 200 {
 		l.clear()
 	}
 	return result

@@ -48,6 +48,8 @@ As an owner, select **Team access → Members → Add member**. Create a staff a
 | Inspect permitted connections                     | Add `admin.graph` alongside admin entry                  |
 | Manage accounts, role grants and security history | Keep this responsibility with an owner                   |
 
+Use the [Go permission matrix](BACKEND_GO_PERMISSIONS.md#permission-matrix) or [Rust permission matrix](BACKEND_RUST_PERMISSIONS.md#permission-matrix) to check grants for custom URLs and separate API clients.
+
 For a custom frontend, send JSON with `username` and `password` to `POST /api/_modules/auth/sign-in` over HTTPS on the same origin. Use the returned HTTP-only session cookie with API requests. Check `GET /api/_modules/auth/me` for the signed-in identity and send an empty JSON object to `POST /api/_modules/auth/sign-out` to end the session. The generated admin scopes its own browser cookie to its mount. An API client should sign in through its own login flow.
 
 A path containing `:id` applies to the operation across records. Keep row and field limits in your server policies. A checked route cannot override those limits. For example, a manager can be allowed to edit an order but still be restricted to their branch. A new operation needs an explicit grant for staff. Editing a role changes access for everyone assigned to it. Review other roles before assuming a permission has been removed.

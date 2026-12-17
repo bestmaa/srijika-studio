@@ -23,3 +23,10 @@ func me(user *User) (Outcome, error) {
 	}
 	return data(*user), nil
 }
+
+func strict(user *User) error {
+	if user == nil || !user.Owner {
+		return problem(403, "Invalid request.")
+	}
+	return nil
+}

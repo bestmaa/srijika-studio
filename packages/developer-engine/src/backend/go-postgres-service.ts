@@ -39,6 +39,9 @@ func NewWithBindings(db storage.Database, hooks operations.Hooks) (*Service, err
 func (s *Service) Capabilities(ctx context.Context, principal, resource, id string) operations.Reply {
 	return s.dispatch.Capabilities(ctx, principal, resource, id)
 }
+func (s *Service) CapabilitiesFor(ctx context.Context, actor operations.Actor, resource, id string) operations.Reply {
+	return s.dispatch.CapabilitiesFor(ctx, actor, resource, id)
+}
 func (s *Service) Dispatch(ctx context.Context, req model.Request) model.Reply {
 	return model.Reply(s.dispatch.Dispatch(ctx, operations.Request(req)))
 }
