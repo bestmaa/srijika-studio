@@ -17,13 +17,15 @@ export async function prepare(work: string) {
   const source = join(repo, app);
   const root = join(work, app);
   await Promise.all(
-    [app, 'crates/backend-storage', 'crates/backend-operations'].map(async (dir) => {
-      await mkdir(join(work, dir), { recursive: true });
-      await Promise.all([
-        cp(join(repo, dir, 'src'), join(work, dir, 'src'), { recursive: true }),
-        copyFile(join(repo, dir, 'Cargo.toml'), join(work, dir, 'Cargo.toml')),
-      ]);
-    }),
+    [app, 'crates/backend-storage', 'crates/backend-operations', 'crates/backend-identity'].map(
+      async (dir) => {
+        await mkdir(join(work, dir), { recursive: true });
+        await Promise.all([
+          cp(join(repo, dir, 'src'), join(work, dir, 'src'), { recursive: true }),
+          copyFile(join(repo, dir, 'Cargo.toml'), join(work, dir, 'Cargo.toml')),
+        ]);
+      },
+    ),
   );
   await Promise.all(
     ['Cargo.lock', 'srijika.bindings.json'].map((name) =>
@@ -110,22 +112,30 @@ export const bounded: typeof fetch = (input, init) =>
   });
 
 interface Reply {
+  headers?: Record<string, string>;
   status: number;
   body: unknown;
 }
-export type Call = (token: string, method: string, path: string, body?: object) => Promise<Reply>;
+export type Call = (
+  token: string,
+  method: string,
+  path: string,
+  body?: object,
+  cookie?: string,
+) => Promise<Reply>;
 function headers(token: string) {
   return {
-    ...(token && { authorization: 'Bearer ' + token }),
+    // Exercise mixed-case credentials on both HTTP and direct transports.
+    ...(token && { Authorization: 'Bearer ' + token }),
     'content-type': 'application/json',
   };
 }
 
 function http(origin: string): Call {
-  return async (token, method, path, body) => {
+  return async (token, method, path, body, cookie) => {
     const response = await bounded(origin + path, {
       method,
-      headers: headers(token),
+      headers: { ...headers(token), ...(cookie && { cookie }) },
       ...(body && { body: JSON.stringify(body) }),
     });
     if (response.status === 204) {
@@ -138,16 +148,26 @@ function http(origin: string): Call {
 }
 
 export async function withOrders(
-  runtime: { binary: string; cwd: string; url: string; tokens: Tokens },
+  runtime: {
+    binary: string;
+    cwd: string;
+    url: string;
+    tokens: Tokens;
+    managed?: string;
+    admin?: boolean;
+  },
   mode: 'http' | 'direct',
   run: (call: Call, origin: string) => Promise<void>,
 ) {
   const { binary, cwd, url, tokens } = runtime;
-  const child = spawn(binary, mode === 'http' ? ['--port', '0'] : ['--direct'], {
+  const args = mode === 'http' ? ['--port', '0'] : ['--direct'];
+  if (runtime.managed) args.push('--managed', runtime.managed);
+  const child = spawn(binary, args, {
     cwd,
     env: {
       PATH: '',
       DATABASE_URL: url,
+      ...(runtime.admin === false && { SRIJIKA_ADMIN_ENABLED: 'false' }),
       SRIJIKA_READER_TOKEN: tokens.readerToken,
       SRIJIKA_EDITOR_TOKEN: tokens.editorToken,
       SRIJIKA_SCOPED_TOKEN: tokens.scopedToken,
@@ -167,8 +187,15 @@ export async function withOrders(
     if (line.done) throw new Error('Orders stopped before replying in ' + mode + ' mode.');
     return line.value;
   }
-  const direct: Call = async (token, method, path, body) => {
-    child.stdin.write(JSON.stringify({ method, path, headers: headers(token), body }) + '\n');
+  const direct: Call = async (token, method, path, body, cookie) => {
+    child.stdin.write(
+      JSON.stringify({
+        method,
+        path,
+        headers: { ...headers(token), ...(cookie && { cookie }) },
+        body,
+      }) + '\n',
+    );
     return JSON.parse(await next()) as Reply;
   };
   try {

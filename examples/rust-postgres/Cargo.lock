@@ -363,6 +363,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "hex"
+version = "0.4.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"
+
+[[package]]
 name = "hmac"
 version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -976,6 +982,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "srijika-identity"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "hex",
+ "openssl",
+ "rustix",
+ "serde",
+ "serde_json",
+ "srijika-operations",
+ "srijika-storage",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
 name = "srijika-operations"
 version = "0.1.0"
 dependencies = [
@@ -996,6 +1018,7 @@ dependencies = [
  "chrono",
  "serde",
  "serde_json",
+ "srijika-identity",
  "srijika-operations",
  "srijika-storage",
  "tokio",
@@ -1246,6 +1269,7 @@ version = "1.29.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3c14b15dffa2f4bd712103e857140aa04a4f2ff6e955c77d7eb8e53ee02a3b64"
 dependencies = [
+ "getrandom",
  "js-sys",
  "wasm-bindgen",
 ]

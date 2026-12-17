@@ -6,6 +6,7 @@ pub async fn identify(request: &Request) -> Result<Value> {
 }
 pub fn reader(call: &Call<'_>) -> Result<Scope> {
     match call.actor.as_str() {
+        None if call.actor["owner"] == true => Ok(Scope::default()),
         Some("editor" | "reader") => Ok(Scope::default()),
         Some("scoped") if call.resource.id == "orders" => Ok(Scope {
             filter: serde_json::Map::from_iter([("note".into(), "Beta updated".into())]),
@@ -16,7 +17,7 @@ pub fn reader(call: &Call<'_>) -> Result<Scope> {
     }
 }
 pub fn editor(call: &Call<'_>) -> Result<Scope> {
-    if call.actor == "editor" {
+    if call.actor == "editor" || call.actor["owner"] == true {
         Ok(Scope::default())
     } else {
         Err(Error::denied())

@@ -1,25 +1,26 @@
 #![forbid(unsafe_code)]
+mod app;
+mod direct;
 #[path = "../.srijika/generated/backend/rust-postgres/mod.rs"]
 pub mod generated;
-mod direct;
 mod http;
+mod options;
 mod server;
-use srijika_operations::Service;
-use srijika_storage::{Postgres, Settings};
-type App = Service<Postgres, generated::Hooks>;
+use app::App;
 
 #[tokio::main]
 async fn main() -> Result<(), &'static str> {
-    let db = Postgres::from_env(Settings::default())
-        .map_err(|_| "Check DATABASE_URL and TLS settings.")?;
-    let service = App::new(db, generated::Hooks, generated::RESOURCES)
-        .map_err(|_| "Check generated resource declarations.")?;
-    let args = std::env::args().skip(1).collect::<Vec<_>>();
+    let mut args = std::env::args().skip(1).collect::<Vec<_>>();
+    let root = options::managed(&mut args);
     match args.as_slice() {
-        [flag] if flag == "--direct" => direct::run(&service).await,
-        [flag, port] if flag == "--port" => {
-            server::run(service, port.parse().map_err(|_| "Invalid port.")?).await
+        [flag] if flag == "--direct" => {
+            direct::run(&App::open(root.as_deref(), String::new())?).await
         }
-        _ => Err("Use --port <number> or --direct."),
+        [flag, port] if flag == "--port" => {
+            server::run(port.parse().map_err(|_| "Invalid port.")?, root.as_deref()).await
+        }
+        _ => Err(
+            "Use --port <number> or --direct, optionally followed by --managed <api-directory>.",
+        ),
     }
 }

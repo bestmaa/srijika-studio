@@ -12,7 +12,7 @@
     { "file": "src/execute/record/action.rs", "line": 7, "targets": [] },
     { "file": "src/request.rs", "line": 5, "targets": [] },
     { "file": "src/request.rs", "line": 6, "targets": [] },
-    { "file": "src/request.rs", "line": 10, "targets": [] },
+    { "file": "src/request.rs", "line": 10, "targets": ["src/headers.rs"] },
     { "file": "src/request.rs", "line": 12, "targets": [] },
     { "file": "src/request.rs", "line": 15, "targets": [] },
     { "file": "src/request.rs", "line": 24, "targets": [] }

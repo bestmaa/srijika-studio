@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 pub struct Request {
     pub method: String,
     pub path: String,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "crate::headers::read")]
     pub headers: BTreeMap<String, String>,
     #[serde(default)]
     pub body: Value,

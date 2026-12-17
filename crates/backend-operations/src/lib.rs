@@ -3,6 +3,7 @@ mod bindings;
 mod contract;
 mod error;
 mod execute;
+mod headers;
 mod input;
 mod reply;
 mod request;
