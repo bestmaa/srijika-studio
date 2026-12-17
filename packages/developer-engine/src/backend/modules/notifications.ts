@@ -1,7 +1,7 @@
 import { type ModuleDefinition, relation, integer, text, unique } from './definition.js';
 export const definition: ModuleDefinition = {
   name: 'notifications',
-  version: 1,
+  version: 2,
   depends: ['roles'],
   resources: {
     notifications: {
@@ -16,6 +16,74 @@ export const definition: ModuleDefinition = {
     subscriptions: { account: { ...relation('accounts'), unique: true }, enabled: integer },
   },
   files: {
+    'outbox.ts': String.raw`import {first} from '../db.ts';
+import type {Context,DB} from '../types.ts';
+import type {Notice} from './queue.ts';
+import {page} from './pending.ts';
+export type Pending=Pick<Notice,'id'|'created'>;
+type Publish=(item:Pending)=>Promise<void>;
+let publish:Publish|undefined;
+export function useOutbox(send:Publish){publish=send;}
+export function enabled(){return !!publish;}
+export function defer(c:Context,{id,created}:Pending){
+  const send=publish;
+  if(!send)return;
+  c.effects.afterCommit(async()=>{
+    try{await send({id,created});}
+    catch{console.warn('Notification pending. Replay the outbox.');}
+  });
+}
+export async function schedule(c:Context,id:string) {
+  if(!publish)return;
+  const item=await first<Notice>(c.db,'notifications','id',id);
+  if(item?.delivery==='queued')defer(c,item);
+}
+export async function replayOutbox(db:DB,after=''):Promise<string|null>{
+  if(!publish)throw new Error('Configure the outbox first.');
+  const {items,next}=await page(db,after);
+  for(const {id,created} of items)await publish({id,created});
+  return next;
+}
+`,
+    'pending.ts': String.raw`import {rows} from '../db.ts';
+import {ensure} from '../input.ts';
+import type {DB} from '../types.ts';
+import type {Notice} from './queue.ts';
+export async function page(db:DB,after:string){
+  if(after)ensure(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(after));
+  const filter=after?' AND id>$1':'';
+  const items=await rows<Notice>(db,'notifications',"WHERE delivery='queued'"+filter+
+    ' ORDER BY id LIMIT 100',after?[after]:[]);
+  return {items,next:items.length===100?items[99]!.id:null};
+}
+`,
+    'replay.ts': String.raw`import {ensure,text,requireAccess} from '../input.ts';
+import type {Context} from '../types.ts';
+import {page} from './pending.ts';
+import {enabled,defer} from './outbox.ts';
+export async function replay(c:Context){
+  await requireAccess(c,'notifications.deliver');
+  ensure(enabled(),503,'Configure the outbox first.');
+  const after=Object.hasOwn(c.body,'after')?text(c.body,'after'):'';
+  const {items,next}=await page(c.db,after);
+  for(const item of items)defer(c,item);
+  return {next,count:items.length};
+}
+`,
+    'next.ts': String.raw`import {rows} from '../db.ts';
+import {text, ensure} from '../input.ts';
+import type {Context} from '../types.ts';
+import type {Notice} from './queue.ts';
+
+export async function next(c:Context){
+  const id=Object.hasOwn(c.body,'id') ? text(c.body,'id') : null;
+  if(id!==null)ensure(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id));
+  const filter=id===null?' ORDER BY attempts,created,id':' AND id=$1';
+  const [item]=await rows<Notice>(c.db,'notifications',
+    "WHERE delivery='queued'"+filter+' LIMIT 1',id===null?[]:[id]);
+  return item;
+}
+`,
     'queue.ts': String.raw`import {first,put} from '../db.ts';
 import type {DB} from '../types.ts';
 import {ensure} from '../input.ts';
@@ -39,7 +107,8 @@ export async function enqueue(db:DB,recipient:string,event:string,data:Template)
     seen:0,delivery:'queued',attempts:0});
 }
 `,
-    'worker.ts': String.raw`import {first,put,rows} from '../db.ts';
+    'worker.ts': String.raw`import {first,put} from '../db.ts';
+import {next} from './next.ts';
 import {requireAccess,ensure,text} from '../input.ts';
 import type {Context} from '../types.ts';
 import {optedIn,type Notice} from './queue.ts';
@@ -50,7 +119,7 @@ export function useDelivery(send:Provider){provider=send;}
 export async function deliver(c:Context){
   await requireAccess(c,'notifications.deliver');
   ensure(provider,503,'Configure a delivery provider first.');
-  const [job]=await rows<Notice>(c.db,'notifications',"WHERE delivery='queued' ORDER BY attempts,created,id LIMIT 1");
+  const job=await next(c);
   if(!job)return {state:'idle'};
   const recipient=await first<{active:number}>(c.db,'accounts','id',job.recipient);
   if(!recipient?.active||!await optedIn(c.db,job.recipient))job.delivery='skipped';
@@ -67,20 +136,30 @@ export async function retry(c:Context){
   return {id:job.id};
 }
 `,
-    'index.ts': String.raw`import type {Routes} from '../types.ts';
-import {ensure,text,user,requireAccess} from '../input.ts';
-import {first,put,rows} from '../db.ts';
-import {enqueue,optedIn,type Notice} from './queue.ts';
-import {deliver,retry} from './worker.ts';
-export const routes:Routes={
-  'POST send':async c=>{
+    'send.ts': String.raw`import type {Context} from '../types.ts';
+import {ensure,text,requireAccess} from '../input.ts';
+import {first} from '../db.ts';
+import {enqueue} from './queue.ts';
+import {schedule} from './outbox.ts';
+export async function send(c:Context){
     await requireAccess(c,'notifications.send');
     const account=await first<{id:string;active:number}>(c.db,'accounts','username',text(c.body,'username'));
     ensure(account?.active,404);
     const data={type:'status' as const,order:text(c.body,'order'),status:text(c.body,'status')};
     const id=await enqueue(c.db,account.id,text(c.body,'event'),data);
-    if(id)c.target=id;return {id};
-  },
+    if(id){c.target=id;await schedule(c,id);}return {id};
+}
+`,
+    'index.ts': String.raw`import type {Routes} from '../types.ts';
+import {ensure,text,user} from '../input.ts';
+import {first,put,rows} from '../db.ts';
+import {optedIn,type Notice} from './queue.ts';
+import {deliver,retry} from './worker.ts';
+import {send} from './send.ts';
+import {replay} from './replay.ts';
+export const routes:Routes={
+  'POST send':send,
+  'POST replay':replay,
   'GET inbox':async c=>(await rows<Notice>(c.db,'notifications','WHERE recipient=$1 ORDER BY created DESC,id LIMIT 200',[user(c).id]))
     .map(({id,created,message,seen})=>({id,created,message,seen:!!seen})),
   'POST read':async c=>{

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "cfg": ["unix"],
+  "edges": [
+    { "file": "src/book.rs", "line": 13, "targets": [] },
+    { "file": "src/book.rs", "line": 14, "targets": [] },
+    { "file": "src/book.rs", "line": 20, "targets": [] },
+    { "file": "src/book.rs", "line": 21, "targets": [] },
+    { "file": "src/book/phase.rs", "line": 3, "targets": [] },
+    { "file": "src/book/phase.rs", "line": 4, "targets": [] },
+    { "file": "src/config.rs", "line": 6, "targets": [] },
+    { "file": "src/config.rs", "line": 7, "targets": [] }
+  ]
+}

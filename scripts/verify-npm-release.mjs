@@ -32,6 +32,8 @@ const releasePackages = [
       'dist/starter-typescript.json',
       'dist/starter-rust.json',
       'dist/starter-go.json',
+      'dist/queue.d.ts',
+      'dist/queue.mjs',
       'dist/adapter.d.ts',
       'dist/adapter.mjs',
       'dist/adapter-test.d.ts',

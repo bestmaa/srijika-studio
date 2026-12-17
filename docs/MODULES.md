@@ -197,6 +197,13 @@ the old object after commit.
 
 ## Notifications
 
+The [background job guide](https://srijika.com/reference/backend_queues/)
+shows how source builds publish committed notifications, retry failed
+deliveries and resume pending jobs after a restart. With the version 2
+publisher configured and global `notifications.deliver` access, send
+`POST notifications/replay` with `{}` and follow `data.next` to recover
+unpublished notices through the running API.
+
 `srijika add notifications` includes roles. With global `notifications.send`,
 POST `{"username":"sam","event":"ticket-27-ready","order":"27","status":"ready"}`
 to `notifications/send`. A recipient can preview the rendered message at

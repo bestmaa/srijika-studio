@@ -15,6 +15,7 @@ const guides = [
   '/reference/backend_native_sqlite/',
   '/reference/backend_static_admin/',
   '/reference/backend_files/',
+  '/reference/backend_queues/',
   '/reference/backend_selection/',
   'backend-setup',
   'typed-consumers',

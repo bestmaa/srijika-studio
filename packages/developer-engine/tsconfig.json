@@ -4,6 +4,7 @@
     "types": ["node", "vitest/globals"],
     "allowImportingTsExtensions": true,
     "paths": {
+      "@srijika/cli/queue": ["./src/backend/queue.ts"],
       "@srijika/cli/backend": ["./src/backend/runtime-bindings.ts"],
       "@srijika/cli/adapter": ["./src/backend/adapter.ts"],
       "@srijika/architecture-rules": ["../architecture-rules/src/index.ts"],
@@ -18,6 +19,7 @@
     "../../examples/native-gateways/src/**/*.ts",
     "../../examples/node-http/*.ts",
     "../../examples/file-provider/*.ts",
+    "../../examples/job-queue/*.ts",
     "../../examples/rust-postgres/release/*.ts",
     "../../examples/go-postgres/release/*.ts"
   ]

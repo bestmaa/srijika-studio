@@ -58,6 +58,7 @@ export default tseslint.config(
     files: [
       'examples/node-http/*.ts',
       'examples/file-provider/*.ts',
+      'examples/job-queue/*.ts',
       'examples/rust-postgres/release/*.ts',
       'examples/go-postgres/release/*.ts',
     ],
