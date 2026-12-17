@@ -3,6 +3,18 @@ title: Build a backend with PostgreSQL, PGlite or SQLite
 description: Create an API, set up the first owner, grant roles access by method and URL, and connect independent dashboards.
 ---
 
+## Choose a backend
+
+The published 0.11.0 release uses TypeScript with Hono. The [candidate installation and capability matrix](/reference/backend_paths/) cover three backend targets. Python project creation is planned.
+
+| Candidate  | HTTP starter    | Local development | Production API    |
+| ---------- | --------------- | ----------------- | ----------------- |
+| TypeScript | Hono            | SQLite or PGlite  | Node.js           |
+| Rust       | Axum with Tokio | SQLite            | Native executable |
+| Go         | `net/http`      | SQLite            | Native executable |
+
+All three can use PostgreSQL. Start with [ownership checks for your library](/reference/backend_framework_choice/), a [managed API with a first owner](/reference/backend_paths/#managed-quickstart) or a [hybrid service with a custom action](/reference/backend_native_quickstart/). For a project already using Srijika, [rehearse the upgrade](/reference/backend_upgrade/) on a copy.
+
 ## Choose where your data lives
 
 This guide uses the default TypeScript and Hono backend. With a source build you can also [choose Rust, Go, a custom router or architecture checks alone](/reference/backend_selection/).

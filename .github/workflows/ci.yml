@@ -245,6 +245,9 @@ jobs:
       - name: Verify the public backend adapter in a standalone package
         run: pnpm --filter @srijika/cli exec node --experimental-strip-types test/adapter-external.mts
 
+      - name: Run the backend guides with a clean package install
+        run: pnpm test:backend-guides
+
       - name: Check static browser projects and report transfer sizes
         run: pnpm --filter @srijika/cli exec node --experimental-strip-types test/browser-runtime.mts
 

@@ -4,6 +4,8 @@ The Srijika CLI is the fast, scriptable adapter for the same Feature → Slot �
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
 
+For the [backend decision guide and tested quickstarts](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PATHS.md), use a candidate tarball built from the matching checkout. It covers architecture checks, managed resources, hybrid actions and a custom adapter. The published 0.11.0 baseline uses TypeScript and Hono.
+
 These guides cover 0.11.0 and upgrading from 0.9.1. Check the local CLI help before adopting a new workflow.
 
 ## Check an existing backend

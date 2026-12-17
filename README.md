@@ -3,11 +3,27 @@
 [![Continuous integration](https://github.com/bestmaa/srijika-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/bestmaa/srijika-studio/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-Srijika Studio is a code-first React application studio. Restricted, typed source ending in the resolved UI suffix (canonical default `.ui.tsx`) is the single persisted UI source of truth; the hierarchy, contract Inspector, diagnostics console, and live React preview are derived projections. `UiDocument` remains the validated renderer IR, but Studio never saves it back over developer-owned TSX.
+Srijika Studio is a code-first toolkit for frontend and backend applications. Its React studio derives the hierarchy, contract inspector, diagnostics and live preview from typed UI source files (`.ui.tsx` by default). Studio saves the developer-owned TSX and uses `UiDocument` as the validated renderer model.
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
 
 These guides cover 0.11.0 and upgrades from earlier versions. Check the local CLI help before adopting a new workflow.
+
+## Choose a backend
+
+The [packaged candidate walkthrough](docs/BACKEND_PATHS.md) uses a CLI built from this checkout. The published 0.11.0 release supports TypeScript and Hono. Use the candidate for target selection, static admin and standalone adapters. Python workspaces are planned.
+
+| Candidate target | Starter         | Other host options                          | Managed storage            |
+| ---------------- | --------------- | ------------------------------------------- | -------------------------- |
+| TypeScript       | Hono            | Node HTTP, custom adapter or direct calls   | PostgreSQL, PGlite, SQLite |
+| Rust             | Axum with Tokio | Custom router function or direct calls      | PostgreSQL, SQLite         |
+| Go               | `net/http`      | Editable route registration or direct calls | PostgreSQL, SQLite         |
+
+- [Architecture-only](docs/BACKEND_PATHS.md#architecture-only-quickstart) checks ownership and the 28-line limit while you keep your library.
+- [Managed](docs/BACKEND_PATHS.md#managed-quickstart) generates operations, validates input and exports a typed client. Add a first-owner admin or run headless.
+- [Hybrid](docs/BACKEND_PATHS.md#hybrid-quickstart) combines generated operations with an editable action. The [native guide](docs/BACKEND_NATIVE_QUICKSTART.md) shows how to port it.
+
+Run `pnpm test:backend-guides` with the documented toolchains to check a clean installation and an [existing project upgrade](docs/BACKEND_UPGRADE.md). Compare [measured workloads](docs/BACKEND_BENCHMARKS.md) and [rehearse a runtime switch](docs/BACKEND_RESTAURANT.md) before a rollout.
 
 ## Build an API and optional dashboards
 
