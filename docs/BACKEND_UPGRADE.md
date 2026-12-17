@@ -1,6 +1,6 @@
 # Upgrade an existing TypeScript API
 
-Use this rehearsal to check a CLI change separately from a schema or runtime change. The baseline is the published `@srijika/cli@0.11.0`. The candidate comes from a local package built from this checkout. They can print the same version. Keep the archive digest and use the absolute executable paths throughout.
+Use this rehearsal to check a CLI change separately from a schema or runtime change. The baseline is the published `@srijika/cli@0.11.0`. Use the 0.12.0 candidate from the matching checkout or the exact npm package once published. Check `node "$cli" --version` before switching. Keep each package digest and use absolute executable paths throughout.
 
 ## Run a disposable upgrade
 

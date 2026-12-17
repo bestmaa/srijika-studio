@@ -2,7 +2,7 @@
 
 All notable changes to Srijika Language Support are documented here.
 
-## Unreleased
+## 0.12.0 - 2026-12-17
 
 - Copy a migration handoff for any MCP client and check the selected target for a Srijika server entry. Authentication stays with the client.
 - Select a backend by workspace and inspect TypeScript, Rust and Go source boundaries, including projects with their own server.

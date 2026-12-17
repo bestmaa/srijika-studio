@@ -4,9 +4,9 @@ Start with the code you want to keep. An existing service can adopt the structur
 
 ## What you can install
 
-**Published baseline.** The npm release `@srijika/cli@0.11.0` supports the [TypeScript workspace](BACKEND_WORKSPACE.md), Hono, account setup and [local or hosted databases](BACKEND_DATABASE_SETUP.md). For a project on that version, follow the [upgrade rehearsal](BACKEND_UPGRADE.md) before trying a candidate.
+**0.11.0 baseline.** The npm release `@srijika/cli@0.11.0` supports the [TypeScript workspace](BACKEND_WORKSPACE.md), Hono, account setup and [local or hosted databases](BACKEND_DATABASE_SETUP.md). For a project on that version, follow the [upgrade rehearsal](BACKEND_UPGRADE.md) before trying a candidate.
 
-**Candidate.** The examples below use a tarball built from this checkout. Target selection, the new host choices, standalone adapter exports and static admin builds require that tarball. A local build can still report `0.11.0`. Check the installed path and `backend workspace options --json`. A plain registry install can select different code with the same version.
+**0.12.0 candidate.** This version adds target selection, custom HTTP hosts, standalone adapter exports and static admin builds. Use matching 0.12.0 builds of the CLI, MCP server and VS Code extension for native diagnostics, impact and reviewed edits. [Pack the checkout](#install-the-candidate) for pre-release testing or [install the exact version from npm after publication](#install-from-npm-after-publication).
 
 **Planned.** Python workspace generation and native deployment support for additional languages are outside this candidate. Inspecting a binding declaration does not imply a runnable target. The current target names are `typescript`, `rust` and `go`.
 
@@ -20,11 +20,13 @@ Start with the code you want to keep. An existing service can adopt the structur
 
 All three starters support the first owner, URL grants and a [static admin](BACKEND_STATIC_ADMIN.md). The custom TypeScript host also supports built-in accounts and the hosted admin. Custom Go supports non-admin dashboards. The custom Rust router supplies no HTTP listener. Select `--adapter none` for direct dispatch without an HTTP service. See [supported combinations](BACKEND_SELECTION.md) for the full matrix and configuration replay.
 
-Node and pnpm build the CLI and generate sources. Native builds also need their language toolchains and the SQLite examples need a C compiler. A deployed native API with static admin assets can run without Node. A separate Next.js dashboard has its own build and server requirements. Deploy database access, runtime configuration, approved migration history and any static assets alongside your service as described in the target guides.
+Use Node.js to run the CLI, generate code, apply migrations and build static admin assets. Building the CLI from source also requires pnpm. Compile native servers with Go or Rust. The [SQLite builds](BACKEND_NATIVE_SQLITE.md) also need a C compiler.
+
+A deployed Go or Rust API can serve the four static admin files without Node.js. Supply the executable, linked libraries, database configuration, approved migration history and storage. The TypeScript API and a separately hosted Next.js dashboard each need a Node.js runtime.
 
 ## Install the candidate
 
-Use Bash on Linux from a checkout with Node.js 22.23.4, pnpm 11.18.0 and npm. Keep one shell open. Each quickstart uses a different subdirectory of the temporary installation. The extra router and type packages support these examples.
+Use Bash on Linux or WSL from the 0.12.0 checkout with Node.js 22.23.4, pnpm 11.18.0 and npm. Keep one shell open. Each quickstart uses a different subdirectory of the temporary installation. The extra router and type packages support these examples.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -40,7 +42,24 @@ node "$cli" --version
 node "$cli" backend workspace options --json
 ```
 
-Expect 21 supported profiles, seven per language. The examples use the installed CLI and type packages from the parent folder. If installing workspace dependencies separately, pin the same candidate archive for the workspace CLI. Keep the scratch project private. It can contain local setup codes, sessions and SQLite files.
+Expect `0.12.0` and 21 supported profiles, seven per language. The examples use the installed CLI and type packages from the parent folder. If installing workspace dependencies separately, pin the same candidate archive for the workspace CLI. Keep the scratch project private. It can contain local setup codes, sessions and SQLite files.
+
+### Install from npm after publication
+
+Once `@srijika/cli@0.12.0` is available on npm, use this alternative in a fresh Bash shell with Node.js 22.23.4 and npm. The quickstarts use this private installation. The upgrade rehearsal and repository examples still need the matching checkout.
+
+```sh
+work="$(mktemp -d)"
+printf '%s\n' '{"private":true,"type":"module"}' > "$work/package.json"
+(cd "$work" && npm install --prefix "$work" --ignore-scripts --no-audit --no-fund --omit=optional --save-exact \
+  @srijika/cli@0.12.0 typescript@6.0.3 @types/node@22.19.21 radix3@1.1.2)
+cli="$work/node_modules/@srijika/cli/dist/cli.mjs"
+mkdir "$work"/{adapter,managed,native,upgrade}
+node "$cli" --version
+node "$cli" backend workspace options --json
+```
+
+Check for `0.12.0` and the same 21 profiles before creating a project. Keep `cli` and `work` in this shell. If you already have the CLI installed in a project, `./node_modules/.bin/srijika backend workspace options` lists the choices for that installation.
 
 ## Architecture-only quickstart
 

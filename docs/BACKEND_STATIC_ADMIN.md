@@ -11,9 +11,9 @@ Run Srijika Studio on the API port with TypeScript, Go or Rust. A Go or Rust dep
 
 ## Build a local example
 
-Use a [source checkout](DEVELOPMENT.md) on Linux or WSL. The published CLI 0.11.0 predates this command. Node.js and pnpm build the CLI. The [native SQLite guide](BACKEND_NATIVE_SQLITE.md) lists the additional compilers for Go and Rust.
+Use [CLI 0.12.0](BACKEND_PATHS.md#install-the-candidate) on Linux or WSL. This example builds the CLI from a [source checkout](DEVELOPMENT.md) with Node.js and pnpm. If you already set `cli` in the installation shell, skip the first two lines. The [native SQLite guide](BACKEND_NATIVE_SQLITE.md) lists the additional compilers for Go and Rust.
 
-Choose `target=go`, `target=rust` or `target=typescript`. Run these Bash commands from the repository root in one shell. They create a disposable workspace for one API process.
+Choose `target=go`, `target=rust` or `target=typescript`. Run these Bash commands in one shell to create a disposable workspace for one API process. For a source build, start at the repository root.
 
 ```sh
 pnpm cli:build
@@ -37,7 +37,7 @@ node "$cli" backend migrate inspect "$api"
 
 ### Build the public files
 
-For an existing workspace, start here with `cli` pointing to the source build. Run in the directory containing `srijika.backend.json`. The command requires the starter adapter, built-in authentication and `admin` in the selected apps. Update older API hosts to a version that supports static files before deploying.
+For an existing workspace, start here with `cli` pointing to the installed script. Run in the directory containing `srijika.backend.json`. The command requires the starter adapter, built-in authentication and `admin` in the selected apps. Update older API hosts to a version that supports static files before deploying.
 
 ```sh
 node "$cli" backend admin build . --out "$PWD/admin-dist" \

@@ -228,14 +228,15 @@ the CLI will not overwrite editor customizations.
 ## MCP clients
 
 Generated `.mcp.json` uses a separate server name and explicit `--project` for
-each application:
+each application. Before npm publication, [use a local MCP build](https://srijika.com/docs/studio-bridge/#update-a-project-connection)
+for each entry. Once published, the pinned npm command works as shown below.
 
 ```json
 {
   "mcpServers": {
     "srijika-storefront": {
       "command": "npx",
-      "args": ["-y", "@srijika/mcp-server@0.11.0", "--project", "apps/storefront"],
+      "args": ["-y", "@srijika/mcp-server@0.12.0", "--project", "apps/storefront"],
       "cwd": "."
     }
   }

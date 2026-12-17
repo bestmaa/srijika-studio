@@ -35,10 +35,8 @@ surface over the same project contract.
 
 ## Deliberate limits
 
-React Native + Expo is an independent beta in 0.7.0, with a release tarball,
-Native compiler, phone preview and VS Code diagnostics/Structure Graph. See the
-[Native setup and limits](/docs/react-native/). Native npm publication has a
-separate first-publish bootstrap; use the release download while that is pending.
+React Native + Expo is a separate beta with a Native compiler, phone preview
+and VS Code diagnostics. See [Native setup and limits](/docs/react-native/).
 
 - The Studio source pane is read-only; general text editing belongs to VS Code.
 - Only visual operations with a lossless bounded TSX edit are active.
@@ -49,11 +47,12 @@ separate first-publish bootstrap; use the release download while that is pending
 
 ## Published distribution
 
-The public alpha is distributed as three coordinated npm packages:
+The public alpha has four npm packages.
 
-- [`create-srijika`](https://www.npmjs.com/package/create-srijika) — the `npm create` launcher;
-- [`@srijika/cli`](https://www.npmjs.com/package/@srijika/cli) — project creation, scaffolding, validation, and runtime commands; and
+- [`create-srijika`](https://www.npmjs.com/package/create-srijika) — the `npm create` launcher.
+- [`@srijika/cli`](https://www.npmjs.com/package/@srijika/cli) — project creation, scaffolding, validation and runtime commands.
 - [`@srijika/mcp-server`](https://www.npmjs.com/package/@srijika/mcp-server) — project tools for [MCP clients](/docs/studio-bridge/).
+- [`@srijika/native`](https://www.npmjs.com/package/@srijika/native) — the separate React Native and Expo CLI.
 
 The matching
 [`Srijika Language Support`](https://marketplace.visualstudio.com/items?itemName=srijika.srijika-language-support)
@@ -61,7 +60,9 @@ extension is published on the Visual Studio Marketplace. It exposes the shared
 architecture, migration, runtime, and owner-test workflows directly in VS Code.
 
 Releases are verified in GitHub Actions and published through npm Trusted
-Publishing with provenance. See the [current GitHub release](https://github.com/bestmaa/srijika-studio/releases/tag/v0.11.0).
+Publishing with provenance. Before installing a candidate from npm, check the
+[`v0.12.0` release](https://github.com/bestmaa/srijika-studio/releases/tag/v0.12.0)
+and confirm the package version on npm.
 
 ## Rust: present versus planned
 

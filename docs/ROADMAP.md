@@ -1,10 +1,10 @@
 # Roadmap and deliberate limits
 
-See [the code-first implementation tracker](https://github.com/bestmaa/srijika-studio/issues/77) and the [browser project guide](../apps/portal/src/content/docs/docs/browser-games.mdx) for the current CLI, backend and game development work.
+Follow the [code-first tracker](https://github.com/bestmaa/srijika-studio/issues/77) for the original CLI work and the [backend roadmap](https://github.com/bestmaa/srijika-studio/issues/122) for native servers and adapters.
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
 
-These guides cover 0.11.0 and upgrading from 0.9.1. Check the local CLI help before adopting a new workflow.
+The [0.12.0 candidate](https://srijika.com/reference/backend_paths/) keeps TypeScript and Hono as the default and adds Go and Rust. For an existing 0.11.0 API, [rehearse the upgrade](https://srijika.com/reference/backend_upgrade/) on a copy first.
 
 ## Current — code-first UI foundation
 
@@ -24,7 +24,7 @@ Implemented in the repository:
 
 The older palette/IR mutation UI and command engine remain as inactive migration/test infrastructure until an operation has a lossless TSX source writer. They are not active Studio authoring entry points.
 
-The Linux Tauri shell check, build, full-workspace tests, and Clippy gates pass when its native libraries are available. An interactive run in a fresh WSL installation first requires the packages listed in [Development setup](DEVELOPMENT.md).
+The Linux Tauri shell check, build, full-workspace tests, and Clippy gates pass when its native libraries are available. An interactive run in a fresh WSL installation first requires the packages listed in [Development setup](https://srijika.com/reference/development/).
 
 ## Next — code-first platform hardening
 
@@ -41,14 +41,15 @@ These remain beyond the current milestone:
 
 ## Phase 2 — API and business logic
 
-- versioned API documents and typed request/response/payload schemas;
-- Rust routes, actions, validation, and workflow graph;
-- state/resource/action symbol providers connected to the existing expression system;
-- editor panels for endpoint composition, data binding, diagnostics, and local execution;
-- stable action IDs for UI event bindings; and
-- generation of Vite assets plus Rust routes/assets into one deployable server binary and one configured port.
+The CLI candidate can generate typed servers, clients and a static admin. The visual workbench has five planned improvements.
 
-Restricted UI TSX will continue to describe presentation and typed connections; it will not contain backend business logic.
+- Edit typed API contracts and connect actions.
+- Connect state, resource and action symbols to the existing expression system.
+- Add panels for endpoint composition, data binding, diagnostics and local execution.
+- Give UI event bindings stable action IDs.
+- Serve the Vite assets and Rust routes from one binary on one port.
+
+Restricted UI TSX describes presentation and typed connections. Business logic belongs in the backend.
 
 ## Phase 3 — Plugins and collaboration
 

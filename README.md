@@ -7,17 +7,19 @@ Srijika Studio is a code-first toolkit for frontend and backend applications. It
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
 
-These guides cover 0.11.0 and upgrades from earlier versions. Check the local CLI help before adopting a new workflow.
+Use matching 0.12.0 builds of the CLI, VS Code extension and MCP server for native backend support. If you have a 0.11.0 TypeScript project, [test the upgrade on a copy](docs/BACKEND_UPGRADE.md) first.
 
 ## Choose a backend
 
-The [packaged candidate walkthrough](docs/BACKEND_PATHS.md) uses a CLI built from this checkout. The published 0.11.0 release supports TypeScript and Hono. Use the candidate for target selection, static admin and standalone adapters. Python workspaces are planned.
+TypeScript and Hono remain the default. The [0.12.0 walkthrough](docs/BACKEND_PATHS.md) covers Go and Rust starters, custom hosts and a static admin. Python workspaces are planned.
 
-| Candidate target | Starter         | Other host options                          | Managed storage            |
-| ---------------- | --------------- | ------------------------------------------- | -------------------------- |
-| TypeScript       | Hono            | Node HTTP, custom adapter or direct calls   | PostgreSQL, PGlite, SQLite |
-| Rust             | Axum with Tokio | Custom router function or direct calls      | PostgreSQL, SQLite         |
-| Go               | `net/http`      | Editable route registration or direct calls | PostgreSQL, SQLite         |
+[Install a local package](docs/BACKEND_PATHS.md#install-the-candidate) before publication. Once 0.12.0 is on npm, try `npx --yes @srijika/cli@0.12.0 backend workspace options`. Node.js runs the CLI and the TypeScript server. Compiled Go and Rust servers can serve the static admin without Node.js.
+
+| Target     | Starter         | Other host options                          | Managed storage            |
+| ---------- | --------------- | ------------------------------------------- | -------------------------- |
+| TypeScript | Hono            | Node HTTP, custom adapter or direct calls   | PostgreSQL, PGlite, SQLite |
+| Rust       | Axum with Tokio | Custom router function or direct calls      | PostgreSQL, SQLite         |
+| Go         | `net/http`      | Editable route registration or direct calls | PostgreSQL, SQLite         |
 
 - [Architecture-only](docs/BACKEND_PATHS.md#architecture-only-quickstart) checks ownership and the 28-line limit while you keep your library.
 - [Managed](docs/BACKEND_PATHS.md#managed-quickstart) generates operations, validates input and exports a typed client. Add a first-owner admin or run headless.
@@ -27,7 +29,7 @@ Run `pnpm test:backend-guides` with the documented toolchains to check a clean i
 
 ## Build an API and optional dashboards
 
-Use the published CLI with Node.js 22.23.4 or newer. For a new project on PostgreSQL, provision a database, copy its connection URL and run:
+These TypeScript commands work with the 0.11.0 baseline and the 0.12.0 CLI. Use Node.js 22.23.4 or newer. For a new PostgreSQL project, provision a database and supply its connection URL. Review the SQL before applying it.
 
 ```sh
 export DATABASE_URL='postgresql://shop_owner:PASSWORD@HOST:5432/shop'

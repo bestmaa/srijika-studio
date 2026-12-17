@@ -1,6 +1,7 @@
 # Editable service modules
 
-Run `srijika help` with CLI 0.11.0 to see module names under `add`.
+Run `srijika add --list` with [CLI 0.12.0](https://srijika.com/reference/backend_paths/#install-the-candidate) to see which modules support each target.
+On the 0.11.0 baseline, use `srijika help` to list TypeScript modules.
 Use Node 22.18+ for direct TypeScript imports. Keep server source and lock files
 under version control. Stop the local API before running database setup.
 
@@ -8,7 +9,7 @@ A new `backend workspace create` project with `--auth builtin --apps admin` alre
 
 ## Module support by target
 
-In a source build, run `srijika add --list` from any directory. Use `srijika add --list --json` for tools. Each item in `modules` includes `name`, `version`, `depends` and three entries in `targets`. Read `targets.go.kind`, `targets.go.requires` and `targets.go.ui` for Go, or use the `rust` or `typescript` key. The published CLI 0.11.0 predates target selection for modules.
+Run `srijika add --list --json` from any directory with CLI 0.12.0. Each item in `modules` includes `name`, `version`, `depends` and three entries in `targets`. Read `targets.go.kind`, `targets.go.requires` and `targets.go.ui` for Go, or use the `rust` or `typescript` key.
 
 | Module          | Version | Depends on | TypeScript      | Go and Rust                               | Extra native binding |
 | --------------- | ------- | ---------- | --------------- | ----------------------------------------- | -------------------- |
@@ -127,7 +128,9 @@ export default { authenticate, policies, modules };
 
 ### Upgrade an existing workspace
 
-In an existing workspace run `pnpm --filter api add -D -E @srijika/cli@0.11.0`.
+Before publication, install the packed CLI in the API package. Once 0.12.0 is on npm,
+run `pnpm --filter api add -E @srijika/cli@0.12.0` if the CLI runs your production
+service. Add `-D` only if you use it exclusively during development and builds.
 Keep `import type { RuntimeBindings } from '@srijika/cli/backend'` in the API
 server. If you copied a preview declaration into your project, switch back
 to that package import and remove the temporary declaration. Keep the
@@ -258,13 +261,14 @@ identity callback.
 ## Files
 
 The [file provider guide](https://srijika.com/reference/backend_files/) covers
-streaming storage in source builds, Go and Rust examples, and how to move
+streaming storage in CLI 0.12.0, Go and Rust examples, and how to move
 existing objects while keeping the same file IDs and content URLs.
 
 `srijika add file-upload` uses roles. Set `SRIJIKA_FILE_ROOT` to a dedicated
-absolute path outside any static web root. Alternatively implement
-`ObjectStore` in the owned `file-upload/store.ts` and call `useStore` at
-server startup. Keep the bucket private. Use unique object keys and an
+absolute path outside any static web root. For custom storage in module v2,
+implement `FileProvider` and call `useProvider` from `file-upload/store.ts`
+at startup. Existing `ObjectStore` implementations can still use `useStore`.
+Keep the bucket private. Use unique object keys and an
 idempotent delete. Configure a reconciliation job for orphaned objects if
 the process can exit between object storage and database commit.
 
@@ -285,7 +289,7 @@ the old object after commit.
 ## Notifications
 
 The [background job guide](https://srijika.com/reference/backend_queues/)
-shows how source builds publish committed notifications, retry failed
+shows how to use `@srijika/cli/queue` to publish committed notifications, retry failed
 deliveries and resume pending jobs after a restart. With the version 2
 publisher configured and global `notifications.deliver` access, send
 `POST notifications/replay` with `{}` and follow `data.next` to recover

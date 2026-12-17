@@ -1,6 +1,6 @@
 # Check a Rust backend
 
-Run `srijika backend check [directory] --architecture-only --target rust [--json]` from a source build. The analyzer reads Rust syntax and Cargo manifests offline. It does not run Cargo, build scripts, procedural macros or the application. Use it with plain Rust or a framework of your choice. Keep your own compilation and tests for type checking, visibility and runtime behavior.
+Run `srijika backend check [directory] --architecture-only --target rust [--json]` with [CLI 0.12.0](BACKEND_PATHS.md#install-the-candidate). The analyzer reads Rust syntax and Cargo manifests offline. It does not run Cargo, build scripts, procedural macros or the application. Use it with plain Rust or a framework of your choice. Keep your own compilation and tests for type checking, visibility and runtime behavior.
 
 For a workspace that also contains Go, run a separate [Go package check](BACKEND_GO_ARCHITECTURE.md) with `--target go` at its module or workspace root.
 
