@@ -112,8 +112,8 @@ const HELP = `Srijika CLI ${SRIJIKA_CLI_VERSION}
 Guide: https://srijika.com/docs/code-first-plan/
 
 Usage:
-  srijika backend inspect [directory] [--search term]
-  srijika backend impact [directory] --node id [--direction upstream|downstream]
+  srijika backend inspect [directory] [--target language] [--search term]
+  srijika backend impact [directory] [--target language] --node id [--direction upstream|downstream]
   srijika backend <plan|apply> [directory] --resource id --operation name --enabled true|false [--policy name] [--plan-id id]
   srijika backend workspace options [--json]
   srijika backend workspace create <directory> [--interactive | --config srijika.backend.json]

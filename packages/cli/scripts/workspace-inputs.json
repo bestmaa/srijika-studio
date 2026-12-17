@@ -369,6 +369,7 @@
     "packages/go-operations/execute_write.go",
     "packages/go-operations/fields.go",
     "packages/go-operations/go.mod",
+    "packages/go-operations/gateway.go",
     "packages/go-operations/hooks.go",
     "packages/go-operations/legacy.go",
     "packages/go-operations/match.go",

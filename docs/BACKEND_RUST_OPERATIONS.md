@@ -4,6 +4,8 @@ The [Orders application](../examples/rust-postgres/Cargo.toml) runs the same aut
 
 This walkthrough uses bearer tokens. For browser setup and managed login, see [Rust identity](BACKEND_RUST_IDENTITY.md). Use [Team access](BACKEND_RUST_PERMISSIONS.md) to grant routes, control the panel and restrict individual accounts.
 
+The sample calculates shipping locally. To call a compiled worker or an HTTP service through a typed action, see [Rust and Go gateways](BACKEND_NATIVE_GATEWAYS.md).
+
 ## Start with the integration test
 
 From a [source checkout](DEVELOPMENT.md) on Linux or WSL, use a non-root account with the workspace dependencies, Rust, PostgreSQL server tools and native TLS build dependencies installed.

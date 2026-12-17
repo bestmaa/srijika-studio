@@ -1,4 +1,4 @@
-import { readBindingConfig } from './binding-plan.js';
+import { readBindingConfig, type BackendTarget } from './binding-plan.js';
 import { randomUUID } from 'node:crypto';
 import { open, rename, unlink } from 'node:fs/promises';
 import { relative, join } from 'node:path';
@@ -34,6 +34,7 @@ export async function queryBackend(
   root: string,
   id?: string,
   options: {
+    target?: BackendTarget;
     direction?: 'upstream' | 'downstream';
     search?: string;
     revision?: string;
@@ -41,7 +42,7 @@ export async function queryBackend(
     offset?: number;
   } = {},
 ) {
-  const { graph } = await loadBackendImpact(root);
+  const { graph } = await loadBackendImpact(root, undefined, options.target);
   if (options.revision && options.revision !== graph.revision)
     throw new Error('Stale graph revision.');
   const limit = options.limit ?? 20,
