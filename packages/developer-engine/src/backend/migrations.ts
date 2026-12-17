@@ -10,7 +10,12 @@ import { inspectBackendIR } from './ir.js';
 import { assertExternalOwners } from './postgres-baseline.js';
 import { assertPostgresSchema } from './postgres-drift.js';
 import { checkReview, HistoryError, recordedHistory, reviewPending } from './postgres-history.js';
-import { databaseSchema, planDatabase, type DatabaseSchema } from './postgres-plan.js';
+import {
+  databaseSchema,
+  planDatabase,
+  sameDatabaseSchema,
+  type DatabaseSchema,
+} from './postgres-plan.js';
 
 export interface Migration {
   id: string;
@@ -146,7 +151,7 @@ export async function verifyRuntimeSchema(
   if (!connectionString && (await databaseDriver(root)) !== 'postgres')
     throw new Error('Runtime migration verification requires PostgreSQL.');
   const migrations = await readMigrations(root);
-  if (JSON.stringify(migrations.at(-1)?.schema ?? {}) !== JSON.stringify(schema))
+  if (!sameDatabaseSchema(migrations.at(-1)?.schema ?? {}, schema))
     throw new HistoryError(
       'Schema drift against the last migration. Plan the current declarations before serving.',
     );
