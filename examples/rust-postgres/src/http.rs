@@ -4,24 +4,21 @@ use axum::{
     response::Response,
 };
 use srijika_identity::Outcome;
-use srijika_operations::Error;
-use std::{sync::Arc, time::Duration};
+use std::sync::Arc;
 use tokio::sync::Semaphore;
+mod dispatch;
 mod input;
 mod output;
+mod probe;
+mod trace;
+pub use trace::handle;
 type Host = (Arc<App>, Arc<Semaphore>);
-pub async fn handle(State((service, slots)): State<Host>, request: Request) -> Response {
+async fn serve(State((service, slots)): State<Host>, request: Request) -> Response {
+    if request.method() == "GET" && request.uri().path() == "/readyz" {
+        return probe::respond(&service.health, &slots).await;
+    }
     let Ok(_slot) = slots.try_acquire() else {
         return output::failure(503, "Service busy.");
     };
-    let work = async {
-        match input::parse(request).await {
-            Ok(message) => service.dispatch(message).await,
-            Err(error) => Outcome::new(error.into()),
-        }
-    };
-    let reply = tokio::time::timeout(Duration::from_secs(12), work)
-        .await
-        .unwrap_or_else(|_| Outcome::new(Error::new(504, "Request cancelled.").into()));
-    output::encode(reply)
+    dispatch::run(&service, request).await
 }

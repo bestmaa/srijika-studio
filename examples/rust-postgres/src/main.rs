@@ -5,6 +5,7 @@ mod direct;
 pub mod generated;
 mod http;
 mod options;
+mod readiness;
 mod server;
 use app::App;
 
@@ -14,7 +15,8 @@ async fn main() -> Result<(), &'static str> {
     let root = options::managed(&mut args);
     match args.as_slice() {
         [flag] if flag == "--direct" => {
-            direct::run(&App::open(root.as_deref(), String::new())?).await
+            let health = readiness::Readiness::open().await?;
+            direct::run(&App::open(root.as_deref(), String::new(), health)?).await
         }
         [flag, port] if flag == "--port" => {
             server::run(port.parse().map_err(|_| "Invalid port.")?, root.as_deref()).await

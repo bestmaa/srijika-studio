@@ -104,6 +104,15 @@ jobs:
           pnpm cli:build
           node --experimental-strip-types tests/e2e/rust-owner.ts "$CARGO_TARGET_DIR/release/srijika-orders"
 
+      - name: Rehearse the Rust candidate rollout and recovery
+        env:
+          SRIJIKA_TEST_RUST: '1'
+          SRIJIKA_TEST_DOCKER: '1'
+        run: |
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/srijika-operations"
+          export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts --maxWorkers=1 test/backend-rust-readiness.test.ts test/backend-rust-rollout.test.ts
+
       - name: Verify Orders across PostgreSQL and generated apps
         env:
           SRIJIKA_RUN_BACKEND_REFERENCE: '1'

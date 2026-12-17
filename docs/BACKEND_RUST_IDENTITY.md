@@ -110,6 +110,8 @@ Use **Forgot password?** with the saved recovery code and save the new code afte
 
 ## Switch back to TypeScript
 
+Use the [release rehearsal](BACKEND_RUST_ROLLOUT.md#rehearse-recovery-and-switch-back) to verify the complete managed history and check in-flight writes on a restored copy.
+
 Keep a tested backup and the previous release. Before switching traffic, verify both deployments against the same database and [migration history](BACKEND_POSTGRES.md). The managed runtimes share the password verifier, session digest, expiry and recovery records. Keep cookie names, public host and admin mount stable. Test a session issued by each runtime on the other, revoke it and confirm `GET me` returns 401 on both.
 
 If rollback is needed, drain Rust requests, verify the previous TypeScript release and direct traffic back to it. Preserve the current account and activity tables. Restoring old session data can revive revoked credentials. If the schema changed, follow the [database recovery procedure](BACKEND_POSTGRES.md#recover-or-roll-back).
