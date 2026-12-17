@@ -157,6 +157,17 @@ jobs:
           export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
           pnpm --filter @srijika/cli exec vitest run --config vitest.config.ts --maxWorkers=1 test/workspace-go.test.ts test/workspace-rust.test.ts
 
+      - name: Exercise native and HTTP gateways across all three backends
+        env:
+          SRIJIKA_TEST_RUST: '1'
+          SRIJIKA_TEST_GO: '1'
+        run: |
+          export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
+          cargo test --locked --manifest-path crates/backend-gateways/Cargo.toml
+          cargo clippy --locked --all-targets --manifest-path crates/backend-gateways/Cargo.toml -- -D warnings
+          (cd packages/go-gateways && go vet ./... && go test -race ./...)
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts --maxWorkers=1 test/backend-native-gateways.test.ts test/backend-gateways.test.ts
+
       - name: Verify Orders across PostgreSQL and generated apps
         env:
           SRIJIKA_RUN_BACKEND_REFERENCE: '1'

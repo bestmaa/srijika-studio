@@ -1,6 +1,7 @@
 import { isAbsolute } from 'node:path';
 import {
   applyBackendEdit,
+  backendTarget,
   planBackendEdit,
   queryBackend,
   type BackendEdit,
@@ -20,6 +21,7 @@ export async function runBackendTools(parsed: ParsedArguments) {
     assertKnownOptions(parsed, [
       'node',
       'search',
+      'target',
       'direction',
       'revision',
       'limit',
@@ -33,6 +35,7 @@ export async function runBackendTools(parsed: ParsedArguments) {
     console.log(
       JSON.stringify(
         await queryBackend(root, get('node'), {
+          ...(get('target') && { target: backendTarget(get('target')) }),
           direction,
           limit: Number(get('limit') ?? 20),
           offset: Number(get('offset') ?? 0),

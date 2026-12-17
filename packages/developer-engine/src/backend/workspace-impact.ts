@@ -2,6 +2,7 @@ import { sourceImpact } from './context-source.js';
 import { readGateways, gatewayFile, externalDependencies } from './gateway-contract.js';
 import { join } from 'node:path';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
+import type { BackendTarget } from './binding-plan.js';
 import { inspectBackend } from './compiler.js';
 
 import {
@@ -134,13 +135,17 @@ export async function declaredImpact(
   }
 }
 
-export async function loadBackendImpact(start: string, index = new BackendImpactIndex()) {
+export async function loadBackendImpact(
+  start: string,
+  index = new BackendImpactIndex(),
+  target?: BackendTarget,
+) {
   const ws = await serviceWorkspaceAt(start);
   const fs = await SrijikaProjectFileSystem.open(ws?.root ?? start);
   const api = ws?.workspace.apps.find((a) => a.kind === 'api');
   const prefix = api ? api.root + '/' : '';
   const root = api ? join(fs.root, api.root) : fs.root;
-  const compiled = await inspectBackend(root);
+  const compiled = await inspectBackend(root, target ?? ws?.choice?.target);
   if (!compiled.model)
     throw new Error(
       compiled.diagnostics.map((d) => d.file + ':' + d.line + ' ' + d.message).join('\n'),

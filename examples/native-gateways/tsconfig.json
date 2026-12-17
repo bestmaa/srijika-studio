@@ -1,0 +1,4 @@
+{
+  "extends": "../../packages/developer-engine/tsconfig.json",
+  "include": ["src/**/*.ts"]
+}

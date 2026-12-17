@@ -1,7 +1,11 @@
 // Self-contained declarations shipped as @srijika/cli/backend.
 export type GatewayBinding =
   { url: string; headers?: Record<string, string> } | { executables: Record<string, string> };
-export type GatewayCall = (name: string, input: Row) => Promise<Row>;
+export type GatewayCall = (
+  name: string,
+  input: Row,
+  accept?: (output: Readonly<Row>) => boolean,
+) => Promise<Row>;
 export interface ActionDatabase {
   readonly dialect?: 'sqlite';
   query<T extends Record<string, unknown>>(sql: string, values?: unknown[]): Promise<{ rows: T[] }>;

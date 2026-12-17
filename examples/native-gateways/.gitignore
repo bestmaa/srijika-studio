@@ -1,0 +1,6 @@
+bin/
+/quote
+/quote.exe
+/target/
+/go.work
+/go.work.sum

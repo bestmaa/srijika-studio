@@ -10,6 +10,8 @@ const publicRoot = resolve('apps/portal/dist');
 const guides = [
   'code-first-plan',
   'backend',
+  '/reference/backend_gateways/',
+  '/reference/backend_native_gateways/',
   '/reference/backend_selection/',
   'backend-setup',
   'typed-consumers',

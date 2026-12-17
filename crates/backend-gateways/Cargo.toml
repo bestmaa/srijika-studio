@@ -1,0 +1,25 @@
+[workspace]
+
+[package]
+name = "srijika-gateways"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+uuid = { version = "=1.29.3", features = ["v4"] }
+tokio = { version = "=1.54.2", features = ["io-util", "macros", "net", "process", "rt", "sync", "time"] }
+tokio-util = { version = "=0.7.20", features = ["rt"] }
+hyper = { version = "=1.13.1", features = ["client", "http1"] }
+hyper-util = { version = "=0.1.22", features = ["tokio"] }
+http-body-util = "=0.1.5"
+tokio-native-tls = "=0.3.1"
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "=1.1.6", features = ["process"] }
+
+[dev-dependencies]
+tempfile = "=3.27.0"

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "edges": [
+    { "file": "src/call/job/scope.rs", "line": 15, "targets": [] },
+    { "file": "src/contract.rs", "line": 8, "targets": [] },
+    { "file": "src/contract.rs", "line": 9, "targets": [] },
+    { "file": "src/contract.rs", "line": 15, "targets": [] },
+    { "file": "src/contract.rs", "line": 16, "targets": [] },
+    { "file": "src/contract.rs", "line": 22, "targets": ["src/contract/defaults.rs"] },
+    { "file": "src/contract.rs", "line": 24, "targets": ["src/contract/defaults.rs"] },
+    { "file": "src/frame.rs", "line": 9, "targets": [] },
+    { "file": "src/http/post.rs", "line": 22, "targets": [] },
+    { "file": "src/http/post.rs", "line": 23, "targets": [] }
+  ]
+}

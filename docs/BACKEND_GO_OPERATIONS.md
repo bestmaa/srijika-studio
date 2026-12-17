@@ -6,6 +6,8 @@ This walkthrough uses bearer tokens. For first-owner setup, existing account ses
 
 For a static binary, a container or a switch from Hono or Rust, follow [Deploy Go Orders and switch runtimes](BACKEND_GO_ROLLOUT.md).
 
+The sample calculates shipping locally. To call a compiled worker or an HTTP service through a typed action, see [Go and Rust gateways](BACKEND_NATIVE_GATEWAYS.md).
+
 ## Run the integration test
 
 From a [source checkout](DEVELOPMENT.md) on Linux or WSL, use a non-root account with Go 1.25 or newer, workspace dependencies and PostgreSQL server tools. The test creates its own disposable cluster.

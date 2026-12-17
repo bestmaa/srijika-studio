@@ -4,6 +4,7 @@
     "types": ["node", "vitest/globals"],
     "allowImportingTsExtensions": true,
     "paths": {
+      "@srijika/cli/backend": ["./src/backend/runtime-bindings.ts"],
       "@srijika/cli/adapter": ["./src/backend/adapter.ts"],
       "@srijika/architecture-rules": ["../architecture-rules/src/index.ts"],
       "@srijika/project-scaffold": ["../project-scaffold/src/index.ts"],
@@ -14,6 +15,7 @@
     "src",
     "test",
     "vitest.config.ts",
+    "../../examples/native-gateways/src/**/*.ts",
     "../../examples/node-http/*.ts",
     "../../examples/rust-postgres/release/*.ts",
     "../../examples/go-postgres/release/*.ts"

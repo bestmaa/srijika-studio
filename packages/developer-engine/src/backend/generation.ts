@@ -11,6 +11,7 @@ import {
   type GenerationPlan,
 } from './generation-model.js';
 import { renderFiles, reviewGeneration } from './generation-plan.js';
+import { gatewayFile } from './gateway-contract.js';
 import { inspectGoModule } from './go-module.js';
 import { writeGeneration } from './generation-write.js';
 
@@ -37,13 +38,21 @@ async function prepare(root: string, generator: BackendGenerator, target: Backen
   validateGenerator(generator, ir);
   const bindings = bindingReport(result.model);
   const source = generator.source === 'go-module' ? await inspectGoModule(fs, bindings) : undefined;
-  const revision = hash(encode(source ? [encoded, bindings, source] : [encoded, bindings]));
+  const modes = Object.fromEntries(
+    ir.requirements.gateways.map((id) => [id, gateways!.get(id)!.mode]),
+  );
+  const locations = { ...result.model.locations };
+  for (const id of ir.requirements.gateways)
+    locations['gateway/' + id] = { file: gatewayFile, line: 1, column: 1, start: 0, end: 0 };
+  const inputs: unknown[] = source ? [encoded, bindings, source] : [encoded, bindings];
+  if (ir.requirements.gateways.length) inputs.push(modes);
+  const revision = hash(encode(inputs));
   const { manifest, files } = renderFiles(
     generator.id,
     target,
     revision,
-    result.model.locations,
-    generator.render(ir, structuredClone(bindings), source),
+    locations,
+    generator.render(ir, structuredClone(bindings), source, modes),
   );
   const plan = await reviewGeneration(fs, manifest, files);
   return { root: fs.root, plan, files };

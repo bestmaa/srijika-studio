@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "targets": {
+    "typescript": {
+      "providers": {
+        "authenticate": {
+          "file": "src/shared/access/index.ts",
+          "symbol": "local"
+        }
+      },
+      "policies": {
+        "operator": {
+          "file": "src/shared/access/index.ts",
+          "symbol": "operator"
+        }
+      },
+      "actions": {
+        "orders.quote": {
+          "file": "src/features/orders/operations/quote/quote.ts",
+          "symbol": "quote"
+        }
+      }
+    },
+    "rust": {
+      "providers": {
+        "authenticate": {
+          "file": "src/shared/access/access.rs",
+          "symbol": "local"
+        }
+      },
+      "policies": {
+        "operator": {
+          "file": "src/shared/access/access.rs",
+          "symbol": "operator"
+        }
+      },
+      "actions": {
+        "orders.quote": {
+          "file": "src/features/orders/operations/quote/quote.rs",
+          "symbol": "quote"
+        }
+      }
+    },
+    "go": {
+      "providers": {
+        "authenticate": {
+          "file": "src/shared/access/access.go",
+          "symbol": "Local"
+        }
+      },
+      "policies": {
+        "operator": {
+          "file": "src/shared/access/access.go",
+          "symbol": "Operator"
+        }
+      },
+      "actions": {
+        "orders.quote": {
+          "file": "src/features/orders/operations/quote/quote.go",
+          "symbol": "Quote"
+        }
+      }
+    }
+  }
+}

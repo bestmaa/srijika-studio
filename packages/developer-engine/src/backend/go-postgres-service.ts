@@ -1,4 +1,4 @@
-export const postgresService = String.raw`package service
+export const postgresService = (bound: boolean) => String.raw`package service
 
 import (
 	"context"
@@ -22,10 +22,14 @@ func Operations() []Operation {
 	}
 	return r.Operations()
 }
-func New(db storage.Database) (*Service, error) {
+${
+  bound
+    ? ''
+    : `func New(db storage.Database) (*Service, error) {
 	return NewWithBindings(db, Bindings())
 }
-func NewWithBindings(db storage.Database, hooks operations.Hooks) (*Service, error) {
+`
+}func NewWithBindings(db storage.Database, hooks operations.Hooks) (*Service, error) {
 	r, err := operations.Parse(routes)
 	if err != nil {
 		return nil, err

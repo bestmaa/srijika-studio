@@ -2,6 +2,7 @@ import type { BindingPlan } from './binding-plan.js';
 import type { BackendGenerator } from './generation-model.js';
 import type { BackendIR } from './ir.js';
 import { rustBindings } from './rust-generator.js';
+import { gatewayFileFor, permitsGateway, rustGatewayHooks } from './native-gateway.js';
 import { rustModels } from './rust-models.js';
 
 function hooks(ir: BackendIR, bindings: BindingPlan) {
@@ -34,7 +35,11 @@ function hooks(ir: BackendIR, bindings: BindingPlan) {
           model +
           '::Row = ' +
           callback +
-          '(db, call, row, input).await?;',
+          '(db, call, row, input' +
+          (permitsGateway(ir, op.action)
+            ? ', self.0.for_operation("' + id + '.' + key + '")'
+            : '') +
+          ').await?;',
         '                serde_json::from_value(serde_json::to_value(changed).map_err(|_| Error::internal())?).map_err(|_| Error::internal())',
         '            },',
       );
@@ -51,7 +56,7 @@ function hooks(ir: BackendIR, bindings: BindingPlan) {
       files,
       ([file, name]) => '#[path = "../../../../' + file + '"]\nmod ' + name + ';',
     ),
-    'pub struct Hooks;',
+    ...(ir.requirements.gateways.length ? rustGatewayHooks : ['pub struct Hooks;']),
     'impl Bindings for Hooks {',
     '    async fn authenticate(&self, request: &Request) -> Result<Value> {',
     '        ' + auth + '(request).await',
@@ -81,8 +86,8 @@ export const rustPostgresGenerator: BackendGenerator = {
   id: 'rust-postgres',
   target: 'rust',
   version: 1,
-  capabilities: ['policies', 'actions', 'transactions', 'record-locks'],
-  render(ir, bindings) {
+  capabilities: ['policies', 'actions', 'transactions', 'record-locks', 'gateways'],
+  render(ir, bindings, _source, modes) {
     const resources = ir.resources.map((r) => r.id);
     const declarations = ir.resources.flatMap((r) =>
       Object.keys(r.fields).map((k) => r.id + '/field/' + k),
@@ -92,10 +97,16 @@ export const rustPostgresGenerator: BackendGenerator = {
     );
     if (!operations.length) throw new Error('Enable at least one Rust service operation.');
     const sources = [...resources, ...declarations, ...operations];
+    const contracts = gatewayFileFor(ir, modes);
     return [
+      ...contracts,
       { path: 'resources.json', content: JSON.stringify(ir.resources, null, 2) + '\n', sources },
       { path: 'models.rs', content: rustModels(ir, 'types'), sources },
-      { path: 'mod.rs', content: hooks(ir, bindings), sources: operations },
+      {
+        path: 'mod.rs',
+        content: hooks(ir, bindings),
+        sources: [...operations, ...contracts.flatMap((c) => c.sources)],
+      },
     ];
   },
 };

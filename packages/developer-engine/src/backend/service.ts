@@ -250,9 +250,17 @@ async function startService(root: string, model: BackendModel, bindings: Runtime
         throw new OperationError(400, 'Invalid record identifier.');
       return runTransaction(
         (conn) =>
-          executeOperation(conn, resource, call, scope, bindings, (name, input) =>
-            gateways.call(resource.id + '.' + call.operation, name, input, call.signal),
-          ),
+          executeOperation(conn, resource, call, scope, bindings, async (name, input, accept) => {
+            const result = await gateways.call(
+              resource.id + '.' + call.operation,
+              name,
+              input,
+              call.signal,
+            );
+            if (accept && accept(result) !== true)
+              throw new OperationError(502, 'Invalid gateway response.');
+            return result;
+          }),
         call.signal,
       );
     },

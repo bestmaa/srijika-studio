@@ -1,5 +1,11 @@
 # Call a service or compiled program from an action
 
+Keep a small calculation in an ordinary function when it shares the service's runtime. Choose a local worker for a compiled library or program that you can ship beside the API. Choose HTTP when another team deploys the implementation independently.
+
+TypeScript, Rust and Go use the same version 1 gateway declaration and messages. For a runnable PostgreSQL example and deployment bindings, see [Call a gateway from Rust or Go](BACKEND_NATIVE_GATEWAYS.md).
+
+## Declare the contract
+
 Declare the boundary in the API directory. This example assumes an Orders resource with a custom `quote` operation and its own operation policy.
 
 ```json
@@ -18,7 +24,9 @@ Declare the boundary in the API directory. This example assumes an Orders resour
 }
 ```
 
-Save this as `srijika.gateways.json`. Required property names and scalar types are checked on input and output. Supported types are `integer` (a safe JSON integer), `boolean` and `text`. Each frame is limited to 64 KiB and each text field to 16 KiB. The compiler inspects declarations without launching a worker or making a network request.
+Save this as `srijika.gateways.json`. Both input and output must match the exact field names and scalar types. A gateway can be called only by the custom actions named in `operations`. Resource list, read, create, update and delete operations cannot be listed. Supported types are `integer` (a safe JSON integer), `boolean` and `text`. Each frame is limited to 64 KiB and each text field to 16 KiB. The compiler inspects declarations without launching a worker or making a network request.
+
+## Bind a TypeScript action
 
 In `srijika.server.ts`, bind the gateway to a deployment endpoint. For a native worker, place the compiled executable in the API directory tree and select it by Node platform and architecture. The path must resolve to a regular file in that tree. No shell command is accepted. For an HTTP service, change the declaration's mode to `http` and use the HTTP binding below in its place.
 
@@ -38,18 +46,34 @@ async function quote({ gateway, row, input }) {
 }
 ```
 
-Bind this function under `actions['orders.quote']`. Declare the projected `shipping_cents` field on the resource. To persist the quote, update the row through the action's database connection. A remote side effect has its own transaction. For payment or other irreversible calls, implement an application idempotency strategy.
+A third argument can check a business constraint after validating the response shape. For example, the [shipping action](../examples/native-gateways/src/features/orders/operations/quote/quote.ts) checks that the price fits the nonnegative range of a PostgreSQL integer. A predicate returning false rejects the reply with 502 and rolls back the transaction. Keep this check synchronous and free of side effects.
+
+Bind this function under `actions['orders.quote']`. Declare the projected `shipping_cents` field on the resource. To persist the quote, update the row through the action's database connection. See [side effects and retries](#side-effects-and-retries) before calling a service that changes external state.
 
 ## Wire format and lifecycle
 
-For HTTP, accept a JSON POST and return a successful response with one JSON object. For native workers, read a newline-terminated UTF-8 JSON object from standard input, write one JSON response line to standard output and flush. A worker can process successive requests. Echo the same correlation ID and protocol version.
+For HTTP, accept a JSON POST and return a successful response with one JSON object. For native workers, read a newline-terminated UTF-8 JSON object from standard input, write one JSON response line to standard output and flush. Support repeated input lines and stop on end of input. Echo the same correlation ID and protocol version. Reserve standard output for replies.
 
-```json
-{"version":1,"id":"request-id","gateway":"shipping","input":{"grams":100}}
-{"version":1,"id":"request-id","output":{"cents":110,"sequence":1}}
+```text
+{"version":1,"id":"00e1e388-3794-4f21-8150-c3ebbbfeb27e","gateway":"shipping","input":{"grams":100}}
+{"version":1,"id":"00e1e388-3794-4f21-8150-c3ebbbfeb27e","output":{"cents":110,"sequence":1}}
 ```
 
-Each gateway admits up to its configured concurrency (1–16). Excess calls return 503. Invalid caller input returns 400. A bad version, ID, response shape, worker exit or unsuccessful HTTP status returns 502. Timeout or cancellation returns 504. A failed native worker is discarded. Completed workers remain available until the backend closes. The runtime validates each platform binding before serving traffic.
+Each gateway admits up to `concurrency` calls at once per client (1–16, default 1). Set `timeoutMs` between 1 and 30000 (default 3000). The TypeScript host reuses healthy workers until shutdown and discards failed workers. Rust and Go run a fresh process for each call. Keep business state outside the worker.
+
+| Status | Condition                                                                          |
+| ------ | ---------------------------------------------------------------------------------- |
+| 400    | Invalid input or oversized request                                                 |
+| 403    | Operation is outside the gateway allowlist                                         |
+| 502    | Incompatible reply, wrong version or ID, failed worker or unsuccessful HTTP status |
+| 503    | Gateway is busy or closed                                                          |
+| 504    | Timeout or cancellation                                                            |
+
+## Side effects and retries
+
+A pure quote is safe to recompute. Propagate a gateway failure from the action so its database writes roll back. A timeout or rollback cannot undo a remote reservation, payment or notification that already succeeded.
+
+Keep external writes outside retryable database work. One option is to store an outbox entry with a stable business key in the same transaction as the order. After commit, deliver that entry and have the receiver deduplicate by key. If an external write must happen during an action, require equivalent idempotency and a way to reconcile an unknown result. The gateway generates a fresh correlation ID for each call. Reuse the business key across attempts and declare it in the input contract.
 
 ## Inspect dependencies
 
