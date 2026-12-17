@@ -1,5 +1,7 @@
 # Create a service workspace
 
+This walkthrough uses the default TypeScript and Hono service. For Rust, Go, a custom router or a project without a managed API, see [Choose a backend during setup](BACKEND_SELECTION.md).
+
 Build the CLI from this branch using `pnpm cli:build`. The following commands assume the resulting `srijika` executable is on your path. Use `pnpm srijika` from the repository root to run it directly.
 
 ```sh

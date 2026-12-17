@@ -3,12 +3,19 @@ import { fileURLToPath } from 'node:url';
 
 import { build } from 'esbuild';
 import ts from 'typescript';
+import { workspaceAssets } from './workspace-assets.mts';
 
 const packageRoot = fileURLToPath(new URL('../', import.meta.url));
 const outputDirectory = fileURLToPath(new URL('../dist/', import.meta.url));
 const outputFile = `${outputDirectory}cli.mjs`;
 
 await mkdir(outputDirectory, { recursive: true });
+await Promise.all(
+  ['typescript', 'go', 'rust'].map(async (target) => {
+    const data = await workspaceAssets(target);
+    await writeFile(outputDirectory + 'starter-' + target + '.json', JSON.stringify(data) + '\n');
+  }),
+);
 await copyFile(
   new URL('../../developer-engine/src/backend/runtime-bindings.ts', import.meta.url),
   new URL('../dist/backend.d.ts', import.meta.url),
@@ -16,6 +23,7 @@ await copyFile(
 await build({
   entryPoints: [`${packageRoot}src/cli.ts`],
   outfile: outputFile,
+  define: { __SRIJIKA_PACKAGED__: 'true' },
   bundle: true,
   platform: 'node',
   format: 'esm',

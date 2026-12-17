@@ -292,6 +292,7 @@ export {
 
 export {
   createServiceWorkspace,
+  createConfiguredWorkspace,
   addServiceDashboard,
   serviceWorkspaceAt,
   checkServiceWorkspace,
@@ -322,3 +323,5 @@ export {
   type DiscoveryReport,
 } from './backend/postgres-discovery.js';
 export type { CatalogTable } from './backend/postgres-catalog.js';
+
+export * from './backend/workspace-choice.js';

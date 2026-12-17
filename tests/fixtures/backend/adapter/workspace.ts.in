@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { createNodeHost } from './custom/apps/api/src/host/host.ts';
+import { openService } from './direct/apps/api/direct.ts';
+import { loadRuntimeBindings, startBackendAdapter } from '@srijika/cli/adapter';
+
+const secret=randomUUID();
+process.env.ORDERS_EDIT_TOKEN=secret;
+
+async function verify(send:(r:Request)=>Promise<Response>){
+  const request=(path:string,data?:object)=>new Request('http://127.0.0.1/api/'+path,{
+    method:data?'POST':'GET',headers:{ authorization:'Bearer '+secret,'content-type':'application/json' },
+    ...(data&&{body:JSON.stringify(data)}),
+  });
+  assert.equal((await send(new Request('http://127.0.0.1/api/orders'))).status,403);
+  const created=await send(request('orders',{note:'Old'}));
+  assert.equal(created.status,201);
+  const {data:{id}}=await created.json();
+  const result=await send(request('orders/'+id+'/annotate',{note:'New'}));
+  assert.equal(result.status,200);
+  assert.deepEqual(await (await send(request('tickets/'+id))).json(),{data:{id,note:'New'}});
+}
+
+const direct=await openService('direct/apps/api');
+try {await verify(direct.dispatch)} finally {await direct.close()}
+await assert.rejects(()=>direct.dispatch(new Request('http://127.0.0.1/api/orders')),/closed/);
+
+const host=createNodeHost(0);
+const api='custom/apps/api';
+const handle=await startBackendAdapter(api,await loadRuntimeBindings(api),host.adapter);
+try {
+  await verify(request=>fetch(new Request(host.origin()+new URL(request.url).pathname,request)));
+}finally{await handle.close()}

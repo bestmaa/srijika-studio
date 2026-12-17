@@ -29,6 +29,9 @@ const releasePackages = [
     files: [
       'dist/cli.mjs',
       'dist/backend.d.ts',
+      'dist/starter-typescript.json',
+      'dist/starter-rust.json',
+      'dist/starter-go.json',
       'dist/adapter.d.ts',
       'dist/adapter.mjs',
       'dist/adapter-test.d.ts',

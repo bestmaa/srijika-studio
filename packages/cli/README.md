@@ -12,6 +12,10 @@ Run `srijika backend check [directory] --architecture-only [--json]` to check Ja
 
 In a source build, use `srijika backend check [directory] --architecture-only --target rust [--json]` for [Rust modules, Cargo aliases and macro dependencies](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_RUST_ARCHITECTURE.md).
 
+## Choose a backend
+
+In a source build, run `srijika backend workspace options` to see supported combinations or `srijika backend workspace create shop --interactive` to select them. See [languages, modes, adapters and configuration replay](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_SELECTION.md). TypeScript and Hono remain the default.
+
 ## Create an API
 
 ```sh

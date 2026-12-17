@@ -12,6 +12,7 @@ const BOOLEAN_OPTIONS = new Set([
   'help',
   'version',
   'install',
+  'interactive',
   'json',
   'dry-run',
   'hook',
@@ -44,6 +45,7 @@ const BOOLEAN_OPTIONS = new Set([
 export function parseSrijikaArguments(args: readonly string[]): ParsedArguments {
   const positionals: string[] = [];
   const options = new Map<string, string | true>();
+  let duplicate: string | undefined;
   let positionalOnly = false;
   for (let index = 0; index < args.length; index += 1) {
     const argument = args[index] ?? '';
@@ -62,6 +64,8 @@ export function parseSrijikaArguments(args: readonly string[]): ParsedArguments 
     const long = argument.startsWith('--') ? argument.slice(2) : ALIASES[argument.slice(1)];
     if (!long) throw new Error(`Unknown option: ${argument}`);
     const equals = long.indexOf('=');
+    const option = long.split('=', 1)[0]!;
+    if (options.has(option)) duplicate ??= option;
     if (equals >= 0) {
       const name = long.slice(0, equals);
       const value = long.slice(equals + 1);
@@ -81,6 +85,8 @@ export function parseSrijikaArguments(args: readonly string[]): ParsedArguments 
       options.set(long, true);
     }
   }
+  if (duplicate && positionals[0] === 'workspace' && positionals[1] === 'create')
+    throw new Error('Duplicate option: --' + duplicate);
   return Object.freeze({ positionals: Object.freeze(positionals), options });
 }
 

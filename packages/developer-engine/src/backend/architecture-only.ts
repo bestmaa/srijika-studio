@@ -131,6 +131,7 @@ export async function inspectBackendArchitecture(
   const diagnostics: BackendDiagnostic[] = [];
   const sources = await readSources(fs, diagnostics);
   const analyzer = typescriptAnalyzer(await readArchitectureOptions(fs));
+  analyzer.featureEntries = ['public.ts'];
   const analysis = analyzeBackendSources(sources, analyzer, { includeRootEntries: true });
   diagnostics.push(...analysis.diagnostics);
   const violations = new Set(

@@ -9,6 +9,8 @@ const cli = resolve('packages/cli/dist/cli.mjs');
 const publicRoot = resolve('apps/portal/dist');
 const guides = [
   'code-first-plan',
+  'backend',
+  '/reference/backend_selection/',
   'backend-setup',
   'typed-consumers',
   'context',
@@ -84,6 +86,27 @@ const api = join(shop, 'apps/api');
 const run = (cwd: string, ...args: string[]) =>
   execFileSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8' });
 try {
+  const shell = join(root, 'structure');
+  const recipe = 'srijika.backend.json';
+  const create = ['backend', 'workspace', 'create'];
+  run(root, ...create, shell, '--target', 'typescript', '--mode', 'architecture-only');
+  run(shell, 'backend', 'check', 'apps/api', '--architecture-only', '--target', 'typescript');
+  const config = join(shell, recipe);
+  const replay = join(root, 'replay');
+  run(root, ...create, replay, '--config', config);
+  const saved = readFileSync(config, 'utf8');
+  assert.equal(readFileSync(join(replay, recipe), 'utf8'), saved);
+  assert.deepEqual(JSON.parse(saved), {
+    version: 1,
+    target: 'typescript',
+    mode: 'architecture-only',
+    adapter: 'none',
+    database: 'none',
+    auth: 'none',
+    apps: [],
+  });
+  console.log('Verified architecture-only setup and configuration replay.');
+
   run(
     root,
     'backend',

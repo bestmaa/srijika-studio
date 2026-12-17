@@ -55,7 +55,7 @@
     "playwright": "1.62.1"
   },
   "scripts": {
-    "build": "node ./scripts/build.mjs",
+    "build": "node --experimental-strip-types ./scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --config vitest.config.ts",
     "prepack": "pnpm run build"

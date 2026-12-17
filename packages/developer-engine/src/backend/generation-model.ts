@@ -56,7 +56,7 @@ export const hash = (data: string) => createHash('sha256').update(data).digest('
 export const encode = (data: unknown) => JSON.stringify(data, null, 2) + '\n';
 export const limit = 1024 * 1024;
 export const manifestName = 'manifest.json';
-const devices = /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/iu;
+export const windowsDeviceName = /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/iu;
 const capabilities: readonly Capability[] = [
   'actions',
   'gateways',
@@ -66,7 +66,7 @@ const capabilities: readonly Capability[] = [
 ];
 
 export function validateGeneratorId(id: string): void {
-  if (typeof id !== 'string' || !/^[a-z][a-z0-9-]{0,62}$/u.test(id) || devices.test(id))
+  if (typeof id !== 'string' || !/^[a-z][a-z0-9-]{0,62}$/u.test(id) || windowsDeviceName.test(id))
     throw new Error('Invalid generator ID.');
 }
 
@@ -98,7 +98,7 @@ export function validatePaths(paths: string[]) {
       if (
         !/^[a-zA-Z0-9_][a-zA-Z0-9._-]{0,127}$/u.test(part) ||
         part.endsWith('.') ||
-        devices.test(part)
+        windowsDeviceName.test(part)
       )
         throw new Error('Unsafe output path: ' + path);
       prefix += part;

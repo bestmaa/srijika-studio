@@ -35,6 +35,7 @@ async function report(exit: number, ...args: string[]) {
   const result = JSON.parse(String(log.mock.lastCall?.[0])) as Awaited<
     ReturnType<typeof inspectBackendArchitecture>
   >;
+  log.mockRestore();
   expect(result).toMatchObject({ mode: 'architecture-only' });
   return result;
 }
@@ -208,4 +209,21 @@ it('rejects an empty source tree and a value passed to the mode flag', async () 
   const root = await project({ 'src/README.md': 'No application files.' });
   await expect(run(root, '--architecture-only')).rejects.toThrow(/source|files/i);
   await expect(run(root, '--architecture-only=yes')).rejects.toThrow(/does not accept/);
+});
+
+it('allows the project entry to use a feature facade and keeps implementation files private', async () => {
+  const root = await project({
+    'srijika.server.ts': "import { annotate } from './src/features/orders/public.ts';",
+    'src/features/orders/public.ts':
+      "export { annotate } from './operations/annotate/annotate.action.ts';",
+    'src/features/orders/operations/annotate/annotate.action.ts': 'export const annotate = 1;',
+  });
+  expect((await report(0, root, '--architecture-only')).diagnostics).toEqual([]);
+  await writeFile(
+    join(root, 'srijika.server.ts'),
+    "import './src/features/orders/operations/annotate/annotate.action.ts';",
+  );
+  await writeFile(join(root, 'src/peer.ts'), "import './features/orders/public.ts';");
+  const diagnostics = (await report(1, root, '--architecture-only')).diagnostics;
+  expect(diagnostics.map((d) => d.code)).toEqual(['backend/import', 'backend/import']);
 });

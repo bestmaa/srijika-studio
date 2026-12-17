@@ -71,8 +71,39 @@ function node(...args: string[]) {
   });
 }
 
+async function checkWorkspaces(entry: string) {
+  const args = [entry, 'backend', 'workspace', 'create'];
+  const guided = execFileSync(process.execPath, [...args, 'custom', '--interactive'], {
+    cwd: root,
+    encoding: 'utf8',
+    input: 'typescript\nhybrid\ncustom\nsqlite\nnone\ncustom\n',
+    timeout: 30000,
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+  assert.equal((JSON.parse(guided) as { root: string }).root, join(root, 'custom'));
+  node(...args, 'direct', '--mode', 'hybrid', '--database', 'sqlite', '--adapter', 'none');
+  for (const name of ['custom', 'direct']) {
+    const api = join(name, 'apps/api');
+    node(join(modules, 'typescript/bin/tsc'), '-p', api);
+    node(entry, 'backend', 'migrate', 'plan', api);
+    node(entry, 'backend', 'migrate', 'apply', api);
+  }
+  await copyFile(join(fixtures, 'workspace.ts.in'), join(root, 'workspace.ts'));
+  node('--experimental-strip-types', 'workspace.ts');
+  for (const language of ['go', 'rust']) {
+    node(...args, language, '--target', language, '--apps', 'admin');
+    const folder = join(root, language, 'apps/api');
+    const content = await readdir(folder);
+    assert.equal(content.includes('srijika.server.ts'), false);
+    assert.ok(content.includes(language === 'go' ? 'go.mod' : 'Cargo.toml'));
+    const out = join(folder, '.srijika/generated/backend', language + '-postgres', 'manifest.json');
+    assert.ok((await readFile(out, 'utf8')).includes(language + '-postgres'));
+  }
+}
+
 try {
   const entry = await installPackedCLI();
+  await checkWorkspaces(entry);
   node(entry, 'backend', 'init', '.', '--database', 'sqlite');
   const feature = join(root, 'src/features/orders');
   await mkdir(feature);
