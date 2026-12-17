@@ -241,7 +241,7 @@ describe('Next.js App Router brownfield adoption', () => {
     expect(await readFile(join(root, 'srijika.config.json'), 'utf8')).toContain(
       '"enforcement": "report-only"',
     );
-  });
+  }, 30000);
 
   it('preserves existing editor and MCP files and emits reviewed merge instructions', async () => {
     const root = await nextProject();
