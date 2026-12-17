@@ -230,7 +230,7 @@ The optional `srijika.go.json` belongs at the checked root. Only `version: 1` is
 
 ## Use an external router
 
-To repeat the same exercise with Chi, use a separate module. This optional step requires `github.com/go-chi/chi/v5@v5.2.5` and its checksums in the local Go cache when offline. The architecture check itself needs neither the dependency nor the Go compiler.
+To repeat the same exercise with Chi, use a separate module. This optional build requires Go 1.24 or newer. Cache `github.com/go-chi/chi/v5@v5.4.0` and its checksums before working offline. The architecture check itself needs neither the dependency nor the Go compiler.
 
 ```sh
 chi="$work/chi"
@@ -240,7 +240,7 @@ sed 's|example.net/router|github.com/go-chi/chi/v5|' "$shop/main.go" > "$chi/mai
 (
   cd "$chi"
   go mod init example.org/shop
-  go get github.com/go-chi/chi/v5@v5.2.5
+  go get github.com/go-chi/chi/v5@v5.4.0
   go test -tags pro ./...
 )
 node "$cli" backend check "$chi" --architecture-only --target go --json
@@ -249,6 +249,8 @@ node "$cli" backend check "$chi" --architecture-only --target go --json
 The `routes` alias now points to an external dependency. The same checks still protect Orders and Money. No library-specific registration is needed.
 
 ## Diagnose a failed check
+
+The checker accepts range loops with or without iteration variables, including `for range 40 { poll() }` in Go 1.22 and later. Use the Go compiler to check the operand type and the version selected in `go.mod`.
 
 | Diagnostic             | What to check                                                                                                        |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------- |

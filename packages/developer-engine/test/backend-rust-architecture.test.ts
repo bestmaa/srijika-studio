@@ -246,3 +246,92 @@ it('keeps sibling script modules outside the package source tree', async () => {
     { kind: 'local', path: 'utils.rs' },
   ]);
 });
+
+it.each(['alt/mod.rs', 'alt/choice.rs'])(
+  'resolves children of a #[path] module relative to %s and keeps the declared module name',
+  async (path) => {
+    const files = {
+      'Cargo.toml': cargo,
+      [library]: '#[path="' + path + '"] pub mod custom; pub fn run() { custom::child::f() }',
+      ['src/' + path]: 'pub mod child; pub mod nested { #[path="other.rs"] pub mod detail; }',
+      'src/alt/nested/other.rs': 'pub fn g(){}',
+    };
+    const result = await check({
+      ...files,
+      'src/alt/child.rs': 'pub fn f(){}',
+      'src/custom/child.rs': 'pub fn unrelated(){}',
+    });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.files.some((f) => f.path === 'src/custom/child.rs')).toBe(true);
+    expect(result.dependencies).toContainEqual(
+      expect.objectContaining({
+        specifier: 'custom::child::f',
+        target: { kind: 'local', path: 'src/alt/child.rs' },
+      }),
+    );
+    const wrong = await check({ ...files, 'src/custom/child.rs': 'pub fn f(){}' });
+    expect(wrong.diagnostics).toContainEqual(
+      expect.objectContaining({ file: 'src/' + path, line: 1, code: 'backend/unresolved' }),
+    );
+  },
+);
+
+it('keeps feature ownership on descendants of a renamed namespace', async () => {
+  const result = await check({
+    'Cargo.toml': cargo,
+    [library]: '#[path="features/mod.rs"] pub mod alternate;',
+    'src/features/mod.rs': 'pub mod orders;',
+    'src/features/orders.rs': 'pub fn f(){}',
+  });
+  expect(result.diagnostics).toMatchObject([
+    { file: 'src/features/mod.rs', code: 'backend/import' },
+  ]);
+});
+
+it('tracks active macro_rules shadows through file modules and checks their explicit edges', async () => {
+  const files = {
+    'Cargo.toml': cargo,
+    [library]: [
+      '#[cfg(feature="rules")]',
+      'macro_rules! assert { ($value:expr) => { crate::features::orders::quote() } }',
+      'pub mod features;',
+    ].join('\n'),
+    'src/features.rs': 'pub mod orders; pub mod billing;',
+    'src/features/orders.rs': 'pub fn quote() {}',
+    [billing]: 'pub fn check() {\n  assert!(true);\n  std::assert!(true);\n}',
+  };
+  expect((await check(files)).diagnostics).toEqual([]);
+  const flags = ['feature=rules'];
+  const active = await check({ ...files, [rust]: config(flags) });
+  expect(active.diagnostics).toMatchObject([
+    { file: billing, line: 2, column: 3, code: 'backend/rust-edge' },
+  ]);
+  const edge = { file: billing, line: 2, targets: ['src/features/orders.rs'] };
+  const declared = await check({ ...files, [rust]: config(flags, [edge]) });
+  expect(declared.diagnostics).toMatchObject([
+    { file: billing, line: 2, column: 3, code: 'backend/import' },
+  ]);
+});
+
+it('keeps a textual macro shadow local to subsequent descendants of the declaring scope', async () => {
+  const invoke = 'pub fn check() { assert!(true); }';
+  const result = await check({
+    'Cargo.toml': cargo,
+    [library]: [
+      'mod siblings;',
+      'mod group {',
+      '  pub mod early;',
+      '  macro_rules! assert { ($value:expr) => {} }',
+      '  pub mod late;',
+      '}',
+      'mod unrelated;',
+    ].join('\n'),
+    'src/siblings.rs': invoke,
+    'src/group/early.rs': invoke,
+    'src/group/late.rs': invoke,
+    'src/unrelated.rs': invoke,
+  });
+  expect(result.diagnostics).toMatchObject([
+    { file: 'src/group/late.rs', code: 'backend/rust-edge' },
+  ]);
+});

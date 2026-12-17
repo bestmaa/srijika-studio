@@ -120,6 +120,8 @@ The token checks and note filter are for the example only. Before deploying, use
 
 The [direct adapter](../examples/rust-postgres/src/direct.rs) accepts one JSON request per line and returns a `{status, body}` envelope. Use lowercase header names. The [HTTP adapter](../examples/rust-postgres/src/http.rs) expects `Content-Type: application/json` on POST and PATCH. Keep each direct request or HTTP body within 1 MiB.
 
+Only POST and PATCH supply JSON operation input. On GET and DELETE, both Rust adapters pass `null` to authentication (`request.body`) and policy (`call.input`) even if a direct caller supplies a body.
+
 This Python 3 client generates disposable tokens, creates an order through `--direct` and starts a fresh server on an available loopback port. It reads the printed origin and checks the projected fields and ID.
 
 ```sh
