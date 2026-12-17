@@ -3,6 +3,7 @@ import { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import { inspectTypeScriptArchitecture } from './architecture-only.js';
 import { BackendImpactIndex, digest, type BackendImpactGraph, type ImpactPart } from './impact.js';
 import { nativeImpact } from './impact-native.js';
+import type { WorkspaceTarget } from './workspace-choice.js';
 
 async function typescriptImpact(fs: SrijikaProjectFileSystem, part: ImpactPart, hashes: string[]) {
   const { files, dependencies } = await inspectTypeScriptArchitecture(fs, (path, source) => {
@@ -39,7 +40,7 @@ async function typescriptImpact(fs: SrijikaProjectFileSystem, part: ImpactPart, 
 // All graph paths are relative to this package, including in a multi-app workspace.
 export async function architectureImpact(
   root: string,
-  target: 'typescript' | 'go' | 'rust',
+  target: WorkspaceTarget,
   index = new BackendImpactIndex(),
 ): Promise<{ root: string; graph: BackendImpactGraph }> {
   if (target !== 'go' && target !== 'rust' && target !== 'typescript')

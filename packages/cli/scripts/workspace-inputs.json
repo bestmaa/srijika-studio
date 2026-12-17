@@ -512,5 +512,24 @@
     "packages/go-storage/postgres/watcher.go",
     "packages/go-storage/status.go",
     "packages/go-storage/storage.go"
+  ],
+  "python": [
+    "LICENSE",
+    "packages/cli/starters/python/access.py",
+    "packages/cli/starters/python/admin_asgi.py",
+    "packages/cli/starters/python/admin_wsgi.py",
+    "packages/cli/starters/python/application.py",
+    "packages/cli/starters/python/assets.py",
+    "packages/cli/starters/python/cancel.py",
+    "packages/cli/starters/python/custom.py",
+    "packages/cli/starters/python/fastapi.py",
+    "packages/cli/starters/python/fastapi.pyi",
+    "packages/cli/starters/python/identity.py",
+    "packages/cli/starters/python/main.py",
+    "packages/cli/starters/python/panel.py",
+    "packages/cli/starters/python/server.py",
+    "packages/cli/starters/python/uvicorn.pyi",
+    "packages/cli/starters/python/worker.py",
+    "packages/cli/starters/python/wsgi.py"
   ]
 }

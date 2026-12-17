@@ -27,7 +27,7 @@ node "$cli" backend workspace create "$work/shop" --database pglite --apps admin
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `architecture-only` | A feature in `apps/api` and ownership checks. You supply the runtime, database and libraries. No resource client or dashboards. |
 | `managed`           | An Orders resource, generated operations, policies, a database configuration and `packages/api-client`.                         |
-| `hybrid`            | Managed operations plus an editable Orders action and a second URL, `GET /api/tickets/:id`, for reading an order.               |
+| `hybrid`            | Managed operations and an editable action. TypeScript, Go and Rust also add `GET /api/tickets/:id` for reads.                   |
 
 ## Choose an adapter
 
@@ -38,13 +38,14 @@ Use this table for `managed` and `hybrid`. Omitting `--adapter` selects `starter
 | `typescript` | Hono                | Node HTTP in `apps/api/src/host/server.ts`                          | `openService` in `apps/api/direct.ts` | `pglite`, `sqlite` or `postgres` |
 | `rust`       | Axum and Tokio      | Router function in `apps/api/src/router.rs`, no listener            | `--direct`                            | `postgres` or `sqlite`           |
 | `go`         | `net/http`          | Editable `net/http` registration in `apps/api/cmd/orders/router.go` | `--direct`                            | `postgres` or `sqlite`           |
+| `python`     | ASGI via Uvicorn    | In-process host in `apps/api/src/worker.py`                         | Direct Python worker                  | `sqlite` or `postgres`           |
 
-Python is a future workspace target. The CLI can inspect [Python binding declarations](BACKEND_BINDINGS.md) separately. Rust and Go default to PostgreSQL. Choose [SQLite for local development](BACKEND_NATIVE_SQLITE.md) to start without a server and transfer the data later. Add `--dry-run` to `backend workspace create` to review the selected driver and proposed migration before creating a managed or hybrid workspace. Native workspaces include generated code and local support packages. The compiled API runs without Node.js. The CLI and Next.js apps still use Node.js.
+The current source build also supports [Python setup](BACKEND_PYTHON_WORKSPACE.md), including explicit `asgi`, `wsgi` and `fastapi` adapters. These HTTP choices can serve the static admin or independent dashboards. Rust and Go default to PostgreSQL. Choose [SQLite for local development](BACKEND_NATIVE_SQLITE.md) to start without a server and transfer the data later. Add `--dry-run` to `backend workspace create` to review the selected driver and proposed migration before creating a managed or hybrid workspace. Native workspaces include generated code and local support packages. The compiled API runs without Node.js. The CLI and Next.js apps still use Node.js.
 
 - **API only**. Omit `--apps` or use `--apps none`. The default `--auth custom` gives you an editable credential provider. Use the [public contract](BACKEND_PUBLIC_API.md) to connect a separate frontend.
 - **First owner**. Include `admin` in `--apps` to select `--auth builtin` by default. Use any starter or the custom TypeScript host. Native admin requires built-in accounts. TypeScript also allows `--apps admin --auth custom` for its [custom login example](BACKEND_ADMIN.md#choose-the-authentication-model).
 - **Static admin**. Select the starter with built-in accounts and [serve a static admin on the API port](BACKEND_STATIC_ADMIN.md). You can keep the hosted Next.js app in the same workspace.
-- **Other dashboards**. Choose unique names such as `--apps storefront,seller`. The name `api` is reserved. All starters, custom TypeScript and custom Go support these frontends. Custom Go excludes `admin`. Custom Rust and direct-only projects have no HTTP frontend.
+- **Other dashboards**. Choose unique names such as `--apps storefront,seller`. The name `api` is reserved. All starters, custom TypeScript and custom Go support these frontends. Custom Go excludes `admin`. Custom Rust, custom Python and direct-only projects have no HTTP frontend.
 
 The two uses of `custom` are independent. For example, `--adapter starter --auth custom` keeps the supplied router while you change authentication.
 

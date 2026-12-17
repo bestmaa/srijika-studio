@@ -51,7 +51,11 @@ export async function buildStaticAdmin(parsed: ParsedArguments) {
   const stat = await lstat(recipe);
   if (!stat.isFile() || stat.size > 65536) throw new Error('Invalid backend workspace selection.');
   const choice = workspaceChoice(JSON.parse(await readFile(recipe, 'utf8')), true);
-  if (choice.auth !== 'builtin' || !choice.apps.includes('admin') || choice.adapter !== 'starter')
+  if (
+    choice.auth !== 'builtin' ||
+    !choice.apps.includes('admin') ||
+    (choice.adapter !== 'starter' && choice.target !== 'python')
+  )
     throw new Error(
       'Select a starter with --apps admin and --auth builtin. Keep custom identity on your own frontend.',
     );

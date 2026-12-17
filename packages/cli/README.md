@@ -20,6 +20,8 @@ For an existing Python service, run `srijika backend check ./service --architect
 
 Run `srijika backend workspace options` to see supported combinations or `srijika backend workspace create shop --interactive` to select them. See [languages, modes, adapters and configuration replay](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_SELECTION.md). TypeScript and Hono remain the default.
 
+With a source build that lists Python, run `srijika backend workspace create shop --target python --adapter wsgi --database sqlite --apps admin`. The [Python workspace guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PYTHON_WORKSPACE.md) covers direct workers, a custom host, ASGI, WSGI, FastAPI and existing projects.
+
 Rust and Go default to PostgreSQL. Use `srijika backend workspace create shop --target go --database sqlite --dry-run` to preview local setup. Substitute `rust` for Go. See [native SQLite builds and reviewed transfer to PostgreSQL](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_NATIVE_SQLITE.md).
 
 ## Create an API
@@ -36,7 +38,7 @@ Omit `--apps` for an API-only workspace. New admin workspaces open a [first-owne
 
 ### Choose a service module
 
-Run `srijika add --list --json` to inspect dependencies and support for TypeScript, Go and Rust. Preview `srijika add settings --project shop --app api --dry-run --json` before applying the reviewed plan. See the [support table and native setup](https://srijika.com/docs/modules/#module-support-by-target) for required providers and separate migration steps.
+Run `srijika add --list --json` to inspect dependencies and support for TypeScript, Go, Rust and [Python providers](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PYTHON_MODULES.md). Preview `srijika add settings --project shop --app api --dry-run --json` before applying the reviewed plan. See the [support table and native setup](https://srijika.com/docs/modules/#module-support-by-target) for required providers and separate migration steps.
 
 ### Serve a static admin
 

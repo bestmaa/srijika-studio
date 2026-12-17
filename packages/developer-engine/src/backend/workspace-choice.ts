@@ -1,19 +1,23 @@
 export const choiceFile = 'srijika.backend.json';
-export type WorkspaceTarget = 'typescript' | 'rust' | 'go';
+export type WorkspaceTarget = 'typescript' | 'rust' | 'go' | 'python';
 export interface WorkspaceChoice {
   version: 1;
   target: WorkspaceTarget;
   mode: 'architecture-only' | 'managed' | 'hybrid';
-  adapter: 'starter' | 'custom' | 'none';
+  adapter: 'starter' | 'custom' | 'none' | 'asgi' | 'wsgi' | 'fastapi';
   database: 'postgres' | 'sqlite' | 'pglite' | 'none';
   auth: 'builtin' | 'custom' | 'none';
   apps: string[];
 }
 
-const targets = ['typescript', 'rust', 'go'] as const;
+const targets = ['typescript', 'rust', 'go', 'python'] as const;
 const modes = ['managed', 'hybrid', 'architecture-only'] as const;
 const adapters = ['starter', 'custom', 'none'] as const;
+const pythonAdapters = [...adapters, 'asgi', 'wsgi', 'fastapi'] as const;
+const forTarget = (target: WorkspaceTarget): readonly WorkspaceChoice['adapter'][] =>
+  target === 'python' ? pythonAdapters : adapters;
 const hosts = {
+  python: ['ASGI starter', 'Custom host', 'Direct worker', 'ASGI', 'WSGI', 'FastAPI'],
   typescript: ['Hono', 'Node HTTP', 'Direct dispatch'],
   rust: ['Axum + Tokio', 'Custom router', 'Direct dispatch'],
   go: ['net/http', 'Custom net/http router', 'Direct dispatch'],
@@ -25,21 +29,27 @@ function supported(
   adapter: WorkspaceChoice['adapter'],
 ) {
   const standalone = mode === 'architecture-only';
-  const web = !standalone && (adapter === 'starter' || (adapter === 'custom' && target !== 'rust'));
-  const admin = web && (target === 'typescript' || adapter === 'starter');
+  const web =
+    !standalone &&
+    (target === 'python'
+      ? !['none', 'custom'].includes(adapter)
+      : adapter === 'starter' || (adapter === 'custom' && target !== 'rust'));
+  const admin = web && (target === 'python' || target === 'typescript' || adapter === 'starter');
   return {
     target,
     mode,
     adapter,
-    host: standalone ? 'Project owned' : hosts[target][adapters.indexOf(adapter)]!,
+    host: standalone ? 'Project owned' : hosts[target][forTarget(target).indexOf(adapter)]!,
     database: standalone
       ? (['none'] as const)
       : target === 'typescript'
         ? (['pglite', 'postgres', 'sqlite'] as const)
-        : (['postgres', 'sqlite'] as const),
+        : target === 'python'
+          ? (['sqlite', 'postgres'] as const)
+          : (['postgres', 'sqlite'] as const),
     auth: standalone
       ? (['none'] as const)
-      : admin
+      : admin || target === 'python'
         ? (['custom', 'builtin'] as const)
         : (['custom'] as const),
     apps: web,
@@ -48,7 +58,7 @@ function supported(
 }
 export const workspaceProfiles = targets.flatMap((target) =>
   modes.flatMap((mode) =>
-    adapters
+    forTarget(target)
       .filter((a) => mode !== 'architecture-only' || a === 'none')
       .map((adapter) => supported(target, mode, adapter)),
   ),
@@ -78,7 +88,11 @@ export function workspaceChoice(value: unknown, saved = false): WorkspaceChoice 
   const target = select(take('target', 'typescript'), targets, '--target');
   const mode = select(take('mode', 'managed'), modes, '--mode');
   const architecture = mode === 'architecture-only';
-  const adapter = select(take('adapter', architecture ? 'none' : 'starter'), adapters, '--adapter');
+  const adapter = select(
+    take('adapter', architecture ? 'none' : 'starter'),
+    forTarget(target),
+    '--adapter',
+  );
   if (architecture && adapter !== 'none')
     throw new Error('Architecture-only projects supply their own server. Choose --adapter none.');
   const p = supported(target, mode, adapter);
@@ -111,7 +125,7 @@ export function workspaceChoice(value: unknown, saved = false): WorkspaceChoice 
     p.auth,
     '--auth with ' + target + ' ' + mode + ' ' + adapter,
   );
-  if (auth === 'builtin' && !admin)
+  if (auth === 'builtin' && !admin && target !== 'python')
     throw new Error('Include admin in --apps to use built-in admin access.');
   if (admin && target !== 'typescript' && auth !== 'builtin')
     throw new Error('The native admin needs --auth builtin. Omit admin for a custom provider.');

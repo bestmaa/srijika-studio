@@ -2,6 +2,7 @@ import { managedServer, accessSource, installationSource } from './admin-access.
 import { SRIJIKA_PACKAGE_VERSION } from '../workspace.js';
 import type { WorkspaceChoice } from './workspace-choice.js';
 import { planBackendGeneration, applyBackendGeneration } from './generation.js';
+import { pythonGenerator } from './python-generator.js';
 import { goPostgresGenerator } from './go-postgres-generator.js';
 import { rustPostgresGenerator } from './rust-postgres-generator.js';
 import { catalog } from './modules/catalog.js';
@@ -133,7 +134,12 @@ export function identityTables() {
 }
 
 export async function generateNative(api: string, target: WorkspaceChoice['target']) {
-  const generator = target === 'go' ? goPostgresGenerator : rustPostgresGenerator;
+  const generator =
+    target === 'python'
+      ? pythonGenerator
+      : target === 'go'
+        ? goPostgresGenerator
+        : rustPostgresGenerator;
   const plan = await planBackendGeneration(api, generator, target);
   await applyBackendGeneration(api, plan.planId, generator, target);
 }

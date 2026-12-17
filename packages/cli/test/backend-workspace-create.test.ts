@@ -55,8 +55,8 @@ it('lists only supported choices', async () => {
   expect(await runSrijikaCli(['backend', 'workspace', 'options', '--json'])).toBe(0);
   const raw = String(vi.mocked(console.log).mock.lastCall?.[0]);
   expect(JSON.parse(raw)).toEqual(workspaceProfiles);
-  expect(workspaceProfiles).toHaveLength(21);
-  expect(raw).not.toContain('python');
+  expect(workspaceProfiles.filter((p) => p.target !== 'python')).toHaveLength(21);
+  expect(workspaceProfiles.filter((p) => p.target === 'python')).toHaveLength(13);
 });
 
 it.each(workspaceProfiles)(
@@ -100,11 +100,10 @@ it.each(workspaceProfiles)(
     if (p.target !== 'typescript') {
       expect(top).not.toContain('srijika.server.ts');
       expect(await exists(join(api, 'package.json'))).not.toContain('@srijika/cli');
+      const generator = p.target === 'python' ? 'python' : p.target + '-postgres';
       expect(
-        await exists(
-          join(api, '.srijika/generated/backend', p.target + '-postgres', 'manifest.json'),
-        ),
-      ).toContain(p.target + '-postgres');
+        await exists(join(api, '.srijika/generated/backend', generator, 'manifest.json')),
+      ).toContain(generator);
     } else {
       expect(
         await runSrijikaCli([
@@ -122,7 +121,9 @@ it.each(workspaceProfiles)(
       expect(pkg.includes('srijika backend serve')).toBe(p.adapter === 'starter');
     }
     if (p.mode === 'hybrid') {
-      expect(await exists(join(api, 'srijika.bindings.json'))).toContain('/api/tickets/:id');
+      if (p.target === 'python')
+        expect(await exists(join(api, 'srijika.bindings.json'))).toContain('orders.cancel');
+      else expect(await exists(join(api, 'srijika.bindings.json'))).toContain('/api/tickets/:id');
       expect(contract).toContain(p.target === 'typescript' ? 'annotate' : 'cancel');
     }
   },
@@ -166,7 +167,8 @@ it('rejects conflicts before writing and leaves existing projects intact', async
     ['--mode', 'architecture-only', '--adapter', 'starter'],
     ['--database', 'none'],
     ['--apps', 'api'],
-    ['--target', 'python'],
+    ['--target', 'unknown'],
+    ['--target', 'go', '--adapter', 'asgi'],
     ['--auth', 'builtin'],
     ['--apps', 'shop,shop'],
     ['--apps', '../shop'],

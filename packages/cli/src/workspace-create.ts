@@ -17,6 +17,7 @@ import {
   choiceFile,
   type WorkspaceChoice,
 } from './workspace-choice.js';
+import { pythonGuide, pythonStarter } from './starters/python.js';
 import { goStarter } from './starters/go.js';
 import { rustStarter } from './starters/rust.js';
 
@@ -46,7 +47,7 @@ export function workspaceOptions(parsed: ParsedArguments) {
         ].join(' | '),
       );
     console.log(
-      'Built-in identity requires admin. Native admin requires built-in identity. Architecture-only leaves hosting and data to the project.',
+      'Python can use built-in identity without admin. Native admin requires built-in identity. Architecture-only leaves hosting and data to the project.',
     );
   }
   return 0;
@@ -62,7 +63,7 @@ async function promptWorkspace() {
     return answer.value.trim() || fallback;
   }
   try {
-    const target = await ask('Language', ['typescript', 'rust', 'go'], 'typescript');
+    const target = await ask('Language', ['typescript', 'rust', 'go', 'python'], 'typescript');
     const mode = await ask('Mode', ['managed', 'hybrid', 'architecture-only'], 'managed');
     const allowed = workspaceProfiles.filter((p) => p.target === target && p.mode === mode);
     if (!allowed.length)
@@ -95,8 +96,13 @@ async function promptWorkspace() {
       ? target === 'typescript'
         ? ['builtin', 'custom']
         : ['builtin']
-      : ['custom'];
-    const auth = await ask('Identity', providers, providers[0]!);
+      : target === 'python'
+        ? ['custom', 'builtin']
+        : ['custom'];
+    const auth =
+      target === 'python' && providers.length === 1
+        ? providers[0]!
+        : await ask('Identity', providers, providers[0]!);
     return workspaceChoice({ target, mode, adapter, database, apps: frontends, auth });
   } finally {
     reader.close();
@@ -162,11 +168,13 @@ export async function runWorkspaceCreate(
   const choice = await selection(parsed, legacyDatabase);
   const assets: Record<string, string> = await templates(choice);
   const files: Record<string, string> =
-    choice.target === 'rust'
-      ? rustStarter(choice, assets)
-      : choice.target === 'go'
-        ? goStarter(choice, assets)
-        : {};
+    choice.target === 'python'
+      ? pythonStarter(choice, assets)
+      : choice.target === 'rust'
+        ? rustStarter(choice, assets)
+        : choice.target === 'go'
+          ? goStarter(choice, assets)
+          : {};
   if (choice.target === 'typescript' && choice.adapter === 'custom') {
     for (const [file, content] of Object.entries(assets)) {
       if (file.startsWith('examples/node-http/'))
@@ -174,7 +182,7 @@ export async function runWorkspaceCreate(
     }
   }
   if (assets['LICENSE']) files['SRIJIKA-LICENSE'] = assets['LICENSE'];
-  files['README.md'] = workspaceGuide(choice);
+  files['README.md'] = choice.target === 'python' ? pythonGuide(choice) : workspaceGuide(choice);
   if (booleanOption(parsed, 'dry-run')) {
     const scratch = await mkdtemp(join(tmpdir(), 'srijika-preview-'));
     try {
