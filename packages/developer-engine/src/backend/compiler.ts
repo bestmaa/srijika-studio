@@ -1,3 +1,5 @@
+import { nativeFacts } from './declaration-native.js';
+import { nativeReader, resourceSuffixes } from './declaration-readers.js';
 import {
   BindingError,
   bindingFile,
@@ -24,7 +26,14 @@ export function compileBackend(
   options: TypeScriptAnalysisOptions = {},
   config?: BindingConfig,
 ): BackendCompileResult {
-  const analysis = analyzeBackendSources(sources, typescriptAnalyzer(options));
+  const typescript = typescriptAnalyzer(options);
+  const analysis = analyzeBackendSources(sources, {
+    ...typescript,
+    analyze(input, paths) {
+      const reader = nativeReader(input.path);
+      return reader ? nativeFacts(input, reader) : typescript.analyze(input, paths);
+    },
+  });
   const diagnostics = analysis.diagnostics;
   const files = new Map(Array.from(analysis.files, ([path, facts]) => [path, facts.tree]));
   const model: BackendModel = {
@@ -34,7 +43,8 @@ export function compileBackend(
     dependencies: [],
   };
   for (const [path, source] of files) {
-    if (!path.endsWith('.resource.ts')) continue;
+    if (!resourceSuffixes.some((suffix) => path.endsWith(suffix))) continue;
+    if (nativeReader(path) && analysis.files.get(path)!.diagnostics.length) continue;
     try {
       model.resources.push(readResource(source, files, model.locations, !!config?.registration));
     } catch (error) {
@@ -105,7 +115,7 @@ export async function inspectBackendProject(
   await fs.inspectDirectory('src/features');
   const files = await fs.walkFiles(['src'], {
     maximumFiles: 2048,
-    acceptFile: (name) => name.endsWith('.ts'),
+    acceptFile: (name) => name.endsWith('.ts') || !!nativeReader(name),
   });
   const paths = new Set([...files.map((file) => file.relativePath), ...proposed.keys()]);
   if (paths.size > 2048) throw new Error('Too many backend sources.');

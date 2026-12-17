@@ -1,3 +1,4 @@
+import { nativeReader, resourceSuffixes } from './declaration-readers.js';
 import ts from 'typescript';
 import { DeclarationError, location, objectMembers, resourceDeclaration } from './declaration.js';
 import {
@@ -76,20 +77,29 @@ export function readResource(
   locations: Record<string, SourceLocation>,
   hasRegistration = false,
 ): BackendResource {
-  const { root, imports } = resourceDeclaration(source, files);
+  const statement = source.statements[0];
+  const { root, imports } =
+    nativeReader(source.fileName) && statement && ts.isExpressionStatement(statement)
+      ? { root: statement.expression, imports: undefined }
+      : resourceDeclaration(source, files);
   const props = objectMembers(root);
   keys(props, ['id', 'fields', 'operations']);
   const idNode = required(props, 'id', root);
   const id = literal(idNode);
   if (
     !/^[a-z][a-z0-9_]{0,62}$/u.test(id) ||
-    source.fileName !== 'src/features/' + id + '/' + id + '.resource.ts'
+    !resourceSuffixes.some((suffix) => source.fileName === 'src/features/' + id + '/' + id + suffix)
   ) {
     throw new DeclarationError(
       idNode,
       'Resource ID must match its feature directory and filename.',
     );
   }
+  if (Object.hasOwn(locations, id))
+    throw new DeclarationError(
+      idNode,
+      'Duplicate resource owner for ' + id + '. Keep only one declaration.',
+    );
   locations[id] = location(idNode);
   const fields: Record<string, BackendField> = Object.create(null) as Record<string, BackendField>;
   for (const [name, field] of objectMembers(required(props, 'fields', root), imports)) {
@@ -110,9 +120,10 @@ export function readResource(
       throw new DeclarationError(node, 'Invalid operation name.');
     const op = objectMembers(node);
     keys(op, isCustomOperation(name) ? ['policy', 'input'] : ['policy']);
-    const policy = literal(required(op, 'policy', node));
+    const policyNode = required(op, 'policy', node);
+    const policy = literal(policyNode);
     if (!/^[a-z][a-z0-9-]*$/u.test(policy))
-      throw new DeclarationError(node, 'Expected a named policy.');
+      throw new DeclarationError(policyNode, 'Expected a named policy.');
     operations[name] = { ...operationRoute(id, name), policy };
     const input = op.get('input');
     if (input) {

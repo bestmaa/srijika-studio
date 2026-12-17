@@ -2,7 +2,9 @@
 
 Already have a JavaScript or TypeScript backend? Run [architecture-only checks](BACKEND_ARCHITECTURE_ONLY.md) to inspect ownership and dependencies without adding resource declarations.
 
-Run `pnpm cli:build`, then `pnpm srijika backend check /path/to/api --json` from this repository. The directory must contain `src/features`. The command reads TypeScript sources, returns the versioned model on success and exits with status 1 on diagnostics. It reads declarations as syntax. It has no database or runtime dependency.
+Run `pnpm cli:build`, then `pnpm srijika backend check /path/to/api --json` from this repository. The directory must contain `src/features`. The command reads resource declarations and TypeScript sources, returns the versioned model on success and exits with status 1 on diagnostics. It reads declarations as syntax. It has no database or runtime dependency.
+
+The [Rust declaration guide](BACKEND_RUST_DECLARATIONS.md) shows how to replace a TypeScript resource with a Rust constant and compare the client and migration plan. Keep one declaration per resource.
 
 For a generator that needs portable JSON, see the [backend intermediate representation](BACKEND_IR.md). Existing consumers of `backend check --json` can keep their current reader.
 
