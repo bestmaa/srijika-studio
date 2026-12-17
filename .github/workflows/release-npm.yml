@@ -181,6 +181,9 @@ jobs:
           echo "SRIJIKA_TEST_POSTGRES_BIN=$(pg_config --bindir)" >> "$GITHUB_ENV"
           echo "CARGO_TARGET_DIR=$RUNNER_TEMP/backend-release" >> "$GITHUB_ENV"
 
+      - name: Prepare the pinned Linux editor with its sandbox
+        run: bash scripts/release-editor-linux.sh
+
       - name: Build the coordinated release
         run: |
           pnpm release:build
@@ -324,6 +327,9 @@ jobs:
           pg_config --version
           echo "SRIJIKA_TEST_POSTGRES_BIN=$(pg_config --bindir)" >> "$GITHUB_ENV"
           echo "CARGO_TARGET_DIR=$RUNNER_TEMP/backend-release" >> "$GITHUB_ENV"
+
+      - name: Prepare the pinned Linux editor with its sandbox
+        run: bash scripts/release-editor-linux.sh
 
       - name: Build the coordinated release
         run: |
