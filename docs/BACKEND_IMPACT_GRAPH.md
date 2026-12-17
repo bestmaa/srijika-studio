@@ -72,6 +72,12 @@ Declared node kinds are `test`, `screen`, `gateway` and `external`. Their IDs be
 
 Open the workspace folder or the standalone API folder. Run **Srijika: Explore Backend Connections** from the VS Code command palette. Search for a field ID. Select a result to make it the focus, switch direction to see its dependencies, or filter by destination app. **Open source** takes you to the recorded file and line. **View diagram and paths** opens a read-only diagram and an ordered explanation of the current results. Refresh after saving a declaration. A removed node returns you to the selector.
 
+In a hybrid Go project, select `orders/operation/cancel`. **Open operation owner** leads to the Go function. **Affected tests** lists consumers across apps. Use **Inspect impact path** to open the binding that connects the contract to the function. A package test must be present for the final steps below to appear.
+
+![Operation owner and affected tests in the editor](images/backend-editor-owner.png)
+
+![Path from order status through the cancellation handler to a Go test](images/backend-editor-path.png)
+
 ## Explore as an operator
 
 In the static admin, open **Connections**. Search for a node by name, kind or ID. Select **Affected consumers** to see what uses it, or **Dependencies** to see what it needs. Use **Filter paths** to narrow the destinations. **View path** explains each step on a shortest route. The search stays in the browser. To check a role change, reopen the graph after saving permissions. Both administration access and graph access are required with built-in identity. Source paths, unresolved references, account memberships and tests stay private to the local tooling.

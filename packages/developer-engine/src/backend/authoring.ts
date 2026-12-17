@@ -108,10 +108,23 @@ function replaceProperty(obj: ts.ObjectLiteralExpression, key: string, value: st
   };
 }
 
-async function prepare(root: string, change: BackendEdit) {
+interface EditScope {
+  target: BackendTarget;
+  apiRoot: string;
+  standalone?: boolean;
+}
+
+async function editWorkspace(root: string, scope?: EditScope) {
+  const entry = await loadBackendImpact(root, undefined, scope?.target, scope);
+  if (scope && relative(scope.apiRoot, entry.apiRoot) !== '')
+    throw new Error('The selected backend changed. Reopen the API before editing.');
+  return entry;
+}
+
+async function prepare(root: string, change: BackendEdit, scope?: EditScope) {
   if (!identifier.test(change.resource) || typeof change.enabled !== 'boolean')
     throw new Error('Invalid resource edit.');
-  const entry = await loadBackendImpact(root),
+  const entry = await editWorkspace(root, scope),
     fs = await SrijikaProjectFileSystem.open(entry.apiRoot);
   const sources = new Map<string, ts.SourceFile>();
   const files = await fs.walkFiles(['src'], {
@@ -179,7 +192,7 @@ async function prepare(root: string, change: BackendEdit) {
   const compile = compileBackend(
     [...sources].map(([path, s]) => ({ path, source: path === file ? proposed : s.text })),
     await readTypeScriptOptions(fs),
-    await readBindingConfig(fs),
+    await readBindingConfig(fs, scope?.target),
   );
   if (!compile.model)
     throw new Error(
@@ -207,16 +220,21 @@ async function prepare(root: string, change: BackendEdit) {
   return { fs, file, original: source.text, proposed, meta };
 }
 
-export async function planBackendEdit(root: string, change: BackendEdit) {
-  return (await prepare(root, change)).meta;
+export async function planBackendEdit(root: string, change: BackendEdit, scope?: EditScope) {
+  return (await prepare(root, change, scope)).meta;
 }
-export async function applyBackendEdit(root: string, change: BackendEdit, planId: string) {
+export async function applyBackendEdit(
+  root: string,
+  change: BackendEdit,
+  planId: string,
+  scope?: EditScope,
+) {
   if (!/^[0-9a-f]{64}$/.test(planId)) throw new Error('Provide the reviewed plan ID.');
-  const entry = await loadBackendImpact(root),
+  const entry = await editWorkspace(root, scope),
     lockPath = join(entry.apiRoot, '.srijika-backend-edit.lock');
   const lock = await open(lockPath, 'wx', 0o600);
   try {
-    const p = await prepare(root, change);
+    const p = await prepare(root, change, scope);
     if (p.meta.planId !== planId)
       throw new Error('Stale change plan. Review the current declaration.');
     if (p.proposed !== p.original) {

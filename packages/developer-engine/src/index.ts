@@ -297,6 +297,8 @@ export {
   addServiceDashboard,
   serviceWorkspaceAt,
   checkServiceWorkspace,
+  validateServiceWorkspace,
+  type ServiceWorkspace,
 } from './backend/workspace.js';
 export {
   BackendImpactIndex,
@@ -307,6 +309,7 @@ export {
   type ImpactEdge,
 } from './backend/impact.js';
 export { loadBackendImpact } from './backend/workspace-impact.js';
+export { nativeImpact } from './backend/impact-native.js';
 
 export {
   applyBackendEdit,

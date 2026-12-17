@@ -1,10 +1,22 @@
 import * as vscode from 'vscode';
 import { applyBackendEdit, planBackendEdit } from '@srijika/developer-engine';
 
-export async function editBackendOperation() {
-  const folders = vscode.workspace.workspaceFolders ?? [];
-  const root = folders.length === 1 ? folders[0] : await vscode.window.showWorkspaceFolderPick();
-  if (!root) return;
+import type { BackendProject } from './backend-workspace';
+
+export async function editBackendOperation(project: BackendProject & { isCurrent(): boolean }) {
+  if (project.mode === 'architecture-only')
+    throw new Error(
+      'Architecture-only projects own their routes. Edit the operation in your server.',
+    );
+  const scope = {
+    target: project.target,
+    apiRoot: project.root,
+    standalone: project.directory === project.root,
+  };
+  function check() {
+    if (!project.isCurrent())
+      throw new Error('Backend changed. Save your edits and review the operation again.');
+  }
   const resource = await vscode.window.showInputBox({
     title: 'Resource ID',
     placeHolder: 'orders',
@@ -23,7 +35,9 @@ export async function editBackendOperation() {
   const policy = enabled ? await vscode.window.showInputBox({ title: 'Named policy' }) : undefined;
   if (enabled && !policy) return;
   const change = { resource, operation, enabled, ...(policy && { policy }) };
-  const plan = await planBackendEdit(root.uri.fsPath, change);
+  check();
+  const plan = await planBackendEdit(project.root, change, scope);
+  check();
   const chosen = await vscode.window.showInformationMessage(
     'Apply operation change?',
     {
@@ -42,7 +56,8 @@ export async function editBackendOperation() {
     'Apply',
   );
   if (chosen === 'Apply') {
-    await applyBackendEdit(root.uri.fsPath, change, plan.planId);
+    check();
+    await applyBackendEdit(project.root, change, plan.planId, scope);
     await vscode.window.showInformationMessage('Backend operation saved.');
   }
 }

@@ -40,6 +40,10 @@
   "activationEvents": [
     "workspaceContains:srijika.config.json",
     "workspaceContains:**/srijika.database.json",
+    "workspaceContains:**/srijika.backend.json",
+    "workspaceContains:**/srijika.bindings.json",
+    "workspaceContains:**/srijika.go.json",
+    "workspaceContains:**/srijika.rust.json",
     "workspaceContains:**/srijika.native.json",
     "workspaceContains:**/*.ui.tsx",
     "onLanguage:typescriptreact",

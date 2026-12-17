@@ -1,4 +1,5 @@
 import ts from 'typescript';
+import type { SourceLocation } from './model.js';
 import type { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import { digest, sourceAt, type ImpactLocation } from './impact.js';
 
@@ -10,15 +11,23 @@ export async function jsonLocations(
 ) {
   const { source } = await fs.readText(file, limit);
   hashes.push(file + ':' + digest(source));
+  const lookup = jsonSpans(file, source);
+  const at = (...path: (string | number)[]) => lookup(path) ?? sourceAt(file);
+  return Object.assign(at, { source });
+}
+
+export function jsonSpans(file: string, source: string) {
   const tree = ts.parseJsonText(file, source);
-  const spans = new Map<string, ImpactLocation>();
+  const spans = new Map<string, SourceLocation>();
   function add(node: ts.Node, path: (number | string)[]) {
     if (path.length > 12) return;
     const start = node.getStart(tree),
       end = node.getEnd();
     const pos = tree.getLineAndCharacterOfPosition(start);
     spans.set(JSON.stringify(path), {
-      ...sourceAt(file, pos.line + 1, pos.character + 1),
+      file,
+      line: pos.line + 1,
+      column: pos.character + 1,
       start,
       end,
     });
@@ -31,8 +40,7 @@ export async function jsonLocations(
   }
   const statement = tree.statements[0];
   if (statement && ts.isExpressionStatement(statement)) add(statement.expression, []);
-  const at = (...path: (string | number)[]) => spans.get(JSON.stringify(path)) ?? sourceAt(file);
-  return Object.assign(at, { source });
+  return (path: readonly (string | number)[]) => spans.get(JSON.stringify(path));
 }
 
 export function locateSource(file: string, source: string) {
