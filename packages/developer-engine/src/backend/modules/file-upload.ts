@@ -1,42 +1,15 @@
+import { fileProviders } from './file-provider.js';
 import { type ModuleDefinition, text, unique, relation, integer } from './definition.js';
 export const definition: ModuleDefinition = {
   name: 'file-upload',
-  version: 1,
+  version: 2,
   depends: ['roles'],
   resources: {
     uploads: { object_key: unique, mime: text, size: integer, published: integer },
     file_links: { name: unique, upload: relation('uploads') },
   },
   files: {
-    'store.ts': String.raw`import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { isAbsolute, join } from 'node:path';
-import { ensure } from '../input.ts';
-
-export interface ObjectStore {
-  write(key:string, bytes:Uint8Array): Promise<void>;
-  read(key:string): Promise<Uint8Array>;
-  delete(key:string): Promise<void>;
-}
-function local() {
-  const root=process.env.SRIJIKA_FILE_ROOT;
-  ensure(root && isAbsolute(root),503,'Configure a private file directory.');
-  const path=(key:string)=>{
-    ensure(/^[0-9a-f-]{36}$/.test(key));
-    return join(root,key);
-  };
-  return {
-    async write(key:string,bytes:Uint8Array){
-      await mkdir(root,{recursive:true,mode:0o700});
-      await writeFile(path(key),bytes,{flag:'wx',mode:0o600});
-    },
-    read:(key:string)=>readFile(path(key)),
-    delete:(key:string)=>rm(path(key),{force:true})
-  } satisfies ObjectStore;
-}
-let current:ObjectStore|undefined;
-export function useStore(store:ObjectStore){ current=store; }
-export function storage():ObjectStore { return current??local(); }
-`,
+    ...fileProviders,
     'metadata.ts': String.raw`import { first } from '../db.ts';
 import { ensure, text } from '../input.ts';
 import type { Context } from '../types.ts';
@@ -70,7 +43,7 @@ import { first, put } from '../db.ts';
 import { ensure, requireAccess, owner } from '../input.ts';
 import type { Context } from '../types.ts';
 import { file, decode, type FileRef } from './metadata.ts';
-import { storage } from './store.ts';
+import { storage, writeObject } from './store.ts';
 
 export async function write(c:Context,replace=false):Promise<FileRef>{
   await requireAccess(c,'files.write');
@@ -83,9 +56,10 @@ export async function write(c:Context,replace=false):Promise<FileRef>{
   if(published||original?.published)owner(c);
   ensure(!published||mime==='image/png',400,'Only PNG images can be public.');
   const object_key=randomUUID();
-  const store=storage();
+  const store=storage(c.request.signal);
+  await writeObject(store,object_key,bytes);
   c.effects.afterRollback(()=>store.delete(object_key));
-  await store.write(object_key,bytes);
+  ensure(!c.request.signal.aborted,499);
   const data={id,size:bytes.length,mime,published:Number(published)};
   c.target=await put(c.db,'uploads',{...data,object_key},'id');
   if(original)c.effects.afterCommit(()=>store.delete(original.object_key));
@@ -115,7 +89,7 @@ export const routes:Routes={
    if(item.published)owner(c);
    ensure(!await first(c.db,'file_links','upload',item.id),409,'Release file references first.');
    await remove(c.db,'uploads','id',item.id); c.target=item.id;
-   c.effects.afterCommit(()=>storage().delete(item.object_key));
+   const store=storage();c.effects.afterCommit(()=>store.delete(item.object_key));
    return {removed:true};
  },
  'GET content':read
@@ -128,7 +102,7 @@ import { storage } from './store.ts';
 export async function read(c:Context) {
   const item=await file(c);
   if(!item.published)await requireAccess(c,'files.read');
-  const bytes=await storage().read(item.object_key);
+  const bytes=await storage(c.request.signal).read(item.object_key);
   ensure(item.size===bytes.length,503);
   return new Response(new Uint8Array(bytes),{headers:{
     'X-Content-Type-Options':'nosniff',
