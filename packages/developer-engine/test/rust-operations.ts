@@ -122,6 +122,7 @@ export type Call = (
   path: string,
   body?: object,
   cookie?: string,
+  sourceOrigin?: string,
 ) => Promise<Reply>;
 function headers(token: string) {
   return {
@@ -132,10 +133,14 @@ function headers(token: string) {
 }
 
 function http(origin: string): Call {
-  return async (token, method, path, body, cookie) => {
+  return async (token, method, path, body, cookie, sourceOrigin) => {
     const response = await bounded(origin + path, {
       method,
-      headers: { ...headers(token), ...(cookie && { cookie }) },
+      headers: {
+        ...headers(token),
+        ...(cookie && { cookie }),
+        ...(sourceOrigin && { origin: sourceOrigin }),
+      },
       ...(body && { body: JSON.stringify(body) }),
     });
     if (response.status === 204) {
@@ -187,12 +192,16 @@ export async function withOrders(
     if (line.done) throw new Error('Orders stopped before replying in ' + mode + ' mode.');
     return line.value;
   }
-  const direct: Call = async (token, method, path, body, cookie) => {
+  const direct: Call = async (token, method, path, body, cookie, sourceOrigin) => {
     child.stdin.write(
       JSON.stringify({
         method,
         path,
-        headers: { ...headers(token), ...(cookie && { cookie }) },
+        headers: {
+          ...headers(token),
+          ...(cookie && { cookie }),
+          ...(sourceOrigin && { origin: sourceOrigin }),
+        },
         body,
       }) + '\n',
     );

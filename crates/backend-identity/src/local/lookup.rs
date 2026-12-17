@@ -1,28 +1,28 @@
 use super::{Database, Local, Request, Result, User, guard};
 use crate::{session, token};
+use serde_json::Value;
 use srijika_storage::Fault;
+mod access;
+mod actor;
 impl<D: Database> Local<D> {
-    pub async fn actor(&self, req: &Request) -> Result<Option<User>> {
-        guard::check(req, &self.origin, false)?;
+    pub fn check_origin(&self, req: &Request) -> Result<()> {
+        guard::check(req, &self.origin, false)
+    }
+    pub async fn principal(&self, req: &Request) -> Result<Option<Value>> {
+        self.check_origin(req)?;
         if token(req).is_none() {
             return Ok(None);
         }
-        let cookie = req.headers["cookie"].clone();
-        let request = Request {
-            method: "GET".into(),
-            path: String::new(),
-            headers: [("cookie".into(), cookie)].into(),
-            body: serde_json::Value::Null,
-        };
-        Ok(self
-            .db
+        let request = access::lookup(req);
+        self.db
             .transaction(move |tx| {
                 Box::pin(async move {
-                    session::current(tx, &request)
+                    access::resolve(tx, &request)
                         .await
                         .map_err(|_| Fault::Database)
                 })
             })
-            .await?)
+            .await
+            .map_err(Into::into)
     }
 }

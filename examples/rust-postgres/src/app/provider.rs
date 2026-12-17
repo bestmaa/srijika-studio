@@ -5,16 +5,18 @@ use srijika_storage::{Row, Transaction};
 pub(super) struct Provider(pub Option<Local<Postgres>>);
 impl Bindings for Provider {
     async fn authenticate(&self, request: &Request) -> Result<Value> {
+        let Some(local) = &self.0 else {
+            return Hooks.authenticate(request).await;
+        };
+        local.check_origin(request)?;
         let actor = Hooks.authenticate(request).await?;
         if !actor.is_null() || request.headers.contains_key("authorization") {
             return Ok(actor);
         }
-        if let Some(local) = &self.0
-            && let Some(user) = local.actor(request).await?
-        {
-            return Ok(serde_json::json!(user));
-        }
-        Ok(Value::Null)
+        Ok(local.principal(request).await?.unwrap_or_default())
+    }
+    fn allow(&self, actor: &Value, method: &str, template: &str) -> bool {
+        !actor.is_object() || srijika_identity::permits(actor, &format!("{method} {template}"))
     }
     fn scope(&self, call: &Call<'_>) -> Result<Scope> {
         Hooks.scope(call)

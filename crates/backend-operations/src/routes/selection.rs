@@ -3,16 +3,14 @@ use crate::{Error, Request, Result};
 use serde_json::Value;
 mod decode;
 pub(crate) fn select(all: &[Endpoint], request: Request, actor: Value) -> Result<Job> {
-    let (path, params) = request.path.split_once('?').unwrap_or((&request.path, ""));
-    let query = form_urlencoded::parse(params.as_bytes())
-        .into_owned()
-        .collect();
+    let path = request.path.split('?').next().unwrap_or_default();
+    let query = request.params().collect();
     for endpoint in all {
         let route = &endpoint.resource.operations[&endpoint.name];
         if route.method != request.method {
             continue;
         }
-        if let Some(id) = decode::matches(&route.path, path) {
+        if let Some(id) = decode::matches(endpoint.path(), path) {
             return Ok(Job {
                 endpoint: endpoint.clone(),
                 id: id.map(decode::parse).transpose()?,

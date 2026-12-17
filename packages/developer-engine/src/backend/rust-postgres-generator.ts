@@ -5,7 +5,12 @@ import { rustBindings } from './rust-generator.js';
 import { rustModels } from './rust-models.js';
 
 function hooks(ir: BackendIR, bindings: BindingPlan) {
-  const { files, binding } = rustBindings(bindings);
+  const { files, binding } = rustBindings(bindings, true);
+  const aliases = bindings.routes.flatMap((route) =>
+    route.access === 'managed' && !route.canonical
+      ? [{ operation: route.operation, method: route.method, path: route.path }]
+      : [],
+  );
   const auth = binding('providers', 'authenticate');
   const policies = ir.requirements.policies.map(
     (name) => '            "' + name + '" => ' + binding('policies', name) + '(call),',
@@ -41,6 +46,7 @@ function hooks(ir: BackendIR, bindings: BindingPlan) {
     'use srijika_storage::{Row, Transaction};',
     'pub mod models;',
     'pub const RESOURCES: &str = include_str!("resources.json");',
+    'pub const ALIASES: &str = ' + JSON.stringify(JSON.stringify(aliases)) + ';',
     ...Array.from(
       files,
       ([file, name]) => '#[path = "../../../../' + file + '"]\nmod ' + name + ';',

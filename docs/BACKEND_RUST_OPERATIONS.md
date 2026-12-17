@@ -2,7 +2,7 @@
 
 The [Orders application](../examples/rust-postgres/Cargo.toml) runs the same authorized operations over loopback HTTP and through direct calls. The CLI generates Rust bindings and typed models at build time. The release binary needs PostgreSQL and runs without Node.js.
 
-This walkthrough uses bearer tokens. For browser setup and managed login, see [Rust identity](BACKEND_RUST_IDENTITY.md).
+This walkthrough uses bearer tokens. For browser setup and managed login, see [Rust identity](BACKEND_RUST_IDENTITY.md). Use [Team access](BACKEND_RUST_PERMISSIONS.md) to grant routes, control the panel and restrict individual accounts.
 
 ## Start with the integration test
 
@@ -112,7 +112,7 @@ The example host uses three distinct bearer tokens. The private `internal_note` 
 | `SRIJIKA_READER_TOKEN` | List and read orders and items                                        |
 | `SRIJIKA_SCOPED_TOKEN` | Read only `id` and `note` for orders whose note equals `Beta updated` |
 
-The token checks and note filter are for the example only. Before deploying, use your own identity provider and scope access by a trusted identifier such as a tenant ID. The shipping helper performs a local calculation. The generator supports canonical managed routes and excludes external gateway bindings.
+The token checks and note filter are for the example only. Before deploying, use your own identity provider and scope access by a trusted identifier such as a tenant ID. The shipping helper performs a local calculation. The generator supports canonical routes and [managed aliases](BACKEND_RUST_PERMISSIONS.md#register-a-custom-url). External gateway bindings are unsupported.
 
 The [direct adapter](../examples/rust-postgres/src/direct.rs) accepts one JSON request per line and returns a `{status, body}` envelope. Use lowercase header names. The [HTTP adapter](../examples/rust-postgres/src/http.rs) expects `Content-Type: application/json` on POST and PATCH. Keep each direct request or HTTP body within 1 MiB.
 

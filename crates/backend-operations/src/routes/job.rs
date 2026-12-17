@@ -8,9 +8,10 @@ pub(crate) struct Job {
     pub(super) actor: Value,
     pub(super) query: Vec<(String, String)>,
 }
+mod authorize;
 impl Job {
     pub(crate) fn call(&self) -> Call<'_> {
-        let Endpoint { resource, name } = &self.endpoint;
+        let Endpoint { resource, name, .. } = &self.endpoint;
         Call {
             resource,
             operation: name,

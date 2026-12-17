@@ -14,6 +14,7 @@ pub(crate) fn compile(source: &str) -> Result<Vec<Endpoint>> {
             result.push(Endpoint {
                 resource: resource.clone(),
                 name: name.clone(),
+                alias: None,
             });
         }
     }

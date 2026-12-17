@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
@@ -76,15 +76,56 @@ export interface IdentityFixture {
   rust: Host;
   disabled: Host;
   external: Host;
+  http: Call;
   direct: (run: (call: Call) => Promise<void>) => Promise<void>;
   setupPath: string;
   reader: string;
 }
 
-async function workspace(work: string, admin: Client, url: string) {
+async function installOperations(api: string, example: string) {
+  const feature = (name: string) => join('src/features', name, name + '.resource.ts');
+  const action = 'src/features/orders/operations/cancel/cancel.action.ts';
+  const server = join(api, 'srijika.server.ts');
+  const manifest = 'srijika.bindings.json';
+  const { routes } = JSON.parse(await readFile(join(example, manifest), 'utf8')) as {
+    routes: unknown;
+  };
+  await mkdir(join(api, 'src/features/orders/operations/cancel'), { recursive: true });
+  await mkdir(join(api, 'src/features/items'));
+  await Promise.all([
+    copyFile(join(example, feature('orders')), join(api, feature('orders'))),
+    copyFile(join(example, feature('items')), join(api, feature('items'))),
+    copyFile(server, join(api, 'starter.ts')),
+    writeFile(join(api, manifest), JSON.stringify({ version: 1, routes })),
+    writeFile(
+      join(api, action),
+      `import type { ActionContext } from '@srijika/cli/backend';
+export async function cancel({ row, db, input }: ActionContext) {
+  if (row['status'] === 'cancelled') return row;
+  const cents = 100 + Math.trunc(Number(input['grams']) / 10);
+  const result = await db.query(
+    "UPDATE srijika_data.orders SET status='cancelled', shipping_cents=$1, cancel_count=COALESCE(cancel_count,0)+1 WHERE id=$2 RETURNING *",
+    [cents, row['id']],
+  );
+  return result.rows[0]!;
+}
+`,
+    ),
+  ]);
+  await writeFile(
+    server,
+    `import starter from './starter.ts';
+import { cancel } from './${action}';
+export default { ...starter, actions: { 'orders.cancel': cancel } };
+`,
+  );
+}
+
+async function workspace(work: string, admin: Client, url: string, example?: string) {
   const root = join(work, 'shop');
   await createServiceWorkspace(root, 'postgres', ['admin']);
   const api = join(root, 'apps/api');
+  if (example) await installOperations(api, example);
   await planBackendMigration(api);
   await runBackendMigrations(api, 'apply', url);
   await admin.query(`
@@ -95,14 +136,19 @@ async function workspace(work: string, admin: Client, url: string) {
   return api;
 }
 
-export async function withIdentity(bin: string, run: (fixture: IdentityFixture) => Promise<void>) {
+export async function withIdentity(
+  bin: string,
+  run: (fixture: IdentityFixture) => Promise<void>,
+  options: { operations?: boolean } = {},
+) {
   const work = await realpath(await mkdtemp(join(tmpdir(), 'managed-rust-')));
   try {
     const cwd = join(work, 'host');
     await mkdir(cwd);
-    const binary = await release(await prepare(work), work);
+    const example = await prepare(work);
+    const binary = await release(example, work);
     await withPostgres(work, bin, async ({ admin, runtime, url }) => {
-      const api = await workspace(work, admin, url);
+      const api = await workspace(work, admin, url, options.operations ? example : undefined);
       vi.stubEnv('DATABASE_URL', runtime);
       vi.stubEnv('SRIJIKA_ADMIN_ENABLED', 'true');
       vi.stubEnv('SRIJIKA_LOCAL_HTTP', undefined);
@@ -117,10 +163,11 @@ export async function withIdentity(bin: string, run: (fixture: IdentityFixture) 
         const reader = config.tokens.readerToken;
         const setupPath = join(api, '.srijika/owner-setup.txt');
         const managed = { ...config, managed: api };
-        await withOrders(managed, 'http', async (_, active) => {
+        await withOrders(managed, 'http', async (http, active) => {
           await withOrders({ ...managed, admin: false }, 'http', async (_, off) => {
             await withOrders(config, 'http', async (_, custom) => {
               await run({
+                http,
                 direct: (run) => withOrders(managed, 'direct', run),
                 ts,
                 admin,

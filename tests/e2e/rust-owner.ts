@@ -3,13 +3,23 @@ import { execFile, spawn, type ChildProcess } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { existsSync } from 'node:fs';
-import { access, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import {
+  access,
+  copyFile,
+  mkdir,
+  mkdtemp,
+  readFile,
+  realpath,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { promisify } from 'node:util';
 import { chromium, expect, type Page } from '@playwright/test';
+import type * as Team from './rust-team.js';
 
 const binary = process.argv[2];
 const pg = process.env['SRIJIKA_TEST_POSTGRES_BIN'];
@@ -32,12 +42,41 @@ const env = {
 };
 let phase = 'workspace creation';
 
+async function alignResources() {
+  const source = resolve(import.meta.dirname, '../../examples/rust-postgres/src/features');
+  const features = join(api, 'src/features');
+  for (const resource of ['items', 'orders']) {
+    const path = join(resource, resource + '.resource.ts');
+    await mkdir(join(features, resource), { recursive: true });
+    await copyFile(join(source, path), join(features, path));
+  }
+  const manifest = 'srijika.bindings.json';
+  const { routes } = JSON.parse(await readFile(resolve(source, '../..', manifest), 'utf8')) as {
+    routes: unknown;
+  };
+  await writeFile(join(api, manifest), JSON.stringify({ version: 1, routes }), { flag: 'wx' });
+  const cancel = join(features, 'orders/operations/cancel');
+  await mkdir(cancel, { recursive: true });
+  // Only the declaration is needed for the TypeScript inspection. Rust executes the action.
+  await writeFile(join(cancel, 'cancel.action.ts'), 'export declare function cancel(): never;\n');
+  const { stdout } = await execute(process.execPath, [script, 'backend', 'export', api, '--json'], {
+    cwd: root,
+    env,
+  });
+  const { directory, files } = JSON.parse(stdout) as { directory: string; files: string[] };
+  for (const file of files) {
+    await copyFile(join(api, directory, file), join(shop, 'packages/api-client', file));
+  }
+}
+
 async function build() {
   await execute(
     process.execPath,
     [script, 'backend', 'workspace', 'create', shop, '--database', 'postgres', '--apps', 'admin'],
     { cwd: root, env },
   );
+  phase = 'public client export';
+  await alignResources();
   const manifest = join(api, 'package.json');
   const pkg = JSON.parse(await readFile(manifest, 'utf8')) as {
     devDependencies: Record<string, string>;
@@ -65,9 +104,11 @@ async function migrate(bin: string) {
     GRANT USAGE ON SCHEMA srijika_data, srijika_meta TO identity_app;
     GRANT SELECT ON srijika_meta.migrations TO identity_app;
     GRANT SELECT ON ALL TABLES IN SCHEMA srijika_data TO identity_app;
-    GRANT INSERT, UPDATE ON srijika_data.accounts, srijika_data.departments TO identity_app;
-    GRANT INSERT, DELETE ON srijika_data.sessions, srijika_data.activity TO identity_app;
-    GRANT INSERT, UPDATE, DELETE ON srijika_data.recoverykeys TO identity_app;`;
+    GRANT INSERT, UPDATE ON srijika_data.accounts, srijika_data.departments,
+      srijika_data.roles, srijika_data.orders TO identity_app;
+    GRANT INSERT, DELETE ON srijika_data.sessions, srijika_data.activity,
+      srijika_data.permissions, srijika_data.memberships TO identity_app;
+    GRANT INSERT, UPDATE, DELETE ON srijika_data.recoverykeys, srijika_data.items TO identity_app;`;
   await execute(
     join(bin, 'psql'),
     ['-X', '-h', data, '-U', 'postgres', '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-c', grants],
@@ -113,7 +154,7 @@ async function exercise(page: Page, url: string, origin: string) {
     await signIn.waitFor();
     return { password, code };
   }
-  async function verifySession(password: string) {
+  async function verifySession(password: string, manage = false) {
     await field('Username').fill(username);
     await field('Password').fill(password);
     await signIn.click();
@@ -130,6 +171,15 @@ async function exercise(page: Page, url: string, origin: string) {
       return response.status;
     };
     assert.equal(await identity(), 200);
+    if (manage) {
+      phase = 'team access';
+      const path = new URL('./rust-team.ts', import.meta.url);
+      const { exerciseTeam } = (await import(path.href)) as typeof Team;
+      await exerciseTeam(page, url, origin, (step) => {
+        phase = step;
+      });
+      phase = 'sign-out after permission changes';
+    }
     await button('Sign out').click();
     await signIn.waitFor();
     assert.equal(await identity(), 401);
@@ -151,7 +201,7 @@ async function exercise(page: Page, url: string, origin: string) {
   const second = await setPassword('Reset password');
   assert(first.code !== second.code);
   phase = 'recovered session and sign-out';
-  await verifySession(second.password);
+  await verifySession(second.password, true);
 }
 
 async function runAdmin(origin: string) {
@@ -250,4 +300,4 @@ try {
   }
   await rm(root, { recursive: true, force: true });
 }
-console.log('Rust owner setup, sign-in, session revocation and recovery passed.');
+console.log('Rust owner setup, session revocation, recovery and team permissions passed.');

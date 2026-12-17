@@ -147,10 +147,15 @@ export const rustGenerator: BackendGenerator = {
   },
 };
 
-export function rustBindings(bindings: BindingPlan) {
+export function rustBindings(bindings: BindingPlan, allowAliases = false) {
   const registration = bindings.registration;
   if (bindings.target !== 'rust' || !registration) throw new Error('Supply named Rust bindings.');
-  if (bindings.routes.some((route) => route.access !== 'managed' || !route.canonical))
+  if (allowAliases && bindings.routes.some((route) => route.access !== 'managed'))
+    throw new Error('Rust PostgreSQL supports managed routes only.');
+  if (
+    !allowAliases &&
+    bindings.routes.some((route) => route.access !== 'managed' || !route.canonical)
+  )
     throw new Error('The Rust example supports canonical managed routes only.');
   const files = new Map<string, string>();
   function binding(group: keyof NonNullable<BindingPlan['registration']>, key: string) {

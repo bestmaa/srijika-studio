@@ -4,14 +4,26 @@
   "edges": [
     { "file": "src/auth/account.rs", "line": 11, "targets": [] },
     { "file": "src/auth/account.rs", "line": 13, "targets": [] },
+    { "file": "src/auth/management/create.rs", "line": 21, "targets": [] },
     { "file": "src/auth/recovery.rs", "line": 28, "targets": [] },
-    { "file": "src/auth/reset.rs", "line": 17, "targets": [] },
-    { "file": "src/auth/routes.rs", "line": 24, "targets": [] },
+    { "file": "src/auth/reset.rs", "line": 25, "targets": [] },
+    { "file": "src/auth/routes.rs", "line": 23, "targets": ["src/auth/require.rs"] },
     { "file": "src/auth/session/issue.rs", "line": 24, "targets": [] },
     { "file": "src/auth/setup/status.rs", "line": 19, "targets": [] },
     { "file": "src/auth/setup.rs", "line": 25, "targets": [] },
-    { "file": "src/local/module.rs", "line": 14, "targets": [] },
+    { "file": "src/local/admin/graph/links.rs", "line": 5, "targets": [] },
+    { "file": "src/local/admin/graph/links.rs", "line": 10, "targets": [] },
+    { "file": "src/local/admin/graph.rs", "line": 24, "targets": [] },
+    { "file": "src/local/admin/view.rs", "line": 23, "targets": [] },
+    { "file": "src/local/lookup/access.rs", "line": 15, "targets": [] },
     { "file": "src/outcome.rs", "line": 17, "targets": [] },
-    { "file": "src/principal.rs", "line": 2, "targets": [] }
+    { "file": "src/principal.rs", "line": 2, "targets": [] },
+    { "file": "src/team/assign.rs", "line": 18, "targets": [] },
+    { "file": "src/team/assign.rs", "line": 23, "targets": [] },
+    { "file": "src/team/catalog.rs", "line": 27, "targets": [] },
+    { "file": "src/team/directory.rs", "line": 21, "targets": [] },
+    { "file": "src/team/save/names.rs", "line": 29, "targets": [] },
+    { "file": "src/team/save.rs", "line": 23, "targets": [] },
+    { "file": "src/team/save.rs", "line": 26, "targets": [] }
   ]
 }

@@ -11,15 +11,16 @@ pub struct App {
 }
 impl App {
     pub async fn dispatch(&self, message: Request) -> Outcome {
-        if let Some(local) = &self.local
-            && (message.path.starts_with("/api/_modules/")
-                || message.path.starts_with("/api/_admin/"))
-        {
-            return local
-                .handle(message)
-                .await
-                .unwrap_or_else(|error| Outcome::new(error.into()));
-        }
-        Outcome::new(self.api.dispatch(message).await)
+        let Some(local) = &self.local else {
+            return Outcome::new(self.api.dispatch(message).await);
+        };
+        let result = if message.path.starts_with("/api/_admin/") {
+            local.admin(&message, &self.api).await
+        } else if message.path.starts_with("/api/_modules/") {
+            local.handle(message).await
+        } else {
+            return Outcome::new(self.api.dispatch(message).await);
+        };
+        result.unwrap_or_else(|error| Outcome::new(error.into()))
     }
 }

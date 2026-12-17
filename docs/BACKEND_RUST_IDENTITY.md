@@ -17,7 +17,7 @@ bin="$build/release/srijika-orders"
 node tests/e2e/rust-owner.ts "$bin"
 ```
 
-Check that the [identity test](../packages/developer-engine/test/backend-rust-identity.test.ts) ran. It exercises concurrent setup, shared TypeScript and Rust sessions, password changes, disabled accounts, expiry, audit records and a provider without local login. The [browser check](../tests/e2e/rust-owner.ts) installs and builds a temporary Next admin, opens setup in Chromium, signs in, checks sign-out revocation and uses the recovery form. It removes the temporary workspace and database. Keep the binary for the next steps.
+Check that the [identity test](../packages/developer-engine/test/backend-rust-identity.test.ts) ran. It exercises concurrent setup, shared TypeScript and Rust sessions, password changes, disabled accounts, expiry, audit records and a provider without local login. The [browser check](../tests/e2e/rust-owner.ts) installs and builds a temporary Next admin, opens setup in Chromium, signs in, checks sign-out revocation, uses the recovery form and verifies [role changes](BACKEND_RUST_PERMISSIONS.md) in separate owner and staff sessions. It removes the temporary workspace and database. Keep the binary for the next steps.
 
 ## Connect a managed workspace
 
@@ -29,7 +29,40 @@ shop="$build/shop"
 node "$cli" backend workspace create "$shop" --database postgres --apps admin
 ```
 
-1. Set `managed="$shop/apps/api"`. Use that directory for the [migration review](BACKEND_POSTGRES.md#review-and-deploy-a-pending-batch). On an empty project, run `node "$cli" backend migrate plan "$managed" --dry-run`, review the SQL and repeat without `--dry-run` to create the files. Inspect and apply them using the migration login.
+For this **fresh example only**, align the admin client and database with the Rust binary before creating migrations. Run from the checkout root. These commands replace the starter Orders declaration in the disposable workspace. For an existing installation, review the differences and merge your own resources, bindings and client changes separately.
+
+```sh
+managed="$shop/apps/api"
+source="examples/rust-postgres"
+for resource in orders items; do
+  mkdir -p "$managed/src/features/$resource"
+  cp "$source/src/features/$resource/$resource.resource.ts" "$managed/src/features/$resource/"
+done
+cancel="$managed/src/features/orders/operations/cancel"
+mkdir -p "$cancel"
+printf '%s\n' 'export declare function cancel(): never;' > "$cancel/cancel.action.ts"
+node --input-type=module - "$source" "$managed" <<'JS'
+import { readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+const [, , source, api] = process.argv
+const file = 'srijika.bindings.json'
+const { routes } = JSON.parse(await readFile(join(source, file), 'utf8'))
+await writeFile(join(api, file), JSON.stringify({ version: 1, routes }), { flag: 'wx' })
+JS
+node "$cli" backend export "$managed" --json > "$shop/export.json"
+node --input-type=module - "$shop" <<'JS'
+import { copyFile, readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+const shop = process.argv[2]
+const { directory, files } = JSON.parse(await readFile(join(shop, 'export.json'), 'utf8'))
+for (const file of files)
+  await copyFile(join(shop, 'apps/api', directory, file), join(shop, 'packages/api-client', file))
+JS
+```
+
+The temporary TypeScript declaration is for CLI inspection only. Rust implements cancellation. Run the Rust host for this exercise. A TypeScript deployment needs its own action implementation and runtime bindings. The `--managed` directory locates the installation proof. It does not rebuild the binary. Recheck the [published contract](BACKEND_PUBLIC_API.md) after changing the declarations.
+
+1. Use `$managed` for the [migration review](BACKEND_POSTGRES.md#review-and-deploy-a-pending-batch). On an empty project, run `node "$cli" backend migrate plan "$managed" --dry-run`, review the SQL and repeat without `--dry-run` to create the files. Inspect and apply them using the migration login.
 2. Grant the [application role](BACKEND_DATABASE_SETUP.md#use-separate-postgresql-roles) access to the managed tables. Run the following with only the runtime `DATABASE_URL`. The binary never applies migrations.
 
 ```sh
@@ -47,13 +80,11 @@ API_ORIGIN=http://127.0.0.1:3000 SRIJIKA_ADMIN_HOST=127.0.0.1:3001 \
 pnpm --filter admin start --hostname 127.0.0.1 --port 3001
 ```
 
-The admin workspace and the [Rust Orders example](BACKEND_RUST_OPERATIONS.md) use different business schemas. The steps above exercise identity. The `--managed` directory locates the installation proof. It does not regenerate Rust business operations. Before serving those operations, align resource declarations, bindings and migrations in one project and verify the [published contract](BACKEND_PUBLIC_API.md).
-
 ## Claim the installation
 
 1. Open `http://127.0.0.1:3001/admin`. On an empty database the API creates `apps/api/.srijika/owner-setup.txt`. Read it privately on the API host. Keep it out of logs, source control, screenshots and web roots.
 2. Enter the installation code, a username beginning with a letter, and a password of 12 to 256 characters. Select **Create owner**. Save the one-time recovery code in a password manager.
-3. Select **Continue to sign in**. Use the new account. The current Rust admin integration opens the owner session and shows an empty resource directory. Team management, role editing and graph access are outside this example.
+3. Select **Continue to sign in**. Use the new account. Open Orders and Items, then use [Team access](BACKEND_RUST_PERMISSIONS.md) to assign roles, grant API routes and control access to Connections.
 
 Use one Unix host during initial setup. Its service account must own the writable `.srijika` directory and the private proof file. Keep the directory at mode 0700 and the file at 0600. The [proof reader](../crates/backend-identity/src/installation/unix/file/proof.rs) rejects links and files readable by other accounts. The database serializes setup. Only the first successful request creates the owner and global department. The API clears the file after commit. Any existing account closes setup, even if all accounts are disabled.
 

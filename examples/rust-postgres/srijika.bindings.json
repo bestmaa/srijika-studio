@@ -1,5 +1,13 @@
 {
   "version": 1,
+  "routes": [
+    {
+      "access": "managed",
+      "method": "GET",
+      "path": "/api/tickets/:id",
+      "operation": "orders.read"
+    }
+  ],
   "targets": {
     "rust": {
       "providers": {

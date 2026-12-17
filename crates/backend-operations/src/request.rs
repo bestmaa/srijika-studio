@@ -2,6 +2,7 @@ use crate::Error;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
+mod params;
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Request {
