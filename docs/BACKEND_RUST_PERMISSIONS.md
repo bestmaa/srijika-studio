@@ -2,7 +2,7 @@
 
 The [Rust Orders host](../examples/rust-postgres) works with **Team access** in the generated Next admin. In managed mode, the owner can grant a role access to a registered method and URL without editing Rust. Both HTTP and [direct calls](BACKEND_RUST_IDENTITY.md#sessions-and-recovery) check permissions on the server.
 
-When a request includes both a recognized API token and a session cookie, the token takes precedence for resource, capability and graph requests. A sample API token cannot open the admin, even with an owner cookie. The account and role endpoints require the managed session. For requests with cookies, a write from a different browser origin is rejected.
+When a resource, capability or graph request includes an `Authorization` header, the API provider takes precedence. An invalid token cannot fall back to the session cookie. A sample API token cannot open the admin, even with an owner cookie. The account and role endpoints require the managed session. For requests with cookies, a write from a different browser origin is rejected.
 
 ## Give a staff member access
 

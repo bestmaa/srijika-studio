@@ -12,7 +12,7 @@ type Service struct {
 }
 
 func (r *Registry) New(db storage.Database, hooks Hooks) (*Service, error) {
-	if db == nil || hooks.Authenticate == nil || len(r.routes) == 0 {
+	if db == nil || (hooks.Authenticate == nil && hooks.Resolve == nil) || len(r.routes) == 0 {
 		return nil, Internal()
 	}
 	for _, route := range r.routes {

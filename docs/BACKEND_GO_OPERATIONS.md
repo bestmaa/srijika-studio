@@ -2,7 +2,7 @@
 
 The [Go Orders host](../examples/go-postgres/README.md) serves managed CRUD operations and a handwritten cancellation action. It uses the [Go storage adapter](BACKEND_GO_POSTGRES.md) and a single [operation dispatcher](../packages/go-operations/go.mod) for HTTP and direct calls. The compiled executable runs without Node.js.
 
-This walkthrough uses bearer tokens. For first-owner setup, existing account sessions or a custom identity provider, see [Go identity](BACKEND_GO_IDENTITY.md).
+This walkthrough uses bearer tokens. For first-owner setup, existing account sessions or a custom identity provider, see [Go identity](BACKEND_GO_IDENTITY.md). Use [Team access](BACKEND_GO_PERMISSIONS.md) for roles, API grants and Connections.
 
 ## Run the integration test
 
@@ -130,7 +130,7 @@ node "$cli" backend migrate verify "$api" --target go
 
 The [host](../examples/go-postgres/cmd/orders/app.go) uses three distinct bearer tokens in this example. It passes the database pool and authentication hooks to the generated `service.NewWithBindings(db, hooks)` constructor. To change the transport, preserve the original request context and call `Dispatch(ctx, request)` on the same service.
 
-[`Identify`](../examples/go-postgres/src/shared/access/access.go) reads the bearer token. The [reader and editor policies](../examples/go-postgres/src/shared/access/policy.go) return an `operations.Scope` for permitted requests.
+[`Identify`](../examples/go-postgres/src/shared/access/access.go) reads the bearer token. The [reader](../examples/go-postgres/src/shared/access/policy.go) and [editor](../examples/go-postgres/src/shared/access/editor.go) policies return an `operations.Scope` for permitted requests.
 
 | Environment variable   | Allowed operations                                                             |
 | ---------------------- | ------------------------------------------------------------------------------ |

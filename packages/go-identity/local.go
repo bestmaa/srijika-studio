@@ -22,5 +22,5 @@ func New(db storage.Database, c Config) (*Local, error) {
 	if info, err := os.Stat(path); err != nil || !info.IsDir() {
 		return nil, storage.ErrConfiguration
 	}
-	return &Local{db, path, c.Origin, c.Admin, c.LocalHTTP}, nil
+	return &Local{append([]string(nil), c.Routes...), db, path, c.Origin, c.Admin, c.LocalHTTP}, nil
 }

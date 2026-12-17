@@ -126,7 +126,7 @@ jobs:
         run: |
           export CARGO_TARGET_DIR="$RUNNER_TEMP/srijika-operations"
           export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
-          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-go-identity.test.ts
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts --maxWorkers=1 test/backend-go-identity.test.ts test/backend-go-permissions.test.ts
           api="$PWD/examples/go-postgres"
           cli="$PWD/packages/cli/dist/cli.mjs"
           work="$(mktemp -d)"

@@ -7,20 +7,21 @@ import (
 
 func (a *app) bind(hooks *operations.Hooks) {
 	external := hooks.Authenticate
-	hooks.Authenticate = func(ctx context.Context, req operations.Request) (string, error) {
+	hooks.Resolve = func(ctx context.Context, req operations.Request) (operations.Actor, error) {
 		if _, supplied := req.Headers["authorization"]; supplied {
 			if err := a.local.CheckOrigin(req); err != nil {
-				return "", err
+				return operations.Actor{}, err
 			}
-			return external(ctx, req)
+			name, err := external(ctx, req)
+			return operations.Actor{Principal: name, Permit: func(string, string) bool { return true }}, err
 		}
-		user, err := a.local.Principal(ctx, req)
+		grant, err := a.local.Access(ctx, req)
 		if err != nil {
-			return "", err
+			return operations.Actor{}, err
 		}
-		if user == nil || !user.Owner {
-			return "", operations.Denied()
+		if grant == nil {
+			return operations.Actor{}, operations.Denied()
 		}
-		return "editor", nil
+		return managed(grant), nil
 	}
 }
