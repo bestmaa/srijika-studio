@@ -1,0 +1,84 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "screen/menu",
+      "label": "Staff menu",
+      "kind": "screen",
+      "file": "web/menu.ts",
+      "line": 6
+    },
+    {
+      "id": "screen/tickets",
+      "label": "Kitchen and cashier tickets",
+      "kind": "screen",
+      "file": "web/tickets.ts",
+      "line": 23
+    },
+    {
+      "id": "screen/payment",
+      "label": "Cashier payment",
+      "kind": "screen",
+      "file": "web/transaction.ts",
+      "line": 16
+    },
+    {
+      "id": "test/ledger",
+      "label": "Reconcile menu prices and paid receipts",
+      "kind": "test",
+      "file": "checks/ledger.ts",
+      "line": 10
+    }
+  ],
+  "edges": [
+    {
+      "from": "screen/menu",
+      "to": "meals/client/list",
+      "reason": "Displays the current menu price",
+      "file": "web/menu.ts",
+      "line": 6
+    },
+    {
+      "from": "tabs/field/total_cents",
+      "to": "meals/field/price_cents",
+      "reason": "Snapshots the menu price when the waiter opens a tab",
+      "file": "workflow.sql",
+      "line": 28
+    },
+    {
+      "from": "receipts/field/total_cents",
+      "to": "tabs/field/total_cents",
+      "reason": "Copies the price of the ready tab",
+      "file": "workflow.sql",
+      "line": 61
+    },
+    {
+      "from": "screen/tickets",
+      "to": "tabs/client/list",
+      "reason": "Renders the saved amount",
+      "file": "web/tickets.ts",
+      "line": 23
+    },
+    {
+      "from": "screen/payment",
+      "to": "receipts/client/create",
+      "reason": "Displays the paid amount",
+      "file": "web/transaction.ts",
+      "line": 25
+    },
+    {
+      "from": "test/ledger",
+      "to": "screen/menu",
+      "reason": "Checks the expected price per portion",
+      "file": "checks/ledger.ts",
+      "line": 10
+    },
+    {
+      "from": "test/ledger",
+      "to": "receipts/field/total_cents",
+      "reason": "Reconciles each paid amount against the tab",
+      "file": "checks/ledger.ts",
+      "line": 20
+    }
+  ]
+}

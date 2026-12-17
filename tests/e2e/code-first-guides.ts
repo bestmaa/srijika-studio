@@ -21,6 +21,7 @@ const guides = [
   '/reference/backend_impact_graph/',
   '/reference/backend_selection/',
   '/reference/backend_benchmarks/',
+  '/reference/backend_restaurant/',
   'backend-setup',
   'typed-consumers',
   'context',

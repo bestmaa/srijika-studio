@@ -58,8 +58,9 @@ export async function artifacts(work: string, api: string, example: string, go?:
     expect(next).toBe(original);
     expect(candidate.revision).toBe(rust.revision);
   }
-  const sdk = (await import(pathToFileURL(join(api, ts.directory, 'client.mjs')).href)) as Client;
-  return { history, sdk, migrations };
+  const clientPath = join(api, ts.directory, 'client.mjs');
+  const sdk = (await import(pathToFileURL(clientPath).href)) as Client;
+  return { history, sdk, migrations, clientPath };
 }
 
 // Only the upstream changes. The generated client and session are kept for the entire cutover.

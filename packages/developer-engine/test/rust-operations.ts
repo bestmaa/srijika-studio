@@ -12,7 +12,7 @@ import { rustPostgresGenerator } from '../src/backend/rust-postgres-generator.js
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
 
-export async function prepare(work: string) {
+export async function prepare(work: string, install?: (root: string) => Promise<void>) {
   const app = 'examples/rust-postgres';
   const source = join(repo, app);
   const root = join(work, app);
@@ -32,6 +32,7 @@ export async function prepare(work: string) {
       copyFile(join(source, name), join(root, name)),
     ),
   );
+  await install?.(root);
   const plan = await planBackendGeneration(root, rustPostgresGenerator, 'rust');
   expect(plan.manifest.generator).toBe('rust-postgres');
   await applyBackendGeneration(root, plan.planId, rustPostgresGenerator, 'rust');
