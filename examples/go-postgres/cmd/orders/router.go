@@ -23,5 +23,5 @@ func (a *app) router(deadline time.Duration, h health) (http.Handler, error) {
 		mux.Handle("/api/_admin/", host.Extra(a.module))
 	}
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) { adapter.Reject(w, 404) })
-	return routing.Canonical(mux), nil
+	return a.static(routing.Canonical(mux))
 }

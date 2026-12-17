@@ -170,6 +170,10 @@ identity callback.
 
 ## Files
 
+The [file provider guide](https://srijika.com/reference/backend_files/) covers
+streaming storage in source builds, Go and Rust examples, and how to move
+existing objects while keeping the same file IDs and content URLs.
+
 `srijika add file-upload` uses roles. Set `SRIJIKA_FILE_ROOT` to a dedicated
 absolute path outside any static web root. Alternatively implement
 `ObjectStore` in the owned `file-upload/store.ts` and call `useStore` at

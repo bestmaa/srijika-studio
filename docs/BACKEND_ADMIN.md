@@ -4,6 +4,8 @@ When you include `admin` in a new service workspace, the first visit to `/admin`
 
 For a native host, follow the browser setup and session guide for [Go](BACKEND_GO_IDENTITY.md) or [Rust](BACKEND_RUST_IDENTITY.md). Those guides explain which admin features each host supports.
 
+This guide uses the hosted Next.js admin. To serve the same API with a browser build on one port, see [static admin setup, branding and hosting](BACKEND_STATIC_ADMIN.md).
+
 ## Create the first owner
 
 This example uses SQLite. For PGlite or PostgreSQL, choose the driver and follow the [database setup guide](BACKEND_DATABASE_SETUP.md). If the API already exists, skip workspace creation and check [how to upgrade](#upgrade-a-customized-admin) first.

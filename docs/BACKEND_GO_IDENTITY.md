@@ -4,6 +4,8 @@ Use the [Go Orders host](../examples/go-postgres/README.md) with a PostgreSQL wo
 
 For an existing workspace, skip the example creation steps. Start with [compatibility checks](#switch-an-existing-installation).
 
+To serve the panel on the Go API port, use the [static admin guide](BACKEND_STATIC_ADMIN.md). It uses the same built-in accounts.
+
 ## Verify setup in a temporary workspace
 
 On Linux or WSL, use a non-root account with the [workspace dependencies](DEVELOPMENT.md), Go 1.25 or newer, PostgreSQL server tools and Playwright Chromium. Follow [Generate and build](BACKEND_GO_OPERATIONS.md#generate-and-build) in the Go Orders guide. Stop after building the binary. Keep the same shell at the repository root with `repo`, `cli`, `work`, `api` and `bin` set.

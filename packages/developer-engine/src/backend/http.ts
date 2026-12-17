@@ -1,3 +1,4 @@
+import { readStaticAdmin } from './static-admin.js';
 import { Hono } from 'hono';
 import { resolve } from 'node:path';
 import { inspectBackend } from './compiler.js';
@@ -60,7 +61,13 @@ export async function serveBackend(root: string, port = 3000) {
       compiled.diagnostics.map((d) => d.file + ':' + d.line + ' ' + d.message).join('\n'),
     );
   const bindings = await loadRuntimeBindings(project);
+  const directory = process.env['SRIJIKA_ADMIN_DIST'];
+  const assets =
+    directory && bindings.admin && process.env['SRIJIKA_ADMIN_ENABLED'] !== 'false'
+      ? await readStaticAdmin(directory)
+      : undefined;
   const { app, close } = await createBackendHttpApp(project, compiled.model, bindings);
+  if (assets) app.all('*', (c) => assets(c.req.raw) ?? c.notFound());
   try {
     const { serve } = await import('@hono/node-server');
     const server = serve({

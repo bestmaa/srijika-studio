@@ -143,6 +143,8 @@ The command reports an immutable directory containing public artifacts. Copy the
 
 ## Create the first owner
 
+The steps below use the hosted Next.js admin. With a source build, [serve a static admin on the API port](/reference/backend_static_admin/) using TypeScript, Go or Rust. Both options use the same built-in accounts.
+
 Open a second terminal. From the directory containing `shop`, install the workspace dependencies and run the admin.
 
 ```sh
@@ -220,6 +222,8 @@ npx @srijika/cli backend impact shop --node orders/field/note --direction downst
 ```
 
 Use **Explore Backend Connections** in VS Code to inspect paths, open source lines and switch direction. In the admin, **Connections** shows the graph permitted for that operator. Set `SRIJIKA_PROJECT_ROOT` when launching the MCP server to use the same inspection, revision-bound plan and apply operations. In desktop Studio choose **Projects → Backend operations** to enable operations through a reviewed change.
+
+Use the [file provider guide](/reference/backend_files/) to add private uploads, choose local or custom storage and migrate existing files without changing client URLs. The guide includes TypeScript, Go and Rust examples.
 
 The [native gateway walkthrough](/reference/backend_native_gateways/) shows how Go and Rust source builds call the same worker and trace its dependencies.
 

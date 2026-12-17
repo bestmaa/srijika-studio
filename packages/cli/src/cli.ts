@@ -82,6 +82,7 @@ import {
 } from '@srijika/architecture-rules';
 import { writeSrijikaProject } from '@srijika/project-scaffold';
 
+import { buildStaticAdmin } from './admin-build.js';
 import { runWorkspaceCreate, workspaceOptions } from './workspace-create.js';
 import { browserConfig, checkBrowser, createBrowser, addLevel } from './browser/commands.js';
 import { runSetup } from './setup.js';
@@ -116,6 +117,7 @@ Usage:
   srijika backend impact [directory] [--target language] --node id [--direction upstream|downstream]
   srijika backend <plan|apply> [directory] --resource id --operation name --enabled true|false [--policy name] [--plan-id id]
   srijika backend workspace options [--json]
+  srijika backend admin build [workspace] --out <new directory> [--mount /admin] [--brand <name>]
   srijika backend workspace create <directory> [--dry-run] [--interactive | --config srijika.backend.json]
   srijika backend workspace create <directory> [--dry-run] [--target typescript|rust|go] [--mode managed|hybrid|architecture-only] [--adapter starter|custom|none] [--apps admin,storefront,seller] [--auth builtin|custom] [--database pglite|postgres|sqlite]
   srijika backend workspace add <directory> --app <name>
@@ -1416,6 +1418,7 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       if (parsed.positionals[0] === 'owner') return runOwner(parsed);
       if (['inspect', 'impact', 'plan', 'apply'].includes(parsed.positionals[0] ?? ''))
         return runBackendTools(parsed);
+      if (parsed.positionals[0] === 'admin') return buildStaticAdmin(parsed);
       if (parsed.positionals[0] === 'workspace') {
         const [, operation, target, ...extra] = parsed.positionals;
         if (operation === 'options') return workspaceOptions(parsed);
