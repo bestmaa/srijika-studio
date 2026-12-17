@@ -14,7 +14,7 @@
     { "file": "src/execute/record/action.rs", "line": 7, "targets": [] },
     { "file": "src/request.rs", "line": 6, "targets": [] },
     { "file": "src/request.rs", "line": 7, "targets": [] },
-    { "file": "src/request.rs", "line": 11, "targets": [] },
+    { "file": "src/request.rs", "line": 11, "targets": ["src/headers.rs"] },
     { "file": "src/request.rs", "line": 13, "targets": [] },
     { "file": "src/request.rs", "line": 16, "targets": [] },
     { "file": "src/request.rs", "line": 25, "targets": [] },
