@@ -23,7 +23,22 @@ export async function verifyManaged(cli: string, work: string) {
     admin: boolean;
     database: string[];
   }[];
-  assert.equal(profiles.length, 21);
+  assert.equal(profiles.filter((p) => p.target !== 'python').length, 21);
+  const python = profiles.filter((p) => p.target === 'python');
+  assert.equal(python.length, 13);
+  for (const mode of ['managed', 'hybrid']) {
+    const rows = python.filter((p) => p.mode === mode);
+    assert.deepEqual(rows.map((p) => p.adapter).sort(), [
+      'asgi',
+      'custom',
+      'fastapi',
+      'none',
+      'starter',
+      'wsgi',
+    ]);
+    for (const row of rows) assert.deepEqual(row.database, ['sqlite', 'postgres']);
+  }
+  assert(python.some((p) => p.mode === 'architecture-only' && p.adapter === 'none'));
   for (const [target, host] of Object.entries({
     typescript: 'Hono',
     rust: 'Axum + Tokio',
@@ -132,6 +147,6 @@ export async function verifyManaged(cli: string, work: string) {
     assert(affected.includes(name), name);
   await checkHono(cli, work, api, dist, join(api, result.directory, 'client.mjs'));
   console.log(
-    'Verified 21 profiles, Hono, SQLite, static admin, owner setup, grants, client, impact and headless restart.',
+    'Verified 34 profiles, Hono, SQLite, static admin, owner setup, grants, client, impact and headless restart.',
   );
 }

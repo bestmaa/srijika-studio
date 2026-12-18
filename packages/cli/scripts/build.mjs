@@ -12,7 +12,7 @@ const outputFile = `${outputDirectory}cli.mjs`;
 
 await mkdir(outputDirectory, { recursive: true });
 await Promise.all(
-  ['typescript', 'go', 'rust'].map(async (target) => {
+  ['typescript', 'go', 'rust', 'python'].map(async (target) => {
     const data = await workspaceAssets(target);
     await writeFile(outputDirectory + 'starter-' + target + '.json', JSON.stringify(data) + '\n');
   }),

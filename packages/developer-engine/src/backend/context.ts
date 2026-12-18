@@ -14,6 +14,7 @@ import {
 } from './impact.js';
 import { declaredImpact, loadBackendImpact } from './workspace-impact.js';
 import type { BackendModel } from './model.js';
+import type { WorkspaceTarget } from './workspace-choice.js';
 
 async function browserImpact(root: string, part: ImpactPart, hashes: string[]) {
   const report = await inspectBrowserProject(root);
@@ -82,7 +83,7 @@ export async function loadProjectImpact(start: string, index = new BackendImpact
 
 export interface ContextOptions {
   backend?: {
-    target: 'typescript' | 'rust' | 'go';
+    target: WorkspaceTarget;
     mode: 'managed' | 'hybrid' | 'architecture-only';
     readOnly: boolean;
   };

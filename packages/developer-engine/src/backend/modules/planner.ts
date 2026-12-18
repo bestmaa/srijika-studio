@@ -1,9 +1,9 @@
 import { SrijikaProjectFileSystem } from '../../project-filesystem.js';
 import { databaseDriver, configFile } from '../database.js';
 import { serviceWorkspaceAt } from '../workspace.js';
-import { choiceFile } from '../workspace-choice.js';
+import { choiceFile, workspaceChoice } from '../workspace-choice.js';
 import type { BackendTarget } from '../binding-plan.js';
-import { moduleChoice, hasPythonTarget } from './python-project.js';
+import { hasPythonTarget } from './python-project.js';
 import { identityRuntime, nativeBindings, nativeSources } from './native.js';
 import { moduleMigration } from './preview.js';
 import { capability } from './support.js';
@@ -52,7 +52,7 @@ async function target(root: string, options: AddOptions) {
   const selection =
     entry?.choice ??
     (!entry && (await fs.isRegularFile(choiceFile))
-      ? moduleChoice(JSON.parse((await fs.readText(choiceFile, 64 * 1024)).source))
+      ? workspaceChoice(JSON.parse((await fs.readText(choiceFile, 64 * 1024)).source), true)
       : undefined);
   if (selection?.mode === 'architecture-only')
     throw new Error('Modules require a managed or hybrid backend.');
@@ -69,7 +69,11 @@ async function target(root: string, options: AddOptions) {
   if (selection && selection.target !== 'typescript') {
     if (ui) throw new Error('Native modules do not provide --ui pages.');
     if (selection.auth !== 'builtin')
-      throw new Error('Native modules require --auth builtin and --apps admin.');
+      throw new Error(
+        selection.target === 'python'
+          ? 'Python modules require --auth builtin.'
+          : 'Native modules require --auth builtin and --apps admin.',
+      );
     const driver = await databaseDriver(apiRoot);
     if (
       selection.database !== driver &&

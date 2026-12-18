@@ -121,7 +121,7 @@ Usage:
   srijika backend workspace options [--json]
   srijika backend admin build [workspace] --out <new directory> [--mount /admin] [--brand <name>]
   srijika backend workspace create <directory> [--dry-run] [--interactive | --config srijika.backend.json]
-  srijika backend workspace create <directory> [--dry-run] [--target typescript|rust|go] [--mode managed|hybrid|architecture-only] [--adapter starter|custom|none] [--apps admin,storefront,seller] [--auth builtin|custom] [--database pglite|postgres|sqlite]
+  srijika backend workspace create <directory> [--dry-run] [--target typescript|rust|go|python] [--mode managed|hybrid|architecture-only] [--adapter starter|custom|none|asgi|wsgi|fastapi] [--apps admin,storefront,seller] [--auth builtin|custom] [--database pglite|postgres|sqlite]
   srijika backend workspace add <directory> --app <name>
   srijika backend export [directory] [--previous contract.json] [--react] [--target typescript|rust|go|python] [--json]
   srijika backend setup [directory] [--apply <plan-id>|--verify] [--json]

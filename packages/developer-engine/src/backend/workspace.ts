@@ -196,7 +196,11 @@ export async function createConfiguredWorkspace(
       'pnpm-workspace.yaml': `packages:\n  - 'apps/*'\n  - 'packages/*'\nminimumReleaseAgeExclude:\n  - '@srijika/cli@${SRIJIKA_PACKAGE_VERSION}'\n`,
       '.gitignore':
         'node_modules/\n.next/\n.srijika/\n.env\n.env.local\n' +
-        (native ? 'target/\n/orders\n/orders.exe\n' : ''),
+        (choice.target === 'python'
+          ? '__pycache__/\n.venv/\n*.pyc\n'
+          : native
+            ? 'target/\n/orders\n/orders.exe\n'
+            : ''),
       [choiceFile]: json(choice),
       ...prepared,
     });

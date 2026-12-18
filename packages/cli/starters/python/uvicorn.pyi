@@ -1,0 +1,9 @@
+from socket import socket
+
+class Config:
+    def __init__(self, app: object, *, log_level: str, access_log: bool, lifespan: str) -> None: ...
+
+class Server:
+    started: bool
+    def __init__(self, config: Config) -> None: ...
+    def run(self, sockets: list[socket]) -> None: ...

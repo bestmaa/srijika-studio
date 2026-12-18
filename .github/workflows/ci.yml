@@ -89,6 +89,7 @@ jobs:
           export SRIJIKA_TEST_FASTAPI="$RUNNER_TEMP/python-fastapi"
           python3 -I -B -m pip --isolated --disable-pip-version-check install --no-compile --only-binary=:all: --target "$SRIJIKA_TEST_FASTAPI" -r examples/python-fastapi/requirements.txt
           pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-python-fastapi.test.ts
+          pnpm --filter @srijika/cli exec vitest run --config vitest.config.ts test/workspace-python.test.ts
 
       - name: Verify Python storage against disposable PostgreSQL
         run: |

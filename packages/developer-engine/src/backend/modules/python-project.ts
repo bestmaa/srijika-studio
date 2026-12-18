@@ -1,37 +1,10 @@
 import { parser } from '@lezer/python';
-import { choiceFile, workspaceChoice } from '../workspace-choice.js';
 import { bindingFile } from '../binding-plan.js';
 import { parsePython } from '../python-syntax.js';
 import type { SrijikaProjectFileSystem } from '../../project-filesystem.js';
 import type { Providers } from './module-providers.js';
 import { readCurrent } from './files.js';
 import { access } from './native-python/access.js';
-
-export function moduleChoice(input: unknown) {
-  if (!input || typeof input !== 'object' || !('target' in input) || input.target !== 'python')
-    return workspaceChoice(input, true);
-  const config = input as Record<string, unknown>;
-  const keys = ['version', 'target', 'mode', 'adapter', 'database', 'auth', 'apps'];
-  const apps = config['apps'];
-  const mode = config['mode'],
-    database = config['database'];
-  const adapter = config['adapter'];
-  if (
-    Object.keys(config).some((key) => !keys.includes(key)) ||
-    config['version'] !== 1 ||
-    (mode !== 'managed' && mode !== 'hybrid') ||
-    (database !== 'sqlite' && database !== 'postgres') ||
-    (adapter !== 'starter' && adapter !== 'custom' && adapter !== 'none') ||
-    config['auth'] !== 'builtin' ||
-    !Array.isArray(apps) ||
-    apps.length > 1 ||
-    (apps.length === 1 && (apps[0] !== 'admin' || adapter === 'none'))
-  )
-    throw new Error(
-      'Python modules require a managed or hybrid API with builtin auth in ' + choiceFile + '.',
-    );
-  return { target: 'python', mode, database, auth: 'builtin', adapter, apps } as const;
-}
 
 export async function hasPythonTarget(fs: SrijikaProjectFileSystem, prefix: string) {
   const source = await readCurrent(fs, prefix + bindingFile);
