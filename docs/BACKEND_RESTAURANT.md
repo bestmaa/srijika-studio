@@ -4,6 +4,8 @@ Use this staging exercise to check a runtime change while a ticket is open. A wa
 
 The [public restaurant fixture](https://github.com/bestmaa/srijika-studio/tree/main/examples/restaurant-pilot) uses one synthetic dish, random account credentials and a disposable PostgreSQL cluster. All prices are integer cents. No actual payment is collected.
 
+To test an existing Hono application with Python and switch back, follow the [Python restaurant rehearsal](BACKEND_PYTHON_RESTAURANT.md). It uses the same menu, ledger and staff permissions.
+
 ## Run the pilot
 
 From a source checkout on Linux, use the repository Node and pnpm versions, a C compiler, Rust with Cargo, Go, Chromium and local PostgreSQL server tools including `initdb`, `pg_ctl` and `pg_dump`. Run as a non-root user with loopback access. The recorded run used Node 22.23.4, Rust 1.97.1, Go 1.26.8 and PostgreSQL 18.6.

@@ -38,7 +38,11 @@ export async function send(
   return { status: res.status, body, cookie: res.headers.get('set-cookie')?.split(';')[0] ?? '' };
 }
 
-export async function setup(api: string, origin: string) {
+export async function setup(
+  api: string,
+  origin: string,
+  claim?: (code: string, owner: { username: string; password: string }) => Promise<void>,
+) {
   const users = Object.fromEntries(
     members.map((username) => [username, { username, password: randomUUID() }]),
   ) as Record<Role, { username: Role; password: string }>;
@@ -49,7 +53,8 @@ export async function setup(api: string, origin: string) {
     'Empty restaurant',
   );
   const setup = (await readFile(join(api, '.srijika/owner-setup.txt'), 'utf8')).trim();
-  await send(origin, auth + 'bootstrap', '', { ...users.owner, setup }, 200);
+  if (claim) await claim(setup, users.owner);
+  else await send(origin, auth + 'bootstrap', '', { ...users.owner, setup }, 200);
   for (const role of members) {
     const user = users[role];
     if (role !== 'owner') {

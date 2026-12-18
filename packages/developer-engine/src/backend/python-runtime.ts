@@ -84,6 +84,17 @@ class _Scoped(Protocol):
     def transaction_for(self, resource: str, *, write: bool) -> AbstractContextManager[Rows]: ...
 
 
+@runtime_checkable
+class _Generated(Protocol):
+    @property
+    def supports_generated_insert(self) -> bool: ...
+    def insert_generated(self, values: Row) -> Row: ...
+
+
+class StorageConflict(Failure):
+    """A database constraint rejected a mutation."""
+
+
 class IdentityHooks(Protocol):
     @property
     def routes(self) -> tuple[Route, ...]: ...
@@ -164,6 +175,8 @@ class Service:
         except InvalidQuery:
             return Reply(400, {"error": "Invalid query parameters."})
         except Failure as error:
+            if self._identity is not None and isinstance(error, StorageConflict):
+                return Reply(409, {"error": "The operation conflicts with existing data."})
             if type(error.status) is int and error.status in _MESSAGES:
                 return Reply(error.status, {"error": _MESSAGES[error.status]})
         except Exception:
@@ -236,6 +249,16 @@ class Service:
         key = call.id
         row: Row
         if route.operation == "create":
+            if ("id" not in scope.where and isinstance(rows, _Generated)
+                    and rows.supports_generated_insert is True):
+                _checkpoint(cancelled)
+                inserted = rows.insert_generated(call.input)
+                created = inserted.get("id")
+                if type(created) is not str:
+                    raise Failure(500)
+                result = checked(route, created, inserted)
+                check_change(route, scope, {}, result)
+                return {"data": project(route, result, scope)}
             key = str(scope.where["id"]) if "id" in scope.where else str(uuid4())
             if key in rows:
                 raise Failure(409)

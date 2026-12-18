@@ -28,7 +28,7 @@ from typing import Protocol, cast
 from urllib.parse import parse_qsl, unquote, urlsplit
 
 from ._history import HistoryError
-from .runtime import Failure
+from .runtime import Failure, StorageConflict
 
 
 class Cursor(Protocol):
@@ -134,7 +134,10 @@ def connection(provider: Pool) -> Generator[Connection, None, None]:
     except (Failure, HistoryError):
         raise
     except Exception as error:
-        raise Failure(_status(error)) from None
+        status = _status(error)
+        if status == 409:
+            raise StorageConflict(409) from None
+        raise Failure(status) from None
 `,
   '_pg_mapping.py': String.raw`"""Lookup for explicitly reviewed, read-only external owners."""
 
@@ -364,6 +367,30 @@ class Table(MutableMapping[str, Row]):
             raise Failure(409)
         del self._cache[key]
         self._absent.add(key)
+
+    supports_generated_insert = True
+
+    def insert_generated(self, values: Row) -> Row:
+        """Use column grants and database defaults. Do not read-lock a nonexistent row."""
+        if not self._write:
+            raise Failure(403)
+        if "id" in values or not values.keys() <= self._columns.keys():
+            raise Failure(400)
+        params = tuple(_encoded(self._columns[name], value) for name, value in values.items())
+        keys = ", ".join(quote(name) for name in values)
+        args = ", ".join("%s" for _ in values)
+        clause = f"({keys}) VALUES ({args})" if values else "DEFAULT VALUES"
+        sql = f"INSERT INTO {self._table} {clause} RETURNING {self._projection}"
+        written = self._current().execute(sql, params).fetchall()
+        if len(written) != 1:
+            raise Failure(409)
+        saved = self._row(written[0])
+        key = saved.get("id")
+        if type(key) is not str:
+            raise Failure(500)
+        self._cache[key] = saved
+        self._absent.discard(key)
+        return saved.copy()
 
     def __setitem__(self, key: str, row: Row) -> None:
         if not self._write:

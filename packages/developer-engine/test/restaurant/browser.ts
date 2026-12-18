@@ -62,6 +62,13 @@ async function verifyAdmin(page: Page, tab: string, receipt: string, stock: numb
     await page.getByRole('link', { name: resource, exact: true }).first().click();
     const record = page.locator('tr').filter({ has: page.locator('td[title="' + id + '"]') });
     await record.waitFor();
+    if (resource === 'Meals') {
+      const search = page.getByLabel('Search this page', { exact: true });
+      await search.fill('Missing dish');
+      await record.waitFor({ state: 'detached' });
+      await search.fill('lemon rice');
+      await record.waitFor();
+    }
     for (const value of expected)
       await record
         .locator('td[title="' + value + '"]')
