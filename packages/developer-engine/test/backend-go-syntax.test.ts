@@ -99,6 +99,60 @@ it('allows Go semicolon insertion after predeclared identifiers and comments onl
   expect(parse(source.replace('false\ncase', 'false case'))?.diagnostics.length).toBeGreaterThan(0);
 });
 
+it('keeps unbound ranges over integers and collections with the original source positions', () => {
+  const source = [
+    'package data',
+    'import "fmt"',
+    'func Poll(xs []int) {',
+    '  for /* 🚦 */ range 40 {',
+    '    first, ok := next()',
+    '    if ok { fmt.Println(first) }',
+    '  }',
+    '  for // optional index',
+    '    range',
+    '    /* note */ xs { fmt.Println("for range") }',
+    '  for i := range 10 { fmt.Println(i) }',
+    '}',
+  ].join('\r\n');
+  const result = read(source);
+  expect(result.exports).toEqual(['Poll']);
+  expect(result.imports[0]?.specifier).toBe('fmt');
+  expect(result.meaningfulLines[8]).toMatchObject({ line: 9, start: source.indexOf('    range') });
+  const invalid = source.replace('"for range"', '"\\q"');
+  const start = invalid.indexOf('"\\q"');
+  expect(parse(invalid)?.diagnostics).toContainEqual(
+    expect.objectContaining({ line: 10, column: 33, start, end: start + 4 }),
+  );
+});
+
+it.each(['x.Items', 'x.Items[0]', 'x.Items()', 'x.Items[0].Entries', 'get().Items'])(
+  'checks a bare range over %s before an ordinary loop body',
+  (expression) => {
+    const source = 'package p\nfunc Poll() { for range ' + expression + ' { take() } }';
+    expect(read(source).exports).toEqual(['Poll']);
+  },
+);
+
+it('still rejects malformed range clauses and errors in the loop body', () => {
+  for (const loop of [
+    'for range {}',
+    'for range 40;; {}',
+    'for range x.Items;; {}',
+    'for range x.Items { broken := }',
+    'for range x.Items[0] + {}',
+    'for range x.Items = y {}',
+    'for range /* missing */ {}',
+    'for count range 40 {}',
+    'for range range 40 {}',
+    'for range 40 50 {}',
+    'for range 40 { bad := }',
+    'for range 40 {',
+  ]) {
+    const result = parse('package p\nfunc f() { ' + loop + ' }');
+    expect(result?.diagnostics.length, loop).toBeGreaterThan(0);
+  }
+});
+
 it('validates numeric and quoted escapes without interpreting literals as paths', () => {
   const source = [
     'package p',

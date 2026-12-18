@@ -16,6 +16,33 @@ pnpm test:coverage
 
 V8 coverage is enforced for the reusable framework packages at 75% for lines, functions, and statements and 60% for branches. The React editor shell is intentionally measured by the Playwright, visual, and Axe browser gates because those browser executions are not represented in Vitest's V8 process. The report is written to `coverage/`.
 
+## Reproduce Windows project creation checks
+
+Windows CI runs the root and scaffold suites one file at a time. The CLI suite runs up to two files at a time. The root suite creates full projects for context, MCP and backend authoring checks. Running those files separately reduces overlapping writes while preserving the test deadlines.
+
+Run the same commands from the workspace root.
+
+```sh
+pnpm test --maxWorkers=1
+pnpm --filter @srijika/project-scaffold test --maxWorkers=1
+pnpm --filter @srijika/cli test --maxWorkers=2
+```
+
+If a write times out, inspect the first failure before diagnosing cleanup errors. Check whether the test still has pending writes. A permission error while creating a symbolic link is a separate setup problem. The full Windows suite needs a runner with symbolic link support.
+
+## Repeat backend planning checks
+
+The reviewed backend edit and the Go and Rust generation tests create temporary projects, inspect the files, reject stale plans and verify the approved writes. On Windows these three cases have a 15-second deadline each. All other cases keep their existing deadlines.
+
+Run the focused checks from the repository root.
+
+```sh
+pnpm exec vitest run tests/unit/backend-authoring.unit.test.ts
+pnpm --filter @srijika/cli exec vitest run --config vitest.config.ts test/backend-go-generate.test.ts test/backend-rust-generate.test.ts
+```
+
+If a case times out, compare its duration here with a full suite run on the same runner. Check the failing step before changing any deadline.
+
 ## Test layers
 
 - **Contracts:** TypeBox/Ajv acceptance and rejection, canonical JSON round trips, property-based document identifiers, and pinned project toolchain shape.
