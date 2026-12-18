@@ -52,6 +52,8 @@ const guides = [
   '/reference/backend_go_architecture/',
   '/reference/backend_python_architecture/',
   '/reference/backend_python_types/',
+  '/reference/backend_python_declarations/',
+  '/reference/backend_python_service/',
   '/reference/backend_rust_declarations/',
   '/reference/backend_go_declarations/',
   '/reference/backend_go_service/',

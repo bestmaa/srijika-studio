@@ -6,6 +6,8 @@ The default generator emits a TypeScript `StoredRow` interface and a `resource` 
 
 **Keep generated backend files server-side.** They can contain private field definitions. Use [backend export](BACKEND_PUBLIC_API.md) for a frontend client. Generation leaves database setup, migrations and server startup to separate commands.
 
+For the Python generator in newer source builds, [run the direct Orders service](BACKEND_PYTHON_SERVICE.md) using `--generator python`.
+
 ## Preview and apply
 
 Start in a [source checkout](DEVELOPMENT.md) with dependencies installed. Run these commands in one shell to create a disposable read-only Orders example.

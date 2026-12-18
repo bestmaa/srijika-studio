@@ -13,6 +13,7 @@ import {
 import { renderFiles, reviewGeneration } from './generation-plan.js';
 import { gatewayFile } from './gateway-contract.js';
 import { inspectGoModule } from './go-module.js';
+import { openApi, publicContract } from './public-contract.js';
 import { writeGeneration } from './generation-write.js';
 
 export {
@@ -33,7 +34,12 @@ async function prepare(root: string, generator: BackendGenerator, target: Backen
     throw new Error(
       result.diagnostics.map((d) => d.file + ':' + d.line + ' ' + d.message).join('\n'),
     );
-  const encoded = serializeBackendIR(createBackendIR(result.model, gateways));
+  const original = createBackendIR(result.model, gateways);
+  const encoded = serializeBackendIR(original);
+  // Preserve the exporter's original field order when checking the exact bytes of openapi.json.
+  const digest = generator.includeOpenApiDigest
+    ? hash(encode(openApi(publicContract(original))))
+    : undefined;
   const ir = parseBackendIR(JSON.parse(encoded));
   validateGenerator(generator, ir);
   const bindings = bindingReport(result.model);
@@ -46,13 +52,14 @@ async function prepare(root: string, generator: BackendGenerator, target: Backen
     locations['gateway/' + id] = { file: gatewayFile, line: 1, column: 1, start: 0, end: 0 };
   const inputs: unknown[] = source ? [encoded, bindings, source] : [encoded, bindings];
   if (ir.requirements.gateways.length) inputs.push(modes);
+  if (digest) inputs.push(digest);
   const revision = hash(encode(inputs));
   const { manifest, files } = renderFiles(
     generator.id,
     target,
     revision,
     locations,
-    generator.render(ir, structuredClone(bindings), source, modes),
+    generator.render(ir, structuredClone(bindings), source, modes, digest),
   );
   const plan = await reviewGeneration(fs, manifest, files);
   return { root: fs.root, plan, files };
