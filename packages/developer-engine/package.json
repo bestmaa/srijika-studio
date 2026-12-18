@@ -37,6 +37,7 @@
   "devDependencies": {
     "@types/node": "26.1.2",
     "@types/semver": "7.8.0",
+    "pyright": "1.1.414",
     "vitest": "4.1.12",
     "@types/pg": "8.20.0"
   }

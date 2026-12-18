@@ -29,6 +29,7 @@ import {
   rustGenerator,
   rustPostgresGenerator,
   backendTarget,
+  inspectPythonTypes,
   bindingReport,
   inspectBackend,
   inspectBackendArchitecture,
@@ -132,6 +133,7 @@ Usage:
   srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]
   srijika backend ir [directory] [--target typescript|rust|go|python] [--locations]
   srijika backend ir --schema
+  srijika backend types [directory] --target python --checker <absolute-path> [--json]
   srijika backend discover [directory] --schemas <schema,...> [--map <file> [--adopt <reviewId>]] [--json]
   srijika backend discover [directory] --verify [--json]
   srijika backend migrate plan [directory] [--target typescript|rust|go|python] [--rename orders.old=new] [--dry-run]
@@ -1271,6 +1273,24 @@ function reportBackendDiagnostics(diagnostics: BackendCompileResult['diagnostics
   }
 }
 
+async function runPythonTypes(parsed: ParsedArguments) {
+  assertKnownOptions(parsed, ['target', 'checker', 'json']);
+  const [, root = process.cwd(), ...extra] = parsed.positionals;
+  const checker = stringOption(parsed, 'checker');
+  const json = booleanOption(parsed, 'json');
+  if (extra.length || stringOption(parsed, 'target') !== 'python' || !checker)
+    throw new Error(
+      'Expected backend types [directory] --target python --checker <absolute-path> [--json].',
+    );
+  const report = await inspectPythonTypes(root, checker);
+  if (json) console.log(JSON.stringify(report, null, 2));
+  else {
+    console.log('Python strict types · Files checked: ' + report.files.length);
+    reportBackendDiagnostics(report.diagnostics);
+  }
+  return report.diagnostics.length ? 1 : 0;
+}
+
 async function runBackendDiscovery(parsed: ParsedArguments) {
   assertKnownOptions(parsed, ['schemas', 'map', 'adopt', 'verify', 'json']);
   const [, root = process.cwd(), ...extra] = parsed.positionals;
@@ -1411,6 +1431,7 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
   }
   switch (command) {
     case 'backend': {
+      if (parsed.positionals[0] === 'types') return runPythonTypes(parsed);
       if (parsed.positionals[0] === 'discover') return runBackendDiscovery(parsed);
       if (parsed.positionals[0] === 'generate') return runBackendGeneration(parsed);
       if (parsed.positionals[0] === 'bindings') return runBackendBindings(parsed);

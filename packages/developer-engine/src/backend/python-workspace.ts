@@ -21,14 +21,18 @@ const excluded = new Set([
   'site-packages',
 ]);
 
-export async function pythonSources(fs: SrijikaProjectFileSystem): Promise<BackendSource[]> {
+export async function pythonSources(
+  fs: SrijikaProjectFileSystem,
+  allowEmpty = false,
+): Promise<BackendSource[]> {
   const files = await fs.walkFiles([''], {
     maximumFiles: 2048,
     ignoredDirectoryNames: excluded,
     allowIgnoredDirectorySymlinks: true,
     acceptFile: (name) => name.endsWith('.py'),
   });
-  if (!files.length) throw new Error('No Python sources. Select a project with .py files.');
+  if (!files.length && !allowEmpty)
+    throw new Error('No Python sources. Select a project with .py files.');
   const inputs: BackendSource[] = [];
   let total = 0;
   for (const { relativePath: path } of files) {
