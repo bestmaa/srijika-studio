@@ -7,7 +7,7 @@ description: Follow source dependencies, custom routes and tests, then check dia
 
 | Stage               | Guidance                                                                                                                                    |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Version             | [Srijika CLI 0.12.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.                |
+| Version             | [Srijika CLI 0.13.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.                |
 | Prerequisites       | Open a project or workspace root. Install matching editor or server builds only if using those tools.                                       |
 | Migration           | Regenerate diagrams after changes. For old clients keep the existing backend impact commands.                                               |
 | Errors and rollback | An unknown selector can mean a rename. Start from the current file and reset paging. Restore the previous diagram with its source revision. |
@@ -64,7 +64,7 @@ project, select a component, hook or shared module by path.
 
 ## Follow an operation through MCP
 
-[Connect the 0.12.0 MCP server](/docs/studio-bridge/#update-a-project-connection)
+[Connect the 0.13.0 MCP server](/docs/studio-bridge/#update-a-project-connection)
 to the workspace root. Ask `srijika_context` for a field, then pass the returned
 graph revision to `srijika_backend_inspect`. Use the owner view for the
 implementation and the tests view for downstream coverage. The selected
@@ -73,7 +73,7 @@ language determines which source files the graph follows.
 The [order walkthrough](/reference/context/#trace-an-order-through-mcp)
 covers TypeScript, Go and Rust, exact request arguments, response sizes and a
 reviewed field change. Choose architecture-only mode to inspect dependencies
-while keeping your own server and routes.
+while keeping your own server and routes. The [Python walkthrough](/reference/backend_python_mcp/) also traces a worker and its test.
 
 ## Check profiles and change context in VS Code
 

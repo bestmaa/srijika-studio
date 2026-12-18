@@ -5,7 +5,7 @@ description: Create an API, set up the first owner, grant roles access by method
 
 ## Choose a backend
 
-TypeScript and Hono remain the default for projects upgrading from 0.11.0. CLI 0.12.0 adds Rust and Go. [Install the packed CLI](/reference/backend_paths/#install-the-candidate) for pre-release testing or [use the exact npm package after publication](/reference/backend_paths/#install-from-npm-after-publication). [Python workspaces](/docs/python/) support WSGI, ASGI and custom hosts. Start with the [installed client walkthrough](/reference/backend_python_paths/) to change hosts without editing business logic.
+TypeScript and Hono remain the default for projects upgrading from 0.11.0. CLI 0.13.0 supports Rust, Go and Python. [Install the packed CLI](/reference/backend_paths/#install-the-candidate) for pre-release testing or [use the exact npm package after publication](/reference/backend_paths/#install-from-npm-after-publication). [Python workspaces](/docs/python/) support WSGI, ASGI and custom hosts. Start with the [installed client walkthrough](/reference/backend_python_paths/) to change hosts without editing business logic.
 
 | Target     | HTTP starter      | Local development | Production API    |
 | ---------- | ----------------- | ----------------- | ----------------- |
@@ -18,7 +18,7 @@ All four can use PostgreSQL. Node.js runs the CLI. Go, Rust and Python can serve
 
 ## Choose where your data lives
 
-This guide uses the default TypeScript and Hono backend. With CLI 0.12.0 you can also [choose Rust, Go, a custom router or architecture checks alone](/reference/backend_selection/).
+This guide uses the default TypeScript and Hono backend. With CLI 0.13.0 you can also [choose Rust, Go, Python, a custom router or architecture checks alone](/reference/backend_selection/).
 
 Rust and Go default to PostgreSQL. To work without a database server, [preview a native SQLite project and transfer it later](/reference/backend_native_sqlite/). PGlite is available with TypeScript.
 
@@ -156,7 +156,7 @@ The command reports an immutable directory containing public artifacts. Copy the
 
 ## Create the first owner
 
-The steps below use the hosted Next.js admin. With CLI 0.12.0, [serve a static admin on the API port](/reference/backend_static_admin/) using TypeScript, Go or Rust. Both options use the same built-in accounts.
+The steps below use the hosted Next.js admin. With CLI 0.13.0, [serve a static admin on the API port](/reference/backend_static_admin/) using TypeScript, Go, Rust or Python. Both options use the same built-in accounts.
 
 Open a second terminal. From the directory containing `shop`, install the workspace dependencies and run the admin.
 
@@ -213,7 +213,7 @@ On a phone, open the menu in the header to navigate or sign out. The theme butto
 
 ### Upgrade a customized admin
 
-Updating the CLI leaves existing workspaces intact. Commit or back up the admin first. Generate a separate reference workspace from a directory outside your project. The command below recreates the 0.11.0 baseline. To compare with 0.12.0, repeat it with `node "$cli"` in place of `npx --yes @srijika/cli@0.11.0` and use a different workspace name.
+Updating the CLI leaves existing workspaces intact. Commit or back up the admin first. Generate a separate reference workspace from a directory outside your project. The command below recreates the 0.11.0 baseline. To compare with 0.13.0, repeat it with `node "$cli"` in place of `npx --yes @srijika/cli@0.11.0` and use a different workspace name.
 
 ```sh
 npx --yes @srijika/cli@0.11.0 backend workspace create admin-reference --database sqlite --apps admin
@@ -223,7 +223,7 @@ If you want to retain an existing token login, add `--auth custom` to the refere
 
 ## Use another HTTP framework
 
-`backend serve` runs Hono. An Express or Fastify app can call that service over HTTP with the exported client. To host the routes in your own server, [write a custom HTTP adapter](/reference/backend_operations/#write-a-custom-http-adapter) with `loadRuntimeBindings` and `startBackendAdapter` from `@srijika/cli/adapter` in 0.12.0. Check its behavior with [the conformance suite](/reference/backend_adapter_tests/).
+`backend serve` runs Hono. An Express or Fastify app can call that service over HTTP with the exported client. To host the routes in your own server, [write a custom HTTP adapter](/reference/backend_operations/#write-a-custom-http-adapter) with `loadRuntimeBindings` and `startBackendAdapter` from `@srijika/cli/adapter` in 0.13.0. Check its behavior with [the conformance suite](/reference/backend_adapter_tests/).
 
 ## Business logic, impact and tools
 

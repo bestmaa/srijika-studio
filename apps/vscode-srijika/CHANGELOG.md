@@ -2,6 +2,12 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## 0.13.0
+
+- Check Python packages, service boundaries and the 28-line limit without installing an HTTP framework.
+- Follow a field or an operation to its Python owner and affected tests in multi-root workspaces.
+- Enable optional Python type diagnostics in trusted folders. Structure checks continue if the selected checker is unavailable.
+
 ## 0.12.0 - 2026-12-17
 
 - Copy a migration handoff for any MCP client and check the selected target for a Srijika server entry. Authentication stays with the client.

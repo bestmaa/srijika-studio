@@ -236,7 +236,7 @@ for each entry. Once published, the pinned npm command works as shown below.
   "mcpServers": {
     "srijika-storefront": {
       "command": "npx",
-      "args": ["-y", "@srijika/mcp-server@0.12.0", "--project", "apps/storefront"],
+      "args": ["-y", "@srijika/mcp-server@0.13.0", "--project", "apps/storefront"],
       "cwd": "."
     }
   }

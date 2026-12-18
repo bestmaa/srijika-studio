@@ -1,6 +1,6 @@
 # Test an adapter before publishing
 
-Use `runAdapterConformance` from `@srijika/cli/adapter-test` to check a host against [adapter contract v1](BACKEND_ADAPTERS.md). This entry point requires [CLI 0.12.0](BACKEND_PATHS.md#install-the-candidate).
+Use `runAdapterConformance` from `@srijika/cli/adapter-test` to check a host against [adapter contract v1](BACKEND_ADAPTERS.md). This entry point requires [CLI 0.13.0](BACKEND_PATHS.md#install-the-candidate).
 
 Each run uses a disposable SQLite database and synthetic requests. The runner manages setup and shutdown. Use a fresh adapter per run. Give any external providers isolated test storage, queues and gateway endpoints. The SQLite fixture cannot isolate services you supply.
 

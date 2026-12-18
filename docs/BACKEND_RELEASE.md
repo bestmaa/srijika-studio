@@ -1,6 +1,8 @@
-# Release a backend across three targets
+# Release a backend across four targets
 
-The 0.12.0 release plan keeps TypeScript and Hono as the default. It adds Go and Rust starters, adapter exports for independent servers, a static admin and a shared impact graph. Existing TypeScript projects can keep their source, client and database. Rehearse the [upgrade from 0.11.0](BACKEND_UPGRADE.md) before changing the server or the schema.
+The 0.13.0 release plan keeps TypeScript and Hono as the default. It adds Python workspaces to the TypeScript, Go and Rust options. Use a direct worker, a standalone WSGI host, ASGI or an optional FastAPI mount. A custom adapter can connect another library to the same dispatcher. Existing TypeScript projects can keep their source, client and database. Rehearse the [upgrade from 0.11.0 or 0.12.0](BACKEND_UPGRADE.md) before changing the server or the schema.
+
+Use the [Python guide](BACKEND_PYTHON_PATHS.md) to choose the host and dependencies. The [Python trial](BACKEND_PYTHON_RESTAURANT.md) covers interruption and rollback. The [measurements](BACKEND_PYTHON_BENCHMARKS.md) describe the benchmark setup and its limits.
 
 A candidate becomes a verified distribution only after the public checks below pass. See the [backend guide](BACKEND_PATHS.md) for choosing a target, [measurements](BACKEND_BENCHMARKS.md) for the reference workload and [restaurant exercise](BACKEND_RESTAURANT.md) for switching a live session between hosts.
 
@@ -13,10 +15,11 @@ A candidate becomes a verified distribution only after the public checks below p
 | TypeScript server                                   | Hono on Node.js, embedded SQLite or PGlite, or PostgreSQL | The independent adapter suite reports optional capabilities separately.                                                                                   |
 | Rust server                                         | Rust 1.97.1, Axum and Tokio starter                       | Build on Linux with the pinned toolchain. Ship the executable, required libraries, trust store and service configuration.                                 |
 | Go server                                           | Go 1.25 or later, tested locally with 1.26.8              | The default starter uses net/http. SQLite builds require CGO and a C compiler. The PostgreSQL image uses a standalone binary.                             |
+| Python server                                       | Python 3.11+, SQLite 3.37+ or PostgreSQL                  | For the Linux release checks use Python with venv and pip, Uvicorn 0.58.0, FastAPI 0.168.1, Psycopg 3.3.10 with binary wheels and psycopg_pool 3.3.4.     |
 | Storage and containers                              | PostgreSQL 18, Docker on Linux                            | The exercises use temporary databases, Linux host networking and read-only containers. Install PostgreSQL server tools, OpenSSL headers and a C compiler. |
 | Editor                                              | Matching VSIX, VS Code 1.100.0 on Linux x86-64            | The isolated extension host uses Xvfb, xauth and a D-Bus session. Windows path checks run separately.                                                     |
 
-Native API processes do not require Node.js. Source generation, the editor, the CLI, MCP and separate server-rendered dashboards have their own dependencies. The image checks cover the two PostgreSQL Orders examples. Build and verify your own application on its deployment platform. These checks make no claim about other architectures or a production traffic target. A custom action needs an implementation in the chosen language. Python workspace creation is outside this release.
+Native API processes do not require Node.js. Source generation, the editor, the CLI, MCP and separate server-rendered dashboards have their own dependencies. The image checks cover the two PostgreSQL Orders examples. Build and verify your own application on its deployment platform. These checks make no claim about other architectures or a production traffic target. A custom action needs an implementation in the chosen language. Python is optional for users of the other targets. The standard library is sufficient for a direct Python worker or the SQLite WSGI example. ASGI needs a server. PostgreSQL needs a driver and connection pool. Custom routes that bypass the dispatcher must implement their own checks.
 
 ## Prepare and test the candidate
 
@@ -28,6 +31,7 @@ pnpm exec playwright install --with-deps chromium
 export RUSTUP_TOOLCHAIN="$(rustup show active-toolchain | cut -d' ' -f1)"
 export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
 export SRIJIKA_TEST_GO=1 SRIJIKA_TEST_RUST=1
+export SRIJIKA_RELEASE_PYTHON="$(command -v python3)"
 version=$(node -p "require('./packages/cli/package.json').version")
 export RELEASE_TAG="v$version"
 pnpm release:build
@@ -35,6 +39,7 @@ pnpm release:verify
 pnpm release:pack
 export SRIJIKA_RELEASE_SHA256="$(sha256sum release-bundles/npm/artifacts.json | cut -d' ' -f1)"
 pnpm --filter @srijika/portal build
+pnpm release:guides candidate
 pnpm --filter srijika-language-support build
 pnpm --filter srijika-language-support test
 pnpm test:orders-compat
@@ -47,7 +52,8 @@ pnpm release:editor candidate "$out" "$version"
 Keep the original manifest digest in the release record. Recomputing the expected value after changing an archive defeats the comparison. The npm release workflow passes the original digest between jobs. Its regression step also runs the migration, permission, graph and restaurant schema suites with PostgreSQL enabled.
 
 - **Packages.** The manifest records SHA-256 and npm SHA-512 integrity for each tarball. A fresh installation uses all four archives with install scripts disabled. It checks the launchers, the mobile scaffold, MCP ownership for each target and a third-party adapter.
-- **Services.** The consumer runs architecture checks, the default Hono setup, managed and hybrid Go and Rust, the 0.11.0 upgrade and rollback, the guide examples, three browser sessions and the restaurant workflow. Verify the last reconciliation reports seven payments, 17,500 cents and ten portions.
+- **Services.** The consumer runs architecture checks, the default Hono setup, managed and hybrid Go and Rust, upgrades and rollbacks from 0.11.0 and 0.12.0, the guide examples, three browser sessions and the restaurant workflow. Verify the last reconciliation reports seven payments, 17,500 cents and ten portions.
+- **Python.** Use an absolute interpreter path for `SRIJIKA_RELEASE_PYTHON` or let the check use `python3`. Both candidate and published checks require Python. The test installs wheels in temporary environments. Verify the plain profile without FastAPI, a third-party adapter, a worker and one client reading the same record across WSGI, ASGI and FastAPI. The separate PostgreSQL trial must pass after a checkout interruption and a return to the previous host. Expect four receipts, 10,000 cents and 16 portions. A missing or skipped trial fails verification.
 - **Images.** Each image uses generated code checked against the installed CLI. Check the executable, certificates, non-root user, read-only filesystem, role denials, private fields, readiness failure and recovery. A skipped container case fails this gate.
 - **Editor.** The editor check packages a VSIX, records the archive checksum and hashes the installed files. An isolated host verifies activation, line limits, repairs and import diagnostics. Keep the archive, checksum and candidate report together. Use a fresh output directory for another attempt. On hosted Linux runners the workflow verifies the official VS Code 1.100.0 Debian package, extracts it under a temporary directory in `/opt` and checks its bundled sandbox permissions. It does not run package installation scripts or change system policy. For a local editor with the same version, set `SRIJIKA_VSCODE_DIR` to the directory containing `bin/code` and `code`.
 
@@ -73,10 +79,10 @@ pnpm release:guides
 pnpm release:consumer published
 ```
 
-The guide check compares the homepage release link and twelve live articles with the local build. The consumer requires the exact version under each npm latest tag, verifies the downloaded bytes, installs them into a new directory and repeats the service exercises. A stale mirror or a partial deployment fails the check. Recheck propagation before deciding whether to publish a fix.
+The guide check compares the homepage release link and 34 live articles with the local build. The consumer requires the exact version under each npm latest tag, verifies the downloaded bytes, installs them into a new directory and repeats the service exercises. A stale mirror or a partial deployment fails the check. Recheck propagation before deciding whether to publish a fix.
 
 ## Roll back safely
 
-Stop expanding traffic on any mismatch. Drain writers, preserve the failing logs and restore the previous application, static files, service configuration and client together. Check migration history before routing traffic back. For a runtime-only swap, the schema and migration checksums must remain unchanged. Follow the [Go return path](BACKEND_GO_ROLLOUT.md) or the [Rust recovery steps](BACKEND_RUST_ROLLOUT.md). If a schema change is incompatible, keep writes stopped and use the reviewed database recovery plan.
+Stop expanding traffic on any mismatch. Drain writers, preserve the failing logs and restore the previous application, static files, service configuration and client together. Check migration history before routing traffic back. For a runtime-only swap, the schema and migration checksums must remain unchanged. Follow the [Go return path](BACKEND_GO_ROLLOUT.md) or the [Rust recovery steps](BACKEND_RUST_ROLLOUT.md). For [Python](BACKEND_PYTHON_RESTAURANT.md), restore the previous upstream and interpreter environment together. Repeat the saved client request with both an active session and a denied role. If a schema change is incompatible, keep writes stopped and use the reviewed database recovery plan.
 
 Pin consumers to the previous exact npm versions and restore the previous portal build. Install the archived VSIX in an isolated profile first. Recheck login, denial of a forbidden operation, data totals and the saved client. Published versions are immutable. Use a new coordinated patch for a correction. Avoid overwriting a different archive or retrying the publish job to fix a website deployment.

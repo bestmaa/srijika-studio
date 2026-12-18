@@ -12,12 +12,12 @@ supports these operations.
 
 | What you use                      | What to update                                                                                                                                  |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Terminal or VS Code               | Update the CLI and Srijika Language Support for the [0.12.0 workflow](/docs/code-first-plan/#choose-your-version). No bridge setup is needed.   |
+| Terminal or VS Code               | Update the CLI and Srijika Language Support for the [0.13.0 workflow](/docs/code-first-plan/#choose-your-version). No bridge setup is needed.   |
 | Project tools in an MCP client    | Update `@srijika/mcp-server` in the client configuration. Keep the project root and any custom settings.                                        |
 | A live Studio document or preview | Match the desktop build, MCP server and any bundled plugin launcher. Use an explicit path when the two sides expect different descriptor names. |
 
-The 0.11.0 tools can keep using their matching desktop build. The 0.12.0 MCP
-server and the corresponding Studio source build use `studio-bridge-v1.json`.
+The 0.11.0 tools can keep using their matching desktop build. MCP versions 0.12.0
+and 0.13.0 and their matching Studio source builds use `studio-bridge-v1.json`.
 Updating an npm package or editor extension leaves a separately installed
 desktop application and bundled plugin unchanged.
 
@@ -29,8 +29,8 @@ desktop application and bundled plugin unchanged.
    `pnpm --filter @srijika/mcp-server build`. Set the program to `node` and pass
    the absolute path to `packages/mcp-server/dist/cli.mjs` followed by
    `--project` and the absolute project path as separate arguments.
-   Once 0.12.0 is available on npm, you can instead run `npx` with
-   `-y`, `@srijika/mcp-server@0.12.0`, `--project` and that project path
+   Once 0.13.0 is available on npm, you can instead run `npx` with
+   `-y`, `@srijika/mcp-server@0.13.0`, `--project` and that project path
    as separate arguments. If your client launches a bundled server, update the plugin
    through that client instead. Keep the host's required filenames and keys.
 3. Restart the configured server. In the client, call `srijika_get_code_project`

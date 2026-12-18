@@ -5,6 +5,12 @@ import { chromium } from '@playwright/test';
 
 const host = 'https://srijika.com';
 const output = resolve('apps/portal/dist');
+const [mode, ...extra] = process.argv.slice(2);
+assert(
+  (mode === undefined || mode === 'candidate') && !extra.length,
+  'Expected candidate or no arguments',
+);
+const localOnly = mode === 'candidate';
 const pages = [
   '/docs/backend/',
   '/docs/code-first-plan/',
@@ -18,6 +24,28 @@ const pages = [
   '/reference/backend_framework_choice/',
   '/reference/backend_restaurant/',
   '/reference/backend_benchmarks/',
+  '/docs/python/',
+  '/reference/backend_python_adapters/',
+  '/reference/backend_python_architecture/',
+  '/reference/backend_python_asgi/',
+  '/reference/backend_python_benchmarks/',
+  '/reference/backend_python_declarations/',
+  '/reference/backend_python_editor/',
+  '/reference/backend_python_gateways/',
+  '/reference/backend_python_identity/',
+  '/reference/backend_python_impact/',
+  '/reference/backend_python_mcp/',
+  '/reference/backend_python_modules/',
+  '/reference/backend_python_operations/',
+  '/reference/backend_python_paths/',
+  '/reference/backend_python_postgres/',
+  '/reference/backend_python_restaurant/',
+  '/reference/backend_python_roles/',
+  '/reference/backend_python_service/',
+  '/reference/backend_python_sqlite/',
+  '/reference/backend_python_types/',
+  '/reference/backend_python_workspace/',
+  '/reference/backend_python_wsgi/',
 ];
 const { version } = JSON.parse(await readFile('packages/cli/package.json', 'utf8')) as {
   version: string;
@@ -31,35 +59,41 @@ async function published(path: string) {
   return response.text();
 }
 
-const home = await published('/');
-assert(home.includes(release), 'The homepage does not link to the expected release ' + release);
+async function load(path: string) {
+  const local = readFile(join(output, path, 'index.html'), 'utf8');
+  if (localOnly) return [await local] as const;
+  return Promise.all([local, published(path)]);
+}
+
+for (const home of await load('/')) {
+  assert(home.includes(release), 'The homepage does not link to the expected release ' + release);
+}
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ javaScriptEnabled: false });
   await page.route('**/*', (r) => r.abort());
   for (const path of pages) {
-    const [local, live] = await Promise.all([
-      readFile(join(output, path, 'index.html'), 'utf8'),
-      published(path),
-    ]);
+    const [local, live] = await load(path);
     const matches = await page.evaluate(
       ([a, b]) => {
         function article(html: string) {
           const doc = new DOMParser().parseFromString(html, 'text/html');
           const body = doc.querySelector('.sl-markdown-content');
-          if (!body || !body.querySelector('h2')) throw Error('Missing guide article');
+          const heading = doc.querySelector('h1')?.textContent?.trim();
+          if (!heading || !body?.querySelector('h2')) throw Error('Missing guide article');
           const links = Array.from(body.querySelectorAll('a[href]'), (item) =>
             item.getAttribute('href'),
           );
           const text = body.textContent?.replace(/\s+/gu, ' ').trim();
-          return JSON.stringify({ heading: doc.querySelector('h1')?.textContent, text, links });
+          return JSON.stringify({ heading, text, links });
         }
-        return article(a) === article(b);
+        const expected = article(a);
+        return b === undefined || expected === article(b);
       },
       [local, live] as const,
     );
     assert(matches, 'Published guide differs from the release build at ' + path);
-    console.log('Verified', host + path);
+    console.log('Verified', localOnly ? path : host + path);
   }
 } finally {
   await browser.close();

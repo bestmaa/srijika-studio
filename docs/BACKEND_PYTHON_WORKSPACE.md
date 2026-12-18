@@ -1,6 +1,6 @@
 # Choose Python for a new or existing API
 
-Use a [source build](DEVELOPMENT.md) that lists Python in `srijika backend workspace options`. TypeScript and Hono remain the defaults. Python 3.11 or newer runs the API. Node.js is needed for the CLI and optional Next.js apps. Nothing installs Python packages during project creation.
+Use [CLI 0.13.0](BACKEND_PATHS.md#install-the-candidate) or a [source build](DEVELOPMENT.md) that lists Python in `srijika backend workspace options`. TypeScript and Hono remain the defaults. Python 3.11 or newer runs the API. Node.js is needed for the CLI and optional Next.js apps. Nothing installs Python packages during project creation.
 
 ## Choose the smallest profile
 
