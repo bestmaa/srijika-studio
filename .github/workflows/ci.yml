@@ -340,10 +340,15 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Verify formatting, types, and platform-neutral units
-        run: pnpm format:check && pnpm typecheck && pnpm test
+        run: pnpm format:check && pnpm typecheck && pnpm test --maxWorkers=1
 
       - name: Verify project, CLI, and VS Code contracts
-        run: pnpm --filter @srijika/project-scaffold test && pnpm --filter @srijika/cli test && pnpm --filter @srijika/native test && pnpm --filter srijika-language-support test && pnpm --filter srijika-language-support build
+        run: >-
+          pnpm --filter @srijika/project-scaffold test --maxWorkers=1 &&
+          pnpm --filter @srijika/cli test --maxWorkers=2 &&
+          pnpm --filter @srijika/native test &&
+          pnpm --filter srijika-language-support test &&
+          pnpm --filter srijika-language-support build
 
       - name: Verify Windows MCP transport
         run: pnpm release:build && pnpm test:mcp:windows

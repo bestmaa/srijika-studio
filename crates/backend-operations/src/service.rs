@@ -17,7 +17,7 @@ impl<D: Database, B: Bindings> Service<D, B> {
         })
     }
     pub async fn dispatch(&self, request: Request) -> Reply {
-        self.run(request).await.unwrap_or_else(Into::into)
+        self.run(request.for_api()).await.unwrap_or_else(Into::into)
     }
     async fn run(&self, request: Request) -> Result<Reply> {
         let actor = self.authenticate(&request).await?;
