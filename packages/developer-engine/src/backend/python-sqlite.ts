@@ -19,6 +19,7 @@ from types import MappingProxyType
 from ._sqlite_path import exclusive, selection
 from ._sqlite_rows import Table
 from ._sqlite_schema import verify
+from ._identity_db import Transaction, transaction as managed
 from .runtime import Failure, Repository, Route, Rows
 
 
@@ -40,14 +41,29 @@ class _Local:
 
     @contextmanager
     def transaction_for(self, resource: str, *, write: bool) -> Generator[Rows, None, None]:
-        with self._lock:
-            db = self._connection
-            if self._closed or db.in_transaction or resource not in self._routes:
-                raise Failure(500)
+        if resource not in self._routes:
+            raise Failure(500)
+        with self._atomic(write) as db:
             rows = Table(db, self._routes[resource], write)
             try:
-                db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
                 yield rows
+            finally:
+                rows.finish()
+
+    @contextmanager
+    def identity_transaction(self) -> Generator[Transaction, None, None]:
+        with self._atomic(True) as db, managed(db) as tx:
+            yield tx
+
+    @contextmanager
+    def _atomic(self, write: bool) -> Generator[sqlite3.Connection, None, None]:
+        with self._lock:
+            db = self._connection
+            if self._closed or db.in_transaction:
+                raise Failure(500)
+            try:
+                db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+                yield db
                 db.commit()
             except sqlite3.IntegrityError:
                 raise Failure(409) from None
@@ -57,7 +73,6 @@ class _Local:
                     raise Failure(503) from None
                 raise Failure(500) from None
             finally:
-                rows.finish()
                 if db.in_transaction:
                     db.rollback()
 

@@ -8,6 +8,7 @@ import { pythonAsgiFiles } from './python-asgi.js';
 import { pythonWsgi } from './python-wsgi.js';
 import { pythonPostgresFiles } from './python-postgres.js';
 import { pythonSqliteFiles } from './python-sqlite.js';
+import { pythonIdentityFiles } from './python-identity.js';
 import { pythonRuntimeFiles } from './python-runtime.js';
 
 const metadata = `[build-system]
@@ -66,6 +67,7 @@ export const pythonGenerator: BackendGenerator = {
       'wsgi.py': pythonWsgi,
       ...pythonPostgresFiles,
       ...pythonSqliteFiles,
+      ...pythonIdentityFiles,
       '__init__.py': init(digest ?? hash(encode(openApi(publicContract(ir))))),
       'contracts.py': pythonContracts(ir),
       'model.py': pythonModel(ir),

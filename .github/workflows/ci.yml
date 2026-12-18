@@ -94,9 +94,10 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/python-storage"
           export SRIJIKA_TEST_PYTHON="$RUNNER_TEMP/python-storage/bin/python"
+          export SRIJIKA_TEST_PYTHON_BROWSER=1
           "$SRIJIKA_TEST_PYTHON" -m pip install --only-binary=:all: 'psycopg[binary]==3.3.10' psycopg_pool==3.3.4
           export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
-          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts --maxWorkers=1 test/backend-python-postgres.test.ts test/backend-python-constraints.test.ts test/backend-python-sqlite.test.ts
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts --maxWorkers=1 test/backend-python-postgres.test.ts test/backend-python-constraints.test.ts test/backend-python-sqlite.test.ts test/backend-python-identity.test.ts
 
       - name: Verify package contracts
         env:
