@@ -8,21 +8,22 @@ Start with the code you want to keep. An existing service can adopt the structur
 
 **0.12.0 candidate.** This version adds target selection, custom HTTP hosts, standalone adapter exports and static admin builds. Use matching 0.12.0 builds of the CLI, MCP server and VS Code extension for native diagnostics, impact and reviewed edits. [Pack the checkout](#install-the-candidate) for pre-release testing or [install the exact version from npm after publication](#install-from-npm-after-publication).
 
-**Planned.** Python workspace generation and native deployment support for additional languages are outside this candidate. Inspecting a binding declaration does not imply a runnable target. The current target names are `typescript`, `rust` and `go`.
+**Python.** Choose a package that lists Python in `backend workspace options`. Follow the [Python quickstarts](BACKEND_PYTHON_PATHS.md) for plain packages, a custom host, ASGI, WSGI, optional FastAPI or a separate worker. Use the matching CLI, VS Code extension and MCP server.
 
 ## Capability matrix
 
-| Target     | Default HTTP host | Custom path                                                          | Data in managed and hybrid modes | Required on the API host                           |
-| ---------- | ----------------- | -------------------------------------------------------------------- | -------------------------------- | -------------------------------------------------- |
-| TypeScript | Hono on Node.js   | Node HTTP starter or [your own adapter](BACKEND_FRAMEWORK_CHOICE.md) | PGlite, SQLite, PostgreSQL       | Node.js, matching CLI and application dependencies |
-| Rust       | Axum with Tokio   | Editable router function, supply its listener                        | PostgreSQL, SQLite               | Compiled executable and its platform libraries     |
-| Go         | `net/http`        | Editable router registration                                         | PostgreSQL, SQLite               | Compiled executable and any linked libraries       |
+| Target     | Default HTTP host | Custom path                                                          | Data in managed and hybrid modes | Required on the API host                                   |
+| ---------- | ----------------- | -------------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------- |
+| TypeScript | Hono on Node.js   | Node HTTP starter or [your own adapter](BACKEND_FRAMEWORK_CHOICE.md) | PGlite, SQLite, PostgreSQL       | Node.js, matching CLI and application dependencies         |
+| Rust       | Axum with Tokio   | Editable router function, supply its listener                        | PostgreSQL, SQLite               | Compiled executable and its platform libraries             |
+| Go         | `net/http`        | Editable router registration                                         | PostgreSQL, SQLite               | Compiled executable and any linked libraries               |
+| Python     | ASGI with Uvicorn | WSGI, optional FastAPI or [custom host](BACKEND_PYTHON_ADAPTERS.md)  | SQLite, PostgreSQL               | Python 3.11+ and the selected host and driver dependencies |
 
-All three starters support the first owner, URL grants and a [static admin](BACKEND_STATIC_ADMIN.md). The custom TypeScript host also supports built-in accounts and the hosted admin. Custom Go supports non-admin dashboards. The custom Rust router supplies no HTTP listener. Select `--adapter none` for direct dispatch without an HTTP service. See [supported combinations](BACKEND_SELECTION.md) for the full matrix and configuration replay.
+All four HTTP starters support the first owner, URL grants and a [static admin](BACKEND_STATIC_ADMIN.md). The custom TypeScript host also supports built-in accounts and the hosted admin. Custom Go supports non-admin dashboards. The custom Rust router supplies no HTTP listener. Select `--adapter none` for direct dispatch without an HTTP service. See [supported combinations](BACKEND_SELECTION.md) for the full matrix and configuration replay.
 
 Use Node.js to run the CLI, generate code, apply migrations and build static admin assets. Building the CLI from source also requires pnpm. Compile native servers with Go or Rust. The [SQLite builds](BACKEND_NATIVE_SQLITE.md) also need a C compiler.
 
-A deployed Go or Rust API can serve the four static admin files without Node.js. Supply the executable, linked libraries, database configuration, approved migration history and storage. The TypeScript API and a separately hosted Next.js dashboard each need a Node.js runtime.
+A deployed Go, Rust or Python API can serve the four static admin files without Node.js. Supply the executable, linked libraries, database configuration, approved migration history and storage. The TypeScript API and a separately hosted Next.js dashboard each need a Node.js runtime.
 
 ## Install the candidate
 
@@ -42,7 +43,7 @@ node "$cli" --version
 node "$cli" backend workspace options --json
 ```
 
-Expect `0.12.0` and 21 supported profiles, seven per language. The examples use the installed CLI and type packages from the parent folder. If installing workspace dependencies separately, pin the same candidate archive for the workspace CLI. Keep the scratch project private. It can contain local setup codes, sessions and SQLite files.
+Expect 34 profiles on a Python-enabled build. TypeScript, Rust and Go have seven each. Python adds 13. The examples use the installed CLI and type packages from the parent folder. If installing workspace dependencies separately, pin the same candidate archive for the workspace CLI. Keep the scratch project private. It can contain local setup codes, sessions and SQLite files.
 
 ### Install from npm after publication
 
@@ -59,7 +60,7 @@ node "$cli" --version
 node "$cli" backend workspace options --json
 ```
 
-Check for `0.12.0` and the same 21 profiles before creating a project. Keep `cli` and `work` in this shell. If you already have the CLI installed in a project, `./node_modules/.bin/srijika backend workspace options` lists the choices for that installation.
+Confirm the installed version before creating a project. If the registry package lists only 21 profiles, use the source build above for Python. Keep `cli` and `work` in this shell. If you already have the CLI installed in a project, `./node_modules/.bin/srijika backend workspace options` lists the choices for that installation.
 
 ## Architecture-only quickstart
 
@@ -127,10 +128,10 @@ Read the shared Orders declaration and locate `orders.cancel` in `srijika.bindin
 - **No database server yet.** Start with SQLite on any starter. TypeScript also offers embedded PGlite. Stop writers, back up the local database and review the [transfer to PostgreSQL](BACKEND_DATABASE_SETUP.md). Follow the [native SQLite limits](BACKEND_NATIVE_SQLITE.md) for native applications.
 - **New PostgreSQL database.** Provision a database and roles, use `--database postgres` and review the migration SQL. Keep the privileged migration URL separate from the API login. Verify [the shared migration history](BACKEND_POSTGRES.md) with the restricted account.
 - **Existing PostgreSQL database.** Restore a staging copy first. [Discover and review the mapping](BACKEND_DISCOVERY.md) using read-only access. Your existing service keeps ownership of those tables. Adoption alone creates no routes, grants or migrations.
-- **Changing hosts.** Pin the current API and client, compare the candidate public contract and check migration history. A runtime-only switch should require no SQL. Drain writes, switch the upstream and reconcile the same requests and sessions. If validation fails, point back to the previous executable with its matching configuration. See the [Rust rollout](BACKEND_RUST_ROLLOUT.md) and [Go return path](BACKEND_GO_ROLLOUT.md). Schema changes need their own recovery plan.
+- **Changing hosts.** Pin the current API and client, compare the candidate public contract and check migration history. A runtime-only switch should require no SQL. Drain writes, switch the upstream and reconcile the same requests and sessions. If validation fails, point back to the previous executable with its matching configuration. See the [Rust rollout](BACKEND_RUST_ROLLOUT.md) and [Go return path](BACKEND_GO_ROLLOUT.md). For Python, [rehearse the return to Hono](BACKEND_PYTHON_RESTAURANT.md). Schema changes need their own recovery plan.
 
 Use [measured API and worker performance](BACKEND_BENCHMARKS.md) to identify the workload that matters. The [restaurant pilot](BACKEND_RESTAURANT.md) checks an open ticket, concurrent updates, role grants and stock across all three hosts. Both exercises document their limits.
 
 ## Verify the examples
 
-From the repository root run `pnpm test:backend-guides` with the native toolchains installed and npm registry access. The test builds and installs a fresh tarball, reports its digest, checks the profile matrix, exercises a third-party router and verifies the managed and native examples. It also checks the 0.11.0 upgrade with preserved data, source, migration history and existing clients. It creates its own temporary directories, independent of the manual walkthrough.
+From the repository root run `pnpm test:backend-guides` with the native toolchains installed and npm registry access. The test builds and installs a fresh tarball, reports its digest, checks the profile matrix, exercises a third-party router and verifies the managed and native examples. It also checks the 0.11.0 upgrade with preserved data, source, migration history and existing clients. It creates its own temporary directories, independent of the manual walkthrough. To include the optional HTTP environments, follow [Verify the installed Python examples](BACKEND_PYTHON_PATHS.md#verify-the-installed-examples).

@@ -33,6 +33,8 @@ Use `srijika add --list --json` to check the version, dependencies and each targ
 | `reporting`     | 1       | `roles`    | Routes and page | Total sales for a department and currency | —                    |
 | `inventory`     | 1       | `roles`    | Routes          | Read balances and record signed movements | —                    |
 
+[Python modules](/reference/backend_python_modules/) use the same built-in accounts. Five modules install private operations. File uploads and notifications require providers. No module adds Python UI or public business routes automatically.
+
 In managed and hybrid Go or Rust workspaces, use `--auth builtin --apps admin`. New operations are private until you connect them to an authenticated handler. Native installs preserve the shared resource declarations and use the selected server language. Omit `--ui`.
 
 ```sh

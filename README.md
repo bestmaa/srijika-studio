@@ -11,16 +11,18 @@ Use matching 0.12.0 builds of the CLI, VS Code extension and MCP server for nati
 
 ## Choose a backend
 
-TypeScript and Hono remain the default. The [0.12.0 walkthrough](docs/BACKEND_PATHS.md) covers Go and Rust starters, custom hosts and a static admin. Python workspaces are planned.
+TypeScript and Hono remain the default. The [0.12.0 walkthrough](docs/BACKEND_PATHS.md) covers Go and Rust starters, custom hosts and a static admin. For Python 3.11+, [check an existing package, run a worker or switch HTTP hosts](docs/BACKEND_PYTHON_PATHS.md). FastAPI is optional.
 
 [Install a local package](docs/BACKEND_PATHS.md#install-the-candidate) before publication. Once 0.12.0 is on npm, try `npx --yes @srijika/cli@0.12.0 backend workspace options`. Node.js runs the CLI and the TypeScript server. Compiled Go and Rust servers can serve the static admin without Node.js.
 
-| Target     | Starter         | Other host options                          | Managed storage            |
-| ---------- | --------------- | ------------------------------------------- | -------------------------- |
-| TypeScript | Hono            | Node HTTP, custom adapter or direct calls   | PostgreSQL, PGlite, SQLite |
-| Rust       | Axum with Tokio | Custom router function or direct calls      | PostgreSQL, SQLite         |
-| Go         | `net/http`      | Editable route registration or direct calls | PostgreSQL, SQLite         |
+| Target     | Starter           | Other host options                            | Managed storage            |
+| ---------- | ----------------- | --------------------------------------------- | -------------------------- |
+| TypeScript | Hono              | Node HTTP, custom adapter or direct calls     | PostgreSQL, PGlite, SQLite |
+| Rust       | Axum with Tokio   | Custom router function or direct calls        | PostgreSQL, SQLite         |
+| Go         | `net/http`        | Editable route registration or direct calls   | PostgreSQL, SQLite         |
+| Python     | ASGI with Uvicorn | WSGI, FastAPI, custom adapter or direct calls | PostgreSQL, SQLite         |
 
+- [Python](https://srijika.com/docs/python/) supports static checks with any library. Managed validation and permissions require a compatible [service and adapter](docs/BACKEND_PYTHON_ADAPTERS.md). Use `srijika backend check ./service --target python --architecture-only` to begin without installing a server.
 - [Architecture-only](docs/BACKEND_PATHS.md#architecture-only-quickstart) checks ownership and the 28-line limit while you keep your library.
 - [Managed](docs/BACKEND_PATHS.md#managed-quickstart) generates operations, validates input and exports a typed client. Add a first-owner admin or run headless.
 - [Hybrid](docs/BACKEND_PATHS.md#hybrid-quickstart) combines generated operations with an editable action. The [native guide](docs/BACKEND_NATIVE_QUICKSTART.md) shows how to port it.

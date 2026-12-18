@@ -1,6 +1,6 @@
 # Serve a static admin with your API
 
-Run Srijika Studio on the API port with TypeScript, Go or Rust. A Go or Rust deployment can serve the admin without a JavaScript server. The browser runs the interface and the API checks each session, permission and operation.
+Run Srijika Studio on the API port with TypeScript, Go, Rust or [Python](BACKEND_PYTHON_WORKSPACE.md#open-the-optional-admin). A Go, Rust or Python deployment can serve the admin without a JavaScript server. The browser runs the interface and the API checks each session, permission and operation.
 
 | Hosting choice                             | What to run                                                                                             |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
