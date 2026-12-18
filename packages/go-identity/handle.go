@@ -12,6 +12,9 @@ func (l *Local) Handle(ctx context.Context, req operations.Request) (result Outc
 			result = failed(internal())
 		}
 	}()
+	if err := req.NormalizeHeaders(); err != nil {
+		return reject(400, "Invalid request.")
+	}
 	path, _, _ := strings.Cut(req.Path, "?")
 	action, ok := strings.CutPrefix(path, "/api/_modules/")
 	setup := action == "auth/bootstrap" || action == "auth/status"
