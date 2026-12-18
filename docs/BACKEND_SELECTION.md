@@ -1,6 +1,6 @@
 # Choose a backend during setup
 
-Start with TypeScript and Hono, select a native server or keep your existing libraries. The selection flags require [CLI 0.12.0](BACKEND_PATHS.md#install-the-candidate). The commands below use a [source checkout](DEVELOPMENT.md). With the installed package, run `node "$cli" backend workspace options` in the installation shell to see the same choices.
+Start with TypeScript and Hono, select a native server or keep your existing libraries. The selection flags require [CLI 0.13.0](BACKEND_PATHS.md#install-the-candidate). The commands below use a [source checkout](DEVELOPMENT.md). With the installed package, run `node "$cli" backend workspace options` in the installation shell to see the same choices.
 
 ## See available choices
 
@@ -40,7 +40,7 @@ Use this table for `managed` and `hybrid`. Omitting `--adapter` selects `starter
 | `go`         | `net/http`          | Editable `net/http` registration in `apps/api/cmd/orders/router.go` | `--direct`                            | `postgres` or `sqlite`           |
 | `python`     | ASGI via Uvicorn    | In-process host in `apps/api/src/worker.py`                         | Direct Python worker                  | `sqlite` or `postgres`           |
 
-The current source build also supports [Python setup](BACKEND_PYTHON_WORKSPACE.md), including explicit `asgi`, `wsgi` and `fastapi` adapters. These HTTP choices can serve the static admin or independent dashboards. Rust and Go default to PostgreSQL. Choose [SQLite for local development](BACKEND_NATIVE_SQLITE.md) to start without a server and transfer the data later. Add `--dry-run` to `backend workspace create` to review the selected driver and proposed migration before creating a managed or hybrid workspace. Native workspaces include generated code and local support packages. The compiled API runs without Node.js. The CLI and Next.js apps still use Node.js.
+CLI 0.13.0 also supports [Python setup](BACKEND_PYTHON_WORKSPACE.md), including explicit `asgi`, `wsgi` and `fastapi` adapters. These HTTP choices can serve the static admin or independent dashboards. Rust and Go default to PostgreSQL. Choose [SQLite for local development](BACKEND_NATIVE_SQLITE.md) to start without a server and transfer the data later. Add `--dry-run` to `backend workspace create` to review the selected driver and proposed migration before creating a managed or hybrid workspace. Native workspaces include generated code and local support packages. The compiled API runs without Node.js. The CLI and Next.js apps still use Node.js.
 
 - **API only**. Omit `--apps` or use `--apps none`. The default `--auth custom` gives you an editable credential provider. Use the [public contract](BACKEND_PUBLIC_API.md) to connect a separate frontend.
 - **First owner**. Include `admin` in `--apps` to select `--auth builtin` by default. Use any starter or the custom TypeScript host. Native admin requires built-in accounts. TypeScript also allows `--apps admin --auth custom` for its [custom login example](BACKEND_ADMIN.md#choose-the-authentication-model).

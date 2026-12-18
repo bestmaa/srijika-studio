@@ -32,6 +32,7 @@ const releasePackages = [
       'dist/starter-typescript.json',
       'dist/starter-rust.json',
       'dist/starter-go.json',
+      'dist/starter-python.json',
       'dist/cache.d.ts',
       'dist/cache.mjs',
       'dist/queue.d.ts',

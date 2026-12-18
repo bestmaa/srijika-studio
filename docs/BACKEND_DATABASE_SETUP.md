@@ -29,7 +29,7 @@ Resource types map to SQLite STRICT tables. The service converts booleans and ti
 
 ## Start directly on PostgreSQL
 
-With CLI 0.12.0, see [shared PostgreSQL migrations](BACKEND_POSTGRES.md) before deploying an existing project or changing targets. The 0.11.0 baseline supports the new database commands below. Use [0.12.0](BACKEND_PATHS.md#install-the-candidate) for `migrate verify`, `--target` and `--review`.
+With CLI 0.13.0, see [shared PostgreSQL migrations](BACKEND_POSTGRES.md) before deploying an existing project or changing targets. The 0.11.0 baseline supports the new database commands below. Use [0.13.0](BACKEND_PATHS.md#install-the-candidate) for `migrate verify`, `--target` and `--review`.
 
 Create a database in your hosting dashboard and copy its PostgreSQL connection URL, including any TLS options. For a self-managed server, a role with `CREATEDB` can run `createdb -h localhost -U shop_owner -W shop`. The database and login must already exist when the CLI connects.
 

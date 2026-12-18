@@ -12,6 +12,8 @@ on:
       - 'examples/go-http/**'
       - 'examples/go-postgres/**'
       - 'examples/node-http/**'
+      - 'examples/python-*/**'
+      - 'examples/restaurant-pilot/**'
       - 'examples/rust-postgres/**'
       - 'packages/go-identity/**'
       - 'packages/go-operations/**'
@@ -27,6 +29,9 @@ on:
       - 'scripts/*npm*.mjs'
       - 'scripts/release-*'
       - 'apps/vscode-srijika/**'
+      - 'apps/portal/src/content/docs/docs/python.mdx'
+      - 'docs/BACKEND_PYTHON_*.md'
+      - 'tests/fixtures/backend/**'
       - 'tests/e2e/release-guides.ts'
       - 'docs/BACKEND_RELEASE.md'
       - 'package.json'
@@ -177,6 +182,8 @@ jobs:
           toolchain=$(rustup show active-toolchain | cut -d' ' -f1)
           echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
           go version
+          python3 -I -B -c 'import ensurepip, sqlite3, sys, venv; assert sys.version_info >= (3, 11) and sqlite3.sqlite_version_info >= (3, 37); print(sys.version, sqlite3.sqlite_version, ensurepip.version())'
+          echo "SRIJIKA_RELEASE_PYTHON=$(command -v python3)" >> "$GITHUB_ENV"
           pg_config --version
           echo "SRIJIKA_TEST_POSTGRES_BIN=$(pg_config --bindir)" >> "$GITHUB_ENV"
           echo "CARGO_TARGET_DIR=$RUNNER_TEMP/backend-release" >> "$GITHUB_ENV"
@@ -215,7 +222,27 @@ jobs:
           pnpm test:orders-compat
           pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts --maxWorkers=1 test/backend-migrations.test.ts test/backend-target-history.test.ts test/backend-postgres-drift.test.ts test/backend-rust-permissions.test.ts test/backend-go-permissions.test.ts test/backend-impact.test.ts test/backend-impact-rust.test.ts test/backend-impact-go.test.ts test/restaurant-schema.test.ts test/restaurant-impact.test.ts
 
-      - name: Verify both deployment images and the three installed targets
+      - name: Verify Python contracts, package installation, access and storage
+        env:
+          SRIJIKA_TEST_PYTHON_WHEEL: '1'
+          SRIJIKA_TEST_PYTHON_ADAPTER: '1'
+          SRIJIKA_TEST_PYTHON_BROWSER: '1'
+        run: |
+          "$SRIJIKA_RELEASE_PYTHON" -I -B -m venv "$RUNNER_TEMP/python-release"
+          export SRIJIKA_TEST_PYTHON="$RUNNER_TEMP/python-release/bin/python"
+          "$SRIJIKA_TEST_PYTHON" -I -B -m pip --isolated --disable-pip-version-check --no-cache-dir install \
+            --only-binary=:all: setuptools==84.2.1 wheel==0.48.0 'psycopg[binary]==3.3.10' psycopg_pool==3.3.4
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts --maxWorkers=1 \
+            test/backend-ir-python.test.ts test/backend-impact-python.test.ts \
+            test/backend-python-contracts.test.ts test/backend-python-runtime.test.ts \
+            test/backend-python-service.test.ts test/backend-python-adapter.test.ts \
+            test/backend-python-identity.test.ts test/backend-python-roles.test.ts test/backend-python-roles-browser.test.ts \
+            test/backend-python-postgres.test.ts test/backend-python-constraints.test.ts test/backend-python-sqlite.test.ts
+
+      - name: Check the candidate homepage and guide articles
+        run: pnpm release:guides candidate
+
+      - name: Verify both deployment images and all four installed targets
         env:
           SRIJIKA_RELEASE_SHA256: ${{ steps.manifest.outputs.sha256 }}
         run: |
@@ -324,6 +351,8 @@ jobs:
           toolchain=$(rustup show active-toolchain | cut -d' ' -f1)
           echo "RUSTUP_TOOLCHAIN=$toolchain" >> "$GITHUB_ENV"
           go version
+          python3 -I -B -c 'import ensurepip, sqlite3, sys, venv; assert sys.version_info >= (3, 11) and sqlite3.sqlite_version_info >= (3, 37); print(sys.version, sqlite3.sqlite_version, ensurepip.version())'
+          echo "SRIJIKA_RELEASE_PYTHON=$(command -v python3)" >> "$GITHUB_ENV"
           pg_config --version
           echo "SRIJIKA_TEST_POSTGRES_BIN=$(pg_config --bindir)" >> "$GITHUB_ENV"
           echo "CARGO_TARGET_DIR=$RUNNER_TEMP/backend-release" >> "$GITHUB_ENV"

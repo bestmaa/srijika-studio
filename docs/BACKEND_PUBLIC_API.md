@@ -4,7 +4,7 @@ Use `srijika backend export` to generate a version 1 public contract, OpenAPI an
 
 ## Export and compare
 
-Use [CLI 0.12.0](BACKEND_PATHS.md#install-the-candidate) for target selection. The example below uses a [source checkout](DEVELOPMENT.md). From the repository root, create a disposable workspace. The starter includes a copy of its first export under `packages/api-client`. Use it as the approved version for this exercise.
+Use [CLI 0.13.0](BACKEND_PATHS.md#install-the-candidate) for target selection. The example below uses a [source checkout](DEVELOPMENT.md). From the repository root, create a disposable workspace. The starter includes a copy of its first export under `packages/api-client`. Use it as the approved version for this exercise.
 
 ```sh
 pnpm cli:build

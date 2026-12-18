@@ -50,18 +50,40 @@ async function commands(work: string, files: Artifact[]) {
     profile: string;
   };
   assert.equal(profile.profile, 'expo-go-v1');
+  await inspect(
+    work,
+    'native-gateways',
+    { typescript: 'ts', rust: 'rs', go: 'go' },
+    'shipping_cents',
+    'quote',
+  );
+  await inspect(work, 'python-gateway', { python: 'py' }, 'morning', 'summary');
+  console.log('Verified four installed launchers and four ownership graphs.');
+}
+
+async function inspect(
+  work: string,
+  folder: string,
+  extensions: Record<string, string>,
+  field: string,
+  action: string,
+) {
   const client = new Client({ name: 'orders-check', version: '1' });
   const transport = new StdioClientTransport({
     command: process.execPath,
-    args: [join(modules, '.bin/srijika-mcp'), '--project', join(root, 'examples/native-gateways')],
+    args: [
+      join(work, 'node_modules/.bin/srijika-mcp'),
+      '--project',
+      join(root, 'examples', folder),
+    ],
     cwd: work,
   });
   try {
     await client.connect(transport);
-    for (const target of ['typescript', 'rust', 'go']) {
+    for (const [target, extension] of Object.entries(extensions)) {
       const response = await client.callTool({
         name: 'srijika_context',
-        arguments: { target, selector: 'orders/field/shipping_cents', limit: 2, bytes: 4096 },
+        arguments: { target, selector: 'orders/field/' + field, limit: 2, bytes: 4096 },
       });
       assert(!response.isError);
       const context = result(response.structuredContent) as { revision: string };
@@ -70,7 +92,7 @@ async function commands(work: string, files: Artifact[]) {
         name: 'srijika_backend_inspect',
         arguments: {
           target,
-          node: 'orders/operation/quote',
+          node: 'orders/operation/' + action,
           view: 'owner',
           revision: context.revision,
         },
@@ -81,12 +103,14 @@ async function commands(work: string, files: Artifact[]) {
         owner: { location: { file: string } };
       };
       assert.equal(value.backend.target, target);
-      assert(value.owner.location.file);
+      assert.equal(
+        value.owner.location.file,
+        `src/features/orders/operations/${action}/${action}.${extension}`,
+      );
     }
   } finally {
     await client.close();
   }
-  console.log('Verified four installed launchers and three ownership graphs.');
 }
 
 async function run(folder: string) {
@@ -144,6 +168,12 @@ async function run(folder: string) {
     '--mode',
     'restaurant',
     '--maxWorkers=1',
+  );
+  check(
+    process.execPath,
+    '--experimental-strip-types',
+    'packages/cli/test/release-python.mts',
+    join(folder, 'python'),
   );
   console.log('Verified', mode, 'distribution', files[0]!.version);
 }

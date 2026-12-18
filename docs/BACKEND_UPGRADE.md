@@ -1,6 +1,6 @@
 # Upgrade an existing TypeScript API
 
-Use this rehearsal to check a CLI change separately from a schema or runtime change. The baseline is the published `@srijika/cli@0.11.0`. Use the 0.12.0 candidate from the matching checkout or the exact npm package once published. Check `node "$cli" --version` before switching. Keep each package digest and use absolute executable paths throughout.
+Use this rehearsal to check a CLI change separately from a schema or runtime change. The check runs separately from two published versions, `@srijika/cli@0.11.0` and `@srijika/cli@0.12.0`. Use the 0.13.0 candidate from the matching checkout or the exact npm package once published. Check `node "$cli" --version` before switching. Keep each package digest and use absolute executable paths throughout.
 
 ## Run a disposable upgrade
 
@@ -11,23 +11,24 @@ mkdir -p "$work/upgrade"
 node --experimental-strip-types packages/cli/test/guide-upgrade.mts "$cli" "$work/upgrade"
 ```
 
-The [upgrade check](../packages/cli/test/guide-upgrade.mts) verifies the published archive's pinned SHA-512 digest before installation. It creates a private npm project under a fresh temporary directory and installs with an explicit prefix and lifecycle scripts disabled. The example uses TypeScript 6.0.3 and `@types/node` 22.19.21. The API processes receive no database URL or inherited application credentials.
+The [upgrade check](../packages/cli/test/guide-upgrade.mts) verifies the pinned SHA-512 digest of each published archive before installation. For each version it creates a private npm project in a fresh temporary directory, installs with an explicit prefix and lifecycle scripts disabled, then checks the installed package name and version. The example uses TypeScript 6.0.3 and `@types/node` 22.19.21. The API processes receive no database URL or inherited application credentials.
 
 1. The **released CLI** creates a TypeScript workspace with SQLite and the admin app. The rehearsal adds a required seat number and an optional priority to Orders. A handwritten editor policy limits writes to the note and seat. The released CLI applies the first migration and exports a client.
 2. On loopback, the test completes first-owner setup using the local proof, signs in, creates an order and reads it with the released client. It stops the server before switching packages.
 3. The **candidate** uses the same workspace, TypeScript server, installed modules, SQLite file and numbered migration. It runs a strict project type check, compares the compiled model, inspects history and checks the migration preview. It compares the API export against the saved contract and applies a reviewed TypeScript generation plan in the scratch project.
 4. The existing owner session reads the original order by UUID through the released client. A fresh sign-in reads it through the candidate client. Anonymous requests still receive HTTP 403 and the editor policy still rejects a priority write with HTTP 400. Setup remains closed.
-5. The test switches back to the published executable and dependencies. The original owner session still reads the same order and the custom policy still blocks a priority write.
+5. The test switches back to the published executable and dependencies. It checks the types, compiled model and migration status again. Both clients read the same order using their respective owner sessions, including the session created after the upgrade. The custom policy still blocks a priority write.
 
-A successful run prints the following line. Node.js may also print its SQLite warning.
+A successful run prints both lines. Node.js may also print its SQLite warning.
 
 ```text
 Verified 0.11.0 upgrade, owner sessions, SQLite history, source and both clients.
+Verified 0.12.0 upgrade, owner sessions, SQLite history, source and both clients.
 ```
 
 The check compares project files outside dependency and temporary output directories, including the handwritten code, database selection, module manifest and migration files. It compares the applied SQLite migration ID and checksum. The exported `contract.json` and database row types match byte for byte. The new client, row types and generated Orders source pass strict TypeScript checks. A second generation preview reports only unchanged files.
 
-The candidate adds response and pagination details to OpenAPI and validates response status in the generated client. The contract export directory can therefore have a new revision. Review the generated differences and test the client you actually ship. The check removes its disposable project on exit.
+Relative to 0.11.0, the candidate adds response and pagination details to OpenAPI and validates response status in the generated client. The contract export directory can therefore have a new revision. Review the generated differences and test the client you actually ship. The check removes its disposable project on exit.
 
 ## Rehearse with your staging copy
 

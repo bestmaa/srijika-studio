@@ -20,12 +20,22 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 
 const registry = 'https://registry.npmjs.org/';
-const release = registry + '@srijika/cli/-/cli-0.11.0.tgz';
-const integrity =
-  'sha512-FuXLIs5qend+fKpr3eqVNVAbBZ3T9egf5RFRDQoGAnyC3dYGXP8E3Qz/6Xxbo8YD+hV1LAsILdRdKiyU2WWFEw==';
+const baselines = [
+  {
+    version: '0.11.0',
+    integrity:
+      'sha512-FuXLIs5qend+fKpr3eqVNVAbBZ3T9egf5RFRDQoGAnyC3dYGXP8E3Qz/6Xxbo8YD+hV1LAsILdRdKiyU2WWFEw==',
+  },
+  {
+    version: '0.12.0',
+    integrity:
+      'sha512-7PAZq9xG1rhQYHpHevoe+Ct2fB/q3eS/Fl+O/KcmAL/8v/gLse7Iec6zoW4tpi3fZlwJYsqRTX27EKhBjfBsBA==',
+  },
+];
 const digest = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 
-async function installBaseline(root: string) {
+async function installBaseline(root: string, { version, integrity }: (typeof baselines)[number]) {
+  const release = registry + '@srijika/cli/-/cli-' + version + '.tgz';
   const prefix = join(root, 'release');
   const archive = join(prefix, 'cli.tgz');
   await mkdir(prefix);
@@ -53,7 +63,15 @@ async function installBaseline(root: string) {
     ],
     { cwd: prefix, env: { HOME: root, PATH: process.env['PATH'] }, timeout: 180000, stdio: 'pipe' },
   );
-  return join(prefix, 'node_modules/@srijika/cli/dist/cli.mjs');
+  const folder = join(prefix, 'node_modules/@srijika/cli');
+  assert.equal(await realpath(folder), folder);
+  const installed = JSON.parse(await readFile(join(folder, 'package.json'), 'utf8')) as {
+    name: string;
+    version: string;
+  };
+  assert.equal(installed.name, '@srijika/cli');
+  assert.equal(installed.version, version);
+  return join(folder, 'dist/cli.mjs');
 }
 
 async function tool(entry: string, root: string) {
@@ -336,20 +354,26 @@ async function upgrade(before: Tool, after: Tool, root: string) {
   assert.equal(updated.rows, old.rows);
   assert.equal(digest(await readFile(old.client)), originalClient);
   after.checkOutput(...updated.sources, await generate(after, api));
-  await serve(after, api, async (url) => {
+  const upgradedCookie = await serve(after, api, async (url) => {
     const result = await request(url, auth + 'status', 200);
     assert.deepEqual(await result.json(), { data: { setup: false } });
     await access(url, cookie);
     await readOrder(url, old.client, cookie, id);
-    await readOrder(url, updated.client, await signIn(url, password), id);
+    const session = await signIn(url, password);
+    await readOrder(url, updated.client, session, id);
+    return session;
   });
   assert.deepEqual(history(api), initial);
   assert.deepEqual(await files(shop), source);
   await unlink(modules);
   await symlink(before.modules, modules, 'dir');
+  before.typecheck(api);
+  assert.deepEqual(before.backend('check', api, '--json'), model);
+  assert.deepEqual(before.backend('migrate', 'inspect', api), status);
   await serve(before, api, async (url) => {
     await access(url, cookie);
     await readOrder(url, old.client, cookie, id);
+    await readOrder(url, updated.client, upgradedCookie, id);
   });
   assert.deepEqual(history(api), initial);
   assert.deepEqual(await files(shop), source);
@@ -357,18 +381,21 @@ async function upgrade(before: Tool, after: Tool, root: string) {
 
 export async function verifyUpgrade(cli: string, work: string): Promise<void> {
   assert.ok(isAbsolute(cli) && isAbsolute(work));
-  const root = await mkdtemp(join(work, 'fixture-'));
-  try {
-    const before = await tool(await installBaseline(root), root);
-    const after = await tool(cli, root);
-    assert.equal(before.version, '0.11.0');
-    assert.notEqual(digest(await readFile(after.file)), digest(await readFile(before.file)));
-    await upgrade(before, after, root);
-    console.log(
-      'Verified 0.11.0 upgrade, owner sessions, SQLite history, source and both clients.',
-    );
-  } finally {
-    await rm(root, { recursive: true, force: true });
+  for (const baseline of baselines) {
+    const root = await mkdtemp(join(work, 'fixture-'));
+    try {
+      const before = await tool(await installBaseline(root, baseline), root);
+      const after = await tool(cli, root);
+      assert.equal(before.version, baseline.version);
+      assert.notEqual(after.version, before.version);
+      assert.notEqual(digest(await readFile(after.file)), digest(await readFile(before.file)));
+      await upgrade(before, after, root);
+      console.log(
+        `Verified ${before.version} upgrade, owner sessions, SQLite history, source and both clients.`,
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
   }
 }
 
