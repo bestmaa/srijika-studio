@@ -2,7 +2,7 @@ import type { Target } from './hosts.js';
 import type { Telemetry } from './telemetry.js';
 
 export interface Trial {
-  target: Target;
+  target: Target | 'direct' | 'asgi' | 'wsgi' | 'sales' | 'transform';
   repeat: number;
   kind: 'crud' | 'gateway' | 'queue' | 'json';
   concurrency: number;

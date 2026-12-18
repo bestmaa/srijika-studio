@@ -1,0 +1,399 @@
+{
+  "interpreter": {
+    "version": "3.14.4",
+    "implementation": "cpython",
+    "packages": {
+      "psycopg": "3.3.10",
+      "psycopg-pool": "3.3.4",
+      "uvicorn": "0.58.0",
+      "h11": "0.16.0"
+    }
+  },
+  "linux": "6.18.33.2-microsoft-standard-WSL2",
+  "arch": "x64",
+  "cpu": "AMD Ryzen 7 8700G w/ Radeon 780M Graphics",
+  "logicalCpus": 16,
+  "cpuset": "14,15",
+  "memoryBytes": 16300793856,
+  "node": "v22.23.4",
+  "settings": [
+    {
+      "name": "fsync",
+      "setting": "on",
+      "unit": null
+    },
+    {
+      "name": "full_page_writes",
+      "setting": "on",
+      "unit": null
+    },
+    {
+      "name": "max_connections",
+      "setting": "100",
+      "unit": null
+    },
+    {
+      "name": "server_version",
+      "setting": "18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)",
+      "unit": null
+    },
+    {
+      "name": "shared_buffers",
+      "setting": "16384",
+      "unit": "8kB"
+    },
+    {
+      "name": "synchronous_commit",
+      "setting": "on",
+      "unit": null
+    },
+    {
+      "name": "track_activities",
+      "setting": "on",
+      "unit": null
+    },
+    {
+      "name": "wal_level",
+      "setting": "replica",
+      "unit": null
+    },
+    {
+      "name": "work_mem",
+      "setting": "4096",
+      "unit": "kB"
+    }
+  ],
+  "poolLimit": 8,
+  "processesPerTarget": 1,
+  "valid": true,
+  "plan": {
+    "smoke": false,
+    "orders": [
+      ["direct", "asgi", "wsgi", "sales", "transform"],
+      ["asgi", "wsgi", "direct", "transform", "sales"],
+      ["wsgi", "direct", "asgi", "sales", "transform"]
+    ],
+    "levels": [1, 4, 16],
+    "cycles": 256,
+    "warm": 32,
+    "sales": 1024,
+    "transform": 256
+  },
+  "coldStarts": [
+    {
+      "target": "direct",
+      "repeat": 1,
+      "concurrency": 1,
+      "startupMs": 204.7989379999999,
+      "firstOperationMs": 1.031789
+    },
+    {
+      "target": "direct",
+      "repeat": 1,
+      "concurrency": 4,
+      "startupMs": 199.910718000001,
+      "firstOperationMs": 0.850859
+    },
+    {
+      "target": "direct",
+      "repeat": 1,
+      "concurrency": 16,
+      "startupMs": 312.22875700000077,
+      "firstOperationMs": 1.154816
+    },
+    {
+      "target": "asgi",
+      "repeat": 1,
+      "concurrency": 1,
+      "startupMs": 273.27729499999987,
+      "firstOperationMs": 3.997899
+    },
+    {
+      "target": "asgi",
+      "repeat": 1,
+      "concurrency": 4,
+      "startupMs": 272.3081710000006,
+      "firstOperationMs": 3.011364
+    },
+    {
+      "target": "asgi",
+      "repeat": 1,
+      "concurrency": 16,
+      "startupMs": 268.88738399999784,
+      "firstOperationMs": 2.972591
+    },
+    {
+      "target": "wsgi",
+      "repeat": 1,
+      "concurrency": 1,
+      "startupMs": 208.01507599999968,
+      "firstOperationMs": 2.560157
+    },
+    {
+      "target": "wsgi",
+      "repeat": 1,
+      "concurrency": 4,
+      "startupMs": 208.00438500000018,
+      "firstOperationMs": 2.578528
+    },
+    {
+      "target": "wsgi",
+      "repeat": 1,
+      "concurrency": 16,
+      "startupMs": 212.0578980000064,
+      "firstOperationMs": 2.756409
+    },
+    {
+      "target": "sales",
+      "repeat": 1,
+      "concurrency": 1,
+      "startupMs": 62.0620940000008,
+      "firstOperationMs": 0.679029
+    },
+    {
+      "target": "sales",
+      "repeat": 1,
+      "concurrency": 4,
+      "startupMs": 60.35162900000432,
+      "firstOperationMs": 0.711811
+    },
+    {
+      "target": "sales",
+      "repeat": 1,
+      "concurrency": 16,
+      "startupMs": 60.93071200000122,
+      "firstOperationMs": 0.736403
+    },
+    {
+      "target": "transform",
+      "repeat": 1,
+      "concurrency": 1,
+      "startupMs": 20.716410000000906,
+      "firstOperationMs": 5.295694
+    },
+    {
+      "target": "transform",
+      "repeat": 1,
+      "concurrency": 4,
+      "startupMs": 17.717180999999982,
+      "firstOperationMs": 5.513917
+    },
+    {
+      "target": "transform",
+      "repeat": 1,
+      "concurrency": 16,
+      "startupMs": 17.3705489999993,
+      "firstOperationMs": 5.181407
+    },
+    {
+      "target": "asgi",
+      "repeat": 2,
+      "concurrency": 1,
+      "startupMs": 265.2274730000063,
+      "firstOperationMs": 5.176858
+    },
+    {
+      "target": "asgi",
+      "repeat": 2,
+      "concurrency": 4,
+      "startupMs": 276.72329499999614,
+      "firstOperationMs": 2.94898
+    },
+    {
+      "target": "asgi",
+      "repeat": 2,
+      "concurrency": 16,
+      "startupMs": 291.0250070000038,
+      "firstOperationMs": 2.941189
+    },
+    {
+      "target": "wsgi",
+      "repeat": 2,
+      "concurrency": 1,
+      "startupMs": 218.70055000000139,
+      "firstOperationMs": 2.656642
+    },
+    {
+      "target": "wsgi",
+      "repeat": 2,
+      "concurrency": 4,
+      "startupMs": 230.8734289999993,
+      "firstOperationMs": 2.562317
+    },
+    {
+      "target": "wsgi",
+      "repeat": 2,
+      "concurrency": 16,
+      "startupMs": 222.02137099999527,
+      "firstOperationMs": 2.374337
+    },
+    {
+      "target": "direct",
+      "repeat": 2,
+      "concurrency": 1,
+      "startupMs": 206.20119199999317,
+      "firstOperationMs": 0.786666
+    },
+    {
+      "target": "direct",
+      "repeat": 2,
+      "concurrency": 4,
+      "startupMs": 201.47967000000062,
+      "firstOperationMs": 0.976926
+    },
+    {
+      "target": "direct",
+      "repeat": 2,
+      "concurrency": 16,
+      "startupMs": 200.39175699999032,
+      "firstOperationMs": 0.782385
+    },
+    {
+      "target": "transform",
+      "repeat": 2,
+      "concurrency": 1,
+      "startupMs": 17.209548999991966,
+      "firstOperationMs": 6.513415
+    },
+    {
+      "target": "transform",
+      "repeat": 2,
+      "concurrency": 4,
+      "startupMs": 16.728510999993887,
+      "firstOperationMs": 5.349218
+    },
+    {
+      "target": "transform",
+      "repeat": 2,
+      "concurrency": 16,
+      "startupMs": 16.968195000008564,
+      "firstOperationMs": 5.094723
+    },
+    {
+      "target": "sales",
+      "repeat": 2,
+      "concurrency": 1,
+      "startupMs": 67.61499600000388,
+      "firstOperationMs": 0.641067
+    },
+    {
+      "target": "sales",
+      "repeat": 2,
+      "concurrency": 4,
+      "startupMs": 79.47196799999801,
+      "firstOperationMs": 0.774344
+    },
+    {
+      "target": "sales",
+      "repeat": 2,
+      "concurrency": 16,
+      "startupMs": 64.10373399998934,
+      "firstOperationMs": 0.595774
+    },
+    {
+      "target": "wsgi",
+      "repeat": 3,
+      "concurrency": 1,
+      "startupMs": 226.66847800000687,
+      "firstOperationMs": 3.263498
+    },
+    {
+      "target": "wsgi",
+      "repeat": 3,
+      "concurrency": 4,
+      "startupMs": 239.95104900001024,
+      "firstOperationMs": 2.986771
+    },
+    {
+      "target": "wsgi",
+      "repeat": 3,
+      "concurrency": 16,
+      "startupMs": 286.805051000003,
+      "firstOperationMs": 3.042165
+    },
+    {
+      "target": "direct",
+      "repeat": 3,
+      "concurrency": 1,
+      "startupMs": 226.9390129999956,
+      "firstOperationMs": 1.000228
+    },
+    {
+      "target": "direct",
+      "repeat": 3,
+      "concurrency": 4,
+      "startupMs": 220.05472700000973,
+      "firstOperationMs": 0.926523
+    },
+    {
+      "target": "direct",
+      "repeat": 3,
+      "concurrency": 16,
+      "startupMs": 278.7133940000058,
+      "firstOperationMs": 1.260143
+    },
+    {
+      "target": "asgi",
+      "repeat": 3,
+      "concurrency": 1,
+      "startupMs": 393.6607990000048,
+      "firstOperationMs": 4.673428
+    },
+    {
+      "target": "asgi",
+      "repeat": 3,
+      "concurrency": 4,
+      "startupMs": 269.8021000000008,
+      "firstOperationMs": 3.850301
+    },
+    {
+      "target": "asgi",
+      "repeat": 3,
+      "concurrency": 16,
+      "startupMs": 352.26397700002417,
+      "firstOperationMs": 3.545634
+    },
+    {
+      "target": "sales",
+      "repeat": 3,
+      "concurrency": 1,
+      "startupMs": 60.7169189999986,
+      "firstOperationMs": 0.5385
+    },
+    {
+      "target": "sales",
+      "repeat": 3,
+      "concurrency": 4,
+      "startupMs": 67.31903800001601,
+      "firstOperationMs": 0.755033
+    },
+    {
+      "target": "sales",
+      "repeat": 3,
+      "concurrency": 16,
+      "startupMs": 59.4273450000037,
+      "firstOperationMs": 0.613235
+    },
+    {
+      "target": "transform",
+      "repeat": 3,
+      "concurrency": 1,
+      "startupMs": 17.48235500001465,
+      "firstOperationMs": 5.303334
+    },
+    {
+      "target": "transform",
+      "repeat": 3,
+      "concurrency": 4,
+      "startupMs": 17.36403799999971,
+      "firstOperationMs": 6.010795
+    },
+    {
+      "target": "transform",
+      "repeat": 3,
+      "concurrency": 16,
+      "startupMs": 18.125001999986125,
+      "firstOperationMs": 5.882389
+    }
+  ]
+}
