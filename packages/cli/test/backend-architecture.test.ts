@@ -227,3 +227,26 @@ it('allows the project entry to use a feature facade and keeps implementation fi
   const diagnostics = (await report(1, root, '--architecture-only')).diagnostics;
   expect(diagnostics.map((d) => d.code)).toEqual(['backend/import', 'backend/import']);
 });
+
+it('runs the Python analyzer offline without loading settings, app code or dependencies', async () => {
+  const root = await project({
+    'app.py':
+      'import missing_framework as app\nimport settings\nraise RuntimeError("do not execute")',
+    'settings.py': 'from pathlib import Path\nPath(__file__).with_name("marker").touch()',
+    'pyproject.toml': 'invalid project configuration',
+    'server.js': 'throw new Error("unrelated")',
+  });
+  const before = await readdir(root);
+  vi.stubEnv('PATH', '');
+  const args = [root, '--architecture-only', '--target', 'python'];
+  const result = await report(0, ...args);
+  expect(result.files.map((f) => f.path)).toEqual(['app.py', 'settings.py']);
+  expect(result.diagnostics).toEqual([]);
+  expect(JSON.stringify(result)).not.toContain('do not execute');
+  expect(await readdir(root)).toEqual(before);
+  await writeFile(join(root, 'app.py'), '__import__(name)');
+  expect((await report(1, ...args)).diagnostics).toMatchObject([
+    { code: 'backend/python-edge', file: 'app.py', line: 1, column: 1 },
+  ]);
+  await expect(run(root, '--target', 'python')).rejects.toThrow(/--architecture-only/);
+});

@@ -127,7 +127,7 @@ Usage:
   srijika backend serve [directory] [--port 3000]
   srijika backend init [directory] [--database pglite|postgres|sqlite]
   srijika backend promote [directory] [--target typescript|rust|go] [--dry-run | --review <reviewId>]
-  srijika backend check [directory] [--architecture-only] [--target typescript|rust|go] [--json]
+  srijika backend check [directory] [--architecture-only] [--target typescript|rust|go|python] [--json]
   srijika backend generate [directory] [--generator typescript|rust|rust-postgres|go|go-postgres] [--target typescript|rust|go|python] [--dry-run | --apply <planId>] [--json]
   srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]
   srijika backend ir [directory] [--target typescript|rust|go|python] [--locations]
@@ -1534,13 +1534,19 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       const [operation, root = process.cwd()] = parsed.positionals;
       if (operation !== 'check' || parsed.positionals.length > 2) {
         throw new Error(
-          'Expected backend check [directory] [--architecture-only] [--target typescript|rust|go] [--json].',
+          'Expected backend check [directory] [--architecture-only] [--target typescript|rust|go|python] [--json].',
         );
       }
       if (booleanOption(parsed, 'architecture-only')) {
         const target = stringOption(parsed, 'target');
-        if (target !== undefined && target !== 'typescript' && target !== 'rust' && target !== 'go')
-          throw new Error('Choose typescript, rust or go for --architecture-only.');
+        if (
+          target !== undefined &&
+          target !== 'typescript' &&
+          target !== 'rust' &&
+          target !== 'go' &&
+          target !== 'python'
+        )
+          throw new Error('Choose typescript, rust, go or python for --architecture-only.');
         const report = await inspectBackendArchitecture(root, target);
         if (booleanOption(parsed, 'json')) console.log(JSON.stringify(report, null, 2));
         else {

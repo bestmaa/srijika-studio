@@ -49,6 +49,6 @@ it('inspects Rust sources offline without evaluating Cargo, route handlers or th
 it('rejects unknown or misplaced target choices', async () => {
   await expect(check('--target', 'rust')).rejects.toThrow(/architecture-only/);
   await expect(check('--architecture-only', '--target', 'unknown')).rejects.toThrow(
-    /typescript, rust or go/,
+    /typescript, rust, go or python/,
   );
 });

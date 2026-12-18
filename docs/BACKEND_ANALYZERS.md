@@ -4,7 +4,7 @@ Run [`srijika backend check`](BACKEND_COMPILER.md) in the API directory. The Typ
 
 For a standalone service, the [architecture-only check](BACKEND_ARCHITECTURE_ONLY.md) also reports dependency targets and treats unresolved local imports as diagnostics. See [Rust architecture checks](BACKEND_RUST_ARCHITECTURE.md) for Cargo aliases, module visibility, conditional compilation and macro dependencies.
 
-See [Go architecture checks](BACKEND_GO_ARCHITECTURE.md) for package boundaries, local replacements, workspaces and build tags.
+See [Go architecture checks](BACKEND_GO_ARCHITECTURE.md) for package boundaries, local replacements, workspaces and build tags. See [Python architecture checks](BACKEND_PYTHON_ARCHITECTURE.md) for relative imports, public package exports and reviewed dynamic imports.
 
 ## Keep code with its owner
 

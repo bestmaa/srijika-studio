@@ -7,6 +7,7 @@ import { location } from './declaration.js';
 import type { BackendDiagnostic } from './model.js';
 import { analyzeBackendSources } from './ownership.js';
 import { inspectGoArchitecture } from './go-analyzer.js';
+import { inspectPythonArchitecture } from './python-analyzer.js';
 import { inspectRustArchitecture } from './rust-analyzer.js';
 import { typescriptAnalyzer } from './typescript-analyzer.js';
 
@@ -112,9 +113,10 @@ function unknownEdge(ref: BackendImport): BackendDiagnostic {
 
 export async function inspectBackendArchitecture(
   root: string,
-  target?: 'typescript' | 'rust' | 'go',
+  target?: 'typescript' | 'rust' | 'go' | 'python',
 ) {
   const fs = await SrijikaProjectFileSystem.open(root);
+  if (target === 'python') return inspectPythonArchitecture(fs);
   if (target === 'rust') return inspectRustArchitecture(fs);
   if (target === 'go') return inspectGoArchitecture(fs);
   if (target === undefined && !(await fs.isRegularFile('package.json'))) {

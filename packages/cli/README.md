@@ -14,6 +14,8 @@ Run `srijika backend check [directory] --architecture-only [--json]` to check Ja
 
 Add `--target rust` for [Rust modules, Cargo aliases and macro dependencies](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_RUST_ARCHITECTURE.md) or `--target go` for [Go packages and workspaces](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_GO_ARCHITECTURE.md).
 
+For an existing Python service, run `srijika backend check ./service --architecture-only --target python` with a build that includes the Python analyzer. [Check public imports and split long functions](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PYTHON_ARCHITECTURE.md) without installing the application dependencies.
+
 ## Choose a backend
 
 Run `srijika backend workspace options` to see supported combinations or `srijika backend workspace create shop --interactive` to select them. See [languages, modes, adapters and configuration replay](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_SELECTION.md). TypeScript and Hono remain the default.
