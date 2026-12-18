@@ -1,5 +1,6 @@
 import { moduleImpact } from './impact-modules.js';
 import { bindingImpact } from './impact-bindings.js';
+import { pythonImpact } from './impact-python.js';
 import { nativeImpact } from './impact-native.js';
 import { jsonLocations } from './impact-locations.js';
 import { sourceImpact } from './context-source.js';
@@ -66,6 +67,7 @@ export async function declaredImpact(
   fs: SrijikaProjectFileSystem,
   part: ImpactPart,
   hashes: string[],
+  reviewed = false,
 ) {
   const file = 'srijika.connections.json';
   if (!(await fs.isRegularFile(file))) return;
@@ -134,13 +136,21 @@ export async function declaredImpact(
       ...(typeof n.app === 'string' && { app: n.app }),
     });
   }
+  const aliases = new Map(
+    reviewed
+      ? part.nodes
+          .filter((n) => n.id.startsWith('file/'))
+          .map((n) => ['file/' + n.location.file, n.id] as const)
+      : [],
+  );
   for (const e of conf.edges) {
     if (typeof e.reason !== 'string' || !e.reason || e.reason.length > 180)
       throw new Error('Invalid connection reason.');
     part.edges.push({
-      from: e.from,
-      to: e.to,
+      from: aliases.get(e.from) ?? e.from,
+      to: aliases.get(e.to) ?? e.to,
       reason: e.reason,
+      ...(reviewed && { provenance: 'reviewed' as const }),
       location: await where(e.file, e.line),
     });
   }
@@ -176,9 +186,10 @@ export async function loadBackendImpact(
     hashes.push('choice:' + digest((await fs.readText('srijika.backend.json', 64 * 1024)).source));
   if (language === 'rust' || language === 'go')
     await nativeImpact(apiFs, prefix, language, part, hashes);
+  const gateways = await readGateways(root, model);
+  if (language === 'python') await pythonImpact(apiFs, prefix, part, hashes, model, gateways);
   await bindingImpact(fs, prefix, model, part, hashes);
   await moduleImpact(fs, prefix, model, part, hashes);
-  const gateways = await readGateways(root, model);
   const config = gateways.size ? await jsonLocations(fs, prefix + gatewayFile, hashes) : undefined;
   for (const [name, g] of gateways) {
     const id = 'gateway/' + name,
@@ -237,12 +248,18 @@ export async function loadBackendImpact(
     }
     previous = migration.schema;
   }
-  await declaredImpact(fs, part, hashes);
+  await declaredImpact(fs, part, hashes, language === 'python');
   return {
     root: fs.root,
     apiRoot: root,
     target: language,
     mode: ws?.choice?.mode ?? ('managed' as const),
-    graph: index.update(model, prefix, part, digest(hashes.sort().join('\n'))),
+    graph: index.update(
+      model,
+      prefix,
+      part,
+      digest(hashes.sort().join('\n')),
+      language === 'python',
+    ),
   };
 }

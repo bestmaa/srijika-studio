@@ -2,6 +2,7 @@ import { posix } from 'node:path';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import { inspectTypeScriptArchitecture } from './architecture-only.js';
 import { BackendImpactIndex, digest, type BackendImpactGraph, type ImpactPart } from './impact.js';
+import { pythonImpact } from './impact-python.js';
 import { nativeImpact } from './impact-native.js';
 import type { WorkspaceTarget } from './workspace-choice.js';
 
@@ -43,12 +44,13 @@ export async function architectureImpact(
   target: WorkspaceTarget,
   index = new BackendImpactIndex(),
 ): Promise<{ root: string; graph: BackendImpactGraph }> {
-  if (target !== 'go' && target !== 'rust' && target !== 'typescript')
-    throw new Error('Choose a TypeScript, Go or Rust architecture target.');
+  if (target !== 'go' && target !== 'rust' && target !== 'typescript' && target !== 'python')
+    throw new Error('Choose a TypeScript, Go, Rust or Python architecture target.');
   const api = await SrijikaProjectFileSystem.open(root);
   const part: ImpactPart = { nodes: [], edges: [] };
   const hashes = ['target:' + target];
   if (target === 'go' || target === 'rust') await nativeImpact(api, '', target, part, hashes);
+  else if (target === 'python') await pythonImpact(api, '', part, hashes);
   else await typescriptImpact(api, part, hashes);
   const revision = digest(hashes.sort().join('\n'));
   const graph = index.update(

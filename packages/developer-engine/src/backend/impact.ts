@@ -41,6 +41,7 @@ export interface ImpactNode {
   resource?: string;
 }
 export interface ImpactEdge {
+  provenance?: 'observed' | 'reviewed';
   from: string;
   to: string;
   reason: string;
@@ -126,6 +127,7 @@ export class BackendImpactIndex {
     prefix = '',
     extras: ImpactPart = { nodes: [], edges: [] },
     sourceRevision = '',
+    observed = false,
   ): BackendImpactGraph {
     const parts: ImpactPart[] = [extras];
     const active = new Set<string>();
@@ -148,7 +150,16 @@ export class BackendImpactIndex {
     for (const part of parts) {
       for (const n of part.nodes) if (!nodes.has(n.id)) nodes.set(n.id, n);
       for (const e of part.edges)
-        edges.set(JSON.stringify([e.from, e.to, e.reason, e.location]), e);
+        edges.set(
+          JSON.stringify([
+            e.from,
+            e.to,
+            e.reason,
+            e.location,
+            ...(e.provenance ? [e.provenance] : []),
+          ]),
+          observed && !e.provenance ? { ...e, provenance: 'observed' } : e,
+        );
     }
     for (const e of edges.values())
       if (!nodes.has(e.from) || !nodes.has(e.to))

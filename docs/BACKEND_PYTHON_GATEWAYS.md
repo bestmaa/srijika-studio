@@ -1,5 +1,7 @@
 # Run a Python worker alongside an existing backend
 
+[Trace a Python worker, its frontend and affected tests](BACKEND_PYTHON_IMPACT.md) from a single order field.
+
 A restaurant records sales of 3,500 and 6,100 cents. Its TypeScript service commits the order, queues a report and asks a Python worker to add the two amounts. The Python service in the same example also asks a separate HTTP service for a fee. Both use the [same gateway contract](BACKEND_GATEWAYS.md) as the [Rust and Go hosts](BACKEND_NATIVE_GATEWAYS.md).
 
 ## Try both directions
