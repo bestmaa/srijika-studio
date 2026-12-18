@@ -15,8 +15,9 @@ const workspace = 'srijika.workspace.json';
 const registry = 'srijika.bindings.json';
 const database = 'srijika.database.json';
 const go = 'srijika.go.json',
-  rust = 'srijika.rust.json';
-export const markers = new Set([workspace, choiceFile, registry, database, go, rust]);
+  rust = 'srijika.rust.json',
+  python = 'srijika.python.json';
+export const markers = new Set([workspace, choiceFile, registry, database, go, rust, python]);
 export const ignored = new Set([...SRIJIKA_IGNORED_PROJECT_DIRECTORIES, 'release-bundles']);
 
 export interface BackendProject {
@@ -56,11 +57,11 @@ async function standalone(
       if (targets.length) return { target: backendTarget(targets[0]), mode: 'managed' };
     }
   }
-  if (names.has(go) && names.has(rust))
-    throw new Error('Choose a single target in ' + choiceFile + '.');
-  if (names.has(go) || names.has(rust))
+  const detected = [go, rust, python].filter((name) => names.has(name));
+  if (detected.length > 1) throw new Error('Choose a single target in ' + choiceFile + '.');
+  if (detected.length)
     return {
-      target: names.has(go) ? 'go' : 'rust',
+      target: names.has(go) ? 'go' : names.has(rust) ? 'rust' : 'python',
       mode: names.has(database) || names.has(registry) ? 'managed' : 'architecture-only',
     };
   return { target: 'typescript', mode: 'managed' };
@@ -103,7 +104,7 @@ async function project(
       };
     }
     const local = groups.get(root) ?? names;
-    file = [registry, database, go, rust].find((n) => local.has(n)) ?? workspace;
+    file = [registry, database, go, rust, python].find((n) => local.has(n)) ?? workspace;
     if (file !== workspace && root !== directory) file = relative(directory, join(root, file));
     const selected = await standalone(
       root === directory ? fs : await SrijikaProjectFileSystem.open(root),

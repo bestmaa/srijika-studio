@@ -27,6 +27,7 @@ const specimens = [
   ],
   ['rust', 'src/lib.rs', 'pub fn start() {}', 'const _: i32 = 1;'],
   ['go', 'main.go', 'package main', 'const _ = 1'],
+  ['python', 'app.py', 'from fastapi import FastAPI', 'value$ = 1'],
 ] as const;
 
 async function checkLanguages(baseline: boolean) {
@@ -37,7 +38,12 @@ async function checkLanguages(baseline: boolean) {
       assert(folder, target);
       const uri = vscode.Uri.joinPath(folder.uri, file);
       const statements = Array.from({ length: 28 }, (_, i) => line.replace('$', String(i)));
-      const source = [first, '// Totals', '', ...statements].join('\r\n');
+      const source = [
+        first,
+        target === 'python' ? '# Totals' : '// Totals',
+        '',
+        ...statements,
+      ].join('\r\n');
       return { target, uri, source, fixed: first + '\n' };
     },
   );
@@ -56,6 +62,26 @@ async function checkLanguages(baseline: boolean) {
     await until(() => !diagnostic(uri), target + ' repair');
   }
   return projects.map((p) => p.target);
+}
+
+async function checkOptionalChecker() {
+  const folder = vscode.workspace.workspaceFolders?.find((f) => f.name === 'python');
+  assert(folder);
+  const marker = vscode.Uri.joinPath(folder.uri, 'srijika.python.json');
+  const config = vscode.workspace.getConfiguration('srijika');
+  const read = () => diagnostic(marker, 'backend/python-checker');
+  try {
+    await config.update(
+      'pythonChecker',
+      join(__dirname, 'missing-checker'),
+      vscode.ConfigurationTarget.Global,
+    );
+    await until(() => !!read(), 'missing optional checker');
+    assert.equal(read()?.severity, vscode.DiagnosticSeverity.Warning);
+  } finally {
+    await config.update('pythonChecker', undefined, vscode.ConfigurationTarget.Global);
+  }
+  await until(() => !read(), 'cleared optional checker');
 }
 
 async function checkOwnership() {
@@ -95,7 +121,8 @@ export async function run() {
   const checks = ['activation', 'commands', 'backend/line-limit', 'repair'];
   if (!baseline) {
     await checkOwnership();
-    checks.push('backend/import');
+    await checkOptionalChecker();
+    checks.push('backend/import', 'backend/python-checker');
   }
   await writeFile(
     join(__dirname, 'smoke.json'),

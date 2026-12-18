@@ -26,12 +26,15 @@ it.each([
   ['typescript', 'src/features/orders/total.ts', 'export const first = 0;', 'export const n$ = 1;'],
   ['rust', 'src/lib.rs', 'pub fn start() {}', 'const _: i32 = 1;'],
   ['go', 'main.go', 'package main', 'const _ = 1'],
+  ['python', 'app.py', 'import fastapi', 'value$ = 1'],
 ] as const)(
   'finds the first excess %s line in a standalone package without any runtime',
   async (target, file, first, line) => {
     const statements = Array.from({ length: 29 }, (_, i) => line.replace('$', String(i)));
     const { root, save } = await project({
-      [file]: [first, '// skipped', '', ...statements].join('\r\n'),
+      [file]: [first, target === 'python' ? '# skipped' : '// skipped', '', ...statements].join(
+        '\r\n',
+      ),
     });
     const findings = await backendProblems(root, target, 'architecture-only');
     expect([...findings]).toMatchObject([
@@ -160,7 +163,7 @@ it('keeps managed binding failures when a native analyzer reports an unusable ma
   expect(findings.get(join(root, registry))?.[0]?.code).toBe('backend/bindings');
 });
 
-it('explains unavailable analyzers on the selected workspace marker without invoking a server', async () => {
+it('checks Python files inside the selected workspace without invoking a server', async () => {
   const { root } = await project({ 'apps/api/other.py': 'raise ValueError()' });
   const marker = join(root, 'srijika.backend.json');
   const findings = await backendProblems(
@@ -169,9 +172,7 @@ it('explains unavailable analyzers on the selected workspace marker without invo
     'architecture-only',
     marker,
   );
-  const problem = findings.get(marker)?.[0];
-  expect(problem?.code).toBe('backend/unsupported');
-  expect(problem?.message).toContain('without a server');
+  expect(findings.size).toBe(0);
 });
 
 it('uses the workspace marker when a managed binding file is absent', async () => {

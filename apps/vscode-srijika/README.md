@@ -76,6 +76,16 @@ independent Go or Rust package with your own server, save `{"version":1}` in
 architecture-only project checks source dependencies without starting a server
 or offering managed operation edits.
 
+### Check Python
+
+Open a Python file in a plain source folder or add `{"version":1}` to
+`srijika.python.json` at the package root. Architecture diagnostics work
+without an interpreter or web framework. In a trusted workspace, set
+`srijika.pythonChecker` in **User Settings** to an absolute executable or
+JavaScript entry point for an optional strict type check. Leave it empty to
+use only built-in checks. See the [Python editor walkthrough](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PYTHON_EDITOR.md)
+for splitting a handler and tracing related tests and clients.
+
 ### Fix a private import
 
 Suppose a Go module named `example.org/shop` imports

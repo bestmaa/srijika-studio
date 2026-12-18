@@ -6,18 +6,23 @@ import { expect, it, vi, onTestFinished } from 'vitest';
 import { workspaceChoice } from '@srijika/developer-engine';
 import { backendController } from '../src/backend-controller';
 import { backendProjects, inside } from '../src/backend-workspace';
-import { backendProblems } from '../src/backend-diagnostics';
+import { backendProblems, pythonTypeProblems } from '../src/backend-diagnostics';
 
 const state = vi.hoisted(() => ({
   roots: [] as string[],
   files: [] as string[],
   active: '',
+  checker: '',
+  trusted: false,
   dirty: new Set<string>(),
   diagnostics: new Map<string, readonly vscode.Diagnostic[]>(),
   events: new Map<string, (event: unknown) => void>(),
   pick: vi.fn(),
 }));
-vi.mock('../src/backend-diagnostics', () => ({ backendProblems: vi.fn() }));
+vi.mock('../src/backend-diagnostics', () => ({
+  backendProblems: vi.fn(),
+  pythonTypeProblems: vi.fn(),
+}));
 vi.mock('vscode', async (original) => {
   const api = await original<typeof vscode>();
   const listen = (key: string) => (listener: (event: unknown) => void) => {
@@ -34,6 +39,12 @@ vi.mock('vscode', async (original) => {
       showQuickPick: state.pick,
     },
     workspace: {
+      get isTrusted() {
+        return state.trusted;
+      },
+      onDidGrantWorkspaceTrust: listen('trust'),
+      onDidChangeConfiguration: listen('configuration'),
+      getConfiguration: () => ({ inspect: () => ({ globalValue: state.checker }) }),
       get workspaceFolders() {
         return state.roots.map((root) => ({ uri: uri(root) }));
       },
@@ -43,8 +54,13 @@ vi.mock('vscode', async (original) => {
       getWorkspaceFolder: ({ fsPath }: vscode.Uri) => ({
         uri: uri(state.roots.find((root) => inside(root, fsPath))!),
       }),
-      findFiles: ({ base }: { base: vscode.WorkspaceFolder }) =>
-        state.files.filter((file) => inside(base.uri.fsPath, file)).map(uri),
+      findFiles: ({ base, pattern }: { base: vscode.WorkspaceFolder; pattern: string }) =>
+        state.files
+          .filter(
+            (file) =>
+              inside(base.uri.fsPath, file) && file.endsWith('.py') === pattern.endsWith('*.py'),
+          )
+          .map(uri),
       createFileSystemWatcher: () => ({
         onDidChange: listen('changed'),
         onDidDelete: listen('remove'),
@@ -228,4 +244,70 @@ it('requires an explicit choice for a mixed binding registry and has no implicit
   await vi.waitFor(() =>
     expect(inspect).toHaveBeenCalledWith(root, 'rust', 'managed', state.files[0]),
   );
+});
+
+it('discovers a plain Python folder, invalidates its stale diagnostics and rechecks on save', async () => {
+  const root = await project();
+  const path = join(root, 'worker.py');
+  await writeFile(path, 'pass\n');
+  state.roots = [root];
+  state.files = [path];
+  state.active = path;
+  state.dirty.clear();
+  const inspect = vi.mocked(backendProblems);
+  const finding = new vscode.Diagnostic(new vscode.Range(0, 0, 0, 4), 'saved check');
+  inspect.mockResolvedValue(new Map([[path, [finding]]]));
+  const controller = backendController({ appendLine: vi.fn() } as unknown as vscode.OutputChannel);
+  onTestFinished(() => controller.dispose());
+  const current = await controller.select();
+  expect(current).toMatchObject({ target: 'python', root, architectureOnly: true });
+  await vi.waitFor(() => expect(state.diagnostics.get(path)).toEqual([finding]));
+  const uri = { fsPath: path, scheme: 'file', toString: () => path };
+  state.dirty.add(path);
+  state.events.get('edit')!({ document: { uri, isDirty: true }, contentChanges: [{}] });
+  expect(current?.isCurrent()).toBe(false);
+  expect(state.diagnostics.has(path)).toBe(false);
+  const initial = inspect.mock.calls.length;
+  inspect.mockResolvedValue(new Map());
+  state.dirty.delete(path);
+  state.events.get('save')!({ uri });
+  await vi.waitFor(() => expect(inspect.mock.calls.length).toBeGreaterThan(initial));
+  expect(state.diagnostics.has(path)).toBe(false);
+});
+
+it('keeps ownership diagnostics current while optional Python results are pending', async () => {
+  const root = await project();
+  const marker = await save(join(root, 'srijika.python.json'), { version: 1 });
+  const path = join(root, 'app.py');
+  await writeFile(path, 'x = 1\n');
+  state.roots = [root];
+  state.files = [marker];
+  state.active = path;
+  state.checker = join(root, 'checker');
+  state.trusted = false;
+  state.dirty.clear();
+  const issue = new vscode.Diagnostic(new vscode.Range(0, 0, 0, 1), 'ownership');
+  vi.mocked(backendProblems).mockResolvedValue(new Map([[path, [issue]]]));
+  let finish: (result: Map<string, vscode.Diagnostic[]>) => void = () => {};
+  const pending = new Promise<Map<string, vscode.Diagnostic[]>>((done) => {
+    finish = done;
+  });
+  const check = vi.mocked(pythonTypeProblems).mockReturnValueOnce(pending);
+  const controller = backendController({ appendLine: vi.fn() } as unknown as vscode.OutputChannel);
+  onTestFinished(() => {
+    controller.dispose();
+    state.trusted = false;
+    state.checker = '';
+  });
+  await vi.waitFor(() => expect(state.diagnostics.get(path)).toEqual([issue]));
+  expect(check).not.toHaveBeenCalled();
+  state.trusted = true;
+  state.events.get('trust')!({});
+  await vi.waitFor(() => expect(check).toHaveBeenCalledWith(root, marker, state.checker));
+  expect(state.diagnostics.get(path)).toEqual([issue]);
+  state.checker = '';
+  state.events.get('configuration')!({ affectsConfiguration: () => true });
+  finish(new Map([[path, [new vscode.Diagnostic(new vscode.Range(0, 0, 0, 1), 'stale')]]]));
+  await vi.waitFor(() => expect(state.diagnostics.get(path)).toEqual([issue]));
+  expect(check).toHaveBeenCalledTimes(1);
 });

@@ -94,6 +94,10 @@ it('uses the declaration for built-ins and discovers tests beyond the first page
 });
 
 const files = {
+  python: {
+    'src/price.py': 'def total() -> int:\n    return 1\n',
+    'src/test_price.py': 'from price import total\n\ndef test_price():\n    assert total() == 1\n',
+  },
   typescript: {
     'src/public.ts': 'export function price() { return 5 }\n',
     'src/public.test.ts': 'import {price} from "./public.js";\nprice();\n',
@@ -114,6 +118,7 @@ it.each([
   ['typescript', 'src/public.ts', 'public.test.ts'],
   ['rust', 'src/lib.rs', 'price_test'],
   ['go', 'src/public.go', 'TestPrice'],
+  ['python', 'src/price.py', 'test_price'],
 ] as const)(
   'traces saved %s source and test changes without a managed server',
   async (target, file, label) => {
@@ -127,20 +132,20 @@ it.each([
     const { graph } = await impactSnapshot(project, index);
     const selected = graph.nodes.find((n) => n.kind === 'logic' && n.location.file === file)!;
     expect(affectedTests(graph, selected.id).map((n) => n.label)).toEqual([label]);
-    await appendFile(join(root, file), '// saved edit\n');
+    await appendFile(join(root, file), target === 'python' ? '# saved edit\n' : '// saved edit\n');
     const refreshed = await impactSnapshot(project, index);
     expect(refreshed.graph.revision).not.toBe(graph.revision);
     expect(refreshed).toEqual(await impactSnapshot(project));
   },
 );
 
-it('rejects projects outside the selected folder and explains unsupported targets', async () => {
+it('rejects projects outside the selected folder and explains missing Python sources', async () => {
   const [root, workspaceRoot] = await Promise.all([temporary(), temporary()]);
   await expect(impactSnapshot({ root, workspaceRoot, target: 'rust' })).rejects.toThrow(
     /inside the canonical/,
   );
   await expect(impactSnapshot({ root, target: 'python', architectureOnly: true })).rejects.toThrow(
-    /Python backend analyzer/,
+    /No Python sources/,
   );
 });
 

@@ -14,7 +14,8 @@ export function operationOwner(graph: BackendImpactGraph, node: ImpactNode) {
   const id = node.id.replace('/operation/', '/implementation/');
   const implementation = graph.nodes.find((n) => n.id === id);
   if (!implementation) return node;
-  const edge = graph.edges.find((e) => e.from === id && e.to.startsWith('file/'));
+  const symbol = graph.edges.find((e) => e.from === id && e.to.startsWith('symbol/'));
+  const edge = symbol ?? graph.edges.find((e) => e.from === id && e.to.startsWith('file/'));
   return graph.nodes.find((n) => n.id === edge?.to) ?? implementation;
 }
 
