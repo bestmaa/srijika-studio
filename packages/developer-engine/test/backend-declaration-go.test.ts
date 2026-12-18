@@ -1,5 +1,15 @@
 import { existsSync } from 'node:fs';
-import { copyFile, cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import {
+  copyFile,
+  cp,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  realpath,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,12 +56,13 @@ async function project() {
 }
 
 async function snapshot(root: string) {
-  const [checked, artifacts, migration, generated] = await Promise.all([
+  const entries = (await readdir(root)).sort();
+  const [checked, migration, generated] = await Promise.all([
     inspectBackend(root, 'go'),
-    exportBackend(root, undefined, { target: 'go', react: true }),
     planBackendMigration(root, { target: 'go', dryRun: true }),
     planBackendGeneration(root, goGenerator, 'go'),
   ]);
+  expect((await readdir(root)).sort()).toEqual(entries);
   expect(checked.diagnostics).toEqual([]);
   const ir = createBackendIR(checked.model!);
   expect(ir.requirements.policies).toEqual(['staff']);
@@ -60,6 +71,7 @@ async function snapshot(root: string) {
   expect(generated.manifest.locations['orders/field/internal_note']?.file).toBe(
     checked.model!.resources[0]?.file,
   );
+  const artifacts = await exportBackend(root, undefined, { target: 'go', react: true });
   const files = await Promise.all(
     artifacts.files.map((file) => readFile(join(root, artifacts.directory, file), 'utf8')),
   );

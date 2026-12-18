@@ -4,9 +4,15 @@ import "runtime"
 
 // Platform identifies the executable using the same key as the Node.js host.
 func Platform() string {
-	os, arch := runtime.GOOS, runtime.GOARCH
-	if os == "windows" {
+	return platformKey(runtime.GOOS, runtime.GOARCH)
+}
+
+func platformKey(os, arch string) string {
+	switch os {
+	case "windows":
 		os = "win32"
+	case "solaris", "illumos":
+		os = "sunos"
 	}
 	switch arch {
 	case "amd64":

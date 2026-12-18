@@ -2,7 +2,7 @@ import { access, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
 
 import { createSrijikaProjectFileMap, writeSrijikaProject } from '@srijika/project-scaffold';
 import { checkSrijikaArchitecture } from '@srijika/developer-engine';
@@ -552,7 +552,12 @@ describe('React migration command', () => {
   it('uses the dedicated Next App Router adapter and creates a real Next target', async () => {
     const source = await nextAdoptionProject();
     const parent = await mkdtemp(join(tmpdir(), 'srijika-cli-next-migration-target-'));
-    roots.push(parent);
+    // The installed target includes the full dependency tree.
+    const windows = process.platform === 'win32';
+    onTestFinished(
+      () => rm(parent, { recursive: true, force: true, maxRetries: windows ? 3 : 0 }),
+      windows ? 30_000 : undefined,
+    );
     const target = join(parent, 'new-next-app');
     const before = await readFile(join(source, 'src/app/page.tsx'), 'utf8');
     const originalLog = console.log;

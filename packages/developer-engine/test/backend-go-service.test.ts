@@ -277,6 +277,17 @@ import (
     "srijika.local/service/model"
 )
 
+func TestTypedHeaders(t *testing.T) {
+    s := service.New(service.NewMemory())
+    headers := map[string]string{"Authorization": "Bearer demo"}
+    req := model.Request{Method:"GET", Path:"/api/orders", Headers:headers}
+    if s.Dispatch(context.Background(), req).Status != 200 || headers["Authorization"] != "Bearer demo" {
+        t.Fatal("Expected normalized credentials without altering caller headers")
+    }
+    headers["authorization"] = "Bearer other"
+    if s.Dispatch(context.Background(), req).Status != 400 { t.Fatal("Expected duplicate rejection") }
+}
+
 func TestRollback(t *testing.T) {
     db, ctx := service.NewMemory(), context.Background()
     saved := service.Row{"note": "initial"}
@@ -312,6 +323,11 @@ async function exercise(root: string, target: string, dir: string) {
     expect(
       await send({ method: 'GET', path: path + '/11111111-1111-4111-8111-111111111111', headers }),
     ).toEqual(errors.missing);
+    const direct = { method: 'GET', path, headers: { Authorization: headers.authorization } };
+    expect((await send(direct)).status).toBe(200);
+    expect(await send({ ...direct, headers: { ...direct.headers, ...headers } })).toEqual(
+      errors.invalid,
+    );
     const tooLarge = { note: 'x'.repeat(1024 * 1024) };
     expect((await send({ method: 'POST', path, headers, body: tooLarge })).status).toBe(413);
     const unknown = { method: 'POST', path, headers, body: examples[0]!.input, extra: true };
