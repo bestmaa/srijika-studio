@@ -3,6 +3,7 @@ import ts from 'typescript';
 import { choiceFile, workspaceChoice, type WorkspaceChoice } from './workspace-choice.js';
 import { starterFiles, generateNative, identityTables } from './workspace-starter.js';
 import { inspectBackendArchitecture } from './architecture-only.js';
+import { windowsDeviceName } from './generation-model.js';
 import { resource, text, relation } from './modules/definition.js';
 import { planModules, applyModules } from './modules/index.js';
 import { adminTemplates } from './admin-templates.js';
@@ -70,8 +71,22 @@ export function validateServiceWorkspace(w: ServiceWorkspace) {
     throw new Error('Each frontend must bind to the declared API.');
 }
 
+const dashboardDependencies = {
+  '@workspace/api-client': 'workspace:*',
+  next: '16.4.5',
+  react: '19.2.8',
+  'react-dom': '19.2.8',
+};
+
+// Check only new directories so older workspaces remain readable.
 function frontend(id: string): ServiceApp {
   if (!safeId(id) || id === 'api') throw new Error('Use a unique dashboard ID in kebab-case.');
+  if (
+    windowsDeviceName.test(id) ||
+    id === 'constructor' ||
+    Object.hasOwn(dashboardDependencies, id)
+  )
+    throw new Error('Reserved dashboard name: ' + id + '. Choose a different name.');
   return {
     id,
     kind: id === 'admin' ? 'admin' : 'next',
@@ -100,12 +115,7 @@ function dashboardFiles(app: ServiceApp, builtin = false): Record<string, string
       private: true,
       type: 'module',
       scripts: { dev: 'next dev', build: 'next build', start: 'next start' },
-      dependencies: {
-        '@workspace/api-client': 'workspace:*',
-        next: '16.4.5',
-        react: '19.2.8',
-        'react-dom': '19.2.8',
-      },
+      dependencies: dashboardDependencies,
     }),
     'next.config.mjs':
       'export default { basePath: ' + JSON.stringify(app.mount === '/' ? '' : app.mount) + ' };\n',
@@ -249,6 +259,10 @@ async function assertMissing(path: string) {
 }
 
 export async function serviceWorkspaceAt(start: string) {
+  return inspectServiceWorkspace(start);
+}
+
+async function inspectServiceWorkspace(start: string, adding?: string) {
   let root: string;
   try {
     root = await findSrijikaWorkspaceRoot(start);
@@ -270,7 +284,10 @@ export async function serviceWorkspaceAt(start: string) {
     ) as { dependencies?: Record<string, string> };
     if (manifest.dependencies?.['@workspace/api-client'] !== 'workspace:*')
       throw new Error('Missing public client dependency for ' + app.id + '.');
-    if (workspace.apps.some((other) => other.id in (manifest.dependencies ?? {})))
+    const dependencies = manifest.dependencies;
+    if (adding && Object.hasOwn(dependencies, adding))
+      throw new Error('Dashboard name conflicts with a dependency of ' + app.id + ': ' + adding);
+    if (workspace.apps.some((other) => Object.hasOwn(dependencies, other.id)))
       throw new Error('Apps must share their public client package.');
     const files = await fs.walkFiles([app.root], {
       maximumFiles: 4096,
@@ -313,14 +330,14 @@ export async function checkServiceWorkspace(start: string) {
 }
 
 export async function addServiceDashboard(start: string, id: string) {
-  const entry = await serviceWorkspaceAt(start);
+  const app = frontend(id);
+  const entry = await inspectServiceWorkspace(start, id);
   if (!entry) throw new Error('Expected a service workspace.');
   const lock = join(entry.root, '.srijika-workspace.lock');
   await writeFile(lock, String(process.pid), { flag: 'wx' });
   try {
-    const current = await serviceWorkspaceAt(entry.root);
+    const current = await inspectServiceWorkspace(entry.root, id);
     if (!current) throw new Error('Workspace changed.');
-    const app = frontend(id);
     const updated: ServiceWorkspace = {
       ...current.workspace,
       apps: [...current.workspace.apps, app],
