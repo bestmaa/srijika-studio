@@ -6,7 +6,7 @@ This module replaces the router in the [standard Go server](../go-http/README.md
 
 Complete [Prepare the service](../go-http/README.md#prepare-the-service) first. Stop the standard listener with Ctrl+C. Keep the first terminal open so `work` still points to the temporary workspace.
 
-The build uses the pinned Chi v5.2.5 module and its [checksums](go.sum). If it is missing from your Go cache, run the following with access to your configured Go proxy.
+This optional router requires Go 1.24 or newer. The standard server still supports Go 1.22. The build uses the pinned Chi v5.4.0 module and its [checksums](go.sum). If it is missing from your Go cache, run the following with access to your configured Go proxy.
 
 ```sh
 (cd "$work/go-chi" && GOWORK=off go mod download github.com/go-chi/chi/v5)
