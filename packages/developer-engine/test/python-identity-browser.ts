@@ -26,7 +26,7 @@ export async function openAdmin(page: Page, origin: string, root: string) {
   page.setDefaultTimeout(5000);
   await page.route(origin + '/admin**', (route) => {
     const path = new URL(route.request().url()).pathname;
-    if (path === '/admin')
+    if (path === '/admin' || path === '/admin/team-access')
       return route.fulfill({
         contentType: 'text/html',
         body: '<div id="app" data-mount="/admin"></div><script type="module" src="/admin/main.js"></script>',

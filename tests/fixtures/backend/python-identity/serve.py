@@ -2,6 +2,7 @@
 
 from contextlib import ExitStack
 import json
+import os
 from pathlib import Path
 from socketserver import ThreadingMixIn
 import sys
@@ -27,8 +28,12 @@ class Server(ThreadingMixIn, WSGIServer):
 def listen(stack, service, root, mode):
     server = stack.enter_context(Server(("127.0.0.1", 0), Quiet))
     origin = "http://127.0.0.1:" + str(server.server_port)
+    access = None
+    if os.getenv("SRIJIKA_TEST_ROLES") == "1":
+        from srijika_service.roles import Roles
+        access = Roles(service, graph={}, principal=lambda _: "staff")
     active = service if mode == "custom" else with_identity(
-        service, root, origin=origin, admin=mode != "disabled", principal=lambda _: "staff",
+        service, root, origin=origin, admin=mode != "disabled", principal=lambda _: "staff", access=access, local_http=access is not None,
     )
     server.set_app(stack.enter_context(wsgi(active)))
     worker = Thread(target=server.serve_forever, args=(0.05,))

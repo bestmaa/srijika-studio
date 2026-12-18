@@ -59,6 +59,7 @@ export async function withPythonIdentity(
   api: string,
   url: string | undefined,
   run: (listener: Listener) => Promise<void>,
+  roles = false,
 ) {
   if (!python) throw new Error('Set SRIJIKA_TEST_PYTHON.');
   const driver = url ? 'postgres' : 'sqlite';
@@ -77,7 +78,7 @@ export async function withPythonIdentity(
     ],
     {
       cwd: api,
-      env: { ...(url && { DATABASE_URL: url }) },
+      env: { ...(url && { DATABASE_URL: url }), ...(roles && { SRIJIKA_TEST_ROLES: '1' }) },
       stdio: ['pipe', 'pipe', 'pipe'],
       timeout: 60000,
     },

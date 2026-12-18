@@ -23,7 +23,7 @@ The optional [FastAPI starter](../examples/python-fastapi/README.md) uses the sa
 
 Start locally with [SQLite and the transfer checklist](BACKEND_PYTHON_SQLITE.md). Use the [PostgreSQL provider](BACKEND_PYTHON_POSTGRES.md) for persistent storage, restricted accounts, transactions and existing databases.
 
-To enable first-owner setup, local sessions and recovery, follow the [identity guide](BACKEND_PYTHON_IDENTITY.md).
+To enable first-owner setup, local sessions and recovery, follow the [identity guide](BACKEND_PYTHON_IDENTITY.md). Then attach [team roles and route grants](BACKEND_PYTHON_ROLES.md) to a managed service.
 
 ## Run Orders locally
 

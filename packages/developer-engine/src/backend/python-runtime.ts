@@ -134,6 +134,11 @@ class Service:
         service._identity = hooks
         return service
 
+    def policy_scope(self, route: Route, principal: str, key: str = "") -> Scope:
+        """Evaluate the same named policy when describing a managed operation."""
+        call = Call(route.resource, route.operation, key, principal, {}, route.method, route.path, route.policy)
+        return authorize(route, self._allowed(route.policy, call))
+
     def dispatch(
         self, request: Request, *, cancelled: Callable[[], bool] = lambda: False,
     ) -> Reply:
