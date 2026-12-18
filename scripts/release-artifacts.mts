@@ -3,6 +3,7 @@ import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
@@ -112,37 +113,115 @@ export function checkExisting(file: Artifact, stdout: string) {
   );
 }
 
-export function checkPublished(file: Artifact, metadata: unknown) {
-  const url =
-    registry + file.name + '/-/' + file.name.split('/').at(-1) + '-' + file.version + '.tgz';
+function olderStable(version: string, target: string) {
+  const stable = /^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}$/u;
+  if (!stable.test(version) || !stable.test(target)) return false;
+  const current = version.split('.').map(Number);
+  const next = target.split('.').map(Number);
+  if (![...current, ...next].every(Number.isSafeInteger)) return false;
+  const index = current.findIndex((part, i) => part !== next[i]);
+  return index !== -1 && current[index]! < next[index]!;
+}
+
+// Only an internally consistent older listing can be a propagation delay.
+function publishedUrl(file: Artifact, metadata: unknown) {
   const value = metadata as {
     name: string;
     version: string;
     dist: { integrity: string; tarball: string };
-  };
-  assert.equal(value.name, file.name);
-  assert.equal(value.version, file.version);
-  assert.equal(value.dist.integrity, file.integrity, 'Registry checksum mismatch for ' + file.name);
-  assert.equal(value.dist.tarball, url);
+  } | null;
+  assert(value?.name === file.name, 'Registry name mismatch for ' + file.name);
+  const { version, dist } = value;
+  assert(typeof version === 'string', 'Invalid registry version for ' + file.name);
+  const older = olderStable(version, file.version);
+  assert(older || version === file.version, 'Unexpected registry version for ' + file.name);
+  const url = registry + file.name + '/-/' + file.name.split('/').at(-1) + '-' + version + '.tgz';
+  assert(dist?.tarball === url, 'Registry URL mismatch for ' + file.name);
+  if (older) {
+    assert(
+      typeof dist.integrity === 'string' &&
+        /^sha512-[A-Za-z0-9+/]{85}[AQgw]==$/u.test(dist.integrity),
+      'Invalid registry integrity for ' + file.name,
+    );
+    return undefined;
+  }
+  assert(dist.integrity === file.integrity, 'Registry checksum mismatch for ' + file.name);
   return url;
 }
 
-async function get(location: string) {
-  const response = await fetch(location, { redirect: 'error', signal: AbortSignal.timeout(60000) });
-  assert.equal(response.status, 200, location);
-  return response;
+export function checkPublished(file: Artifact, metadata: unknown) {
+  const url = publishedUrl(file, metadata);
+  assert(url, 'Registry version mismatch for ' + file.name);
+  return url;
 }
 
-export async function fromRegistry(files: Artifact[], directory: string) {
-  await Promise.all(
-    files.map(async (file) => {
-      const metadata: unknown = await (await get(registry + file.name + '/latest')).json();
-      const url = checkPublished(file, metadata);
-      const bytes = Buffer.from(await (await get(url)).arrayBuffer());
-      verifyBytes(file, bytes);
-      await writeFile(join(directory, file.filename), bytes, { flag: 'wx' });
-    }),
-  );
+type RegistryOptions = {
+  fetch?: typeof fetch;
+  now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
+};
+
+const registryBudget = 600_000;
+const registryInterval = 15_000;
+
+function registryReader(request: typeof fetch, now: () => number) {
+  const started = now();
+  function remaining() {
+    const left = registryBudget - Math.ceil(now() - started);
+    assert(left > 0, 'Timed out waiting for registry propagation');
+    return left;
+  }
+  async function get(url: string) {
+    const response = await request(url, {
+      redirect: 'error',
+      signal: AbortSignal.timeout(Math.min(60_000, remaining())),
+    });
+    if (response.status === 200) return response;
+    await response.body?.cancel();
+    assert(response.status === 404, 'Unexpected registry HTTP status ' + response.status);
+    return undefined;
+  }
+  return { get, remaining };
+}
+
+async function download(file: Artifact, { get }: ReturnType<typeof registryReader>) {
+  const listing = await get(registry + file.name + '/latest');
+  if (!listing) return;
+  const metadata: unknown = await listing.json().catch(() => {
+    throw new Error('Invalid registry metadata for ' + file.name);
+  });
+  const url = publishedUrl(file, metadata);
+  if (!url) return;
+  const response = await get(url);
+  if (!response) return;
+  const bytes = Buffer.from(await response.arrayBuffer());
+  verifyBytes(file, bytes);
+  return bytes;
+}
+
+export async function fromRegistry(
+  files: Artifact[],
+  directory: string,
+  { fetch: request = fetch, now = () => performance.now(), sleep = delay }: RegistryOptions = {},
+) {
+  const reader = registryReader(request, now);
+  const downloads = new Map<Artifact, Buffer>();
+  const pending = () => files.filter((file) => !downloads.has(file));
+  for (let round = 0; round < registryBudget / registryInterval; round++) {
+    for (const file of pending()) {
+      const bytes = await download(file, reader);
+      if (bytes) downloads.set(file, bytes);
+    }
+    const left = reader.remaining();
+    const missing = pending().map((file) => file.name + '@' + file.version);
+    if (!missing.length) break;
+    const elapsed = Math.floor((registryBudget - left) / 1000);
+    console.log('Waiting for ' + missing.join(', ') + ' after ' + elapsed + 's');
+    await sleep(Math.min(left, registryInterval));
+  }
+  assert(!pending().length, 'Timed out waiting for registry propagation');
+  for (const file of files)
+    await writeFile(join(directory, file.filename), downloads.get(file)!, { flag: 'wx' });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await pack();

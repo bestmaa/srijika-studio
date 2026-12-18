@@ -11,7 +11,12 @@ import {
   openLocalDatabase,
   type DatabaseDriver,
 } from '../src/backend/database.js';
-import { planBackendMigration, runBackendMigrations } from '../src/backend/migrations.js';
+import {
+  planBackendMigration,
+  readMigrations,
+  runBackendMigrations,
+} from '../src/backend/migrations.js';
+import { openSqlitePromotionSource } from '../src/backend/sqlite-promotion.js';
 import { promoteLocalDatabase } from '../src/backend/promote.js';
 
 async function seedLocal(root: string, driver: DatabaseDriver = 'pglite') {
@@ -70,6 +75,45 @@ it('persists local rows and rejects a second process owner', async () => {
     await rm(root, { recursive: true, force: true });
   }
 }, 30000);
+
+it.each([
+  ['invalid boolean', 'id TEXT PRIMARY KEY, ready INTEGER', 2, 'Invalid SQLite boolean'],
+  ['column type', 'id TEXT PRIMARY KEY, ready TEXT', '1', 'columns differ'],
+  ['nullable column', 'id TEXT PRIMARY KEY, ready INTEGER NOT NULL', 1, 'columns differ'],
+  ['missing primary key', 'id TEXT NOT NULL, ready INTEGER', 0, 'columns differ'],
+] as const)(
+  'blocks transfer before connecting to PostgreSQL for %s',
+  async (_case, columns, value, error) => {
+    const root = await realpath(await mkdtemp(join(tmpdir(), 'sqlite-transfer-')));
+    try {
+      await initializeBackend(root, 'sqlite');
+      const dir = join(root, 'src/features/orders');
+      await mkdir(dir, { recursive: true });
+      await writeFile(
+        join(dir, 'orders.resource.ts'),
+        "export default {id:'orders',fields:{id:{type:'uuid',primary:true},ready:{type:'boolean'}},operations:{}};",
+      );
+      await planBackendMigration(root);
+      await runBackendMigrations(root, 'apply');
+      const db = await openBackendDatabase(root, 'runtime');
+      try {
+        await db.query('DROP TABLE srijika_data_orders');
+        await db.query('CREATE TABLE srijika_data_orders (' + columns + ') STRICT');
+        await db.query('INSERT INTO srijika_data_orders (id,ready) VALUES ($1,$2)', [
+          '10000000-0000-4000-8000-000000000001',
+          value,
+        ]);
+      } finally {
+        await db.close();
+      }
+      const source = openSqlitePromotionSource(root, await readMigrations(root), 'typescript');
+      await expect(source.then((s) => s.close())).rejects.toThrow(error);
+      expect(await databaseDriver(root)).toBe('sqlite');
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  },
+);
 
 const bin = process.env['SRIJIKA_TEST_POSTGRES_BIN'];
 it.skipIf(!bin).each(['pglite', 'sqlite'] as const)(

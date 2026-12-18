@@ -71,6 +71,8 @@ The first command checks architecture. The second runs Cargo's compiler checks o
 - `pub(super)` lets the parent call `subtotal`. Keep the helper inside Quote. A sibling operation or another feature cannot depend on it. Move logic used by several Orders operations into the Orders feature. Expose only the entry point that the application needs.
 - For reuse across features, export a small API from `src/shared/<name>/mod.rs`. The example renames `to_cents` to `cents`. Import `crate::shared::money::cents` from outside Money. Importing the private `amounts` module violates Rust visibility (`backend/rust-visibility`) and crosses the [ownership boundary](BACKEND_ANALYZERS.md#keep-code-with-its-owner) (`backend/import`). If two shared capabilities depend on each other, extract their common logic into a third module to resolve `backend/shared-cycle`.
 
+A file module can use a literal `#[path]`. For example, `#[path = "alt/choice.rs"] mod custom;` in `src/lib.rs` loads `src/alt/choice.rs`. A `mod child;` there searches for `src/alt/child.rs` or `src/alt/child/mod.rs`. The Rust import remains `crate::custom::child`. The selected file and its descendants must respect their feature and operation boundaries.
+
 ## Check a framework and its macros
 
 For an Axum example, add these two entries under `[dependencies]` in the demo's `Cargo.toml`. The analyzer requires no installed framework. Compiling this variant offline requires the crates in your Cargo cache.
@@ -109,6 +111,8 @@ An unexpanded macro can hide dependencies. Review uncertain macro invocations, d
 ```
 
 Here `targets: []` records that the runtime attribute introduces no local dependency. If a project macro uses the public money module, declare `"targets": ["src/shared/money/mod.rs"]` at that macro's file and line. Use paths relative to the checked root and one-based line numbers. These edges still undergo ownership checks. A missing or stale declaration produces `backend/rust-edge`. Review the declarations when a macro moves or its expansion changes.
+
+A `macro_rules!` definition can shadow a standard macro. For example, if a module declares its own `assert!` before `mod handlers;`, review uses of `assert!` inside the handlers file and its descendants too. Declare each uncertain invocation at its call site. Use `std::assert!` to request the standard macro explicitly.
 
 The `cfg` array is the exact set of enabled conditions for this analysis. For example, `#[cfg(all(unix, feature = "payments"))]` is active with the settings above. Removing either entry deactivates the item. Supply the normalized strings explicitly. The analyzer never infers them from your machine or a Cargo invocation. Check every configuration you deploy.
 
