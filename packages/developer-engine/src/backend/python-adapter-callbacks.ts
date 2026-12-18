@@ -9,10 +9,10 @@ from inspect import isawaitable, iscoroutinefunction, signature
 from threading import Event
 from typing import TypeAlias, TypeVar, cast
 
-from .runtime import Call, Failure, Repository, Request, Route, Row, Service
+from .runtime import Call, Failure, Repository, Request, Route, Row, Scope, Service
 
 Authenticator: TypeAlias = Callable[[Request], str | Awaitable[str]]
-Policy: TypeAlias = Callable[[Call], bool | Awaitable[bool]]
+Policy: TypeAlias = Callable[[Call], bool | Scope | Awaitable[bool | Scope]]
 Action: TypeAlias = Callable[[Call, Row], Row | Awaitable[Row]]
 _T = TypeVar("_T")
 
@@ -122,7 +122,7 @@ def bind(
     def identity(request: Request) -> str:
         return resolve(authenticate(request))
 
-    def authorize(name: str, call: Call) -> bool:
+    def authorize(name: str, call: Call) -> bool | Scope:
         return resolve(rules[name](call))
 
     def execute(call: Call, row: Row) -> Row:

@@ -4,6 +4,8 @@ Run an Orders service directly from Python. The example uses six operations, a s
 
 Read the [adapter guide](BACKEND_PYTHON_ADAPTERS.md) to connect your own host, package it independently and run the shared checks.
 
+For row and field scopes, selective CRUD and transactional cancellation, see [Managed operations in Python](BACKEND_PYTHON_OPERATIONS.md).
+
 ## Choose dependencies
 
 | Stage                     | Requirements                                                                           |

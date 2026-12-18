@@ -70,11 +70,15 @@ async function exercise(sdk: Client, baseUrl: string, mounted: boolean) {
     status: 403,
   });
   const headers = { 'content-type': 'application/json', authorization: 'Bearer demo' };
-  for (const body of ['{"note":', '{"note":"a","note":"b"}', '{"note":null}']) {
+  for (const [body, error] of [
+    ['{"note":', 'Invalid input.'],
+    ['{"note":"a","note":"b"}', 'Invalid input.'],
+    ['{"note":null}', 'Invalid value for note.'],
+  ] as const) {
     const bad = await fetch(url, { method: 'POST', headers, body });
     expect(bad.status).toBe(400);
     expect(bad.headers.get('cache-control')).toContain('no-store');
-    expect(await bad.json()).toEqual({ error: 'Invalid input.' });
+    expect(await bad.json()).toEqual({ error });
   }
   const orders = client({ authorization: 'Bearer demo' });
   const notes = ['Lunch & tea', 'Rice', 'Soup', 'Chai'];

@@ -1,5 +1,6 @@
 import { pythonTypes } from './python-runtime-types.js';
 import { pythonMemory } from './python-runtime-memory.js';
+import { pythonScope } from './python-runtime-scope.js';
 import { pythonQuery } from './python-runtime-query.js';
 import { pythonValidation } from './python-runtime-validation.js';
 
@@ -7,6 +8,7 @@ export const pythonRuntimeFiles: Record<string, string> = {
   '_types.py': pythonTypes,
   '_memory.py': pythonMemory,
   '_query.py': pythonQuery,
+  '_scope.py': pythonScope,
   '_validation.py': pythonValidation,
   'runtime.py': String.raw`"""Framework-independent operation dispatcher. No server is started on import."""
 
@@ -20,12 +22,13 @@ from uuid import uuid4
 
 from ._memory import Memory
 from ._query import InvalidFilter, InvalidPage, InvalidQuery, listing
-from ._types import Call, Failure, Field, Reply, Repository, Request, Route, Row, Rows
-from ._validation import checked, identifier, prepare, preview, project
+from ._scope import authorize, check_change, matches
+from ._types import Call, Failure, Field, Reply, Repository, Request, Route, Row, Rows, Scope
+from ._validation import InvalidInput, checked, identifier, prepare, preview, project
 
 __all__ = [
     "Call", "Failure", "Field", "Memory", "Reply", "Repository", "Request", "Route",
-    "Row", "Rows", "Service",
+    "Row", "Rows", "Scope", "Service",
 ]
 
 _MESSAGES = {
@@ -34,6 +37,7 @@ _MESSAGES = {
     404: "Record not found.",
     409: "Conflict.",
     500: "Internal error.",
+    502: "Gateway worker stopped.",
     503: "Service busy.",
     504: "Request cancelled.",
 }
@@ -85,7 +89,7 @@ class Service:
         self,
         routes: Sequence[Route],
         authenticate: Callable[[Request], str],
-        allowed: Callable[[str, Call], bool],
+        allowed: Callable[[str, Call], bool | Scope],
         apply_action: Callable[[Call, Row], Row],
         repository: Repository | None = None,
     ) -> None:
@@ -118,6 +122,8 @@ class Service:
     ) -> Reply:
         try:
             return self._dispatch(request, cancelled)
+        except InvalidInput as error:
+            return Reply(error.status, {"error": error.message})
         except InvalidPage:
             return Reply(400, {"error": "Invalid pagination."})
         except InvalidFilter:
@@ -150,15 +156,15 @@ class Service:
         _checkpoint(cancelled)
         permitted = self._allowed(route.policy, policy_call)
         _checkpoint(cancelled)
-        if type(permitted) is not bool:
-            raise Failure(500)
-        if not permitted:
-            raise Failure(403)
+        scope = authorize(route, permitted)
         if key:
-            key = identifier(key)
+            try:
+                key = identifier(key)
+            except Failure:
+                raise InvalidInput("Invalid value for id.") from None
         if query and route.operation != "list":
             raise InvalidQuery()
-        values = prepare(route, request.body)
+        values = prepare(route, request.body, scope)
         call = Call(
             route.resource, route.operation, key, principal, values,
             route.method, route.path, route.policy,
@@ -175,7 +181,7 @@ class Service:
             _checkpoint(cancelled)
             if not _valid_rows(rows):
                 raise Failure(500)
-            result = self._execute(route, call, query, rows, cancelled)
+            result = self._execute(route, call, query, rows, scope, cancelled)
             _checkpoint(cancelled)
             replies.append(Reply(route.success, result))
         if not replies:
@@ -183,14 +189,15 @@ class Service:
         return replies[0]
 
     def _execute(
-        self, route: Route, call: Call, query: str, rows: Rows, cancelled: Callable[[], bool],
+        self, route: Route, call: Call, query: str, rows: Rows, scope: Scope,
+        cancelled: Callable[[], bool],
     ) -> Row | None:
         if route.operation == "list":
-            return listing(route, query, rows)
+            return listing(route, query, rows, scope)
         key = call.id
         row: Row
         if route.operation == "create":
-            key = str(uuid4())
+            key = str(scope.where["id"]) if "id" in scope.where else str(uuid4())
             if key in rows:
                 raise Failure(409)
             row = {name: None for name in route.fields}
@@ -199,17 +206,26 @@ class Service:
             if key not in rows:
                 raise Failure(404)
             row = checked(route, key, rows[key])
+            if not matches(scope, row):
+                raise Failure(404)
         if route.operation == "read":
-            return {"data": project(route, row)}
+            return {"data": project(route, row, scope)}
         if route.operation == "delete":
             del rows[key]
             return None
+        before = row.copy()
         if route.operation in ("create", "update"):
             row.update(call.input)
         else:
             _checkpoint(cancelled)
             row = self._apply_action(call, row)
-        rows[key] = checked(route, key, row)
-        return {"data": project(route, checked(route, key, rows[key]))}
+        result = checked(route, key, row)
+        check_change(route, scope, before, result)
+        if route.operation == "create" or result != before:
+            _checkpoint(cancelled)
+            rows[key] = result
+            result = checked(route, key, rows[key])
+            check_change(route, scope, before, result)
+        return {"data": project(route, result, scope)}
 `,
 };

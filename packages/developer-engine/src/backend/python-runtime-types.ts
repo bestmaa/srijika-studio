@@ -56,6 +56,14 @@ class Call:
 
 
 @dataclass(frozen=True)
+class Scope:
+    """Allow rows matching every predicate. None permits declared fields, () permits none."""
+    where: Mapping[str, object] = field(default_factory=dict[str, object])
+    readable: tuple[str, ...] | None = None
+    writable: tuple[str, ...] | None = None
+
+
+@dataclass(frozen=True)
 class Reply:
     status: int
     body: object

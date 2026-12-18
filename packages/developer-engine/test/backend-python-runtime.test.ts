@@ -16,6 +16,7 @@ it('ships only package-relative Python runtime files', () => {
   expect(Object.keys(pythonRuntimeFiles).sort()).toEqual([
     '_memory.py',
     '_query.py',
+    '_scope.py',
     '_types.py',
     '_validation.py',
     'runtime.py',
@@ -141,10 +142,11 @@ failure(service.dispatch(Request("POST", orders, {"Authorization": "reader"}, {"
 failure(service.dispatch(Request("GET", orders, {"Authorization": "reader", "authorization": "editor"})), "invalid")
 assert request("GET", "/absent") == Reply(404, {"error": "Unknown operation."})
 for bad in errors["invalidWrites"]:
-    failure(request("POST", body=bad["input"]), "invalid")
-for bad in ([], "bad", {"note": "x", "amount": True}, {"note": "\ud800"},
-            {"note": "x", "placed": "2025-02-29T00:00:00Z"}, {"note": "x", "placed": "2026-01-01"}):
+    assert request("POST", body=bad["input"]) == Reply(400, {"error": bad["honoError"]})
+for bad in ([], "bad", {"note": "\ud800"}):
     failure(request("POST", body=bad), "invalid")
+for field, bad in (("amount", True), ("placed", "2025-02-29T00:00:00Z"), ("placed", "2026-01-01")):
+    assert request("POST", body={"note": "x", field: bad}) == Reply(400, {"error": f"Invalid value for {field}."})
 
 keys = []
 for example in examples:
@@ -165,19 +167,19 @@ assert request("GET", orders + "?sort=-amount").body["data"][0]["amount"] is Non
 assert request("GET", orders + "?filter.paid=false&filter.amount=-2147483648").body["data"] == [examples[0]["body"]["data"]]
 for suffix, error in (
     ("limit=101", "Invalid pagination."), ("offset=9007199254740992", "Invalid pagination."),
-    ("sort=internal_note", "Invalid query parameters."), ("filter.internal_note=x", "Unknown query field."),
+    ("sort=internal_note", "Unknown query field."), ("filter.internal_note=x", "Unknown query field."),
     ("limit=2&%6cimit=3", "Invalid query parameters."), ("filter.note=%xy", "Invalid query parameters."),
-    ("filter.amount=1.5", "Invalid input."), ("filter.paid=0", "Invalid input."),
+    ("filter.amount=1.5", "Invalid value for amount."), ("filter.paid=0", "Invalid value for paid."),
 ):
     assert request("GET", orders + "?" + suffix) == Reply(400, {"error": error})
 
 path = orders + "/" + keys[0]
-failure(request("GET", orders + "/bad"), "invalid")
+assert request("GET", orders + "/bad") == Reply(400, {"error": "Invalid value for id."})
 failure(request("GET", path, {}), "invalid")
-failure(request("PATCH", path, {}), "invalid")
-failure(request("PATCH", path, {"note": None}), "invalid")
-failure(request("POST", path + "/cancel", {}), "invalid")
-failure(request("POST", path + "/cancel", {"reason": "ok", "unknown": True}), "invalid")
+assert request("PATCH", path, {}) == Reply(400, {"error": "Provide at least one writable field."})
+assert request("PATCH", path, {"note": None}) == Reply(400, {"error": "Invalid value for note."})
+assert request("POST", path + "/cancel", {}) == Reply(400, {"error": "Required field: reason"})
+assert request("POST", path + "/cancel", {"reason": "ok", "unknown": True}) == Reply(400, {"error": "Unknown field."})
 assert request("POST", path + "/mark").status == 200
 assert request("POST", path + "/mark", {"nested": [True, 3, None]}).status == 200
 failure(request("POST", path + "/mark", {"x": float("inf")}), "invalid")
@@ -225,7 +227,7 @@ assert pending.dispatch(Request("POST", orders, headers, {"note": "discarded"}))
 assert request("GET") == before
 
 for invalid in ("0000-01-01T00:00:00+00:30", "9999-12-31T23:20:00-01:00"):
-    failure(request("POST", body={"note": "date", "placed": invalid}), "invalid")
+    assert request("POST", body={"note": "date", "placed": invalid}) == Reply(400, {"error": "Invalid value for placed."})
 year_zero = request("POST", body={"note": "date", "placed": "0000-02-29T03:40:00.99999Z"})
 assert year_zero.body["data"]["placed"] == "0000-02-29T03:40:00.999Z"
 print("ok")
