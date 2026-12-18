@@ -182,7 +182,7 @@ async function continuity(fixture: IdentityFixture, user: Identity, credentials:
     sessions.push(cookie);
     for (const backend of backends) await me(backend, cookie, user);
     expect((await call('', 'GET', orders, undefined, cookie)).status).toBe(200);
-    if (go) expect((await call('unknown', 'GET', orders, undefined, cookie)).status).toBe(403);
+    expect((await call('unknown', 'GET', orders, undefined, cookie)).status).toBe(403);
     const revoked = await call('', 'POST', prefix + 'sign-out', {}, cookie);
     expect(revoked.status).toBe(200);
     expect(revoked.headers?.['set-cookie']?.includes('Max-Age=0')).toBe(true);
@@ -197,6 +197,7 @@ async function continuity(fixture: IdentityFixture, user: Identity, credentials:
     await me(backend, browser, user);
   }
   await primary(orders, 200, { cookie: browser });
+  await primary(orders, 403, { cookie: browser, headers: { authorization: 'Bearer unknown' } });
   await ts(orders, 200, { cookie: native });
   if (go) {
     const legacy = await login(peer, credentials, user);

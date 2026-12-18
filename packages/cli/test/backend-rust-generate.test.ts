@@ -21,7 +21,9 @@ async function project() {
 const run = (root: string, ...args: string[]) =>
   runSrijikaCli(['backend', 'generate', root, ...args]);
 
-it('selects a generator independently of the input profile and requires a reviewed Rust plan', async () => {
+const planOptions = process.platform === 'win32' ? { timeout: 15_000 } : {};
+
+it('reviews the Rust generator plan separately from the input profile', planOptions, async () => {
   const root = await project();
   const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
   onTestFinished(() => log.mockRestore());
