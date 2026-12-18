@@ -7,6 +7,7 @@ import { goModule } from './go-module.js';
 import { gatewayFileFor, permitsGateway } from './native-gateway.js';
 import { goGateway } from './go-gateway.js';
 import { postgresService } from './go-postgres-service.js';
+import { goRequest } from './go-request.js';
 import type { BackendIR } from './ir.js';
 
 const quote = (s: string) => JSON.stringify(s);
@@ -109,6 +110,7 @@ export const goPostgresGenerator: BackendGenerator = {
     return [
       { path: 'go.mod', content: goModule(source), sources: ids },
       { path: 'model/contract.go', content: goContract, sources: ids },
+      { path: 'model/request.go', content: goRequest, sources: ids },
       { path: 'model/models.go', content: goModels(ir), sources },
       { path: 'routes.json', content: routes(ir, bindings), sources },
       {
