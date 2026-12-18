@@ -70,6 +70,28 @@ const LABEL:&str = "#[test] fn in_literal()";
   expect(scan.files.filter((f) => f.tests)).toHaveLength(2);
 });
 
+it('keeps inherited macro shadows when tracing a path-mounted Cargo test helper', async () => {
+  const { fs } = await project({
+    'Cargo.toml': cargo,
+    'src/lib.rs': 'pub fn run(){}',
+    'tests/orders.rs': [
+      '#[cfg(test)] macro_rules! assert { ($value:expr) => {} }',
+      '#[path="mount/adapter.rs"] mod helper;',
+      '#[test] fn verify(){helper::detail::check()}',
+    ].join('\n'),
+    'tests/mount/adapter.rs': 'pub mod detail;',
+    'tests/mount/detail.rs': 'pub fn check() { assert!(true); std::assert!(true); }',
+  });
+  const { files } = await rustImpact(fs);
+  const child = 'tests/mount/detail.rs';
+  expect(files.find((f) => f.path === 'tests/orders.rs')?.imports).toContainEqual(
+    expect.objectContaining({ path: child, line: 3 }),
+  );
+  expect(files.flatMap((f) => f.imports.filter((i) => !i.path))).toEqual([
+    { reason: 'Unresolved Rust expansion', line: 1, column: 18 },
+  ]);
+});
+
 it('resolves nested test helpers shared by independent Cargo targets', async () => {
   const { fs } = await project({
     'Cargo.toml': cargo,
