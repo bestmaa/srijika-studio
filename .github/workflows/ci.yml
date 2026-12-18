@@ -68,6 +68,14 @@ jobs:
           export SRIJIKA_TEST_PYTHON_ADAPTER=1
           pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-python-service.test.ts test/backend-python-adapter.test.ts
 
+      - name: Exercise the Python ASGI host
+        run: |
+          python3 -m venv "$RUNNER_TEMP/python-asgi"
+          export SRIJIKA_TEST_PYTHON="$RUNNER_TEMP/python-asgi/bin/python"
+          "$SRIJIKA_TEST_PYTHON" -m pip install --only-binary=:all: -r examples/python-asgi/requirements.txt
+          export SRIJIKA_TEST_ASGI=1
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-python-asgi.test.ts
+
       - name: Verify package contracts
         env:
           SRIJIKA_TEST_PYTHON: python3
