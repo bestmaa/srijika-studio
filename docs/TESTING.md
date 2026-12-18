@@ -30,6 +30,16 @@ pnpm --filter @srijika/cli test --maxWorkers=2
 
 If a write times out, inspect the first failure before diagnosing cleanup errors. Check whether the test still has pending writes. A permission error while creating a symbolic link is a separate setup problem. The full Windows suite needs a runner with symbolic link support.
 
+### Check cleanup of a Next migration
+
+Run the real installation and check the source and the generated target.
+
+```sh
+pnpm --filter @srijika/cli exec vitest run --config vitest.config.ts test/cli.test.ts -t "uses the dedicated Next App Router adapter"
+```
+
+The migration has a 120-second deadline. Its temporary target includes installed dependencies. On Windows only, removing that directory has a separate 30-second deadline and up to three retries for transient filesystem errors. A persistent cleanup error still fails the test. The source fixture and other tests use the normal cleanup hook.
+
 ## Repeat backend planning checks
 
 The reviewed backend edit and the Go and Rust generation tests create temporary projects, inspect the files, reject stale plans and verify the approved writes. On Windows these three cases have a 15-second deadline each. All other cases keep their existing deadlines.
