@@ -22,7 +22,7 @@ type Live = {
 };
 
 // Use one catalog snapshot. Never fetch a row, a default expression, or an index definition.
-const metadata = `SELECT c.relname AS resource, a.attname AS field,
+export const metadata = `SELECT c.relname AS resource, a.attname AS field,
   t.typname AS datatype, a.attnotnull AS required,
   (pg_catalog.pg_get_expr(d.adbin, d.adrelid) IN ('gen_random_uuid()', 'pg_catalog.gen_random_uuid()')
     AND NOT EXISTS (

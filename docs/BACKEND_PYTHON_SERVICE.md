@@ -19,6 +19,8 @@ For synchronous servers, see [WSGI hosting](BACKEND_PYTHON_WSGI.md) and the Flas
 
 The optional [FastAPI starter](../examples/python-fastapi/README.md) uses the same ASGI application. Install its dependencies only when selecting that host.
 
+Use the [PostgreSQL provider](BACKEND_PYTHON_POSTGRES.md) for persistent storage, restricted accounts, transactions and existing databases.
+
 ## Run Orders locally
 
 Start at the repository root in Bash. Use a disposable copy. The demo accepts a fixed bearer token and keeps all records in process memory. Restarting the example discards the rows. Use real authentication and persistent storage before deployment.
@@ -48,7 +50,7 @@ PYTHONPATH="$output" python3 -B -S "$api/src/main.py"
 node "$cli" backend generate "$api" --generator python
 ```
 
-Expect a 201 response, a list with the same order and an unchanged generation plan. The private note stays out of both responses. The `-B` option keeps bytecode out of the generated directory. The `-S` option lets this example run without installed site packages.
+Expect a 201 response, a list with the same order and an unchanged generation plan. The public `note` is visible. Neither response includes `internal_note`. The `-B` option keeps bytecode out of the generated directory. The `-S` option lets this example run without installed site packages.
 
 ## Find the source of a change
 
@@ -60,7 +62,7 @@ Expect a 201 response, a list with the same order and an unchanged generation pl
 
 The generated `OPENAPI_SHA256` value identifies the exact bytes of the public `openapi.json` from [backend export](BACKEND_PUBLIC_API.md). Check the digest before serving a schema alongside the service. Re-export after changing a resource. Keep generated server files and private row types off the public site.
 
-The direct factory checks synchronous function signatures at startup. Missing imports and incompatible hooks fail before serving. It accepts canonical managed routes. The default in-memory implementation cannot enforce relationships, secondary unique constraints or missing database defaults. Generation rejects those cases. Use the project architecture checks independently if you need different storage semantics or your own routing.
+The direct factory checks synchronous function signatures at startup. Missing imports and incompatible hooks fail before serving. It accepts canonical managed routes. For relationships or secondary unique constraints, pass a repository that enforces them and declares `constraints = True`. The default in-memory repository rejects those operations before startup. Generation also rejects creates with required read-only fields that lack defaults. Use the project architecture checks independently if you need different storage semantics or your own routing.
 
 ## Install a wheel and use a custom entry point
 

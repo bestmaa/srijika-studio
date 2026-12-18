@@ -46,7 +46,7 @@ function digest(expressions: string) {
     pg_catalog.jsonb_build_array(${expressions})::text, 'UTF8')), 'hex')`;
 }
 
-const relations = `SELECT n.nspname AS schema, c.oid AS id, c.relname AS name,
+export const relations = `SELECT n.nspname AS schema, c.oid AS id, c.relname AS name,
   CASE c.relkind WHEN 'r' THEN 'table' WHEN 'p' THEN 'partitioned' WHEN 'v' THEN 'view'
     WHEN 'm' THEN 'materialized-view' WHEN 'f' THEN 'foreign' END AS kind,
   c.relispartition AS partition, c.relrowsecurity AS "rowSecurity",
@@ -131,7 +131,7 @@ const policies = `SELECT p.polrelid, 'policies', 0, pg_catalog.to_jsonb(p.polnam
   ${digest("pg_catalog.to_jsonb(p) - 'oid'")}
 FROM pg_catalog.pg_policy p WHERE p.polrelid = ANY($1::oid[])`;
 
-const details = `SELECT * FROM (
+export const details = `SELECT * FROM (
   ${[columns, constraints, indexes, triggers, policies].join('\nUNION ALL\n')}
   LIMIT $2
 ) AS entries ORDER BY id, section COLLATE "C", ordinal, COALESCE(item->>'name', item::text) COLLATE "C"`;

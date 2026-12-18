@@ -6,7 +6,7 @@ Use [CLI 0.12.0](BACKEND_PATHS.md#install-the-candidate) for target selection, d
 
 For tables managed by another application, start with [read-only discovery and reviewed mapping](BACKEND_DISCOVERY.md). Their history stays with the original owner.
 
-For connection pooling and custom SQL actions, see [Go PostgreSQL storage](BACKEND_GO_POSTGRES.md) or [Rust PostgreSQL storage](BACKEND_RUST_POSTGRES.md).
+For connection pooling and custom SQL actions, see [Go PostgreSQL storage](BACKEND_GO_POSTGRES.md), [Rust PostgreSQL storage](BACKEND_RUST_POSTGRES.md) or [Python PostgreSQL storage](BACKEND_PYTHON_POSTGRES.md).
 
 ## Check a target switch
 
