@@ -237328,7 +237328,7 @@ importers:
         version: 8.0.1
       '@rolldown/plugin-babel':
         specifier: 0.2.3
-        version: 0.2.3(@babel/core@8.0.1)(rolldown@1.2.19)(vite@8.2.4)
+        version: 0.2.3(@babel/core@8.0.1)(rolldown@1.2.19)(vite@8.2.6)
       '@types/babel__core':
         specifier: 7.20.5
         version: 7.20.5
@@ -237340,7 +237340,7 @@ importers:
         version: 19.2.4(@types/react@19.2.18)
       '@vitejs/plugin-react':
         specifier: 6.0.5
-        version: 6.0.5(@rolldown/plugin-babel@0.2.3(@babel/core@8.0.1)(rolldown@1.2.19)(vite@8.2.4))(babel-plugin-react-compiler@1.0.0)(vite@8.2.4)
+        version: 6.0.5(@rolldown/plugin-babel@0.2.3(@babel/core@8.0.1)(rolldown@1.2.19)(vite@8.2.6))(babel-plugin-react-compiler@1.0.0)(vite@8.2.6)
       babel-plugin-react-compiler:
         specifier: 1.0.0
         version: 1.0.0
@@ -237348,8 +237348,8 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
       vite:
-        specifier: 8.2.4
-        version: 8.2.4
+        specifier: 8.2.6
+        version: 8.2.6
 
 packages:
 
@@ -237820,8 +237820,8 @@ packages:
   scheduler@0.27.0:
     resolution: {integrity: sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==}
 
-  semver@7.8.5:
-    resolution: {integrity: sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA==}
+  semver@7.8.6:
+    resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -237847,8 +237847,8 @@ packages:
     peerDependencies:
       browserslist: '>= 4.21.0'
 
-  vite@8.2.4:
-    resolution: {integrity: sha512-lfauXnrf2x0p+UoA+wXh0dgFWnUjCyG6Js95KBkgaCwUU9k0DAHI4W6Q0WCx+h+5g+Alce1y4Zi2QjjK0UvGBw==}
+  vite@8.2.6:
+    resolution: {integrity: sha512-+4YoQBpUCk8NeFrUV/sgmJA/5RFoj+IFkDazfvidLg/wrP8h1ujnCfg9+IS8TLPaP4O5BDPJehyi9mDSrrzezQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
@@ -237934,7 +237934,7 @@ snapshots:
       import-meta-resolve: 4.2.0
       json5: 2.2.3
       obug: 2.1.4
-      semver: 7.8.5
+      semver: 7.8.6
 
   '@babel/generator@8.0.0':
     dependencies:
@@ -237951,7 +237951,7 @@ snapshots:
       '@babel/helper-validator-option': 8.0.0
       browserslist: 4.28.7
       lru-cache: 11.5.2
-      semver: 7.8.5
+      semver: 7.8.6
 
   '@babel/helper-globals@8.0.0': {}
 
@@ -238095,13 +238095,13 @@ snapshots:
   '@rolldown/binding-win32-x64-msvc@1.2.19':
     optional: true
 
-  '@rolldown/plugin-babel@0.2.3(@babel/core@8.0.1)(rolldown@1.2.19)(vite@8.2.4)':
+  '@rolldown/plugin-babel@0.2.3(@babel/core@8.0.1)(rolldown@1.2.19)(vite@8.2.6)':
     dependencies:
       '@babel/core': 8.0.1
       picomatch: 4.0.5
       rolldown: 1.2.19
     optionalDependencies:
-      vite: 8.2.4
+      vite: 8.2.6
 
   '@rolldown/pluginutils@1.0.1': {}
 
@@ -238150,12 +238150,12 @@ snapshots:
     dependencies:
       csstype: 3.2.3
 
-  '@vitejs/plugin-react@6.0.5(@rolldown/plugin-babel@0.2.3(@babel/core@8.0.1)(rolldown@1.2.19)(vite@8.2.4))(babel-plugin-react-compiler@1.0.0)(vite@8.2.4)':
+  '@vitejs/plugin-react@6.0.5(@rolldown/plugin-babel@0.2.3(@babel/core@8.0.1)(rolldown@1.2.19)(vite@8.2.6))(babel-plugin-react-compiler@1.0.0)(vite@8.2.6)':
     dependencies:
       '@rolldown/pluginutils': 1.0.1
-      vite: 8.2.4
+      vite: 8.2.6
     optionalDependencies:
-      '@rolldown/plugin-babel': 0.2.3(@babel/core@8.0.1)(rolldown@1.2.19)(vite@8.2.4)
+      '@rolldown/plugin-babel': 0.2.3(@babel/core@8.0.1)(rolldown@1.2.19)(vite@8.2.6)
       babel-plugin-react-compiler: 1.0.0
 
   babel-plugin-react-compiler@1.0.0:
@@ -238301,7 +238301,7 @@ snapshots:
 
   scheduler@0.27.0: {}
 
-  semver@7.8.5: {}
+  semver@7.8.6: {}
 
   source-map-js@1.3.0: {}
 
@@ -238321,7 +238321,7 @@ snapshots:
       escalade: 3.2.0
       picocolors: 1.1.1
 
-  vite@8.2.4:
+  vite@8.2.6:
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.5
@@ -238412,7 +238412,7 @@ var init_templates = __esm({
       reactTypes: "19.2.18",
       tanstackReactQuery: "5.101.4",
       typescript: "6.0.3",
-      vite: "8.2.4",
+      vite: "8.2.6",
       zustand: "5.0.14"
     });
     NPM_PACKAGE_NAME_PATTERN = /^(?![._-])[a-z0-9][a-z0-9._-]*$/;
@@ -275498,26 +275498,49 @@ function positions({ path: file3, source }) {
   }
   return { location: location4, hide: hide2, lines };
 }
+function adjacent(node3, direction) {
+  let sibling = node3[direction];
+  while (sibling?.name === "LineComment" || sibling?.name === "BlockComment")
+    sibling = sibling[direction];
+  return sibling;
+}
+function rangeLoop(node3) {
+  if (node3.parent?.name !== "ForStatement") return;
+  const keyword2 = node3.getChild("range");
+  if (!keyword2 || keyword2.from !== node3.from || keyword2.to !== node3.to) return;
+  const loop = adjacent(node3, "prevSibling");
+  if (loop?.name === "for") return loop.from;
+}
+function hasRangeShape(loop) {
+  if (loop.name !== "for" || loop.parent?.name !== "ForStatement") return false;
+  const operand = adjacent(loop, "nextSibling");
+  return operand?.type.is("Expr") && adjacent(operand, "nextSibling")?.name === "Block";
+}
 function syntax(source, hide2) {
   const tree = parser.parse(source);
   let failed = false, start = 0;
   const parts = [];
+  const ranges = [];
   tree.iterate({
     enter(node3) {
       if (node3.type.isError) failed = true;
       if (node3.name === "LineComment" || node3.name === "BlockComment") hide2(node3);
       const comment2 = node3.name === "BlockComment" && node3.to - node3.from >= 4 && source.slice(node3.to - 2, node3.to) === "*/";
-      if (comment2 || node3.name === "Bool" || node3.name === "Nil") {
+      const loop = node3.type.isError ? rangeLoop(node3.node) : void 0;
+      const range = loop !== void 0;
+      if (range) ranges.push(loop);
+      if (comment2 || range || node3.name === "Bool" || node3.name === "Nil") {
         parts.push(source.slice(start, node3.from));
         const token = source.slice(node3.from, node3.to);
-        parts.push(comment2 ? token.replace(/[^\r\n]/g, " ") : "_" + token.slice(1));
+        parts.push(comment2 || range ? token.replace(/[^\r\n]/g, " ") : "_" + token.slice(1));
         start = node3.to;
       }
     }
   });
   if (!failed || !parts.length) return tree;
   parts.push(source.slice(start));
-  return parser.parse(parts.join(""));
+  const retry = parser.parse(parts.join(""));
+  return ranges.every((at) => hasRangeShape(retry.resolve(at, 1))) ? retry : tree;
 }
 var identifier3 = /^[\p{L}_][\p{L}\p{Nd}_]*$/u;
 var escape2 = /\\(?:[abfnrtv\\'"]|x[\da-fA-F]{2}|[0-3][0-7]{2}|u[\da-fA-F]{4}|U[\da-fA-F]{8})/gu;
@@ -276806,6 +276829,78 @@ func bindGateway[R, I any](client *gateways.Client, name string, fn func(context
 }
 `;
 
+// packages/developer-engine/src/backend/go-request.ts
+var goRequest = String.raw`package model
+
+import (
+	"bytes"
+	"encoding/json"
+	"strings"
+)
+
+// Decode before collapsing JSON keys into a map, especially for repeated credentials.
+func requestFields(data []byte, visit func(string, *json.Decoder) bool) bool {
+	d := json.NewDecoder(bytes.NewReader(data))
+	if start, err := d.Token(); err != nil || start != json.Delim('{') {
+		return false
+	}
+	seen := make(map[string]bool)
+	for d.More() {
+		key, err := d.Token()
+		name, ok := key.(string)
+		name = strings.ToLower(name)
+		if err != nil || !ok || seen[name] || !visit(name, d) {
+			return false
+		}
+		seen[name] = true
+	}
+	end, err := d.Token()
+	return err == nil && end == json.Delim('}')
+}
+
+func (dst *Request) UnmarshalJSON(data []byte) error {
+	var req Request
+	valid := requestFields(data, func(key string, d *json.Decoder) bool {
+		switch key {
+		case "method":
+			return d.Decode(&req.Method) == nil
+		case "path":
+			return d.Decode(&req.Path) == nil
+		case "body":
+			return d.Decode(&req.Body) == nil
+		case "headers":
+			var raw json.RawMessage
+			req.Headers = make(map[string]string)
+			return d.Decode(&raw) == nil && requestFields(raw, func(name string, headers *json.Decoder) bool {
+				value, err := headers.Token()
+				text, ok := value.(string)
+				req.Headers[name] = text
+				return err == nil && ok
+			})
+		}
+		return false
+	})
+	if !valid {
+		return ErrInvalid
+	}
+	*dst = req
+	return nil
+}
+
+func (req *Request) NormalizeHeaders() error {
+	headers := make(map[string]string, len(req.Headers))
+	for name, value := range req.Headers {
+		key := strings.ToLower(name)
+		if _, duplicate := headers[key]; duplicate {
+			return ErrInvalid
+		}
+		headers[key] = value
+	}
+	req.Headers = headers
+	return nil
+}
+`;
+
 // packages/developer-engine/src/backend/go-invoke.ts
 var goInvoke = String.raw`package service
 
@@ -277426,6 +277521,9 @@ func (s *Service) Dispatch(ctx context.Context, req model.Request) (reply model.
 		return failure(err)
 	}
 
+	if err := req.NormalizeHeaders(); err != nil {
+		return failure(err)
+	}
 	principal, err := authenticate(ctx, req)
 	if err != nil {
 		return failure(err)
@@ -278264,12 +278362,12 @@ function positions2({ source, path: file3 }) {
   }
   return { location: location4, hide: hide2, lines };
 }
-function parseRust(input3, cfg) {
+function parseRust(input3, cfg, inherited = /* @__PURE__ */ new Set()) {
   const tree = parser2.parse(input3.source);
   const diagnostics = [], items = [], references = [];
   const { location: location4, hide: hide2, lines } = positions2(input3);
   const invocations = [];
-  const shadows = /* @__PURE__ */ new Set();
+  const shadows = new Set(inherited);
   const reader3 = {
     cfg,
     references,
@@ -278332,6 +278430,7 @@ function parseRust(input3, cfg) {
             kind: inline ? "inline" : kind2 === "ModItem" ? "module" : "item",
             visibility: visibility2(node3, reader3),
             location: location4(id3),
+            ...kind2 === "MacroDefinition" && standardMacro([name7]) && { shadowsBuiltin: true },
             ...override && { path: override },
             ...test && kind2 === "FunctionItem" && { test: true },
             ...!active && { inactive: true }
@@ -278496,7 +278595,10 @@ function namespace(file3, crate) {
     parts.pop();
   return parts;
 }
-function rustModules(crates, syntax2) {
+function rustModules(crates, sources, cfg, integration) {
+  const testCfg = /* @__PURE__ */ new Set([...cfg, "test"]);
+  const inputs = new Map(sources.map((input3) => [input3.path, input3]));
+  const syntax2 = /* @__PURE__ */ new Map();
   const diagnostics = [];
   const declarations4 = [];
   const inactive = /* @__PURE__ */ new Set();
@@ -278507,8 +278609,11 @@ function rustModules(crates, syntax2) {
   const handled = /* @__PURE__ */ new Set();
   const ordered = [...crates].sort((a, b) => b.root.length - a.root.length);
   const crateOf = (file3) => ordered.find((c) => !c.root || file3.startsWith(c.root + "/"));
-  const make = (file3, crate, scope, parent2) => ({
+  const make = (file3, crate, scope, parent2, directory2 = parent2 ? posix11.join(parent2.directory, scope.at(-1)) : posix11.dirname(file3)) => ({
     file: file3,
+    directory: directory2,
+    // A child inherits textual macro_rules! definitions visible at its declaration.
+    shadows: new Set(parent2?.shadows),
     crate,
     scope,
     members: /* @__PURE__ */ new Map(),
@@ -278538,35 +278643,40 @@ function rustModules(crates, syntax2) {
     const test = testRoot2(module);
     const directory2 = test ? posix11.dirname(test) : posix11.join(module.crate.root, "src");
     if (item.path) {
-      const base2 = item.scope.length ? posix11.join(directory2, ...module.scope) : posix11.dirname(module.file);
+      const base2 = item.scope.length ? module.directory : posix11.dirname(module.file);
       const file3 = posix11.join(base2, item.path);
       if (item.path.includes("\\") || posix11.isAbsolute(item.path) || !file3.startsWith(directory2 + "/"))
         return [];
       return [file3];
     }
-    const base = !module.parent && !module.scope.length ? posix11.join(posix11.dirname(module.file), item.name) : posix11.join(directory2, ...module.scope, item.name);
+    const base = posix11.join(module.directory, item.name);
     return [base + ".rs", base + "/mod.rs"];
   }
   function hide2(file3) {
     inactive.add(file3);
     const dir = file3.endsWith("/mod.rs") ? posix11.dirname(file3) : file3.slice(0, -3);
-    for (const path2 of syntax2.keys()) if (path2.startsWith(dir + "/")) inactive.add(path2);
+    for (const path2 of inputs.keys()) if (path2.startsWith(dir + "/")) inactive.add(path2);
   }
   function populate(unit) {
     if (handled.has(unit.file)) return;
     handled.add(unit.file);
     files2.set(unit.file, unit);
-    const facts = syntax2.get(unit.file);
+    const facts = parseRust(
+      inputs.get(unit.file),
+      integration?.has(unit.file) ? testCfg : cfg,
+      unit.shadows
+    );
+    syntax2.set(unit.file, facts);
     const nested = /* @__PURE__ */ new Map([["", unit]]);
     for (const item of facts.items) {
       const scope = nested.get(item.scope.join("/"));
       if (item.inactive) {
         if (item.kind === "module") {
           for (const file3 of candidates(
-            scope ?? { ...unit, scope: [...unit.scope, ...item.scope] },
+            scope ?? { ...unit, directory: posix11.join(unit.directory, ...item.scope) },
             item
           ))
-            if (!item.path || ownerPath(unit.crate, namespace(file3, unit.crate)) === ownerPath(unit.crate, [...unit.scope, ...item.scope, item.name]))
+            if (ownerPath(unit.crate, namespace(file3, unit.crate)) === ownerPath(unit.crate, [...unit.scope, ...item.scope, item.name]))
               hide2(file3);
         }
         continue;
@@ -278574,6 +278684,7 @@ function rustModules(crates, syntax2) {
       if (!scope) continue;
       const { name: name7, visibility: visibility3, location: location4 } = item;
       if (item.kind === "item") {
+        if (item.shadowsBuiltin) scope.shadows.add(name7);
         put(scope, name7, { visibility: visibility3, item }, location4);
         continue;
       }
@@ -278599,7 +278710,7 @@ function rustModules(crates, syntax2) {
         continue;
       }
       const options = candidates(scope, item);
-      const found = options.filter((path2) => syntax2.has(path2));
+      const found = options.filter((path2) => inputs.has(path2));
       if (found.length !== 1) {
         for (const file3 of found) ambiguous.add(file3);
         report(
@@ -278610,7 +278721,7 @@ function rustModules(crates, syntax2) {
         continue;
       }
       const target2 = found[0];
-      if (item.path && ownerPath(unit.crate, namespace(target2, unit.crate)) !== ownerPath(unit.crate, parts)) {
+      if (ownerPath(unit.crate, namespace(target2, unit.crate)) !== ownerPath(unit.crate, parts)) {
         report(location4, "import", "A path attribute cannot move a module across owners.");
         continue;
       }
@@ -278634,7 +278745,13 @@ function rustModules(crates, syntax2) {
         );
         continue;
       }
-      const child = make(target2, unit.crate, parts, scope);
+      const child = make(
+        target2,
+        unit.crate,
+        parts,
+        scope,
+        item.path ? posix11.dirname(target2) : void 0
+      );
       put(scope, name7, { visibility: visibility3, child }, location4);
       declarations4.push({
         specifier: name7,
@@ -278661,7 +278778,7 @@ function rustModules(crates, syntax2) {
       populate(root2);
     }
   const priority = (file3) => posix11.basename(file3) === "mod.rs" ? 0 : 1;
-  const unattached = [...syntax2.keys()].sort((a, b) => priority(a) - priority(b));
+  const unattached = [...inputs.keys()].sort((a, b) => priority(a) - priority(b));
   for (const file3 of unattached) {
     if (files2.has(file3) || inactive.has(file3)) continue;
     const crate = crateOf(file3);
@@ -278673,7 +278790,7 @@ function rustModules(crates, syntax2) {
     const key = crate.starter?.entry ?? crate.entries[0] ?? posix11.join(crate.root, "src/lib.rs");
     let node3 = roots.get(key);
     if (!node3) {
-      node3 = make(file3, crate, []);
+      node3 = make(file3, crate, [], void 0, posix11.join(crate.root, "src"));
       roots.set(key, node3);
     }
     for (const name7 of parts) {
@@ -278685,17 +278802,23 @@ function rustModules(crates, syntax2) {
         node3 = child;
       }
     }
-    if (!ambiguous.has(file3) && node3.file !== file3 && files2.has(node3.file) && (node3.scope.length === 0 || namespace(node3.file, crate).join("/") === parts.join("/"))) {
+    const matchingPath = namespace(node3.file, crate).join("/") === parts.join("/");
+    if (node3.file !== file3 && files2.get(node3.file) === node3 && !matchingPath) {
+      populate(make(file3, crate, parts, node3.parent, posix11.join(crate.root, "src", ...parts)));
+      continue;
+    }
+    const duplicate = !ambiguous.has(file3) && node3.file !== file3 && files2.has(node3.file) && (node3.scope.length === 0 || matchingPath);
+    node3.file = file3;
+    populate(node3);
+    if (duplicate) {
       report(
         syntax2.get(file3).location,
         "ambiguous",
         "Two source files claim the same Rust module."
       );
     }
-    node3.file = file3;
-    populate(node3);
   }
-  return { files: files2, scopes, roots, diagnostics, declarations: declarations4 };
+  return { files: files2, scopes, roots, diagnostics, declarations: declarations4, syntax: syntax2 };
 }
 function ownerPath(crate, parts) {
   const [group, name7, kind2, operation3] = parts;
@@ -279951,14 +280074,12 @@ async function inspectRustArchitecture(fs) {
 function traceRust(workspace, options, integration) {
   if (!workspace.sources.length)
     throw new Error("No Rust sources. Select a Cargo workspace or a package with .rs files.");
-  const test = /* @__PURE__ */ new Set([...options.cfg, "test"]);
-  const syntax2 = new Map(
-    workspace.sources.map((input3) => [
-      input3.path,
-      parseRust(input3, integration?.has(input3.path) ? test : options.cfg)
-    ])
+  const { files: files2, scopes, roots, diagnostics, declarations: declarations4, syntax: syntax2 } = rustModules(
+    workspace.crates,
+    workspace.sources,
+    options.cfg,
+    integration
   );
-  const { files: files2, scopes, roots, diagnostics, declarations: declarations4 } = rustModules(workspace.crates, syntax2);
   const resolve19 = rustResolver(roots);
   const source = new Map(workspace.sources.map((item) => [item.path, item.source]));
   const edges = /* @__PURE__ */ new Map();
@@ -280429,6 +280550,7 @@ import { promisify } from "node:util";
 
 // packages/developer-engine/src/backend/postgres-plan.ts
 import { createHash as createHash7 } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 var sqlTypes = {
   uuid: "uuid",
   text: "text",
@@ -280470,11 +280592,22 @@ function constraint(kind2, name7, field4) {
 function definition(name7, field4) {
   return identifier6(name7) + " " + sqlTypes[field4.type] + (field4.primary ? " PRIMARY KEY DEFAULT gen_random_uuid()" : field4.required ? " NOT NULL" : "");
 }
+function effectiveSchema(schema3) {
+  return Object.fromEntries(
+    Object.entries(schema3).map(([name7, fields2]) => {
+      const id3 = fields2["id"];
+      return [name7, id3?.primary ? { ...fields2, id: { ...id3, required: true } } : fields2];
+    })
+  );
+}
+function sameDatabaseSchema(previous, next) {
+  return isDeepStrictEqual(effectiveSchema(previous), effectiveSchema(next));
+}
 function planDatabase(previous, next, rename6) {
-  const before = structuredClone(previous);
   const sql = [];
   const warnings = [];
-  if (JSON.stringify(previous) === JSON.stringify(next) && !rename6) return { sql, warnings };
+  if (!rename6 && sameDatabaseSchema(previous, next)) return { sql, warnings };
+  const before = structuredClone(previous);
   for (const [name7, fields2] of Object.entries(before))
     for (const [key, field4] of Object.entries(fields2)) {
       if (field4.references)
@@ -288795,6 +288928,9 @@ function validateServiceWorkspace(w) {
     throw new Error("Each frontend must bind to the declared API.");
 }
 async function serviceWorkspaceAt(start) {
+  return inspectServiceWorkspace(start);
+}
+async function inspectServiceWorkspace(start, adding) {
   let root2;
   try {
     root2 = await findSrijikaWorkspaceRoot(start);
@@ -288816,7 +288952,10 @@ async function serviceWorkspaceAt(start) {
     );
     if (manifest3.dependencies?.["@workspace/api-client"] !== "workspace:*")
       throw new Error("Missing public client dependency for " + app2.id + ".");
-    if (workspace.apps.some((other) => other.id in (manifest3.dependencies ?? {})))
+    const dependencies = manifest3.dependencies;
+    if (adding && Object.hasOwn(dependencies, adding))
+      throw new Error("Dashboard name conflicts with a dependency of " + app2.id + ": " + adding);
+    if (workspace.apps.some((other) => Object.hasOwn(dependencies, other.id)))
       throw new Error("Apps must share their public client package.");
     const files2 = await fs.walkFiles([app2.root], {
       maximumFiles: 4096,
