@@ -222,3 +222,63 @@ it('replays added dashboards and keeps the saved selection intact on conflicts',
     await exists(join(replay, 'srijika.workspace.json')),
   );
 }, 30000);
+
+it('rejects reserved dashboard names on create, replay and add before changing files', async () => {
+  const project = join(root, 'shop');
+  const dest = join(root, 'other');
+  const file = join(root, name);
+  await create(project, '--database', 'sqlite', '--apps', 'next-desk,com10');
+  const initial = await exists(join(project, name));
+  const recipe = JSON.parse(initial) as Record<string, unknown>;
+  const apps = await readdir(join(project, 'apps'));
+  for (const id of [
+    'next',
+    'react',
+    'react-dom',
+    'constructor',
+    'con',
+    'prn',
+    'aux',
+    'nul',
+    'com0',
+    'com1',
+    'lpt9',
+  ]) {
+    await expect(create(dest, '--database', 'sqlite', '--apps', id)).rejects.toThrow(
+      /Reserved dashboard/,
+    );
+    await writeFile(file, JSON.stringify({ ...recipe, apps: [id] }));
+    await expect(create(dest, '--config', file)).rejects.toThrow(/Reserved dashboard/);
+    await expect(
+      runSrijikaCli(['backend', 'workspace', 'add', project, '--app', id]),
+    ).rejects.toThrow(/Reserved dashboard/);
+  }
+  expect((await readdir(root)).sort()).toEqual(['shop', name]);
+  expect(await readdir(join(project, 'apps'))).toEqual(apps);
+  expect(await exists(join(project, name))).toBe(initial);
+  expect((await checkServiceWorkspace(project)).diagnostics).toEqual([]);
+}, 30000);
+
+it('refuses to turn an existing frontend dependency into an app reference', async () => {
+  const project = join(root, 'shop');
+  await create(project, '--database', 'sqlite', '--apps', 'storefront');
+  const file = join(project, 'apps/storefront/package.json');
+  const pkg = JSON.parse(await exists(file)) as { dependencies: Record<string, string> };
+  pkg.dependencies['inventory'] = '1.0.0';
+  await writeFile(file, JSON.stringify(pkg));
+  const saved = await exists(join(project, name));
+  const workspace = await exists(join(project, 'srijika.workspace.json'));
+  await expect(
+    runSrijikaCli(['backend', 'workspace', 'add', project, '--app', 'inventory']),
+  ).rejects.toThrow(/dependency of storefront/);
+  expect(await exists(join(project, name))).toBe(saved);
+  expect(await exists(join(project, 'srijika.workspace.json'))).toBe(workspace);
+  expect(await readdir(join(project, 'apps'))).not.toContain('inventory');
+  expect((await checkServiceWorkspace(project)).diagnostics).toEqual([]);
+  await rm(join(project, name));
+  await expect(
+    runSrijikaCli(['backend', 'workspace', 'add', project, '--app', 'react']),
+  ).rejects.toThrow(/Reserved dashboard/);
+  expect(await runSrijikaCli(['backend', 'workspace', 'add', project, '--app', 'support'])).toBe(0);
+  expect((await checkServiceWorkspace(project)).diagnostics).toEqual([]);
+}, 30000);

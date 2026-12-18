@@ -5,7 +5,7 @@ import { logicalPath, rustModules, type Module } from './rust-modules.js';
 import { rustOptions } from './rust-options.js';
 import { rustResolver } from './rust-resolver.js';
 import { starterMacro } from './rust-starter.js';
-import { parseRust, type RustRef, type RustSyntax } from './rust-syntax.js';
+import type { RustRef, RustSyntax } from './rust-syntax.js';
 import { readRustWorkspace } from './rust-workspace.js';
 
 type Edges = Map<BackendImport, { from: Module; to?: Module }>;
@@ -55,14 +55,12 @@ export function traceRust(
 ) {
   if (!workspace.sources.length)
     throw new Error('No Rust sources. Select a Cargo workspace or a package with .rs files.');
-  const test = new Set([...options.cfg, 'test']);
-  const syntax = new Map(
-    workspace.sources.map((input) => [
-      input.path,
-      parseRust(input, integration?.has(input.path) ? test : options.cfg),
-    ]),
+  const { files, scopes, roots, diagnostics, declarations, syntax } = rustModules(
+    workspace.crates,
+    workspace.sources,
+    options.cfg,
+    integration,
   );
-  const { files, scopes, roots, diagnostics, declarations } = rustModules(workspace.crates, syntax);
   const resolve = rustResolver(roots);
   const source = new Map(workspace.sources.map((item) => [item.path, item.source]));
   const edges: Edges = new Map();
