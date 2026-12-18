@@ -17,6 +17,8 @@ For asynchronous HTTP servers, follow the [ASGI guide](BACKEND_PYTHON_ASGI.md). 
 
 For synchronous servers, see [WSGI hosting](BACKEND_PYTHON_WSGI.md) and the Flask and Django integration notes.
 
+The optional [FastAPI starter](../examples/python-fastapi/README.md) uses the same ASGI application. Install its dependencies only when selecting that host.
+
 ## Run Orders locally
 
 Start at the repository root in Bash. Use a disposable copy. The demo accepts a fixed bearer token and keeps all records in process memory. Restarting the example discards the rows. Use real authentication and persistent storage before deployment.
