@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { expect, it, onTestFinished, vi } from 'vitest';
 import { runSrijikaCli } from '../src/cli.js';
@@ -18,6 +19,29 @@ async function project() {
   onTestFinished(() => rm(root, { recursive: true, force: true }));
   return root;
 }
+
+it('includes every Rust runtime module in the hybrid starter without invoking Cargo', async () => {
+  const root = join(await project(), 'complete');
+  expect(await create(root, '--mode', 'hybrid', '--apps', 'admin', '--database', 'postgres')).toBe(
+    0,
+  );
+  const repo = fileURLToPath(new URL('../../../', import.meta.url));
+  for (const source of [
+    'crates/backend-operations/src',
+    'crates/backend-identity/src',
+    'crates/backend-storage/src',
+    'crates/backend-storage/examples',
+    'examples/rust-postgres/src',
+  ]) {
+    const destination = source === 'examples/rust-postgres/src' ? 'apps/api/src' : source;
+    const [expected, actual] = await Promise.all([
+      readdir(join(repo, source), { recursive: true }),
+      readdir(join(root, destination), { recursive: true }),
+    ]);
+    const modules = (files: string[]) => files.filter((file) => file.endsWith('.rs')).sort();
+    expect(modules(actual), source).toEqual(modules(expected));
+  }
+}, 30000);
 
 it('selects Rust code and locked dependencies independently from the router', async () => {
   const root = await project();
