@@ -126,7 +126,7 @@ describe('createSrijikaProjectFileMap', () => {
       '@vitejs/plugin-react': '6.0.5',
       'babel-plugin-react-compiler': '1.0.0',
       typescript: '6.0.3',
-      vite: '8.2.4',
+      vite: '8.2.6',
     });
     expect(toolchain).toEqual(
       expect.objectContaining({
@@ -172,6 +172,8 @@ describe('createSrijikaProjectFileMap', () => {
     expect(lockfile).not.toContain('@tanstack/query-core');
     expect(lockfile).toContain('specifier: 19.2.8');
     expect(lockfile).toContain("'@babel/core@8.0.1':");
+    expect(lockfile).toContain('vite@8.2.6:');
+    expect(lockfile).toContain('semver@7.8.6:');
     expect(lockfile).not.toMatch(
       /(?:specifier|version|resolution):\s*(?:file|link|workspace):|\/home\/|[A-Z]:\\/,
     );

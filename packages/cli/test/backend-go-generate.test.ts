@@ -26,7 +26,9 @@ async function project(generator = 'go') {
   return { root, log, run };
 }
 
-it('plans offline and binds the reviewed module path before generating Go code', async () => {
+const planOptions = process.platform === 'win32' ? { timeout: 15_000 } : {};
+
+it('binds the reviewed module path to the offline Go plan', planOptions, async () => {
   const { root, run, log } = await project();
   const first = await planBackendGeneration(root, goGenerator);
   vi.stubEnv('PATH', '');

@@ -1,13 +1,15 @@
 import { posix } from 'node:path';
-import type { BackendImport } from './analyzer.js';
+import type { BackendImport, BackendSource } from './analyzer.js';
 import type { BackendDiagnostic, SourceLocation } from './model.js';
-import type { RustItem, RustRef, RustSyntax } from './rust-syntax.js';
+import { parseRust, type RustItem, type RustRef, type RustSyntax } from './rust-syntax.js';
 import { generatedModule } from './rust-starter.js';
 import type { RustCrate } from './rust-workspace.js';
 
 export interface Module {
   crate: RustCrate;
   file: string;
+  directory: string;
+  shadows: Set<string>;
   scope: string[];
   parent?: Module;
   members: Map<string, Member>;
@@ -37,7 +39,15 @@ function namespace(file: string, crate: RustCrate) {
   return parts;
 }
 
-export function rustModules(crates: RustCrate[], syntax: Map<string, RustSyntax>) {
+export function rustModules(
+  crates: RustCrate[],
+  sources: BackendSource[],
+  cfg: ReadonlySet<string>,
+  integration?: ReadonlySet<string>,
+) {
+  const testCfg = new Set([...cfg, 'test']);
+  const inputs = new Map(sources.map((input) => [input.path, input]));
+  const syntax = new Map<string, RustSyntax>();
   const diagnostics: BackendDiagnostic[] = [];
   const declarations: BackendImport[] = [];
   const inactive = new Set<string>();
@@ -48,8 +58,17 @@ export function rustModules(crates: RustCrate[], syntax: Map<string, RustSyntax>
   const handled = new Set<string>();
   const ordered = [...crates].sort((a, b) => b.root.length - a.root.length);
   const crateOf = (file: string) => ordered.find((c) => !c.root || file.startsWith(c.root + '/'))!;
-  const make = (file: string, crate: RustCrate, scope: string[], parent?: Module): Module => ({
+  const make = (
+    file: string,
+    crate: RustCrate,
+    scope: string[],
+    parent?: Module,
+    directory = parent ? posix.join(parent.directory, scope.at(-1)!) : posix.dirname(file),
+  ): Module => ({
     file,
+    directory,
+    // A child inherits textual macro_rules! definitions visible at its declaration.
+    shadows: new Set(parent?.shadows),
     crate,
     scope,
     members: new Map(),
@@ -82,9 +101,7 @@ export function rustModules(crates: RustCrate[], syntax: Map<string, RustSyntax>
     const test = testRoot(module);
     const directory = test ? posix.dirname(test) : posix.join(module.crate.root, 'src');
     if (item.path) {
-      const base = item.scope.length
-        ? posix.join(directory, ...module.scope)
-        : posix.dirname(module.file);
+      const base = item.scope.length ? module.directory : posix.dirname(module.file);
       const file = posix.join(base, item.path);
       if (
         item.path.includes('\\') ||
@@ -94,35 +111,36 @@ export function rustModules(crates: RustCrate[], syntax: Map<string, RustSyntax>
         return [];
       return [file];
     }
-    const base =
-      !module.parent && !module.scope.length
-        ? posix.join(posix.dirname(module.file), item.name)
-        : posix.join(directory, ...module.scope, item.name);
+    const base = posix.join(module.directory, item.name);
     return [base + '.rs', base + '/mod.rs'];
   }
   function hide(file: string) {
     inactive.add(file);
     const dir = file.endsWith('/mod.rs') ? posix.dirname(file) : file.slice(0, -3);
-    for (const path of syntax.keys()) if (path.startsWith(dir + '/')) inactive.add(path);
+    for (const path of inputs.keys()) if (path.startsWith(dir + '/')) inactive.add(path);
   }
   function populate(unit: Module) {
     if (handled.has(unit.file)) return;
     handled.add(unit.file);
     files.set(unit.file, unit);
-    const facts = syntax.get(unit.file)!;
+    const facts = parseRust(
+      inputs.get(unit.file)!,
+      integration?.has(unit.file) ? testCfg : cfg,
+      unit.shadows,
+    );
+    syntax.set(unit.file, facts);
     const nested = new Map<string, Module>([['', unit]]);
     for (const item of facts.items) {
       const scope = nested.get(item.scope.join('/'));
       if (item.inactive) {
         if (item.kind === 'module')
           for (const file of candidates(
-            scope ?? { ...unit, scope: [...unit.scope, ...item.scope] },
+            scope ?? { ...unit, directory: posix.join(unit.directory, ...item.scope) },
             item,
           ))
             if (
-              !item.path ||
               ownerPath(unit.crate, namespace(file, unit.crate)) ===
-                ownerPath(unit.crate, [...unit.scope, ...item.scope, item.name])
+              ownerPath(unit.crate, [...unit.scope, ...item.scope, item.name])
             )
               hide(file);
         continue;
@@ -130,6 +148,7 @@ export function rustModules(crates: RustCrate[], syntax: Map<string, RustSyntax>
       if (!scope) continue;
       const { name, visibility, location } = item;
       if (item.kind === 'item') {
+        if (item.shadowsBuiltin) scope.shadows.add(name);
         put(scope, name, { visibility, item }, location);
         continue;
       }
@@ -155,7 +174,7 @@ export function rustModules(crates: RustCrate[], syntax: Map<string, RustSyntax>
         continue;
       }
       const options = candidates(scope, item);
-      const found = options.filter((path) => syntax.has(path));
+      const found = options.filter((path) => inputs.has(path));
       if (found.length !== 1) {
         for (const file of found) ambiguous.add(file);
         report(
@@ -168,10 +187,7 @@ export function rustModules(crates: RustCrate[], syntax: Map<string, RustSyntax>
         continue;
       }
       const target = found[0]!;
-      if (
-        item.path &&
-        ownerPath(unit.crate, namespace(target, unit.crate)) !== ownerPath(unit.crate, parts)
-      ) {
+      if (ownerPath(unit.crate, namespace(target, unit.crate)) !== ownerPath(unit.crate, parts)) {
         report(location, 'import', 'A path attribute cannot move a module across owners.');
         continue;
       }
@@ -196,7 +212,14 @@ export function rustModules(crates: RustCrate[], syntax: Map<string, RustSyntax>
         );
         continue;
       }
-      const child = make(target, unit.crate, parts, scope);
+      // #[path] changes the directory for child lookups while the module keeps its logical name.
+      const child = make(
+        target,
+        unit.crate,
+        parts,
+        scope,
+        item.path ? posix.dirname(target) : undefined,
+      );
       put(scope, name, { visibility, child }, location);
       declarations.push({
         specifier: name,
@@ -224,7 +247,7 @@ export function rustModules(crates: RustCrate[], syntax: Map<string, RustSyntax>
     }
   // Check unattached handwritten sources as well. A file cannot evade checks by dropping its mod line.
   const priority = (file: string) => (posix.basename(file) === 'mod.rs' ? 0 : 1);
-  const unattached = [...syntax.keys()].sort((a, b) => priority(a) - priority(b));
+  const unattached = [...inputs.keys()].sort((a, b) => priority(a) - priority(b));
   for (const file of unattached) {
     if (files.has(file) || inactive.has(file)) continue;
     const crate = crateOf(file);
@@ -236,7 +259,7 @@ export function rustModules(crates: RustCrate[], syntax: Map<string, RustSyntax>
     const key = crate.starter?.entry ?? crate.entries[0] ?? posix.join(crate.root, 'src/lib.rs');
     let node = roots.get(key);
     if (!node) {
-      node = make(file, crate, []);
+      node = make(file, crate, [], undefined, posix.join(crate.root, 'src'));
       roots.set(key, node);
     }
     for (const name of parts) {
@@ -248,22 +271,28 @@ export function rustModules(crates: RustCrate[], syntax: Map<string, RustSyntax>
         node = child;
       }
     }
-    if (
+    const matchingPath = namespace(node.file, crate).join('/') === parts.join('/');
+    if (node.file !== file && files.get(node.file) === node && !matchingPath) {
+      // Inspect an unused default file without replacing its active #[path] alternative.
+      populate(make(file, crate, parts, node.parent, posix.join(crate.root, 'src', ...parts)));
+      continue;
+    }
+    const duplicate =
       !ambiguous.has(file) &&
       node.file !== file &&
       files.has(node.file) &&
-      (node.scope.length === 0 || namespace(node.file, crate).join('/') === parts.join('/'))
-    ) {
+      (node.scope.length === 0 || matchingPath);
+    node.file = file;
+    populate(node);
+    if (duplicate) {
       report(
         syntax.get(file)!.location,
         'ambiguous',
         'Two source files claim the same Rust module.',
       );
     }
-    node.file = file;
-    populate(node);
   }
-  return { files, scopes, roots, diagnostics, declarations };
+  return { files, scopes, roots, diagnostics, declarations, syntax };
 }
 
 function ownerPath(crate: RustCrate, parts: string[]) {
