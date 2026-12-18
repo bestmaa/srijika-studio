@@ -3,10 +3,12 @@ import { inspectBackend, compileBackend } from '../compiler.js';
 import { identityTables } from '../workspace-starter.js';
 import type { ModuleDefinition } from './definition.js';
 import { digest, readCurrent } from './files.js';
-import { moduleProviders } from './module-providers.js';
+import { moduleProviders, type Providers } from './module-providers.js';
+import { pythonIdentityHost, pythonRegistration } from './python-project.js';
 import { requirements, templates, type Native } from './support.js';
 
 export async function identityRuntime(fs: SrijikaProjectFileSystem, target: Native) {
+  if (target === 'python') return [];
   const checks: [string, RegExp][] =
     target === 'go'
       ? [
@@ -35,7 +37,38 @@ export async function identityRuntime(fs: SrijikaProjectFileSystem, target: Nati
 export async function nativeBindings(api: string, target: Native, items: ModuleDefinition[]) {
   const required = requirements(items, target);
   const fs = await SrijikaProjectFileSystem.open(api);
-  const providers = await moduleProviders(fs, target, required);
+  const providers = await moduleProviders(
+    fs,
+    target,
+    required,
+    items.map((i) => i.name),
+  );
+  const sources = target === 'python' ? await pythonIdentityHost(fs) : await nativeHost(fs, target);
+  const current = await inspectBackend(api, target);
+  if (!current.model)
+    throw new Error(
+      'Resolve backend diagnostics before installing modules: ' + current.diagnostics[0]?.message,
+    );
+  const declarations = Object.entries(identityTables()).map(([path, source]) => ({ path, source }));
+  const expected = compileBackend(declarations).model!;
+  const hashes: Record<string, string> = {};
+  const missing =
+    target === 'python' &&
+    expected.resources.every(
+      (resource) => !current.model!.resources.some((r) => r.id === resource.id),
+    );
+  if (missing)
+    return { providers, hashes, host: sources.map(digest), initialize: identityTables() };
+  for (const resource of expected.resources) {
+    const found = current.model.resources.find((r) => r.file === resource.file);
+    if (!found || JSON.stringify(found) !== JSON.stringify(resource))
+      throw new Error('Incompatible built-in identity table: ' + resource.id + '.');
+    hashes[resource.file] = digest((await fs.readText(resource.file, 256 * 1024)).source);
+  }
+  return { providers, hashes, host: sources.map(digest), initialize: undefined };
+}
+
+async function nativeHost(fs: SrijikaProjectFileSystem, target: 'go' | 'rust') {
   const runtime = target === 'go' ? 'go.mod' : 'Cargo.toml';
   const host = target === 'go' ? 'cmd/orders/module.go' : 'src/app.rs';
   const sources = await Promise.all([runtime, host].map((path) => readCurrent(fs, path)));
@@ -45,21 +78,7 @@ export async function nativeBindings(api: string, target: Native, items: ModuleD
     !sources[1].includes(target === 'go' ? '.Handle(' : '.handle(')
   )
     throw new Error('Missing ' + target + ' starter identity host.');
-  const current = await inspectBackend(api, target);
-  if (!current.model)
-    throw new Error(
-      'Resolve backend diagnostics before installing modules: ' + current.diagnostics[0]?.message,
-    );
-  const declarations = Object.entries(identityTables()).map(([path, source]) => ({ path, source }));
-  const expected = compileBackend(declarations).model!;
-  const hashes: Record<string, string> = {};
-  for (const resource of expected.resources) {
-    const found = current.model.resources.find((r) => r.file === resource.file);
-    if (!found || JSON.stringify(found) !== JSON.stringify(resource))
-      throw new Error('Incompatible built-in identity table: ' + resource.id + '.');
-    hashes[resource.file] = digest((await fs.readText(resource.file, 256 * 1024)).source);
-  }
-  return { providers, hashes, host: sources.map((s) => digest(s!)) };
+  return [sources[0], sources[1]];
 }
 
 export async function nativeSources(
@@ -69,6 +88,7 @@ export async function nativeSources(
   names: string[],
   add: (path: string, source: string) => Promise<void>,
   tracked: Record<string, string>,
+  providers: Providers,
 ) {
   const active: string[] = [];
   for (const name of names) {
@@ -80,6 +100,7 @@ export async function nativeSources(
       await add('src/shared/modules/' + dir + '/' + file, source);
   }
   if (!active.length) return { registration: null };
+  if (target === 'python') return pythonRegistration(fs, prefix, active, providers, add);
   const registration =
     'Call the private operations from your authenticated host. Regenerate with --generator ' +
     target +

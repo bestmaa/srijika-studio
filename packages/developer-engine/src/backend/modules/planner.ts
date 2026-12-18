@@ -1,7 +1,9 @@
 import { SrijikaProjectFileSystem } from '../../project-filesystem.js';
 import { databaseDriver, configFile } from '../database.js';
 import { serviceWorkspaceAt } from '../workspace.js';
-import { choiceFile, workspaceChoice, type WorkspaceTarget } from '../workspace-choice.js';
+import { choiceFile } from '../workspace-choice.js';
+import type { BackendTarget } from '../binding-plan.js';
+import { moduleChoice, hasPythonTarget } from './python-project.js';
 import { identityRuntime, nativeBindings, nativeSources } from './native.js';
 import { moduleMigration } from './preview.js';
 import { capability } from './support.js';
@@ -14,7 +16,7 @@ export interface AddOptions {
   ui?: string;
 }
 interface State {
-  target?: WorkspaceTarget;
+  target?: BackendTarget;
   version: 1;
   modules: Record<string, number>;
   files: Record<string, string>;
@@ -50,13 +52,15 @@ async function target(root: string, options: AddOptions) {
   const selection =
     entry?.choice ??
     (!entry && (await fs.isRegularFile(choiceFile))
-      ? workspaceChoice(JSON.parse((await fs.readText(choiceFile, 64 * 1024)).source), true)
+      ? moduleChoice(JSON.parse((await fs.readText(choiceFile, 64 * 1024)).source))
       : undefined);
   if (selection?.mode === 'architecture-only')
     throw new Error('Modules require a managed or hybrid backend.');
   if (
     !selection &&
-    ((await fs.isRegularFile(prefix + 'go.mod')) || (await fs.isRegularFile(prefix + 'Cargo.toml')))
+    ((await fs.isRegularFile(prefix + 'go.mod')) ||
+      (await fs.isRegularFile(prefix + 'Cargo.toml')) ||
+      (await hasPythonTarget(fs, prefix)))
   )
     throw new Error('Native modules need an explicit target in ' + choiceFile + '.');
   if (!(await fs.isRegularFile(prefix + configFile)))
@@ -107,6 +111,12 @@ export async function planInstall(
     data.files[path] = digest(source);
   }
   const base = 'src/shared/modules/';
+  if (language === 'python' && bindings?.initialize) {
+    for (const [path, source] of Object.entries(bindings.initialize)) {
+      await add(path, source);
+      resources.push(path.split('/')[2]!);
+    }
+  }
   if (language === 'typescript')
     for (const [file, source] of Object.entries(common)) await add(base + file, source);
   for (const item of modules) {
@@ -142,7 +152,16 @@ export async function planInstall(
         : null,
       ...(existing !== undefined && { entryHash: digest(existing) }),
     };
-  } else host = await nativeSources(fs, prefix, language, names, add, installed.files);
+  } else
+    host = await nativeSources(
+      fs,
+      prefix,
+      language,
+      names,
+      add,
+      installed.files,
+      bindings?.providers ?? {},
+    );
   files.push(
     await describeFile(
       fs,

@@ -181,6 +181,7 @@ it('scans the managed starter and installed Rust modules without reading sibling
     Object.keys(rustModules),
     (file, text) => add(file, text),
     {},
+    {},
   );
   await add('.srijika/generated/backend/rust-postgres/mod.rs', 'invalid Rust'.repeat(30000));
   expect((await inspectRustArchitecture(fs)).diagnostics).toEqual([]);

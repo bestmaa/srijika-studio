@@ -1,5 +1,5 @@
 import { SrijikaProjectFileSystem } from '../../project-filesystem.js';
-import type { WorkspaceTarget } from '../workspace-choice.js';
+import type { BackendTarget } from '../binding-plan.js';
 import { inspectBackendProject } from '../compiler.js';
 import { createBackendIR } from '../ir.js';
 import { databaseSchema } from '../postgres-plan.js';
@@ -9,7 +9,7 @@ import type { PlannedFile } from './files.js';
 
 export async function moduleMigration(
   directory: string,
-  target: WorkspaceTarget,
+  target: BackendTarget,
   files: PlannedFile[],
   prefix: string,
   resources: string[],

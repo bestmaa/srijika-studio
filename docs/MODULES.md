@@ -9,7 +9,7 @@ A new `backend workspace create` project with `--auth builtin --apps admin` alre
 
 ## Module support by target
 
-Run `srijika add --list --json` from any directory with CLI 0.12.0. Each item in `modules` includes `name`, `version`, `depends` and three entries in `targets`. Read `targets.go.kind`, `targets.go.requires` and `targets.go.ui` for Go, or use the `rust` or `typescript` key.
+Run `srijika add --list --json` from any directory with CLI 0.12.0. Each item in `modules` includes `name`, `version`, `depends` and three entries in `targets`. Read `targets.go.kind`, `targets.go.requires` and `targets.go.ui` for Go, or use the `rust` or `typescript` key. The current source build adds `targets.python`. See [Python modules and providers](BACKEND_PYTHON_MODULES.md) for supported operations, binding examples and the upgrade check.
 
 | Module          | Version | Depends on | TypeScript      | Go and Rust                               | Extra native binding |
 | --------------- | ------- | ---------- | --------------- | ----------------------------------------- | -------------------- |

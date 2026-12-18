@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "files": {
+    "file": "src/shared/blobs.py",
+    "symbol": "make_store"
+  },
+  "delivery": {
+    "file": "src/shared/delivery.py",
+    "symbol": "make_sender"
+  },
+  "queue": {
+    "file": "src/shared/pending.py",
+    "symbol": "make_queue"
+  },
+  "cache": {
+    "file": "src/shared/cache.py",
+    "symbol": "make_cache"
+  }
+}

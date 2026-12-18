@@ -27,6 +27,8 @@ To enable first-owner setup, local sessions and recovery, follow the [identity g
 
 Call an external worker or expose a Python package through a [typed gateway](BACKEND_PYTHON_GATEWAYS.md). Only declared operations receive gateway access.
 
+Select only the [Python modules](BACKEND_PYTHON_MODULES.md) you need. The installer checks provider bindings before writing files.
+
 ## Run Orders locally
 
 Start at the repository root in Bash. Use a disposable copy. The demo accepts a fixed bearer token and keeps all records in process memory. Restarting the example discards the rows. Use real authentication and persistent storage before deployment.
