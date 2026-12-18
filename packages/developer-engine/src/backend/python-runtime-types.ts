@@ -43,6 +43,11 @@ class Request:
     body: object = None
 
 
+class Gateway(Protocol):
+    def call(self, name: str, payload: Row) -> Row: ...
+    async def acall(self, name: str, payload: Row) -> Row: ...
+
+
 @dataclass(frozen=True)
 class Call:
     resource: str
@@ -53,6 +58,7 @@ class Call:
     method: str
     path: str
     policy: str
+    gateways: Gateway | None = field(default=None, repr=False, compare=False)
 
 
 @dataclass(frozen=True)

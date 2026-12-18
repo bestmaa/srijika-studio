@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "gateways": {
+    "sales": {
+      "mode": "native",
+      "operations": ["orders.summary"],
+      "input": {
+        "morning": "integer",
+        "evening": "integer"
+      },
+      "output": {
+        "gross": "integer"
+      },
+      "timeoutMs": 3000,
+      "concurrency": 1,
+      "manifest": "gateways/sales.manifest.json"
+    },
+    "fees": {
+      "mode": "http",
+      "operations": ["orders.summary"],
+      "input": {
+        "gross": "integer"
+      },
+      "output": {
+        "fee": "integer"
+      },
+      "timeoutMs": 2000,
+      "concurrency": 1
+    }
+  }
+}

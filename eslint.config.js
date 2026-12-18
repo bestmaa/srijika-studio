@@ -59,6 +59,7 @@ export default tseslint.config(
       'examples/node-http/*.ts',
       'examples/file-provider/*.ts',
       'examples/job-queue/*.ts',
+      'examples/python-gateway/**/*.ts',
       'examples/restaurant-pilot/**/*.{ts,mts}',
       'examples/backend-bench/*.ts',
       'examples/rust-postgres/release/*.ts',

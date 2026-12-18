@@ -8,6 +8,8 @@ import { pythonAsgiFiles } from './python-asgi.js';
 import { pythonWsgi } from './python-wsgi.js';
 import { pythonPostgresFiles } from './python-postgres.js';
 import { pythonSqliteFiles } from './python-sqlite.js';
+import { gatewayFileFor } from './native-gateway.js';
+import { pythonGatewayFiles } from './python-gateway.js';
 import { pythonIdentityFiles } from './python-identity.js';
 import { pythonRolesFiles } from './python-roles.js';
 import { pythonRuntimeFiles } from './python-runtime.js';
@@ -29,7 +31,8 @@ packages = ["srijika_service"]
 srijika_service = ["py.typed"]
 `;
 
-const init = (digest: string) => `from .model import ROUTES
+const init = (digest: string, gatewayDigest: string) => `from .model import ROUTES
+from .gateway import GatewayClient
 from .runtime import (
     Call, Failure, Field, Memory, Reply, Repository, Request, Route, Row, Rows, Service,
 )
@@ -42,19 +45,24 @@ __all__ = [
 ]
 
 
-def create_service(repository: Repository | None = None) -> Service:
+def create_service(
+    repository: Repository | None = None, *, gateways: GatewayClient | None = None,
+) -> Service:
     from .bindings import allowed, apply_action, authenticate
 
-    return Service(ROUTES, authenticate, allowed, apply_action, repository)
+    if (gateways.digest if gateways else "") != ${JSON.stringify(gatewayDigest)}:
+        raise ValueError("Supply the reviewed gateway contracts for this release.")
+    return Service(ROUTES, authenticate, allowed, apply_action, repository, gateways=gateways)
 `;
 
 export const pythonGenerator: BackendGenerator = {
   id: 'python',
   target: 'python',
   version: 1,
-  capabilities: ['policies', 'transactions', 'record-locks', 'actions'],
+  capabilities: ['policies', 'transactions', 'record-locks', 'actions', 'gateways'],
   includeOpenApiDigest: true,
-  render(ir, bindings, _source, _modes, digest) {
+  render(ir, bindings, _source, modes, digest) {
+    const gateways = gatewayFileFor(ir, modes);
     const sources = ir.resources.map((r) => r.id);
     const references = ir.resources.flatMap((r) => [
       r.id,
@@ -63,6 +71,7 @@ export const pythonGenerator: BackendGenerator = {
     ]);
     const files = {
       ...pythonRuntimeFiles,
+      ...pythonGatewayFiles,
       ...pythonAdapterFiles,
       ...pythonAsgiFiles,
       'wsgi.py': pythonWsgi,
@@ -70,13 +79,17 @@ export const pythonGenerator: BackendGenerator = {
       ...pythonSqliteFiles,
       ...pythonIdentityFiles,
       ...pythonRolesFiles,
-      '__init__.py': init(digest ?? hash(encode(openApi(publicContract(ir))))),
+      '__init__.py': init(
+        digest ?? hash(encode(openApi(publicContract(ir)))),
+        gateways[0] ? hash(gateways[0].content) : '',
+      ),
       'contracts.py': pythonContracts(ir),
       'model.py': pythonModel(ir),
       'bindings.py': pythonBindings(ir, bindings),
       'py.typed': '',
     };
     return [
+      ...gateways,
       { path: 'pyproject.toml', content: metadata, sources },
       ...Object.entries(files).map(([name, content]) => ({
         path: 'srijika_service/' + name,

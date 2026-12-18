@@ -23,7 +23,7 @@ from uuid import uuid4
 from ._memory import Memory
 from ._query import InvalidFilter, InvalidPage, InvalidQuery, listing
 from ._scope import authorize, check_change, matches
-from ._types import Call, Failure, Field, Reply, Repository, Request, Route, Row, Rows, Scope
+from ._types import Call, Failure, Field, Gateway, Reply, Repository, Request, Route, Row, Rows, Scope
 from ._validation import InvalidInput, checked, identifier, prepare, preview, project
 
 __all__ = [
@@ -91,6 +91,12 @@ class IdentityHooks(Protocol):
     def session(self, request: Request, route: Route) -> str | None: ...
 
 
+class _Client(Protocol):
+    def for_operation(
+        self, action: str, *, cancelled: Callable[[], bool],
+    ) -> AbstractContextManager[Gateway]: ...
+
+
 class Service:
     def __init__(
         self,
@@ -99,6 +105,7 @@ class Service:
         allowed: Callable[[str, Call], bool | Scope],
         apply_action: Callable[[Call, Row], Row],
         repository: Repository | None = None,
+        *, gateways: _Client | None = None,
     ) -> None:
         self._routes = tuple(
             replace(r, fields=MappingProxyType(dict(r.fields)),
@@ -109,6 +116,7 @@ class Service:
         self._authenticate = authenticate
         self._allowed = allowed
         self._apply_action = apply_action
+        self._gateways = gateways
         self._repository: Repository = Memory() if repository is None else repository
         constrained = any(
             field.references is not None or (field.unique and not field.primary)
@@ -130,7 +138,10 @@ class Service:
         return self._repository
 
     def using_identity(self, hooks: IdentityHooks) -> "Service":
-        service = Service(self._routes, self._authenticate, self._allowed, self._apply_action, self._repository)
+        service = Service(
+            self._routes, self._authenticate, self._allowed, self._apply_action, self._repository,
+            gateways=self._gateways,
+        )
         service._identity = hooks
         return service
 
@@ -246,7 +257,11 @@ class Service:
             row.update(call.input)
         else:
             _checkpoint(cancelled)
-            row = self._apply_action(call, row)
+            if self._gateways is None:
+                row = self._apply_action(call, row)
+            else:
+                with self._gateways.for_operation(route.action, cancelled=cancelled) as bound:
+                    row = self._apply_action(replace(call, gateways=bound), row)
         result = checked(route, key, row)
         check_change(route, scope, before, result)
         if route.operation == "create" or result != before:
