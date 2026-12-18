@@ -87,6 +87,9 @@ func (s *Service) Dispatch(ctx context.Context, req model.Request) (reply model.
 		return failure(err)
 	}
 
+	if err := req.NormalizeHeaders(); err != nil {
+		return failure(err)
+	}
 	principal, err := authenticate(ctx, req)
 	if err != nil {
 		return failure(err)

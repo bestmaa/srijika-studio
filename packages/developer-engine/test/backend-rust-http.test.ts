@@ -93,10 +93,10 @@ const bounded: typeof fetch = (input, init) => {
   });
 };
 
-async function status(origin: string) {
-  const response = await bounded(origin + '/api/orders', { headers: auth });
-  await response.arrayBuffer();
-  return response.status;
+function status(origin: string) {
+  // The idle header timeout and stalled upload deadline expire together.
+  // Probe admission on a fresh connection while Fetch retires its idle sockets.
+  return readWithHeaders(origin + '/api/orders', ['Authorization', auth.authorization]);
 }
 
 async function errors(origin: string) {

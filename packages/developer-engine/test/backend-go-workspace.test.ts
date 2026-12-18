@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { expect, it, onTestFinished } from 'vitest';
+import { expect, it, onTestFinished, vi } from 'vitest';
 import { readGoWorkspace } from '../src/backend/go-workspace.js';
 import { SrijikaProjectFileSystem } from '../src/project-filesystem.js';
 
@@ -17,6 +17,21 @@ async function project(files: Record<string, string>) {
   await Promise.all(Object.entries(files).map(([file, source]) => write(file, source)));
   return { root, write, read: () => readGoWorkspace(fs) };
 }
+
+it('reports changes at the project root without treating it as a file', async () => {
+  const { root } = await project({});
+  const fs = await SrijikaProjectFileSystem.open(root);
+  const inspect = fs.inspectDirectory.bind(fs);
+  vi.spyOn(fs, 'inspectDirectory').mockImplementationOnce(async (path) => {
+    const stat = await inspect(path);
+    stat.mtimeMs -= 1000;
+    return stat;
+  });
+  await expect(fs.readDirectory('.')).rejects.toThrow(
+    'The project root changed while Srijika was scanning it.',
+  );
+  await expect(fs.readText('.', 1024)).rejects.toThrow(/non-root path/);
+});
 
 const app = 'module shop.test/app\n';
 const lib = 'module shop.test/lib\n';
