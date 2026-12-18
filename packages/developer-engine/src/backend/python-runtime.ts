@@ -11,6 +11,9 @@ export const pythonRuntimeFiles: Record<string, string> = {
   'runtime.py': String.raw`"""Framework-independent operation dispatcher. No server is started on import."""
 
 from collections.abc import Callable, Sequence
+from dataclasses import replace
+from inspect import iscoroutinefunction
+from types import MappingProxyType
 from uuid import uuid4
 
 from ._memory import Memory
@@ -60,6 +63,11 @@ def _request(request: Request) -> Request:
     return Request(request.method, request.path, headers, body)
 
 
+def _checkpoint(cancelled: Callable[[], bool]) -> None:
+    if cancelled():
+        raise Failure(504)
+
+
 class Service:
     def __init__(
         self,
@@ -69,15 +77,29 @@ class Service:
         apply_action: Callable[[Call, Row], Row],
         repository: Repository | None = None,
     ) -> None:
-        self._routes = tuple(routes)
+        self._routes = tuple(
+            replace(r, fields=MappingProxyType(dict(r.fields)),
+                    inputs=MappingProxyType(dict(r.inputs)) if r.inputs is not None else None)
+            for r in routes
+        )
         self._authenticate = authenticate
         self._allowed = allowed
         self._apply_action = apply_action
         self._repository: Repository = Memory() if repository is None else repository
 
-    def dispatch(self, request: Request) -> Reply:
+        for hook in (authenticate, allowed, apply_action, self._repository.transaction):
+            if not callable(hook) or iscoroutinefunction(hook) or iscoroutinefunction(getattr(hook, "__call__", None)):
+                raise ValueError("Service expects synchronous callbacks. Use bind() for async bindings.")
+
+    @property
+    def routes(self) -> tuple[Route, ...]:
+        return self._routes
+
+    def dispatch(
+        self, request: Request, *, cancelled: Callable[[], bool] = lambda: False,
+    ) -> Reply:
         try:
-            return self._dispatch(request)
+            return self._dispatch(request, cancelled)
         except InvalidPage:
             return Reply(400, {"error": "Invalid pagination."})
         except InvalidFilter:
@@ -91,12 +113,14 @@ class Service:
             pass
         return Reply(500, {"error": "Internal error."})
 
-    def _dispatch(self, request: Request) -> Reply:
+    def _dispatch(self, request: Request, cancelled: Callable[[], bool]) -> Reply:
+        _checkpoint(cancelled)
         path, _, query = request.path.partition("?")
         matched = _match(self._routes, request.method, path)
         if matched is None:
             return Reply(404, {"error": "Unknown operation."})
         route, key = matched
+        _checkpoint(cancelled)
         principal = self._authenticate(_request(request))
         if type(principal) is not str:
             raise Failure(500)
@@ -105,7 +129,9 @@ class Service:
             route.resource, route.operation, key, principal, raw,
             route.method, route.path, route.policy,
         )
+        _checkpoint(cancelled)
         permitted = self._allowed(route.policy, policy_call)
+        _checkpoint(cancelled)
         if type(permitted) is not bool:
             raise Failure(500)
         if not permitted:
@@ -121,16 +147,21 @@ class Service:
         )
         # A provider that suppresses exceptions must never turn an error into success.
         replies: list[Reply] = []
+        _checkpoint(cancelled)
         with self._repository.transaction(route.resource) as rows:
+            _checkpoint(cancelled)
             if type(rows) is not dict:
                 raise Failure(500)
-            result = self._execute(route, call, query, rows)
+            result = self._execute(route, call, query, rows, cancelled)
+            _checkpoint(cancelled)
             replies.append(Reply(route.success, result))
         if not replies:
             raise Failure(500)
         return replies[0]
 
-    def _execute(self, route: Route, call: Call, query: str, rows: Rows) -> Row | None:
+    def _execute(
+        self, route: Route, call: Call, query: str, rows: Rows, cancelled: Callable[[], bool],
+    ) -> Row | None:
         if route.operation == "list":
             return listing(route, query, rows)
         key = call.id
@@ -153,6 +184,7 @@ class Service:
         if route.operation in ("create", "update"):
             row.update(call.input)
         else:
+            _checkpoint(cancelled)
             row = self._apply_action(call, row)
         rows[key] = checked(route, key, row)
         return {"data": project(route, rows[key])}
