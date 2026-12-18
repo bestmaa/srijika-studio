@@ -61,6 +61,10 @@ Keep the original manifest digest in the release record. Recomputing the expecte
 
 ## Verify public distribution
 
+npm may accept a publish request before every registry endpoint serves the new version. An older `latest` tag and a missing archive can clear at different times. The public consumer waits up to ten minutes in total, checking only pending packages at 15-second intervals. It retries an older stable listing and HTTP 404 responses for the listing or archive. Check the package name and elapsed time in the consumer log. A different digest, an unexpected download address or a newer release requires investigation.
+
+If the wait expires, compare each package with `release-bundles/npm/artifacts.json` from the approved build. For example, run `npm view @srijika/cli@latest version dist.integrity` and `npm view "@srijika/cli@$version" version dist.integrity`. Check the other three packages as well. Once the tags and downloads agree, repeat `pnpm release:consumer published` and rerun only the public verification job on the original release. Keep publication paused on any discrepancy.
+
 Use the same checkout, manifest digest, editor directory and version from the candidate run. The final workflow job repeats these checks without publication credentials.
 
 ```bash

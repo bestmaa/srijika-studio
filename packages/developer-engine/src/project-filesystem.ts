@@ -157,9 +157,11 @@ export class SrijikaProjectFileSystem {
     }
     const after = await this.inspectDirectory(directory);
     if (!sameFileIdentity(before, after)) {
-      throw new Error(
-        `${normalizedRelativePath(this.root, directory, relativeOrAbsolutePath)} changed while Srijika was scanning it.`,
-      );
+      const label =
+        pathKey(directory) === pathKey(this.root)
+          ? 'The project root'
+          : normalizedRelativePath(this.root, directory, relativeOrAbsolutePath);
+      throw new Error(`${label} changed while Srijika was scanning it.`);
     }
     for (const entry of entries) {
       if (entry.isSymbolicLink()) {
