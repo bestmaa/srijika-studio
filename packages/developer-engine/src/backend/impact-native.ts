@@ -15,9 +15,16 @@ export async function nativeImpact(
 ) {
   const scan: SourceScan = target === 'go' ? await goImpact(fs) : await rustImpact(fs);
   hashes.push(...scan.inputs);
+  const declarations = new Set(
+    part.nodes.filter((node) => node.kind === 'contract').map((node) => node.id),
+  );
   const ids = new Map<string, string>();
   for (const { path, source } of scan.files) {
     const file = prefix + path;
+    if (declarations.has('file/' + file)) {
+      ids.set(path, 'file/' + file);
+      continue;
+    }
     const id = 'file/source/' + digest(path).slice(0, 24);
     ids.set(path, id);
     const test = /(?:^|\/)(?:test|tests)\/|_test\.(?:go|rs)$/u.test(path);

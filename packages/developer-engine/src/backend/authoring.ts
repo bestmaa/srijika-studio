@@ -1,3 +1,4 @@
+import { nativeReader } from './declaration-readers.js';
 import type { BackendTarget } from './binding-plan.js';
 import { randomUUID } from 'node:crypto';
 import { open, rename, unlink } from 'node:fs/promises';
@@ -197,6 +198,13 @@ async function prepare(root: string, input: BackendEdit, scope?: EditScope) {
     return file;
   }
   const path = feature + change.resource + '.resource.ts';
+  const owner = entry.graph.nodes.find((node) => node.id === change.resource);
+  if (owner && nativeReader(owner.location.file))
+    throw new Error(
+      'Edit the native resource declaration manually and run backend ir --target ' +
+        entry.target +
+        '.',
+    );
   if (!(await fs.isRegularFile(path))) throw new Error('Unknown resource.');
   const resource = await read(path);
   for (const group of await fs.walkFiles([feature + 'fields'], {

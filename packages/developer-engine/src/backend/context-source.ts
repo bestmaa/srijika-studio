@@ -1,3 +1,4 @@
+import { nativeReader } from './declaration-readers.js';
 import { routeId } from './impact-bindings.js';
 import { posix } from 'node:path';
 import ts from 'typescript';
@@ -238,21 +239,28 @@ export async function sourceImpact(
   const aliases = new Map<string, Alias[]>();
   for (const root of ['', ...apps.map((a) => a.root)])
     aliases.set(root, await readAliases(fs, root, hashes));
-  const paths = await fs.walkFiles(
-    apps.length ? [...apps.map((a) => a.root), 'tests', 'test', 'packages', 'e2e'] : [''],
-    {
-      maximumFiles: 8192,
-      maximumEntries: 65536,
-      ignoredDirectoryNames: SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
-      allowIgnoredDirectorySymlinks: true,
-      acceptFile: (name) => script.test(name) && !name.endsWith('.d.ts'),
-    },
-  );
+  const paths = (
+    await fs.walkFiles(
+      apps.length ? [...apps.map((a) => a.root), 'tests', 'test', 'packages', 'e2e'] : [''],
+      {
+        maximumFiles: 8192,
+        maximumEntries: 65536,
+        ignoredDirectoryNames: SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
+        allowIgnoredDirectorySymlinks: true,
+        acceptFile: (name) => script.test(name) && !name.endsWith('.d.ts'),
+      },
+    )
+  ).map(({ relativePath }) => relativePath);
+  const apiRoot = apps.find((a) => a.kind === 'api')?.root ?? '';
+  for (const { file } of model.resources) {
+    if (nativeReader(file)) paths.push(posix.join(apiRoot, file));
+  }
+  if (paths.length > 8192) throw new Error('Source graph exceeds 8192 files.');
   const previous = cache.get(index),
     files = new Map<string, Summary>();
   let budget = 32 * 1024 * 1024,
     links = 0;
-  for (const { relativePath: file } of paths) {
+  for (const file of paths) {
     const app = appOf(file);
     const { source, size } = await fs.readText(file, Math.min(512 * 1024, budget));
     budget -= size;
@@ -261,13 +269,16 @@ export async function sourceImpact(
     const backend = !standaloneReact && (app?.kind === 'api' || !apps.length);
     const key = (backend ? 'api:' : 'ui:') + hash;
     let summary = previous?.get(file);
-    if (summary?.hash !== key) summary = summarize(file, source, key, backend);
+    if (summary?.hash !== key)
+      summary = nativeReader(file)
+        ? { hash: key, links: [] }
+        : summarize(file, source, key, backend);
     links += summary.links.length;
     if (links > 65536) throw new Error('Source graph exceeds 65536 references.');
     files.set(file, summary);
     part.nodes.push({
       id: 'file/' + file,
-      kind: sourceKind(file),
+      kind: nativeReader(file) ? 'contract' : sourceKind(file),
       label: posix.basename(file),
       location: { ...sourceAt(file), start: 0, end: source.length },
       ...(app && { app: app.id }),
@@ -278,7 +289,6 @@ export async function sourceImpact(
     clients = new Set<string>();
   const edge = (from: string, to: string, reason: string, at: ImpactLocation) =>
     part.edges.push({ from, to, reason, location: at });
-  const apiRoot = apps.find((a) => a.kind === 'api')?.root ?? '';
   for (const resource of model.resources) {
     const file = posix.join(apiRoot, resource.file);
     if (files.has(file)) {

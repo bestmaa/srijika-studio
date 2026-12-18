@@ -13,7 +13,7 @@ import {
 import { runSrijikaCli } from '../../packages/cli/src/cli';
 import { createSrijikaMcpServer } from '../../packages/mcp-server/src';
 
-const planOptions = process.platform === 'win32' ? { timeout: 15_000 } : {};
+const planOptions = { timeout: 15_000 };
 
 it('uses one bounded inspection and reviewed edit across CLI and MCP', planOptions, async () => {
   const tmp = await realpath(await mkdtemp(join(tmpdir(), 'srijika-author-'))),

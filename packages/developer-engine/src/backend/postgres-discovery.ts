@@ -1,3 +1,4 @@
+import { resourceSuffixes } from './declaration-readers.js';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import { databaseDriver, openBackendDatabase } from './database.js';
 import { readMigrations } from './migrations.js';
@@ -62,9 +63,12 @@ async function mapping(fs: SrijikaProjectFileSystem, path: string) {
 async function checkOwners(fs: SrijikaProjectFileSystem, resources: PostgresResources) {
   const schema = (await readMigrations(fs.root)).at(-1)?.schema ?? {};
   for (const { resource } of resources) {
+    const base = 'src/features/' + resource + '/' + resource;
     if (
       Object.hasOwn(schema, resource) ||
-      (await fs.isRegularFile('src/features/' + resource + '/' + resource + '.resource.ts'))
+      (await Promise.all(resourceSuffixes.map((suffix) => fs.isRegularFile(base + suffix)))).some(
+        Boolean,
+      )
     )
       throw new Error(
         'Resource already belongs to a managed declaration or migration: ' + resource,
