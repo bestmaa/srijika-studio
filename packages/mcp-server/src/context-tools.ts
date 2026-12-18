@@ -27,6 +27,7 @@ const markers = [
   ['api', 'srijika.bindings.json'],
   ['api', 'srijika.rust.json'],
   ['api', 'srijika.go.json'],
+  ['api', 'srijika.python.json'],
 ] as const;
 const annotations = {
   readOnlyHint: true,

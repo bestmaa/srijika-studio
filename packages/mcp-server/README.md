@@ -20,7 +20,9 @@ or the standalone API directory containing `srijika.database.json`. The server e
 source diff and affected tests, and `srijika_backend_apply` for a reviewed plan ID.
 
 A standalone API with a binding registry can also be selected directly.
-Set `target` to `typescript`, `go` or `rust` for a multi-target registry.
+Set `target` to `typescript`, `go`, `rust` or `python` for a multi-target registry.
+See the [Python example](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PYTHON_MCP.md)
+for a worker trace and a reviewed edit to a shared resource.
 Ask `srijika_context` for an order field and reuse its revision with
 `srijika_backend_inspect`. Choose `view: "owner"` for the handler or
 `view: "tests"` to page through affected tests. Projects with their own

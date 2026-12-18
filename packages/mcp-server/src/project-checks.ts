@@ -104,7 +104,7 @@ async function backendChecks(
     const path = selected.slice(prefix.length);
     checkPath(path);
     if (
-      !/\.(?:[cm]?[jt]s|[jt]sx|rs|go)$|(?:^|\/)(?:Cargo\.toml|go\.(?:mod|work)|srijika\.(?:bindings|gateways|rust|go)\.json)$/u.test(
+      !/\.(?:[cm]?[jt]s|[jt]sx|rs|go|py)$|(?:^|\/)(?:Cargo\.toml|go\.(?:mod|work)|srijika\.(?:bindings|gateways|rust|go|python)\.json)$/u.test(
         path,
       )
     )

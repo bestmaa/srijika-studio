@@ -11,7 +11,7 @@ const page = {
 };
 const revision = hash.optional();
 const app = z.literal('api').optional();
-export const backendTargetInput = z.enum(['typescript', 'go', 'rust']);
+export const backendTargetInput = z.enum(['typescript', 'go', 'rust', 'python']);
 const backendMode = z.enum(['managed', 'hybrid', 'architecture-only']);
 const selection = { target: backendTargetInput.optional(), mode: backendMode.optional() };
 const profile = z.enum(['all', 'code', 'visual']);

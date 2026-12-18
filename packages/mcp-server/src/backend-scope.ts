@@ -20,6 +20,7 @@ export const backendMarkers = [
   'srijika.bindings.json',
   'srijika.rust.json',
   'srijika.go.json',
+  'srijika.python.json',
 ];
 export interface BackendScope {
   target: WorkspaceTarget;
@@ -29,8 +30,9 @@ export interface BackendScope {
   standalone: boolean;
 }
 function supported(value: unknown): WorkspaceTarget {
-  if (value === 'typescript' || value === 'go' || value === 'rust') return value;
-  throw new ScopeError('No analyzer for this target. Choose typescript, rust or go.');
+  if (value === 'typescript' || value === 'go' || value === 'rust' || value === 'python')
+    return value;
+  throw new ScopeError('No analyzer for this target. Choose typescript, rust, go or python.');
 }
 
 async function savedChoice(fs: SrijikaProjectFileSystem) {
@@ -44,10 +46,14 @@ async function savedChoice(fs: SrijikaProjectFileSystem) {
 }
 
 async function selection(fs: SrijikaProjectFileSystem, requested?: BackendTarget) {
-  const [bindings, db, go, rust] = await Promise.all(
-    ['srijika.bindings.json', 'srijika.database.json', 'srijika.go.json', 'srijika.rust.json'].map(
-      (file) => fs.isRegularFile(file),
-    ),
+  const [bindings, db, go, rust, python] = await Promise.all(
+    [
+      'srijika.bindings.json',
+      'srijika.database.json',
+      'srijika.go.json',
+      'srijika.rust.json',
+      'srijika.python.json',
+    ].map((file) => fs.isRegularFile(file)),
   );
   if (bindings) {
     const { source } = await fs.readText('srijika.bindings.json', 256 * 1024);
@@ -73,14 +79,21 @@ async function selection(fs: SrijikaProjectFileSystem, requested?: BackendTarget
       return { target, mode: 'managed' as const };
     }
   }
-  if (go && rust && !requested) throw new ScopeError('Choose the rust or go target.');
-  const target = go && rust ? supported(requested) : go ? 'go' : rust ? 'rust' : 'typescript';
-  if ((go && rust && target === 'typescript') || (requested && requested !== target))
+  const choices: WorkspaceTarget[] = [];
+  if (go) choices.push('go');
+  if (rust) choices.push('rust');
+  if (python) choices.push('python');
+  if (!choices.length) {
+    if (!db && !bindings) throw new ScopeError('No initialized backend at the selected root.');
+    choices.push('typescript');
+  }
+  if (choices.length > 1 && !requested)
+    throw new ScopeError('Choose a target for this multi-target API.');
+  const target = supported(requested ?? choices[0]);
+  if (!choices.includes(target))
     throw new ScopeError('Target does not match the selected project.');
-  if (!db && !bindings && !go && !rust)
-    throw new ScopeError('No initialized backend at the selected root.');
   return {
-    target: supported(target),
+    target,
     mode: db || bindings ? ('managed' as const) : ('architecture-only' as const),
   };
 }

@@ -81,11 +81,12 @@ it.each([
   ['typescript', 'src/features/orders/price.ts', 'export const a = 1;', 'export const a$ = 1;'],
   ['go', 'main.go', 'package main', 'const _ = 1'],
   ['rust', 'src/lib.rs', 'pub fn order() {}', 'const _: i32 = 1;'],
+  ['python', 'src/features/orders/price.py', 'tax = 1', 'price$ = tax'],
 ] as const)(
   'checks saved %s sources without a database or resource registry',
   async (target, file, first, rest) => {
     const lines = Array.from({ length: 29 }, (_, i) => rest.replace('$', String(i)));
-    const source = [first, '// 🍽️', '', ...lines].join('\r\n');
+    const source = [first, target === 'python' ? '# 🍽️' : '// 🍽️', '', ...lines].join('\r\n');
     await save(marker, JSON.stringify(workspaceChoice({ target, mode: 'architecture-only' })));
     await save(file, source);
     const { ask, result } = await open();
