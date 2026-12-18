@@ -31,6 +31,8 @@ With a `staff` policy bound in [srijika.bindings.json](BACKEND_BINDINGS.md), thi
 
 ## Convert the Orders example
 
+Run exports separately from checks and previews on the same project. The first export may create `.srijika`. If the project root changes during a scan, wait for the writer to finish, inspect the changes and rerun the check before applying a plan.
+
 Start in a repository checkout with the [workspace prerequisites](DEVELOPMENT.md) and Go 1.22 or newer. Build this revision of the CLI. Node.js runs the compiler, migration planner and generator. The resulting Go executable runs independently. This example uses in-memory rows and a demonstration token, so use disposable data.
 
 Run the commands in the same shell. Capture the existing contract, bindings and proposed SQL in a private temporary directory. No database connection is needed.
