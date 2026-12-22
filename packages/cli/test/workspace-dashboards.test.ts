@@ -31,8 +31,10 @@ it('retains typed admin sources and custom edits when adding a second dashboard 
     '--database',
     'sqlite',
   );
-  const customize = 'apps/admin/components/Customize.tsx';
-  const edited = (await read(customize)).replace('return null;', 'return <p>Store support</p>;');
+  const customize = join('apps', 'admin', 'components', 'Customize.tsx');
+  const original = await read(customize);
+  const edited = original.replace('return null;', 'return <p>Store support</p>;');
+  expect(edited).not.toBe(original);
   await writeFile(join(root, customize), edited);
   const add = (id: string) => runSrijikaCli(['backend', 'workspace', 'add', root, '--app', id]);
   expect(await add('seller')).toBe(0);
@@ -42,7 +44,7 @@ it('retains typed admin sources and custom edits when adding a second dashboard 
   expect(JSON.parse(await read(choice))).toMatchObject({ strict: true, apps: ['admin', 'seller'] });
   const copy = join(base, 'copy');
   expect(await create(copy, '--config', join(root, choice))).toBe(0);
-  expect(await readFile(join(copy, customize), 'utf8')).not.toContain('Store support');
+  expect(await readFile(join(copy, customize), 'utf8')).toBe(original);
   for (const id of ['admin', 'seller']) {
     const path = 'apps/' + id + '/';
     expect(JSON.parse(await read(path + 'tsconfig.json'))).toMatchObject({
@@ -66,8 +68,8 @@ it('retains typed admin sources and custom edits when adding a second dashboard 
       const visit = (node: ts.Node): boolean =>
         node.kind === ts.SyntaxKind.AnyKeyword || !!ts.forEachChild(node, visit);
       expect(visit(tree), file).toBe(false);
-      if (path + file !== customize)
-        expect(await readFile(join(copy, path, file), 'utf8')).toBe(source);
+      const expected = join(path, file) === customize ? original : source;
+      expect(await readFile(join(copy, path, file), 'utf8')).toBe(expected);
     }
   }
   expect(await read('apps/admin/lib/contracts.ts')).toContain('Resources');
