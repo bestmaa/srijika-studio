@@ -115,3 +115,16 @@ it('rejects runner strings, unsafe or linked paths and missing test evidence', a
   await symlink(join(root, 'src/view.test.mjs'), join(root, 'src/symlink.test.mjs'));
   await expect(invoke('src/symlink.test.mjs', '--runner', 'node')).rejects.toThrow(/symbolic link/);
 });
+
+it('blocks selection on unresolved relative scripts while ignoring stylesheet imports', async () => {
+  await save('src/other.test.mjs', "import './style.css';" + passing);
+  expect((await invoke('src/view.mjs')).mode).toBe('selected');
+  for (const path of ['./missing.mjs', './unknown']) {
+    await save('src/other.test.mjs', "import '" + path + "';" + passing);
+    expect(await invoke('src/view.mjs', '--runner', 'node')).toMatchObject({
+      mode: 'fallback',
+      code: 1,
+      execution: null,
+    });
+  }
+});
