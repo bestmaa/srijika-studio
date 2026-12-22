@@ -29,6 +29,7 @@ const native = (kind: string, ...requires: string[]) => ({
 });
 
 it('publishes the module matrix without selecting a project or installing files', async () => {
+  const unsupported = { kind: 'unsupported', requires: [], ui: false };
   const catalog = [
     ['auth', 2, [], native('builtin')],
     ['roles', 2, ['auth'], native('builtin')],
@@ -38,6 +39,8 @@ it('publishes the module matrix without selecting a project or installing files'
     ['notifications', 2, ['roles'], native('operations', 'delivery')],
     ['reporting', 1, ['roles'], native('operations')],
     ['inventory', 1, ['roles'], native('operations')],
+    ['billing', 1, ['auth'], unsupported],
+    ['payroll', 1, ['auth'], unsupported],
   ] as const;
   const modules = catalog.map(([name, version, depends, target]) => ({
     name,
@@ -47,7 +50,7 @@ it('publishes the module matrix without selecting a project or installing files'
       typescript: {
         kind: 'routes',
         requires: [],
-        ui: !['inventory', 'file-upload'].includes(name),
+        ui: !['inventory', 'file-upload', 'billing', 'payroll'].includes(name),
       },
       go: target,
       rust: target,

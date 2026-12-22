@@ -65,6 +65,19 @@ async function providers(api: string, target: 'rust' | 'go') {
 
 for (const target of ['typescript', 'go', 'rust'] as const) {
   for (const { name, targets } of moduleSupport()) {
+    if (targets[target].kind === 'unsupported') {
+      it(
+        'rejects unsupported ' + name + ' on ' + target,
+        async () => {
+          const { root, options } = await project(target);
+          await expect(planModules(root, name, options)).rejects.toThrow(
+            'Unsupported ' + target + ' module: ' + name,
+          );
+        },
+        60000,
+      );
+      continue;
+    }
     it(
       'installs, repeats and upgrades ' + name + ' on ' + target,
       async () => {

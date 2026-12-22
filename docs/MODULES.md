@@ -1,5 +1,7 @@
 # Editable service modules
 
+See [feature selections](FEATURE-SETS.md) for a combined preview and installation, including local billing and payroll starters.
+
 Run `srijika add --list` with [CLI 0.13.0](https://srijika.com/reference/backend_paths/#install-the-candidate) to see which modules support each target.
 On the 0.11.0 baseline, use `srijika help` to list TypeScript modules.
 Use Node 22.18+ for direct TypeScript imports. Keep server source and lock files
@@ -11,16 +13,18 @@ A new `backend workspace create` project with `--auth builtin --apps admin` alre
 
 Run `srijika add --list --json` from any directory with CLI 0.13.0. Each item in `modules` includes `name`, `version`, `depends` and four entries in `targets`. Read `targets.go.kind`, `targets.go.requires` and `targets.go.ui` for Go, or use the `rust`, `python` or `typescript` key. See [Python modules and providers](BACKEND_PYTHON_MODULES.md) for supported operations, binding examples and the upgrade check.
 
-| Module          | Version | Depends on | TypeScript      | Go and Rust                               | Extra native binding |
-| --------------- | ------- | ---------- | --------------- | ----------------------------------------- | -------------------- |
-| `auth`          | 2       | —          | Routes and page | Built-in sessions and accounts            | —                    |
-| `roles`         | 2       | `auth`     | Routes and page | Built-in role checks                      | —                    |
-| `audit`         | 1       | `roles`    | Routes and page | Built-in activity history                 | —                    |
-| `settings`      | 1       | `roles`    | Routes and page | Read and save settings                    | —                    |
-| `file-upload`   | 2       | `roles`    | Routes          | Store a private file and its metadata     | `files`              |
-| `notifications` | 2       | `roles`    | Routes and page | Enqueue and deliver a notice              | `delivery`           |
-| `reporting`     | 1       | `roles`    | Routes and page | Total sales for a department and currency | —                    |
-| `inventory`     | 1       | `roles`    | Routes          | Read balances and record signed movements | —                    |
+| Module          | Version | Depends on | TypeScript           | Go and Rust                               | Extra native binding |
+| --------------- | ------- | ---------- | -------------------- | ----------------------------------------- | -------------------- |
+| `auth`          | 2       | —          | Routes and page      | Built-in sessions and accounts            | —                    |
+| `roles`         | 2       | `auth`     | Routes and page      | Built-in role checks                      | —                    |
+| `audit`         | 1       | `roles`    | Routes and page      | Built-in activity history                 | —                    |
+| `settings`      | 1       | `roles`    | Routes and page      | Read and save settings                    | —                    |
+| `file-upload`   | 2       | `roles`    | Routes               | Store a private file and its metadata     | `files`              |
+| `notifications` | 2       | `roles`    | Routes and page      | Enqueue and deliver a notice              | `delivery`           |
+| `reporting`     | 1       | `roles`    | Routes and page      | Total sales for a department and currency | —                    |
+| `inventory`     | 1       | `roles`    | Routes               | Read balances and record signed movements | —                    |
+| `billing`       | 1       | `auth`     | Owner ledger routes  | Unsupported                               | —                    |
+| `payroll`       | 1       | `auth`     | Owner payroll routes | Unsupported                               | —                    |
 
 TypeScript installs editable handlers (`routes`). The `ui` flag identifies modules with an optional page for an existing dashboard. Go and Rust require a managed or hybrid workspace with `--auth builtin --apps admin`. These targets reuse the existing identity, roles and audit implementation (`builtin`). Other native modules install callable functions (`operations`). They start private. The application decides whether to expose them through a command, a route or an existing action. A target marked `unsupported` cannot be installed. On TypeScript, `--ui` skips the page for modules with `ui: false`. The HTTP examples later in this guide describe the TypeScript router.
 

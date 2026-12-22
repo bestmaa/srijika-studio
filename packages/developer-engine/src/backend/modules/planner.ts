@@ -38,7 +38,7 @@ function state(value: string | undefined): State {
   return parsed;
 }
 
-async function target(root: string, options: AddOptions) {
+export async function moduleTarget(root: string, options: AddOptions) {
   const entry = await serviceWorkspaceAt(root);
   if (entry && !options.app) throw new Error('Select the workspace API explicitly with --app api.');
   const app = options.app ?? 'api';
@@ -86,16 +86,18 @@ async function target(root: string, options: AddOptions) {
 
 export async function planInstall(
   root: string,
-  name: string,
+  name: string | readonly string[],
   options: AddOptions,
   catalog: readonly ModuleDefinition[],
 ) {
-  const { fs, app, prefix, ui, api, selection } = await target(root, options);
+  const { fs, app, prefix, ui, api, selection } = await moduleTarget(root, options);
   const language = selection?.target ?? 'typescript';
   const lock = prefix + 'srijika.modules.json';
   const current = await readCurrent(fs, lock);
   const installed = state(current);
-  const modules = orderModules([...Object.keys(installed.modules), name], catalog);
+  const requested = typeof name === 'string' ? [name] : name;
+  if (!requested.length) throw new Error('Choose at least one module.');
+  const modules = orderModules([...Object.keys(installed.modules), ...requested], catalog);
   if (current !== undefined && (installed.target ?? 'typescript') !== language)
     throw new Error('Module lock target does not match the selected backend.');
   const bindings =
@@ -135,7 +137,7 @@ export async function planInstall(
     if (language === 'typescript')
       for (const [file, source] of Object.entries(item.files))
         await add(base + item.name + '/' + file, source);
-    if (ui && item.page && item.name === name)
+    if (ui && item.page && requested.includes(item.name))
       await add(ui.root + '/app/modules/' + item.name + '/page.tsx', item.page, true);
   }
   const names = modules.map((m) => m.name);
@@ -176,7 +178,7 @@ export async function planInstall(
   );
   const { migration, history } = await moduleMigration(api, language, files, prefix, resources);
   const plan = {
-    module: name,
+    module: requested.join(','),
     target: language,
     bindings: bindings?.providers ?? {},
     app,
@@ -205,12 +207,12 @@ export async function planInstall(
 
 export async function install(
   root: string,
-  name: string,
+  name: string | readonly string[],
   planId: string,
   options: AddOptions,
   catalog: readonly ModuleDefinition[],
 ) {
-  const { fs } = await target(root, options);
+  const { fs } = await moduleTarget(root, options);
   const plan = await planInstall(root, name, options, catalog);
   if (plan.planId !== planId) throw new Error('Stale module plan. Preview changes again.');
   await writePlan(fs, plan.files);

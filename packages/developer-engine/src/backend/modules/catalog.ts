@@ -6,4 +6,6 @@ import { definition as m4 } from './file-upload.js';
 import { definition as m5 } from './notifications.js';
 import { definition as m6 } from './reporting.js';
 import { definition as m7 } from './inventory.js';
-export const catalog = [m0, m1, m2, m3, m4, m5, m6, m7] as const;
+import { definition as billing } from './billing.js';
+import { definition as payroll } from './payroll.js';
+export const catalog = [m0, m1, m2, m3, m4, m5, m6, m7, billing, payroll] as const;

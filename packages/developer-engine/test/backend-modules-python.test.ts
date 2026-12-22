@@ -13,6 +13,15 @@ const snapshot = async (root: string) => (await readdir(root, { recursive: true 
 
 for (const { name, version, targets } of moduleSupport()) {
   const support = targets.python;
+  if (support.kind === 'unsupported') {
+    it('rejects unsupported Python ' + name + ' without writing files', async () => {
+      const root = await project();
+      const before = await snapshot(root);
+      await expect(planModules(root, name)).rejects.toThrow('Unsupported python module: ' + name);
+      expect(await snapshot(root)).toEqual(before);
+    });
+    continue;
+  }
   it(
     'previews, installs, repeats and upgrades Python ' + name,
     async () => {

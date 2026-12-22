@@ -11,6 +11,8 @@ export const moduleNames = [
   'notifications',
   'reporting',
   'inventory',
+  'billing',
+  'payroll',
 ] as const;
 export function isModule(name: unknown): name is (typeof moduleNames)[number] {
   return moduleNames.some((item) => item === name);

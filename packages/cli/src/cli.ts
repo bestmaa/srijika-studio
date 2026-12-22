@@ -93,6 +93,7 @@ import { runBackendTools } from './backend-tools.js';
 import { runStrictWorkspace } from './workspace-strict.js';
 import { runAffectedTests } from './affected-tests.js';
 import { runSummary } from './summary.js';
+import { runFeatures } from './features.js';
 import { runContext } from './context.js';
 import { isModule, runModules } from './modules/index.js';
 import { addSrijikaStructure } from './add.js';
@@ -153,6 +154,8 @@ Usage:
   srijika affected-tests <selectors...> [--project <root>] [--runner node] [--json]
   srijika affected-tests --all [--project <root>] [--runner node] [--json]
   srijika summary refresh|check [--project <root>] [--watch] [--json]
+  srijika features --list [--json]
+  srijika features restaurant|<module> [module...] [--project <dir>] [--app api] [--ui <app>] [--dry-run | --plan-id <id>] [--json]
   srijika context <selector> [--cache memory|disk|off|clear] [--stats] [--rank relevance|distance] [--compact] [--tokens <n>] [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
   srijika context --graph [--cache memory|disk|off|clear] [--stats] [--format markdown|json] [--project <root>] [--check <file>]
   srijika add --list [--json]
@@ -1607,6 +1610,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runAffectedTests(parsed);
     case 'summary':
       return runSummary(parsed);
+    case 'features':
+      return runFeatures(parsed);
     case 'context':
       return runContext(parsed);
     case 'add':
