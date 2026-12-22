@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { access } from 'node:fs/promises';
 import { devNull } from 'node:os';
-import { isAbsolute, join } from 'node:path';
+import { isAbsolute, join, relative } from 'node:path';
 import { promisify } from 'node:util';
 import ts from 'typescript';
 import {
@@ -66,6 +66,13 @@ async function typescript(root: string, service: boolean) {
     ...(config.projectReferences && { projectReferences: config.projectReferences }),
   });
   if (service) {
+    // Resolved files also cover path aliases, re-exports and type-only references.
+    for (const source of program.getSourceFiles()) {
+      const path = ts.sys.realpath?.(source.fileName) ?? source.fileName;
+      const fromApp = relative(fs.root, path).replaceAll('\\', '/');
+      if (/^\.\.\/[a-z][a-z0-9-]*\//u.test(fromApp))
+        errors.push(fromApp.slice(3) + ' belongs to another app. Use a workspace package.');
+    }
     const sources = await fs.walkFiles(['.'], {
       maximumFiles: 4096,
       ignoredDirectoryNames: SRIJIKA_IGNORED_PROJECT_DIRECTORIES,

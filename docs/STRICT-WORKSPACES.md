@@ -23,7 +23,8 @@ checkout without production credentials.
 ## Read a check
 
 1. Validate the workspace manifest, app boundaries and shared client imports.
-   If that fails, fix the workspace first. No compiler starts.
+   If that fails, fix the workspace first. No compiler starts. The TypeScript
+   check also rejects imports into sibling apps resolved through path aliases.
 2. Check ownership, private imports, dependencies and meaningful source line
    budgets using the API language analyzer. Check resource declarations and
    bindings separately in managed and hybrid workspaces.
