@@ -93,6 +93,7 @@ import { runBackendTools } from './backend-tools.js';
 import { runStrictWorkspace } from './workspace-strict.js';
 import { runAffectedTests } from './affected-tests.js';
 import { runSummary } from './summary.js';
+import { runWorkflow } from './workflow.js';
 import { runFeatures } from './features.js';
 import { runContext } from './context.js';
 import { isModule, runModules } from './modules/index.js';
@@ -127,6 +128,7 @@ Usage:
   srijika backend workspace create <directory> [--dry-run] [--interactive | --config srijika.backend.json]
   srijika backend workspace create <directory> [--strict] [--dry-run] [--target typescript|rust|go|python] [--mode managed|hybrid|architecture-only] [--adapter starter|custom|none|asgi|wsgi|fastapi] [--apps admin,storefront,seller] [--auth builtin|custom] [--database pglite|postgres|sqlite]
   srijika backend workspace add <directory> --app <name>
+  srijika backend workflow [directory] [--target typescript|rust|go|python] [--headless] [--verify | --apply <planId>] [--json]
   srijika backend export [directory] [--previous contract.json] [--react] [--target typescript|rust|go|python] [--json]
   srijika backend setup [directory] [--apply <plan-id>|--verify] [--json]
   srijika backend owner <create|recover> [directory] --username <name>  (password from stdin)
@@ -1446,6 +1448,7 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
   }
   switch (command) {
     case 'backend': {
+      if (parsed.positionals[0] === 'workflow') return runWorkflow(parsed);
       if (parsed.positionals[0] === 'types') return runPythonTypes(parsed);
       if (parsed.positionals[0] === 'discover') return runBackendDiscovery(parsed);
       if (parsed.positionals[0] === 'generate') return runBackendGeneration(parsed);
