@@ -116,6 +116,12 @@ function summarize(file: string, text: string, backend: boolean): Summary {
           ? expr.text
           : '';
       const [first, second] = n.arguments;
+      if (
+        (expr.kind === ts.SyntaxKind.ImportKeyword ||
+          (ts.isIdentifier(expr) && expr.text === 'require')) &&
+        (!first || !ts.isStringLiteralLike(first))
+      )
+        links.push({ kind: 'import', at: symbolAt(n) });
       if (ts.isPropertyAccessExpression(expr) && ts.isPropertyAccessExpression(expr.expression)) {
         const target = expr.expression;
         if (ts.isIdentifier(target.expression)) {
@@ -250,7 +256,7 @@ export async function sourceImpact(
     if (nativeReader(file)) paths.push(posix.join(apiRoot, file));
   }
   if (paths.length > 8192) throw new Error('Source graph exceeds 8192 files.');
-  const context = digest(JSON.stringify([hashes, apps]));
+  const context = digest(JSON.stringify(['imports-v2', hashes, apps]));
   const files = new Map<string, Summary>();
   let budget = 32 * 1024 * 1024,
     links = 0;
@@ -338,16 +344,16 @@ export async function sourceImpact(
     let ordinal = 0;
     for (const link of summary.links) {
       const { kind, at, target, method } = link;
-      if (kind === 'import' && target) {
-        const resolved = resolveImport(file, target, localAliases, files);
+      if (kind === 'import') {
+        const resolved = target && resolveImport(file, target, localAliases, files);
         if (resolved) edge(from, 'file/' + resolved, 'Imports module', at);
-        else if (!standaloneReact && target.startsWith('.')) {
+        else if (!target || (!standaloneReact && target.startsWith('.'))) {
           const id =
             'uncertain/import/' + digest(file + ':' + at.line + ':' + at.column).slice(0, 24);
           part.nodes.push({
             id,
             kind: 'uncertain',
-            label: 'Unresolved local import',
+            label: target ? 'Unresolved local import' : 'Dynamic import',
             location: at,
           });
           edge(from, id, 'Declare an explicit connection', at);
