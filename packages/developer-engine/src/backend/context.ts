@@ -157,7 +157,7 @@ interface Match {
   relation: Relation;
   reason: string;
 }
-function ownerOf(node: ImpactNode) {
+export function ownerOf(node: ImpactNode) {
   const file = node.location.file;
   return (
     file.match(/^.*?(?:features|shared)\/[^/]+(?:\/(?:operations|slots|parts)\/[^/]+)*/)?.[0] ??

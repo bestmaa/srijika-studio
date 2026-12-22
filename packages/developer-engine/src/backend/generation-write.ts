@@ -202,12 +202,26 @@ export async function writeGeneration(
   files: ReadonlyMap<string, string>,
   verify: () => Promise<void>,
 ): Promise<void> {
+  return writeOwnedTree(root, id, files, verify, ['.srijika', 'generated', 'backend']);
+}
+
+export async function writeSummary(root: string, files: Files, verify: () => Promise<void>) {
+  return writeOwnedTree(root, 'summary', files, verify, ['.srijika']);
+}
+
+async function writeOwnedTree(
+  root: string,
+  id: string,
+  files: Files,
+  verify: () => Promise<void>,
+  segments: string[],
+) {
   validateGeneratorId(id);
   const stable = new Map(files);
   if (!stable.has(manifestName)) throw new Error('Missing generation manifest.');
   validatePaths([...stable.keys()].filter((path) => path !== manifestName));
   const fs = await SrijikaProjectFileSystem.open(root);
-  const base = await ensure(fs, fs.root, ['.srijika', 'generated', 'backend']);
+  const base = await ensure(fs, fs.root, segments);
   await locked(fs, join(base, '.' + id + '.lock'), (assertLock) =>
     replace(fs, base, id, stable, async () => {
       await verify();

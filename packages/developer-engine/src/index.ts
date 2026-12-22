@@ -324,6 +324,7 @@ export {
 export * from './browser/index.js';
 export * from './backend/context.js';
 export { BackendAnalysisIndex, type BackendAnalysisStats } from './backend/analysis-index.js';
+export { refreshProjectSummary } from './backend/project-summary.js';
 export type { ImpactCacheOptions, ImpactCacheStats } from './backend/impact-cache.js';
 export {
   moduleSupport,

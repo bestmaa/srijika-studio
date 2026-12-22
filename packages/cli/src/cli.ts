@@ -90,6 +90,7 @@ import { browserConfig, checkBrowser, createBrowser, addLevel } from './browser/
 import { runSetup } from './setup.js';
 import { runOwner } from './owner.js';
 import { runBackendTools } from './backend-tools.js';
+import { runSummary } from './summary.js';
 import { runContext } from './context.js';
 import { isModule, runModules } from './modules/index.js';
 import { addSrijikaStructure } from './add.js';
@@ -147,6 +148,7 @@ Usage:
                  [--react-query] [--no-install] [--no-vscode] [--no-extension] [--no-studio]
   srijika init [directory] [--name package-name] [--display-name "App Name"] [--react-query] [--install]
   srijika add feature <Name> [--hook] [--store] [--logic] [--api] [--types]
+  srijika summary refresh|check [--project <root>] [--watch] [--json]
   srijika context <selector> [--cache memory|disk|off|clear] [--stats] [--rank relevance|distance] [--compact] [--tokens <n>] [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
   srijika context --graph [--cache memory|disk|off|clear] [--stats] [--format markdown|json] [--project <root>] [--check <file>]
   srijika add --list [--json]
@@ -1596,6 +1598,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runCreate(parsed);
     case 'init':
       return runInit(parsed);
+    case 'summary':
+      return runSummary(parsed);
     case 'context':
       return runContext(parsed);
     case 'add':
