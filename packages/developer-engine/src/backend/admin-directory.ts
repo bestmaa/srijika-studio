@@ -1,5 +1,5 @@
 export const adminDirectory = {
-  'components/Workspace.jsx': String.raw`'use client';
+  'components/Workspace.tsx': String.raw`'use client';
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Symbol, { Mark, title } from './Symbol';
@@ -14,11 +14,14 @@ export default function Workspace({
   connections,
   children,
   extra,
+}: {
+  names: string[]; resource?: string | undefined; graph?: boolean; management?: boolean;
+  team?: boolean; connections: boolean; children: React.ReactNode; extra?: React.ReactNode;
 }) {
   const [dark, setDark] = useState(false),
     [fold, setFold] = useState(false);
-  const drawer = useRef(null);
-  const rail = useRef(null);
+  const drawer = useRef<HTMLDialogElement>(null);
+  const rail = useRef<HTMLElement>(null);
   useEffect(() => {
     rail.current
       ?.querySelector('[aria-current="page"]')
@@ -44,7 +47,7 @@ export default function Workspace({
           <button
             className="close"
             aria-label="Close menu"
-            onClick={() => drawer.current.close()}
+            onClick={() => drawer.current?.close()}
           >
             <Symbol name="close" />
           </button>
@@ -52,7 +55,7 @@ export default function Workspace({
         <nav
           aria-label="Main navigation"
           onClick={(event) => {
-            if (event.target.closest('a')) drawer.current?.close();
+            if (event.target instanceof Element && event.target.closest('a')) drawer.current?.close();
           }}
         >
           <Link
@@ -105,7 +108,7 @@ export default function Workspace({
         ref={drawer}
         aria-label="Workspace menu"
         onClick={(e) => {
-          if (e.target === drawer.current) drawer.current.close();
+          if (e.target === drawer.current) drawer.current?.close();
         }}
       >
         {sidebar()}
@@ -115,7 +118,7 @@ export default function Workspace({
           <button
             className="mobile"
             aria-label="Open menu"
-            onClick={() => drawer.current.showModal()}
+            onClick={() => drawer.current?.showModal()}
           >
             <Symbol name="menu" />
           </button>
@@ -146,7 +149,7 @@ export default function Workspace({
   );
 }
 `,
-  'components/Directory.jsx': String.raw`'use client';
+  'components/Directory.tsx': String.raw`'use client';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Symbol, { title } from './Symbol';
@@ -213,19 +216,19 @@ function Stack() {
     </svg>
   );
 }
-export default function Directory({ items }) {
+export default function Directory({ items }: { items: { name: string; access: string; count: number; color: number }[] }) {
   const [query, setQuery] = useState(''),
     [filter, setFilter] = useState(''),
     [list, setList] = useState(false);
-  const input = useRef(null);
+  const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    function shortcut(e) {
+    function shortcut(e: KeyboardEvent) {
       if (
         e.key === '/' &&
         !e.metaKey &&
         !e.ctrlKey &&
         !e.altKey &&
-        !e.target.closest('input,select,textarea,[contenteditable],dialog') &&
+        e.target instanceof Element && !e.target.closest('input,select,textarea,[contenteditable],dialog') &&
         !document.querySelector('dialog[open]')
       ) {
         e.preventDefault();
@@ -333,7 +336,7 @@ export default function Directory({ items }) {
               onClick={() => {
                 setFilter('');
                 setQuery('');
-                input.current.focus();
+                input.current?.focus();
               }}
             >
               Clear search and filters
@@ -345,7 +348,7 @@ export default function Directory({ items }) {
   );
 }
 `,
-  'components/Symbol.jsx': String.raw`const paths = {
+  'components/Symbol.tsx': String.raw`const paths = {
   home: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   list: 'M4 6h.1M4 12h.1M4 18h.1M9 6h11M9 12h11M9 18h11',
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
@@ -377,7 +380,7 @@ export default function Directory({ items }) {
     'M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 20v-2a7 5 0 0 1 14 0v2M17 5q5 3 0 6M19 14q3 1 3 5',
   orders: 'M5 4h14v18l-4-2-3 2-3-2-4 2zM9 9h6M9 13h5',
 };
-const kinds = {
+const kinds: Record<string, keyof typeof paths> = {
   assets: 'image',
   images: 'image',
   brands: 'tags',
@@ -395,7 +398,7 @@ const kinds = {
   users: 'users',
   products: 'box',
 };
-export function title(value) {
+export function title(value: string) {
   return value
     .replace(/[-_]+/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase())
@@ -408,7 +411,7 @@ export function Mark() {
     </span>
   );
 }
-export default function Symbol({ name, resource, size = 18 }) {
+export default function Symbol({ name, resource, size = 18 }: { name?: keyof typeof paths; resource?: string; size?: number }) {
   const key = resource
     ? Object.hasOwn(kinds, resource)
       ? kinds[resource]
@@ -426,7 +429,7 @@ export default function Symbol({ name, resource, size = 18 }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <path d={paths[key]} />
+      <path d={paths[key ?? 'table']} />
     </svg>
   );
 }

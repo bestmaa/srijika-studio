@@ -1,13 +1,15 @@
-export const graphPage = String.raw`import Workspace from '../../components/Workspace';
+export const graphPage = String.raw`import type { GraphEdge, Query } from '../../lib/contracts';
+import Workspace from '../../components/Workspace';
 import Link from 'next/link';
 import { session } from '../../lib/session';
 export const dynamic = 'force-dynamic';
-export default async function Connections({ searchParams }) {
+export default async function Connections({ searchParams }: { searchParams: Promise<Query> }) {
   const { graph, capabilities, canManage } = await session();
   const data = await graph(),
-    q = await searchParams;
+    params = await searchParams;
+  const q = Object.fromEntries(Object.entries(params).filter((p): p is [string, string] => typeof p[1] === 'string'));
   const byId = new Map(data.nodes.map((n) => [n.id, n]));
-  const current = byId.get(q.node);
+  const current = byId.get(q.node ?? '');
   const upstream = q.direction === 'upstream';
   const search =
     typeof q.search === 'string' ? q.search.slice(0, 128).toLowerCase() : '';
@@ -15,36 +17,36 @@ export default async function Connections({ searchParams }) {
     (n.label + ' ' + n.id).toLowerCase().includes(search),
   );
   const apps = [...new Set(data.nodes.map((n) => n.app).filter(Boolean))];
-  const adjacent = new Map();
+  const adjacent = new Map<string, GraphEdge[]>();
   for (const e of data.edges) {
     const from = upstream ? e.from : e.to;
     if (!adjacent.has(from)) adjacent.set(from, []);
-    adjacent.get(from).push(e);
+    adjacent.get(from)?.push(e);
   }
   const queue = current ? [current.id] : [],
     seen = new Set(queue),
-    parent = new Map();
-  for (let i = 0; i < queue.length; i++) {
-    for (const e of adjacent.get(queue[i]) ?? []) {
+    parent = new Map<string, { id: string; reason: string }>();
+  for (const id of queue) {
+    for (const e of adjacent.get(id) ?? []) {
       const next = upstream ? e.to : e.from;
       if (!seen.has(next)) {
         seen.add(next);
-        parent.set(next, { id: queue[i], reason: e.reason });
+        parent.set(next, { id, reason: e.reason });
         queue.push(next);
       }
     }
   }
   const hits = queue
     .slice(1)
-    .filter((id) => !q.app || byId.get(id).app === q.app);
+    .filter((id) => !q.app || byId.get(id)?.app === q.app);
   const page = Math.max(
     0,
     Math.min(
       Math.floor((hits.length - 1) / 25),
-      Number.parseInt(q.page, 10) || 0,
+      Number.parseInt(q.page ?? '', 10) || 0,
     ),
   );
-  const url = (id, p = 0) =>
+  const url = (id: string, p = 0) =>
     '/graph-view?' +
     new URLSearchParams({
       node: id,
@@ -53,11 +55,12 @@ export default async function Connections({ searchParams }) {
       app: q.app ?? '',
       page: String(p),
     });
-  function path(id) {
+  function path(id: string) {
     const steps = [];
     while (parent.has(id)) {
       const step = parent.get(id);
-      steps.push(step.reason + ' · ' + byId.get(id).label);
+      if (!step) break;
+      steps.push(step.reason + ' · ' + (byId.get(id)?.label ?? id));
       id = step.id;
     }
     return steps.reverse().join(' → ');
@@ -128,7 +131,7 @@ export default async function Connections({ searchParams }) {
                       />
                       <circle cx="52" cy={i * 32 + 18} r="3" />
                       <text x="64" y={i * 32 + 23} fontSize="13">
-                        {byId.get(id).label}
+                        {(byId.get(id)?.label ?? id)}
                       </text>
                     </g>
                   ))}
@@ -139,7 +142,7 @@ export default async function Connections({ searchParams }) {
             <ol start={page * 25 + 1}>
               {hits.slice(page * 25, page * 25 + 25).map((id) => (
                 <li key={id}>
-                  <Link href={url(id)}>{byId.get(id).label}</Link>
+                  <Link href={url(id)}>{(byId.get(id)?.label ?? id)}</Link>
                   <p>{path(id)}</p>
                 </li>
               ))}

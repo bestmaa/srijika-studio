@@ -8,7 +8,8 @@ import { promisify } from 'node:util';
 import { setTimeout as delay } from 'node:timers/promises';
 import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { expect, it, vi } from 'vitest';
-import { createServiceWorkspace } from '../src/backend/workspace.js';
+import { createConfiguredWorkspace, createServiceWorkspace } from '../src/backend/workspace.js';
+import { workspaceChoice } from '../src/backend/workspace-choice.js';
 import { planBackendMigration, runBackendMigrations } from '../src/backend/migrations.js';
 import { exportBackend } from '../src/backend/export.js';
 import { BackendImpactIndex, traceImpact } from '../src/backend/impact.js';
@@ -245,13 +246,52 @@ it.skipIf(!active)(
       vi.stubEnv('MIGRATION_DATABASE_URL', managedUrl);
       const managed = join(temp, 'managed'),
         managedApi = join(managed, 'apps/api');
-      await createServiceWorkspace(managed, 'postgres', ['admin']);
-      await writeFile(join(managedApi, 'package.json'), JSON.stringify(pkg));
+      await createConfiguredWorkspace(
+        managed,
+        workspaceChoice({
+          strict: true,
+          database: 'postgres',
+          apps: ['admin', 'seller'],
+        }),
+        {},
+      );
+      // Install the local candidate, then check the original registry dependency declaration.
+      const managedManifest = join(managedApi, 'package.json');
+      const originalManifest = await readFile(managedManifest);
+      await writeFile(managedManifest, JSON.stringify(pkg));
       await run('pnpm', ['install', '--ignore-scripts'], { cwd: managed });
+      await writeFile(managedManifest, originalManifest);
       await run('pnpm', ['--filter', 'api', 'exec', 'tsc', '--noEmit'], { cwd: managed });
       await planBackendMigration(managedApi);
       await runBackendMigrations(managedApi, 'apply');
-      await run('pnpm', ['--filter', 'admin', 'build'], { cwd: managed });
+      const verifyStrict = () =>
+        run(process.execPath, [cli, 'workspace', 'check', managed, '--strict', '--json']);
+      const initial = await verifyStrict().catch((error: unknown) => {
+        if (error instanceof Error && 'stdout' in error)
+          throw new Error(String(error.stdout), { cause: error });
+        throw error;
+      });
+      const report = JSON.parse(initial.stdout) as {
+        passed: boolean;
+        layers: { app: string; layer: string; status: string }[];
+      };
+      expect(report.passed).toBe(true);
+      for (const app of ['api', 'admin', 'seller'])
+        expect(report.layers).toContainEqual(
+          expect.objectContaining({ app, layer: 'typescript', status: 'passed' }),
+        );
+      for (const app of ['admin', 'seller'])
+        await run('pnpm', ['--filter', app, 'build'], { cwd: managed });
+      const invalid = join(managed, 'apps/seller/app/invalid.ts');
+      await writeFile(
+        invalid,
+        "import type { Resources } from '@workspace/api-client';\nexport const order: Resources['orders']['row'] = { id: '1', note: true };\n",
+      );
+      await expect(verifyStrict()).rejects.toMatchObject({
+        code: 1,
+        stdout: expect.stringContaining('TS2322') as unknown,
+      });
+      await rm(invalid);
       await run(
         process.execPath,
         [join(repo, 'tests/e2e/generated-admin-smoke.mjs'), managed, '/admin', '--managed'],

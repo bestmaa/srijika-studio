@@ -1,5 +1,6 @@
 export const adminTeam = {
-  'app/team-access/page.jsx': String.raw`import Link from 'next/link';
+  'app/team-access/page.tsx': String.raw`import type { Query } from '../../lib/contracts';
+import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import Workspace from '../../components/Workspace';
 import Members from '../../components/team/Members';
@@ -17,7 +18,7 @@ const tabs = {
   activity: 'Security history',
 };
 
-export default async function TeamAccess({ searchParams }) {
+export default async function TeamAccess({ searchParams }: { searchParams: Promise<Query> }) {
   const { capabilities, canExploreGraph, canManage } = await session();
   const resources = await capabilities();
   if (!resources) redirect('/');
@@ -26,11 +27,12 @@ export default async function TeamAccess({ searchParams }) {
   if (!me?.owner) notFound();
   const { tab = 'members' } = await searchParams;
   if (typeof tab !== 'string' || !Object.hasOwn(tabs, tab)) notFound();
-  const [accounts, data] = await Promise.all([
+  const [accounts, data, events] = await Promise.all([
     moduleData('auth/list'),
-    moduleData(tab === 'activity' ? 'audit/list' : 'roles/list'),
+    tab !== 'activity' ? moduleData('roles/list') : null,
+    tab === 'activity' ? moduleData('audit/list') : null,
   ]);
-  if (!accounts || !data) notFound();
+  if (!accounts || (tab === 'activity' ? !events : !data)) notFound();
   return (
     <Workspace
       names={Object.keys(resources).sort()}
@@ -53,21 +55,24 @@ export default async function TeamAccess({ searchParams }) {
             </Link>
           ))}
         </nav>
-        {tab === 'members' && <Members accounts={accounts} me={me} data={data} />}
-        {tab === 'roles' && <Roles data={data} />}
-        {tab === 'departments' && <Departments accounts={accounts} data={data} />}
-        {tab === 'activity' && <Activity events={data} accounts={accounts} />}
+        {tab === 'members' && data && <Members accounts={accounts} me={me} data={data} />}
+        {tab === 'roles' && data && <Roles data={data} />}
+        {tab === 'departments' && data && <Departments accounts={accounts} data={data} />}
+        {tab === 'activity' && events && <Activity events={events} accounts={accounts} />}
       </div>
     </Workspace>
   );
 }
 `,
-  'components/team/Controls.jsx': String.raw`'use client';
+  'components/team/Controls.tsx': String.raw`'use client';
+import type { FormResult } from '../../lib/team';
 import { useState } from 'react';
 import { manage } from '../../lib/actions';
 import Symbol from '../Symbol';
 
-export function Search({ label, query, change, placeholder = label }) {
+export function Search({ label, query, change, placeholder = label }: {
+  label: string; query: string; change: (next: string) => void; placeholder?: string;
+}) {
   return (
     <label className="search">
       <Symbol name="search" />
@@ -85,10 +90,13 @@ export function Search({ label, query, change, placeholder = label }) {
   );
 }
 
-export function Change({ path, values, label, confirm, done, children, className }) {
-  const [result, setResult] = useState(null);
+export function Change<T extends object>({ path, values, label, confirm, done, children, className }: {
+  path: string; values: (form: FormData) => T | string; label: string;
+  confirm?: string | undefined; done?: (body: T) => void; children?: React.ReactNode; className?: string;
+}) {
+  const [result, setResult] = useState<FormResult | null>(null);
   const [busy, setBusy] = useState(false);
-  async function save(e) {
+  async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
     const form = e.currentTarget;
@@ -146,7 +154,9 @@ export function Password() {
   );
 }
 
-export function Check({ name, value, checked, children }) {
+export function Check({ name, value, checked, children }: {
+  name: string; value: string; checked: boolean; children: React.ReactNode;
+}) {
   return (
     <label className="choice">
       <input type="checkbox" name={name} value={value} defaultChecked={checked} />
@@ -155,13 +165,15 @@ export function Check({ name, value, checked, children }) {
   );
 }
 `,
-  'components/team/Members.jsx': String.raw`'use client';
+  'components/team/Members.tsx': String.raw`'use client';
+import type { MemberAccount, Assignment, Session, Directory } from '../../lib/team';
 import Link from 'next/link';
 import { useState } from 'react';
 import Symbol from '../Symbol';
 import { Change, Search, Password, Check } from './Controls';
 
-function Assignments({ account, data, assignments }) {
+type Assigned = { account: MemberAccount; data: Directory; assignments: Assignment[] };
+function Assignments({ account, data, assignments }: Assigned) {
   const { departments, roles } = data;
   const [name, setName] = useState('global');
   const department = departments.find((d) => d.name === name) ?? departments[0];
@@ -220,7 +232,7 @@ function Assignments({ account, data, assignments }) {
   );
 }
 
-function Member({ account, data, assignments, protectedOwner }) {
+function Member({ account, data, assignments, protectedOwner }: Assigned & { protectedOwner: boolean }) {
   const { username, active, owner } = account;
   return (
     <>
@@ -285,7 +297,7 @@ function Member({ account, data, assignments, protectedOwner }) {
   );
 }
 
-export default function Members({ accounts, me, data }) {
+export default function Members({ accounts, me, data }: { accounts: MemberAccount[]; me: Session; data: Directory }) {
   const [query, setQuery] = useState('');
   const [selected, select] = useState('');
   const [adding, setAdding] = useState(false);
@@ -293,10 +305,10 @@ export default function Members({ accounts, me, data }) {
   const activeOwners = accounts.filter((a) => a.active && a.owner);
   const roles = new Map(data.roles.map((r) => [r.id, r.name]));
   const departments = new Map(data.departments.map((d) => [d.id, d.name]));
-  const groups = new Map(accounts.map((a) => [a.id, []]));
+  const groups = new Map<string, Assignment[]>(accounts.map((a) => [a.id, []]));
   for (const m of data.memberships) groups.get(m.account)?.push(m);
-  function describe(a) {
-    return groups.get(a.id).map((m) => roles.get(m.role) + ' · ' + departments.get(m.department));
+  function describe(a: MemberAccount) {
+    return (groups.get(a.id) ?? []).map((m) => roles.get(m.role) + ' · ' + departments.get(m.department));
   }
   const shown = accounts.filter((a) =>
     [a.username, a.owner ? 'Owner' : 'Member', ...describe(a)]
@@ -304,11 +316,11 @@ export default function Members({ accounts, me, data }) {
       .toLowerCase()
       .includes(query.trim().toLowerCase()),
   );
-  if (adding || current)
+  if (adding || current !== undefined)
     return (
       <>
         <div className="heading">
-          <h2>{adding ? 'Add member' : current.username}</h2>
+          <h2>{!current || adding ? 'Add member' : current.username}</h2>
           <button
             className="quiet"
             onClick={() => {
@@ -319,14 +331,14 @@ export default function Members({ accounts, me, data }) {
             Back to members
           </button>
         </div>
-        {adding ? (
+        {!current || adding ? (
           <section>
             <p>New accounts start without access. Assign roles after creating the account.</p>
             <Change
               path="auth/create"
               className="inline"
               label="Create account"
-              values={(form) => Object.fromEntries(form)}
+              values={(form) => ({ username: String(form.get('username') ?? ''), password: String(form.get('password') ?? '') })}
               done={(body) => {
                 select(body.username.toLowerCase());
                 setAdding(false);
@@ -352,8 +364,8 @@ export default function Members({ accounts, me, data }) {
             key={current.id}
             account={current}
             data={data}
-            assignments={groups.get(current.id)}
-            protectedOwner={activeOwners.length === 1 && activeOwners[0].id === current.id}
+            assignments={groups.get(current.id) ?? []}
+            protectedOwner={activeOwners.length === 1 && activeOwners[0]?.id === current.id}
           />
         )}
       </>
@@ -403,7 +415,7 @@ export default function Members({ accounts, me, data }) {
                     <td data-label="Role and department">
                       {a.owner && <strong>Owner</strong>}
                       {roles.map((role, i) => (
-                        <div key={groups.get(a.id)[i].id ?? i}>{role}</div>
+                        <div key={groups.get(a.id)?.[i]?.id ?? i}>{role}</div>
                       ))}
                       {!a.owner && !roles.length && 'No roles yet'}
                     </td>
@@ -433,11 +445,12 @@ export default function Members({ accounts, me, data }) {
   );
 }
 `,
-  'components/team/Roles.jsx': String.raw`'use client';
+  'components/team/Roles.tsx': String.raw`'use client';
+import type { Directory, Named } from '../../lib/team';
 import { useState } from 'react';
 import { Change, Check, Search } from './Controls';
 
-function Editor({ data, role, setName }) {
+function Editor({ data, role, setName }: { data: Directory; role: Named | undefined; setName: (name: string) => void }) {
   const [query, setQuery] = useState('');
   const allowed = new Set(data.grants.filter((g) => g.role === role?.id).map((g) => g.code));
   const routes = new Set(data.routes.map((r) => r.code));
@@ -452,8 +465,8 @@ function Editor({ data, role, setName }) {
       (r.method + ' ' + r.path).toLowerCase().includes(query.toLowerCase().trim()),
     ),
   );
-  function values(form) {
-    const name = role?.name ?? form.get('name').trim();
+  function values(form: FormData) {
+    const name = role?.name ?? String(form.get('name') ?? '').trim();
     if (!name) return 'Enter a role name.';
     if (!role && data.roles.some((r) => r.name === name))
       return 'Choose the existing role to edit its permissions.';
@@ -462,7 +475,7 @@ function Editor({ data, role, setName }) {
       return 'Allow admin access before enabling Connections.';
     return { name, permissions };
   }
-  function option(code, content) {
+  function option(code: string, content: React.ReactNode) {
     return (
       <Check key={code} name="permissions" value={code} checked={allowed.has(code)}>
         {content}
@@ -526,7 +539,7 @@ function Editor({ data, role, setName }) {
   );
 }
 
-export default function Roles({ data }) {
+export default function Roles({ data }: { data: Directory }) {
   const [name, setName] = useState(data.roles[0]?.name ?? '');
   const role = data.roles.find((r) => r.name === name);
   return (
@@ -552,13 +565,14 @@ export default function Roles({ data }) {
   );
 }
 `,
-  'components/team/Departments.jsx': String.raw`'use client';
+  'components/team/Departments.tsx': String.raw`'use client';
+import type { MemberAccount, Directory } from '../../lib/team';
 import { Change } from './Controls';
 
-export default function Departments({ accounts, data }) {
+export default function Departments({ accounts, data }: { accounts: MemberAccount[]; data: Directory }) {
   const users = new Map(accounts.map((a) => [a.id, a.username]));
-  const members = new Map(data.departments.map((d) => [d.id, new Set()]));
-  for (const m of data.memberships) members.get(m.department)?.add(users.get(m.account));
+  const members = new Map(data.departments.map((d) => [d.id, new Set<string>()]));
+  for (const m of data.memberships) members.get(m.department)?.add(users.get(m.account) ?? m.account);
   return (
     <>
       <section>
@@ -570,7 +584,7 @@ export default function Departments({ accounts, data }) {
           path="roles/department"
           className="inline"
           label="Create department"
-          values={(form) => ({ name: form.get('name').trim() })}
+          values={(form) => ({ name: String(form.get('name') ?? '').trim() })}
         >
           <label>
             Department name
@@ -581,7 +595,7 @@ export default function Departments({ accounts, data }) {
           {data.departments.map((d) => (
             <div key={d.id}>
               <dt>{d.name}</dt>
-              <dd>{[...members.get(d.id)].join(', ') || 'No members assigned'}</dd>
+              <dd>{[...(members.get(d.id) ?? [])].join(', ') || 'No members assigned'}</dd>
             </div>
           ))}
         </dl>
@@ -590,15 +604,16 @@ export default function Departments({ accounts, data }) {
   );
 }
 `,
-  'components/team/Activity.jsx': String.raw`'use client';
+  'components/team/Activity.tsx': String.raw`'use client';
+import type { MemberAccount, ActivityEvent } from '../../lib/team';
 import { useState } from 'react';
 import { Search } from './Controls';
 
-export default function Activity({ accounts, events }) {
+export default function Activity({ accounts, events }: { accounts: MemberAccount[]; events: ActivityEvent[] }) {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const names = new Map(accounts.map((a) => [a.id, a.username]));
-  const who = (id) => names.get(id) ?? id;
+  const who = (id: string) => names.get(id) ?? id;
   const filtered = events.filter((e) =>
     [e.event, e.actor, who(e.actor), e.subject, who(e.subject), e.created]
       .join(' ')
