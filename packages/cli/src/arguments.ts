@@ -28,6 +28,7 @@ const BOOLEAN_OPTIONS = new Set([
   'verify',
   'watch',
   'graph',
+  'record',
   'compact',
   'stats',
   'strict',
