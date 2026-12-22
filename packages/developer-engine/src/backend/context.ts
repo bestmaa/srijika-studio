@@ -87,6 +87,7 @@ export interface ContextOptions {
     mode: 'managed' | 'hybrid' | 'architecture-only';
     readOnly: boolean;
   };
+  tokens?: number;
   rank?: 'distance' | 'relevance';
   depth?: number;
   bytes?: number;
@@ -213,6 +214,23 @@ export function focusImpact(
   selector: string,
   options: ContextOptions = {},
 ) {
+  const page = focusView(graph, selector, { ...options, compact: false });
+  if ('compact' in page) throw new Error('Expected detailed context.');
+  return page;
+}
+
+function sourceRef({ id, kind, location: { file, line, column } }: ImpactNode) {
+  return { id, kind, file, line, column };
+}
+
+export function focusView(
+  graph: BackendImpactGraph,
+  selector: string,
+  options: ContextOptions & { compact?: boolean } = {},
+) {
+  const { tokens } = options;
+  if (tokens !== undefined && (!Number.isSafeInteger(tokens) || tokens < 1 || tokens > 98304))
+    throw new Error('Use --tokens 1–98304.');
   const { depth = 8, bytes = 16384, offset = 0, limit = 40, revision } = options;
   if (revision !== undefined && revision !== graph.revision)
     throw new Error('Stale graph revision. Repeat the first page.');
@@ -234,10 +252,9 @@ export function focusImpact(
   function result() {
     const next = offset + items.length;
     const nextOffset = next < found.length ? next : null;
-    return {
+    const common = {
       version: 1 as const,
       revision: graph.revision,
-      target,
       ...(options.backend && { backend: options.backend }),
       owner: ownerOf(target),
       depth,
@@ -246,30 +263,63 @@ export function focusImpact(
       nextOffset,
       truncated: deeper || nextOffset !== null,
       depthLimited: deeper,
+      tests: items.filter((item) => item.node.kind === 'test').map((item) => item.node.id),
+      ...(tokens !== undefined && {
+        budget: { tokens, bytesPerToken: 3 as const, estimatedTokens: 0 },
+      }),
+    };
+    if (options.compact)
+      return {
+        ...common,
+        compact: true as const,
+        target: sourceRef(target),
+        items: items.map(({ node, path, relation, reason }) => ({
+          ...sourceRef(node),
+          relation,
+          distance: path.length,
+          ...(reason.includes('(inferred)') && { inferred: true as const }),
+        })),
+      };
+    return {
+      ...common,
+      target,
       followUp:
         nextOffset !== null
           ? 'Repeat with --offset ' + nextOffset + ' --revision ' + graph.revision
           : deeper
             ? 'Select an item ID as the next context target.'
             : null,
-      tests: items.filter((item) => item.node.kind === 'test').map((item) => item.node.id),
       items: items.map((hit) => ({ ...hit, owner: ownerOf(hit.node) })),
       documentation: 'https://srijika.com/docs/context/',
     };
   }
+  function fits(page: ReturnType<typeof result>) {
+    let size = Buffer.byteLength(JSON.stringify(page));
+    if (page.budget) {
+      const budget = page.budget;
+      // Count metadata too. Each increase in decimal width can add a byte.
+      while (budget.estimatedTokens !== Math.ceil(size / budget.bytesPerToken)) {
+        budget.estimatedTokens = Math.ceil(size / budget.bytesPerToken);
+        size = Buffer.byteLength(JSON.stringify(page));
+      }
+      if (budget.estimatedTokens > budget.tokens) return false;
+    }
+    return size <= bytes;
+  }
   for (const hit of found.slice(offset, offset + limit)) {
     items.push(hit);
-    if (Buffer.byteLength(JSON.stringify(result())) > bytes) {
+    if (!fits(result())) {
       items.pop();
       break;
     }
   }
   const page = result();
-  if (
-    (page.nextOffset !== null && !items.length) ||
-    Buffer.byteLength(JSON.stringify(page)) > bytes
-  )
-    throw new Error('Increase --bytes to fit the next item or select a closer node.');
+  if ((page.nextOffset !== null && !items.length) || !fits(page))
+    throw new Error(
+      tokens === undefined
+        ? 'Increase --bytes to fit the next item or select a closer node.'
+        : 'Increase --tokens or --bytes to fit the next context result.',
+    );
   return page;
 }
 

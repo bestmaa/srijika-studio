@@ -208,3 +208,42 @@ it('promotes matching menu properties and tests ahead of unrelated shared caller
   expect(JSON.stringify(next['items'])).not.toContain('pricing.test.ts');
   expect((await call('srijika_context', { selector, rank: 'unknown' })).isError).toBe(true);
 });
+
+it('budgets the serialized compact page identically over CLI and transport', async () => {
+  await createServiceWorkspace(root, 'sqlite', ['seller']);
+  await writeFile(join(root, 'apps/seller/app/मेन्यू.test.ts'), "import './page';");
+  const { result, call } = await connect();
+  const tool = 'srijika_context';
+  const request = { selector: 'orders', compact: true, tokens: 500 };
+  const page = await result(tool, request);
+  expect(page).toEqual(
+    await cli('context', 'orders', '--tokens', '500', '--compact', '--project', root),
+  );
+  expect(page).toMatchObject({
+    compact: true,
+    truncated: true,
+    target: { id: 'orders' },
+    budget: {
+      bytesPerToken: 3,
+      estimatedTokens: Math.ceil(Buffer.byteLength(JSON.stringify(page)) / 3),
+    },
+  });
+  expect(Buffer.byteLength(JSON.stringify(page))).toBeLessThanOrEqual(1500);
+  const next = { ...request, revision: page['revision'], offset: page['nextOffset'] };
+  expect((await result(tool, next))['offset']).toEqual(page['nextOffset']);
+  const smaller = await result(tool, { ...request, bytes: 1024 });
+  expect(Buffer.byteLength(JSON.stringify(smaller))).toBeLessThanOrEqual(1024);
+  const ref = await result(tool, { ...request, selector: 'file:apps/seller/app/मेन्यू.test.ts' });
+  expect(ref['budget']).toMatchObject({
+    estimatedTokens: Math.ceil(Buffer.byteLength(JSON.stringify(ref)) / 3),
+  });
+  for (const tokens of [0, 1, 0.5, 98305])
+    expect((await call(tool, { ...request, tokens })).isError).toBe(true);
+  const detailed = await result(tool, { selector: 'orders', tokens: 500 });
+  expect(detailed['budget']).toMatchObject({
+    estimatedTokens: Math.ceil(Buffer.byteLength(JSON.stringify(detailed)) / 3),
+  });
+  expect(Buffer.byteLength(JSON.stringify(detailed))).toBeLessThanOrEqual(1500);
+  await writeFile(join(root, 'apps/seller/app/other.ts'), 'export {}');
+  expect((await call(tool, next)).isError).toBe(true);
+});

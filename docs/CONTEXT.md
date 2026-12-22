@@ -259,3 +259,27 @@ destructured name on an already reachable file is a hint. The reason says
 exported graph. Computed keys, native code and custom runtimes can lack
 evidence. Follow more pages, increase depth or select a caller directly.
 Keep uncertain edges in review and run the full tests before release.
+
+## Limit the first read
+
+These options require a build containing #287. They select JSON output.
+
+```sh
+srijika context orders/field/note --compact --tokens 500
+srijika context orders/field/note --compact --tokens 1000 --bytes 4096
+srijika context orders/field/note --tokens 2000 --json
+```
+
+Use `compact: true` and `tokens: 500` in `srijika_context` for the same
+page. Compact rows keep IDs, source positions, relation, distance and any
+inference flag. Inspect an ID without compact mode to see its full path and
+reason. Continue with the same options and the returned `nextOffset` and
+`revision` as `--offset` and `--revision`. A null offset ends this search.
+Check `depthLimited` before assuming it covered the whole graph.
+
+The optional budget (1 to 98,304) uses the UTF-8 byte length of the entire
+minified JSON result, including budget metadata, divided by three and rounded
+up. It excludes trailing newlines, transport wrappers, tool definitions and
+other conversation content. Actual tokenization varies by model and language.
+The independent byte cap still applies. If one row cannot fit, increase the
+limiting budget. Existing calls without these options keep the detailed format.

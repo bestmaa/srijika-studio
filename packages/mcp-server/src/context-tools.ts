@@ -3,8 +3,8 @@ import { resolve, join } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
   findSrijikaWorkspaceRoot,
-  focusImpact,
-  projectContext,
+  focusView,
+  loadProjectImpact,
   SrijikaProjectFileSystem,
 } from '@srijika/developer-engine';
 import {
@@ -88,18 +88,27 @@ export function registerContextTools(server: McpServer, root: string) {
       inputSchema: contextInput,
       outputSchema: contextOutput,
     },
-    ({ selector, rank, limit, offset, depth, bytes, revision, target }) =>
+    ({ selector, compact, tokens, rank, limit, offset, depth, bytes, revision, target }) =>
       run(async ({ fs }) => {
-        const options = { rank, limit, offset, depth, bytes, ...(revision ? { revision } : {}) };
+        const options = {
+          compact,
+          ...(tokens !== undefined && { tokens }),
+          rank,
+          limit,
+          offset,
+          depth,
+          bytes,
+          ...(revision ? { revision } : {}),
+        };
         if (!backend) {
           if (target) throw new Error('Select a backend project to use a backend target.');
-          return projectContext(fs.root, selector, options);
+          return focusView((await loadProjectImpact(fs.root)).graph, selector, options);
         }
         if (!validSelection(selector))
           throw new Error('Select a graph ID, a project path or a route.');
         try {
           const result = await inspectGraph(fs.root, target);
-          return focusImpact(result.graph, selector, {
+          return focusView(result.graph, selector, {
             ...options,
             ...(result.details && { backend: result.backend }),
           });
