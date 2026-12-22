@@ -26,8 +26,11 @@ import type { DatabaseSchema } from './postgres-plan.js';
 
 function frontendImpact(app: ServiceApp, model: BackendModel, part: ImpactPart) {
   if (app.kind === 'admin') {
-    const file = app.root + '/app/[[...segments]]/page.jsx';
-    const loc = part.nodes.find((n) => n.id === 'file/' + file)?.location ?? sourceAt(file);
+    const page = 'file/' + app.root + '/app/[[...segments]]/page.';
+    const loc =
+      part.nodes.find((n) => n.id === page + 'tsx')?.location ??
+      part.nodes.find((n) => n.id === page + 'jsx')?.location;
+    if (!loc) return;
     for (const r of model.resources) {
       const id = 'screen/' + app.id + '/' + r.id;
       part.nodes.push({
