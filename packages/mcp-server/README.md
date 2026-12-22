@@ -14,6 +14,67 @@ plugin does not depend on an ancestor repository `node_modules` directory.
 npx -y @srijika/mcp-server --project /absolute/path/to/project
 ```
 
+## Choose a tool profile
+
+For a read-only task, start the installed server with a project marker at
+the selected root.
+
+```sh
+srijika-mcp --project /work/shop --profile context
+```
+
+In a stdio configuration, add `"--profile", "context"` to the server's
+`args` array. Embedded callers can pass `{ projectRoot, profile: 'context' }`
+to `createSrijikaMcpServer`. Every profile retains documentation resources
+and the read-only project tools available for that marker. A React or browser
+root offers context and checks. A backend also offers offline preview.
+An unrecognized root has no project tools.
+
+| Profile          | Additional tools                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------- |
+| `full` (default) | All existing groups, with the same project checks as before                         |
+| `context`        | None. No loader, file edits, migration commands or desktop controls                 |
+| `backend`        | Inspect a backend and plan or apply reviewed edits, subject to backend availability |
+| `code`           | Inspect and check a code project, scaffold reviewed structures and run owner tests  |
+| `migration`      | Migrate an existing React project, including verification and target writes         |
+| `studio`         | Desktop bridge operations, including document edits and history                     |
+| `discover`       | A session loader restricted to explicitly permitted groups                          |
+
+For a client that refreshes its tool list, permit groups at startup and
+load them only when needed.
+
+```sh
+srijika-mcp --project /work/shop --profile discover --groups backend,code
+```
+
+1. Call `tools/list`. The `group` enum on `srijika_load_tools` lists the
+   permitted choices. Discovery requires at least one distinct group.
+2. Call `srijika_load_tools` with `{"group":"backend"}` to register the backend
+   schemas for this connection. A missing backend marker prevents registration.
+3. Refresh `tools/list` after the call completes. The server also sends
+   `notifications/tools/list_changed`. Loading the same group twice is safe.
+   To remove a group, start a fresh connection to a new server process.
+
+Each allowed group can be enabled by the client. Only allow groups whose
+operations you trust. For example, migration accepts source and target paths
+and can build projects. For read-only review use `context`. If your client
+caches schemas at startup, choose a fixed profile and reconnect. Invalid
+profiles and missing, repeated or unsupported discovery groups fail at startup.
+
+### Measure the tool list
+
+On `examples/native-gateways`, a stdio check with the same project and server
+returned 39 tools in the default profile and 3 in `context`. Discovery with
+`backend,code` initially returned 4 and expanded to 7 after loading `backend`.
+The read-only definitions took about 90% fewer bytes than the full list.
+
+To compare versions, measure `Buffer.byteLength(JSON.stringify((await
+client.listTools()).tools), 'utf8')` on each connection. This counts tool
+definitions only. Initialization, resources, protocol framing and call
+results are separate. Schema sizes can change between releases.
+
+## Backend inspection and editing
+
 For a service workspace, pass the directory containing `srijika.workspace.json`
 or the standalone API directory containing `srijika.database.json`. The server exposes
 `srijika_backend_inspect` for graph queries, `srijika_backend_plan` for the

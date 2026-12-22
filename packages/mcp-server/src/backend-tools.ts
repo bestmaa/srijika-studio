@@ -24,7 +24,7 @@ const request = z.strictObject({
 
 export function registerBackendTools(server: McpServer, root: string) {
   const workspace = resolve(root);
-  if (!backendMarkers.some((file) => existsSync(join(workspace, file)))) return;
+  if (!backendMarkers.some((file) => existsSync(join(workspace, file)))) return false;
   server.registerTool(
     'srijika_backend_inspect',
     {
@@ -62,4 +62,5 @@ export function registerBackendTools(server: McpServer, root: string) {
     },
   );
   registerBackendEdits(server, workspace);
+  return true;
 }
