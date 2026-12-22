@@ -8,6 +8,7 @@ export interface WorkspaceChoice {
   database: 'postgres' | 'sqlite' | 'pglite' | 'none';
   auth: 'builtin' | 'custom' | 'none';
   apps: string[];
+  strict?: boolean;
 }
 
 const targets = ['typescript', 'rust', 'go', 'python'] as const;
@@ -75,7 +76,8 @@ export function workspaceChoice(value: unknown, saved = false): WorkspaceChoice 
     throw new Error('Expected a backend workspace configuration object.');
   const data = value as Record<string, unknown>;
   if (
-    Object.keys(data).some((key) => !keys.includes(key)) ||
+    Object.keys(data).some((key) => !keys.includes(key) && key !== 'strict') ||
+    ('strict' in data && typeof data['strict'] !== 'boolean') ||
     (saved && keys.some((key) => !Object.hasOwn(data, key))) ||
     ('version' in data && data['version'] !== 1)
   )
@@ -129,5 +131,14 @@ export function workspaceChoice(value: unknown, saved = false): WorkspaceChoice 
     throw new Error('Include admin in --apps to use built-in admin access.');
   if (admin && target !== 'typescript' && auth !== 'builtin')
     throw new Error('The native admin needs --auth builtin. Omit admin for a custom provider.');
-  return { version: 1, target, mode, adapter, database, auth, apps: apps as string[] };
+  return {
+    version: 1,
+    target,
+    mode,
+    adapter,
+    database,
+    auth,
+    apps: apps as string[],
+    ...(typeof data['strict'] === 'boolean' && { strict: data['strict'] }),
+  };
 }

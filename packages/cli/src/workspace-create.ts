@@ -110,12 +110,13 @@ async function promptWorkspace() {
 }
 
 async function selection(parsed: ParsedArguments, legacyDatabase: () => Promise<string>) {
-  assertKnownOptions(parsed, [...names, 'config', 'interactive', 'json', 'dry-run']);
+  assertKnownOptions(parsed, [...names, 'config', 'interactive', 'json', 'dry-run', 'strict']);
   booleanOption(parsed, 'json');
   const file = stringOption(parsed, 'config');
   const interactive = booleanOption(parsed, 'interactive');
+  const strict = booleanOption(parsed, 'strict');
   if (
-    (file !== undefined && interactive) ||
+    (file !== undefined && (interactive || strict)) ||
     ((file !== undefined || interactive) && names.some((n) => parsed.options.has(n)))
   )
     throw new Error('Choose workspace flags, --interactive or --config separately.');
@@ -131,11 +132,12 @@ async function selection(parsed: ParsedArguments, legacyDatabase: () => Promise<
     }
     return workspaceChoice(data, true);
   }
-  if (interactive) return promptWorkspace();
+  if (interactive) return { ...(await promptWorkspace()), ...(strict && { strict }) };
   const legacy = !['target', 'mode', 'adapter'].some((n) => parsed.options.has(n));
   const options = Object.fromEntries(names.map((name) => [name, stringOption(parsed, name)]));
   return workspaceChoice({
     ...options,
+    ...(strict && { strict }),
     apps: apps(options['apps']),
     ...(legacy && { database: await legacyDatabase() }),
   });
@@ -183,6 +185,20 @@ export async function runWorkspaceCreate(
   }
   if (assets['LICENSE']) files['SRIJIKA-LICENSE'] = assets['LICENSE'];
   files['README.md'] = choice.target === 'python' ? pythonGuide(choice) : workspaceGuide(choice);
+  if (choice.strict) {
+    files['README.md'] += [
+      '',
+      '## Strict verification',
+      '',
+      'Install dependencies first. Run this in a trusted checkout with the required compilers installed.',
+      '',
+      '    srijika workspace check . --strict' +
+        (choice.target === 'python' ? ' --checker <absolute-path-to-pyright>' : ''),
+      '',
+      'The strict check includes ownership, import boundaries and language diagnostics. Keep the full test suite in CI.',
+      '',
+    ].join('\n');
+  }
   if (booleanOption(parsed, 'dry-run')) {
     const scratch = await mkdtemp(join(tmpdir(), 'srijika-preview-'));
     try {

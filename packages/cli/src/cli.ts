@@ -90,6 +90,7 @@ import { browserConfig, checkBrowser, createBrowser, addLevel } from './browser/
 import { runSetup } from './setup.js';
 import { runOwner } from './owner.js';
 import { runBackendTools } from './backend-tools.js';
+import { runStrictWorkspace } from './workspace-strict.js';
 import { runAffectedTests } from './affected-tests.js';
 import { runSummary } from './summary.js';
 import { runContext } from './context.js';
@@ -123,7 +124,7 @@ Usage:
   srijika backend workspace options [--json]
   srijika backend admin build [workspace] --out <new directory> [--mount /admin] [--brand <name>]
   srijika backend workspace create <directory> [--dry-run] [--interactive | --config srijika.backend.json]
-  srijika backend workspace create <directory> [--dry-run] [--target typescript|rust|go|python] [--mode managed|hybrid|architecture-only] [--adapter starter|custom|none|asgi|wsgi|fastapi] [--apps admin,storefront,seller] [--auth builtin|custom] [--database pglite|postgres|sqlite]
+  srijika backend workspace create <directory> [--strict] [--dry-run] [--target typescript|rust|go|python] [--mode managed|hybrid|architecture-only] [--adapter starter|custom|none|asgi|wsgi|fastapi] [--apps admin,storefront,seller] [--auth builtin|custom] [--database pglite|postgres|sqlite]
   srijika backend workspace add <directory> --app <name>
   srijika backend export [directory] [--previous contract.json] [--react] [--target typescript|rust|go|python] [--json]
   srijika backend setup [directory] [--apply <plan-id>|--verify] [--json]
@@ -175,7 +176,7 @@ Usage:
   srijika tests verify [project] [--framework vite|next] [--skip-install] [--port 4174] [--json]
   srijika workspace init [root] [--dry-run] [--json]
   srijika workspace inspect [root] [--json]
-  srijika workspace check [root] [--project-id <id>] [--json]
+  srijika workspace check [root] [--project-id <id>] [--strict [--checker <absolute Python checker>]] [--json]
   srijika workspace tests sync [root] [--project-id <id>] [--dry-run] [--json]
   srijika workspace tests verify [root] [--project-id <id>] [--skip-install] [--json]
   srijika adopt [project] --framework next [--dry-run] [--json]
@@ -596,6 +597,7 @@ async function runWorkspace(parsed: ParsedArguments): Promise<number> {
     return 0;
   }
   if (operation === 'inspect' || operation === 'check') {
+    if (operation === 'check' && booleanOption(parsed, 'strict')) return runStrictWorkspace(parsed);
     assertKnownOptions(parsed, ['project-id', 'json']);
     if (positionalRoot || extra.length > 0) {
       throw new Error(`workspace ${operation} accepts at most one workspace root.`);
