@@ -147,7 +147,7 @@ Usage:
                  [--react-query] [--no-install] [--no-vscode] [--no-extension] [--no-studio]
   srijika init [directory] [--name package-name] [--display-name "App Name"] [--react-query] [--install]
   srijika add feature <Name> [--hook] [--store] [--logic] [--api] [--types]
-  srijika context <selector> [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
+  srijika context <selector> [--rank relevance|distance] [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
   srijika context --graph [--format markdown|json] [--project <root>] [--check <file>]
   srijika add --list [--json]
   srijika add <auth|roles|audit|settings|file-upload|notifications|reporting|inventory> [--project <root>] [--app <name>] [--ui <name>] [--dry-run] [--plan-id <hash>] [--json]

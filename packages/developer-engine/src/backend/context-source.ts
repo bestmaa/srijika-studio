@@ -1,3 +1,4 @@
+import { propertyUse, recordProperties } from './context-ranking.js';
 import { nativeReader } from './declaration-readers.js';
 import { routeId } from './impact-bindings.js';
 import { posix } from 'node:path';
@@ -28,6 +29,7 @@ interface Link {
 interface Summary {
   hash: string;
   links: Link[];
+  properties?: string[];
 }
 const cache = new WeakMap<BackendImpactIndex, Map<string, Summary>>();
 const script = /\.[cm]?[jt]sx?$/i;
@@ -100,7 +102,10 @@ function summarize(file: string, text: string, hash: string, backend: boolean): 
         hookFactories.add(e.name.text);
     }
   }
+  const properties = new Set<string>();
   function visit(n: ts.Node) {
+    const nameUsed = propertyUse(n);
+    if (nameUsed && properties.size < 4096) properties.add(nameUsed);
     if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer) {
       const init = n.initializer;
       if (
@@ -162,7 +167,7 @@ function summarize(file: string, text: string, hash: string, backend: boolean): 
     ts.forEachChild(n, visit);
   }
   visit(source);
-  return { hash, links };
+  return { hash, links, properties: Array.from(properties, (name) => digest(name)) };
 }
 
 type Alias = { pattern: string; targets: string[] };
@@ -283,6 +288,7 @@ export async function sourceImpact(
       location: { ...sourceAt(file), start: 0, end: source.length },
       ...(app && { app: app.id }),
     });
+    recordProperties(part.nodes[part.nodes.length - 1]!, summary.properties);
   }
   cache.set(index, files);
   const routes: Route[] = [],

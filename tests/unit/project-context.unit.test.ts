@@ -172,3 +172,39 @@ it('returns browser diagnostics and projects the same saved graph as the CLI', a
     await cli('context', file, '--project', root),
   );
 });
+
+it('promotes matching menu properties and tests ahead of unrelated shared callers', async () => {
+  await createServiceWorkspace(root, 'sqlite', ['seller']);
+  const dir = join(root, 'apps/api/src/features/menu');
+  await mkdir(dir);
+  const put = (file: string, text: string) => writeFile(join(dir, file), text);
+  await put(
+    'menu.resource.ts',
+    "export default {id:'menu',fields:{id:{type:'uuid',primary:true},price_minor:{type:'integer'}},operations:{list:{policy:'reader'}}} as const;",
+  );
+  await put('rows.ts', "import './menu.resource.js';");
+  for (let i = 0; i < 24; i++)
+    await put(
+      'a' + i + '.ts',
+      "import './rows.js'; const label='row.price_minor'; // row.price_minor",
+    );
+  await put('pricing.ts', "import './rows.js'; const total = row.price_minor * row.hiddenKey;");
+  await put('pricing.test.ts', "import './pricing.js'; check(row['price_minor']);");
+  const { result, call } = await connect();
+  const selector = 'menu/field/price_minor';
+  const query = (rank: string, ...args: string[]) =>
+    cli('context', selector, '--limit', '5', '--rank', rank, '--project', root, ...args);
+  const page = await query('relevance');
+  const legacy = await query('distance');
+  expect(page).toEqual(await result('srijika_context', { selector, limit: 5 }));
+  expect(legacy).toEqual(await result('srijika_context', { selector, limit: 5, rank: 'distance' }));
+  expect(page['total']).toEqual(legacy['total']);
+  expect(JSON.stringify(legacy['items'])).not.toContain('pricing.ts');
+  expect(JSON.stringify(page)).not.toContain('hiddenKey');
+  expect(JSON.stringify(page['items'])).toContain('pricing.ts');
+  expect(JSON.stringify(page['items'])).toContain('inferred');
+  expect(page['tests']).toContain('file/apps/api/src/features/menu/pricing.test.ts');
+  const next = await query('relevance', '--offset', '5', '--revision', String(page['revision']));
+  expect(JSON.stringify(next['items'])).not.toContain('pricing.test.ts');
+  expect((await call('srijika_context', { selector, rank: 'unknown' })).isError).toBe(true);
+});

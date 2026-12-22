@@ -88,9 +88,9 @@ export function registerContextTools(server: McpServer, root: string) {
       inputSchema: contextInput,
       outputSchema: contextOutput,
     },
-    ({ selector, limit, offset, depth, bytes, revision, target }) =>
+    ({ selector, rank, limit, offset, depth, bytes, revision, target }) =>
       run(async ({ fs }) => {
-        const options = { limit, offset, depth, bytes, ...(revision ? { revision } : {}) };
+        const options = { rank, limit, offset, depth, bytes, ...(revision ? { revision } : {}) };
         if (!backend) {
           if (target) throw new Error('Select a backend project to use a backend target.');
           return projectContext(fs.root, selector, options);

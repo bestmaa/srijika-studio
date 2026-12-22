@@ -20,6 +20,7 @@ export const contextInput = z.strictObject({
   ...page,
   target: backendTargetInput.optional(),
   revision,
+  rank: z.enum(['relevance', 'distance']).default('relevance'),
   selector: z.string().min(1).max(1024),
   depth: z.number().int().min(1).max(16).default(8),
   bytes: z.number().int().min(1024).max(98304).default(16384),

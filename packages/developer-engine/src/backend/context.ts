@@ -1,10 +1,10 @@
+import { rankContext } from './context-ranking.js';
 import { posix } from 'node:path';
 import { inspectBrowserProject } from '../browser/index.js';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import { sourceImpact, sourceKind } from './context-source.js';
 import {
   BackendImpactIndex,
-  compareText,
   digest,
   sourceAt,
   type BackendImpactGraph,
@@ -87,6 +87,7 @@ export interface ContextOptions {
     mode: 'managed' | 'hybrid' | 'architecture-only';
     readOnly: boolean;
   };
+  rank?: 'distance' | 'relevance';
   depth?: number;
   bytes?: number;
   offset?: number;
@@ -156,7 +157,12 @@ function ownerOf(node: ImpactNode) {
   );
 }
 
-function ranked(graph: BackendImpactGraph, target: ImpactNode, depth: number) {
+function ranked(
+  graph: BackendImpactGraph,
+  target: ImpactNode,
+  depth: number,
+  order: 'distance' | 'relevance',
+) {
   const nodes = new Map(graph.nodes.map((n) => [n.id, n]));
   const adjacency = new Map<string, Step[]>();
   function append(from: string, next: string, relation: Relation, reason: string) {
@@ -198,7 +204,7 @@ function ranked(graph: BackendImpactGraph, target: ImpactNode, depth: number) {
   }
   return {
     deeper,
-    found: found.sort((a, b) => a.path.length - b.path.length || compareText(a.node.id, b.node.id)),
+    found: rankContext(graph, target, found, order),
   };
 }
 
@@ -222,7 +228,7 @@ export function focusImpact(
   )
     throw new Error('Use depth 1–16, bytes 1024–98304, nonnegative offset and limit 1–100.');
   const target = selectNode(graph, selector);
-  const { found, deeper } = ranked(graph, target, depth);
+  const { found, deeper } = ranked(graph, target, depth, options.rank ?? 'relevance');
   if (offset > found.length) throw new Error('Offset exceeds the number of matches.');
   const items: Hit[] = [];
   function result() {

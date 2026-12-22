@@ -36,11 +36,15 @@ export async function runContext(parsed: ParsedArguments) {
     } else console.log(output);
     return 0;
   }
-  assertKnownOptions(parsed, [...common, 'bytes', 'depth', 'offset', 'limit', 'revision']);
+  assertKnownOptions(parsed, [...common, 'rank', 'bytes', 'depth', 'offset', 'limit', 'revision']);
   if (parsed.positionals.length !== 1 || !['json', 'text'].includes(format))
     throw new Error('Use context <selector> [--json] or context --graph.');
+  const rank = get('rank') ?? 'relevance';
+  if (rank !== 'relevance' && rank !== 'distance')
+    throw new Error('Use --rank relevance or distance.');
   const revision = get('revision');
   const page = focusImpact((await loadProjectImpact(root)).graph, parsed.positionals[0]!, {
+    rank,
     ...(revision !== undefined ? { revision } : {}),
     ...Object.fromEntries(
       ['bytes', 'offset', 'depth', 'limit'].flatMap((k) =>
