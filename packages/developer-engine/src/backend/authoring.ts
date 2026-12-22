@@ -134,6 +134,7 @@ interface EditScope {
 
 async function editWorkspace(root: string, scope?: EditScope) {
   const entry = await loadBackendImpact(root, undefined, scope?.target, {
+    cache: 'off',
     standalone: scope?.standalone ?? false,
   });
   if (entry.mode === 'architecture-only')

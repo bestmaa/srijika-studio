@@ -247,3 +247,24 @@ it('budgets the serialized compact page identically over CLI and transport', asy
   await writeFile(join(root, 'apps/seller/app/other.ts'), 'export {}');
   expect((await call(tool, next)).isError).toBe(true);
 });
+
+it('exposes inspection counters separately from graph JSON and supports a clean scan', async () => {
+  await createServiceWorkspace(root, 'sqlite', ['seller']);
+  const stderr = vi.spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    const cold = await cli('context', 'orders', '--project', root, '--stats', '--cache', 'off');
+    expect(JSON.parse(String(stderr.mock.lastCall?.[0]))).toMatchObject({ mode: 'off', reused: 0 });
+    const first = await cli('context', 'orders', '--project', root, '--stats');
+    const warm = await cli('context', 'orders', '--project', root, '--stats');
+    expect(first).toEqual(cold);
+    expect(warm).toEqual(cold);
+    expect(
+      (JSON.parse(String(stderr.mock.lastCall?.[0])) as { reused: number }).reused,
+    ).toBeGreaterThan(0);
+    await expect(cli('context', 'orders', '--project', root, '--cache', 'guess')).rejects.toThrow(
+      'cache',
+    );
+  } finally {
+    stderr.mockRestore();
+  }
+});

@@ -3,6 +3,7 @@ import { bindingImpact } from './impact-bindings.js';
 import { pythonImpact } from './impact-python.js';
 import { nativeImpact } from './impact-native.js';
 import { jsonLocations } from './impact-locations.js';
+import { openImpactCache, type ImpactCacheOptions } from './impact-cache.js';
 import { sourceImpact } from './context-source.js';
 import { readGateways, gatewayFile, externalDependencies } from './gateway-contract.js';
 import { join } from 'node:path';
@@ -160,8 +161,12 @@ export async function loadBackendImpact(
   start: string,
   index = new BackendImpactIndex(),
   target?: BackendTarget,
-  options: { standalone?: boolean; proposed?: ReadonlyMap<string, string> } = {},
+  options: ImpactCacheOptions & {
+    standalone?: boolean;
+    proposed?: ReadonlyMap<string, string>;
+  } = {},
 ) {
+  const started = performance.now();
   const ws = options.standalone ? null : await serviceWorkspaceAt(start);
   const fs = await SrijikaProjectFileSystem.open(ws?.root ?? start);
   const api = ws?.workspace.apps.find((a) => a.kind === 'api');
@@ -176,14 +181,19 @@ export async function loadBackendImpact(
   const model = compiled.model,
     part: ImpactPart = { nodes: [], edges: [] },
     hashes: string[] = [];
-  await sourceImpact(fs, index, model, ws?.workspace.apps ?? [], part, hashes);
-  for (const app of ws?.workspace.apps ?? [])
-    if (app.kind !== 'api') frontendImpact(app, model, part);
   const apiFs = await SrijikaProjectFileSystem.open(root);
   hashes.push('target:' + language);
   if (ws?.choice) hashes.push('choice:' + JSON.stringify(ws.choice));
   else if (await fs.isRegularFile('srijika.backend.json'))
     hashes.push('choice:' + digest((await fs.readText('srijika.backend.json', 64 * 1024)).source));
+  const cache = await openImpactCache(
+    fs.root,
+    options.proposed ? { cache: 'off' } : options,
+    started,
+  );
+  await sourceImpact(fs, cache, model, ws?.workspace.apps ?? [], part, hashes);
+  for (const app of ws?.workspace.apps ?? [])
+    if (app.kind !== 'api') frontendImpact(app, model, part);
   if (language === 'rust' || language === 'go')
     await nativeImpact(apiFs, prefix, language, part, hashes);
   const gateways = await readGateways(root, model);
@@ -249,7 +259,7 @@ export async function loadBackendImpact(
     previous = migration.schema;
   }
   await declaredImpact(fs, part, hashes, language === 'python');
-  return {
+  const result = {
     root: fs.root,
     apiRoot: root,
     target: language,
@@ -262,4 +272,6 @@ export async function loadBackendImpact(
       language === 'python',
     ),
   };
+  await cache.finish();
+  return result;
 }

@@ -12,7 +12,6 @@ import { location } from './declaration.js';
 import {
   digest,
   sourceAt,
-  type BackendImpactIndex,
   type ImpactLocation,
   type ImpactPart,
   type ImpactKind,
@@ -20,18 +19,8 @@ import {
 import type { BackendModel } from './model.js';
 import type { ServiceApp } from './workspace.js';
 
-interface Link {
-  kind: 'import' | 'route' | 'request' | 'operation';
-  target?: string;
-  method?: string;
-  at: ImpactLocation;
-}
-interface Summary {
-  hash: string;
-  links: Link[];
-  properties?: string[];
-}
-const cache = new WeakMap<BackendImpactIndex, Map<string, Summary>>();
+import type { ImpactCache, SourceLink as Link, SourceSummary as Summary } from './impact-cache.js';
+
 const script = /\.[cm]?[jt]sx?$/i;
 const verbs = new Set(['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'HEAD', 'OPTIONS']);
 const pathShape = /^\/(?!\/)[a-zA-Z0-9_./:-]{0,240}$/;
@@ -63,7 +52,7 @@ function requestMethod(options: ts.Expression | undefined) {
   return method && verbs.has(method) ? method : undefined;
 }
 
-function summarize(file: string, text: string, hash: string, backend: boolean): Summary {
+function summarize(file: string, text: string, backend: boolean): Summary {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const links: Link[] = [];
   const clients = new Set<string>(),
@@ -167,7 +156,7 @@ function summarize(file: string, text: string, hash: string, backend: boolean): 
     ts.forEachChild(n, visit);
   }
   visit(source);
-  return { hash, links, properties: Array.from(properties, (name) => digest(name)) };
+  return { links, properties: Array.from(properties, (name) => digest(name)) };
 }
 
 type Alias = { pattern: string; targets: string[] };
@@ -233,7 +222,7 @@ function samePath(path: string, route: string) {
 
 export async function sourceImpact(
   fs: SrijikaProjectFileSystem,
-  index: BackendImpactIndex,
+  cache: ImpactCache,
   model: BackendModel,
   apps: ServiceApp[],
   part: ImpactPart,
@@ -261,8 +250,8 @@ export async function sourceImpact(
     if (nativeReader(file)) paths.push(posix.join(apiRoot, file));
   }
   if (paths.length > 8192) throw new Error('Source graph exceeds 8192 files.');
-  const previous = cache.get(index),
-    files = new Map<string, Summary>();
+  const context = digest(JSON.stringify([hashes, apps]));
+  const files = new Map<string, Summary>();
   let budget = 32 * 1024 * 1024,
     links = 0;
   for (const file of paths) {
@@ -272,12 +261,10 @@ export async function sourceImpact(
     const hash = digest(source);
     hashes.push(file + ':' + hash);
     const backend = !standaloneReact && (app?.kind === 'api' || !apps.length);
-    const key = (backend ? 'api:' : 'ui:') + hash;
-    let summary = previous?.get(file);
-    if (summary?.hash !== key)
-      summary = nativeReader(file)
-        ? { hash: key, links: [] }
-        : summarize(file, source, key, backend);
+    const key = context + (backend ? 'api:' : 'ui:') + hash;
+    const summary: Summary = nativeReader(file)
+      ? { links: [] }
+      : cache.read(file, key, source, () => summarize(file, source, backend));
     links += summary.links.length;
     if (links > 65536) throw new Error('Source graph exceeds 65536 references.');
     files.set(file, summary);
@@ -290,7 +277,6 @@ export async function sourceImpact(
     });
     recordProperties(part.nodes[part.nodes.length - 1]!, summary.properties);
   }
-  cache.set(index, files);
   const routes: Route[] = [],
     clients = new Set<string>();
   const edge = (from: string, to: string, reason: string, at: ImpactLocation) =>

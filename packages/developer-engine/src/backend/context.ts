@@ -2,6 +2,7 @@ import { rankContext } from './context-ranking.js';
 import { posix } from 'node:path';
 import { inspectBrowserProject } from '../browser/index.js';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
+import { openImpactCache, type ImpactCacheOptions } from './impact-cache.js';
 import { sourceImpact, sourceKind } from './context-source.js';
 import {
   BackendImpactIndex,
@@ -61,24 +62,32 @@ async function browserImpact(root: string, part: ImpactPart, hashes: string[]) {
   part.nodes.push(...files.values());
 }
 
-export async function loadProjectImpact(start: string, index = new BackendImpactIndex()) {
+export async function loadProjectImpact(
+  start: string,
+  index = new BackendImpactIndex(),
+  options: ImpactCacheOptions = {},
+) {
+  const started = performance.now();
   const fs = await SrijikaProjectFileSystem.open(start);
   const browser = await fs.isRegularFile('srijika.browser.json');
   const react = await fs.isRegularFile('srijika.config.json');
   if (!browser && !react) {
-    const { root, graph } = await loadBackendImpact(start, index);
+    const { root, graph } = await loadBackendImpact(start, index, undefined, options);
     return { root, graph };
   }
+  const cache = await openImpactCache(fs.root, options, started);
   const part: ImpactPart = { nodes: [], edges: [] };
   const model: BackendModel = { version: 1, resources: [], locations: {}, dependencies: [] };
   const hashes: string[] = [];
   if (browser) await browserImpact(fs.root, part, hashes);
   else {
     hashes.push(digest((await fs.readText('srijika.config.json', 65536)).source));
-    await sourceImpact(fs, index, model, [], part, hashes, true);
+    await sourceImpact(fs, cache, model, [], part, hashes, true);
   }
   await declaredImpact(fs, part, hashes);
-  return { root: fs.root, graph: index.update(model, '', part, digest(hashes.sort().join('\n'))) };
+  const graph = index.update(model, '', part, digest(hashes.sort().join('\n')));
+  await cache.finish();
+  return { root: fs.root, graph };
 }
 
 export interface ContextOptions {

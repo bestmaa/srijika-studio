@@ -1,6 +1,7 @@
 import {
   SrijikaProjectFileSystem,
   loadProjectImpact,
+  type ImpactCacheOptions,
   focusView,
   contextText,
   impactMarkdown,
@@ -22,12 +23,21 @@ export async function runContext(parsed: ParsedArguments) {
     ? 'json'
     : (get('format') ?? (graphMode || compact || budgeted ? 'json' : 'text'));
   if (booleanOption(parsed, 'json') && get('format')) throw new Error('Choose --format or --json.');
-  const common = ['project', 'graph', 'format', 'json'];
+  const common = ['project', 'graph', 'format', 'json', 'cache', 'stats'];
+  const cache = get('cache') ?? 'memory';
+  if (!['memory', 'disk', 'off', 'clear'].includes(cache))
+    throw new Error('Use --cache memory, disk, off or clear.');
+  const options: ImpactCacheOptions = {
+    cache: cache as NonNullable<ImpactCacheOptions['cache']>,
+    ...(booleanOption(parsed, 'stats') && {
+      onStats: (stats) => console.error(JSON.stringify(stats)),
+    }),
+  };
   if (graphMode) {
     assertKnownOptions(parsed, [...common, 'check']);
     if (parsed.positionals.length || !['json', 'markdown'].includes(format))
       throw new Error('Use context --graph --format json or markdown without a selector.');
-    const { graph, root: workspace } = await loadProjectImpact(root);
+    const { graph, root: workspace } = await loadProjectImpact(root, undefined, options);
     const output = format === 'markdown' ? impactMarkdown(graph) : JSON.stringify(graph, null, 2);
     const check = get('check');
     if (check) {
@@ -57,16 +67,20 @@ export async function runContext(parsed: ParsedArguments) {
   if (rank !== 'relevance' && rank !== 'distance')
     throw new Error('Use --rank relevance or distance.');
   const revision = get('revision');
-  const page = focusView((await loadProjectImpact(root)).graph, parsed.positionals[0]!, {
-    compact,
-    rank,
-    ...(revision !== undefined ? { revision } : {}),
-    ...Object.fromEntries(
-      ['tokens', 'bytes', 'offset', 'depth', 'limit'].flatMap((k) =>
-        get(k) !== undefined ? [[k, Number(get(k))]] : [],
+  const page = focusView(
+    (await loadProjectImpact(root, undefined, options)).graph,
+    parsed.positionals[0]!,
+    {
+      compact,
+      rank,
+      ...(revision !== undefined ? { revision } : {}),
+      ...Object.fromEntries(
+        ['tokens', 'bytes', 'offset', 'depth', 'limit'].flatMap((k) =>
+          get(k) !== undefined ? [[k, Number(get(k))]] : [],
+        ),
       ),
-    ),
-  });
+    },
+  );
   console.log(format === 'json' || 'compact' in page ? JSON.stringify(page) : contextText(page));
   return 0;
 }
