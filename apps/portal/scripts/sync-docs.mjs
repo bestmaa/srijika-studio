@@ -54,7 +54,7 @@ for (const entry of entries) {
       '](/docs/$1/$2)',
     )
     .replace(
-      /\]\((?:\.\/)?([A-Z0-9_]+)\.md(#[^)]*)?\)/gu,
+      /\]\((?:\.\/)?([A-Z0-9_-]+)\.md(#[^)]*)?\)/gu,
       (_match, name, anchor) =>
         '](../' + String(name).toLowerCase() + '/' + String(anchor ?? '') + ')',
     )
