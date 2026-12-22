@@ -67,10 +67,60 @@ function checkImport(
   }
 }
 
+export interface CheckedSource<T> {
+  facts: SourceFacts<T>;
+  diagnostics: BackendDiagnostic[];
+  shared: SharedDependencies;
+  unresolved: BackendImport[];
+}
+
+function checkFile<T>(
+  input: BackendSource,
+  analyzer: BackendAnalyzer<T>,
+  paths: ReadonlySet<string>,
+  rootEntries: ReadonlySet<string>,
+  modulePath: NonNullable<BackendAnalyzer<T>['modulePath']>,
+): CheckedSource<T> {
+  const path = input.path;
+  const shared: SharedDependencies = new Map();
+  const unresolved: BackendImport[] = [];
+  const facts = analyzer.analyze(input, paths);
+  const from = owner(modulePath(path));
+  const diagnostics = [...facts.diagnostics];
+  if (facts.diagnostics.length) return { facts, diagnostics, shared, unresolved };
+  const excess = facts.meaningfulLines[28];
+  if (excess)
+    diagnostics.push({
+      ...excess,
+      code: 'backend/line-limit',
+      message: 'Extract a private part or field group. This file exceeds 28 meaningful lines.',
+    });
+  for (const ref of facts.imports) {
+    if (ref.target.kind === 'unresolved' || ref.target.kind === 'ambiguous') unresolved.push(ref);
+    const origin = analyzer.modulePath ? owner(modulePath(path, ref, 'from')) : from;
+    const message = checkImport(origin, ref, analyzer, shared, rootEntries, modulePath);
+    if (message) diagnostics.push({ ...ref.location, code: 'backend/import', message });
+  }
+
+  return { facts, diagnostics, shared, unresolved };
+}
+
 export function analyzeBackendSources<T>(
   inputs: readonly BackendSource[],
   analyzer: BackendAnalyzer<T>,
   options: { includeRootEntries?: boolean } = {},
+) {
+  return inspectSourceSet(
+    inputs,
+    analyzer,
+    options.includeRootEntries ? { includeRootEntries: true } : {},
+  );
+}
+
+export function inspectSourceSet<T>(
+  inputs: readonly BackendSource[],
+  analyzer: BackendAnalyzer<T>,
+  options: { includeRootEntries?: boolean; checked?: Map<string, CheckedSource<T>> } = {},
 ) {
   const files = new Map<string, SourceFacts<T> & { owner: Owner }>();
   const shared: SharedDependencies = new Map();
@@ -122,29 +172,23 @@ export function analyzeBackendSources<T>(
       });
       continue;
     }
-    const facts = analyzer.analyze(input, paths);
+    const checked =
+      options.checked?.get(path) ?? checkFile(input, analyzer, paths, rootEntries, modulePath);
+    options.checked?.set(path, checked);
+    const { facts } = checked;
     if (files.has(path))
       diagnostics.push({
         ...facts.location,
         code: 'backend/path',
         message: 'Duplicate source path.',
       });
-    const from = owner(modulePath(path));
-    files.set(path, { ...facts, owner: from });
-    diagnostics.push(...facts.diagnostics);
-    if (facts.diagnostics.length) continue;
-    const excess = facts.meaningfulLines[28];
-    if (excess)
-      diagnostics.push({
-        ...excess,
-        code: 'backend/line-limit',
-        message: 'Extract a private part or field group. This file exceeds 28 meaningful lines.',
-      });
-    for (const ref of facts.imports) {
-      if (ref.target.kind === 'unresolved' || ref.target.kind === 'ambiguous') unresolved.push(ref);
-      const origin = analyzer.modulePath ? owner(modulePath(path, ref, 'from')) : from;
-      const message = checkImport(origin, ref, analyzer, shared, rootEntries, modulePath);
-      if (message) diagnostics.push({ ...ref.location, code: 'backend/import', message });
+    files.set(path, { ...facts, owner: owner(modulePath(path)) });
+    for (const diagnostic of checked.diagnostics) diagnostics.push({ ...diagnostic });
+    for (const edge of checked.unresolved) unresolved.push(edge);
+    for (const [name, edges] of checked.shared) {
+      const outgoing = shared.get(name) ?? new Map<string, SourceLocation>();
+      for (const [to, location] of edges) outgoing.set(to, location);
+      shared.set(name, outgoing);
     }
   }
   checkSharedCycles(shared, diagnostics);

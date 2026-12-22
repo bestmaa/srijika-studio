@@ -55,3 +55,68 @@ Edit planning and proposed changes use fresh inspections. Always run the
 full project checks before release.
 
 See [focused project context](CONTEXT.md) for selecting an owner and paging.
+
+## Inspect an edit and its owners
+
+In memory mode, a backend graph inspection also reports `analysis`. This
+object counts compiler work separately from JavaScript graph summaries.
+Each independent CLI invocation starts a new process. For a watch command
+or editor, keep the same process alive and call `loadProjectImpact` again.
+After changing a shared fee, inspect `affectedOwners` to see which features
+and shared dependencies needed another ownership check.
+
+```ts
+import { loadProjectImpact } from '@srijika/developer-engine';
+
+async function inspect(root: string) {
+  const { graph } = await loadProjectImpact(root, undefined, {
+    cache: 'memory',
+    onStats: ({ analysis }) => console.log(analysis),
+  });
+  return graph.revision;
+}
+
+await inspect('./shop');
+// Call inspect('./shop') again from the editor's save handler.
+```
+
+For example, suppose orders imports totals, totals imports fees, and stock
+imports none of these. A change in `src/shared/fees/fee.ts` invalidates its
+whole owner and all transitive importers. For two fee files, one totals file,
+one orders file and one stock file, the expected counters are
+
+```json
+{
+  "reason": "incremental",
+  "analyzed": 4,
+  "reused": 1,
+  "affectedOwners": ["src/features/orders", "src/shared/fees", "src/shared/totals"]
+}
+```
+
+The compiler reuses unchanged syntax trees, source locations and local
+diagnostics. Shared cycles, resource declarations and relations, bindings,
+and gateway checks still run for the entire project. References between
+resources also invalidate the referring owner. The compiler handles cycles
+by visiting each affected owner once. Removed owners remain visible in the
+report for that edit.
+
+| Reason          | Interpretation                                                                                       |
+| --------------- | ---------------------------------------------------------------------------------------------------- |
+| `initial`       | First analysis for this project in the current process.                                              |
+| `unchanged`     | All local facts were reused.                                                                         |
+| `incremental`   | Content changed. Owners and their importers were checked again.                                      |
+| `file-set`      | Added, removed or renamed files can affect resolution anywhere.                                      |
+| `configuration` | Resolution settings, backend configuration, project scope or an ambient declaration changed.         |
+| `incomplete`    | Syntax errors, ambiguous or unresolved imports, or incomplete source coverage require a clean check. |
+| `unsupported`   | Custom resolution callbacks, duplicate paths or native declarations require a clean check.           |
+| `capacity`      | More than 2,048 sources or 2 MiB of source text bypasses syntax tree reuse.                          |
+
+Compiler trees stay in process for at most two recent backend roots.
+They are never written to disk. Use `cache: 'off'` for independent
+verification and `cache: 'clear'` to evict a root. Direct compiler
+integrations can pass a dedicated `new BackendAnalysisIndex()` to
+`inspectBackend(root, 'typescript', index)` or
+`compileBackend(sources, options, bindings, index)` and read `index.stats`.
+Without the optional index both compiler calls use fresh analysis. Run the
+language type checker and full test suite separately.

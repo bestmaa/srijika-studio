@@ -1,3 +1,4 @@
+import { projectAnalysis } from './analysis-index.js';
 import { moduleImpact } from './impact-modules.js';
 import { bindingImpact } from './impact-bindings.js';
 import { pythonImpact } from './impact-python.js';
@@ -173,7 +174,14 @@ export async function loadBackendImpact(
   const prefix = api ? api.root + '/' : '';
   const root = api ? join(fs.root, api.root) : fs.root;
   const language = target ?? ws?.choice?.target ?? 'typescript';
-  const { result: compiled } = await inspectBackendProject(root, language, options.proposed);
+  const mode = options.proposed ? 'off' : (options.cache ?? 'memory');
+  const analysisIndex = projectAnalysis(fs.root, mode);
+  const { result: compiled, analysis } = await inspectBackendProject(
+    root,
+    language,
+    options.proposed,
+    analysisIndex,
+  );
   if (!compiled.model)
     throw new Error(
       compiled.diagnostics.map((d) => d.file + ':' + d.line + ' ' + d.message).join('\n'),
@@ -272,6 +280,6 @@ export async function loadBackendImpact(
       language === 'python',
     ),
   };
-  await cache.finish();
+  await cache.finish(analysis);
   return result;
 }

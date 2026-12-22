@@ -1,3 +1,4 @@
+import type { BackendAnalysisStats } from './analysis-index.js';
 import { cacheFile, type CacheRecords, type PackedSummary } from './impact-cache-storage.js';
 import { digest, type ImpactLocation } from './impact.js';
 
@@ -12,6 +13,7 @@ export interface ImpactCacheStats {
   reused: number;
   persistence: 'disabled' | 'saved' | 'unchanged' | 'unavailable' | 'cleared';
   elapsedMs: number;
+  analysis?: BackendAnalysisStats;
 }
 
 export interface SourceLink {
@@ -122,7 +124,7 @@ export async function openImpactCache(root: string, options: ImpactCacheOptions,
       }
       return summary;
     },
-    async finish() {
+    async finish(analysis?: BackendAnalysisStats) {
       if (mode === 'memory') {
         memory.delete(project);
         memory.set(project, next);
@@ -135,6 +137,7 @@ export async function openImpactCache(root: string, options: ImpactCacheOptions,
         reused,
         persistence,
         elapsedMs: performance.now() - start,
+        ...(analysis && { analysis }),
       });
     },
   };
