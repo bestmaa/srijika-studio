@@ -347,7 +347,12 @@ export async function sourceImpact(
       if (kind === 'import') {
         const resolved = target && resolveImport(file, target, localAliases, files);
         if (resolved) edge(from, 'file/' + resolved, 'Imports module', at);
-        else if (!target || (!standaloneReact && target.startsWith('.'))) {
+        else if (
+          !target ||
+          (target.startsWith('.') &&
+            !/\.(?:css|scss|less|sass)(?:[?#].*)?$/i.test(target) &&
+            (!standaloneReact || script.test(target) || !posix.extname(target)))
+        ) {
           const id =
             'uncertain/import/' + digest(file + ':' + at.line + ':' + at.column).slice(0, 24);
           part.nodes.push({
