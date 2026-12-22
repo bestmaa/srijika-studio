@@ -1,3 +1,4 @@
+import type { SrijikaSafeTextFile } from '../project-filesystem.js';
 import type { BackendAnalysisIndex } from './analysis-index.js';
 import { nativeFacts } from './declaration-native.js';
 import { nativeReader, resourceSuffixes } from './declaration-readers.js';
@@ -119,19 +120,31 @@ export async function inspectBackendProject(
   target: BackendTarget = 'typescript',
   proposed: ReadonlyMap<string, string> = new Map(),
   index?: BackendAnalysisIndex,
+  snapshot?: Map<string, SrijikaSafeTextFile>,
 ) {
   const fs = await SrijikaProjectFileSystem.open(root);
   await fs.inspectDirectory('src/features');
-  const files = await fs.walkFiles(['src'], {
+  const walk = {
     maximumFiles: 2048,
-    acceptFile: (name) => name.endsWith('.ts') || !!nativeReader(name),
-  });
-  const paths = new Set([...files.map((file) => file.relativePath), ...proposed.keys()]);
-  if (paths.size > 2048) throw new Error('Too many backend sources.');
+    acceptFile: (name: string) => name.endsWith('.ts') || !!nativeReader(name),
+  };
+  async function* inputs() {
+    if (!proposed.size) {
+      for await (const { path, file } of fs.walkText(['src'], walk, 256 * 1024)) {
+        snapshot?.set(path, file);
+        yield { path, source: file.source };
+      }
+      return;
+    }
+    const files = await fs.walkFiles(['src'], walk);
+    const paths = new Set([...files.map((file) => file.relativePath), ...proposed.keys()]);
+    if (paths.size > 2048) throw new Error('Too many backend sources.');
+    for (const path of paths)
+      yield { path, source: proposed.get(path) ?? (await fs.readText(path, 256 * 1024)).source };
+  }
   const sources = [];
   let total = 0;
-  for (const path of paths) {
-    const source = proposed.get(path) ?? (await fs.readText(path, 256 * 1024)).source;
+  for await (const { path, source } of inputs()) {
     const bytes = Buffer.byteLength(source);
     if (bytes > 256 * 1024) throw new Error('Backend source too large: ' + path);
     total += bytes;

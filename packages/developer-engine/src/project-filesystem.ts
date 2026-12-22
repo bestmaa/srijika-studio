@@ -1,3 +1,4 @@
+import { readBatches } from './source-batches.js';
 import { constants } from 'node:fs';
 import type { Dirent, Stats } from 'node:fs';
 import { lstat, open, opendir, realpath } from 'node:fs/promises';
@@ -16,6 +17,7 @@ export interface SrijikaSafeProjectFile {
 
 export interface SrijikaSafeProjectWalkOptions {
   maximumFiles: number;
+  batchValidation?: boolean;
   maximumEntries?: number;
   maximumDirectories?: number;
   maximumDepth?: number;
@@ -206,16 +208,18 @@ export class SrijikaProjectFileSystem {
         throw new Error(`${relativePath} changed while Srijika was opening it.`);
       }
 
-      const buffer = Buffer.allocUnsafe(maximumBytes + 1);
+      const buffer = Buffer.allocUnsafe(opened.size + 1);
       let offset = 0;
-      while (offset <= maximumBytes) {
-        const { bytesRead } = await handle.read(buffer, offset, maximumBytes + 1 - offset, offset);
+      while (offset < buffer.length) {
+        const { bytesRead } = await handle.read(buffer, offset, buffer.length - offset, offset);
         if (bytesRead === 0) break;
         offset += bytesRead;
       }
       if (offset > maximumBytes) {
         throw new Error(`${relativePath} exceeds the ${maximumBytes}-byte read limit.`);
       }
+      if (offset !== opened.size)
+        throw new Error(`${relativePath} changed while Srijika was reading it.`);
       const after = await this.inspectRegularFile(file);
       if (!sameFileIdentity(opened, after)) {
         throw new Error(`${relativePath} changed while Srijika was reading it.`);
@@ -236,10 +240,36 @@ export class SrijikaProjectFileSystem {
     }
   }
 
-  async walkFiles(
+  async *walkText(
     relativeRoots: readonly string[],
     options: SrijikaSafeProjectWalkOptions,
-  ): Promise<SrijikaSafeProjectFile[]> {
+    maximumBytes: number,
+  ) {
+    // readText performs the full per-file validation before and after opening.
+    const entries = await this.#collect(relativeRoots, options, true);
+    yield* readBatches(
+      entries.map((file) => file.relativePath),
+      async (path) => ({ path, file: await this.readText(path, maximumBytes) }),
+    );
+  }
+
+  async walkFiles(relativeRoots: readonly string[], options: SrijikaSafeProjectWalkOptions) {
+    const batched = options.batchValidation === true;
+    const results = await this.#collect(relativeRoots, options, batched);
+    if (batched) {
+      const paths = results.map((file) => file.relativePath);
+      for await (const stat of readBatches(paths, (path) => this.inspectRegularFile(path))) {
+        if (!stat.isFile()) throw new Error('Expected a regular source file.');
+      }
+    }
+    return results;
+  }
+
+  async #collect(
+    relativeRoots: readonly string[],
+    options: SrijikaSafeProjectWalkOptions,
+    deferValidation: boolean,
+  ) {
     if (!Number.isSafeInteger(options.maximumFiles) || options.maximumFiles < 1) {
       throw new TypeError('maximumFiles must be a positive safe integer.');
     }
@@ -308,7 +338,7 @@ export class SrijikaProjectFileSystem {
           throw new Error(`${child} must be a regular file or directory.`);
         }
         if (options.acceptFile && !options.acceptFile(entry.name)) continue;
-        await this.inspectRegularFile(child);
+        if (!deferValidation) await this.inspectRegularFile(child);
         if (seen.has(child)) continue;
         seen.add(child);
         results.push({ absolutePath: this.resolve(child), relativePath: child });
