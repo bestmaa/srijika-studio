@@ -4,6 +4,7 @@ import {
   readFile,
   readdir,
   realpath,
+  stat,
   rm,
   writeFile,
   symlink,
@@ -13,6 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { runSrijikaCli } from '../../packages/cli/src/cli';
+import { readUsage, saveUsage, type Sample } from '../../packages/cli/src/usage-store';
 import type { UsageSummary } from '../../packages/cli/src/usage-summary';
 
 let base: string, root: string, state: string;
@@ -147,6 +149,34 @@ it('isolates parallel records by project, rejects unexpected fields and clears o
   await expect(report()).rejects.toThrow('Invalid usage history.');
   await invoke('usage', 'clear');
   expect(await readdir(state)).toEqual([]);
+});
+
+it('keeps history readable when parallel commands compete for the last record', async () => {
+  const row: Sample = {
+    task: 'tests',
+    at: 42,
+    input: 1,
+    output: 2,
+    cached: 0,
+    elapsedMs: 3,
+    bytes: null,
+    parsed: null,
+    reused: null,
+  };
+  await saveUsage(root, row);
+  const [name] = await readdir(state);
+  const file = join(state, name!);
+  const line = await readFile(file, 'utf8');
+  const limit = 2 * 1024 * 1024;
+  await writeFile(file, line.padStart(limit - Buffer.byteLength(line), ' '));
+  const writes = await Promise.allSettled(Array.from({ length: 5 }, () => saveUsage(root, row)));
+  expect(writes.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+  for (const result of writes) {
+    if (result.status === 'rejected') expect(String(result.reason)).toContain('history is full');
+  }
+  expect((await stat(file)).size).toBe(limit);
+  expect(await readUsage(root)).toEqual([row, row]);
+  expect(await readdir(state)).toEqual([name]);
 });
 
 it('does not follow symbolic or hard links into other files', async () => {

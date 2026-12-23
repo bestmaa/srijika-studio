@@ -70,7 +70,11 @@ contain a timestamp, a fixed task category and numeric counters. The project
 path is hashed for the filename. Source text, paths, selectors, prompts
 and credentials stay out of the records. Use a private state directory.
 The history is limited to 2 MiB per project. Export and clear it before
-collecting more data when full.
+collecting more data when full. Concurrent writers and clear operations
+take turns using a temporary `<project-hash>.jsonl.lock` directory next to
+the history. A busy writer retries briefly before returning an error.
+If a command was interrupted, check that no writer is running before
+removing the matching empty lock directory. Keep the history file intact.
 
 `usage clear` only removes the selected project's stored history. Reports,
 exports and separately configured graph caches remain on disk. Clear the

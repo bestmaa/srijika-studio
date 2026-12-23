@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
 import { constants, type Stats } from 'node:fs';
-import { mkdir, open, unlink } from 'node:fs/promises';
+import { mkdir, open, rmdir, unlink } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { isAbsolute } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { SrijikaProjectFileSystem } from '@srijika/developer-engine';
 
 export const tasks = ['context', 'graph', 'implementation', 'review', 'tests', 'build'] as const;
@@ -66,13 +67,41 @@ async function storage(root: string, create: boolean) {
   return { fs, file };
 }
 
+// Only the writer that created the lock may remove it. Other CLI processes wait briefly.
+async function withWriter(path: string, write: () => Promise<void>) {
+  const lock = path + '.lock';
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await mkdir(lock, { mode: 0o700 });
+      break;
+    } catch (error) {
+      if (!(error instanceof Error && 'code' in error && error.code === 'EEXIST')) throw error;
+      if (attempt >= 100)
+        throw new Error('Usage history is busy. Retry or inspect the project lock.', {
+          cause: error,
+        });
+      await sleep(10);
+    }
+  }
+  try {
+    await write();
+  } finally {
+    await rmdir(lock);
+  }
+}
+
 export async function saveUsage(root: string, row: Sample) {
   if (!valid(row)) throw new Error('Invalid usage counters.');
   const store = await storage(root, true);
   if (!store) throw new Error('Usage storage unavailable.');
   const { fs, file } = store;
+  const path = fs.resolve(file);
+  await withWriter(path, () => appendUsage(path, row));
+}
+
+async function appendUsage(path: string, row: Sample) {
   const handle = await open(
-    fs.resolve(file),
+    path,
     constants.O_WRONLY |
       constants.O_APPEND |
       constants.O_CREAT |
@@ -97,7 +126,10 @@ export async function readUsage(root: string, clear = false): Promise<Sample[]> 
   if (!store) return [];
   const { fs, file } = store;
   if (clear) {
-    await unlink(fs.resolve(file));
+    const path = fs.resolve(file);
+    await withWriter(path, async () => {
+      if (await fs.isRegularFile(file)) await unlink(path);
+    });
     return [];
   }
   const { source } = await fs.readText(file, maxBytes);
