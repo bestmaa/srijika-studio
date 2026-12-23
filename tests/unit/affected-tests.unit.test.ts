@@ -128,3 +128,41 @@ it('blocks selection on unresolved relative scripts while ignoring stylesheet im
     });
   }
 });
+
+it('uses compatible source extensions for explicit module imports', async () => {
+  for (const [name, extension, source] of [
+    ['price', 'mjs', 'mts'],
+    ['discount', 'cjs', 'cts'],
+  ] as const) {
+    await save('src/' + name + '.ts', 'export const price = 1;');
+    const path = 'src/' + name + '.' + source;
+    await save(path, 'export const price = 2;');
+    const consumer = 'src/' + name + '.test.ts';
+    await save(consumer, "import './" + name + '.' + extension + "';");
+    expect(await invoke(path)).toMatchObject({
+      mode: 'selected',
+      tests: [{ file: consumer }],
+    });
+  }
+});
+
+it('blocks incomplete selections for ambiguous modules and missing explicit aliases', async () => {
+  const paths = { '@shop/*': ['src/*'], '*': ['src/*'] };
+  await save('tsconfig.json', JSON.stringify({ compilerOptions: { paths } }));
+  await save('src/price.ts', 'export const price = 1;');
+  await save('src/other.test.mjs', "import '@shop/price';" + passing);
+  expect(await invoke('src/price.ts')).toMatchObject({
+    mode: 'selected',
+    tests: [{ file: 'src/other.test.mjs' }],
+  });
+  await save('src/price.js', 'export const price = 2;');
+  for (const name of ['./price', '@shop/price', '@shop/missing', './price.mjs']) {
+    await save('src/other.test.mjs', "import '" + name + "';" + passing);
+    expect(await invoke('src/view.mjs', '--runner', 'node')).toMatchObject({
+      mode: 'fallback',
+      warnings: ['Unresolved connection in src/other.test.mjs'],
+      code: 1,
+      execution: null,
+    });
+  }
+});
