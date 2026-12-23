@@ -154,6 +154,9 @@ test('coordinated preview stamping keeps package, CLI and documentation markers 
       .filter((file) => /^(?:packages|apps|docs|plugins|scripts)\//.test(file)),
   );
   files.add(script);
+  files.add('README.md');
+  const guide = 'apps/portal/src/content/docs/docs/code-first-plan.mdx';
+  files.add(guide);
   const temporary = await mkdtemp(join(tmpdir(), 'srijika-release-version-test-'));
   try {
     for (const file of files) {
@@ -174,6 +177,14 @@ test('coordinated preview stamping keeps package, CLI and documentation markers 
       );
       assert.equal(manifest.version, version);
     }
+    for (const path of ['README.md', 'packages/cli/README.md', guide]) {
+      const instructions = await readFile(resolve(temporary, path), 'utf8');
+      assert.ok(instructions.includes(`@srijika/cli@${version}`), path);
+    }
+    const history = (body) => body.split('\n').filter((line) => /^\| CLI \d/.test(line));
+    const before = history(await readFile(resolve(repository, guide), 'utf8'));
+    assert.ok(before.length > 0);
+    assert.deepEqual(history(await readFile(resolve(temporary, guide), 'utf8')), before);
     const cli = await readFile(resolve(temporary, 'packages/native/src/cli.ts'), 'utf8');
     assert.ok(cli.includes(`export const SRIJIKA_NATIVE_VERSION = '${version}';`));
   } finally {
