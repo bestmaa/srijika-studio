@@ -18,7 +18,8 @@ func validRoute(r endpoint) bool {
 	} else if r.Action != "" || r.Input != nil {
 		return false
 	}
+	path, slash := strings.CutSuffix(r.Path, "/")
 	return identifier.MatchString(r.Resource) && validFields(r.Fields, false) && validFields(r.Input, true) &&
 		r.Method == v.method && r.Success == v.status && r.Canonical == "/api/"+r.Resource+v.suffix &&
-		template.MatchString(r.Path) && strings.Count(r.Path, "/:id") == strings.Count(v.suffix, "/:id")
+		slash == r.PreserveTrailingSlash && template.MatchString(path) && strings.Count(r.Path, "/:id") == strings.Count(v.suffix, "/:id")
 }

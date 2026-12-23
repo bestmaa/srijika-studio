@@ -5,6 +5,7 @@ interface Route {
   method: BackendOperation['method'];
   path: string;
   owner: string;
+  preserveTrailingSlash?: true;
 }
 
 interface ManagedRoute extends Route {
@@ -24,7 +25,7 @@ function segments(route: RegisteredRoute) {
   const { path, method, access } = route;
   if (!isMethod(method) || typeof path !== 'string' || !path.startsWith('/'))
     throw new Error('Invalid route method or path.');
-  const parts = path.slice(1).split('/');
+  const parts = path.slice(1, route.preserveTrailingSlash ? -1 : undefined).split('/');
   const [first, second] = parts;
   if (
     first === 'admin' ||
@@ -45,7 +46,8 @@ function checkOverlap(index: Map<string, string[][]>, route: RegisteredRoute) {
   const parts = segments(route);
   // The first segment, and the resource segment under /api, cannot be parameters.
   const root = parts[0] === 'api' ? parts.slice(0, 2).join('/') : parts[0];
-  const key = route.method + ' ' + root + ' ' + parts.length;
+  const key =
+    route.method + ' ' + root + ' ' + parts.length + (route.preserveTrailingSlash ? '/' : '');
   const peers = index.get(key) ?? [];
   for (const other of peers) {
     if (other.every((part, i) => part === parts[i] || part === ':id' || parts[i] === ':id'))
@@ -61,7 +63,7 @@ function entry(value: unknown): value is Record<string, unknown> {
     typeof value === 'object' &&
     !Array.isArray(value) &&
     (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null) &&
-    Reflect.ownKeys(value).length === 4 &&
+    Reflect.ownKeys(value).length === (Object.hasOwn(value, 'preserveTrailingSlash') ? 5 : 4) &&
     Object.values(Object.getOwnPropertyDescriptors(value)).every(
       (d) => d.enumerable && 'value' in d,
     )
@@ -78,11 +80,15 @@ function registration(
   const { access, method, path } = value;
   if (!isMethod(method) || typeof path !== 'string')
     throw new Error('Invalid route method or path.');
+  const slash = Object.hasOwn(value, 'preserveTrailingSlash');
+  if (slash !== path.endsWith('/') || (slash && value['preserveTrailingSlash'] !== true))
+    throw new Error('Use preserveTrailingSlash: true only with a path ending in a single slash.');
+  const option = slash ? { preserveTrailingSlash: true as const } : {};
   if (access === 'external') {
     const owner = value['owner'];
     if (!Object.hasOwn(value, 'owner') || typeof owner !== 'string' || !owners.has(owner))
       throw new Error('Unknown route owner. Specify a resource ID.');
-    return { access, method, path, owner: 'src/features/' + owner };
+    return { access, method, path, owner: 'src/features/' + owner, ...option };
   }
   if (access !== 'managed') throw new Error('Expected managed or external route access.');
   const operation = value['operation'];
@@ -94,7 +100,7 @@ function registration(
     path.split('/').includes(':id') !== target.path.split('/').includes(':id')
   )
     throw new Error('A managed alias must match the operation method and :id requirement.');
-  return { ...target, path, canonical: false };
+  return { ...target, path, canonical: false, ...option };
 }
 
 export function registeredRoutes(model: BackendModel, input: unknown = []): RegisteredRoute[] {

@@ -177,3 +177,44 @@ it('limits the number of additional registrations independently of canonical rou
   expect(registeredRoutes(model, routes)).toHaveLength(262);
   expect(() => registeredRoutes(model, [...routes, external])).toThrow(/256/);
 });
+
+it('opts into a single literal trailing slash on specific aliases and external routes', () => {
+  const list = {
+    ...alias,
+    operation: 'orders.list',
+    method: 'GET',
+    path: '/api/orders/',
+    preserveTrailingSlash: true,
+  };
+  const read = { ...list, operation: 'orders.read', path: '/api/orders/:id/' };
+  const other = { ...external, path: '/hooks/payments/', preserveTrailingSlash: true };
+  expect(registeredRoutes(model, [list, read, other]).slice(6)).toEqual([
+    { ...list, owner, policy: 'reader', canonical: false },
+    { ...read, owner, policy: 'reader', canonical: false },
+    { ...other, owner },
+  ]);
+  for (const duplicate of [list, read, { ...list, path: '/api/orders/latest/' }]) {
+    expect(() => registeredRoutes(model, [list, read, duplicate])).toThrow(/overlapping/);
+  }
+  for (const path of [
+    '/api/orders//',
+    '/api//orders/',
+    '/api/orders/../',
+    '/api/orders/%2F/',
+    '/api/orders/*/',
+    '/api/_admin/',
+    '/api/_modules/',
+    '/api/',
+    '/',
+  ]) {
+    expect(() => registeredRoutes(model, [{ ...list, path }]), path).toThrow();
+  }
+  for (const preserveTrailingSlash of [false, 1, 'true', undefined]) {
+    expect(() => registeredRoutes(model, [{ ...list, preserveTrailingSlash }])).toThrow();
+  }
+  expect(() => registeredRoutes(model, [{ ...alias, preserveTrailingSlash: true }])).toThrow();
+  expect(() => registeredRoutes(model, [{ ...alias, path: alias.path + '/' }])).toThrow();
+  expect(() =>
+    registeredRoutes(model, [{ ...external, path: '/', preserveTrailingSlash: true }]),
+  ).toThrow();
+});

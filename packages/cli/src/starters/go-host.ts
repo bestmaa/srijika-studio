@@ -85,22 +85,28 @@ func run() error {
 `;
 
 export function router(custom: boolean) {
+  const imports = custom
+    ? '"example.org/orders-http/routing"\n\t"srijika.local/service"'
+    : '"example.org/orders-http/standard"';
   const registration = custom
     ? `	// Keep application routes separate from managed operations.
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(204) })
-	for _, op := range service.Operations() {
-		mux.Handle(op.Method+" "+routing.Pattern(op.Path), host.Handler(op))
-	}`
-    : '	standard.Register(mux, host, 404)';
+	ops := service.Operations()
+	for _, op := range ops {
+		if !strings.HasSuffix(op.Path, "/") {
+			mux.Handle(op.Method+" "+routing.Pattern(op.Path), host.Handler(op))
+		}
+	}
+	return host.WithTrailingSlashes(routing.Canonical(mux), ops), nil`
+    : '	return standard.WithAliases(mux, host, 404), nil';
   return `package main
 
 import (
 	"net/http"
-	"time"
+${custom ? '	"strings"\n' : ''}	"time"
 
 	"example.org/orders-http/adapter"
-	"example.org/orders-http/routing"
-	"${custom ? 'srijika.local/service' : 'example.org/orders-http/standard'}"
+	${imports}
 )
 
 func (a *app) router(deadline time.Duration, h health) (http.Handler, error) {
@@ -109,10 +115,9 @@ func (a *app) router(deadline time.Duration, h health) (http.Handler, error) {
 		return nil, err
 	}
 	mux := http.NewServeMux()
-${registration}
 	mux.HandleFunc("GET /readyz", h.readiness())
 	mux.HandleFunc("/", func(w http.ResponseWriter, _ *http.Request) { adapter.Reject(w, 404) })
-	return routing.Canonical(mux), nil
+${registration}
 }
 `;
 }

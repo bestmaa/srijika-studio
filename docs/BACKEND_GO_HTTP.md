@@ -36,6 +36,42 @@ Check the error and set `srv.Handler` to the returned handler. Register other ro
 
 `routing.Canonical` checks all paths it wraps. It rejects escaped paths, duplicate separators, dot segments and trailing slashes before the mux can redirect or rewrite them. If other routes need those forms, isolate the API on its own handler and preserve the original request path.
 
+## Keep existing Go URLs
+
+For a hybrid workspace using `go-postgres`, [register the exact legacy paths](BACKEND_BINDINGS.md#preserve-a-trailing-slash),
+then inspect the route table and regenerate the service. Run these commands from
+the workspace root. Set `reviewed_plan_id` to the `planId` from the reviewed JSON plan before applying it.
+
+```sh
+srijika backend bindings apps/api --target go --json
+srijika backend generate apps/api --generator go-postgres --json
+srijika backend generate apps/api --generator go-postgres --apply "$reviewed_plan_id"
+go test ./apps/api/...
+```
+
+The current starter calls `standard.WithAliases(mux, host, 404)`. It returns the
+handler for the server. This mounts the ordinary operations once and checks the exact
+method and template of a trailing slash alias before the mux can redirect requests
+or treat that path as a subtree. An unexpected slash or nested path stays rejected.
+
+For a workspace created before this option was available, merge the updated
+`runtime/go-operations` and `runtime/go-http` sources from a fresh workspace into
+your copy. In `apps/api/cmd/orders/router.go`, replace `standard.Register` or
+`standard.Mount` and the surrounding `routing.Canonical(mux)` with a single call
+to `standard.WithAliases`. Retain the existing fallback status and custom handlers.
+Regenerating the service alone leaves these handwritten files unchanged.
+
+For another router, collect `ops := service.Operations()`. Skip paths ending in
+`/` in the normal registration loop and serve
+`host.WithTrailingSlashes(routing.Canonical(mux), ops)`. Wrap the returned handler
+with shared middleware so that it also covers aliases. The dispatcher checks the
+original method, path, authentication, grants and operation policy on every request.
+Only requests matching the declared aliases can take this path.
+
+Mount any external handler that needs a final slash outside `routing.Canonical(mux)`.
+That wrapper rejects unmatched slash paths. Keep the existing authentication and
+authorization middleware around the external handler as well.
+
 ## Replace the router
 
 With Chi, use `router.Router(a)` from `example.org/orders-chi/router` or call `router.Mount(mux, a)` on an existing Chi router. The [registration loop](../examples/go-chi/router/routes.go) translates the capture syntax for the router only.

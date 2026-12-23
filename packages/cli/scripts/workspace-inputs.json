@@ -274,6 +274,7 @@
     "examples/go-http/adapter/path.go",
     "examples/go-http/adapter/reply.go",
     "examples/go-http/adapter/response.go",
+    "examples/go-http/adapter/trailing.go",
     "examples/go-http/go.mod",
     "examples/go-http/listener/config.go",
     "examples/go-http/listener/drain.go",

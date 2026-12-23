@@ -263,6 +263,7 @@ export async function verifyOperations(
   bin: string,
   prepare: (work: string) => Promise<string>,
   release: (root: string, work: string) => Promise<string>,
+  verifyAliases?: (call: Call, actors: Tokens, row: Order) => Promise<void>,
 ) {
   const work = await realpath(await mkdtemp(join(tmpdir(), target + '-operations-')));
   onTestFinished(() => rm(work, { recursive: true, force: true }));
@@ -292,12 +293,14 @@ export async function verifyOperations(
       expect(beta).toEqual(order(beta.id, 'Beta updated'));
       await admin.query("UPDATE srijika_data.orders SET internal_note='staff only'");
       await parity(call, actors, admin, alpha, beta);
+      await verifyAliases?.(call, actors, beta);
       await selectableCrud(call, actors);
       if (target === 'go') await disconnect(admin, baseUrl, actors.editorToken, beta);
       rows.push(alpha, beta, await simultaneous(admin, orders));
     });
     await withOrders(config, 'direct', async (call) => {
       await parity(call, actors, admin, rows[0]!, rows[1]!);
+      await verifyAliases?.(call, actors, rows[1]!);
       await selectableCrud(call, actors);
       rows.push(await directAction(call, actors));
     });

@@ -135,7 +135,7 @@ To select a custom authentication function, set the provider's `symbol` to its e
 
 The JSON report contains `target`, optional `registration` mappings and `routes`. Each route records its access mode, method, path and owner. A managed route also names the operation and policy. In this example both cancellation paths belong to `src/features/orders/operations/cancel`. The alias has `canonical: false`. Only managed routes are offered to the generated permission editor.
 
-Register up to 256 extra paths. A managed alias must start with `/api/` followed by a literal segment and preserve the method and `:id` requirement. Reserve `/admin`, `/api/_admin` and `/api/_modules`. Missing sources, incomplete mappings, duplicate and overlapping routes fail validation. For instance, two GET paths ending in `/:id` and `/latest` under the same prefix overlap.
+Register up to 256 extra paths. A managed alias must start with `/api/` followed by a literal segment and preserve the method and `:id` requirement. Reserve `/admin`, `/api/_admin` and `/api/_modules`. Missing sources, incomplete mappings, duplicate and overlapping routes fail validation. For instance, two GET paths ending in `/:id` and `/latest` under the same prefix overlap. See [preserving a trailing slash](#preserve-a-trailing-slash) for older clients.
 
 Review the SQL in `migrations/srijika`, then apply it to the new database and start the default host on a free loopback port 3000.
 
@@ -198,3 +198,47 @@ After adding a target, select it separately for each command. In the temporary c
 For these targets the check looks for the named `fn`, `func` or `def` in the specified file. This is a preliminary source check. Compile or type-check and test each implementation with its own toolchain.
 
 To compile native operations from handwritten bindings, see the [Rust](BACKEND_RUST_SERVICE.md) and [Go](BACKEND_GO_SERVICE.md) service guides. The CLI does not install a native host or translate TypeScript callbacks. Port the business logic, policy and authentication behavior by hand, or keep the operation local and call a [gateway](BACKEND_GATEWAYS.md) for work performed by another process. A manifest with only native targets cannot start a TypeScript service. Add a complete TypeScript target to keep serving through Hono or another [HTTP adapter](BACKEND_ADAPTERS.md).
+
+## Preserve a trailing slash
+
+An existing client may still call `GET /api/legacy/orders/91520268-7e64-4017-9675-c32341b21aee/`. Add an entry to the
+top-level `routes` array in `srijika.bindings.json` for each exact path and method
+you need. This example maps a list and a detail endpoint to the existing Orders policies.
+Use the actual UUID for a detail request.
+
+```json
+[
+  {
+    "access": "managed",
+    "method": "GET",
+    "path": "/api/legacy/orders/",
+    "operation": "orders.list",
+    "preserveTrailingSlash": true
+  },
+  {
+    "access": "managed",
+    "method": "GET",
+    "path": "/api/legacy/orders/:id/",
+    "operation": "orders.read",
+    "preserveTrailingSlash": true
+  }
+]
+```
+
+Each path must have exactly one final slash when the flag is present. Omit the flag
+for ordinary paths. Neither form implicitly enables the other. Declare two entries
+if old clients use both spellings of an alias. Duplicate separators, reserved
+segments, wildcards and overlaps still fail validation. A trailing slash cannot
+stand in for an empty `:id`.
+
+For the first entry, grant both `GET /api/legacy/orders/` and `GET /api/orders`
+when using route grants. Check the alias with and without credentials and confirm
+the query, request body, response status and row visibility match the canonical
+operation. A redirect from a proxy or router can change how a client sends a write.
+Forward the original request unchanged.
+
+The TypeScript dispatcher and the [Go PostgreSQL host](BACKEND_GO_HTTP.md#keep-existing-go-urls)
+serve these aliases. Generated OpenAPI, the client and canonical grants keep their
+existing paths. The in-memory Go generator and the Rust and Python services do not
+serve trailing slash aliases. For routes outside `/api/`, use an `external` entry
+with the same flag and keep authentication and handling in the existing application.

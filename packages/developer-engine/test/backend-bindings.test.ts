@@ -62,7 +62,7 @@ import { authenticate, employee, identify } from './${access}';
 export default { authenticate, providers: { identify }, actions: { revoke }, policies: { employee } };
 `;
 
-async function project(config = manifest) {
+async function project(config: unknown = manifest) {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'srijika-bindings-')));
   onTestFinished(() => rm(root, { recursive: true, force: true }));
   await initializeBackend(root, 'sqlite');
@@ -83,8 +83,8 @@ async function project(config = manifest) {
   return { root, model };
 }
 
-async function start() {
-  const { root, model } = await project();
+async function start(config: unknown = manifest) {
+  const { root, model } = await project(config);
   await planBackendMigration(root);
   await runBackendMigrations(root, 'apply');
   const api = await createBackendHttpApp(root, model, {
@@ -92,6 +92,7 @@ async function start() {
     modules: (_request, _db, { routes }) =>
       Promise.resolve(Response.json(routes?.map(({ code }) => code).sort())),
     routeAccess(actor, route) {
+      if (actor === 'slash-only') return route === 'POST /api/orders/:id/void/';
       if (actor === 'alias-only') return route === 'POST /api/orders/:id/void';
       if (actor === 'canonical-only') return route === 'POST /api/orders/:id/cancel';
       return true;
@@ -113,7 +114,7 @@ async function start() {
       headers: { authorization, 'content-type': 'application/json' },
       body: '{}',
     });
-  return { api, id, other, get, post };
+  return { root, api, id, other, get, post };
 }
 
 it('dispatches managed aliases and canonical routes through the same named callbacks', async () => {
@@ -308,4 +309,35 @@ it('points at the exact invalid binding for the selected target without includin
   expect(problem.code).toBe('backend/bindings');
   expect(problem.message).toContain('actions.orders.cancel');
   expect(body.slice(problem.start, problem.end)).toBe('{}');
+});
+
+it('matches exact trailing aliases, retains both grants and leaves published URLs unchanged', async () => {
+  const alias = {
+    ...manifest.routes[1],
+    path: '/api/orders/:id/void/',
+    preserveTrailingSlash: true,
+  };
+  const config = { ...manifest, routes: [alias] };
+  const { root, id, other, get, post } = await start(config);
+  const base = '/api/orders/' + id + '/void';
+  for (const actor of ['slash-only', 'alias-only', 'canonical-only', 'reader']) {
+    expect((await post(base + '/', actor)).status).toBe(403);
+  }
+  for (const wrong of [base, base + '//', base + '/nested', base + '/nested/']) {
+    expect((await post(wrong)).status).toBe(404);
+  }
+  expect((await post('/api/orders/' + other + '/void/')).status).toBe(404);
+  expect((await get(base + '/')).status).toBe(404);
+  const accepted = await post(base + '/');
+  expect(accepted.status).toBe(200);
+  expect(accepted.headers.has('location')).toBe(false);
+  expect(await accepted.json()).toEqual({ data: { id, changes: 1 } });
+  const permissions: unknown = await (await get('/api/_modules/roles/routes')).json();
+  expect(permissions).toContain('POST /api/orders/:id/void/');
+  const out = await exportBackend(root);
+  for (const file of ['contract.json', 'openapi.json', 'client.mjs']) {
+    const text = await readFile(join(root, out.directory, file), 'utf8');
+    expect(text).not.toContain('/void/');
+    expect(text).toContain('/cancel');
+  }
 });
