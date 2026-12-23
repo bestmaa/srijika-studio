@@ -250,6 +250,8 @@ The `routes` alias now points to an external dependency. The same checks still p
 
 ## Diagnose a failed check
 
+The checker applies Go's implicit semicolons after `true`, `false` and `nil`. For example, put `enabled = false` and `*saved = true` on separate lines or separate them with an explicit semicolon. Diagnostics refer to the original file, including CRLF line endings.
+
 The checker accepts range loops with or without iteration variables, including `for range 40 { poll() }` in Go 1.22 and later. Use the Go compiler to check the operand type and the version selected in `go.mod`.
 
 | Diagnostic             | What to check                                                                                                        |
