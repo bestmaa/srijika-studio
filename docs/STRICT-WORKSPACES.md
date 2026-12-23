@@ -72,3 +72,35 @@ untyped application files, excluded source files and disabled type checks.
 If an API or dashboard file disables checking with a leading `@ts-nocheck`
 directive, the report identifies its path. Remove the directive and rerun
 the check to see the underlying type errors.
+
+## Repeat checks during development
+
+In 0.16.0, use `--incremental` with `--strict` to reuse successful TypeScript
+checks across local invocations. Start from a declared workspace. For separate
+apps without a manifest, first [find their project roots](WORKSPACE-DISCOVERY.md).
+
+```sh
+srijika workspace check . --strict --incremental
+# Edit a dashboard, then rerun the same check.
+srijika workspace check . --strict --incremental --json
+```
+
+The first run checks every selected layer. On later runs, a TypeScript layer
+with the same inputs reports `passed (reused)` or `"reused": true` in JSON.
+After an edit to a single dashboard, the other dashboard and the TypeScript
+API can reuse their results. The compiler resolves the project again before
+reusing diagnostics. Reuse requires matching source and dependency contents,
+module lookups, compiler settings and versions. Changes to workspace manifests,
+lockfiles, shared code, API inputs or TypeScript configuration invalidate the
+shared fingerprint. Each failed check runs again until it passes.
+
+Only fingerprints of successful checks are saved as `strict-*.json` under
+`.srijika-graph-cache` in `XDG_CACHE_HOME` or the home directory. Missing,
+damaged or inaccessible records trigger fresh checks. Projects with TypeScript
+project references and workspaces that exceed the scan budget also fall
+back to full diagnostics. Ownership, visual checks, workspace boundaries,
+contracts and non-TypeScript compilers still run for their selected scope.
+
+For CI and releases use `srijika workspace check . --strict` without a project
+filter. Supply the Python checker when required. Full checks remain the
+default, and setting `CI=true` disables reuse even if `--incremental` was passed.

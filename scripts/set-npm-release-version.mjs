@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 const version = process.argv[2];
@@ -7,6 +7,9 @@ if (!version || !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
 }
 
 const root = resolve(import.meta.dirname, '..');
+const previous = JSON.parse(
+  await readFile(resolve(root, 'packages/cli/package.json'), 'utf8'),
+).version;
 const jsonFiles = [
   'packages/cli/package.json',
   'packages/mcp-server/package.json',
@@ -37,7 +40,7 @@ const replacements = [
     replacement: `export const SRIJIKA_CLI_VERSION = '${version}';`,
   },
   ...[
-    'packages/project-scaffold/src/templates.ts',
+    'packages/project-scaffold/src/mcp.ts',
     'packages/project-scaffold/test/project-scaffold.test.ts',
     'docs/MONOREPO.md',
     'docs/STUDIO_PLUGIN_ARCHITECTURE.md',
@@ -122,4 +125,26 @@ for (const replacement of replacements) {
   await writeFile(absolutePath, updated);
 }
 
+// Keep installation instructions aligned across the portal and its mirrored references.
+// Version tables and changelogs retain older entries for compatibility checks.
+const guides = ['README.md', 'packages/cli/README.md'];
+for (const directory of ['docs', 'apps/portal/src/content/docs/docs']) {
+  for (const name of await readdir(resolve(root, directory))) {
+    if (/\.mdx?$/.test(name)) guides.push(directory + '/' + name);
+  }
+}
+if (previous !== version) {
+  for (const guide of guides) {
+    const file = resolve(root, guide);
+    const source = await readFile(file, 'utf8');
+    const updated = source
+      .split('\n')
+      .map((line) => {
+        if (/^\| CLI \d|^\*\*\d+\.\d+\.\d+\*\*$|^## What changed in /.test(line)) return line;
+        return line.replaceAll(previous, version);
+      })
+      .join('\n');
+    if (updated !== source) await writeFile(file, updated);
+  }
+}
 console.log(`Srijika npm release version set to ${version}.`);

@@ -1,22 +1,15 @@
 import {
-  architectureImpact,
+  inspectGraph,
   implementationLocation,
-  loadBackendImpact,
+  validSelection,
   queryImpact,
   SrijikaProjectFileSystem,
   type BackendImpactGraph,
-  type ImpactNode,
   type WorkspaceTarget,
 } from '@srijika/developer-engine';
-import { backendScope, scopeFailure, type BackendScope } from './backend-scope.js';
+import { scopeFailure, type BackendScope } from './backend-scope.js';
 
-const sensitive =
-  /(?:^|\/)(?:\.env(?:\.[^/]*)?|\.git|\.ssh|\.npmrc|\.netrc|credentials(?:\.[^/]*)?|[^/]+\.(?:key|pem|pfx))(?:$|\/)|(?:bearer|basic)\s+\S+|(?:password|token|secret|api[_-]?key|authorization)\s*[:=]\s*\S+|[a-z]+:\/\/|[\r\n\0]/iu;
-export function validSelection(value: string) {
-  return (
-    !!value && !sensitive.test(value) && !/(?:^|[\\/])\.\.(?:[\\/]|$)|[\\]|^[a-z]:/iu.test(value)
-  );
-}
+export { inspectGraph, validSelection } from '@srijika/developer-engine';
 
 class InspectionError extends Error {}
 export function inspectionFailure(error: unknown) {
@@ -38,41 +31,6 @@ export function inspectionFailure(error: unknown) {
     scopeFailure(error) ??
     'Cannot inspect this backend. Check the selected root, source files and bindings.'
   );
-}
-
-function visibleGraph(graph: BackendImpactGraph, prefix: string) {
-  const nodes = graph.nodes.filter(
-    (n) =>
-      [n.id, n.label, n.location.file, n.app ?? ''].every((v) => !sensitive.test(v)) &&
-      validSelection(n.location.file),
-  );
-  const ids = new Set(nodes.map((n) => n.id));
-  const edges = graph.edges.filter(
-    (e) => ids.has(e.from) && ids.has(e.to) && validSelection(e.location.file),
-  );
-  const project = <T extends { location: ImpactNode['location'] }>(item: T) =>
-    prefix ? { ...item, location: { ...item.location, file: prefix + item.location.file } } : item;
-  return {
-    revision: graph.revision,
-    nodes: nodes.map(project),
-    edges: edges.map((e) =>
-      project(sensitive.test(e.reason) ? { ...e, reason: 'Declared connection' } : e),
-    ),
-  };
-}
-
-export async function inspectGraph(root: string, target?: WorkspaceTarget) {
-  const scope = await backendScope(root, target);
-  const architecture = scope.mode === 'architecture-only';
-  const snapshot = architecture
-    ? await architectureImpact(scope.apiRoot, scope.target)
-    : await loadBackendImpact(root, undefined, scope.target, { standalone: scope.standalone });
-  if (!architecture && (!('apiRoot' in snapshot) || snapshot.apiRoot !== scope.apiRoot))
-    throw new InspectionError('The backend selection changed. Reconnect to the project.');
-  const graph = visibleGraph(snapshot.graph, architecture ? scope.prefix : '');
-  const backend = { target: scope.target, mode: scope.mode, readOnly: architecture };
-  const details = target !== undefined || scope.target !== 'typescript' || scope.mode !== 'managed';
-  return { scope, graph, backend, details };
 }
 
 async function operationOwner(

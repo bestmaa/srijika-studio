@@ -1,4 +1,7 @@
-import { rankContext } from './context-ranking.js';
+import { compareContext, type ContextDelta } from './context-delta.js';
+import { encodeCompactContext } from './context-compact.js';
+import { fieldEvidence, type ContextEvidence } from './context-evidence.js';
+import { rankContext, sourceProperties } from './context-ranking.js';
 import { posix } from 'node:path';
 import { inspectBrowserProject } from '../browser/index.js';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
@@ -90,7 +93,11 @@ export async function loadProjectImpact(
   return { root: fs.root, graph };
 }
 
+const taskBudgets = { small: 500, medium: 1500, large: 4000 };
+export type ContextBudget = keyof typeof taskBudgets | 'auto';
+
 export interface ContextOptions {
+  budget?: ContextBudget;
   backend?: {
     target: WorkspaceTarget;
     mode: 'managed' | 'hybrid' | 'architecture-only';
@@ -146,6 +153,7 @@ interface Step {
   reason: string;
 }
 interface Hit {
+  evidence?: ContextEvidence;
   node: ImpactNode;
   path: string[];
   relation: Relation;
@@ -232,12 +240,17 @@ function sourceRef({ id, kind, location: { file, line, column } }: ImpactNode) {
   return { id, kind, file, line, column };
 }
 
-export function focusView(
-  graph: BackendImpactGraph,
-  selector: string,
-  options: ContextOptions & { compact?: boolean } = {},
-) {
-  const { tokens } = options;
+export interface ContextRequest extends ContextOptions {
+  compact?: boolean;
+  compactV2?: boolean;
+  evidence?: boolean;
+  delta?: string;
+}
+
+function prepareContext(graph: BackendImpactGraph, selector: string, options: ContextRequest) {
+  const { tokens, budget } = options;
+  if (budget !== undefined && budget !== 'auto' && !Object.hasOwn(taskBudgets, budget))
+    throw new Error('Use --budget small, medium, large or auto.');
   if (tokens !== undefined && (!Number.isSafeInteger(tokens) || tokens < 1 || tokens > 98304))
     throw new Error('Use --tokens 1–98304.');
   const { depth = 8, bytes = 16384, offset = 0, limit = 40, revision } = options;
@@ -257,78 +270,189 @@ export function focusView(
   const target = selectNode(graph, selector);
   const { found, deeper } = ranked(graph, target, depth, options.rank ?? 'relevance');
   if (offset > found.length) throw new Error('Offset exceeds the number of matches.');
-  const items: Hit[] = [];
-  function result() {
-    const next = offset + items.length;
-    const nextOffset = next < found.length ? next : null;
-    const common = {
-      version: 1 as const,
-      revision: graph.revision,
-      ...(options.backend && { backend: options.backend }),
-      owner: ownerOf(target),
-      depth,
-      total: found.length,
-      offset,
-      nextOffset,
-      truncated: deeper || nextOffset !== null,
-      depthLimited: deeper,
-      tests: items.filter((item) => item.node.kind === 'test').map((item) => item.node.id),
-      ...(tokens !== undefined && {
-        budget: { tokens, bytesPerToken: 3 as const, estimatedTokens: 0 },
-      }),
-    };
-    if (options.compact)
-      return {
-        ...common,
-        compact: true as const,
-        target: sourceRef(target),
-        items: items.map(({ node, path, relation, reason }) => ({
-          ...sourceRef(node),
-          relation,
-          distance: path.length,
-          ...(reason.includes('(inferred)') && { inferred: true as const }),
-        })),
-      };
+  const size =
+    budget === 'auto'
+      ? found.length <= 5
+        ? 'small'
+        : found.length <= 20
+          ? 'medium'
+          : 'large'
+      : budget;
+  return {
+    revision: graph.revision,
+    depth,
+    bytes,
+    offset,
+    limit,
+    target,
+    total: found.length,
+    deeper,
+    candidates: found.slice(offset, offset + limit),
+    tokens: tokens ?? (size && taskBudgets[size]),
+    size,
+  };
+}
+
+type Prepared = ReturnType<typeof prepareContext>;
+
+function contextResult(state: Prepared, options: ContextRequest, items: Hit[]) {
+  const { revision, depth, offset, total, deeper, target, tokens, size } = state;
+  const delta: ContextDelta | undefined =
+    options.delta === undefined ? undefined : { status: 'fresh', receipt: '0'.repeat(64) };
+  const next = offset + items.length;
+  const nextOffset = next < total ? next : null;
+  const common = {
+    version: 1 as const,
+    revision,
+    ...(delta && { delta }),
+    ...(options.backend && { backend: options.backend }),
+    owner: ownerOf(target),
+    depth,
+    total,
+    offset,
+    nextOffset,
+    truncated: deeper || nextOffset !== null,
+    depthLimited: deeper,
+    tests: items.filter((item) => item.node.kind === 'test').map((item) => item.node.id),
+    ...(tokens !== undefined && {
+      budget: { tokens, ...(size && { size }), bytesPerToken: 3 as const, estimatedTokens: 0 },
+    }),
+  };
+  if (options.compact || options.compactV2)
     return {
       ...common,
-      target,
-      followUp:
-        nextOffset !== null
-          ? 'Repeat with --offset ' + nextOffset + ' --revision ' + graph.revision
-          : deeper
-            ? 'Select an item ID as the next context target.'
-            : null,
-      items: items.map((hit) => ({ ...hit, owner: ownerOf(hit.node) })),
-      documentation: 'https://srijika.com/docs/context/',
+      compact: true as const,
+      target: sourceRef(target),
+      items: items.map(({ node, path, relation, reason, evidence }) => ({
+        ...sourceRef(node),
+        relation,
+        distance: path.length,
+        ...(evidence && { evidence }),
+        ...(reason.includes('(inferred)') && { inferred: true as const }),
+      })),
     };
-  }
-  function fits(page: ReturnType<typeof result>) {
-    let size = Buffer.byteLength(JSON.stringify(page));
-    if (page.budget) {
-      const budget = page.budget;
-      // Count metadata too. Each increase in decimal width can add a byte.
-      while (budget.estimatedTokens !== Math.ceil(size / budget.bytesPerToken)) {
-        budget.estimatedTokens = Math.ceil(size / budget.bytesPerToken);
-        size = Buffer.byteLength(JSON.stringify(page));
-      }
-      if (budget.estimatedTokens > budget.tokens) return false;
+  return {
+    ...common,
+    target,
+    followUp:
+      nextOffset !== null
+        ? 'Repeat with --offset ' + nextOffset + ' --revision ' + revision
+        : deeper
+          ? 'Select an item ID as the next context target.'
+          : null,
+    items: items.map((hit) => ({ ...hit, owner: ownerOf(hit.node) })),
+    documentation: 'https://srijika.com/docs/context/',
+  };
+}
+export type ContextPage = ReturnType<typeof contextResult>;
+type EncodedPage = ContextPage | ReturnType<typeof encodeCompactContext>;
+
+function fits(page: EncodedPage, bytes: number) {
+  let size = Buffer.byteLength(JSON.stringify(page));
+  if (page.budget) {
+    const budget = page.budget;
+    // Count metadata too. Each increase in decimal width can add a byte.
+    while (budget.estimatedTokens !== Math.ceil(size / budget.bytesPerToken)) {
+      budget.estimatedTokens = Math.ceil(size / budget.bytesPerToken);
+      size = Buffer.byteLength(JSON.stringify(page));
     }
-    return size <= bytes;
+    if (budget.estimatedTokens > budget.tokens) return false;
   }
-  for (const hit of found.slice(offset, offset + limit)) {
+  return size <= bytes;
+}
+
+function renderContext<T extends EncodedPage>(
+  state: Prepared,
+  options: ContextRequest,
+  encode: (page: ContextPage) => T,
+) {
+  const items: Hit[] = [];
+  const result = () => encode(contextResult(state, options, items));
+  for (const hit of state.candidates) {
     items.push(hit);
-    if (!fits(result())) {
+    if (!fits(result(), state.bytes)) {
       items.pop();
       break;
     }
   }
   const page = result();
-  if ((page.nextOffset !== null && !items.length) || !fits(page))
+  if ((page.nextOffset !== null && !items.length) || !fits(page, state.bytes))
     throw new Error(
-      tokens === undefined
+      state.tokens === undefined
         ? 'Increase --bytes to fit the next item or select a closer node.'
         : 'Increase --tokens or --bytes to fit the next context result.',
     );
+  return page;
+}
+
+export function focusView(
+  graph: BackendImpactGraph,
+  selector: string,
+  options: ContextOptions & { compact?: boolean } = {},
+) {
+  return renderContext(prepareContext(graph, selector, options), options, (page) => page);
+}
+
+function changedRows<T extends EncodedPage>(page: T, delta: ContextDelta): T {
+  return {
+    ...page,
+    delta,
+    items: page.items.filter((_, i) => delta.order?.[i] === null),
+  };
+}
+
+export async function readContextPage(
+  root: string,
+  graph: BackendImpactGraph,
+  selector: string,
+  options: ContextRequest = {},
+) {
+  const state = prepareContext(graph, selector, options);
+  const render = () =>
+    renderContext(state, options, (result) =>
+      options.compactV2 && 'compact' in result ? encodeCompactContext(result) : result,
+    );
+  let page = render();
+  if (options.evidence) {
+    // Excerpts can only reduce the number of rows that fit.
+    await fieldEvidence(root, state.target, state.candidates.slice(0, page.items.length));
+    page = render();
+  }
+  if (options.delta === undefined) return page;
+  const request = [
+    selector,
+    state.target.id,
+    options.backend,
+    options.rank ?? 'relevance',
+    state.depth,
+    state.limit,
+    state.offset,
+    state.bytes,
+    options.tokens,
+    options.budget,
+    !!options.evidence,
+    'compact' in page ? page.version : 0,
+  ];
+  const metadata = [
+    page.target,
+    sourceProperties(state.target)?.hash,
+    page.owner,
+    page.total,
+    page.depthLimited,
+    page.nextOffset,
+    page.tests,
+  ];
+  const rows = page.items.map((row, i) => {
+    const { node } = state.candidates[i]!;
+    return { id: node.id, value: [row, sourceProperties(node)?.hash] };
+  });
+  const delta = await compareContext(root, options.delta, request, graph.revision, metadata, rows);
+  if (delta.status !== 'fresh') {
+    const changes = changedRows(page, delta);
+    if (fits(changes, state.bytes)) return changes;
+  }
+  page.delta = { status: 'fresh', receipt: delta.receipt };
+  fits(page, state.bytes);
   return page;
 }
 
@@ -367,7 +491,14 @@ export function impactMarkdown(graph: BackendImpactGraph) {
 
 export function contextText(page: ReturnType<typeof focusImpact>) {
   const print = (node: ImpactNode) =>
-    node.id + ' (' + node.location.file + ':' + node.location.line + ')';
+    node.id +
+    ' (' +
+    node.location.file +
+    ':' +
+    node.location.line +
+    ':' +
+    node.location.column +
+    ')';
   return [
     print(page.target),
     ...page.items.map(
@@ -376,4 +507,9 @@ export function contextText(page: ReturnType<typeof focusImpact>) {
     ),
     ...(page.truncated ? ['Truncated. ' + page.followUp] : []),
   ].join('\n');
+}
+
+export function taskMatches(graph: BackendImpactGraph, selector: string) {
+  const target = selectNode(graph, selector);
+  return { target, ...ranked(graph, target, 8, 'relevance') };
 }

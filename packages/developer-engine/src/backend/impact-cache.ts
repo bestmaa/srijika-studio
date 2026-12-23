@@ -1,5 +1,11 @@
 import type { BackendAnalysisStats } from './analysis-index.js';
-import { cacheFile, type CacheRecords, type PackedSummary } from './impact-cache-storage.js';
+import {
+  cacheFile,
+  privateCacheFile,
+  type CacheRecords,
+  type PropertySpan,
+  type PackedSummary,
+} from './impact-cache-storage.js';
 import { digest, type ImpactLocation } from './impact.js';
 
 export interface ImpactCacheOptions {
@@ -24,7 +30,7 @@ export interface SourceLink {
 }
 export interface SourceSummary {
   links: SourceLink[];
-  properties?: string[];
+  properties?: PropertySpan[];
 }
 
 // Reconstruct module specifiers from the current, hash-checked source. Escapes,
@@ -72,6 +78,19 @@ function unpack(
       at: { file, start, end, line, column },
     });
   }
+  let remaining = text.length;
+  for (const [hash, start, end, line, column] of properties) {
+    remaining -= end - start;
+    if (
+      remaining < 0 ||
+      !line ||
+      !column ||
+      end <= start ||
+      end > text.length ||
+      digest(text.slice(start, end)) !== hash
+    )
+      return;
+  }
   return { links, properties };
 }
 
@@ -90,7 +109,10 @@ export async function openImpactCache(root: string, options: ImpactCacheOptions,
   if (mode === 'disk' || mode === 'clear') {
     try {
       disk = await cacheFile(project, mode === 'clear');
-      if (mode === 'clear') persistence = 'cleared';
+      if (mode === 'clear') {
+        await privateCacheFile('delta-' + project, true);
+        persistence = 'cleared';
+      }
     } catch (error) {
       if (mode === 'clear') {
         if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) {

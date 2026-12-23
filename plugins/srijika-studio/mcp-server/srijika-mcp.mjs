@@ -1081,10 +1081,10 @@ var require_util = __commonJS({
     var codegen_1 = require_codegen();
     var code_1 = require_code();
     function toHash(arr) {
-      const hash5 = {};
+      const hash6 = {};
       for (const item of arr)
-        hash5[item] = true;
-      return hash5;
+        hash6[item] = true;
+      return hash6;
     }
     exports.toHash = toHash;
     function alwaysValidSchema(it, schema6) {
@@ -1537,8 +1537,8 @@ var require_dataType = __commonJS({
       return types;
     }
     exports.getSchemaTypes = getSchemaTypes;
-    function getJSONTypes(ts36) {
-      const types = Array.isArray(ts36) ? ts36 : ts36 ? [ts36] : [];
+    function getJSONTypes(ts38) {
+      const types = Array.isArray(ts38) ? ts38 : ts38 ? [ts38] : [];
       if (types.every(rules_1.isJSONType))
         return types;
       throw new Error("type must be JSONType or JSONType[]: " + types.join(","));
@@ -2580,18 +2580,18 @@ var require_validate = __commonJS({
       });
       narrowSchemaTypes(it, types);
     }
-    function checkMultipleTypes(it, ts36) {
-      if (ts36.length > 1 && !(ts36.length === 2 && ts36.includes("null"))) {
+    function checkMultipleTypes(it, ts38) {
+      if (ts38.length > 1 && !(ts38.length === 2 && ts38.includes("null"))) {
         strictTypesError(it, "use allowUnionTypes to allow union type keyword");
       }
     }
-    function checkKeywordTypes(it, ts36) {
+    function checkKeywordTypes(it, ts38) {
       const rules = it.self.RULES.all;
       for (const keyword2 in rules) {
         const rule = rules[keyword2];
         if (typeof rule == "object" && (0, applicability_1.shouldUseRule)(it.schema, rule)) {
           const { type: type2 } = rule.definition;
-          if (type2.length && !type2.some((t2) => hasApplicableType(ts36, t2))) {
+          if (type2.length && !type2.some((t2) => hasApplicableType(ts38, t2))) {
             strictTypesError(it, `missing type "${type2.join(",")}" for keyword "${keyword2}"`);
           }
         }
@@ -2600,18 +2600,18 @@ var require_validate = __commonJS({
     function hasApplicableType(schTs, kwdT) {
       return schTs.includes(kwdT) || kwdT === "number" && schTs.includes("integer");
     }
-    function includesType(ts36, t2) {
-      return ts36.includes(t2) || t2 === "integer" && ts36.includes("number");
+    function includesType(ts38, t2) {
+      return ts38.includes(t2) || t2 === "integer" && ts38.includes("number");
     }
     function narrowSchemaTypes(it, withTypes) {
-      const ts36 = [];
+      const ts38 = [];
       for (const t2 of it.dataTypes) {
         if (includesType(withTypes, t2))
-          ts36.push(t2);
+          ts38.push(t2);
         else if (withTypes.includes("integer") && t2 === "number")
-          ts36.push("integer");
+          ts38.push("integer");
       }
-      it.dataTypes = ts36;
+      it.dataTypes = ts38;
     }
     function strictTypesError(it, msg) {
       const schemaPath = it.schemaEnv.baseId + it.errSchemaPath;
@@ -3004,7 +3004,7 @@ var require_compile = __commonJS({
       const schOrFunc = root2.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve19.call(this, root2, ref);
+      let _sch = resolve20.call(this, root2, ref);
       if (_sch === void 0) {
         const schema6 = (_a3 = root2.localRefs) === null || _a3 === void 0 ? void 0 : _a3[ref];
         const { schemaId } = this.opts;
@@ -3031,7 +3031,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve19(root2, ref) {
+    function resolve20(root2, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -3895,7 +3895,7 @@ var require_fast_uri = __commonJS({
       }
       return uri;
     }
-    function resolve19(baseURI, relativeURI, options) {
+    function resolve20(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -3931,50 +3931,50 @@ var require_fast_uri = __commonJS({
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
-    function resolveComponent(base, relative14, options, skipNormalization) {
+    function resolveComponent(base, relative15, options, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
         base = parse7(serialize(base, options), options);
-        relative14 = parse7(serialize(relative14, options), options);
+        relative15 = parse7(serialize(relative15, options), options);
       }
       options = options || {};
-      if (!options.tolerant && relative14.scheme) {
-        target.scheme = relative14.scheme;
-        target.userinfo = relative14.userinfo;
-        target.host = relative14.host;
-        target.port = relative14.port;
-        target.path = removeDotSegments(relative14.path || "");
-        target.query = relative14.query;
+      if (!options.tolerant && relative15.scheme) {
+        target.scheme = relative15.scheme;
+        target.userinfo = relative15.userinfo;
+        target.host = relative15.host;
+        target.port = relative15.port;
+        target.path = removeDotSegments(relative15.path || "");
+        target.query = relative15.query;
       } else {
-        if (relative14.userinfo !== void 0 || relative14.host !== void 0 || relative14.port !== void 0) {
-          target.userinfo = relative14.userinfo;
-          target.host = relative14.host;
-          target.port = relative14.port;
-          target.path = removeDotSegments(relative14.path || "");
-          target.query = relative14.query;
+        if (relative15.userinfo !== void 0 || relative15.host !== void 0 || relative15.port !== void 0) {
+          target.userinfo = relative15.userinfo;
+          target.host = relative15.host;
+          target.port = relative15.port;
+          target.path = removeDotSegments(relative15.path || "");
+          target.query = relative15.query;
         } else {
-          if (!relative14.path) {
+          if (!relative15.path) {
             target.path = base.path;
-            if (relative14.query !== void 0) {
-              target.query = relative14.query;
+            if (relative15.query !== void 0) {
+              target.query = relative15.query;
             } else {
               target.query = base.query;
             }
           } else {
-            if (relative14.path[0] === "/") {
-              target.path = removeDotSegments(relative14.path);
+            if (relative15.path[0] === "/") {
+              target.path = removeDotSegments(relative15.path);
             } else {
               const baseHasAuthority = base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0;
               if (baseHasAuthority && !base.path) {
-                target.path = "/" + relative14.path;
+                target.path = "/" + relative15.path;
               } else if (!base.path) {
-                target.path = relative14.path;
+                target.path = relative15.path;
               } else {
-                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative14.path;
+                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative15.path;
               }
               target.path = base.scheme === void 0 && !baseHasAuthority && target.path[0] !== "/" ? removeDotSegmentsRelative(target.path) : removeDotSegments(target.path);
             }
-            target.query = relative14.query;
+            target.query = relative15.query;
           }
           target.userinfo = base.userinfo;
           target.host = base.host;
@@ -3982,7 +3982,7 @@ var require_fast_uri = __commonJS({
         }
         target.scheme = base.scheme;
       }
-      target.fragment = relative14.fragment;
+      target.fragment = relative15.fragment;
       return target;
     }
     function equal(uriA, uriB, options) {
@@ -4286,7 +4286,7 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize: normalize2,
-      resolve: resolve19,
+      resolve: resolve20,
       resolveComponent,
       equal,
       serialize,
@@ -16261,51 +16261,51 @@ var init_analyzer = __esm({
 });
 
 // packages/component-registry/src/framework.ts
-function allowedPreviewProps(manifest3) {
+function allowedPreviewProps(manifest4) {
   const common3 = ["className", "style", "ariaLabel"];
-  if (manifest3.preview.kind === "container") {
+  if (manifest4.preview.kind === "container") {
     return new Set(
-      manifest3.preview.element === "a" ? [...common3, "href", "target", "rel"] : common3
+      manifest4.preview.element === "a" ? [...common3, "href", "target", "rel"] : common3
     );
   }
-  if (manifest3.preview.kind === "image") {
+  if (manifest4.preview.kind === "image") {
     return /* @__PURE__ */ new Set([...common3, "src", "alt", "width", "height", "sizes", "loading", "fit"]);
   }
   return /* @__PURE__ */ new Set([...common3, "text"]);
 }
-function assertManifest(manifest3) {
-  if (!componentIdPattern.test(manifest3.id)) {
-    throw new Error(`Framework component ID ${manifest3.id} must be namespaced.`);
+function assertManifest(manifest4) {
+  if (!componentIdPattern.test(manifest4.id)) {
+    throw new Error(`Framework component ID ${manifest4.id} must be namespaced.`);
   }
-  if (!Number.isInteger(manifest3.version) || manifest3.version < 1) {
-    throw new Error(`Framework component ${manifest3.id} must have a positive integer version.`);
+  if (!Number.isInteger(manifest4.version) || manifest4.version < 1) {
+    throw new Error(`Framework component ${manifest4.id} must have a positive integer version.`);
   }
-  const specifierPattern = manifest3.source === "project" ? projectSpecifierPattern : packageSpecifierPattern;
-  if (!specifierPattern.test(manifest3.moduleSpecifier) || manifest3.moduleSpecifier.includes("//") || manifest3.moduleSpecifier.endsWith("/") || manifest3.moduleSpecifier.split("/").some((segment) => segment === "..")) {
+  const specifierPattern = manifest4.source === "project" ? projectSpecifierPattern : packageSpecifierPattern;
+  if (!specifierPattern.test(manifest4.moduleSpecifier) || manifest4.moduleSpecifier.includes("//") || manifest4.moduleSpecifier.endsWith("/") || manifest4.moduleSpecifier.split("/").some((segment) => segment === "..")) {
     throw new Error(
-      `Framework component ${manifest3.id} has an invalid ${manifest3.source} module specifier.`
+      `Framework component ${manifest4.id} has an invalid ${manifest4.source} module specifier.`
     );
   }
-  if (manifest3.exportName !== "default" && !identifierPattern.test(manifest3.exportName)) {
-    throw new Error(`Framework component ${manifest3.id} has an invalid export name.`);
+  if (manifest4.exportName !== "default" && !identifierPattern.test(manifest4.exportName)) {
+    throw new Error(`Framework component ${manifest4.id} has an invalid export name.`);
   }
-  const props = Object.entries(manifest3.props);
+  const props = Object.entries(manifest4.props);
   if (props.length > MAX_PROPS) {
-    throw new Error(`Framework component ${manifest3.id} supports at most ${MAX_PROPS} props.`);
+    throw new Error(`Framework component ${manifest4.id} supports at most ${MAX_PROPS} props.`);
   }
-  const previewProps = allowedPreviewProps(manifest3);
+  const previewProps = allowedPreviewProps(manifest4);
   for (const [name8, prop] of props) {
     if (!identifierPattern.test(name8) && name8 !== "aria-label") {
-      throw new Error(`Framework component ${manifest3.id} has invalid prop ${name8}.`);
+      throw new Error(`Framework component ${manifest4.id} has invalid prop ${name8}.`);
     }
     if (prop.previewProp && !identifierPattern.test(prop.previewProp) && prop.previewProp !== "aria-label") {
       throw new Error(
-        `Framework component ${manifest3.id} has invalid preview prop ${prop.previewProp}.`
+        `Framework component ${manifest4.id} has invalid preview prop ${prop.previewProp}.`
       );
     }
     if (prop.previewProp && !previewProps.has(prop.previewProp)) {
       throw new Error(
-        `Framework component ${manifest3.id} cannot forward unsafe preview prop ${prop.previewProp}.`
+        `Framework component ${manifest4.id} cannot forward unsafe preview prop ${prop.previewProp}.`
       );
     }
   }
@@ -16367,27 +16367,27 @@ var init_framework = __esm({
         );
         return this;
       }
-      registerComponent(manifest3) {
-        assertManifest(manifest3);
+      registerComponent(manifest4) {
+        assertManifest(manifest4);
         if (this.#components.size >= MAX_REGISTRY_COMPONENTS) {
           throw new Error(
             `Framework component registry supports at most ${MAX_REGISTRY_COMPONENTS} components.`
           );
         }
-        const key = registryKey(manifest3.moduleSpecifier, manifest3.exportName);
+        const key = registryKey(manifest4.moduleSpecifier, manifest4.exportName);
         if (this.#components.has(key)) {
           throw new Error(
-            `Framework component ${manifest3.moduleSpecifier}#${manifest3.exportName} is already registered.`
+            `Framework component ${manifest4.moduleSpecifier}#${manifest4.exportName} is already registered.`
           );
         }
-        if (this.#componentIds.has(manifest3.id)) {
-          throw new Error(`Framework component ID ${manifest3.id} is already registered.`);
+        if (this.#componentIds.has(manifest4.id)) {
+          throw new Error(`Framework component ID ${manifest4.id} is already registered.`);
         }
         this.#components.set(
           key,
-          Object.freeze({ ...manifest3, props: Object.freeze({ ...manifest3.props }) })
+          Object.freeze({ ...manifest4, props: Object.freeze({ ...manifest4.props }) })
         );
-        this.#componentIds.add(manifest3.id);
+        this.#componentIds.add(manifest4.id);
         return this;
       }
       resolve(moduleSpecifier, exportName) {
@@ -16691,7 +16691,7 @@ var require_util2 = __commonJS({
       return path3;
     }
     exports.normalize = normalize2;
-    function join12(aRoot, aPath) {
+    function join13(aRoot, aPath) {
       if (aRoot === "") {
         aRoot = ".";
       }
@@ -16723,11 +16723,11 @@ var require_util2 = __commonJS({
       }
       return joined;
     }
-    exports.join = join12;
+    exports.join = join13;
     exports.isAbsolute = function(aPath) {
       return aPath.charAt(0) === "/" || urlRegexp.test(aPath);
     };
-    function relative14(aRoot, aPath) {
+    function relative15(aRoot, aPath) {
       if (aRoot === "") {
         aRoot = ".";
       }
@@ -16746,7 +16746,7 @@ var require_util2 = __commonJS({
       }
       return Array(level + 1).join("../") + aPath.substr(aRoot.length + 1);
     }
-    exports.relative = relative14;
+    exports.relative = relative15;
     var supportsNullProto = (function() {
       var obj = /* @__PURE__ */ Object.create(null);
       return !("__proto__" in obj);
@@ -16896,7 +16896,7 @@ var require_util2 = __commonJS({
             parsed.path = parsed.path.substring(0, index + 1);
           }
         }
-        sourceURL = join12(urlGenerate(parsed), sourceURL);
+        sourceURL = join13(urlGenerate(parsed), sourceURL);
       }
       return normalize2(sourceURL);
     }
@@ -18458,12 +18458,12 @@ var require_source_map_support = __commonJS({
         map: sourceMapData
       };
     });
-    function mapSourcePosition(position2) {
-      var sourceMap = sourceMapCache[position2.source];
+    function mapSourcePosition(position3) {
+      var sourceMap = sourceMapCache[position3.source];
       if (!sourceMap) {
-        var urlAndMap = retrieveSourceMap(position2.source);
+        var urlAndMap = retrieveSourceMap(position3.source);
         if (urlAndMap) {
-          sourceMap = sourceMapCache[position2.source] = {
+          sourceMap = sourceMapCache[position3.source] = {
             url: urlAndMap.url,
             map: new SourceMapConsumer(urlAndMap.map)
           };
@@ -18477,14 +18477,14 @@ var require_source_map_support = __commonJS({
             });
           }
         } else {
-          sourceMap = sourceMapCache[position2.source] = {
+          sourceMap = sourceMapCache[position3.source] = {
             url: null,
             map: null
           };
         }
       }
       if (sourceMap && sourceMap.map && typeof sourceMap.map.originalPositionFor === "function") {
-        var originalPosition = sourceMap.map.originalPositionFor(position2);
+        var originalPosition = sourceMap.map.originalPositionFor(position3);
         if (originalPosition.source !== null) {
           originalPosition.source = supportRelativeURL(
             sourceMap.url,
@@ -18493,17 +18493,17 @@ var require_source_map_support = __commonJS({
           return originalPosition;
         }
       }
-      return position2;
+      return position3;
     }
     function mapEvalOrigin(origin) {
       var match2 = /^eval at ([^(]+) \((.+):(\d+):(\d+)\)$/.exec(origin);
       if (match2) {
-        var position2 = mapSourcePosition({
+        var position3 = mapSourcePosition({
           source: match2[2],
           line: +match2[3],
           column: match2[4] - 1
         });
-        return "eval at " + match2[1] + " (" + position2.source + ":" + position2.line + ":" + (position2.column + 1) + ")";
+        return "eval at " + match2[1] + " (" + position3.source + ":" + position3.line + ":" + (position3.column + 1) + ")";
       }
       match2 = /^eval at ([^(]+) \((.+)\)$/.exec(origin);
       if (match2) {
@@ -18598,12 +18598,12 @@ var require_source_map_support = __commonJS({
         if (line === 1 && column > headerLength && !isInBrowser() && !frame.isEval()) {
           column -= headerLength;
         }
-        var position2 = mapSourcePosition({
+        var position3 = mapSourcePosition({
           source,
           line,
           column
         });
-        state2.curPosition = position2;
+        state2.curPosition = position3;
         frame = cloneCallSite(frame);
         var originalFunctionName = frame.getFunctionName;
         frame.getFunctionName = function() {
@@ -18613,16 +18613,16 @@ var require_source_map_support = __commonJS({
           return state2.nextPosition.name || originalFunctionName();
         };
         frame.getFileName = function() {
-          return position2.source;
+          return position3.source;
         };
         frame.getLineNumber = function() {
-          return position2.line;
+          return position3.line;
         };
         frame.getColumnNumber = function() {
-          return position2.column + 1;
+          return position3.column + 1;
         };
         frame.getScriptNameOrSourceURL = function() {
-          return position2.source;
+          return position3.source;
         };
         return frame;
       }
@@ -18777,7 +18777,7 @@ var require_source_map_support = __commonJS({
 // node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js
 var require_typescript = __commonJS({
   "node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js"(exports, module) {
-    var ts36 = {};
+    var ts38 = {};
     ((module2) => {
       "use strict";
       var __defProp2 = Object.defineProperty;
@@ -22008,16 +22008,16 @@ var require_typescript = __commonJS({
         }
         const set = {
           has(element) {
-            const hash5 = getHashCode(element);
-            if (!multiMap.has(hash5)) return false;
-            const candidates = multiMap.get(hash5);
+            const hash6 = getHashCode(element);
+            if (!multiMap.has(hash6)) return false;
+            const candidates = multiMap.get(hash6);
             if (isArray(candidates)) return contains(candidates, element, equals);
             return equals(candidates, element);
           },
           add(element) {
-            const hash5 = getHashCode(element);
-            if (multiMap.has(hash5)) {
-              const values = multiMap.get(hash5);
+            const hash6 = getHashCode(element);
+            if (multiMap.has(hash6)) {
+              const values = multiMap.get(hash6);
               if (isArray(values)) {
                 if (!contains(values, element, equals)) {
                   values.push(element);
@@ -22026,27 +22026,27 @@ var require_typescript = __commonJS({
               } else {
                 const value = values;
                 if (!equals(value, element)) {
-                  multiMap.set(hash5, [value, element]);
+                  multiMap.set(hash6, [value, element]);
                   size++;
                 }
               }
             } else {
-              multiMap.set(hash5, element);
+              multiMap.set(hash6, element);
               size++;
             }
             return this;
           },
           delete(element) {
-            const hash5 = getHashCode(element);
-            if (!multiMap.has(hash5)) return false;
-            const candidates = multiMap.get(hash5);
+            const hash6 = getHashCode(element);
+            if (!multiMap.has(hash6)) return false;
+            const candidates = multiMap.get(hash6);
             if (isArray(candidates)) {
               for (let i = 0; i < candidates.length; i++) {
                 if (equals(candidates[i], element)) {
                   if (candidates.length === 1) {
-                    multiMap.delete(hash5);
+                    multiMap.delete(hash6);
                   } else if (candidates.length === 2) {
-                    multiMap.set(hash5, candidates[1 - i]);
+                    multiMap.set(hash6, candidates[1 - i]);
                   } else {
                     unorderedRemoveItemAt(candidates, i);
                   }
@@ -22057,7 +22057,7 @@ var require_typescript = __commonJS({
             } else {
               const candidate = candidates;
               if (equals(candidate, element)) {
-                multiMap.delete(hash5);
+                multiMap.delete(hash6);
                 size--;
                 return true;
               }
@@ -27730,9 +27730,9 @@ ${lanes.join("\n")}
             }
           }
           function createSHA256Hash(data) {
-            const hash5 = _crypto.createHash("sha256");
-            hash5.update(data);
-            return hash5.digest("hex");
+            const hash6 = _crypto.createHash("sha256");
+            hash6.update(data);
+            return hash6.digest("hex");
           }
         }
         let sys2;
@@ -28177,11 +28177,11 @@ ${lanes.join("\n")}
           return toComponents;
         }
         const components = toComponents.slice(start);
-        const relative14 = [];
+        const relative15 = [];
         for (; start < fromComponents.length; start++) {
-          relative14.push("..");
+          relative15.push("..");
         }
-        return ["", ...relative14, ...components];
+        return ["", ...relative15, ...components];
       }
       function getRelativePathFromDirectory(fromDirectory, to, getCanonicalFileNameOrIgnoreCase) {
         Debug.assert(getRootLength(fromDirectory) > 0 === getRootLength(to) > 0, "Paths must either both be absolute or both be relative");
@@ -30805,15 +30805,15 @@ ${lanes.join("\n")}
       function getLineStarts(sourceFile4) {
         return sourceFile4.lineMap || (sourceFile4.lineMap = computeLineStarts(sourceFile4.text));
       }
-      function computeLineAndCharacterOfPosition(lineStarts, position2) {
-        const lineNumber = computeLineOfPosition(lineStarts, position2);
+      function computeLineAndCharacterOfPosition(lineStarts, position3) {
+        const lineNumber = computeLineOfPosition(lineStarts, position3);
         return {
           line: lineNumber,
-          character: position2 - lineStarts[lineNumber]
+          character: position3 - lineStarts[lineNumber]
         };
       }
-      function computeLineOfPosition(lineStarts, position2, lowerBound) {
-        let lineNumber = binarySearch(lineStarts, position2, identity, compareValues, lowerBound);
+      function computeLineOfPosition(lineStarts, position3, lowerBound) {
+        let lineNumber = binarySearch(lineStarts, position3, identity, compareValues, lowerBound);
         if (lineNumber < 0) {
           lineNumber = ~lineNumber - 1;
           Debug.assert(lineNumber !== -1, "position cannot precede the beginning of the file");
@@ -30830,8 +30830,8 @@ ${lanes.join("\n")}
         const upperLine = computeLineOfPosition(lineStarts, upper, lowerLine);
         return isNegative ? lowerLine - upperLine : upperLine - lowerLine;
       }
-      function getLineAndCharacterOfPosition(sourceFile4, position2) {
-        return computeLineAndCharacterOfPosition(getLineStarts(sourceFile4), position2);
+      function getLineAndCharacterOfPosition(sourceFile4, position3) {
+        return computeLineAndCharacterOfPosition(getLineStarts(sourceFile4), position3);
       }
       function isWhiteSpaceLike(ch) {
         return isWhiteSpaceSingleLine(ch) || isLineBreak2(ch);
@@ -33421,13 +33421,13 @@ ${lanes.join("\n")}
             /*isInGroup*/
             false
           );
-          forEach(groupNameReferences, (reference) => {
-            if (!(groupSpecifiers == null ? void 0 : groupSpecifiers.has(reference.name))) {
-              error22(Diagnostics.There_is_no_capturing_group_named_0_in_this_regular_expression, reference.pos, reference.end - reference.pos, reference.name);
+          forEach(groupNameReferences, (reference2) => {
+            if (!(groupSpecifiers == null ? void 0 : groupSpecifiers.has(reference2.name))) {
+              error22(Diagnostics.There_is_no_capturing_group_named_0_in_this_regular_expression, reference2.pos, reference2.end - reference2.pos, reference2.name);
               if (groupSpecifiers) {
-                const suggestion = getSpellingSuggestion(reference.name, groupSpecifiers, identity);
+                const suggestion = getSpellingSuggestion(reference2.name, groupSpecifiers, identity);
                 if (suggestion) {
-                  error22(Diagnostics.Did_you_mean_0, reference.pos, reference.end - reference.pos, suggestion);
+                  error22(Diagnostics.Did_you_mean_0, reference2.pos, reference2.end - reference2.pos, suggestion);
                 }
               }
             }
@@ -33781,11 +33781,11 @@ ${lanes.join("\n")}
         function setJSDocParsingMode(kind2) {
           jsDocParsingMode = kind2;
         }
-        function resetTokenState(position2) {
-          Debug.assert(position2 >= 0);
-          pos = position2;
-          fullStartPos = position2;
-          tokenStart = position2;
+        function resetTokenState(position3) {
+          Debug.assert(position3 >= 0);
+          pos = position3;
+          fullStartPos = position3;
+          tokenStart = position3;
           token = 0;
           tokenValue = void 0;
           tokenFlags = 0;
@@ -33882,11 +33882,11 @@ ${lanes.join("\n")}
       function textSpanIsEmpty(span) {
         return span.length === 0;
       }
-      function textSpanContainsPosition(span, position2) {
-        return position2 >= span.start && position2 < textSpanEnd(span);
+      function textSpanContainsPosition(span, position3) {
+        return position3 >= span.start && position3 < textSpanEnd(span);
       }
-      function textRangeContainsPositionInclusive(range, position2) {
-        return position2 >= range.pos && position2 <= range.end;
+      function textRangeContainsPositionInclusive(range, position3) {
+        return position3 >= range.pos && position3 <= range.end;
       }
       function textSpanContainsTextSpan(span, other) {
         return other.start >= span.start && textSpanEnd(other) <= textSpanEnd(span);
@@ -33915,8 +33915,8 @@ ${lanes.join("\n")}
         const end2 = start2 + length22;
         return start2 <= end1 && end2 >= start1;
       }
-      function textSpanIntersectsWithPosition(span, position2) {
-        return position2 <= textSpanEnd(span) && position2 >= span.start;
+      function textSpanIntersectsWithPosition(span, position3) {
+        return position3 <= textSpanEnd(span) && position3 >= span.start;
       }
       function textRangeIntersectsWithTextSpan(range, span) {
         return textSpanIntersectsWith(span, range.pos, range.end - range.pos);
@@ -43640,11 +43640,11 @@ ${lanes.join("\n")}
           }
         }
       }
-      function getNodeAtPosition(sourceFile4, position2, includeJSDoc) {
+      function getNodeAtPosition(sourceFile4, position3, includeJSDoc) {
         const isJavaScriptFile = isInJSFile(sourceFile4);
         let current = sourceFile4;
         const getContainingChild = (child) => {
-          if (child.pos <= position2 && (position2 < child.end || position2 === child.end && child.kind === 1)) {
+          if (child.pos <= position3 && (position3 < child.end || position3 === child.end && child.kind === 1)) {
             return child;
           }
         };
@@ -54486,8 +54486,8 @@ ${lanes.join("\n")}
             }
             return -1;
           }
-          function currentNode2(position2) {
-            const node3 = baseSyntaxCursor.currentNode(position2);
+          function currentNode2(position3) {
+            const node3 = baseSyntaxCursor.currentNode(position3);
             if (topLevel && node3 && containsPossibleTopLevelAwait(node3)) {
               markAsIntersectingIncrementalChange(node3);
             }
@@ -62198,14 +62198,14 @@ ${lanes.join("\n")}
           for (let i = 0; start > 0 && i <= maxLookahead; i++) {
             const nearestNode = findNearestNodeStartingBeforeOrAtPosition(sourceFile4, start);
             Debug.assert(nearestNode.pos <= start);
-            const position2 = nearestNode.pos;
-            start = Math.max(0, position2 - 1);
+            const position3 = nearestNode.pos;
+            start = Math.max(0, position3 - 1);
           }
           const finalSpan = createTextSpanFromBounds(start, textSpanEnd(changeRange.span));
           const finalLength = changeRange.newLength + (changeRange.span.start - start);
           return createTextChangeRange(finalSpan, finalLength);
         }
-        function findNearestNodeStartingBeforeOrAtPosition(sourceFile4, position2) {
+        function findNearestNodeStartingBeforeOrAtPosition(sourceFile4, position3) {
           let bestResult = sourceFile4;
           let lastNodeEntirelyBeforePosition;
           forEachChild4(sourceFile4, visit);
@@ -62230,19 +62230,19 @@ ${lanes.join("\n")}
             if (nodeIsMissing(child)) {
               return;
             }
-            if (child.pos <= position2) {
+            if (child.pos <= position3) {
               if (child.pos >= bestResult.pos) {
                 bestResult = child;
               }
-              if (position2 < child.end) {
+              if (position3 < child.end) {
                 forEachChild4(child, visit);
                 return true;
               } else {
-                Debug.assert(child.end <= position2);
+                Debug.assert(child.end <= position3);
                 lastNodeEntirelyBeforePosition = child;
               }
             } else {
-              Debug.assert(child.pos > position2);
+              Debug.assert(child.pos > position3);
               return true;
             }
           }
@@ -62271,46 +62271,46 @@ ${lanes.join("\n")}
           let current = currentArray[currentArrayIndex];
           let lastQueriedPosition = -1;
           return {
-            currentNode(position2) {
-              if (position2 !== lastQueriedPosition) {
-                if (current && current.end === position2 && currentArrayIndex < currentArray.length - 1) {
+            currentNode(position3) {
+              if (position3 !== lastQueriedPosition) {
+                if (current && current.end === position3 && currentArrayIndex < currentArray.length - 1) {
                   currentArrayIndex++;
                   current = currentArray[currentArrayIndex];
                 }
-                if (!current || current.pos !== position2) {
-                  findHighestListElementThatStartsAtPosition(position2);
+                if (!current || current.pos !== position3) {
+                  findHighestListElementThatStartsAtPosition(position3);
                 }
               }
-              lastQueriedPosition = position2;
-              Debug.assert(!current || current.pos === position2);
+              lastQueriedPosition = position3;
+              Debug.assert(!current || current.pos === position3);
               return current;
             }
           };
-          function findHighestListElementThatStartsAtPosition(position2) {
+          function findHighestListElementThatStartsAtPosition(position3) {
             currentArray = void 0;
             currentArrayIndex = -1;
             current = void 0;
             forEachChild4(sourceFile4, visitNode3, visitArray2);
             return;
             function visitNode3(node3) {
-              if (position2 >= node3.pos && position2 < node3.end) {
+              if (position3 >= node3.pos && position3 < node3.end) {
                 forEachChild4(node3, visitNode3, visitArray2);
                 return true;
               }
               return false;
             }
             function visitArray2(array2) {
-              if (position2 >= array2.pos && position2 < array2.end) {
+              if (position3 >= array2.pos && position3 < array2.end) {
                 for (let i = 0; i < array2.length; i++) {
                   const child = array2[i];
                   if (child) {
-                    if (child.pos === position2) {
+                    if (child.pos === position3) {
                       currentArray = array2;
                       currentArrayIndex = i;
                       current = child;
                       return true;
                     } else {
-                      if (child.pos < position2 && position2 < child.end) {
+                      if (child.pos < position3 && position3 < child.end) {
                         forEachChild4(child, visitNode3, visitArray2);
                         return true;
                       }
@@ -72726,9 +72726,9 @@ ${lanes.join("\n")}
               if (!startsWithDirectory(target, realPathDirectory, getCanonicalFileName)) {
                 return;
               }
-              const relative14 = getRelativePathFromDirectory(realPathDirectory, target, getCanonicalFileName);
+              const relative15 = getRelativePathFromDirectory(realPathDirectory, target, getCanonicalFileName);
               for (const symlinkDirectory of symlinkDirectories) {
-                const option = resolvePath(symlinkDirectory, relative14);
+                const option = resolvePath(symlinkDirectory, relative15);
                 const result2 = cb(option, target === referenceRedirect);
                 shouldFilterIgnoredPaths = true;
                 if (result2) return result2;
@@ -76974,14 +76974,14 @@ ${lanes.join("\n")}
             const referenceParent = referencingLocation.parent;
             const namespaceImport = isImportDeclaration4(referenceParent) && getNamespaceDeclarationNode(referenceParent);
             if (namespaceImport || isImportCall(referenceParent)) {
-              const reference = isImportCall(referenceParent) ? referenceParent.arguments[0] : referenceParent.moduleSpecifier;
+              const reference2 = isImportCall(referenceParent) ? referenceParent.arguments[0] : referenceParent.moduleSpecifier;
               const type2 = getTypeOfSymbol(symbol);
-              const defaultOnlyType = getTypeWithSyntheticDefaultOnly(type2, symbol, moduleSymbol, reference);
+              const defaultOnlyType = getTypeWithSyntheticDefaultOnly(type2, symbol, moduleSymbol, reference2);
               if (defaultOnlyType) {
                 return cloneTypeAsModuleType(symbol, defaultOnlyType, referenceParent);
               }
               const targetFile = (_a3 = moduleSymbol == null ? void 0 : moduleSymbol.declarations) == null ? void 0 : _a3.find(isSourceFile);
-              const usageMode = getEmitSyntaxForModuleSpecifierExpression(reference);
+              const usageMode = getEmitSyntaxForModuleSpecifierExpression(reference2);
               let exportModuleDotExportsSymbol;
               if (namespaceImport && targetFile && 102 <= moduleKind && moduleKind <= 199 && usageMode === 1 && host.getImpliedNodeFormatForEmit(targetFile) === 99 && (exportModuleDotExportsSymbol = resolveExportByName(symbol, "module.exports", namespaceImport, dontResolveAlias))) {
                 if (!suppressInteropError && !(symbol.flags & (1536 | 3))) {
@@ -77000,7 +77000,7 @@ ${lanes.join("\n")}
                   /*skipObjectFunctionPropertyAugment*/
                   true
                 ) || isEsmCjsRef) {
-                  const moduleType = type2.flags & 403701760 ? getTypeWithSyntheticDefaultImportType(type2, symbol, moduleSymbol, reference) : createDefaultPropertyWrapperForModule(symbol, symbol.parent);
+                  const moduleType = type2.flags & 403701760 ? getTypeWithSyntheticDefaultImportType(type2, symbol, moduleSymbol, reference2) : createDefaultPropertyWrapperForModule(symbol, symbol.parent);
                   return cloneTypeAsModuleType(symbol, moduleType, referenceParent);
                 }
               }
@@ -83119,25 +83119,25 @@ ${lanes.join("\n")}
             }
             function trySerializeAsTypeReference(t2, flags3) {
               let typeArgs;
-              let reference;
+              let reference2;
               if (t2.target && isSymbolAccessibleByFlags(t2.target.symbol, enclosingDeclaration, flags3)) {
                 typeArgs = map3(getTypeArguments(t2), (t22) => typeToTypeNodeHelper(t22, context));
-                reference = symbolToExpression(
+                reference2 = symbolToExpression(
                   t2.target.symbol,
                   context,
                   788968
                   /* Type */
                 );
               } else if (t2.symbol && isSymbolAccessibleByFlags(t2.symbol, enclosingDeclaration, flags3)) {
-                reference = symbolToExpression(
+                reference2 = symbolToExpression(
                   t2.symbol,
                   context,
                   788968
                   /* Type */
                 );
               }
-              if (reference) {
-                return factory.createExpressionWithTypeArguments(reference, typeArgs);
+              if (reference2) {
+                return factory.createExpressionWithTypeArguments(reference2, typeArgs);
               }
             }
             function serializeImplementedType(t2) {
@@ -83689,8 +83689,8 @@ ${lanes.join("\n")}
           );
         }
         function getFlowTypeOfDestructuring(node3, declaredType) {
-          const reference = getSyntheticElementAccess(node3);
-          return reference ? getFlowTypeOfReference(reference, declaredType) : declaredType;
+          const reference2 = getSyntheticElementAccess(node3);
+          return reference2 ? getFlowTypeOfReference(reference2, declaredType) : declaredType;
         }
         function getSyntheticElementAccess(node3) {
           const parentAccess = getParentElementAccess(node3);
@@ -84008,23 +84008,23 @@ ${lanes.join("\n")}
           const file4 = getSourceFileOfNode(symbol.declarations[0]);
           const accessName = unescapeLeadingUnderscores(symbol.escapedName);
           const areAllModuleExports = symbol.declarations.every((d) => isInJSFile(d) && isAccessExpression(d) && isModuleExportsAccessExpression(d.expression));
-          const reference = areAllModuleExports ? factory.createPropertyAccessExpression(factory.createPropertyAccessExpression(factory.createIdentifier("module"), factory.createIdentifier("exports")), accessName) : factory.createPropertyAccessExpression(factory.createIdentifier("exports"), accessName);
+          const reference2 = areAllModuleExports ? factory.createPropertyAccessExpression(factory.createPropertyAccessExpression(factory.createIdentifier("module"), factory.createIdentifier("exports")), accessName) : factory.createPropertyAccessExpression(factory.createIdentifier("exports"), accessName);
           if (areAllModuleExports) {
-            setParent(reference.expression.expression, reference.expression);
+            setParent(reference2.expression.expression, reference2.expression);
           }
-          setParent(reference.expression, reference);
-          setParent(reference, file4);
-          reference.flowNode = file4.endFlowNode;
-          return getFlowTypeOfReference(reference, autoType, undefinedType2);
+          setParent(reference2.expression, reference2);
+          setParent(reference2, file4);
+          reference2.flowNode = file4.endFlowNode;
+          return getFlowTypeOfReference(reference2, autoType, undefinedType2);
         }
         function getFlowTypeInStaticBlocks(symbol, staticBlocks) {
           const accessName = startsWith(symbol.escapedName, "__#") ? factory.createPrivateIdentifier(symbol.escapedName.split("@")[1]) : unescapeLeadingUnderscores(symbol.escapedName);
           for (const staticBlock of staticBlocks) {
-            const reference = factory.createPropertyAccessExpression(factory.createThis(), accessName);
-            setParent(reference.expression, reference);
-            setParent(reference, staticBlock);
-            reference.flowNode = staticBlock.returnFlowNode;
-            const flowType = getFlowTypeOfProperty(reference, symbol);
+            const reference2 = factory.createPropertyAccessExpression(factory.createThis(), accessName);
+            setParent(reference2.expression, reference2);
+            setParent(reference2, staticBlock);
+            reference2.flowNode = staticBlock.returnFlowNode;
+            const flowType = getFlowTypeOfProperty(reference2, symbol);
             if (noImplicitAny && (flowType === autoType || flowType === autoArrayType)) {
               error22(symbol.valueDeclaration, Diagnostics.Member_0_implicitly_has_an_1_type, symbolToString(symbol), typeToString(flowType));
             }
@@ -84036,19 +84036,19 @@ ${lanes.join("\n")}
         }
         function getFlowTypeInConstructor(symbol, constructor) {
           const accessName = startsWith(symbol.escapedName, "__#") ? factory.createPrivateIdentifier(symbol.escapedName.split("@")[1]) : unescapeLeadingUnderscores(symbol.escapedName);
-          const reference = factory.createPropertyAccessExpression(factory.createThis(), accessName);
-          setParent(reference.expression, reference);
-          setParent(reference, constructor);
-          reference.flowNode = constructor.returnFlowNode;
-          const flowType = getFlowTypeOfProperty(reference, symbol);
+          const reference2 = factory.createPropertyAccessExpression(factory.createThis(), accessName);
+          setParent(reference2.expression, reference2);
+          setParent(reference2, constructor);
+          reference2.flowNode = constructor.returnFlowNode;
+          const flowType = getFlowTypeOfProperty(reference2, symbol);
           if (noImplicitAny && (flowType === autoType || flowType === autoArrayType)) {
             error22(symbol.valueDeclaration, Diagnostics.Member_0_implicitly_has_an_1_type, symbolToString(symbol), typeToString(flowType));
           }
           return everyType(flowType, isNullableType) ? void 0 : convertAutoToAny(flowType);
         }
-        function getFlowTypeOfProperty(reference, prop) {
+        function getFlowTypeOfProperty(reference2, prop) {
           const initialType = (prop == null ? void 0 : prop.valueDeclaration) && (!isAutoTypedProperty(prop) || getEffectiveModifierFlags(prop.valueDeclaration) & 128) && getTypeOfPropertyInBaseClass(prop) || undefinedType2;
-          return getFlowTypeOfReference(reference, autoType, initialType);
+          return getFlowTypeOfReference(reference2, autoType, initialType);
         }
         function getWidenedTypeForAssignmentDeclaration(symbol, resolvedSymbol) {
           const container = getAssignedExpandoInitializer(symbol.valueDeclaration);
@@ -92202,25 +92202,25 @@ ${lanes.join("\n")}
             void 0
           );
         }
-        function checkTypeRelatedToAndOptionallyElaborate(source, target, relation2, errorNode, expr, headMessage, containingMessageChain, errorOutputContainer) {
-          if (isTypeRelatedTo(source, target, relation2)) return true;
-          if (!errorNode || !elaborateError(expr, source, target, relation2, headMessage, containingMessageChain, errorOutputContainer)) {
-            return checkTypeRelatedTo(source, target, relation2, errorNode, headMessage, containingMessageChain, errorOutputContainer);
+        function checkTypeRelatedToAndOptionallyElaborate(source, target, relation3, errorNode, expr, headMessage, containingMessageChain, errorOutputContainer) {
+          if (isTypeRelatedTo(source, target, relation3)) return true;
+          if (!errorNode || !elaborateError(expr, source, target, relation3, headMessage, containingMessageChain, errorOutputContainer)) {
+            return checkTypeRelatedTo(source, target, relation3, errorNode, headMessage, containingMessageChain, errorOutputContainer);
           }
           return false;
         }
         function isOrHasGenericConditional(type2) {
           return !!(type2.flags & 67108864 || type2.flags & 268435456 && some(type2.types, isOrHasGenericConditional));
         }
-        function elaborateError(node3, source, target, relation2, headMessage, containingMessageChain, errorOutputContainer) {
+        function elaborateError(node3, source, target, relation3, headMessage, containingMessageChain, errorOutputContainer) {
           if (!node3 || isOrHasGenericConditional(target)) return false;
           if (!checkTypeRelatedTo(
             source,
             target,
-            relation2,
+            relation3,
             /*errorNode*/
             void 0
-          ) && elaborateDidYouMeanToCallOrConstruct(node3, source, target, relation2, headMessage, containingMessageChain, errorOutputContainer)) {
+          ) && elaborateDidYouMeanToCallOrConstruct(node3, source, target, relation3, headMessage, containingMessageChain, errorOutputContainer)) {
             return true;
           }
           switch (node3.kind) {
@@ -92231,26 +92231,26 @@ ${lanes.join("\n")}
             // fallthrough
             case 295:
             case 218:
-              return elaborateError(node3.expression, source, target, relation2, headMessage, containingMessageChain, errorOutputContainer);
+              return elaborateError(node3.expression, source, target, relation3, headMessage, containingMessageChain, errorOutputContainer);
             case 227:
               switch (node3.operatorToken.kind) {
                 case 64:
                 case 28:
-                  return elaborateError(node3.right, source, target, relation2, headMessage, containingMessageChain, errorOutputContainer);
+                  return elaborateError(node3.right, source, target, relation3, headMessage, containingMessageChain, errorOutputContainer);
               }
               break;
             case 211:
-              return elaborateObjectLiteral(node3, source, target, relation2, containingMessageChain, errorOutputContainer);
+              return elaborateObjectLiteral(node3, source, target, relation3, containingMessageChain, errorOutputContainer);
             case 210:
-              return elaborateArrayLiteral(node3, source, target, relation2, containingMessageChain, errorOutputContainer);
+              return elaborateArrayLiteral(node3, source, target, relation3, containingMessageChain, errorOutputContainer);
             case 293:
-              return elaborateJsxComponents(node3, source, target, relation2, containingMessageChain, errorOutputContainer);
+              return elaborateJsxComponents(node3, source, target, relation3, containingMessageChain, errorOutputContainer);
             case 220:
-              return elaborateArrowFunction(node3, source, target, relation2, containingMessageChain, errorOutputContainer);
+              return elaborateArrowFunction(node3, source, target, relation3, containingMessageChain, errorOutputContainer);
           }
           return false;
         }
-        function elaborateDidYouMeanToCallOrConstruct(node3, source, target, relation2, headMessage, containingMessageChain, errorOutputContainer) {
+        function elaborateDidYouMeanToCallOrConstruct(node3, source, target, relation3, headMessage, containingMessageChain, errorOutputContainer) {
           const callSignatures = getSignaturesOfType(
             source,
             0
@@ -92267,7 +92267,7 @@ ${lanes.join("\n")}
               return !(returnType.flags & (1 | 262144)) && checkTypeRelatedTo(
                 returnType,
                 target,
-                relation2,
+                relation3,
                 /*errorNode*/
                 void 0
               );
@@ -92287,7 +92287,7 @@ ${lanes.join("\n")}
           }
           return false;
         }
-        function elaborateArrowFunction(node3, source, target, relation2, containingMessageChain, errorOutputContainer) {
+        function elaborateArrowFunction(node3, source, target, relation3, containingMessageChain, errorOutputContainer) {
           if (isBlock(node3.body)) {
             return false;
           }
@@ -92312,7 +92312,7 @@ ${lanes.join("\n")}
           if (!checkTypeRelatedTo(
             sourceReturn,
             targetReturn,
-            relation2,
+            relation3,
             /*errorNode*/
             void 0
           )) {
@@ -92320,7 +92320,7 @@ ${lanes.join("\n")}
               returnExpression,
               sourceReturn,
               targetReturn,
-              relation2,
+              relation3,
               /*headMessage*/
               void 0,
               containingMessageChain,
@@ -92333,7 +92333,7 @@ ${lanes.join("\n")}
             checkTypeRelatedTo(
               sourceReturn,
               targetReturn,
-              relation2,
+              relation3,
               returnExpression,
               /*headMessage*/
               void 0,
@@ -92353,7 +92353,7 @@ ${lanes.join("\n")}
               if ((getFunctionFlags(node3) & 2) === 0 && !getTypeOfPropertyOfType(sourceReturn, "then") && checkTypeRelatedTo(
                 createPromiseType(sourceReturn),
                 targetReturn,
-                relation2,
+                relation3,
                 /*errorNode*/
                 void 0
               )) {
@@ -92397,7 +92397,7 @@ ${lanes.join("\n")}
           popContextualType();
           return result;
         }
-        function elaborateElementwise(iterator, source, target, relation2, containingMessageChain, errorOutputContainer) {
+        function elaborateElementwise(iterator, source, target, relation3, containingMessageChain, errorOutputContainer) {
           let reportedError = false;
           for (const value of iterator) {
             const { errorNode: prop, innerExpression: next, nameType, errorMessage } = value;
@@ -92413,7 +92413,7 @@ ${lanes.join("\n")}
             if (!checkTypeRelatedTo(
               sourcePropType,
               targetPropType,
-              relation2,
+              relation3,
               /*errorNode*/
               void 0
             )) {
@@ -92421,7 +92421,7 @@ ${lanes.join("\n")}
                 next,
                 sourcePropType,
                 targetPropType,
-                relation2,
+                relation3,
                 /*headMessage*/
                 void 0,
                 containingMessageChain,
@@ -92440,9 +92440,9 @@ ${lanes.join("\n")}
                   const sourceIsOptional = !!(propName && (getPropertyOfType(source, propName) || unknownSymbol).flags & 16777216);
                   targetPropType = removeMissingType(targetPropType, targetIsOptional);
                   sourcePropType = removeMissingType(sourcePropType, targetIsOptional && sourceIsOptional);
-                  const result = checkTypeRelatedTo(specificSource, targetPropType, relation2, prop, errorMessage, containingMessageChain, resultObj);
+                  const result = checkTypeRelatedTo(specificSource, targetPropType, relation3, prop, errorMessage, containingMessageChain, resultObj);
                   if (result && specificSource !== sourcePropType) {
-                    checkTypeRelatedTo(sourcePropType, targetPropType, relation2, prop, errorMessage, containingMessageChain, resultObj);
+                    checkTypeRelatedTo(sourcePropType, targetPropType, relation3, prop, errorMessage, containingMessageChain, resultObj);
                   }
                 }
                 if (resultObj.errors) {
@@ -92477,7 +92477,7 @@ ${lanes.join("\n")}
           }
           return reportedError;
         }
-        function elaborateIterableOrArrayLikeTargetElementwise(iterator, source, target, relation2, containingMessageChain, errorOutputContainer) {
+        function elaborateIterableOrArrayLikeTargetElementwise(iterator, source, target, relation3, containingMessageChain, errorOutputContainer) {
           const tupleOrArrayLikeTargetParts = filterType(target, isArrayOrTupleLikeType);
           const nonTupleOrArrayLikeTargetParts = filterType(target, (t2) => !isArrayOrTupleLikeType(t2));
           const iterationType = nonTupleOrArrayLikeTargetParts !== neverType2 ? getIterationTypeOfIterable(
@@ -92506,7 +92506,7 @@ ${lanes.join("\n")}
             if (!checkTypeRelatedTo(
               sourcePropType,
               targetPropType,
-              relation2,
+              relation3,
               /*errorNode*/
               void 0
             )) {
@@ -92514,7 +92514,7 @@ ${lanes.join("\n")}
                 next,
                 sourcePropType,
                 targetPropType,
-                relation2,
+                relation3,
                 /*headMessage*/
                 void 0,
                 containingMessageChain,
@@ -92533,9 +92533,9 @@ ${lanes.join("\n")}
                   const sourceIsOptional = !!(propName && (getPropertyOfType(source, propName) || unknownSymbol).flags & 16777216);
                   targetPropType = removeMissingType(targetPropType, targetIsOptional);
                   sourcePropType = removeMissingType(sourcePropType, targetIsOptional && sourceIsOptional);
-                  const result = checkTypeRelatedTo(specificSource, targetPropType, relation2, prop, errorMessage, containingMessageChain, resultObj);
+                  const result = checkTypeRelatedTo(specificSource, targetPropType, relation3, prop, errorMessage, containingMessageChain, resultObj);
                   if (result && specificSource !== sourcePropType) {
-                    checkTypeRelatedTo(sourcePropType, targetPropType, relation2, prop, errorMessage, containingMessageChain, resultObj);
+                    checkTypeRelatedTo(sourcePropType, targetPropType, relation3, prop, errorMessage, containingMessageChain, resultObj);
                   }
                 }
               }
@@ -92581,8 +92581,8 @@ ${lanes.join("\n")}
               return Debug.assertNever(child, "Found invalid jsx child");
           }
         }
-        function elaborateJsxComponents(node3, source, target, relation2, containingMessageChain, errorOutputContainer) {
-          let result = elaborateElementwise(generateJsxAttributes(node3), source, target, relation2, containingMessageChain, errorOutputContainer);
+        function elaborateJsxComponents(node3, source, target, relation3, containingMessageChain, errorOutputContainer) {
+          let result = elaborateElementwise(generateJsxAttributes(node3), source, target, relation3, containingMessageChain, errorOutputContainer);
           let invalidTextDiagnostic;
           if (isJsxOpeningElement(node3.parent) && isJsxElement4(node3.parent.parent)) {
             const containingElement = node3.parent.parent;
@@ -92617,8 +92617,8 @@ ${lanes.join("\n")}
                   /* Normal */
                 ));
                 const children3 = generateJsxChildren(containingElement, getInvalidTextualChildDiagnostic);
-                result = elaborateIterableOrArrayLikeTargetElementwise(children3, realSource, arrayLikeTargetParts, relation2, containingMessageChain, errorOutputContainer) || result;
-              } else if (!isTypeRelatedTo(getIndexedAccessType(source, childrenNameType), childrenTargetType, relation2)) {
+                result = elaborateIterableOrArrayLikeTargetElementwise(children3, realSource, arrayLikeTargetParts, relation3, containingMessageChain, errorOutputContainer) || result;
+              } else if (!isTypeRelatedTo(getIndexedAccessType(source, childrenNameType), childrenTargetType, relation3)) {
                 result = true;
                 const diag2 = error22(
                   containingElement.openingElement.tagName,
@@ -92641,12 +92641,12 @@ ${lanes.join("\n")}
                     })(),
                     source,
                     target,
-                    relation2,
+                    relation3,
                     containingMessageChain,
                     errorOutputContainer
                   ) || result;
                 }
-              } else if (!isTypeRelatedTo(getIndexedAccessType(source, childrenNameType), childrenTargetType, relation2)) {
+              } else if (!isTypeRelatedTo(getIndexedAccessType(source, childrenNameType), childrenTargetType, relation3)) {
                 result = true;
                 const diag2 = error22(
                   containingElement.openingElement.tagName,
@@ -92685,10 +92685,10 @@ ${lanes.join("\n")}
             yield { errorNode: checkNode, innerExpression: checkNode, nameType };
           }
         }
-        function elaborateArrayLiteral(node3, source, target, relation2, containingMessageChain, errorOutputContainer) {
+        function elaborateArrayLiteral(node3, source, target, relation3, containingMessageChain, errorOutputContainer) {
           if (target.flags & (12713980 | 262144)) return false;
           if (isTupleLikeType(source)) {
-            return elaborateElementwise(generateLimitedTupleElements(node3, target), source, target, relation2, containingMessageChain, errorOutputContainer);
+            return elaborateElementwise(generateLimitedTupleElements(node3, target), source, target, relation3, containingMessageChain, errorOutputContainer);
           }
           pushContextualType(
             node3,
@@ -92704,7 +92704,7 @@ ${lanes.join("\n")}
           );
           popContextualType();
           if (isTupleLikeType(tupleizedType)) {
-            return elaborateElementwise(generateLimitedTupleElements(node3, target), tupleizedType, target, relation2, containingMessageChain, errorOutputContainer);
+            return elaborateElementwise(generateLimitedTupleElements(node3, target), tupleizedType, target, relation3, containingMessageChain, errorOutputContainer);
           }
           return false;
         }
@@ -92735,9 +92735,9 @@ ${lanes.join("\n")}
             }
           }
         }
-        function elaborateObjectLiteral(node3, source, target, relation2, containingMessageChain, errorOutputContainer) {
+        function elaborateObjectLiteral(node3, source, target, relation3, containingMessageChain, errorOutputContainer) {
           if (target.flags & (12713980 | 262144)) return false;
-          return elaborateElementwise(generateObjectLiteralElements(node3), source, target, relation2, containingMessageChain, errorOutputContainer);
+          return elaborateElementwise(generateObjectLiteralElements(node3), source, target, relation3, containingMessageChain, errorOutputContainer);
         }
         function checkTypeComparableTo(source, target, errorNode, headMessage, containingMessageChain) {
           return checkTypeRelatedTo(source, target, comparableRelation, errorNode, headMessage, containingMessageChain);
@@ -93045,11 +93045,11 @@ ${lanes.join("\n")}
           );
           return true;
         }
-        function isSimpleTypeRelatedTo(source, target, relation2, errorReporter) {
+        function isSimpleTypeRelatedTo(source, target, relation3, errorReporter) {
           const s = source.flags;
           const t2 = target.flags;
           if (t2 & 1 || s & 262144 || source === wildcardType) return true;
-          if (t2 & 2 && !(relation2 === strictSubtypeRelation && s & 1)) return true;
+          if (t2 & 2 && !(relation3 === strictSubtypeRelation && s & 1)) return true;
           if (t2 & 262144) return false;
           if (s & 12583968 && t2 & 32) return true;
           if (s & 1024 && s & 32768 && t2 & 1024 && !(t2 & 32768) && source.value === target.value) return true;
@@ -93065,8 +93065,8 @@ ${lanes.join("\n")}
           }
           if (s & 4 && (!strictNullChecks && !(t2 & 402653184) || t2 & (4 | 16))) return true;
           if (s & 8 && (!strictNullChecks && !(t2 & 402653184) || t2 & 8)) return true;
-          if (s & 1048576 && t2 & 131072 && !(relation2 === strictSubtypeRelation && isEmptyAnonymousObjectType(source) && !(getObjectFlags(source) & 8192))) return true;
-          if (relation2 === assignableRelation || relation2 === comparableRelation) {
+          if (s & 1048576 && t2 & 131072 && !(relation3 === strictSubtypeRelation && isEmptyAnonymousObjectType(source) && !(getObjectFlags(source) & 8192))) return true;
+          if (relation3 === assignableRelation || relation3 === comparableRelation) {
             if (s & 1) return true;
             if (s & 64 && (t2 & 65536 || t2 & 2048 && t2 & 32768)) return true;
             if (s & 2048 && !(s & 32768) && (t2 & 65536 || t2 & 2048 && t2 & 32768 && source.value === target.value)) return true;
@@ -93074,7 +93074,7 @@ ${lanes.join("\n")}
           }
           return false;
         }
-        function isTypeRelatedTo(source, target, relation2) {
+        function isTypeRelatedTo(source, target, relation3) {
           if (isFreshLiteralType(source)) {
             source = source.regularType;
           }
@@ -93084,8 +93084,8 @@ ${lanes.join("\n")}
           if (source === target) {
             return true;
           }
-          if (relation2 !== identityRelation) {
-            if (relation2 === comparableRelation && !(target.flags & 262144) && isSimpleTypeRelatedTo(target, source, relation2) || isSimpleTypeRelatedTo(source, target, relation2)) {
+          if (relation3 !== identityRelation) {
+            if (relation3 === comparableRelation && !(target.flags & 262144) && isSimpleTypeRelatedTo(target, source, relation3) || isSimpleTypeRelatedTo(source, target, relation3)) {
               return true;
             }
           } else if (!((source.flags | target.flags) & (402653184 | 33554432 | 67108864 | 16777216))) {
@@ -93093,11 +93093,11 @@ ${lanes.join("\n")}
             if (source.flags & 394239) return true;
           }
           if (source.flags & 1048576 && target.flags & 1048576) {
-            const related = relation2.get(getRelationKey(
+            const related = relation3.get(getRelationKey(
               source,
               target,
               0,
-              relation2,
+              relation3,
               /*ignoreConstraints*/
               false
             ));
@@ -93109,7 +93109,7 @@ ${lanes.join("\n")}
             return checkTypeRelatedTo(
               source,
               target,
-              relation2,
+              relation3,
               /*errorNode*/
               void 0
             );
@@ -93154,7 +93154,7 @@ ${lanes.join("\n")}
           const normalizedElements = sameMap(elements, (t2) => t2.flags & 102760448 ? getSimplifiedType(t2, writing) : t2);
           return elements !== normalizedElements ? createNormalizedTupleType(type2.target, normalizedElements) : type2;
         }
-        function checkTypeRelatedTo(source, target, relation2, errorNode, headMessage, containingMessageChain, errorOutputContainer) {
+        function checkTypeRelatedTo(source, target, relation3, errorNode, headMessage, containingMessageChain, errorOutputContainer) {
           var _a3;
           let errorInfo;
           let relatedInfo;
@@ -93171,8 +93171,8 @@ ${lanes.join("\n")}
           let skipParentCounter = 0;
           let lastSkippedInfo;
           let incompatibleStack;
-          let relationCount = 16e6 - relation2.size >> 3;
-          Debug.assert(relation2 !== identityRelation || !errorNode, "no error reporting in identity checking");
+          let relationCount = 16e6 - relation3.size >> 3;
+          Debug.assert(relation3 !== identityRelation || !errorNode, "no error reporting in identity checking");
           const result = isRelatedTo(
             source,
             target,
@@ -93190,11 +93190,11 @@ ${lanes.join("\n")}
               target,
               /*intersectionState*/
               0,
-              relation2,
+              relation3,
               /*ignoreConstraints*/
               false
             );
-            relation2.set(id3, 2 | (relationCount <= 0 ? 32 : 64));
+            relation3.set(id3, 2 | (relationCount <= 0 ? 32 : 64));
             (_a3 = tracing) == null ? void 0 : _a3.instant(tracing.Phase.CheckTypes, "checkTypeRelatedTo_DepthLimit", { sourceId: source.id, targetId: target.id, depth: sourceDepth, targetDepth });
             const message = relationCount <= 0 ? Diagnostics.Excessive_complexity_comparing_types_0_and_1 : Diagnostics.Excessive_stack_depth_comparing_types_0_and_1;
             const diag2 = error22(errorNode || currentNode, message, typeToString(source), typeToString(target));
@@ -93216,7 +93216,7 @@ ${lanes.join("\n")}
                 const helpfulRetry = checkTypeRelatedTo(
                   getTypeOfSymbol(links.target),
                   target,
-                  relation2,
+                  relation3,
                   /*errorNode*/
                   void 0
                 );
@@ -93407,7 +93407,7 @@ ${lanes.join("\n")}
               }
             }
             if (!message) {
-              if (relation2 === comparableRelation) {
+              if (relation3 === comparableRelation) {
                 message = Diagnostics.Type_0_is_not_comparable_to_type_1;
               } else if (sourceType === targetType) {
                 message = Diagnostics.Type_0_is_not_assignable_to_type_1_Two_different_types_with_this_name_exist_but_they_are_unrelated;
@@ -93462,7 +93462,7 @@ ${lanes.join("\n")}
           function isRelatedTo(originalSource, originalTarget, recursionFlags = 3, reportErrors2 = false, headMessage2, intersectionState = 0) {
             if (originalSource === originalTarget) return -1;
             if (originalSource.flags & 1048576 && originalTarget.flags & 12713980) {
-              if (relation2 === comparableRelation && !(originalTarget.flags & 262144) && isSimpleTypeRelatedTo(originalTarget, originalSource, relation2) || isSimpleTypeRelatedTo(originalSource, originalTarget, relation2, reportErrors2 ? reportError : void 0)) {
+              if (relation3 === comparableRelation && !(originalTarget.flags & 262144) && isSimpleTypeRelatedTo(originalTarget, originalSource, relation3) || isSimpleTypeRelatedTo(originalSource, originalTarget, relation3, reportErrors2 ? reportError : void 0)) {
                 return -1;
               }
               if (reportErrors2) {
@@ -93481,7 +93481,7 @@ ${lanes.join("\n")}
               true
             );
             if (source2 === target2) return -1;
-            if (relation2 === identityRelation) {
+            if (relation3 === identityRelation) {
               if (source2.flags !== target2.flags) return 0;
               if (source2.flags & 394239) return -1;
               traceUnionsOrIntersectionsTooLarge(source2, target2);
@@ -93509,7 +93509,7 @@ ${lanes.join("\n")}
                 if (source2 === target2) return -1;
               }
             }
-            if (relation2 === comparableRelation && !(target2.flags & 262144) && isSimpleTypeRelatedTo(target2, source2, relation2) || isSimpleTypeRelatedTo(source2, target2, relation2, reportErrors2 ? reportError : void 0)) return -1;
+            if (relation3 === comparableRelation && !(target2.flags & 262144) && isSimpleTypeRelatedTo(target2, source2, relation3) || isSimpleTypeRelatedTo(source2, target2, relation3, reportErrors2 ? reportError : void 0)) return -1;
             if (source2.flags & 536346624 || target2.flags & 536346624) {
               const isPerformingExcessPropertyChecks = !(intersectionState & 2) && (isObjectLiteralType2(source2) && getObjectFlags(source2) & 8192);
               if (isPerformingExcessPropertyChecks) {
@@ -93520,7 +93520,7 @@ ${lanes.join("\n")}
                   return 0;
                 }
               }
-              const isPerformingCommonPropertyChecks = (relation2 !== comparableRelation || isUnitType(source2)) && !(intersectionState & 2) && source2.flags & (12713980 | 1048576 | 268435456) && source2 !== globalObjectType && target2.flags & (1048576 | 268435456) && isWeakType(target2) && (getPropertiesOfType(source2).length > 0 || typeHasCallOrConstructSignatures(source2));
+              const isPerformingCommonPropertyChecks = (relation3 !== comparableRelation || isUnitType(source2)) && !(intersectionState & 2) && source2.flags & (12713980 | 1048576 | 268435456) && source2 !== globalObjectType && target2.flags & (1048576 | 268435456) && isWeakType(target2) && (getPropertiesOfType(source2).length > 0 || typeHasCallOrConstructSignatures(source2));
               const isComparingJsxAttributes = !!(getObjectFlags(source2) & 2048);
               if (isPerformingCommonPropertyChecks && !hasCommonProperties(source2, target2, isComparingJsxAttributes)) {
                 if (reportErrors2) {
@@ -93673,7 +93673,7 @@ ${lanes.join("\n")}
               return false;
             }
             const isComparingJsxAttributes = !!(getObjectFlags(source2) & 2048);
-            if ((relation2 === assignableRelation || relation2 === comparableRelation) && (isTypeSubsetOf(globalObjectType, target2) || !isComparingJsxAttributes && isEmptyObjectType(target2))) {
+            if ((relation3 === assignableRelation || relation3 === comparableRelation) && (isTypeSubsetOf(globalObjectType, target2) || !isComparingJsxAttributes && isEmptyObjectType(target2))) {
               return false;
             }
             let reducedTarget = target2;
@@ -93746,7 +93746,7 @@ ${lanes.join("\n")}
                   return -1;
                 }
               }
-              return relation2 === comparableRelation ? someTypeRelatedToType(source2, target2, reportErrors2 && !(source2.flags & 12713980), intersectionState) : eachTypeRelatedToType(source2, target2, reportErrors2 && !(source2.flags & 12713980), intersectionState);
+              return relation3 === comparableRelation ? someTypeRelatedToType(source2, target2, reportErrors2 && !(source2.flags & 12713980), intersectionState) : eachTypeRelatedToType(source2, target2, reportErrors2 && !(source2.flags & 12713980), intersectionState);
             }
             if (target2.flags & 134217728) {
               return typeRelatedToSomeType(getRegularTypeOfObjectLiteral(source2), target2, reportErrors2 && !(source2.flags & 12713980) && !(target2.flags & 12713980), intersectionState);
@@ -93760,7 +93760,7 @@ ${lanes.join("\n")}
                 /* Target */
               );
             }
-            if (relation2 === comparableRelation && target2.flags & 12713980) {
+            if (relation3 === comparableRelation && target2.flags & 12713980) {
               const constraints2 = sameMap(source2.types, (t2) => t2.flags & 132644864 ? getBaseConstraintOfType(t2) || unknownType2 : t2);
               if (constraints2 !== source2.types) {
                 source2 = getIntersectionType(constraints2);
@@ -93818,7 +93818,7 @@ ${lanes.join("\n")}
               if (containsType(targetTypes, source2)) {
                 return -1;
               }
-              if (relation2 !== comparableRelation && getObjectFlags(target2) & 32768 && !(source2.flags & 32768) && (source2.flags & (1024 | 8192 | 4096) || (relation2 === subtypeRelation || relation2 === strictSubtypeRelation) && source2.flags & 2048)) {
+              if (relation3 !== comparableRelation && getObjectFlags(target2) & 32768 && !(source2.flags & 32768) && (source2.flags & (1024 | 8192 | 4096) || (relation3 === subtypeRelation || relation3 === strictSubtypeRelation) && source2.flags & 2048)) {
                 const alternateForm = source2 === source2.regularType ? source2.freshType : source2.regularType;
                 const primitive = source2.flags & 1024 ? stringType2 : source2.flags & 2048 ? numberType2 : source2.flags & 4096 ? bigintType : void 0;
                 return primitive && containsType(targetTypes, primitive) || alternateForm && containsType(targetTypes, alternateForm) ? -1 : 0;
@@ -93963,7 +93963,7 @@ ${lanes.join("\n")}
             return result2;
           }
           function typeArgumentsRelatedTo(sources = emptyArray, targets3 = emptyArray, variances = emptyArray, reportErrors2, intersectionState) {
-            if (sources.length !== targets3.length && relation2 === identityRelation) {
+            if (sources.length !== targets3.length && relation3 === identityRelation) {
               return 0;
             }
             const length22 = sources.length <= targets3.length ? sources.length : targets3.length;
@@ -93976,7 +93976,7 @@ ${lanes.join("\n")}
                 const t2 = targets3[i];
                 let related = -1;
                 if (varianceFlags & 8) {
-                  related = relation2 === identityRelation ? isRelatedTo(
+                  related = relation3 === identityRelation ? isRelatedTo(
                     s,
                     t2,
                     3,
@@ -94066,11 +94066,11 @@ ${lanes.join("\n")}
               source2,
               target2,
               intersectionState,
-              relation2,
+              relation3,
               /*ignoreConstraints*/
               false
             );
-            const entry4 = relation2.get(id3);
+            const entry4 = relation3.get(id3);
             if (entry4 !== void 0) {
               if (reportErrors2 && entry4 & 2 && !(entry4 & 96)) {
               } else {
@@ -94108,7 +94108,7 @@ ${lanes.join("\n")}
                 source2,
                 target2,
                 intersectionState,
-                relation2,
+                relation3,
                 /*ignoreConstraints*/
                 true
               ) : void 0;
@@ -94185,7 +94185,7 @@ ${lanes.join("\n")}
                 }
               }
             } else {
-              relation2.set(id3, 2 | propagatingVarianceFlags);
+              relation3.set(id3, 2 | propagatingVarianceFlags);
               relationCount--;
               resetMaybeStack(
                 /*markAllAsSucceeded*/
@@ -94197,7 +94197,7 @@ ${lanes.join("\n")}
               for (let i = maybeStart; i < maybeCount; i++) {
                 maybeKeysSet.delete(maybeKeys[i]);
                 if (markAllAsSucceeded) {
-                  relation2.set(maybeKeys[i], 1 | propagatingVarianceFlags);
+                  relation3.set(maybeKeys[i], 1 | propagatingVarianceFlags);
                   relationCount--;
                 }
               }
@@ -94207,7 +94207,7 @@ ${lanes.join("\n")}
           function structuredTypeRelatedTo(source2, target2, reportErrors2, intersectionState) {
             const saveErrorInfo = captureErrorCalculationState();
             let result2 = structuredTypeRelatedToWorker(source2, target2, reportErrors2, intersectionState, saveErrorInfo);
-            if (relation2 !== identityRelation) {
+            if (relation3 !== identityRelation) {
               if (!result2 && (source2.flags & 268435456 || source2.flags & 524288 && target2.flags & 134217728)) {
                 const constraint2 = getEffectiveConstraintOfIntersection(source2.flags & 268435456 ? source2.types : [source2], !!(target2.flags & 134217728));
                 if (constraint2 && everyType(constraint2, (c) => c !== source2)) {
@@ -94282,7 +94282,7 @@ ${lanes.join("\n")}
             let varianceCheckFailed = false;
             let sourceFlags = source2.flags;
             const targetFlags = target2.flags;
-            if (relation2 === identityRelation) {
+            if (relation3 === identityRelation) {
               if (sourceFlags & 402653184) {
                 let result3 = eachTypeRelatedToSomeType(source2, target2);
                 if (result3) {
@@ -94457,7 +94457,7 @@ ${lanes.join("\n")}
                   }
                 }
               }
-              if (relation2 === comparableRelation && sourceFlags & 524288) {
+              if (relation3 === comparableRelation && sourceFlags & 524288) {
                 let constraint2 = getConstraintOfTypeParameter(source2);
                 if (constraint2) {
                   while (constraint2 && someType(constraint2, (c) => !!(c.flags & 524288))) {
@@ -94529,7 +94529,7 @@ ${lanes.join("\n")}
                   originalErrorInfo = errorInfo;
                 }
               }
-              if (relation2 === assignableRelation || relation2 === comparableRelation) {
+              if (relation3 === assignableRelation || relation3 === comparableRelation) {
                 const objectType2 = target2.objectType;
                 const indexType = target2.indexType;
                 const baseObjectType = getBaseConstraintOfType(objectType2) || objectType2;
@@ -94561,7 +94561,7 @@ ${lanes.join("\n")}
               if (reportErrors2) {
                 originalErrorInfo = void 0;
               }
-            } else if (isGenericMappedType(target2) && relation2 !== identityRelation) {
+            } else if (isGenericMappedType(target2) && relation3 !== identityRelation) {
               const keysRemapped = !!target2.declaration.nameType;
               const templateType = getTemplateTypeFromMappedType(target2);
               const modifiers = getMappedTypeModifiers(target2);
@@ -94642,7 +94642,7 @@ ${lanes.join("\n")}
               }
             } else if (targetFlags & 4194304) {
               if (sourceFlags & 4194304) {
-                if (relation2 === comparableRelation) {
+                if (relation3 === comparableRelation) {
                   return templateLiteralTypesDefinitelyUnrelated(source2, target2) ? 0 : -1;
                 }
                 instantiateType(source2, reportUnreliableMapper);
@@ -94784,7 +94784,7 @@ ${lanes.join("\n")}
                 }
               }
             } else {
-              if (relation2 !== subtypeRelation && relation2 !== strictSubtypeRelation && isPartialMappedType(target2) && isEmptyObjectType(source2)) {
+              if (relation3 !== subtypeRelation && relation3 !== strictSubtypeRelation && isPartialMappedType(target2) && isEmptyObjectType(source2)) {
                 return -1;
               }
               if (isGenericMappedType(target2)) {
@@ -94796,7 +94796,7 @@ ${lanes.join("\n")}
                 return 0;
               }
               const sourceIsPrimitive = !!(sourceFlags & 12713980);
-              if (relation2 !== identityRelation) {
+              if (relation3 !== identityRelation) {
                 source2 = getApparentType(source2);
                 sourceFlags = source2.flags;
               } else if (isGenericMappedType(source2)) {
@@ -94815,7 +94815,7 @@ ${lanes.join("\n")}
                   return varianceResult;
                 }
               } else if (isReadonlyArrayType(target2) ? everyType(source2, isArrayOrTupleType) : isArrayType(target2) && everyType(source2, (t2) => isTupleType(t2) && !t2.target.readonly)) {
-                if (relation2 !== identityRelation) {
+                if (relation3 !== identityRelation) {
                   return isRelatedTo(getIndexTypeOfType(source2, numberType2) || anyType2, getIndexTypeOfType(target2, numberType2) || anyType2, 3, reportErrors2);
                 } else {
                   return 0;
@@ -94825,7 +94825,7 @@ ${lanes.join("\n")}
                 if (constraint2 !== source2) {
                   return isRelatedTo(constraint2, target2, 1, reportErrors2);
                 }
-              } else if ((relation2 === subtypeRelation || relation2 === strictSubtypeRelation) && isEmptyObjectType(target2) && getObjectFlags(target2) & 8192 && !isEmptyObjectType(source2)) {
+              } else if ((relation3 === subtypeRelation || relation3 === strictSubtypeRelation) && isEmptyObjectType(target2) && getObjectFlags(target2) & 8192 && !isEmptyObjectType(source2)) {
                 return 0;
               }
               if (sourceFlags & (1048576 | 268435456) && targetFlags & 1048576) {
@@ -94899,7 +94899,7 @@ ${lanes.join("\n")}
             }
           }
           function mappedTypeRelatedTo(source2, target2, reportErrors2) {
-            const modifiersRelated = relation2 === comparableRelation || (relation2 === identityRelation ? getMappedTypeModifiers(source2) === getMappedTypeModifiers(target2) : getCombinedMappedTypeOptionality(source2) <= getCombinedMappedTypeOptionality(target2));
+            const modifiersRelated = relation3 === comparableRelation || (relation3 === identityRelation ? getMappedTypeModifiers(source2) === getMappedTypeModifiers(target2) : getCombinedMappedTypeOptionality(source2) <= getCombinedMappedTypeOptionality(target2));
             if (modifiersRelated) {
               let result2;
               const targetConstraint = getConstraintTypeFromMappedType(target2);
@@ -94915,8 +94915,8 @@ ${lanes.join("\n")}
           }
           function typeRelatedToDiscriminatedType(source2, target2) {
             var _a22;
-            const sourceProperties = getPropertiesOfType(source2);
-            const sourcePropertiesFiltered = findDiscriminantProperties(sourceProperties, target2);
+            const sourceProperties2 = getPropertiesOfType(source2);
+            const sourcePropertiesFiltered = findDiscriminantProperties(sourceProperties2, target2);
             if (!sourcePropertiesFiltered) return 0;
             let numCombinations = 1;
             for (const sourceProperty of sourcePropertiesFiltered) {
@@ -94955,7 +94955,7 @@ ${lanes.join("\n")}
                       false,
                       0,
                       /*skipOptional*/
-                      strictNullChecks || relation2 === comparableRelation
+                      strictNullChecks || relation3 === comparableRelation
                     );
                     if (!related) {
                       continue outer;
@@ -95043,7 +95043,7 @@ ${lanes.join("\n")}
               false,
               targetIsOptional
             );
-            if (effectiveTarget.flags & (relation2 === strictSubtypeRelation ? 1 : 3)) {
+            if (effectiveTarget.flags & (relation3 === strictSubtypeRelation ? 1 : 3)) {
               return -1;
             }
             const effectiveSource = getTypeOfSourceProperty(sourceProp);
@@ -95084,7 +95084,7 @@ ${lanes.join("\n")}
               }
               return 0;
             }
-            if (relation2 === strictSubtypeRelation && isReadonlySymbol(sourceProp) && !isReadonlySymbol(targetProp)) {
+            if (relation3 === strictSubtypeRelation && isReadonlySymbol(sourceProp) && !isReadonlySymbol(targetProp)) {
               return 0;
             }
             const related = isPropertySymbolTypeRelated(sourceProp, targetProp, getTypeOfSourceProperty, reportErrors2, intersectionState);
@@ -95162,7 +95162,7 @@ ${lanes.join("\n")}
             }
           }
           function propertiesRelatedTo(source2, target2, reportErrors2, excludedProperties, optionalsOnly, intersectionState) {
-            if (relation2 === identityRelation) {
+            if (relation3 === identityRelation) {
               return propertiesIdenticalTo(source2, target2, excludedProperties);
             }
             let result2 = -1;
@@ -95273,7 +95273,7 @@ ${lanes.join("\n")}
                 return 0;
               }
             }
-            const requireOptionalProperties = (relation2 === subtypeRelation || relation2 === strictSubtypeRelation) && !isObjectLiteralType2(source2) && !isEmptyArrayLiteralType(source2) && !isTupleType(source2);
+            const requireOptionalProperties = (relation3 === subtypeRelation || relation3 === strictSubtypeRelation) && !isObjectLiteralType2(source2) && !isEmptyArrayLiteralType(source2) && !isTupleType(source2);
             const unmatchedProperty = getUnmatchedProperty(
               source2,
               target2,
@@ -95304,7 +95304,7 @@ ${lanes.join("\n")}
               if (!(targetProp.flags & 4194304) && (!numericNamesOnly || isNumericLiteralName(name8) || name8 === "length") && (!optionalsOnly || targetProp.flags & 16777216)) {
                 const sourceProp = getPropertyOfType(source2, name8);
                 if (sourceProp && sourceProp !== targetProp) {
-                  const related = propertyRelatedTo(source2, target2, sourceProp, targetProp, getNonMissingTypeOfSymbol, reportErrors2, intersectionState, relation2 === comparableRelation);
+                  const related = propertyRelatedTo(source2, target2, sourceProp, targetProp, getNonMissingTypeOfSymbol, reportErrors2, intersectionState, relation3 === comparableRelation);
                   if (!related) {
                     return 0;
                   }
@@ -95318,13 +95318,13 @@ ${lanes.join("\n")}
             if (!(source2.flags & 1048576 && target2.flags & 1048576)) {
               return 0;
             }
-            const sourceProperties = excludeProperties(getPropertiesOfObjectType(source2), excludedProperties);
+            const sourceProperties2 = excludeProperties(getPropertiesOfObjectType(source2), excludedProperties);
             const targetProperties = excludeProperties(getPropertiesOfObjectType(target2), excludedProperties);
-            if (sourceProperties.length !== targetProperties.length) {
+            if (sourceProperties2.length !== targetProperties.length) {
               return 0;
             }
             let result2 = -1;
-            for (const sourceProp of sourceProperties) {
+            for (const sourceProp of sourceProperties2) {
               const targetProp = getPropertyOfObjectType(target2, sourceProp.escapedName);
               if (!targetProp) {
                 return 0;
@@ -95339,7 +95339,7 @@ ${lanes.join("\n")}
           }
           function signaturesRelatedTo(source2, target2, kind2, reportErrors2, intersectionState) {
             var _a22, _b2;
-            if (relation2 === identityRelation) {
+            if (relation3 === identityRelation) {
               return signaturesIdenticalTo(source2, target2, kind2);
             }
             if (source2 === anyFunctionType) {
@@ -95393,7 +95393,7 @@ ${lanes.join("\n")}
                 result2 &= related;
               }
             } else if (sourceSignatures.length === 1 && targetSignatures.length === 1) {
-              const eraseGenerics = relation2 === comparableRelation;
+              const eraseGenerics = relation3 === comparableRelation;
               const sourceSignature = first(sourceSignatures);
               const targetSignature = first(targetSignatures);
               result2 = signatureRelatedTo(sourceSignature, targetSignature, eraseGenerics, reportErrors2, intersectionState, incompatibleReporter(sourceSignature, targetSignature));
@@ -95487,7 +95487,7 @@ ${lanes.join("\n")}
             return (source2, target2) => reportIncompatibleError(Diagnostics.Construct_signature_return_types_0_and_1_are_incompatible, typeToString(source2), typeToString(target2));
           }
           function signatureRelatedTo(source2, target2, erase, reportErrors2, intersectionState, incompatibleReporter) {
-            const checkMode = relation2 === subtypeRelation ? 16 : relation2 === strictSubtypeRelation ? 16 | 8 : 0;
+            const checkMode = relation3 === subtypeRelation ? 16 : relation3 === strictSubtypeRelation ? 16 | 8 : 0;
             return compareSignaturesRelated(erase ? getErasedSignature(source2) : source2, erase ? getErasedSignature(target2) : target2, checkMode, reportErrors2, reportError, incompatibleReporter, isRelatedToWorker2, reportUnreliableMapper);
             function isRelatedToWorker2(source3, target3, reportErrors3) {
               return isRelatedTo(
@@ -95595,14 +95595,14 @@ ${lanes.join("\n")}
             return related;
           }
           function indexSignaturesRelatedTo(source2, target2, sourceIsPrimitive, reportErrors2, intersectionState) {
-            if (relation2 === identityRelation) {
+            if (relation3 === identityRelation) {
               return indexSignaturesIdenticalTo(source2, target2);
             }
             const indexInfos = getIndexInfosOfType(target2);
             const targetHasStringIndex = some(indexInfos, (info) => info.keyType === stringType2);
             let result2 = -1;
             for (const targetInfo of indexInfos) {
-              const related = relation2 !== strictSubtypeRelation && !sourceIsPrimitive && targetHasStringIndex && targetInfo.type.flags & 1 ? -1 : isGenericMappedType(source2) && targetHasStringIndex ? isRelatedTo(getTemplateTypeFromMappedType(source2), targetInfo.type, 3, reportErrors2) : typeRelatedToIndexInfo(source2, targetInfo, reportErrors2, intersectionState);
+              const related = relation3 !== strictSubtypeRelation && !sourceIsPrimitive && targetHasStringIndex && targetInfo.type.flags & 1 ? -1 : isGenericMappedType(source2) && targetHasStringIndex ? isRelatedTo(getTemplateTypeFromMappedType(source2), targetInfo.type, 3, reportErrors2) : typeRelatedToIndexInfo(source2, targetInfo, reportErrors2, intersectionState);
               if (!related) {
                 return 0;
               }
@@ -95615,7 +95615,7 @@ ${lanes.join("\n")}
             if (sourceInfo) {
               return indexInfoRelatedTo(sourceInfo, targetInfo, reportErrors2, intersectionState);
             }
-            if (!(intersectionState & 1) && (relation2 !== strictSubtypeRelation || getObjectFlags(source2) & 8192) && isObjectTypeWithInferableIndex(source2)) {
+            if (!(intersectionState & 1) && (relation3 !== strictSubtypeRelation || getObjectFlags(source2) & 8192) && isObjectTypeWithInferableIndex(source2)) {
               return membersRelatedToIndexInfo(source2, targetInfo, reportErrors2, intersectionState);
             }
             if (reportErrors2) {
@@ -95883,8 +95883,8 @@ ${lanes.join("\n")}
             return result;
           }
         }
-        function getRelationKey(source, target, intersectionState, relation2, ignoreConstraints) {
-          if (relation2 === identityRelation && source.id > target.id) {
+        function getRelationKey(source, target, intersectionState, relation3, ignoreConstraints) {
+          if (relation3 === identityRelation && source.id > target.id) {
             const temp = source;
             source = target;
             target = temp;
@@ -98153,9 +98153,9 @@ ${lanes.join("\n")}
           }
           return false;
         }
-        function findDiscriminantProperties(sourceProperties, target) {
+        function findDiscriminantProperties(sourceProperties2, target) {
           let result;
-          for (const sourceProperty of sourceProperties) {
+          for (const sourceProperty of sourceProperties2) {
             if (isDiscriminantProperty(target, sourceProperty.escapedName)) {
               if (result) {
                 result.push(sourceProperty);
@@ -98223,15 +98223,15 @@ ${lanes.join("\n")}
         function isOrContainsMatchingReference(source, target) {
           return isMatchingReference(source, target) || containsMatchingReference(source, target);
         }
-        function hasMatchingArgument(expression, reference) {
+        function hasMatchingArgument(expression, reference2) {
           if (expression.arguments) {
             for (const argument of expression.arguments) {
-              if (isOrContainsMatchingReference(reference, argument) || optionalChainContainsReference(argument, reference)) {
+              if (isOrContainsMatchingReference(reference2, argument) || optionalChainContainsReference(argument, reference2)) {
                 return true;
               }
             }
           }
-          if (expression.expression.kind === 212 && isOrContainsMatchingReference(reference, expression.expression.expression)) {
+          if (expression.expression.kind === 212 && isOrContainsMatchingReference(reference2, expression.expression.expression)) {
             return true;
           }
           return false;
@@ -99037,7 +99037,7 @@ ${lanes.join("\n")}
           }
           return false;
         }
-        function getFlowTypeOfReference(reference, declaredType, initialType = declaredType, flowContainer, flowNode = ((_a3) => (_a3 = tryCast(reference, canHaveFlowNode)) == null ? void 0 : _a3.flowNode)()) {
+        function getFlowTypeOfReference(reference2, declaredType, initialType = declaredType, flowContainer, flowNode = ((_a3) => (_a3 = tryCast(reference2, canHaveFlowNode)) == null ? void 0 : _a3.flowNode)()) {
           let key;
           let isKeySet = false;
           let flowDepth = 0;
@@ -99051,8 +99051,8 @@ ${lanes.join("\n")}
           const sharedFlowStart = sharedFlowCount;
           const evolvedType = getTypeFromFlowType(getTypeAtFlowNode(flowNode));
           sharedFlowCount = sharedFlowStart;
-          const resultType = getObjectFlags(evolvedType) & 256 && isEvolvingArrayOperationTarget(reference) ? autoArrayType : finalizeEvolvingArrayType(evolvedType);
-          if (resultType === unreachableNeverType || reference.parent && reference.parent.kind === 236 && !(resultType.flags & 262144) && getTypeWithFacts(
+          const resultType = getObjectFlags(evolvedType) & 256 && isEvolvingArrayOperationTarget(reference2) ? autoArrayType : finalizeEvolvingArrayType(evolvedType);
+          if (resultType === unreachableNeverType || reference2.parent && reference2.parent.kind === 236 && !(resultType.flags & 262144) && getTypeWithFacts(
             resultType,
             2097152
             /* NEUndefinedOrNull */
@@ -99065,14 +99065,14 @@ ${lanes.join("\n")}
               return key;
             }
             isKeySet = true;
-            return key = getFlowCacheKey(reference, declaredType, initialType, flowContainer);
+            return key = getFlowCacheKey(reference2, declaredType, initialType, flowContainer);
           }
           function getTypeAtFlowNode(flow) {
             var _a22;
             if (flowDepth === 2e3) {
               (_a22 = tracing) == null ? void 0 : _a22.instant(tracing.Phase.CheckTypes, "getTypeAtFlowNode_DepthLimit", { flowId: flow.id });
               flowAnalysisDisabled = true;
-              reportFlowControlError(reference);
+              reportFlowControlError(reference2);
               return errorType;
             }
             flowDepth++;
@@ -99125,7 +99125,7 @@ ${lanes.join("\n")}
                 target.antecedent = saveAntecedents;
               } else if (flags3 & 2) {
                 const container = flow.node;
-                if (container && container !== flowContainer && reference.kind !== 212 && reference.kind !== 213 && !(reference.kind === 110 && container.kind !== 220)) {
+                if (container && container !== flowContainer && reference2.kind !== 212 && reference2.kind !== 213 && !(reference2.kind === 110 && container.kind !== 220)) {
                   flow = container.flowNode;
                   continue;
                 }
@@ -99146,12 +99146,12 @@ ${lanes.join("\n")}
             const node3 = flow.node;
             return getNarrowableTypeForReference(
               node3.kind === 261 || node3.kind === 209 ? getInitialType(node3) : getAssignedType(node3),
-              reference
+              reference2
             );
           }
           function getTypeAtFlowAssignment(flow) {
             const node3 = flow.node;
-            if (isMatchingReference(reference, node3)) {
+            if (isMatchingReference(reference2, node3)) {
               if (!isReachableFlowNode(flow)) {
                 return unreachableNeverType;
               }
@@ -99172,7 +99172,7 @@ ${lanes.join("\n")}
               }
               return t2;
             }
-            if (containsMatchingReference(reference, node3)) {
+            if (containsMatchingReference(reference2, node3)) {
               if (!isReachableFlowNode(flow)) {
                 return unreachableNeverType;
               }
@@ -99184,7 +99184,7 @@ ${lanes.join("\n")}
               }
               return declaredType;
             }
-            if (isVariableDeclaration2(node3) && node3.parent.parent.kind === 250 && (isMatchingReference(reference, node3.parent.parent.expression) || optionalChainContainsReference(node3.parent.parent.expression, reference))) {
+            if (isVariableDeclaration2(node3) && node3.parent.parent.kind === 250 && (isMatchingReference(reference2, node3.parent.parent.expression) || optionalChainContainsReference(node3.parent.parent.expression, reference2))) {
               return getNonNullableTypeIfNeeded(finalizeEvolvingArrayType(getTypeFromFlowType(getTypeAtFlowNode(flow.antecedent))));
             }
             return void 0;
@@ -99239,7 +99239,7 @@ ${lanes.join("\n")}
             if (declaredType === autoType || declaredType === autoArrayType) {
               const node3 = flow.node;
               const expr = node3.kind === 214 ? node3.expression.expression : node3.left.expression;
-              if (isMatchingReference(reference, getReferenceCandidate(expr))) {
+              if (isMatchingReference(reference2, getReferenceCandidate(expr))) {
                 const flowType = getTypeAtFlowNode(flow.antecedent);
                 const type2 = getTypeFromFlowType(flowType);
                 if (getObjectFlags(type2) & 256) {
@@ -99283,17 +99283,17 @@ ${lanes.join("\n")}
             const expr = skipParentheses(flow.node.switchStatement.expression);
             const flowType = getTypeAtFlowNode(flow.antecedent);
             let type2 = getTypeFromFlowType(flowType);
-            if (isMatchingReference(reference, expr)) {
+            if (isMatchingReference(reference2, expr)) {
               type2 = narrowTypeBySwitchOnDiscriminant(type2, flow.node);
-            } else if (expr.kind === 222 && isMatchingReference(reference, expr.expression)) {
+            } else if (expr.kind === 222 && isMatchingReference(reference2, expr.expression)) {
               type2 = narrowTypeBySwitchOnTypeOf(type2, flow.node);
             } else if (expr.kind === 112) {
               type2 = narrowTypeBySwitchOnTrue(type2, flow.node);
             } else {
               if (strictNullChecks) {
-                if (optionalChainContainsReference(expr, reference)) {
+                if (optionalChainContainsReference(expr, reference2)) {
                   type2 = narrowTypeBySwitchOptionalChainContainment(type2, flow.node, (t2) => !(t2.flags & (4 | 262144)));
-                } else if (expr.kind === 222 && optionalChainContainsReference(expr.expression, reference)) {
+                } else if (expr.kind === 222 && optionalChainContainsReference(expr.expression, reference2)) {
                   type2 = narrowTypeBySwitchOptionalChainContainment(type2, flow.node, (t2) => !(t2.flags & 262144 || t2.flags & 1024 && t2.value === "undefined"));
                 }
               }
@@ -99430,16 +99430,16 @@ ${lanes.join("\n")}
             return result;
           }
           function getCandidateDiscriminantPropertyAccess(expr) {
-            if (isBindingPattern(reference) || isFunctionExpressionOrArrowFunction(reference) || isObjectLiteralMethod(reference)) {
+            if (isBindingPattern(reference2) || isFunctionExpressionOrArrowFunction(reference2) || isObjectLiteralMethod(reference2)) {
               if (isIdentifier4(expr)) {
                 const symbol = getResolvedSymbol(expr);
                 const declaration = getExportSymbolOfValueSymbolIfExported(symbol).valueDeclaration;
-                if (declaration && (isBindingElement(declaration) || isParameter2(declaration)) && reference === declaration.parent && !declaration.initializer && !declaration.dotDotDotToken) {
+                if (declaration && (isBindingElement(declaration) || isParameter2(declaration)) && reference2 === declaration.parent && !declaration.initializer && !declaration.dotDotDotToken) {
                   return declaration;
                 }
               }
             } else if (isAccessExpression(expr)) {
-              if (isMatchingReference(reference, expr.expression)) {
+              if (isMatchingReference(reference2, expr.expression)) {
                 return expr;
               }
             } else if (isIdentifier4(expr)) {
@@ -99447,12 +99447,12 @@ ${lanes.join("\n")}
               if (isConstantVariable(symbol)) {
                 const declaration = symbol.valueDeclaration;
                 let initializer3 = getCandidateVariableDeclarationInitializer(declaration);
-                if (initializer3 && isAccessExpression(initializer3) && isMatchingReference(reference, initializer3.expression)) {
+                if (initializer3 && isAccessExpression(initializer3) && isMatchingReference(reference2, initializer3.expression)) {
                   return initializer3;
                 }
                 if (isBindingElement(declaration) && !declaration.initializer) {
                   initializer3 = getCandidateVariableDeclarationInitializer(declaration.parent.parent);
-                  if (initializer3 && (isIdentifier4(initializer3) || isAccessExpression(initializer3)) && isMatchingReference(reference, initializer3)) {
+                  if (initializer3 && (isIdentifier4(initializer3) || isAccessExpression(initializer3)) && isMatchingReference(reference2, initializer3)) {
                     return declaration;
                   }
                 }
@@ -99527,14 +99527,14 @@ ${lanes.join("\n")}
             return narrowTypeByDiscriminant(type2, access3, (t2) => narrowTypeBySwitchOnDiscriminant(t2, data));
           }
           function narrowTypeByTruthiness(type2, expr, assumeTrue) {
-            if (isMatchingReference(reference, expr)) {
+            if (isMatchingReference(reference2, expr)) {
               return getAdjustedTypeWithFacts(
                 type2,
                 assumeTrue ? 4194304 : 8388608
                 /* Falsy */
               );
             }
-            if (strictNullChecks && assumeTrue && optionalChainContainsReference(expr, reference)) {
+            if (strictNullChecks && assumeTrue && optionalChainContainsReference(expr, reference2)) {
               type2 = getAdjustedTypeWithFacts(
                 type2,
                 2097152
@@ -99598,16 +99598,16 @@ ${lanes.join("\n")}
                 if (right.kind === 222 && isStringLiteralLike3(left)) {
                   return narrowTypeByTypeof(type2, right, operator2, left, assumeTrue);
                 }
-                if (isMatchingReference(reference, left)) {
+                if (isMatchingReference(reference2, left)) {
                   return narrowTypeByEquality(type2, operator2, right, assumeTrue);
                 }
-                if (isMatchingReference(reference, right)) {
+                if (isMatchingReference(reference2, right)) {
                   return narrowTypeByEquality(type2, operator2, left, assumeTrue);
                 }
                 if (strictNullChecks) {
-                  if (optionalChainContainsReference(left, reference)) {
+                  if (optionalChainContainsReference(left, reference2)) {
                     type2 = narrowTypeByOptionalChainContainment(type2, operator2, right, assumeTrue);
-                  } else if (optionalChainContainsReference(right, reference)) {
+                  } else if (optionalChainContainsReference(right, reference2)) {
                     type2 = narrowTypeByOptionalChainContainment(type2, operator2, left, assumeTrue);
                   }
                 }
@@ -99639,9 +99639,9 @@ ${lanes.join("\n")}
                   return narrowTypeByPrivateIdentifierInInExpression(type2, expr, assumeTrue);
                 }
                 const target = getReferenceCandidate(expr.right);
-                if (containsMissingType(type2) && isAccessExpression(reference) && isMatchingReference(reference.expression, target)) {
+                if (containsMissingType(type2) && isAccessExpression(reference2) && isMatchingReference(reference2.expression, target)) {
                   const leftType = getTypeOfExpression(expr.left);
-                  if (isTypeUsableAsPropertyName(leftType) && getAccessedPropertyName(reference) === getPropertyNameFromType(leftType)) {
+                  if (isTypeUsableAsPropertyName(leftType) && getAccessedPropertyName(reference2) === getPropertyNameFromType(leftType)) {
                     return getTypeWithFacts(
                       type2,
                       assumeTrue ? 524288 : 65536
@@ -99649,7 +99649,7 @@ ${lanes.join("\n")}
                     );
                   }
                 }
-                if (isMatchingReference(reference, target)) {
+                if (isMatchingReference(reference2, target)) {
                   const leftType = getTypeOfExpression(expr.left);
                   if (isTypeUsableAsPropertyName(leftType)) {
                     return narrowTypeByInKeyword(type2, leftType, assumeTrue);
@@ -99710,7 +99710,7 @@ ${lanes.join("\n")}
           }
           function narrowTypeByPrivateIdentifierInInExpression(type2, expr, assumeTrue) {
             const target = getReferenceCandidate(expr.right);
-            if (!isMatchingReference(reference, target)) {
+            if (!isMatchingReference(reference2, target)) {
               return type2;
             }
             Debug.assertNode(expr.left, isPrivateIdentifier);
@@ -99777,8 +99777,8 @@ ${lanes.join("\n")}
               assumeTrue = !assumeTrue;
             }
             const target = getReferenceCandidate(typeOfExpr.expression);
-            if (!isMatchingReference(reference, target)) {
-              if (strictNullChecks && optionalChainContainsReference(target, reference) && assumeTrue === (literal6.text !== "undefined")) {
+            if (!isMatchingReference(reference2, target)) {
+              if (strictNullChecks && optionalChainContainsReference(target, reference2) && assumeTrue === (literal6.text !== "undefined")) {
                 type2 = getAdjustedTypeWithFacts(
                   type2,
                   2097152
@@ -99990,7 +99990,7 @@ ${lanes.join("\n")}
             ) : neverType2));
           }
           function isMatchingConstructorReference(expr) {
-            return (isPropertyAccessExpression3(expr) && idText(expr.name) === "constructor" || isElementAccessExpression(expr) && isStringLiteralLike3(expr.argumentExpression) && expr.argumentExpression.text === "constructor") && isMatchingReference(reference, expr.expression);
+            return (isPropertyAccessExpression3(expr) && idText(expr.name) === "constructor" || isElementAccessExpression(expr) && isStringLiteralLike3(expr.argumentExpression) && expr.argumentExpression.text === "constructor") && isMatchingReference(reference2, expr.expression);
           }
           function narrowTypeByConstructor(type2, operator2, identifier10, assumeTrue) {
             if (assumeTrue ? operator2 !== 35 && operator2 !== 37 : operator2 !== 36 && operator2 !== 38) {
@@ -100022,8 +100022,8 @@ ${lanes.join("\n")}
           }
           function narrowTypeByInstanceof(type2, expr, assumeTrue) {
             const left = getReferenceCandidate(expr.left);
-            if (!isMatchingReference(reference, left)) {
-              if (assumeTrue && strictNullChecks && optionalChainContainsReference(left, reference)) {
+            if (!isMatchingReference(reference2, left)) {
+              if (assumeTrue && strictNullChecks && optionalChainContainsReference(left, reference2)) {
                 return getAdjustedTypeWithFacts(
                   type2,
                   2097152
@@ -100125,18 +100125,18 @@ ${lanes.join("\n")}
             return !(narrowedType.flags & 262144) ? narrowedType : isTypeSubtypeOf(candidate, type2) ? candidate : isTypeAssignableTo(type2, candidate) ? type2 : isTypeAssignableTo(candidate, type2) ? candidate : getIntersectionType([type2, candidate]);
           }
           function narrowTypeByCallExpression(type2, callExpression, assumeTrue) {
-            if (hasMatchingArgument(callExpression, reference)) {
+            if (hasMatchingArgument(callExpression, reference2)) {
               const signature = assumeTrue || !isCallChain(callExpression) ? getEffectsSignature(callExpression) : void 0;
               const predicate2 = signature && getTypePredicateOfSignature(signature);
               if (predicate2 && (predicate2.kind === 0 || predicate2.kind === 1)) {
                 return narrowTypeByTypePredicate(type2, predicate2, callExpression, assumeTrue);
               }
             }
-            if (containsMissingType(type2) && isAccessExpression(reference) && isPropertyAccessExpression3(callExpression.expression)) {
+            if (containsMissingType(type2) && isAccessExpression(reference2) && isPropertyAccessExpression3(callExpression.expression)) {
               const callAccess = callExpression.expression;
-              if (isMatchingReference(reference.expression, getReferenceCandidate(callAccess.expression)) && isIdentifier4(callAccess.name) && callAccess.name.escapedText === "hasOwnProperty" && callExpression.arguments.length === 1) {
+              if (isMatchingReference(reference2.expression, getReferenceCandidate(callAccess.expression)) && isIdentifier4(callAccess.name) && callAccess.name.escapedText === "hasOwnProperty" && callExpression.arguments.length === 1) {
                 const argument = callExpression.arguments[0];
-                if (isStringLiteralLike3(argument) && getAccessedPropertyName(reference) === escapeLeadingUnderscores(argument.text)) {
+                if (isStringLiteralLike3(argument) && getAccessedPropertyName(reference2) === escapeLeadingUnderscores(argument.text)) {
                   return getTypeWithFacts(
                     type2,
                     assumeTrue ? 524288 : 65536
@@ -100151,7 +100151,7 @@ ${lanes.join("\n")}
             if (predicate2.type && !(isTypeAny(type2) && (predicate2.type === globalObjectType || predicate2.type === globalFunctionType))) {
               const predicateArgument = getTypePredicateArgument(predicate2, callExpression);
               if (predicateArgument) {
-                if (isMatchingReference(reference, predicateArgument)) {
+                if (isMatchingReference(reference2, predicateArgument)) {
                   return getNarrowedType(
                     type2,
                     predicate2.type,
@@ -100160,7 +100160,7 @@ ${lanes.join("\n")}
                     false
                   );
                 }
-                if (strictNullChecks && optionalChainContainsReference(predicateArgument, reference) && (assumeTrue && !hasTypeFacts(
+                if (strictNullChecks && optionalChainContainsReference(predicateArgument, reference2) && (assumeTrue && !hasTypeFacts(
                   predicate2.type,
                   65536
                   /* EQUndefined */
@@ -100191,11 +100191,11 @@ ${lanes.join("\n")}
             }
             switch (expr.kind) {
               case 80:
-                if (!isMatchingReference(reference, expr) && inlineLevel < 5) {
+                if (!isMatchingReference(reference2, expr) && inlineLevel < 5) {
                   const symbol = getResolvedSymbol(expr);
                   if (isConstantVariable(symbol)) {
                     const declaration = symbol.valueDeclaration;
-                    if (declaration && isVariableDeclaration2(declaration) && !declaration.type && declaration.initializer && isConstantReference(reference)) {
+                    if (declaration && isVariableDeclaration2(declaration) && !declaration.type && declaration.initializer && isConstantReference(reference2)) {
                       inlineLevel++;
                       const result = narrowType(type2, declaration.initializer, assumeTrue);
                       inlineLevel--;
@@ -100226,7 +100226,7 @@ ${lanes.join("\n")}
             return type2;
           }
           function narrowTypeByOptionality(type2, expr, assumePresent) {
-            if (isMatchingReference(reference, expr)) {
+            if (isMatchingReference(reference2, expr)) {
               return getAdjustedTypeWithFacts(
                 type2,
                 assumePresent ? 2097152 : 262144
@@ -100465,11 +100465,11 @@ ${lanes.join("\n")}
           ));
           return contextualType && !isGenericType(contextualType);
         }
-        function getNarrowableTypeForReference(type2, reference, checkMode) {
+        function getNarrowableTypeForReference(type2, reference2, checkMode) {
           if (isNoInferType(type2)) {
             type2 = type2.baseType;
           }
-          const substituteConstraints = !(checkMode && checkMode & 2) && someType(type2, isGenericTypeWithUnionConstraint) && (isConstraintPosition(type2, reference) || hasContextualTypeWithNoGenericTypes(reference, checkMode));
+          const substituteConstraints = !(checkMode && checkMode & 2) && someType(type2, isGenericTypeWithUnionConstraint) && (isConstraintPosition(type2, reference2) || hasContextualTypeWithNoGenericTypes(reference2, checkMode));
           return substituteConstraints ? mapType2(type2, getBaseConstraintOrType) : type2;
         }
         function isExportOrExportExpression(location4) {
@@ -105199,7 +105199,7 @@ ${lanes.join("\n")}
           }
           return 2;
         }
-        function checkApplicableSignatureForJsxCallLikeElement(node3, signature, relation2, checkMode, reportErrors2, containingMessageChain, errorOutputContainer) {
+        function checkApplicableSignatureForJsxCallLikeElement(node3, signature, relation3, checkMode, reportErrors2, containingMessageChain, errorOutputContainer) {
           const paramType = getEffectiveFirstArgumentForJsxSignature(signature, node3);
           const attributesType = isJsxOpeningFragment(node3) ? createJsxAttributesTypeFromAttributesProperty(node3) : checkExpressionWithContextualType(
             node3.attributes,
@@ -105212,7 +105212,7 @@ ${lanes.join("\n")}
           return checkTagNameDoesNotExpectTooManyArguments() && checkTypeRelatedToAndOptionallyElaborate(
             checkAttributesType,
             paramType,
-            relation2,
+            relation3,
             reportErrors2 ? isJsxOpeningFragment(node3) ? node3 : node3.tagName : void 0,
             isJsxOpeningFragment(node3) ? void 0 : node3.attributes,
             /*headMessage*/
@@ -105317,10 +105317,10 @@ ${lanes.join("\n")}
           const flags3 = isInJSFile(argument) ? 1 | 32 | -2147483648 : 1 | 32;
           return skipOuterExpressions(argument, flags3);
         }
-        function getSignatureApplicabilityError(node3, args, signature, relation2, checkMode, reportErrors2, containingMessageChain) {
+        function getSignatureApplicabilityError(node3, args, signature, relation3, checkMode, reportErrors2, containingMessageChain) {
           const errorOutputContainer = { errors: void 0, skipLogging: true };
           if (isJsxCallLike(node3)) {
-            if (!checkApplicableSignatureForJsxCallLikeElement(node3, signature, relation2, checkMode, reportErrors2, containingMessageChain, errorOutputContainer)) {
+            if (!checkApplicableSignatureForJsxCallLikeElement(node3, signature, relation3, checkMode, reportErrors2, containingMessageChain, errorOutputContainer)) {
               Debug.assert(!reportErrors2 || !!errorOutputContainer.errors, "jsx should have errors when reporting errors");
               return errorOutputContainer.errors || emptyArray;
             }
@@ -105332,7 +105332,7 @@ ${lanes.join("\n")}
             const thisArgumentType = getThisArgumentType(thisArgumentNode);
             const errorNode = reportErrors2 ? thisArgumentNode || node3 : void 0;
             const headMessage2 = Diagnostics.The_this_context_of_type_0_is_not_assignable_to_method_s_this_of_type_1;
-            if (!checkTypeRelatedTo(thisArgumentType, thisType, relation2, errorNode, headMessage2, containingMessageChain, errorOutputContainer)) {
+            if (!checkTypeRelatedTo(thisArgumentType, thisType, relation3, errorNode, headMessage2, containingMessageChain, errorOutputContainer)) {
               Debug.assert(!reportErrors2 || !!errorOutputContainer.errors, "this parameter should have errors when reporting errors");
               return errorOutputContainer.errors || emptyArray;
             }
@@ -105353,7 +105353,7 @@ ${lanes.join("\n")}
               );
               const checkArgType = checkMode & 4 ? getRegularTypeOfObjectLiteral(argType) : argType;
               const effectiveCheckArgumentNode = getEffectiveCheckNode(arg);
-              if (!checkTypeRelatedToAndOptionallyElaborate(checkArgType, paramType, relation2, reportErrors2 ? effectiveCheckArgumentNode : void 0, effectiveCheckArgumentNode, headMessage, containingMessageChain, errorOutputContainer)) {
+              if (!checkTypeRelatedToAndOptionallyElaborate(checkArgType, paramType, relation3, reportErrors2 ? effectiveCheckArgumentNode : void 0, effectiveCheckArgumentNode, headMessage, containingMessageChain, errorOutputContainer)) {
                 Debug.assert(!reportErrors2 || !!errorOutputContainer.errors, "parameter should have errors when reporting errors");
                 maybeAddMissingAwaitInfo(arg, checkArgType, paramType);
                 return errorOutputContainer.errors || emptyArray;
@@ -105375,7 +105375,7 @@ ${lanes.join("\n")}
             if (!checkTypeRelatedTo(
               spreadType,
               restType,
-              relation2,
+              relation3,
               errorNode,
               headMessage,
               /*containingMessageChain*/
@@ -105394,7 +105394,7 @@ ${lanes.join("\n")}
                 return;
               }
               const awaitedTypeOfSource = getAwaitedTypeOfPromise(source);
-              if (awaitedTypeOfSource && isTypeRelatedTo(awaitedTypeOfSource, target, relation2)) {
+              if (awaitedTypeOfSource && isTypeRelatedTo(awaitedTypeOfSource, target, relation3)) {
                 addRelatedInfo(errorOutputContainer.errors[0], createDiagnosticForNode(errorNode, Diagnostics.Did_you_forget_to_use_await));
               }
             }
@@ -105886,7 +105886,7 @@ ${lanes.join("\n")}
             candidateForArgumentArityError = oldCandidateForArgumentArityError;
             candidateForTypeArgumentError = oldCandidateForTypeArgumentError;
           }
-          function chooseOverload(candidates2, relation2, isSingleNonGenericCandidate2, signatureHelpTrailingComma2 = false) {
+          function chooseOverload(candidates2, relation3, isSingleNonGenericCandidate2, signatureHelpTrailingComma2 = false) {
             candidatesForArgumentError = void 0;
             candidateForArgumentArityError = void 0;
             candidateForTypeArgumentError = void 0;
@@ -105899,7 +105899,7 @@ ${lanes.join("\n")}
                 node3,
                 args,
                 candidate,
-                relation2,
+                relation3,
                 0,
                 /*reportErrors*/
                 false,
@@ -105954,7 +105954,7 @@ ${lanes.join("\n")}
                 node3,
                 args,
                 checkCandidate,
-                relation2,
+                relation3,
                 argCheckMode,
                 /*reportErrors*/
                 false,
@@ -105978,7 +105978,7 @@ ${lanes.join("\n")}
                   node3,
                   args,
                   checkCandidate,
-                  relation2,
+                  relation3,
                   argCheckMode,
                   /*reportErrors*/
                   false,
@@ -111415,10 +111415,10 @@ ${lanes.join("\n")}
               return [];
           }
         }
-        function getTypeParameterConstraintForPositionAcrossSignatures(signatures, position2) {
+        function getTypeParameterConstraintForPositionAcrossSignatures(signatures, position3) {
           const relevantTypeParameterConstraints = flatMap(signatures, (signature) => {
             var _a3;
-            const relevantTypeParameter = (_a3 = signature.typeParameters) == null ? void 0 : _a3[position2];
+            const relevantTypeParameter = (_a3 = signature.typeParameters) == null ? void 0 : _a3[position3];
             if (relevantTypeParameter === void 0) return [];
             const relevantConstraint = getConstraintOfTypeParameter(relevantTypeParameter);
             if (relevantConstraint === void 0) return [];
@@ -115418,11 +115418,11 @@ ${lanes.join("\n")}
         function isPropertyInitializedInStaticBlocks(propName, propType, staticBlocks, startPos, endPos) {
           for (const staticBlock of staticBlocks) {
             if (staticBlock.pos >= startPos && staticBlock.pos <= endPos) {
-              const reference = factory.createPropertyAccessExpression(factory.createThis(), propName);
-              setParent(reference.expression, reference);
-              setParent(reference, staticBlock);
-              reference.flowNode = staticBlock.returnFlowNode;
-              const flowType = getFlowTypeOfReference(reference, propType, getOptionalType(propType));
+              const reference2 = factory.createPropertyAccessExpression(factory.createThis(), propName);
+              setParent(reference2.expression, reference2);
+              setParent(reference2, staticBlock);
+              reference2.flowNode = staticBlock.returnFlowNode;
+              const flowType = getFlowTypeOfReference(reference2, propType, getOptionalType(propType));
               if (!containsUndefinedType(flowType)) {
                 return true;
               }
@@ -115431,11 +115431,11 @@ ${lanes.join("\n")}
           return false;
         }
         function isPropertyInitializedInConstructor(propName, propType, constructor) {
-          const reference = isComputedPropertyName(propName) ? factory.createElementAccessExpression(factory.createThis(), propName.expression) : factory.createPropertyAccessExpression(factory.createThis(), propName);
-          setParent(reference.expression, reference);
-          setParent(reference, constructor);
-          reference.flowNode = constructor.returnFlowNode;
-          const flowType = getFlowTypeOfReference(reference, propType, getOptionalType(propType));
+          const reference2 = isComputedPropertyName(propName) ? factory.createElementAccessExpression(factory.createThis(), propName.expression) : factory.createPropertyAccessExpression(factory.createThis(), propName);
+          setParent(reference2.expression, reference2);
+          setParent(reference2, constructor);
+          reference2.flowNode = constructor.returnFlowNode;
+          const flowType = getFlowTypeOfReference(reference2, propType, getOptionalType(propType));
           return !containsUndefinedType(flowType);
         }
         function checkInterfaceDeclaration(node3) {
@@ -118510,21 +118510,21 @@ ${lanes.join("\n")}
         function hasGlobalName(name8) {
           return globals.has(escapeLeadingUnderscores(name8));
         }
-        function getReferencedValueSymbol(reference, startInDeclarationContainer) {
-          const resolvedSymbol = getNodeLinks(reference).resolvedSymbol;
+        function getReferencedValueSymbol(reference2, startInDeclarationContainer) {
+          const resolvedSymbol = getNodeLinks(reference2).resolvedSymbol;
           if (resolvedSymbol) {
             return resolvedSymbol;
           }
-          let location4 = reference;
+          let location4 = reference2;
           if (startInDeclarationContainer) {
-            const parent22 = reference.parent;
-            if (isDeclaration(parent22) && reference === parent22.name) {
+            const parent22 = reference2.parent;
+            if (isDeclaration(parent22) && reference2 === parent22.name) {
               location4 = getDeclarationContainer(parent22);
             }
           }
           return resolveName(
             location4,
-            reference.escapedText,
+            reference2.escapedText,
             111551 | 1048576 | 2097152,
             /*nameNotFoundMessage*/
             void 0,
@@ -118532,14 +118532,14 @@ ${lanes.join("\n")}
             true
           );
         }
-        function getReferencedValueOrAliasSymbol(reference) {
-          const resolvedSymbol = getNodeLinks(reference).resolvedSymbol;
+        function getReferencedValueOrAliasSymbol(reference2) {
+          const resolvedSymbol = getNodeLinks(reference2).resolvedSymbol;
           if (resolvedSymbol && resolvedSymbol !== unknownSymbol) {
             return resolvedSymbol;
           }
           return resolveName(
-            reference,
-            reference.escapedText,
+            reference2,
+            reference2.escapedText,
             111551 | 1048576 | 2097152,
             /*nameNotFoundMessage*/
             void 0,
@@ -118551,9 +118551,9 @@ ${lanes.join("\n")}
         }
         function getReferencedValueDeclaration(referenceIn) {
           if (!isGeneratedIdentifier(referenceIn)) {
-            const reference = getParseTreeNode(referenceIn, isIdentifier4);
-            if (reference) {
-              const symbol = getReferencedValueSymbol(reference);
+            const reference2 = getParseTreeNode(referenceIn, isIdentifier4);
+            if (reference2) {
+              const symbol = getReferencedValueSymbol(reference2);
               if (symbol) {
                 return getExportSymbolOfValueSymbolIfExported(symbol).valueDeclaration;
               }
@@ -118563,9 +118563,9 @@ ${lanes.join("\n")}
         }
         function getReferencedValueDeclarations(referenceIn) {
           if (!isGeneratedIdentifier(referenceIn)) {
-            const reference = getParseTreeNode(referenceIn, isIdentifier4);
-            if (reference) {
-              const symbol = getReferencedValueSymbol(reference);
+            const reference2 = getParseTreeNode(referenceIn, isIdentifier4);
+            if (reference2) {
+              const symbol = getReferencedValueSymbol(reference2);
               if (symbol) {
                 return filter(getExportSymbolOfValueSymbolIfExported(symbol).declarations, (declaration) => {
                   switch (declaration.kind) {
@@ -120729,9 +120729,9 @@ ${lanes.join("\n")}
             if (match2) {
               return match2;
             }
-            const sourceProperties = getPropertiesOfType(source);
-            if (sourceProperties) {
-              const sourcePropertiesFiltered = findDiscriminantProperties(sourceProperties, target);
+            const sourceProperties2 = getPropertiesOfType(source);
+            if (sourceProperties2) {
+              const sourcePropertiesFiltered = findDiscriminantProperties(sourceProperties2, target);
               if (sourcePropertiesFiltered) {
                 const discriminated = discriminateTypeByDiscriminableItems(target, map3(sourcePropertiesFiltered, (p) => [() => getTypeOfSymbol(p), p.escapedName]), isRelatedTo);
                 if (discriminated !== target) {
@@ -143066,7 +143066,7 @@ ${lanes.join("\n")}
           }
         }
         function createImportCallExpressionAMD(arg, containsLexicalThis) {
-          const resolve19 = factory2.createUniqueName("resolve");
+          const resolve20 = factory2.createUniqueName("resolve");
           const reject = factory2.createUniqueName("reject");
           const parameters = [
             factory2.createParameterDeclaration(
@@ -143075,7 +143075,7 @@ ${lanes.join("\n")}
               /*dotDotDotToken*/
               void 0,
               /*name*/
-              resolve19
+              resolve20
             ),
             factory2.createParameterDeclaration(
               /*modifiers*/
@@ -143092,7 +143092,7 @@ ${lanes.join("\n")}
                 factory2.createIdentifier("require"),
                 /*typeArguments*/
                 void 0,
-                [factory2.createArrayLiteralExpression([arg || factory2.createOmittedExpression()]), resolve19, reject]
+                [factory2.createArrayLiteralExpression([arg || factory2.createOmittedExpression()]), resolve20, reject]
               )
             )
           ]);
@@ -155903,9 +155903,9 @@ ${lanes.join("\n")}
             /*ignoreCase*/
             false
           )) {
-            const basename3 = getBaseFileName(a.fileName);
-            if (basename3 === "lib.d.ts" || basename3 === "lib.es6.d.ts") return 0;
-            const name8 = removeSuffix(removePrefix(basename3, "lib."), ".d.ts");
+            const basename4 = getBaseFileName(a.fileName);
+            if (basename4 === "lib.d.ts" || basename4 === "lib.es6.d.ts") return 0;
+            const name8 = removeSuffix(removePrefix(basename4, "lib."), ".d.ts");
             const index = libs.indexOf(name8);
             if (index !== -1) return index + 1;
           }
@@ -167807,12 +167807,12 @@ ${lanes.join("\n")}
         }
         function getTypingNames(projectRootPath2, manifestName2, modulesDirName, filesToWatch2) {
           const manifestPath = combinePaths(projectRootPath2, manifestName2);
-          let manifest3;
+          let manifest4;
           let manifestTypingNames;
           if (host.fileExists(manifestPath)) {
             filesToWatch2.push(manifestPath);
-            manifest3 = readConfigFile(manifestPath, (path3) => host.readFile(path3)).config;
-            manifestTypingNames = flatMap([manifest3.dependencies, manifest3.devDependencies, manifest3.optionalDependencies, manifest3.peerDependencies], getOwnKeys);
+            manifest4 = readConfigFile(manifestPath, (path3) => host.readFile(path3)).config;
+            manifestTypingNames = flatMap([manifest4.dependencies, manifest4.devDependencies, manifest4.optionalDependencies, manifest4.peerDependencies], getOwnKeys);
             addInferredTypings(manifestTypingNames, `Typing names in '${manifestPath}' dependencies`);
           }
           const packagesFolderPath = combinePaths(projectRootPath2, modulesDirName);
@@ -168693,9 +168693,9 @@ ${lanes.join("\n")}
         }
       }
       var tripleSlashDirectivePrefixRegex = /^\/\/\/\s*</;
-      function getLineStartPositionForPosition(position2, sourceFile4) {
+      function getLineStartPositionForPosition(position3, sourceFile4) {
         const lineStarts = getLineStarts(sourceFile4);
-        const line = sourceFile4.getLineAndCharacterOfPosition(position2).line;
+        const line = sourceFile4.getLineAndCharacterOfPosition(position3).line;
         return lineStarts[line];
       }
       function rangeContainsRangeExclusive(r1, r2) {
@@ -168721,9 +168721,9 @@ ${lanes.join("\n")}
         const end = Math.min(end1, end2);
         return start < end;
       }
-      function positionBelongsToNode(candidate, position2, sourceFile4) {
-        Debug.assert(candidate.pos <= position2);
-        return position2 < candidate.end || !isCompletedNode(candidate, sourceFile4);
+      function positionBelongsToNode(candidate, position3, sourceFile4) {
+        Debug.assert(candidate.pos <= position3);
+        return position3 < candidate.end || !isCompletedNode(candidate, sourceFile4);
       }
       function isCompletedNode(n, sourceFile4) {
         if (n === void 0 || nodeIsMissing(n)) {
@@ -169098,13 +169098,13 @@ ${lanes.join("\n")}
           true
         );
       }
-      function getTouchingPropertyName(sourceFile4, position2) {
-        return getTouchingToken(sourceFile4, position2, (n) => isPropertyNameLiteral(n) || isKeyword(n.kind) || isPrivateIdentifier(n));
+      function getTouchingPropertyName(sourceFile4, position3) {
+        return getTouchingToken(sourceFile4, position3, (n) => isPropertyNameLiteral(n) || isKeyword(n.kind) || isPrivateIdentifier(n));
       }
-      function getTouchingToken(sourceFile4, position2, includePrecedingTokenAtEndPosition) {
+      function getTouchingToken(sourceFile4, position3, includePrecedingTokenAtEndPosition) {
         return getTokenAtPositionWorker(
           sourceFile4,
-          position2,
+          position3,
           /*allowPositionInLeadingTrivia*/
           false,
           includePrecedingTokenAtEndPosition,
@@ -169112,10 +169112,10 @@ ${lanes.join("\n")}
           false
         );
       }
-      function getTokenAtPosition(sourceFile4, position2) {
+      function getTokenAtPosition(sourceFile4, position3) {
         return getTokenAtPositionWorker(
           sourceFile4,
-          position2,
+          position3,
           /*allowPositionInLeadingTrivia*/
           true,
           /*includePrecedingTokenAtEndPosition*/
@@ -169124,15 +169124,15 @@ ${lanes.join("\n")}
           false
         );
       }
-      function getTokenAtPositionWorker(sourceFile4, position2, allowPositionInLeadingTrivia, includePrecedingTokenAtEndPosition, includeEndPosition) {
+      function getTokenAtPositionWorker(sourceFile4, position3, allowPositionInLeadingTrivia, includePrecedingTokenAtEndPosition, includeEndPosition) {
         let current = sourceFile4;
         let foundToken;
         outer:
           while (true) {
             const children3 = current.getChildren(sourceFile4);
-            const i = binarySearchKey(children3, position2, (_, i2) => i2, (middle, _) => {
+            const i = binarySearchKey(children3, position3, (_, i2) => i2, (middle, _) => {
               const end = children3[middle].getEnd();
-              if (end < position2) {
+              if (end < position3) {
                 return -1;
               }
               const start = allowPositionInLeadingTrivia ? children3[middle].getFullStart() : children3[middle].getStart(
@@ -169140,7 +169140,7 @@ ${lanes.join("\n")}
                 /*includeJsDocComment*/
                 true
               );
-              if (start > position2) {
+              if (start > position3) {
                 return 1;
               }
               if (nodeContainsPosition(children3[middle], start, end)) {
@@ -169151,7 +169151,7 @@ ${lanes.join("\n")}
                 }
                 return 0;
               }
-              if (includePrecedingTokenAtEndPosition && start === position2 && children3[middle - 1] && children3[middle - 1].getEnd() === position2 && nodeContainsPosition(children3[middle - 1])) {
+              if (includePrecedingTokenAtEndPosition && start === position3 && children3[middle - 1] && children3[middle - 1].getEnd() === position3 && nodeContainsPosition(children3[middle - 1])) {
                 return 1;
               }
               return -1;
@@ -169167,7 +169167,7 @@ ${lanes.join("\n")}
           }
         function nodeContainsPosition(node3, start, end) {
           end ?? (end = node3.getEnd());
-          if (end < position2) {
+          if (end < position3) {
             return false;
           }
           start ?? (start = allowPositionInLeadingTrivia ? node3.getFullStart() : node3.getStart(
@@ -169175,13 +169175,13 @@ ${lanes.join("\n")}
             /*includeJsDocComment*/
             true
           ));
-          if (start > position2) {
+          if (start > position3) {
             return false;
           }
-          if (position2 < end || position2 === end && (node3.kind === 1 || includeEndPosition)) {
+          if (position3 < end || position3 === end && (node3.kind === 1 || includeEndPosition)) {
             return true;
-          } else if (includePrecedingTokenAtEndPosition && end === position2) {
-            const previousToken = findPrecedingToken(position2, sourceFile4, node3);
+          } else if (includePrecedingTokenAtEndPosition && end === position3) {
+            const previousToken = findPrecedingToken(position3, sourceFile4, node3);
             if (previousToken && includePrecedingTokenAtEndPosition(previousToken)) {
               foundToken = previousToken;
               return true;
@@ -169190,8 +169190,8 @@ ${lanes.join("\n")}
           return false;
         }
       }
-      function findFirstNonJsxWhitespaceToken(sourceFile4, position2) {
-        let tokenAtPosition = getTokenAtPosition(sourceFile4, position2);
+      function findFirstNonJsxWhitespaceToken(sourceFile4, position3) {
+        let tokenAtPosition = getTokenAtPosition(sourceFile4, position3);
         while (isWhiteSpaceOnlyJsxText(tokenAtPosition)) {
           const nextToken = findNextToken(tokenAtPosition, tokenAtPosition.parent, sourceFile4);
           if (!nextToken) return;
@@ -169199,12 +169199,12 @@ ${lanes.join("\n")}
         }
         return tokenAtPosition;
       }
-      function findTokenOnLeftOfPosition(file4, position2) {
-        const tokenAtPosition = getTokenAtPosition(file4, position2);
-        if (isToken(tokenAtPosition) && position2 > tokenAtPosition.getStart(file4) && position2 < tokenAtPosition.getEnd()) {
+      function findTokenOnLeftOfPosition(file4, position3) {
+        const tokenAtPosition = getTokenAtPosition(file4, position3);
+        if (isToken(tokenAtPosition) && position3 > tokenAtPosition.getStart(file4) && position3 < tokenAtPosition.getEnd()) {
           return tokenAtPosition;
         }
-        return findPrecedingToken(position2, file4);
+        return findPrecedingToken(position3, file4);
       }
       function findNextToken(previousToken, parent22, sourceFile4) {
         return find2(parent22);
@@ -169222,7 +169222,7 @@ ${lanes.join("\n")}
           });
         }
       }
-      function findPrecedingToken(position2, sourceFile4, startNode2, excludeJsdoc) {
+      function findPrecedingToken(position3, sourceFile4, startNode2, excludeJsdoc) {
         const result = find2(startNode2 || sourceFile4);
         Debug.assert(!(result && isWhiteSpaceOnlyJsxText(result)));
         return result;
@@ -169231,9 +169231,9 @@ ${lanes.join("\n")}
             return n;
           }
           const children3 = n.getChildren(sourceFile4);
-          const i = binarySearchKey(children3, position2, (_, i2) => i2, (middle, _) => {
-            if (position2 < children3[middle].end) {
-              if (!children3[middle - 1] || position2 >= children3[middle - 1].end) {
+          const i = binarySearchKey(children3, position3, (_, i2) => i2, (middle, _) => {
+            if (position3 < children3[middle].end) {
+              if (!children3[middle - 1] || position3 >= children3[middle - 1].end) {
                 return 0;
               }
               return 1;
@@ -169242,13 +169242,13 @@ ${lanes.join("\n")}
           });
           if (i >= 0 && children3[i]) {
             const child = children3[i];
-            if (position2 < child.end) {
+            if (position3 < child.end) {
               const start = child.getStart(
                 sourceFile4,
                 /*includeJsDoc*/
                 !excludeJsdoc
               );
-              const lookInPreviousChild = start >= position2 || // cursor in the leading trivia
+              const lookInPreviousChild = start >= position3 || // cursor in the leading trivia
               !nodeHasTokens(child, sourceFile4) || isWhiteSpaceOnlyJsxText(child);
               if (lookInPreviousChild) {
                 const candidate2 = findRightmostChildNodeWithTokens(
@@ -169313,21 +169313,21 @@ ${lanes.join("\n")}
           }
         }
       }
-      function isInString(sourceFile4, position2, previousToken = findPrecedingToken(position2, sourceFile4)) {
+      function isInString(sourceFile4, position3, previousToken = findPrecedingToken(position3, sourceFile4)) {
         if (previousToken && isStringTextContainingNode(previousToken)) {
           const start = previousToken.getStart(sourceFile4);
           const end = previousToken.getEnd();
-          if (start < position2 && position2 < end) {
+          if (start < position3 && position3 < end) {
             return true;
           }
-          if (position2 === end) {
+          if (position3 === end) {
             return !!previousToken.isUnterminated;
           }
         }
         return false;
       }
-      function isInsideJsxElementOrAttribute(sourceFile4, position2) {
-        const token = getTokenAtPosition(sourceFile4, position2);
+      function isInsideJsxElementOrAttribute(sourceFile4, position3) {
+        const token = getTokenAtPosition(sourceFile4, position3);
         if (!token) {
           return false;
         }
@@ -169351,12 +169351,12 @@ ${lanes.join("\n")}
       function isWhiteSpaceOnlyJsxText(node3) {
         return isJsxText3(node3) && node3.containsOnlyTriviaWhiteSpaces;
       }
-      function isInTemplateString(sourceFile4, position2) {
-        const token = getTokenAtPosition(sourceFile4, position2);
-        return isTemplateLiteralKind(token.kind) && position2 > token.getStart(sourceFile4);
+      function isInTemplateString(sourceFile4, position3) {
+        const token = getTokenAtPosition(sourceFile4, position3);
+        return isTemplateLiteralKind(token.kind) && position3 > token.getStart(sourceFile4);
       }
-      function isInJSXText(sourceFile4, position2) {
-        const token = getTokenAtPosition(sourceFile4, position2);
+      function isInJSXText(sourceFile4, position3) {
+        const token = getTokenAtPosition(sourceFile4, position3);
         if (isJsxText3(token)) {
           return true;
         }
@@ -169368,13 +169368,13 @@ ${lanes.join("\n")}
         }
         return false;
       }
-      function isInsideJsxElement(sourceFile4, position2) {
+      function isInsideJsxElement(sourceFile4, position3) {
         function isInsideJsxElementTraversal(node3) {
           while (node3) {
             if (node3.kind >= 286 && node3.kind <= 295 || node3.kind === 12 || node3.kind === 30 || node3.kind === 32 || node3.kind === 80 || node3.kind === 20 || node3.kind === 19 || node3.kind === 44) {
               node3 = node3.parent;
             } else if (node3.kind === 285) {
-              if (position2 > node3.getStart(sourceFile4)) return true;
+              if (position3 > node3.getStart(sourceFile4)) return true;
               node3 = node3.parent;
             } else {
               return false;
@@ -169382,7 +169382,7 @@ ${lanes.join("\n")}
           }
           return false;
         }
-        return isInsideJsxElementTraversal(getTokenAtPosition(sourceFile4, position2));
+        return isInsideJsxElementTraversal(getTokenAtPosition(sourceFile4, position3));
       }
       function findPrecedingMatchingToken(token, matchingTokenKind, sourceFile4) {
         const closeTokenText = tokenToString(token.kind);
@@ -169508,17 +169508,17 @@ ${lanes.join("\n")}
         }
         return void 0;
       }
-      function isInComment(sourceFile4, position2, tokenAtPosition) {
+      function isInComment(sourceFile4, position3, tokenAtPosition) {
         return ts_formatting_exports.getRangeOfEnclosingComment(
           sourceFile4,
-          position2,
+          position3,
           /*precedingToken*/
           void 0,
           tokenAtPosition
         );
       }
-      function hasDocComment(sourceFile4, position2) {
-        const token = getTokenAtPosition(sourceFile4, position2);
+      function hasDocComment(sourceFile4, position3) {
+        const token = getTokenAtPosition(sourceFile4, position3);
         return !!findAncestor(token, isJSDoc);
       }
       function nodeHasTokens(n, sourceFile4) {
@@ -169593,8 +169593,8 @@ ${lanes.join("\n")}
         const { types, checker } = type2;
         return types.length === 2 && (areIntersectedTypesAvoidingStringReduction(checker, types[0], types[1]) || areIntersectedTypesAvoidingStringReduction(checker, types[1], types[0]));
       }
-      function isInsideTemplateLiteral(node3, position2, sourceFile4) {
-        return isTemplateLiteralKind(node3.kind) && (node3.getStart(sourceFile4) < position2 && position2 < node3.end) || !!node3.isUnterminated && position2 === node3.end;
+      function isInsideTemplateLiteral(node3, position3, sourceFile4) {
+        return isTemplateLiteralKind(node3.kind) && (node3.getStart(sourceFile4) < position3 && position3 < node3.end) || !!node3.isUnterminated && position3 === node3.end;
       }
       function isAccessibilityModifier(kind2) {
         switch (kind2) {
@@ -169624,37 +169624,37 @@ ${lanes.join("\n")}
         }
         return false;
       }
-      function isInReferenceComment(sourceFile4, position2) {
+      function isInReferenceComment(sourceFile4, position3) {
         return isInReferenceCommentWorker(
           sourceFile4,
-          position2,
+          position3,
           /*shouldBeReference*/
           true
         );
       }
-      function isInNonReferenceComment(sourceFile4, position2) {
+      function isInNonReferenceComment(sourceFile4, position3) {
         return isInReferenceCommentWorker(
           sourceFile4,
-          position2,
+          position3,
           /*shouldBeReference*/
           false
         );
       }
-      function isInReferenceCommentWorker(sourceFile4, position2, shouldBeReference) {
+      function isInReferenceCommentWorker(sourceFile4, position3, shouldBeReference) {
         const range = isInComment(
           sourceFile4,
-          position2,
+          position3,
           /*tokenAtPosition*/
           void 0
         );
         return !!range && shouldBeReference === tripleSlashDirectivePrefixRegex.test(sourceFile4.text.substring(range.pos, range.end));
       }
-      function getReplacementSpanForContextToken(contextToken, position2) {
+      function getReplacementSpanForContextToken(contextToken, position3) {
         if (!contextToken) return void 0;
         switch (contextToken.kind) {
           case 11:
           case 15:
-            return createTextSpanFromStringLiteralLikeContent(contextToken, position2);
+            return createTextSpanFromStringLiteralLikeContent(contextToken, position3);
           default:
             return createTextSpanFromNode(contextToken);
         }
@@ -169662,11 +169662,11 @@ ${lanes.join("\n")}
       function createTextSpanFromNode(node3, sourceFile4, endNode2) {
         return createTextSpanFromBounds(node3.getStart(sourceFile4), (endNode2 || node3).getEnd());
       }
-      function createTextSpanFromStringLiteralLikeContent(node3, position2) {
+      function createTextSpanFromStringLiteralLikeContent(node3, position3) {
         let replacementEnd = node3.getEnd() - 1;
         if (node3.isUnterminated) {
           if (node3.getStart() === replacementEnd) return void 0;
-          replacementEnd = Math.min(position2, node3.getEnd());
+          replacementEnd = Math.min(position3, node3.getEnd());
         }
         return createTextSpanFromBounds(node3.getStart() + 1, replacementEnd);
       }
@@ -170372,17 +170372,17 @@ ${lanes.join("\n")}
       function getUniqueSymbolId(symbol, checker) {
         return getSymbolId(skipAlias(symbol, checker));
       }
-      function getFirstNonSpaceCharacterPosition(text3, position2) {
-        while (isWhiteSpaceLike(text3.charCodeAt(position2))) {
-          position2 += 1;
+      function getFirstNonSpaceCharacterPosition(text3, position3) {
+        while (isWhiteSpaceLike(text3.charCodeAt(position3))) {
+          position3 += 1;
         }
-        return position2;
+        return position3;
       }
-      function getPrecedingNonSpaceCharacterPosition(text3, position2) {
-        while (position2 > -1 && isWhiteSpaceSingleLine(text3.charCodeAt(position2))) {
-          position2 -= 1;
+      function getPrecedingNonSpaceCharacterPosition(text3, position3) {
+        while (position3 > -1 && isWhiteSpaceSingleLine(text3.charCodeAt(position3))) {
+          position3 -= 1;
         }
-        return position2 + 1;
+        return position3 + 1;
       }
       function copyComments(sourceNode, targetNode) {
         const sourceFile4 = sourceNode.getSourceFile();
@@ -172615,14 +172615,14 @@ ${lanes.join("\n")}
       }
       var DocumentHighlights;
       ((DocumentHighlights3) => {
-        function getDocumentHighlights(program, cancellationToken, sourceFile4, position2, sourceFilesToSearch) {
-          const node3 = getTouchingPropertyName(sourceFile4, position2);
+        function getDocumentHighlights(program, cancellationToken, sourceFile4, position3, sourceFilesToSearch) {
+          const node3 = getTouchingPropertyName(sourceFile4, position3);
           if (node3.parent && (isJsxOpeningElement(node3.parent) && node3.parent.tagName === node3 || isJsxClosingElement(node3.parent))) {
             const { openingElement, closingElement } = node3.parent.parent;
             const highlightSpans = [openingElement, closingElement].map(({ tagName }) => getHighlightSpanForNode(tagName, sourceFile4));
             return [{ fileName: sourceFile4.fileName, highlightSpans }];
           }
-          return getSemanticDocumentHighlights(position2, node3, program, cancellationToken, sourceFilesToSearch) || getSyntacticDocumentHighlights(node3, sourceFile4);
+          return getSemanticDocumentHighlights(position3, node3, program, cancellationToken, sourceFilesToSearch) || getSyntacticDocumentHighlights(node3, sourceFile4);
         }
         DocumentHighlights3.getDocumentHighlights = getDocumentHighlights;
         function getHighlightSpanForNode(node3, sourceFile4) {
@@ -172633,10 +172633,10 @@ ${lanes.join("\n")}
             /* none */
           };
         }
-        function getSemanticDocumentHighlights(position2, node3, program, cancellationToken, sourceFilesToSearch) {
+        function getSemanticDocumentHighlights(position3, node3, program, cancellationToken, sourceFilesToSearch) {
           const sourceFilesSet = new Set(sourceFilesToSearch.map((f) => f.fileName));
           const referenceEntries = ts_FindAllReferences_exports.getReferenceEntriesForNode(
-            position2,
+            position3,
             node3,
             program,
             sourceFilesToSearch,
@@ -174270,9 +174270,9 @@ ${lanes.join("\n")}
         function getSourceFileLike(fileName) {
           return !host.getSourceFileLike ? getSourceFile(fileName) || getOrCreateSourceFileLike(fileName) : host.getSourceFileLike(fileName);
         }
-        function toLineColumnOffset(fileName, position2) {
+        function toLineColumnOffset(fileName, position3) {
           const file4 = getSourceFileLike(fileName);
-          return file4.getLineAndCharacterOfPosition(position2);
+          return file4.getLineAndCharacterOfPosition(position3);
         }
         function clearCache() {
           sourceFileLike.clear();
@@ -177534,9 +177534,9 @@ interface Symbol {
         });
         return references.length === 0 || cannotInline ? void 0 : references;
       }
-      function getReplacementExpression(reference, replacement2) {
+      function getReplacementExpression(reference2, replacement2) {
         replacement2 = getSynthesizedDeepClone(replacement2);
-        const { parent: parent22 } = reference;
+        const { parent: parent22 } = reference2;
         if (isExpression(parent22) && (getExpressionPrecedence(replacement2) < getExpressionPrecedence(parent22) || needsParentheses(parent22))) {
           return factory.createParenthesizedExpression(replacement2);
         }
@@ -177546,20 +177546,20 @@ interface Symbol {
         if (isPropertyAccessExpression3(parent22) && (isNumericLiteral3(replacement2) || isObjectLiteralExpression3(replacement2))) {
           return factory.createParenthesizedExpression(replacement2);
         }
-        if (isIdentifier4(reference) && isShorthandPropertyAssignment(parent22)) {
-          return factory.createPropertyAssignment(reference, replacement2);
+        if (isIdentifier4(reference2) && isShorthandPropertyAssignment(parent22)) {
+          return factory.createPropertyAssignment(reference2, replacement2);
         }
         return replacement2;
       }
-      function replaceTemplateStringVariableWithLiteral(tracker, sourceFile4, reference, replacement2) {
-        const templateExpression = reference.parent;
-        const index = templateExpression.templateSpans.indexOf(reference);
+      function replaceTemplateStringVariableWithLiteral(tracker, sourceFile4, reference2, replacement2) {
+        const templateExpression = reference2.parent;
+        const index = templateExpression.templateSpans.indexOf(reference2);
         const prevNode = index === 0 ? templateExpression.head : templateExpression.templateSpans[index - 1];
         tracker.replaceRangeWithText(
           sourceFile4,
           {
             pos: prevNode.getEnd() - 2,
-            end: reference.literal.getStart() + 1
+            end: reference2.literal.getStart() + 1
           },
           replacement2.text.replace(/\\/g, "\\\\").replace(/`/g, "\\`")
         );
@@ -178427,20 +178427,20 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       }
       function entryToAccessExpression(entry4) {
         if (entry4.node.parent) {
-          const reference = entry4.node;
-          const parent22 = reference.parent;
+          const reference2 = entry4.node;
+          const parent22 = reference2.parent;
           switch (parent22.kind) {
             // `C.foo`
             case 212:
               const propertyAccessExpression = tryCast(parent22, isPropertyAccessExpression3);
-              if (propertyAccessExpression && propertyAccessExpression.expression === reference) {
+              if (propertyAccessExpression && propertyAccessExpression.expression === reference2) {
                 return propertyAccessExpression;
               }
               break;
             // `C["foo"]`
             case 213:
               const elementAccessExpression = tryCast(parent22, isElementAccessExpression);
-              if (elementAccessExpression && elementAccessExpression.expression === reference) {
+              if (elementAccessExpression && elementAccessExpression.expression === reference2) {
                 return elementAccessExpression;
               }
               break;
@@ -178449,9 +178449,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         return void 0;
       }
       function entryToType(entry4) {
-        const reference = entry4.node;
-        if (getMeaningFromLocation(reference) === 2 || isExpressionWithTypeArgumentsInClassExtendsClause(reference.parent)) {
-          return reference;
+        const reference2 = entry4.node;
+        if (getMeaningFromLocation(reference2) === 2 || isExpressionWithTypeArgumentsInClassExtendsClause(reference2.parent)) {
+          return reference2;
         }
         return void 0;
       }
@@ -180366,12 +180366,12 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           node3 = node3.parent;
         }
       }
-      function getFirstDeclarationBeforePosition(type2, position2) {
+      function getFirstDeclarationBeforePosition(type2, position3) {
         let firstDeclaration;
         const symbol = type2.symbol;
         if (symbol && symbol.declarations) {
           for (const declaration of symbol.declarations) {
-            if ((firstDeclaration === void 0 || declaration.pos < firstDeclaration.pos) && declaration.pos < position2) {
+            if ((firstDeclaration === void 0 || declaration.pos < firstDeclaration.pos) && declaration.pos < position3) {
               firstDeclaration = declaration;
             }
           }
@@ -181862,8 +181862,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         update(newText, textChangeRange) {
           return updateSourceFile(this, newText, textChangeRange);
         }
-        getLineAndCharacterOfPosition(position2) {
-          return getLineAndCharacterOfPosition(this, position2);
+        getLineAndCharacterOfPosition(position3) {
+          return getLineAndCharacterOfPosition(this, position3);
         }
         getLineStarts() {
           return getLineStarts(this);
@@ -182680,7 +182680,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           synchronizeHostData();
           return [...program.getOptionsDiagnostics(cancellationToken), ...program.getGlobalDiagnostics(cancellationToken)];
         }
-        function getCompletionsAtPosition2(fileName, position2, options = emptyOptions, formattingSettings) {
+        function getCompletionsAtPosition2(fileName, position3, options = emptyOptions, formattingSettings) {
           const fullPreferences = {
             ...identity(options),
             // avoid excess property check
@@ -182693,7 +182693,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             program,
             log,
             getValidSourceFile(fileName),
-            position2,
+            position3,
             fullPreferences,
             options.triggerCharacter,
             options.triggerKind,
@@ -182702,13 +182702,13 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             options.includeSymbol
           );
         }
-        function getCompletionEntryDetails2(fileName, position2, name8, formattingOptions, source, preferences = emptyOptions, data) {
+        function getCompletionEntryDetails2(fileName, position3, name8, formattingOptions, source, preferences = emptyOptions, data) {
           synchronizeHostData();
           return ts_Completions_exports.getCompletionEntryDetails(
             program,
             log,
             getValidSourceFile(fileName),
-            position2,
+            position3,
             { name: name8, source, data },
             host,
             formattingOptions && ts_formatting_exports.getFormatContext(formattingOptions, host),
@@ -182717,14 +182717,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             cancellationToken
           );
         }
-        function getCompletionEntrySymbol2(fileName, position2, name8, source, preferences = emptyOptions) {
+        function getCompletionEntrySymbol2(fileName, position3, name8, source, preferences = emptyOptions) {
           synchronizeHostData();
-          return ts_Completions_exports.getCompletionEntrySymbol(program, log, getValidSourceFile(fileName), position2, { name: name8, source }, host, preferences);
+          return ts_Completions_exports.getCompletionEntrySymbol(program, log, getValidSourceFile(fileName), position3, { name: name8, source }, host, preferences);
         }
-        function getQuickInfoAtPosition(fileName, position2, maximumLength, verbosityLevel) {
+        function getQuickInfoAtPosition(fileName, position3, maximumLength, verbosityLevel) {
           synchronizeHostData();
           const sourceFile4 = getValidSourceFile(fileName);
-          const node3 = getTouchingPropertyName(sourceFile4, position2);
+          const node3 = getTouchingPropertyName(sourceFile4, position3);
           if (node3 === sourceFile4) {
             return void 0;
           }
@@ -182732,7 +182732,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           const nodeForQuickInfo = getNodeForQuickInfo(node3);
           const symbol = getSymbolAtLocationForQuickInfo(nodeForQuickInfo, typeChecker);
           if (!symbol || typeChecker.isUnknownSymbol(symbol)) {
-            const type2 = shouldGetType(sourceFile4, nodeForQuickInfo, position2) ? typeChecker.getTypeAtLocation(nodeForQuickInfo) : void 0;
+            const type2 = shouldGetType(sourceFile4, nodeForQuickInfo, position3) ? typeChecker.getTypeAtLocation(nodeForQuickInfo) : void 0;
             return type2 && {
               kind: "",
               kindModifiers: "",
@@ -182811,7 +182811,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           }
           return node3;
         }
-        function shouldGetType(sourceFile4, node3, position2) {
+        function shouldGetType(sourceFile4, node3, position3) {
           switch (node3.kind) {
             case 80:
               if (node3.flags & 16777216 && !isInJSFile(node3) && (node3.parent.kind === 172 && node3.parent.name === node3 || findAncestor(
@@ -182824,7 +182824,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               return !isLabelName(node3) && !isTagName(node3) && !isConstTypeReference(node3.parent);
             case 212:
             case 167:
-              return !isInComment(sourceFile4, position2);
+              return !isInComment(sourceFile4, position3);
             case 110:
             case 198:
             case 108:
@@ -182836,34 +182836,34 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               return false;
           }
         }
-        function getDefinitionAtPosition2(fileName, position2, searchOtherFilesOnly, stopAtAlias) {
+        function getDefinitionAtPosition2(fileName, position3, searchOtherFilesOnly, stopAtAlias) {
           synchronizeHostData();
-          return ts_GoToDefinition_exports.getDefinitionAtPosition(program, getValidSourceFile(fileName), position2, searchOtherFilesOnly, stopAtAlias);
+          return ts_GoToDefinition_exports.getDefinitionAtPosition(program, getValidSourceFile(fileName), position3, searchOtherFilesOnly, stopAtAlias);
         }
-        function getDefinitionAndBoundSpan2(fileName, position2) {
+        function getDefinitionAndBoundSpan2(fileName, position3) {
           synchronizeHostData();
-          return ts_GoToDefinition_exports.getDefinitionAndBoundSpan(program, getValidSourceFile(fileName), position2);
+          return ts_GoToDefinition_exports.getDefinitionAndBoundSpan(program, getValidSourceFile(fileName), position3);
         }
-        function getTypeDefinitionAtPosition2(fileName, position2) {
+        function getTypeDefinitionAtPosition2(fileName, position3) {
           synchronizeHostData();
-          return ts_GoToDefinition_exports.getTypeDefinitionAtPosition(program.getTypeChecker(), getValidSourceFile(fileName), position2);
+          return ts_GoToDefinition_exports.getTypeDefinitionAtPosition(program.getTypeChecker(), getValidSourceFile(fileName), position3);
         }
-        function getImplementationAtPosition(fileName, position2) {
+        function getImplementationAtPosition(fileName, position3) {
           synchronizeHostData();
-          return ts_FindAllReferences_exports.getImplementationsAtPosition(program, cancellationToken, program.getSourceFiles(), getValidSourceFile(fileName), position2);
+          return ts_FindAllReferences_exports.getImplementationsAtPosition(program, cancellationToken, program.getSourceFiles(), getValidSourceFile(fileName), position3);
         }
-        function getDocumentHighlights(fileName, position2, filesToSearch) {
+        function getDocumentHighlights(fileName, position3, filesToSearch) {
           const normalizedFileName = normalizePath4(fileName);
           Debug.assert(filesToSearch.some((f) => normalizePath4(f) === normalizedFileName));
           synchronizeHostData();
           const sourceFilesToSearch = mapDefined(filesToSearch, (fileName2) => program.getSourceFile(fileName2));
           const sourceFile4 = getValidSourceFile(fileName);
-          return DocumentHighlights.getDocumentHighlights(program, cancellationToken, sourceFile4, position2, sourceFilesToSearch);
+          return DocumentHighlights.getDocumentHighlights(program, cancellationToken, sourceFile4, position3, sourceFilesToSearch);
         }
-        function findRenameLocations(fileName, position2, findInStrings, findInComments, preferences) {
+        function findRenameLocations(fileName, position3, findInStrings, findInComments, preferences) {
           synchronizeHostData();
           const sourceFile4 = getValidSourceFile(fileName);
-          const node3 = getAdjustedRenameLocation(getTouchingPropertyName(sourceFile4, position2));
+          const node3 = getAdjustedRenameLocation(getTouchingPropertyName(sourceFile4, position3));
           if (!ts_Rename_exports.nodeIsEligibleForRename(node3)) return void 0;
           if (isIdentifier4(node3) && (isJsxOpeningElement(node3.parent) || isJsxClosingElement(node3.parent)) && isIntrinsicJsxName(node3.escapedText)) {
             const { openingElement, closingElement } = node3.parent.parent;
@@ -182878,21 +182878,21 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           } else {
             const quotePreference = getQuotePreference(sourceFile4, preferences ?? emptyOptions);
             const providePrefixAndSuffixTextForRename = typeof preferences === "boolean" ? preferences : preferences == null ? void 0 : preferences.providePrefixAndSuffixTextForRename;
-            return getReferencesWorker2(node3, position2, { findInStrings, findInComments, providePrefixAndSuffixTextForRename, use: ts_FindAllReferences_exports.FindReferencesUse.Rename }, (entry4, originalNode, checker) => ts_FindAllReferences_exports.toRenameLocation(entry4, originalNode, checker, providePrefixAndSuffixTextForRename || false, quotePreference));
+            return getReferencesWorker2(node3, position3, { findInStrings, findInComments, providePrefixAndSuffixTextForRename, use: ts_FindAllReferences_exports.FindReferencesUse.Rename }, (entry4, originalNode, checker) => ts_FindAllReferences_exports.toRenameLocation(entry4, originalNode, checker, providePrefixAndSuffixTextForRename || false, quotePreference));
           }
         }
-        function getReferencesAtPosition(fileName, position2) {
+        function getReferencesAtPosition(fileName, position3) {
           synchronizeHostData();
-          return getReferencesWorker2(getTouchingPropertyName(getValidSourceFile(fileName), position2), position2, { use: ts_FindAllReferences_exports.FindReferencesUse.References }, ts_FindAllReferences_exports.toReferenceEntry);
+          return getReferencesWorker2(getTouchingPropertyName(getValidSourceFile(fileName), position3), position3, { use: ts_FindAllReferences_exports.FindReferencesUse.References }, ts_FindAllReferences_exports.toReferenceEntry);
         }
-        function getReferencesWorker2(node3, position2, options, cb) {
+        function getReferencesWorker2(node3, position3, options, cb) {
           synchronizeHostData();
           const sourceFiles = options && options.use === ts_FindAllReferences_exports.FindReferencesUse.Rename ? program.getSourceFiles().filter((sourceFile4) => !program.isSourceFileDefaultLibrary(sourceFile4)) : program.getSourceFiles();
-          return ts_FindAllReferences_exports.findReferenceOrRenameEntries(program, cancellationToken, sourceFiles, node3, position2, options, cb);
+          return ts_FindAllReferences_exports.findReferenceOrRenameEntries(program, cancellationToken, sourceFiles, node3, position3, options, cb);
         }
-        function findReferences(fileName, position2) {
+        function findReferences(fileName, position3) {
           synchronizeHostData();
-          return ts_FindAllReferences_exports.findReferencedSymbols(program, cancellationToken, program.getSourceFiles(), getValidSourceFile(fileName), position2);
+          return ts_FindAllReferences_exports.findReferencedSymbols(program, cancellationToken, program.getSourceFiles(), getValidSourceFile(fileName), position3);
         }
         function getFileReferences(fileName) {
           synchronizeHostData();
@@ -182909,10 +182909,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           const customTransformers = host.getCustomTransformers && host.getCustomTransformers();
           return getFileEmitOutput(program, sourceFile4, !!emitOnlyDtsFiles, cancellationToken, customTransformers, forceDtsEmit);
         }
-        function getSignatureHelpItems2(fileName, position2, { triggerReason } = emptyOptions) {
+        function getSignatureHelpItems2(fileName, position3, { triggerReason } = emptyOptions) {
           synchronizeHostData();
           const sourceFile4 = getValidSourceFile(fileName);
-          return ts_SignatureHelp_exports.getSignatureHelpItems(program, sourceFile4, position2, triggerReason, cancellationToken);
+          return ts_SignatureHelp_exports.getSignatureHelpItems(program, sourceFile4, position3, triggerReason, cancellationToken);
         }
         function getNonBoundSourceFile(fileName) {
           return syntaxTreeCache.getCurrentSourceFile(fileName);
@@ -182955,9 +182955,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           }
           return createTextSpanFromBounds(nodeForStartPos.getStart(), node3.getEnd());
         }
-        function getBreakpointStatementAtPosition(fileName, position2) {
+        function getBreakpointStatementAtPosition(fileName, position3) {
           const sourceFile4 = syntaxTreeCache.getCurrentSourceFile(fileName);
-          return ts_BreakpointResolver_exports.spanInSourceFileAtLocation(sourceFile4, position2);
+          return ts_BreakpointResolver_exports.spanInSourceFileAtLocation(sourceFile4, position3);
         }
         function getNavigationBarItems2(fileName) {
           return getNavigationBarItems(syntaxTreeCache.getCurrentSourceFile(fileName), cancellationToken);
@@ -183013,20 +183013,20 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           /* LessThanToken */
         }));
         braceMatching.forEach((value, key) => braceMatching.set(value.toString(), Number(key)));
-        function getBraceMatchingAtPosition(fileName, position2) {
+        function getBraceMatchingAtPosition(fileName, position3) {
           const sourceFile4 = syntaxTreeCache.getCurrentSourceFile(fileName);
-          const token = getTouchingToken(sourceFile4, position2);
-          const matchKind = token.getStart(sourceFile4) === position2 ? braceMatching.get(token.kind.toString()) : void 0;
+          const token = getTouchingToken(sourceFile4, position3);
+          const matchKind = token.getStart(sourceFile4) === position3 ? braceMatching.get(token.kind.toString()) : void 0;
           const match2 = matchKind && findChildOfKind(token.parent, matchKind, sourceFile4);
           return match2 ? [createTextSpanFromNode(token, sourceFile4), createTextSpanFromNode(match2, sourceFile4)].sort((a, b) => a.start - b.start) : emptyArray;
         }
-        function getIndentationAtPosition(fileName, position2, editorOptions) {
+        function getIndentationAtPosition(fileName, position3, editorOptions) {
           let start = timestamp();
           const settings4 = toEditorSettings(editorOptions);
           const sourceFile4 = syntaxTreeCache.getCurrentSourceFile(fileName);
           log("getIndentationAtPosition: getCurrentSourceFile: " + (timestamp() - start));
           start = timestamp();
-          const result = ts_formatting_exports.SmartIndenter.getIndentation(position2, sourceFile4, settings4);
+          const result = ts_formatting_exports.SmartIndenter.getIndentation(position3, sourceFile4, settings4);
           log("getIndentationAtPosition: computeIndentation  : " + (timestamp() - start));
           return result;
         }
@@ -183037,19 +183037,19 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         function getFormattingEditsForDocument(fileName, options) {
           return ts_formatting_exports.formatDocument(syntaxTreeCache.getCurrentSourceFile(fileName), ts_formatting_exports.getFormatContext(toEditorSettings(options), host));
         }
-        function getFormattingEditsAfterKeystroke(fileName, position2, key, options) {
+        function getFormattingEditsAfterKeystroke(fileName, position3, key, options) {
           const sourceFile4 = syntaxTreeCache.getCurrentSourceFile(fileName);
           const formatContext = ts_formatting_exports.getFormatContext(toEditorSettings(options), host);
-          if (!isInComment(sourceFile4, position2)) {
+          if (!isInComment(sourceFile4, position3)) {
             switch (key) {
               case "{":
-                return ts_formatting_exports.formatOnOpeningCurly(position2, sourceFile4, formatContext);
+                return ts_formatting_exports.formatOnOpeningCurly(position3, sourceFile4, formatContext);
               case "}":
-                return ts_formatting_exports.formatOnClosingCurly(position2, sourceFile4, formatContext);
+                return ts_formatting_exports.formatOnClosingCurly(position3, sourceFile4, formatContext);
               case ";":
-                return ts_formatting_exports.formatOnSemicolon(position2, sourceFile4, formatContext);
+                return ts_formatting_exports.formatOnSemicolon(position3, sourceFile4, formatContext);
               case "\n":
-                return ts_formatting_exports.formatOnEnter(position2, sourceFile4, formatContext);
+                return ts_formatting_exports.formatOnEnter(position3, sourceFile4, formatContext);
             }
           }
           return [];
@@ -183092,35 +183092,35 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           Debug.assertEqual(action.type, "install package");
           return host.installPackage ? host.installPackage({ fileName: getPath2(action.file), packageName: action.packageName }) : Promise.reject("Host does not implement `installPackage`");
         }
-        function getDocCommentTemplateAtPosition2(fileName, position2, options, formatOptions) {
+        function getDocCommentTemplateAtPosition2(fileName, position3, options, formatOptions) {
           const formatSettings = formatOptions ? ts_formatting_exports.getFormatContext(formatOptions, host).options : void 0;
-          return ts_JsDoc_exports.getDocCommentTemplateAtPosition(getNewLineOrDefaultFromHost(host, formatSettings), syntaxTreeCache.getCurrentSourceFile(fileName), position2, options);
+          return ts_JsDoc_exports.getDocCommentTemplateAtPosition(getNewLineOrDefaultFromHost(host, formatSettings), syntaxTreeCache.getCurrentSourceFile(fileName), position3, options);
         }
-        function isValidBraceCompletionAtPosition(fileName, position2, openingBrace) {
+        function isValidBraceCompletionAtPosition(fileName, position3, openingBrace) {
           if (openingBrace === 60) {
             return false;
           }
           const sourceFile4 = syntaxTreeCache.getCurrentSourceFile(fileName);
-          if (isInString(sourceFile4, position2)) {
+          if (isInString(sourceFile4, position3)) {
             return false;
           }
-          if (isInsideJsxElementOrAttribute(sourceFile4, position2)) {
+          if (isInsideJsxElementOrAttribute(sourceFile4, position3)) {
             return openingBrace === 123;
           }
-          if (isInTemplateString(sourceFile4, position2)) {
+          if (isInTemplateString(sourceFile4, position3)) {
             return false;
           }
           switch (openingBrace) {
             case 39:
             case 34:
             case 96:
-              return !isInComment(sourceFile4, position2);
+              return !isInComment(sourceFile4, position3);
           }
           return true;
         }
-        function getJsxClosingTagAtPosition(fileName, position2) {
+        function getJsxClosingTagAtPosition(fileName, position3) {
           const sourceFile4 = syntaxTreeCache.getCurrentSourceFile(fileName);
-          const token = findPrecedingToken(position2, sourceFile4);
+          const token = findPrecedingToken(position3, sourceFile4);
           if (!token) return void 0;
           const element = token.kind === 32 && isJsxOpeningElement(token.parent) ? token.parent.parent : isJsxText3(token) && isJsxElement4(token.parent) ? token.parent : void 0;
           if (element && isUnclosedTag(element)) {
@@ -183131,9 +183131,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             return { newText: "</>" };
           }
         }
-        function getLinkedEditingRangeAtPosition(fileName, position2) {
+        function getLinkedEditingRangeAtPosition(fileName, position3) {
           const sourceFile4 = syntaxTreeCache.getCurrentSourceFile(fileName);
-          const token = findPrecedingToken(position2, sourceFile4);
+          const token = findPrecedingToken(position3, sourceFile4);
           if (!token || token.parent.kind === 308) return void 0;
           const jsxTagWordPattern = "[a-zA-Z0-9:\\-\\._$]*";
           if (isJsxFragment2(token.parent.parent)) {
@@ -183142,7 +183142,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             if (containsParseError(openFragment) || containsParseError(closeFragment)) return void 0;
             const openPos = openFragment.getStart(sourceFile4) + 1;
             const closePos = closeFragment.getStart(sourceFile4) + 2;
-            if (position2 !== openPos && position2 !== closePos) return void 0;
+            if (position3 !== openPos && position3 !== closePos) return void 0;
             return {
               ranges: [{ start: openPos, length: 0 }, { start: closePos, length: 0 }],
               wordPattern: jsxTagWordPattern
@@ -183163,7 +183163,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             const closeTagNameStart = closeTag.tagName.getStart(sourceFile4);
             const closeTagNameEnd = closeTag.tagName.end;
             if (openTagNameStart === openTag.getStart(sourceFile4) || closeTagNameStart === closeTag.getStart(sourceFile4) || openTagNameEnd === openTag.getEnd() || closeTagNameEnd === closeTag.getEnd()) return void 0;
-            if (!(openTagNameStart <= position2 && position2 <= openTagNameEnd || closeTagNameStart <= position2 && position2 <= closeTagNameEnd)) return void 0;
+            if (!(openTagNameStart <= position3 && position3 <= openTagNameEnd || closeTagNameStart <= position3 && position3 <= closeTagNameEnd)) return void 0;
             const openingTagText = openTag.tagName.getText(sourceFile4);
             if (openingTagText !== closeTag.tagName.getText(sourceFile4)) return void 0;
             return {
@@ -183376,9 +183376,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         function isUnclosedFragment({ closingFragment, parent: parent22 }) {
           return !!(closingFragment.flags & 262144) || isJsxFragment2(parent22) && isUnclosedFragment(parent22);
         }
-        function getSpanOfEnclosingComment(fileName, position2, onlyMultiLine) {
+        function getSpanOfEnclosingComment(fileName, position3, onlyMultiLine) {
           const sourceFile4 = syntaxTreeCache.getCurrentSourceFile(fileName);
-          const range = ts_formatting_exports.getRangeOfEnclosingComment(sourceFile4, position2);
+          const range = ts_formatting_exports.getRangeOfEnclosingComment(sourceFile4, position3);
           return range && (!onlyMultiLine || range.kind === 3) ? createTextSpanFromRange(range) : void 0;
         }
         function getTodoComments(fileName, descriptors) {
@@ -183436,9 +183436,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             return path3.includes("/node_modules/");
           }
         }
-        function getRenameInfo2(fileName, position2, preferences) {
+        function getRenameInfo2(fileName, position3, preferences) {
           synchronizeHostData();
-          return ts_Rename_exports.getRenameInfo(program, getValidSourceFile(fileName), position2, preferences || {});
+          return ts_Rename_exports.getRenameInfo(program, getValidSourceFile(fileName), position3, preferences || {});
         }
         function getRefactorContext(file4, positionOrRange, preferences, formatOptions, triggerReason, kind2) {
           const [startPosition, endPosition] = typeof positionOrRange === "number" ? [positionOrRange, void 0] : [positionOrRange.pos, positionOrRange.end];
@@ -183466,8 +183466,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             cancellationToken
           };
         }
-        function getSmartSelectionRange2(fileName, position2) {
-          return ts_SmartSelectionRange_exports.getSmartSelectionRange(position2, syntaxTreeCache.getCurrentSourceFile(fileName));
+        function getSmartSelectionRange2(fileName, position3) {
+          return ts_SmartSelectionRange_exports.getSmartSelectionRange(position3, syntaxTreeCache.getCurrentSourceFile(fileName));
         }
         function getApplicableRefactors2(fileName, positionOrRange, preferences = emptyOptions, triggerReason, kind2, includeInteractiveActions) {
           synchronizeHostData();
@@ -183493,27 +183493,27 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           const file4 = getValidSourceFile(fileName);
           return ts_refactor_exports.getEditsForRefactor(getRefactorContext(file4, positionOrRange, preferences, formatOptions), refactorName14, actionName2, interactiveRefactorArguments);
         }
-        function toLineColumnOffset(fileName, position2) {
-          if (position2 === 0) {
+        function toLineColumnOffset(fileName, position3) {
+          if (position3 === 0) {
             return { line: 0, character: 0 };
           }
-          return sourceMapper.toLineColumnOffset(fileName, position2);
+          return sourceMapper.toLineColumnOffset(fileName, position3);
         }
-        function prepareCallHierarchy(fileName, position2) {
+        function prepareCallHierarchy(fileName, position3) {
           synchronizeHostData();
-          const declarations4 = ts_CallHierarchy_exports.resolveCallHierarchyDeclaration(program, getTouchingPropertyName(getValidSourceFile(fileName), position2));
+          const declarations4 = ts_CallHierarchy_exports.resolveCallHierarchyDeclaration(program, getTouchingPropertyName(getValidSourceFile(fileName), position3));
           return declarations4 && mapOneOrMany(declarations4, (declaration) => ts_CallHierarchy_exports.createCallHierarchyItem(program, declaration));
         }
-        function provideCallHierarchyIncomingCalls(fileName, position2) {
+        function provideCallHierarchyIncomingCalls(fileName, position3) {
           synchronizeHostData();
           const sourceFile4 = getValidSourceFile(fileName);
-          const declaration = firstOrOnly(ts_CallHierarchy_exports.resolveCallHierarchyDeclaration(program, position2 === 0 ? sourceFile4 : getTouchingPropertyName(sourceFile4, position2)));
+          const declaration = firstOrOnly(ts_CallHierarchy_exports.resolveCallHierarchyDeclaration(program, position3 === 0 ? sourceFile4 : getTouchingPropertyName(sourceFile4, position3)));
           return declaration ? ts_CallHierarchy_exports.getIncomingCalls(program, declaration, cancellationToken) : [];
         }
-        function provideCallHierarchyOutgoingCalls(fileName, position2) {
+        function provideCallHierarchyOutgoingCalls(fileName, position3) {
           synchronizeHostData();
           const sourceFile4 = getValidSourceFile(fileName);
-          const declaration = firstOrOnly(ts_CallHierarchy_exports.resolveCallHierarchyDeclaration(program, position2 === 0 ? sourceFile4 : getTouchingPropertyName(sourceFile4, position2)));
+          const declaration = firstOrOnly(ts_CallHierarchy_exports.resolveCallHierarchyDeclaration(program, position3 === 0 ? sourceFile4 : getTouchingPropertyName(sourceFile4, position3)));
           return declaration ? ts_CallHierarchy_exports.getOutgoingCalls(program, declaration) : [];
         }
         function provideInlayHints2(fileName, span, preferences = emptyOptions) {
@@ -183743,12 +183743,12 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       __export2(ts_BreakpointResolver_exports, {
         spanInSourceFileAtLocation: () => spanInSourceFileAtLocation
       });
-      function spanInSourceFileAtLocation(sourceFile4, position2) {
+      function spanInSourceFileAtLocation(sourceFile4, position3) {
         if (sourceFile4.isDeclarationFile) {
           return void 0;
         }
-        let tokenAtLocation = getTokenAtPosition(sourceFile4, position2);
-        const lineOfPosition = sourceFile4.getLineAndCharacterOfPosition(position2).line;
+        let tokenAtLocation = getTokenAtPosition(sourceFile4, position3);
+        const lineOfPosition = sourceFile4.getLineAndCharacterOfPosition(position3).line;
         if (sourceFile4.getLineAndCharacterOfPosition(tokenAtLocation.getStart(sourceFile4)).line > lineOfPosition) {
           const preceding = findPrecedingToken(tokenAtLocation.pos, sourceFile4);
           if (!preceding || sourceFile4.getLineAndCharacterOfPosition(preceding.getEnd()).line !== lineOfPosition) {
@@ -185079,8 +185079,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             continue;
           }
           const diagnostics = program.getSemanticDiagnostics(sourceFile4, cancellationToken);
-          const isUsedElsewhere = ts_FindAllReferences_exports.Core.eachSymbolReferenceInFile(variableName, checker, sourceFile4, (reference) => {
-            return identifier10 !== reference && !symbolReferenceIsAlsoMissingAwait(reference, diagnostics, sourceFile4, checker);
+          const isUsedElsewhere = ts_FindAllReferences_exports.Core.eachSymbolReferenceInFile(variableName, checker, sourceFile4, (reference2) => {
+            return identifier10 !== reference2 && !symbolReferenceIsAlsoMissingAwait(reference2, diagnostics, sourceFile4, checker);
           });
           if (isUsedElsewhere) {
             isCompleteFix = false;
@@ -185119,8 +185119,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           return sides && { identifiers: sides, isCompleteFix };
         }
       }
-      function symbolReferenceIsAlsoMissingAwait(reference, diagnostics, sourceFile4, checker) {
-        const errorNode = isPropertyAccessExpression3(reference.parent) ? reference.parent.name : isBinaryExpression2(reference.parent) ? reference.parent : reference;
+      function symbolReferenceIsAlsoMissingAwait(reference2, diagnostics, sourceFile4, checker) {
+        const errorNode = isPropertyAccessExpression3(reference2.parent) ? reference2.parent.name : isBinaryExpression2(reference2.parent) ? reference2.parent : reference2;
         const diagnostic2 = find(diagnostics, (diagnostic22) => diagnostic22.start === errorNode.getStart(sourceFile4) && diagnostic22.start + diagnostic22.length === errorNode.getEnd());
         return diagnostic2 && contains(errorCodes3, diagnostic2.code) || // A Promise is usually not correct in a binary expression (it's not valid
         // in an arithmetic expression and an equality comparison seems unusual),
@@ -185747,8 +185747,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         fixIds: [fixId10],
         getAllCodeActions: (context) => codeFixAll(context, errorCodes11, (changes, err) => doChange9(changes, err.file, err.start, context.program.getTypeChecker(), context.preferences, context.program.getCompilerOptions()))
       });
-      function doChange9(changes, sourceFile4, position2, checker, preferences, compilerOptions) {
-        const ctorSymbol = checker.getSymbolAtLocation(getTokenAtPosition(sourceFile4, position2));
+      function doChange9(changes, sourceFile4, position3, checker, preferences, compilerOptions) {
+        const ctorSymbol = checker.getSymbolAtLocation(getTokenAtPosition(sourceFile4, position3));
         if (!ctorSymbol || !ctorSymbol.valueDeclaration || !(ctorSymbol.flags & (16 | 3))) {
           return void 0;
         }
@@ -186051,13 +186051,13 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         fixIds: [fixId11],
         getAllCodeActions: (context) => codeFixAll(context, errorCodes12, (changes, err) => convertToAsyncFunction(changes, err.file, err.start, context.program.getTypeChecker()))
       });
-      function convertToAsyncFunction(changes, sourceFile4, position2, checker) {
-        const tokenAtPosition = getTokenAtPosition(sourceFile4, position2);
+      function convertToAsyncFunction(changes, sourceFile4, position3, checker) {
+        const tokenAtPosition = getTokenAtPosition(sourceFile4, position3);
         let functionToConvert;
         if (isIdentifier4(tokenAtPosition) && isVariableDeclaration2(tokenAtPosition.parent) && tokenAtPosition.parent.initializer && isFunctionLikeDeclaration(tokenAtPosition.parent.initializer)) {
           functionToConvert = tokenAtPosition.parent.initializer;
         } else {
-          functionToConvert = tryCast(getContainingFunction(getTokenAtPosition(sourceFile4, position2)), canBeConvertedToAsync);
+          functionToConvert = tryCast(getContainingFunction(getTokenAtPosition(sourceFile4, position3)), canBeConvertedToAsync);
         }
         if (!functionToConvert) {
           return;
@@ -188504,10 +188504,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const packageJsonImportFilter = createPackageJsonImportFilter(importingFile, preferences, host);
         const importMap = createExistingImportMap(importingFile, program);
         return { getModuleSpecifierForBestExportInfo };
-        function getModuleSpecifierForBestExportInfo(exportInfo, position2, isValidTypeOnlyUseSite, fromCacheOnly) {
+        function getModuleSpecifierForBestExportInfo(exportInfo, position3, isValidTypeOnlyUseSite, fromCacheOnly) {
           const { fixes, computedWithoutCacheCount } = getImportFixes(
             exportInfo,
-            position2,
+            position3,
             isValidTypeOnlyUseSite,
             /*useRequire*/
             false,
@@ -188522,7 +188522,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           return result && { ...result, computedWithoutCacheCount };
         }
       }
-      function getImportCompletionAction(targetSymbol, moduleSymbol, exportMapKey, sourceFile4, symbolName2, isJsxTagName, host, program, formatContext, position2, preferences, cancellationToken) {
+      function getImportCompletionAction(targetSymbol, moduleSymbol, exportMapKey, sourceFile4, symbolName2, isJsxTagName, host, program, formatContext, position3, preferences, cancellationToken) {
         let exportInfos;
         if (exportMapKey) {
           exportInfos = getExportInfoMap(sourceFile4, host, program, preferences, cancellationToken).get(sourceFile4.path, exportMapKey);
@@ -188532,8 +188532,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           Debug.assertIsDefined(exportInfos, "Some exportInfo should match the specified symbol / moduleSymbol");
         }
         const useRequire = shouldUseRequire(sourceFile4, program);
-        const isValidTypeOnlyUseSite = isValidTypeOnlyAliasUseSite(getTokenAtPosition(sourceFile4, position2));
-        const fix = Debug.checkDefined(getImportFixForSymbol(sourceFile4, exportInfos, program, position2, isValidTypeOnlyUseSite, useRequire, host, preferences));
+        const isValidTypeOnlyUseSite = isValidTypeOnlyAliasUseSite(getTokenAtPosition(sourceFile4, position3));
+        const fix = Debug.checkDefined(getImportFixForSymbol(sourceFile4, exportInfos, program, position3, isValidTypeOnlyUseSite, useRequire, host, preferences));
         return {
           moduleSpecifier: fix.moduleSpecifier,
           codeAction: codeFixActionToCodeAction(codeActionForFix(
@@ -188563,9 +188563,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           preferences
         ));
       }
-      function getImportFixForSymbol(sourceFile4, exportInfos, program, position2, isValidTypeOnlyUseSite, useRequire, host, preferences) {
+      function getImportFixForSymbol(sourceFile4, exportInfos, program, position3, isValidTypeOnlyUseSite, useRequire, host, preferences) {
         const packageJsonImportFilter = createPackageJsonImportFilter(sourceFile4, preferences, host);
-        return getBestFix(getImportFixes(exportInfos, position2, isValidTypeOnlyUseSite, useRequire, program, sourceFile4, host, preferences).fixes, sourceFile4, program, packageJsonImportFilter, host, preferences);
+        return getBestFix(getImportFixes(exportInfos, position3, isValidTypeOnlyUseSite, useRequire, program, sourceFile4, host, preferences).fixes, sourceFile4, program, packageJsonImportFilter, host, preferences);
       }
       function codeFixActionToCodeAction({ description: description3, changes, commands }) {
         return { description: description3, changes, commands };
@@ -188642,14 +188642,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           fixes: [...useNamespace ? [useNamespace] : emptyArray, ...fixes]
         };
       }
-      function tryUseExistingNamespaceImport(existingImports, position2) {
+      function tryUseExistingNamespaceImport(existingImports, position3) {
         return firstDefined(existingImports, ({ declaration, importKind }) => {
           var _a3;
           if (importKind !== 0) return void 0;
           const namespacePrefix = getNamespaceLikeImportText(declaration);
           const moduleSpecifier = namespacePrefix && ((_a3 = tryGetModuleSpecifierFromDeclaration(declaration)) == null ? void 0 : _a3.text);
           if (moduleSpecifier) {
-            return { kind: 0, namespacePrefix, usagePosition: position2, moduleSpecifierKind: void 0, moduleSpecifier };
+            return { kind: 0, namespacePrefix, usagePosition: position3, moduleSpecifierKind: void 0, moduleSpecifier };
           }
         });
       }
@@ -189419,8 +189419,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function addNamespaceQualifier(changes, sourceFile4, { namespacePrefix, usagePosition }) {
         changes.insertText(sourceFile4, usagePosition, namespacePrefix + ".");
       }
-      function addImportType(changes, sourceFile4, { moduleSpecifier, usagePosition: position2 }, quotePreference) {
-        changes.insertText(sourceFile4, position2, getImportTypePrefix(moduleSpecifier, quotePreference));
+      function addImportType(changes, sourceFile4, { moduleSpecifier, usagePosition: position3 }, quotePreference) {
+        changes.insertText(sourceFile4, position3, getImportTypePrefix(moduleSpecifier, quotePreference));
       }
       function getImportTypePrefix(moduleSpecifier, quotePreference) {
         const quote2 = getQuoteFromPreference(quotePreference);
@@ -190367,8 +190367,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return checker.isTypeAssignableTo(exprType, type2);
       }
-      function getInfo9(checker, sourceFile4, position2, errorCode) {
-        const node3 = getTokenAtPosition(sourceFile4, position2);
+      function getInfo9(checker, sourceFile4, position3, errorCode) {
+        const node3 = getTokenAtPosition(sourceFile4, position3);
         if (!node3.parent) return void 0;
         const declaration = findAncestor(node3.parent, isFunctionLikeDeclaration);
         switch (errorCode) {
@@ -192306,11 +192306,11 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             const entries = ts_FindAllReferences_exports.Core.getReferencedSymbolsForNode(parent22.pos, referent, program, sourceFiles, cancellationToken);
             if (entries) {
               for (const entry4 of entries) {
-                for (const reference of entry4.references) {
-                  if (reference.kind === ts_FindAllReferences_exports.EntryKind.Node) {
-                    const isSuperCall2 = isSuperKeyword(reference.node) && isCallExpression3(reference.node.parent) && reference.node.parent.arguments.length > index;
-                    const isSuperMethodCall = isPropertyAccessExpression3(reference.node.parent) && isSuperKeyword(reference.node.parent.expression) && isCallExpression3(reference.node.parent.parent) && reference.node.parent.parent.arguments.length > index;
-                    const isOverriddenMethod = (isMethodDeclaration2(reference.node.parent) || isMethodSignature(reference.node.parent)) && reference.node.parent !== parameter.parent && reference.node.parent.parameters.length > index;
+                for (const reference2 of entry4.references) {
+                  if (reference2.kind === ts_FindAllReferences_exports.EntryKind.Node) {
+                    const isSuperCall2 = isSuperKeyword(reference2.node) && isCallExpression3(reference2.node.parent) && reference2.node.parent.arguments.length > index;
+                    const isSuperMethodCall = isPropertyAccessExpression3(reference2.node.parent) && isSuperKeyword(reference2.node.parent.expression) && isCallExpression3(reference2.node.parent.parent) && reference2.node.parent.parent.arguments.length > index;
+                    const isOverriddenMethod = (isMethodDeclaration2(reference2.node.parent) || isMethodSignature(reference2.node.parent)) && reference2.node.parent !== parameter.parent && reference2.node.parent.parameters.length > index;
                     if (isSuperCall2 || isSuperMethodCall || isOverriddenMethod) return false;
                   }
                 }
@@ -192335,7 +192335,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
       }
       function isCallbackLike(checker, sourceFile4, name8) {
-        return !!ts_FindAllReferences_exports.Core.eachSymbolReferenceInFile(name8, checker, sourceFile4, (reference) => isIdentifier4(reference) && isCallExpression3(reference.parent) && reference.parent.arguments.includes(reference));
+        return !!ts_FindAllReferences_exports.Core.eachSymbolReferenceInFile(name8, checker, sourceFile4, (reference2) => isIdentifier4(reference2) && isCallExpression3(reference2.parent) && reference2.parent.arguments.includes(reference2));
       }
       function isLastParameter(func, parameter, isFixAll) {
         const parameters = func.parameters;
@@ -194145,9 +194145,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             return void 0;
           }
           const usage = createEmptyUsage();
-          for (const reference of references) {
+          for (const reference2 of references) {
             cancellationToken.throwIfCancellationRequested();
-            calculateUsageOfNode(reference, usage);
+            calculateUsageOfNode(reference2, usage);
           }
           const calls = [...usage.constructs || [], ...usage.calls || []];
           return declaration.parameters.map((parameter, parameterIndex) => {
@@ -194180,17 +194180,17 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         function thisParameter() {
           const usage = createEmptyUsage();
-          for (const reference of references) {
+          for (const reference2 of references) {
             cancellationToken.throwIfCancellationRequested();
-            calculateUsageOfNode(reference, usage);
+            calculateUsageOfNode(reference2, usage);
           }
           return combineTypes(usage.candidateThisTypes || emptyArray);
         }
         function inferTypesFromReferencesSingle(references2) {
           const usage = createEmptyUsage();
-          for (const reference of references2) {
+          for (const reference2 of references2) {
             cancellationToken.throwIfCancellationRequested();
-            calculateUsageOfNode(reference, usage);
+            calculateUsageOfNode(reference2, usage);
           }
           return inferTypes(usage);
         }
@@ -194834,10 +194834,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           });
         }
       });
-      function makeChange9(changes, sourceFile4, position2, seenLines) {
-        const { line: lineNumber } = getLineAndCharacterOfPosition(sourceFile4, position2);
+      function makeChange9(changes, sourceFile4, position3, seenLines) {
+        const { line: lineNumber } = getLineAndCharacterOfPosition(sourceFile4, position3);
         if (!seenLines || tryAddToSet(seenLines, lineNumber)) {
-          changes.insertCommentBeforeLine(sourceFile4, lineNumber, position2, " @ts-ignore");
+          changes.insertCommentBeforeLine(sourceFile4, lineNumber, position3, " @ts-ignore");
         }
       }
       function createMissingMemberNodes(classDeclaration, possiblyMissingSymbols, sourceFile4, context, preferences, importAdder, addClassElement) {
@@ -196743,7 +196743,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function originIsComputedPropertyName(origin) {
         return !!(origin && origin.kind & 512);
       }
-      function resolvingModuleSpecifiers(logPrefix, host, resolver, program, position2, preferences, isForImportStatementCompletion, isValidTypeOnlyUseSite, cb) {
+      function resolvingModuleSpecifiers(logPrefix, host, resolver, program, position3, preferences, isForImportStatementCompletion, isValidTypeOnlyUseSite, cb) {
         var _a3, _b2, _c, _d;
         const start = timestamp();
         const needsFullResolution = isForImportStatementCompletion || getResolvePackageJsonExports(program.getCompilerOptions()) || ((_a3 = preferences.autoImportSpecifierExcludeRegexes) == null ? void 0 : _a3.length);
@@ -196765,7 +196765,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         return result;
         function tryResolve(exportInfo, isFromAmbientModule) {
           if (isFromAmbientModule) {
-            const result3 = resolver.getModuleSpecifierForBestExportInfo(exportInfo, position2, isValidTypeOnlyUseSite);
+            const result3 = resolver.getModuleSpecifierForBestExportInfo(exportInfo, position3, isValidTypeOnlyUseSite);
             if (result3) {
               ambientCount++;
             }
@@ -196773,7 +196773,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           }
           const shouldResolveModuleSpecifier = needsFullResolution || preferences.allowIncompleteCompletions && resolvedCount < moduleSpecifierResolutionLimit;
           const shouldGetModuleSpecifierFromCache = !shouldResolveModuleSpecifier && preferences.allowIncompleteCompletions && cacheAttemptCount < moduleSpecifierResolutionCacheAttemptLimit;
-          const result2 = shouldResolveModuleSpecifier || shouldGetModuleSpecifierFromCache ? resolver.getModuleSpecifierForBestExportInfo(exportInfo, position2, isValidTypeOnlyUseSite, shouldGetModuleSpecifierFromCache) : void 0;
+          const result2 = shouldResolveModuleSpecifier || shouldGetModuleSpecifierFromCache ? resolver.getModuleSpecifierForBestExportInfo(exportInfo, position3, isValidTypeOnlyUseSite, shouldGetModuleSpecifierFromCache) : void 0;
           if (!shouldResolveModuleSpecifier && !shouldGetModuleSpecifierFromCache || shouldGetModuleSpecifierFromCache && !result2) {
             skippedAny = true;
           }
@@ -196791,10 +196791,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return allCommitCharacters;
       }
-      function getCompletionsAtPosition(host, program, log, sourceFile4, position2, preferences, triggerCharacter, completionKind, cancellationToken, formatContext, includeSymbol = false) {
+      function getCompletionsAtPosition(host, program, log, sourceFile4, position3, preferences, triggerCharacter, completionKind, cancellationToken, formatContext, includeSymbol = false) {
         var _a3;
-        const { previousToken } = getRelevantTokens(position2, sourceFile4);
-        if (triggerCharacter && !isInString(sourceFile4, position2, previousToken) && !isValidTrigger(sourceFile4, triggerCharacter, previousToken, position2)) {
+        const { previousToken } = getRelevantTokens(position3, sourceFile4);
+        if (triggerCharacter && !isInString(sourceFile4, position3, previousToken) && !isValidTrigger(sourceFile4, triggerCharacter, previousToken, position3)) {
           return void 0;
         }
         if (triggerCharacter === " ") {
@@ -196817,14 +196817,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const checker = program.getTypeChecker();
         const incompleteCompletionsCache = preferences.allowIncompleteCompletions ? (_a3 = host.getIncompleteCompletionsCache) == null ? void 0 : _a3.call(host) : void 0;
         if (incompleteCompletionsCache && completionKind === 3 && previousToken && isIdentifier4(previousToken)) {
-          const incompleteContinuation = continuePreviousIncompleteResponse(incompleteCompletionsCache, sourceFile4, previousToken, program, host, preferences, cancellationToken, position2);
+          const incompleteContinuation = continuePreviousIncompleteResponse(incompleteCompletionsCache, sourceFile4, previousToken, program, host, preferences, cancellationToken, position3);
           if (incompleteContinuation) {
             return incompleteContinuation;
           }
         } else {
           incompleteCompletionsCache == null ? void 0 : incompleteCompletionsCache.clear();
         }
-        const stringCompletions = ts_Completions_StringCompletions_exports.getStringLiteralCompletions(sourceFile4, position2, previousToken, compilerOptions, host, program, log, preferences, includeSymbol);
+        const stringCompletions = ts_Completions_StringCompletions_exports.getStringLiteralCompletions(sourceFile4, position3, previousToken, compilerOptions, host, program, log, preferences, includeSymbol);
         if (stringCompletions) {
           return stringCompletions;
         }
@@ -196836,7 +196836,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           log,
           sourceFile4,
           compilerOptions,
-          position2,
+          position3,
           preferences,
           /*detailsEntryId*/
           void 0,
@@ -196849,7 +196849,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         switch (completionData.kind) {
           case 0:
-            const response = completionInfoFromData(sourceFile4, host, program, compilerOptions, log, completionData, preferences, formatContext, position2, includeSymbol);
+            const response = completionInfoFromData(sourceFile4, host, program, compilerOptions, log, completionData, preferences, formatContext, position3, includeSymbol);
             if (response == null ? void 0 : response.isIncomplete) {
               incompleteCompletionsCache == null ? void 0 : incompleteCompletionsCache.set(response);
             }
@@ -196859,7 +196859,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               ...ts_JsDoc_exports.getJSDocTagNameCompletions(),
               ...getJSDocParameterCompletions(
                 sourceFile4,
-                position2,
+                position3,
                 checker,
                 compilerOptions,
                 preferences,
@@ -196872,7 +196872,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               ...ts_JsDoc_exports.getJSDocTagCompletions(),
               ...getJSDocParameterCompletions(
                 sourceFile4,
-                position2,
+                position3,
                 checker,
                 compilerOptions,
                 preferences,
@@ -196908,10 +196908,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function completionEntryDataIsResolved(data) {
         return !!(data == null ? void 0 : data.moduleSpecifier);
       }
-      function continuePreviousIncompleteResponse(cache, file4, location4, program, host, preferences, cancellationToken, position2) {
+      function continuePreviousIncompleteResponse(cache, file4, location4, program, host, preferences, cancellationToken, position3) {
         const previousResponse = cache.get();
         if (!previousResponse) return void 0;
-        const touchNode = getTouchingPropertyName(file4, position2);
+        const touchNode = getTouchingPropertyName(file4, position3);
         const lowerCaseTokenText = location4.text.toLowerCase();
         const exportMap = getExportInfoMap(file4, host, program, preferences, cancellationToken);
         const newEntries = resolvingModuleSpecifiers(
@@ -196974,8 +196974,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           )
         };
       }
-      function getJSDocParameterCompletions(sourceFile4, position2, checker, options, preferences, tagNameOnly) {
-        const currentToken = getTokenAtPosition(sourceFile4, position2);
+      function getJSDocParameterCompletions(sourceFile4, position3, checker, options, preferences, tagNameOnly) {
+        const currentToken = getTokenAtPosition(sourceFile4, position3);
         if (!isJSDocTag(currentToken) && !isJSDoc(currentToken)) {
           return [];
         }
@@ -196989,7 +196989,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         const isJs = isSourceFileJS(sourceFile4);
         const isSnippet = preferences.includeCompletionsWithSnippetText || void 0;
-        const paramTagCount = countWhere(jsDoc.tags, (tag2) => isJSDocParameterTag(tag2) && tag2.getEnd() <= position2);
+        const paramTagCount = countWhere(jsDoc.tags, (tag2) => isJSDocParameterTag(tag2) && tag2.getEnd() <= position3);
         return mapDefined(func.parameters, (param) => {
           if (getJSDocParameterTags(param).length) {
             return void 0;
@@ -197271,7 +197271,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function getOptionalReplacementSpan(location4) {
         return (location4 == null ? void 0 : location4.kind) === 80 ? createTextSpanFromNode(location4) : void 0;
       }
-      function completionInfoFromData(sourceFile4, host, program, compilerOptions, log, completionData, preferences, formatContext, position2, includeSymbol) {
+      function completionInfoFromData(sourceFile4, host, program, compilerOptions, log, completionData, preferences, formatContext, position3, includeSymbol) {
         const {
           symbols,
           contextToken,
@@ -197330,7 +197330,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           void 0,
           contextToken,
           location4,
-          position2,
+          position3,
           sourceFile4,
           host,
           program,
@@ -197368,7 +197368,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             }
           }
         }
-        for (const keywordEntry of getContextualKeywords(contextToken, position2)) {
+        for (const keywordEntry of getContextualKeywords(contextToken, position3)) {
           if (!uniqueNames.has(keywordEntry.name)) {
             uniqueNames.add(keywordEntry.name);
             insertSorted(
@@ -197605,9 +197605,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return;
       }
-      function getJSCompletionEntries(sourceFile4, position2, uniqueNames, target, entries) {
+      function getJSCompletionEntries(sourceFile4, position3, uniqueNames, target, entries) {
         getNameTable(sourceFile4).forEach((pos, name8) => {
-          if (pos === position2) {
+          if (pos === position3) {
             return;
           }
           const realName = unescapeLeadingUnderscores(name8);
@@ -197636,11 +197636,11 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           commitCharacters: []
         };
       }
-      function createCompletionEntry(symbol, sortText, replacementToken, contextToken, location4, position2, sourceFile4, host, program, name8, needsConvertPropertyAccess, origin, recommendedCompletion, propertyAccessToConvert, isJsxInitializer, importStatementCompletion, useSemicolons, options, preferences, completionKind, formatContext, isJsxIdentifierExpected, isRightOfOpenTag, includeSymbol) {
+      function createCompletionEntry(symbol, sortText, replacementToken, contextToken, location4, position3, sourceFile4, host, program, name8, needsConvertPropertyAccess, origin, recommendedCompletion, propertyAccessToConvert, isJsxInitializer, importStatementCompletion, useSemicolons, options, preferences, completionKind, formatContext, isJsxIdentifierExpected, isRightOfOpenTag, includeSymbol) {
         var _a3, _b2;
         let insertText;
         let filterText;
-        let replacementSpan = getReplacementSpanForContextToken(replacementToken, position2);
+        let replacementSpan = getReplacementSpanForContextToken(replacementToken, position3);
         let data;
         let isSnippet;
         let source = getSourceFromOrigin(origin);
@@ -197695,7 +197695,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           hasAction = true;
         }
         if (completionKind === 0 && contextToken && ((_a3 = findPrecedingToken(contextToken.pos, sourceFile4, contextToken)) == null ? void 0 : _a3.kind) !== 28) {
-          if (isMethodDeclaration2(contextToken.parent.parent) || isGetAccessorDeclaration(contextToken.parent.parent) || isSetAccessorDeclaration(contextToken.parent.parent) || isSpreadAssignment(contextToken.parent) || ((_b2 = findAncestor(contextToken.parent, isPropertyAssignment3)) == null ? void 0 : _b2.getLastToken(sourceFile4)) === contextToken || isShorthandPropertyAssignment(contextToken.parent) && getLineAndCharacterOfPosition(sourceFile4, contextToken.getEnd()).line !== getLineAndCharacterOfPosition(sourceFile4, position2).line) {
+          if (isMethodDeclaration2(contextToken.parent.parent) || isGetAccessorDeclaration(contextToken.parent.parent) || isSetAccessorDeclaration(contextToken.parent.parent) || isSpreadAssignment(contextToken.parent) || ((_b2 = findAncestor(contextToken.parent, isPropertyAssignment3)) == null ? void 0 : _b2.getLastToken(sourceFile4)) === contextToken || isShorthandPropertyAssignment(contextToken.parent) && getLineAndCharacterOfPosition(sourceFile4, contextToken.getEnd()).line !== getLineAndCharacterOfPosition(sourceFile4, position3).line) {
             source = "ObjectLiteralMemberWithComma/";
             hasAction = true;
           }
@@ -197710,7 +197710,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             name8,
             symbol,
             location4,
-            position2,
+            position3,
             contextToken,
             formatContext
           );
@@ -197763,7 +197763,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             insertText = quotePropertyName(sourceFile4, preferences, name8);
             if (parentNamedImportOrExport.kind === 276) {
               scanner2.setText(sourceFile4.text);
-              scanner2.resetTokenState(position2);
+              scanner2.resetTokenState(position3);
               if (!(scanner2.scan() === 130 && scanner2.scan() === 80)) {
                 insertText += " as " + generateIdentifierForArbitraryString(name8, languageVersion);
               }
@@ -197822,7 +197822,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const memberFlags = 106500 & 900095;
         return !!(symbol.flags & memberFlags) && (isClassLike(location4) || location4.parent && location4.parent.parent && isClassElement(location4.parent) && location4 === location4.parent.name && location4.parent.getLastToken(sourceFile4) === location4.parent.name && isClassLike(location4.parent.parent) || location4.parent && isSyntaxList(location4) && isClassLike(location4.parent));
       }
-      function getEntryForMemberCompletion(host, program, options, preferences, name8, symbol, location4, position2, contextToken, formatContext) {
+      function getEntryForMemberCompletion(host, program, options, preferences, name8, symbol, location4, position3, contextToken, formatContext) {
         const classLikeDeclaration = findAncestor(location4, isClassLike);
         if (!classLikeDeclaration) {
           return void 0;
@@ -197859,7 +197859,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           );
         }
         let modifiers = 0;
-        const { modifiers: presentModifiers, range: eraseRange, decorators: presentDecorators } = getPresentModifiers(contextToken, sourceFile4, position2);
+        const { modifiers: presentModifiers, range: eraseRange, decorators: presentDecorators } = getPresentModifiers(contextToken, sourceFile4, position3);
         const isAbstract = presentModifiers & 64 && classLikeDeclaration.modifierFlagsCache & 64;
         let completionNodes = [];
         ts_codefix_exports.addNewNodeForMemberSymbol(
@@ -197938,8 +197938,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return { insertText, filterText, isSnippet, importAdder, eraseRange };
       }
-      function getPresentModifiers(contextToken, sourceFile4, position2) {
-        if (!contextToken || getLineAndCharacterOfPosition(sourceFile4, position2).line > getLineAndCharacterOfPosition(sourceFile4, contextToken.getEnd()).line) {
+      function getPresentModifiers(contextToken, sourceFile4, position3) {
+        if (!contextToken || getLineAndCharacterOfPosition(sourceFile4, position3).line > getLineAndCharacterOfPosition(sourceFile4, contextToken.getEnd()).line) {
           return {
             modifiers: 0
             /* None */
@@ -197948,7 +197948,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         let modifiers = 0;
         let decorators;
         let contextMod;
-        const range = { pos: position2, end: position2 };
+        const range = { pos: position3, end: position3 };
         if (isPropertyDeclaration2(contextToken.parent) && (contextMod = isModifierLike2(contextToken))) {
           if (contextToken.parent.modifiers) {
             modifiers |= modifiersToFlags(contextToken.parent.modifiers) & 98303;
@@ -198347,7 +198347,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           return "TypeOnlyAlias/";
         }
       }
-      function getCompletionEntriesFromSymbols(symbols, entries, replacementToken, contextToken, location4, position2, sourceFile4, host, program, target, log, kind2, preferences, compilerOptions, formatContext, isTypeOnlyLocation, propertyAccessToConvert, jsxIdentifierExpected, isJsxInitializer, importStatementCompletion, recommendedCompletion, symbolToOriginInfoMap, symbolToSortTextMap, isJsxIdentifierExpected, isRightOfOpenTag, includeSymbol = false) {
+      function getCompletionEntriesFromSymbols(symbols, entries, replacementToken, contextToken, location4, position3, sourceFile4, host, program, target, log, kind2, preferences, compilerOptions, formatContext, isTypeOnlyLocation, propertyAccessToConvert, jsxIdentifierExpected, isJsxInitializer, importStatementCompletion, recommendedCompletion, symbolToOriginInfoMap, symbolToSortTextMap, isJsxIdentifierExpected, isRightOfOpenTag, includeSymbol = false) {
         const start = timestamp();
         const closestSymbolDeclaration = getClosestSymbolDeclaration(contextToken, location4);
         const useSemicolons = probablyUsesSemicolons(sourceFile4);
@@ -198372,7 +198372,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             replacementToken,
             contextToken,
             location4,
-            position2,
+            position3,
             sourceFile4,
             host,
             program,
@@ -198503,18 +198503,18 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return entries;
       }
-      function getSymbolCompletionFromEntryId(program, log, sourceFile4, position2, entryId, host, preferences) {
+      function getSymbolCompletionFromEntryId(program, log, sourceFile4, position3, entryId, host, preferences) {
         if (entryId.source === "SwitchCases/") {
           return { type: "cases" };
         }
         if (entryId.data) {
           const autoImport = getAutoImportSymbolFromCompletionEntryData(entryId.name, entryId.data, program, host);
           if (autoImport) {
-            const { contextToken: contextToken2, previousToken: previousToken2 } = getRelevantTokens(position2, sourceFile4);
+            const { contextToken: contextToken2, previousToken: previousToken2 } = getRelevantTokens(position3, sourceFile4);
             return {
               type: "symbol",
               symbol: autoImport.symbol,
-              location: getTouchingPropertyName(sourceFile4, position2),
+              location: getTouchingPropertyName(sourceFile4, position3),
               previousToken: previousToken2,
               contextToken: contextToken2,
               isJsxInitializer: false,
@@ -198529,7 +198529,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           log,
           sourceFile4,
           compilerOptions,
-          position2,
+          position3,
           { includeCompletionsForModuleExports: true, includeCompletionsWithInsertText: true },
           entryId,
           host,
@@ -198551,15 +198551,15 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           return info && info.name === entryId.name && (entryId.source === "ClassMemberSnippet/" && symbol.flags & 106500 || entryId.source === "ObjectLiteralMethodSnippet/" && symbol.flags & (4 | 8192) || getSourceFromOrigin(origin) === entryId.source || entryId.source === "ObjectLiteralMemberWithComma/") ? { type: "symbol", symbol, location: location4, origin, contextToken, previousToken, isJsxInitializer, isTypeOnlyLocation } : void 0;
         }) || { type: "none" };
       }
-      function getCompletionEntryDetails(program, log, sourceFile4, position2, entryId, host, formatContext, preferences, cancellationToken) {
+      function getCompletionEntryDetails(program, log, sourceFile4, position3, entryId, host, formatContext, preferences, cancellationToken) {
         const typeChecker = program.getTypeChecker();
         const compilerOptions = program.getCompilerOptions();
         const { name: name8, source, data } = entryId;
-        const { previousToken, contextToken } = getRelevantTokens(position2, sourceFile4);
-        if (isInString(sourceFile4, position2, previousToken)) {
-          return ts_Completions_StringCompletions_exports.getStringLiteralCompletionDetails(name8, sourceFile4, position2, previousToken, program, host, cancellationToken, preferences);
+        const { previousToken, contextToken } = getRelevantTokens(position3, sourceFile4);
+        if (isInString(sourceFile4, position3, previousToken)) {
+          return ts_Completions_StringCompletions_exports.getStringLiteralCompletionDetails(name8, sourceFile4, position3, previousToken, program, host, cancellationToken, preferences);
         }
-        const symbolCompletion = getSymbolCompletionFromEntryId(program, log, sourceFile4, position2, entryId, host, preferences);
+        const symbolCompletion = getSymbolCompletionFromEntryId(program, log, sourceFile4, position3, entryId, host, preferences);
         switch (symbolCompletion.type) {
           case "request": {
             const { request: request2 } = symbolCompletion;
@@ -198583,7 +198583,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           }
           case "symbol": {
             const { symbol, location: location4, contextToken: contextToken2, origin, previousToken: previousToken2 } = symbolCompletion;
-            const { codeActions, sourceDisplay } = getCompletionEntryCodeActionsAndSourceDisplay(name8, location4, contextToken2, origin, symbol, program, host, compilerOptions, sourceFile4, position2, previousToken2, formatContext, preferences, data, source, cancellationToken);
+            const { codeActions, sourceDisplay } = getCompletionEntryCodeActionsAndSourceDisplay(name8, location4, contextToken2, origin, symbol, program, host, compilerOptions, sourceFile4, position3, previousToken2, formatContext, preferences, data, source, cancellationToken);
             const symbolName2 = originIsComputedPropertyName(origin) ? origin.symbolName : symbol.name;
             return createCompletionDetailsForSymbol(symbol, symbolName2, typeChecker, sourceFile4, location4, cancellationToken, codeActions, sourceDisplay);
           }
@@ -198662,7 +198662,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function createCompletionDetails(name8, kindModifiers, kind2, displayParts, documentation2, tags2, codeActions, source) {
         return { name: name8, kindModifiers, kind: kind2, displayParts, documentation: documentation2, tags: tags2, codeActions, source, sourceDisplay: source };
       }
-      function getCompletionEntryCodeActionsAndSourceDisplay(name8, location4, contextToken, origin, symbol, program, host, compilerOptions, sourceFile4, position2, previousToken, formatContext, preferences, data, source, cancellationToken) {
+      function getCompletionEntryCodeActionsAndSourceDisplay(name8, location4, contextToken, origin, symbol, program, host, compilerOptions, sourceFile4, position3, previousToken, formatContext, preferences, data, source, cancellationToken) {
         if (data == null ? void 0 : data.moduleSpecifier) {
           if (previousToken && getImportStatementCompletionInfo(contextToken || previousToken, sourceFile4).replacementSpan) {
             return { codeActions: void 0, sourceDisplay: [textPart(data.moduleSpecifier)] };
@@ -198677,7 +198677,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             name8,
             symbol,
             location4,
-            position2,
+            position3,
             contextToken,
             formatContext
           );
@@ -198746,15 +198746,15 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           host,
           program,
           formatContext,
-          previousToken && isIdentifier4(previousToken) ? previousToken.getStart(sourceFile4) : position2,
+          previousToken && isIdentifier4(previousToken) ? previousToken.getStart(sourceFile4) : position3,
           preferences,
           cancellationToken
         );
         Debug.assert(!(data == null ? void 0 : data.moduleSpecifier) || moduleSpecifier === data.moduleSpecifier);
         return { sourceDisplay: [textPart(moduleSpecifier)], codeActions: [codeAction] };
       }
-      function getCompletionEntrySymbol(program, log, sourceFile4, position2, entryId, host, preferences) {
-        const completion = getSymbolCompletionFromEntryId(program, log, sourceFile4, position2, entryId, host, preferences);
+      function getCompletionEntrySymbol(program, log, sourceFile4, position3, entryId, host, preferences) {
+        const completion = getSymbolCompletionFromEntryId(program, log, sourceFile4, position3, entryId, host, preferences);
         return completion.type === "symbol" ? completion.symbol : void 0;
       }
       var CompletionKind = /* @__PURE__ */ ((CompletionKind2) => {
@@ -198772,7 +198772,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           return symbol && (symbol.flags & (8 | 384 | 32) && !isAbstractConstructorSymbol(symbol)) ? getFirstSymbolInChain(symbol, previousToken, checker) : void 0;
         });
       }
-      function getContextualType(previousToken, position2, sourceFile4, checker) {
+      function getContextualType(previousToken, position3, sourceFile4, checker) {
         const { parent: parent22 } = previousToken;
         switch (previousToken.kind) {
           case 80:
@@ -198797,7 +198797,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           case 19:
             return isJsxExpression4(parent22) && !isJsxElement4(parent22.parent) && !isJsxFragment2(parent22.parent) ? checker.getContextualTypeForJsxAttribute(parent22.parent) : void 0;
           default:
-            const argInfo = ts_SignatureHelp_exports.getArgumentInfoForCompletions(previousToken, position2, sourceFile4, checker);
+            const argInfo = ts_SignatureHelp_exports.getArgumentInfoForCompletions(previousToken, position3, sourceFile4, checker);
             return argInfo ? checker.getContextualTypeForArgumentAtIndex(argInfo.invocation, argInfo.argumentIndex) : isEqualityOperatorKind(previousToken.kind) && isBinaryExpression2(parent22) && isEqualityOperatorKind(parent22.operatorToken.kind) ? (
               // completion at `x ===/**/` should be for the right side
               checker.getTypeAtLocation(parent22.left)
@@ -198827,28 +198827,28 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           /* SourceFile */
         ));
       }
-      function getCompletionData(program, log, sourceFile4, compilerOptions, position2, preferences, detailsEntryId, host, formatContext, cancellationToken) {
+      function getCompletionData(program, log, sourceFile4, compilerOptions, position3, preferences, detailsEntryId, host, formatContext, cancellationToken) {
         const typeChecker = program.getTypeChecker();
         const inCheckedFile = isCheckedFile(sourceFile4, compilerOptions);
         let start = timestamp();
-        let currentToken = getTokenAtPosition(sourceFile4, position2);
+        let currentToken = getTokenAtPosition(sourceFile4, position3);
         log("getCompletionData: Get current token: " + (timestamp() - start));
         start = timestamp();
-        const insideComment = isInComment(sourceFile4, position2, currentToken);
+        const insideComment = isInComment(sourceFile4, position3, currentToken);
         log("getCompletionData: Is inside comment: " + (timestamp() - start));
         let insideJsDocTagTypeExpression = false;
         let insideJsDocImportTag = false;
         let isInSnippetScope = false;
         if (insideComment) {
-          if (hasDocComment(sourceFile4, position2)) {
-            if (sourceFile4.text.charCodeAt(position2 - 1) === 64) {
+          if (hasDocComment(sourceFile4, position3)) {
+            if (sourceFile4.text.charCodeAt(position3 - 1) === 64) {
               return {
                 kind: 1
                 /* JsDocTagName */
               };
             } else {
-              const lineStart = getLineStartPositionForPosition(position2, sourceFile4);
-              if (!/[^*|\s(/)]/.test(sourceFile4.text.substring(lineStart, position2))) {
+              const lineStart = getLineStartPositionForPosition(position3, sourceFile4);
+              if (!/[^*|\s(/)]/.test(sourceFile4.text.substring(lineStart, position3))) {
                 return {
                   kind: 2
                   /* JsDocTag */
@@ -198856,9 +198856,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               }
             }
           }
-          const tag2 = getJsDocTagAtPosition(currentToken, position2);
+          const tag2 = getJsDocTagAtPosition(currentToken, position3);
           if (tag2) {
-            if (tag2.tagName.pos <= position2 && position2 <= tag2.tagName.end) {
+            if (tag2.tagName.pos <= position3 && position3 <= tag2.tagName.end) {
               return {
                 kind: 1
                 /* JsDocTagName */
@@ -198869,12 +198869,12 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             } else {
               const typeExpression = tryGetTypeExpressionFromTag(tag2);
               if (typeExpression) {
-                currentToken = getTokenAtPosition(sourceFile4, position2);
+                currentToken = getTokenAtPosition(sourceFile4, position3);
                 if (!currentToken || !isDeclarationName(currentToken) && (currentToken.parent.kind !== 349 || currentToken.parent.name !== currentToken)) {
                   insideJsDocTagTypeExpression = isCurrentlyEditingNode(typeExpression);
                 }
               }
-              if (!insideJsDocTagTypeExpression && isJSDocParameterTag(tag2) && (nodeIsMissing(tag2.name) || tag2.name.pos <= position2 && position2 <= tag2.name.end)) {
+              if (!insideJsDocTagTypeExpression && isJSDocParameterTag(tag2) && (nodeIsMissing(tag2.name) || tag2.name.pos <= position3 && position3 <= tag2.name.end)) {
                 return { kind: 3, tag: tag2 };
               }
             }
@@ -198886,7 +198886,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         start = timestamp();
         const isJsOnlyLocation = !insideJsDocTagTypeExpression && !insideJsDocImportTag && isSourceFileJS(sourceFile4);
-        const tokens2 = getRelevantTokens(position2, sourceFile4);
+        const tokens2 = getRelevantTokens(position3, sourceFile4);
         const previousToken = tokens2.previousToken;
         let contextToken = tokens2.contextToken;
         log("getCompletionData: Get previous token: " + (timestamp() - start));
@@ -198899,7 +198899,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         let isJsxInitializer = false;
         let isJsxIdentifierExpected = false;
         let importStatementCompletion;
-        let location4 = getTouchingPropertyName(sourceFile4, position2);
+        let location4 = getTouchingPropertyName(sourceFile4, position3);
         let keywordFilters = 0;
         let isNewIdentifierLocation = false;
         let flags3 = 0;
@@ -199004,7 +199004,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
                 }
                 break;
               case 292:
-                if (parent22.initializer === previousToken && previousToken.end < position2) {
+                if (parent22.initializer === previousToken && previousToken.end < position3) {
                   isJsxIdentifierExpected = true;
                   break;
                 }
@@ -199056,7 +199056,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           }
         }
         log("getCompletionData: Semantic work: " + (timestamp() - semanticStart));
-        const contextualTypeOrConstraint = previousToken && (getContextualType(previousToken, position2, sourceFile4, typeChecker) ?? getConstraintOfTypeArgumentProperty(previousToken, typeChecker));
+        const contextualTypeOrConstraint = previousToken && (getContextualType(previousToken, position3, sourceFile4, typeChecker) ?? getConstraintOfTypeArgumentProperty(previousToken, typeChecker));
         const isLiteralExpected = !tryCast(previousToken, isStringLiteralLike3) && !isJsxIdentifierExpected;
         const literals = !isLiteralExpected ? [] : mapDefined(
           contextualTypeOrConstraint && (contextualTypeOrConstraint.isUnion() ? contextualTypeOrConstraint.types : [contextualTypeOrConstraint]),
@@ -199266,7 +199266,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
                     symbol: firstAccessibleSymbol,
                     targetFlags: skipAlias(firstAccessibleSymbol, typeChecker).flags
                   }],
-                  position2,
+                  position3,
                   isValidTypeOnlyAliasUseSite(location4)
                 ) || {};
                 if (moduleSpecifier) {
@@ -199364,7 +199364,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           if (previousToken !== contextToken) {
             Debug.assert(!!previousToken, "Expected 'contextToken' to be defined when different from 'previousToken'.");
           }
-          const adjustedPosition = previousToken !== contextToken ? previousToken.getStart() : position2;
+          const adjustedPosition = previousToken !== contextToken ? previousToken.getStart() : position3;
           const scopeNode = getScopeNode(contextToken, adjustedPosition, sourceFile4) || sourceFile4;
           isInSnippetScope = isSnippetScope(scopeNode);
           const symbolMeanings = (isTypeOnlyLocation ? 0 : 111551) | 788968 | 1920 | 2097152;
@@ -199471,7 +199471,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             host,
             importSpecifierResolver || (importSpecifierResolver = ts_codefix_exports.createImportSpecifierResolver(sourceFile4, program, host, preferences)),
             program,
-            position2,
+            position3,
             preferences,
             !!importStatementCompletion,
             isValidTypeOnlyAliasUseSite(location4),
@@ -199633,7 +199633,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
                   // func( a, |
                   case 215: {
                     const expression = contextToken.parent.expression;
-                    if (getLineAndCharacterOfPosition(sourceFile4, expression.end).line !== getLineAndCharacterOfPosition(sourceFile4, position2).line) {
+                    if (getLineAndCharacterOfPosition(sourceFile4, expression.end).line !== getLineAndCharacterOfPosition(sourceFile4, position3).line) {
                       return { defaultCommitCharacters: noCommaCommitCharacters, isNewIdentifierLocation: true };
                     }
                     return { defaultCommitCharacters: allCommitCharacters, isNewIdentifierLocation: true };
@@ -199657,7 +199657,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
                   // func( |
                   case 215: {
                     const expression = contextToken.parent.expression;
-                    if (getLineAndCharacterOfPosition(sourceFile4, expression.end).line !== getLineAndCharacterOfPosition(sourceFile4, position2).line) {
+                    if (getLineAndCharacterOfPosition(sourceFile4, expression.end).line !== getLineAndCharacterOfPosition(sourceFile4, position3).line) {
                       return { defaultCommitCharacters: noCommaCommitCharacters, isNewIdentifierLocation: true };
                     }
                     return { defaultCommitCharacters: allCommitCharacters, isNewIdentifierLocation: true };
@@ -199741,7 +199741,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           return { defaultCommitCharacters: allCommitCharacters, isNewIdentifierLocation: false };
         }
         function isInStringOrRegularExpressionOrTemplateLiteral(contextToken2) {
-          return (isRegularExpressionLiteral(contextToken2) || isStringTextContainingNode(contextToken2)) && (rangeContainsPositionExclusive(contextToken2, position2) || position2 === contextToken2.end && (!!contextToken2.isUnterminated || isRegularExpressionLiteral(contextToken2)));
+          return (isRegularExpressionLiteral(contextToken2) || isStringTextContainingNode(contextToken2)) && (rangeContainsPositionExclusive(contextToken2, position3) || position3 === contextToken2.end && (!!contextToken2.isUnterminated || isRegularExpressionLiteral(contextToken2)));
         }
         function tryGetObjectTypeLiteralInTypeArgumentCompletionSymbols() {
           const typeLiteralNode = tryGetTypeLiteralNode(contextToken);
@@ -199763,7 +199763,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         function tryGetObjectLikeCompletionSymbols() {
           if ((contextToken == null ? void 0 : contextToken.kind) === 26) return 0;
           const symbolsStartIndex = symbols.length;
-          const objectLikeContainer = tryGetObjectLikeCompletionContainer(contextToken, position2, sourceFile4);
+          const objectLikeContainer = tryGetObjectLikeCompletionContainer(contextToken, position3, sourceFile4);
           if (!objectLikeContainer) return 0;
           completionKind = 0;
           let typeMembers;
@@ -199890,7 +199890,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           return 1;
         }
         function tryGetClassLikeCompletionSymbols() {
-          const decl = tryGetObjectTypeDeclarationCompletionContainer(sourceFile4, contextToken, location4, position2);
+          const decl = tryGetObjectTypeDeclarationCompletionContainer(sourceFile4, contextToken, location4, position3);
           if (!decl) return 0;
           completionKind = 3;
           isNewIdentifierLocation = true;
@@ -200073,7 +200073,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
                 contextToken2.parent,
                 isVariableDeclaration2
               );
-              if (ancestorVariableDeclaration && isInDifferentLineThanContextToken(contextToken2, position2)) {
+              if (ancestorVariableDeclaration && isInDifferentLineThanContextToken(contextToken2, position3)) {
                 return false;
               }
               break;
@@ -200120,7 +200120,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               return isPropertyDeclaration2(contextToken2.parent);
           }
           const ancestorClassLike = findAncestor(contextToken2.parent, isClassLike);
-          if (ancestorClassLike && contextToken2 === previousToken && isPreviousPropertyDeclarationTerminated(contextToken2, position2)) {
+          if (ancestorClassLike && contextToken2 === previousToken && isPreviousPropertyDeclarationTerminated(contextToken2, position3)) {
             return false;
           }
           const ancestorPropertyDeclaraion = getAncestor(
@@ -200128,14 +200128,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             173
             /* PropertyDeclaration */
           );
-          if (ancestorPropertyDeclaraion && contextToken2 !== previousToken && isClassLike(previousToken.parent.parent) && position2 <= previousToken.end) {
+          if (ancestorPropertyDeclaraion && contextToken2 !== previousToken && isClassLike(previousToken.parent.parent) && position3 <= previousToken.end) {
             if (isPreviousPropertyDeclarationTerminated(contextToken2, previousToken.end)) {
               return false;
             } else if (contextToken2.kind !== 64 && (isInitializedProperty(ancestorPropertyDeclaraion) || hasType(ancestorPropertyDeclaraion))) {
               return true;
             }
           }
-          return isDeclarationName(contextToken2) && !isShorthandPropertyAssignment(contextToken2.parent) && !isJsxAttribute3(contextToken2.parent) && !((isClassLike(contextToken2.parent) || isInterfaceDeclaration4(contextToken2.parent) || isTypeParameterDeclaration(contextToken2.parent)) && (contextToken2 !== previousToken || position2 > previousToken.end));
+          return isDeclarationName(contextToken2) && !isShorthandPropertyAssignment(contextToken2.parent) && !isJsxAttribute3(contextToken2.parent) && !((isClassLike(contextToken2.parent) || isInterfaceDeclaration4(contextToken2.parent) || isTypeParameterDeclaration(contextToken2.parent)) && (contextToken2 !== previousToken || position3 > previousToken.end));
         }
         function isPreviousPropertyDeclarationTerminated(contextToken2, position22) {
           return contextToken2.kind !== 64 && (contextToken2.kind === 27 || !positionsAreOnSameLine(contextToken2.end, position22, sourceFile4));
@@ -200281,10 +200281,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           return filteredSymbols;
         }
         function isCurrentlyEditingNode(node22) {
-          return node22.getStart(sourceFile4) <= position2 && position2 <= node22.getEnd();
+          return node22.getStart(sourceFile4) <= position3 && position3 <= node22.getEnd();
         }
       }
-      function tryGetObjectLikeCompletionContainer(contextToken, position2, sourceFile4) {
+      function tryGetObjectLikeCompletionContainer(contextToken, position3, sourceFile4) {
         var _a3;
         if (contextToken) {
           const { parent: parent22 } = contextToken;
@@ -200304,7 +200304,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               if (contextToken.text === "async" && isShorthandPropertyAssignment(contextToken.parent)) {
                 return contextToken.parent.parent;
               } else {
-                if (isObjectLiteralExpression3(contextToken.parent.parent) && (isSpreadAssignment(contextToken.parent) || isShorthandPropertyAssignment(contextToken.parent) && getLineAndCharacterOfPosition(sourceFile4, contextToken.getEnd()).line !== getLineAndCharacterOfPosition(sourceFile4, position2).line)) {
+                if (isObjectLiteralExpression3(contextToken.parent.parent) && (isSpreadAssignment(contextToken.parent) || isShorthandPropertyAssignment(contextToken.parent) && getLineAndCharacterOfPosition(sourceFile4, contextToken.getEnd()).line !== getLineAndCharacterOfPosition(sourceFile4, position3).line)) {
                   return contextToken.parent.parent;
                 }
                 const ancestorNode2 = findAncestor(parent22, isPropertyAssignment3);
@@ -200328,9 +200328,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return void 0;
       }
-      function getRelevantTokens(position2, sourceFile4) {
-        const previousToken = findPrecedingToken(position2, sourceFile4);
-        if (previousToken && position2 <= previousToken.end && (isMemberName(previousToken) || isKeyword(previousToken.kind))) {
+      function getRelevantTokens(position3, sourceFile4) {
+        const previousToken = findPrecedingToken(position3, sourceFile4);
+        if (previousToken && position3 <= previousToken.end && (isMemberName(previousToken) || isKeyword(previousToken.kind))) {
           const contextToken = findPrecedingToken(
             previousToken.getFullStart(),
             sourceFile4,
@@ -200490,13 +200490,13 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function keywordForNode(node3) {
         return isIdentifier4(node3) ? identifierToKeywordKind(node3) ?? 0 : node3.kind;
       }
-      function getContextualKeywords(contextToken, position2) {
+      function getContextualKeywords(contextToken, position3) {
         const entries = [];
         if (contextToken) {
           const file4 = contextToken.getSourceFile();
           const parent22 = contextToken.parent;
           const tokenLine = file4.getLineAndCharacterOfPosition(contextToken.end).line;
-          const currentLine = file4.getLineAndCharacterOfPosition(position2).line;
+          const currentLine = file4.getLineAndCharacterOfPosition(position3).line;
           if ((isImportDeclaration4(parent22) || isExportDeclaration2(parent22) && parent22.moduleSpecifier) && contextToken === parent22.moduleSpecifier && tokenLine === currentLine) {
             entries.push({
               name: tokenToString(
@@ -200511,8 +200511,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return entries;
       }
-      function getJsDocTagAtPosition(node3, position2) {
-        return findAncestor(node3, (n) => isJSDocTag(n) && rangeContainsPosition(n, position2) ? true : isJSDoc(n) ? "quit" : false);
+      function getJsDocTagAtPosition(node3, position3) {
+        return findAncestor(node3, (n) => isJSDocTag(n) && rangeContainsPosition(n, position3) ? true : isJSDoc(n) ? "quit" : false);
       }
       function getPropertiesForObjectExpression(contextualType, completionsType, obj, checker) {
         const hasCompletionsType = completionsType && completionsType !== contextualType;
@@ -200540,7 +200540,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function getPropertiesForCompletion(type2, checker) {
         return type2.isUnion() ? Debug.checkEachDefined(checker.getAllPossiblePropertiesOfTypes(type2.types), "getAllPossiblePropertiesOfTypes() should all be defined") : Debug.checkEachDefined(type2.getApparentProperties(), "getApparentProperties() should all be defined");
       }
-      function tryGetObjectTypeDeclarationCompletionContainer(sourceFile4, contextToken, location4, position2) {
+      function tryGetObjectTypeDeclarationCompletionContainer(sourceFile4, contextToken, location4, position3) {
         switch (location4.kind) {
           case 353:
             return tryCast(location4.parent, isObjectTypeDeclaration);
@@ -200585,7 +200585,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             return tryCast(contextToken.parent, isObjectTypeDeclaration);
           default:
             if (isObjectTypeDeclaration(location4)) {
-              if (getLineAndCharacterOfPosition(sourceFile4, contextToken.getEnd()).line !== getLineAndCharacterOfPosition(sourceFile4, position2).line) {
+              if (getLineAndCharacterOfPosition(sourceFile4, contextToken.getEnd()).line !== getLineAndCharacterOfPosition(sourceFile4, position3).line) {
                 return location4;
               }
               const isValidKeyword = isClassLike(contextToken.parent.parent) ? isClassMemberCompletionKeyword : isInterfaceOrTypeLiteralCompletionKeyword;
@@ -200643,7 +200643,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function isFromObjectTypeDeclaration(node3) {
         return node3.parent && isClassOrTypeElement(node3.parent) && isObjectTypeDeclaration(node3.parent.parent);
       }
-      function isValidTrigger(sourceFile4, triggerCharacter, contextToken, position2) {
+      function isValidTrigger(sourceFile4, triggerCharacter, contextToken, position3) {
         switch (triggerCharacter) {
           case ".":
           case "@":
@@ -200651,7 +200651,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           case '"':
           case "'":
           case "`":
-            return !!contextToken && isStringLiteralOrTemplate(contextToken) && position2 === contextToken.getStart(sourceFile4) + 1;
+            return !!contextToken && isStringLiteralOrTemplate(contextToken) && position3 === contextToken.getStart(sourceFile4) + 1;
           case "#":
             return !!contextToken && isPrivateIdentifier(contextToken) && !!getContainingClass(contextToken);
           case "<":
@@ -200933,22 +200933,22 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           values: map22.values.bind(map22)
         };
       }
-      function getStringLiteralCompletions(sourceFile4, position2, contextToken, options, host, program, log, preferences, includeSymbol) {
-        if (isInReferenceComment(sourceFile4, position2)) {
-          const entries = getTripleSlashReferenceCompletion(sourceFile4, position2, program, host, createModuleSpecifierResolutionHost(program, host));
+      function getStringLiteralCompletions(sourceFile4, position3, contextToken, options, host, program, log, preferences, includeSymbol) {
+        if (isInReferenceComment(sourceFile4, position3)) {
+          const entries = getTripleSlashReferenceCompletion(sourceFile4, position3, program, host, createModuleSpecifierResolutionHost(program, host));
           return entries && convertPathCompletions(entries);
         }
-        if (isInString(sourceFile4, position2, contextToken)) {
+        if (isInString(sourceFile4, position3, contextToken)) {
           if (!contextToken || !isStringLiteralLike3(contextToken)) return void 0;
-          const entries = getStringLiteralCompletionEntries(sourceFile4, contextToken, position2, program, host, preferences);
-          return convertStringLiteralCompletions(entries, contextToken, sourceFile4, host, program, log, options, preferences, position2, includeSymbol);
+          const entries = getStringLiteralCompletionEntries(sourceFile4, contextToken, position3, program, host, preferences);
+          return convertStringLiteralCompletions(entries, contextToken, sourceFile4, host, program, log, options, preferences, position3, includeSymbol);
         }
       }
-      function convertStringLiteralCompletions(completion, contextToken, sourceFile4, host, program, log, options, preferences, position2, includeSymbol) {
+      function convertStringLiteralCompletions(completion, contextToken, sourceFile4, host, program, log, options, preferences, position3, includeSymbol) {
         if (completion === void 0) {
           return void 0;
         }
-        const optionalReplacementSpan = createTextSpanFromStringLiteralLikeContent(contextToken, position2);
+        const optionalReplacementSpan = createTextSpanFromStringLiteralLikeContent(contextToken, position3);
         switch (completion.kind) {
           case 0:
             return convertPathCompletions(completion.paths);
@@ -200960,7 +200960,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               contextToken,
               contextToken,
               sourceFile4,
-              position2,
+              position3,
               sourceFile4,
               host,
               program,
@@ -201009,7 +201009,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               kindModifiers: "",
               kind: "string",
               sortText: SortText.LocationPriority,
-              replacementSpan: getReplacementSpanForContextToken(contextToken, position2),
+              replacementSpan: getReplacementSpanForContextToken(contextToken, position3),
               commitCharacters: []
             }));
             return {
@@ -201025,9 +201025,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             return Debug.assertNever(completion);
         }
       }
-      function getStringLiteralCompletionDetails(name8, sourceFile4, position2, contextToken, program, host, cancellationToken, preferences) {
+      function getStringLiteralCompletionDetails(name8, sourceFile4, position3, contextToken, program, host, cancellationToken, preferences) {
         if (!contextToken || !isStringLiteralLike3(contextToken)) return void 0;
-        const completions = getStringLiteralCompletionEntries(sourceFile4, contextToken, position2, program, host, preferences);
+        const completions = getStringLiteralCompletionEntries(sourceFile4, contextToken, position3, program, host, preferences);
         return completions && stringLiteralCompletionDetails(name8, contextToken, completions, sourceFile4, program.getTypeChecker(), cancellationToken);
       }
       function stringLiteralCompletionDetails(name8, location4, completion, sourceFile4, checker, cancellationToken) {
@@ -201092,7 +201092,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             return Debug.assertNever(extension);
         }
       }
-      function getStringLiteralCompletionEntries(sourceFile4, node3, position2, program, host, preferences) {
+      function getStringLiteralCompletionEntries(sourceFile4, node3, position3, program, host, preferences) {
         const typeChecker = program.getTypeChecker();
         const parent22 = walkUpParentheses(node3.parent);
         switch (parent22.kind) {
@@ -201138,7 +201138,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           case 215:
           case 292:
             if (!isRequireCallArgument(node3) && !isImportCall(parent22)) {
-              const argumentInfo = ts_SignatureHelp_exports.getArgumentInfoForCompletions(parent22.kind === 292 ? parent22.parent : node3, position2, sourceFile4, typeChecker);
+              const argumentInfo = ts_SignatureHelp_exports.getArgumentInfoForCompletions(parent22.kind === 292 ? parent22.parent : node3, position3, sourceFile4, typeChecker);
               return argumentInfo && getStringLiteralCompletionsFromSignature(argumentInfo.invocation, node3, argumentInfo, typeChecker) || fromContextualType(
                 0
                 /* None */
@@ -201210,7 +201210,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             }
             case 200:
               const { indexType, objectType: objectType2 } = grandParent;
-              if (!rangeContainsPosition(indexType, position2)) {
+              if (!rangeContainsPosition(indexType, position3)) {
                 return void 0;
               }
               return stringLiteralCompletionsFromProperties(typeChecker.getTypeFromTypeNode(objectType2));
@@ -201872,15 +201872,15 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return nonRelativeModuleNames;
       }
-      function getTripleSlashReferenceCompletion(sourceFile4, position2, program, host, moduleSpecifierResolutionHost) {
+      function getTripleSlashReferenceCompletion(sourceFile4, position3, program, host, moduleSpecifierResolutionHost) {
         const compilerOptions = program.getCompilerOptions();
-        const token = getTokenAtPosition(sourceFile4, position2);
+        const token = getTokenAtPosition(sourceFile4, position3);
         const commentRanges = getLeadingCommentRanges(sourceFile4.text, token.pos);
-        const range = commentRanges && find(commentRanges, (commentRange) => position2 >= commentRange.pos && position2 <= commentRange.end);
+        const range = commentRanges && find(commentRanges, (commentRange) => position3 >= commentRange.pos && position3 <= commentRange.end);
         if (!range) {
           return void 0;
         }
-        const text3 = sourceFile4.text.slice(range.pos, position2);
+        const text3 = sourceFile4.text.slice(range.pos, position3);
         const match2 = tripleSlashDirectiveFragmentRegex.exec(text3);
         if (!match2) {
           return void 0;
@@ -202696,13 +202696,13 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         FindReferencesUse2[FindReferencesUse2["Rename"] = 2] = "Rename";
         return FindReferencesUse2;
       })(FindReferencesUse || {});
-      function findReferencedSymbols(program, cancellationToken, sourceFiles, sourceFile4, position2) {
-        const node3 = getTouchingPropertyName(sourceFile4, position2);
+      function findReferencedSymbols(program, cancellationToken, sourceFiles, sourceFile4, position3) {
+        const node3 = getTouchingPropertyName(sourceFile4, position3);
         const options = {
           use: 1
           /* References */
         };
-        const referencedSymbols = Core.getReferencedSymbolsForNode(position2, node3, program, sourceFiles, cancellationToken, options);
+        const referencedSymbols = Core.getReferencedSymbolsForNode(position3, node3, program, sourceFiles, cancellationToken, options);
         const checker = program.getTypeChecker();
         const adjustedNode = Core.getAdjustedNode(node3, options);
         const symbol = isDefinitionForReference(adjustedNode) ? checker.getSymbolAtLocation(adjustedNode) : void 0;
@@ -202717,10 +202717,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function isDefinitionForReference(node3) {
         return node3.kind === 90 || !!getDeclarationFromName(node3) || isLiteralComputedPropertyDeclarationName(node3) || node3.kind === 137 && isConstructorDeclaration(node3.parent);
       }
-      function getImplementationsAtPosition(program, cancellationToken, sourceFiles, sourceFile4, position2) {
-        const node3 = getTouchingPropertyName(sourceFile4, position2);
+      function getImplementationsAtPosition(program, cancellationToken, sourceFiles, sourceFile4, position3) {
+        const node3 = getTouchingPropertyName(sourceFile4, position3);
         let referenceEntries;
-        const entries = getImplementationReferenceEntries(program, cancellationToken, sourceFiles, node3, position2);
+        const entries = getImplementationReferenceEntries(program, cancellationToken, sourceFiles, node3, position3);
         if (node3.parent.kind === 212 || node3.parent.kind === 209 || node3.parent.kind === 213 || node3.kind === 108) {
           referenceEntries = entries && [...entries];
         } else if (entries) {
@@ -202741,7 +202741,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const checker = program.getTypeChecker();
         return map3(referenceEntries, (entry4) => toImplementationLocation(entry4, checker));
       }
-      function getImplementationReferenceEntries(program, cancellationToken, sourceFiles, node3, position2) {
+      function getImplementationReferenceEntries(program, cancellationToken, sourceFiles, node3, position3) {
         if (node3.kind === 308) {
           return void 0;
         }
@@ -202754,18 +202754,18 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           const symbol = checker.getSymbolAtLocation(node3);
           return symbol.valueDeclaration && [nodeEntry(symbol.valueDeclaration)];
         } else {
-          return getReferenceEntriesForNode(position2, node3, program, sourceFiles, cancellationToken, {
+          return getReferenceEntriesForNode(position3, node3, program, sourceFiles, cancellationToken, {
             implementations: true,
             use: 1
             /* References */
           });
         }
       }
-      function findReferenceOrRenameEntries(program, cancellationToken, sourceFiles, node3, position2, options, convertEntry) {
-        return map3(flattenEntries(Core.getReferencedSymbolsForNode(position2, node3, program, sourceFiles, cancellationToken, options)), (entry4) => convertEntry(entry4, node3, program.getTypeChecker()));
+      function findReferenceOrRenameEntries(program, cancellationToken, sourceFiles, node3, position3, options, convertEntry) {
+        return map3(flattenEntries(Core.getReferencedSymbolsForNode(position3, node3, program, sourceFiles, cancellationToken, options)), (entry4) => convertEntry(entry4, node3, program.getTypeChecker()));
       }
-      function getReferenceEntriesForNode(position2, node3, program, sourceFiles, cancellationToken, options = {}, sourceFilesSet = new Set(sourceFiles.map((f) => f.fileName))) {
-        return flattenEntries(Core.getReferencedSymbolsForNode(position2, node3, program, sourceFiles, cancellationToken, options, sourceFilesSet));
+      function getReferenceEntriesForNode(position3, node3, program, sourceFiles, cancellationToken, options = {}, sourceFilesSet = new Set(sourceFiles.map((f) => f.fileName))) {
+        return flattenEntries(Core.getReferencedSymbolsForNode(position3, node3, program, sourceFiles, cancellationToken, options, sourceFilesSet));
       }
       function flattenEntries(referenceSymbols) {
         return referenceSymbols && flatMap(referenceSymbols, (r) => r.references);
@@ -203085,11 +203085,11 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       }
       var Core;
       ((Core2) => {
-        function getReferencedSymbolsForNode(position2, node3, program, sourceFiles, cancellationToken, options = {}, sourceFilesSet = new Set(sourceFiles.map((f) => f.fileName))) {
+        function getReferencedSymbolsForNode(position3, node3, program, sourceFiles, cancellationToken, options = {}, sourceFilesSet = new Set(sourceFiles.map((f) => f.fileName))) {
           var _a3, _b2;
           node3 = getAdjustedNode2(node3, options);
           if (isSourceFile(node3)) {
-            const resolvedRef = ts_GoToDefinition_exports.getReferenceAtPosition(node3, position2, program);
+            const resolvedRef = ts_GoToDefinition_exports.getReferenceAtPosition(node3, position3, program);
             if (!(resolvedRef == null ? void 0 : resolvedRef.file)) {
               return void 0;
             }
@@ -203251,10 +203251,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
                 result.push(entry4);
                 continue;
               }
-              const reference = result[refIndex];
+              const reference2 = result[refIndex];
               result[refIndex] = {
-                definition: reference.definition,
-                references: reference.references.concat(entry4.references).sort((entry1, entry22) => {
+                definition: reference2.definition,
+                references: reference2.references.concat(entry4.references).sort((entry1, entry22) => {
                   const entry1File = getSourceFileIndexOfEntry(program, entry1);
                   const entry2File = getSourceFileIndexOfEntry(program, entry22);
                   if (entry1File !== entry2File) {
@@ -203275,27 +203275,27 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         function getReferencedSymbolsForModule(program, symbol, excludeImportTypeOfExportEquals, sourceFiles, sourceFilesSet) {
           Debug.assert(!!symbol.valueDeclaration);
-          const references = mapDefined(findModuleReferences(program, sourceFiles, symbol), (reference) => {
-            if (reference.kind === "import") {
-              const parent22 = reference.literal.parent;
+          const references = mapDefined(findModuleReferences(program, sourceFiles, symbol), (reference2) => {
+            if (reference2.kind === "import") {
+              const parent22 = reference2.literal.parent;
               if (isLiteralTypeNode2(parent22)) {
                 const importType = cast(parent22.parent, isImportTypeNode);
                 if (excludeImportTypeOfExportEquals && !importType.qualifier) {
                   return void 0;
                 }
               }
-              return nodeEntry(reference.literal);
-            } else if (reference.kind === "implicit") {
-              const range = reference.literal.text !== externalHelpersModuleNameText && forEachChildRecursively(
-                reference.referencingFile,
+              return nodeEntry(reference2.literal);
+            } else if (reference2.kind === "implicit") {
+              const range = reference2.literal.text !== externalHelpersModuleNameText && forEachChildRecursively(
+                reference2.referencingFile,
                 (n) => !(n.transformFlags & 2) ? "skip" : isJsxElement4(n) || isJsxSelfClosingElement4(n) || isJsxFragment2(n) ? n : void 0
-              ) || reference.referencingFile.statements[0] || reference.referencingFile;
+              ) || reference2.referencingFile.statements[0] || reference2.referencingFile;
               return nodeEntry(range);
             } else {
               return {
                 kind: 0,
-                fileName: reference.referencingFile.fileName,
-                textSpan: createTextSpanFromRange(reference.ref)
+                fileName: reference2.referencingFile.fileName,
+                textSpan: createTextSpanFromRange(reference2.ref)
               };
             }
           });
@@ -203757,12 +203757,12 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           const text3 = sourceFile4.text;
           const sourceLength = text3.length;
           const symbolNameLength = symbolName2.length;
-          let position2 = text3.indexOf(symbolName2, container.pos);
-          while (position2 >= 0) {
-            if (position2 > container.end) break;
-            const endPosition = position2 + symbolNameLength;
-            if ((position2 === 0 || !isIdentifierPart(
-              text3.charCodeAt(position2 - 1),
+          let position3 = text3.indexOf(symbolName2, container.pos);
+          while (position3 >= 0) {
+            if (position3 > container.end) break;
+            const endPosition = position3 + symbolNameLength;
+            if ((position3 === 0 || !isIdentifierPart(
+              text3.charCodeAt(position3 - 1),
               99
               /* Latest */
             )) && (endPosition === sourceLength || !isIdentifierPart(
@@ -203770,9 +203770,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               99
               /* Latest */
             ))) {
-              positions4.push(position2);
+              positions4.push(position3);
             }
-            position2 = text3.indexOf(symbolName2, position2 + symbolNameLength + 1);
+            position3 = text3.indexOf(symbolName2, position3 + symbolNameLength + 1);
           }
           return positions4;
         }
@@ -203838,18 +203838,18 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           if (!state2.markSearchedSymbols(sourceFile4, search.allSearchSymbols)) {
             return;
           }
-          for (const position2 of getPossibleSymbolReferencePositions(sourceFile4, search.text, container)) {
-            getReferencesAtLocation(sourceFile4, position2, search, state2, addReferencesHere);
+          for (const position3 of getPossibleSymbolReferencePositions(sourceFile4, search.text, container)) {
+            getReferencesAtLocation(sourceFile4, position3, search, state2, addReferencesHere);
           }
         }
         function hasMatchingMeaning(referenceLocation, state2) {
           return !!(getMeaningFromLocation(referenceLocation) & state2.searchMeaning);
         }
-        function getReferencesAtLocation(sourceFile4, position2, search, state2, addReferencesHere) {
-          const referenceLocation = getTouchingPropertyName(sourceFile4, position2);
+        function getReferencesAtLocation(sourceFile4, position3, search, state2, addReferencesHere) {
+          const referenceLocation = getTouchingPropertyName(sourceFile4, position3);
           if (!isValidReferencePosition(referenceLocation, search.text)) {
-            if (!state2.options.implementations && (state2.options.findInStrings && isInString(sourceFile4, position2) || state2.options.findInComments && isInNonReferenceComment(sourceFile4, position2))) {
-              state2.addStringOrCommentReference(sourceFile4.fileName, createTextSpan(position2, search.text.length));
+            if (!state2.options.implementations && (state2.options.findInStrings && isInString(sourceFile4, position3) || state2.options.findInComments && isInNonReferenceComment(sourceFile4, position3))) {
+              state2.addStringOrCommentReference(sourceFile4.fileName, createTextSpan(position3, search.text.length));
             }
             return;
           }
@@ -204584,14 +204584,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         getReferenceAtPosition: () => getReferenceAtPosition,
         getTypeDefinitionAtPosition: () => getTypeDefinitionAtPosition
       });
-      function getDefinitionAtPosition(program, sourceFile4, position2, searchOtherFilesOnly, stopAtAlias) {
+      function getDefinitionAtPosition(program, sourceFile4, position3, searchOtherFilesOnly, stopAtAlias) {
         var _a3;
-        const resolvedRef = getReferenceAtPosition(sourceFile4, position2, program);
+        const resolvedRef = getReferenceAtPosition(sourceFile4, position3, program);
         const fileReferenceDefinition = resolvedRef && [getDefinitionInfoForFileReference(resolvedRef.reference.fileName, resolvedRef.fileName, resolvedRef.unverified)] || emptyArray;
         if (resolvedRef == null ? void 0 : resolvedRef.file) {
           return fileReferenceDefinition;
         }
-        const node3 = getTouchingPropertyName(sourceFile4, position2);
+        const node3 = getTouchingPropertyName(sourceFile4, position3);
         if (node3 === sourceFile4) {
           return void 0;
         }
@@ -204794,26 +204794,26 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         if (!baseProp) return;
         return getDefinitionFromSymbol(typeChecker, baseProp, node3);
       }
-      function getReferenceAtPosition(sourceFile4, position2, program) {
+      function getReferenceAtPosition(sourceFile4, position3, program) {
         var _a3, _b2;
-        const referencePath = findReferenceInPosition(sourceFile4.referencedFiles, position2);
+        const referencePath = findReferenceInPosition(sourceFile4.referencedFiles, position3);
         if (referencePath) {
           const file4 = program.getSourceFileFromReference(sourceFile4, referencePath);
           return file4 && { reference: referencePath, fileName: file4.fileName, file: file4, unverified: false };
         }
-        const typeReferenceDirective = findReferenceInPosition(sourceFile4.typeReferenceDirectives, position2);
+        const typeReferenceDirective = findReferenceInPosition(sourceFile4.typeReferenceDirectives, position3);
         if (typeReferenceDirective) {
-          const reference = (_a3 = program.getResolvedTypeReferenceDirectiveFromTypeReferenceDirective(typeReferenceDirective, sourceFile4)) == null ? void 0 : _a3.resolvedTypeReferenceDirective;
-          const file4 = reference && program.getSourceFile(reference.resolvedFileName);
+          const reference2 = (_a3 = program.getResolvedTypeReferenceDirectiveFromTypeReferenceDirective(typeReferenceDirective, sourceFile4)) == null ? void 0 : _a3.resolvedTypeReferenceDirective;
+          const file4 = reference2 && program.getSourceFile(reference2.resolvedFileName);
           return file4 && { reference: typeReferenceDirective, fileName: file4.fileName, file: file4, unverified: false };
         }
-        const libReferenceDirective = findReferenceInPosition(sourceFile4.libReferenceDirectives, position2);
+        const libReferenceDirective = findReferenceInPosition(sourceFile4.libReferenceDirectives, position3);
         if (libReferenceDirective) {
           const file4 = program.getLibFileFromReference(libReferenceDirective);
           return file4 && { reference: libReferenceDirective, fileName: file4.fileName, file: file4, unverified: false };
         }
         if (sourceFile4.imports.length || sourceFile4.moduleAugmentations.length) {
-          const node3 = getTouchingToken(sourceFile4, position2);
+          const node3 = getTouchingToken(sourceFile4, position3);
           let resolution;
           if (isModuleSpecifierLike(node3) && isExternalModuleNameRelative(node3.text) && (resolution = program.getResolvedModuleFromModuleSpecifier(node3, sourceFile4))) {
             const verifiedFileName = (_b2 = resolution.resolvedModule) == null ? void 0 : _b2.resolvedFileName;
@@ -204902,8 +204902,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return [];
       }
-      function getTypeDefinitionAtPosition(typeChecker, sourceFile4, position2) {
-        const node3 = getTouchingPropertyName(sourceFile4, position2);
+      function getTypeDefinitionAtPosition(typeChecker, sourceFile4, position3) {
+        const node3 = getTouchingPropertyName(sourceFile4, position3);
         if (node3 === sourceFile4) {
           return void 0;
         }
@@ -204944,16 +204944,16 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         return void 0;
       }
-      function getDefinitionAndBoundSpan(program, sourceFile4, position2) {
-        const definitions = getDefinitionAtPosition(program, sourceFile4, position2);
+      function getDefinitionAndBoundSpan(program, sourceFile4, position3) {
+        const definitions = getDefinitionAtPosition(program, sourceFile4, position3);
         if (!definitions || definitions.length === 0) {
           return void 0;
         }
-        const comment2 = findReferenceInPosition(sourceFile4.referencedFiles, position2) || findReferenceInPosition(sourceFile4.typeReferenceDirectives, position2) || findReferenceInPosition(sourceFile4.libReferenceDirectives, position2);
+        const comment2 = findReferenceInPosition(sourceFile4.referencedFiles, position3) || findReferenceInPosition(sourceFile4.typeReferenceDirectives, position3) || findReferenceInPosition(sourceFile4.libReferenceDirectives, position3);
         if (comment2) {
           return { definitions, textSpan: createTextSpanFromRange(comment2) };
         }
-        const node3 = getTouchingPropertyName(sourceFile4, position2);
+        const node3 = getTouchingPropertyName(sourceFile4, position3);
         const textSpan = createTextSpan(node3.getStart(), node3.getWidth());
         return { definitions, textSpan };
       }
@@ -205235,7 +205235,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         function isSignatureSupportingReturnAnnotation(node3) {
           return isArrowFunction3(node3) || isFunctionExpression2(node3) || isFunctionDeclaration4(node3) || isMethodDeclaration2(node3) || isGetAccessorDeclaration(node3);
         }
-        function addParameterHints(text3, parameter, position2, isFirstVariadicArgument) {
+        function addParameterHints(text3, parameter, position3, isFirstVariadicArgument) {
           let hintText = `${isFirstVariadicArgument ? "..." : ""}${text3}`;
           let displayParts;
           if (shouldUseInteractiveInlayHints(preferences)) {
@@ -205246,25 +205246,25 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           }
           result.push({
             text: hintText,
-            position: position2,
+            position: position3,
             kind: "Parameter",
             whitespaceAfter: true,
             displayParts
           });
         }
-        function addTypeHints(hintText, position2) {
+        function addTypeHints(hintText, position3) {
           result.push({
             text: typeof hintText === "string" ? `: ${hintText}` : "",
             displayParts: typeof hintText === "string" ? void 0 : [{ text: ": " }, ...hintText],
-            position: position2,
+            position: position3,
             kind: "Type",
             whitespaceBefore: true
           });
         }
-        function addEnumMemberValueHints(text3, position2) {
+        function addEnumMemberValueHints(text3, position3) {
           result.push({
             text: `= ${text3}`,
-            position: position2,
+            position: position3,
             kind: "Enum",
             whitespaceBefore: true
           });
@@ -206291,14 +206291,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           codeActions: void 0
         };
       }
-      function getDocCommentTemplateAtPosition(newLine, sourceFile4, position2, options) {
-        const tokenAtPos = getTokenAtPosition(sourceFile4, position2);
+      function getDocCommentTemplateAtPosition(newLine, sourceFile4, position3, options) {
+        const tokenAtPos = getTokenAtPosition(sourceFile4, position3);
         const existingDocComment = findAncestor(tokenAtPos, isJSDoc);
         if (existingDocComment && (existingDocComment.comment !== void 0 || length2(existingDocComment.tags))) {
           return void 0;
         }
         const tokenStart = tokenAtPos.getStart(sourceFile4);
-        if (!existingDocComment && tokenStart < position2) {
+        if (!existingDocComment && tokenStart < position3) {
           return void 0;
         }
         const commentOwnerInfo = getCommentOwnerInfo(tokenAtPos, options);
@@ -206308,10 +206308,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const { commentOwner, parameters, hasReturn: hasReturn2 } = commentOwnerInfo;
         const commentOwnerJsDoc = hasJSDocNodes(commentOwner) && commentOwner.jsDoc ? commentOwner.jsDoc : void 0;
         const lastJsDoc = lastOrUndefined(commentOwnerJsDoc);
-        if (commentOwner.getStart(sourceFile4) < position2 || lastJsDoc && existingDocComment && lastJsDoc !== existingDocComment) {
+        if (commentOwner.getStart(sourceFile4) < position3 || lastJsDoc && existingDocComment && lastJsDoc !== existingDocComment) {
           return void 0;
         }
-        const indentationStr = getIndentationStringAtPosition(sourceFile4, position2);
+        const indentationStr = getIndentationStringAtPosition(sourceFile4, position3);
         const isJavaScriptFile = hasJSFileExtension(sourceFile4.fileName);
         const tags2 = (parameters ? parameterDocComments(parameters || [], isJavaScriptFile, indentationStr, newLine) : "") + (hasReturn2 ? returnsDocComment(indentationStr, newLine) : "");
         const openComment = "/**";
@@ -206319,17 +206319,17 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const hasTag = length2(getJSDocTags(commentOwner)) > 0;
         if (tags2 && !hasTag) {
           const preamble = openComment + newLine + indentationStr + " * ";
-          const endLine = tokenStart === position2 ? newLine + indentationStr : "";
+          const endLine = tokenStart === position3 ? newLine + indentationStr : "";
           const result = preamble + newLine + tags2 + indentationStr + closeComment + endLine;
           return { newText: result, caretOffset: preamble.length };
         }
         return { newText: openComment + closeComment, caretOffset: 3 };
       }
-      function getIndentationStringAtPosition(sourceFile4, position2) {
+      function getIndentationStringAtPosition(sourceFile4, position3) {
         const { text: text3 } = sourceFile4;
-        const lineStart = getLineStartPositionForPosition(position2, sourceFile4);
+        const lineStart = getLineStartPositionForPosition(position3, sourceFile4);
         let pos = lineStart;
-        for (; pos <= position2 && isWhiteSpaceSingleLine(text3.charCodeAt(pos)); pos++) ;
+        for (; pos <= position3 && isWhiteSpaceSingleLine(text3.charCodeAt(pos)); pos++) ;
         return text3.slice(lineStart, pos);
       }
       function parameterDocComments(parameters, isJavaScriptFile, indentationStr, newLine) {
@@ -207696,8 +207696,8 @@ ${content2}
         getRenameInfo: () => getRenameInfo,
         nodeIsEligibleForRename: () => nodeIsEligibleForRename
       });
-      function getRenameInfo(program, sourceFile4, position2, preferences) {
-        const node3 = getAdjustedRenameLocation(getTouchingPropertyName(sourceFile4, position2));
+      function getRenameInfo(program, sourceFile4, position3, preferences) {
+        const node3 = getAdjustedRenameLocation(getTouchingPropertyName(sourceFile4, position3));
         if (nodeIsEligibleForRename(node3)) {
           const renameInfo = getRenameInfoForNode(node3, program.getTypeChecker(), sourceFile4, program, preferences);
           if (renameInfo) {
@@ -207852,18 +207852,18 @@ ${content2}
         getArgumentInfoForCompletions: () => getArgumentInfoForCompletions,
         getSignatureHelpItems: () => getSignatureHelpItems
       });
-      function getSignatureHelpItems(program, sourceFile4, position2, triggerReason, cancellationToken) {
+      function getSignatureHelpItems(program, sourceFile4, position3, triggerReason, cancellationToken) {
         const typeChecker = program.getTypeChecker();
-        const startingToken = findTokenOnLeftOfPosition(sourceFile4, position2);
+        const startingToken = findTokenOnLeftOfPosition(sourceFile4, position3);
         if (!startingToken) {
           return void 0;
         }
         const onlyUseSyntacticOwners = !!triggerReason && triggerReason.kind === "characterTyped";
-        if (onlyUseSyntacticOwners && (isInString(sourceFile4, position2, startingToken) || isInComment(sourceFile4, position2))) {
+        if (onlyUseSyntacticOwners && (isInString(sourceFile4, position3, startingToken) || isInComment(sourceFile4, position3))) {
           return void 0;
         }
         const isManuallyInvoked = !!triggerReason && triggerReason.kind === "invoked";
-        const argumentInfo = getContainingArgumentInfo(startingToken, position2, sourceFile4, typeChecker, isManuallyInvoked);
+        const argumentInfo = getContainingArgumentInfo(startingToken, position3, sourceFile4, typeChecker, isManuallyInvoked);
         if (!argumentInfo) return void 0;
         cancellationToken.throwIfCancellationRequested();
         const candidateInfo = getCandidateOrTypeInfo(argumentInfo, typeChecker, sourceFile4, startingToken, onlyUseSyntacticOwners);
@@ -207957,11 +207957,11 @@ ${content2}
         }
         return Debug.fail("Could not find preceding token");
       }
-      function getArgumentInfoForCompletions(node3, position2, sourceFile4, checker) {
-        const info = getImmediatelyContainingArgumentInfo(node3, position2, sourceFile4, checker);
+      function getArgumentInfoForCompletions(node3, position3, sourceFile4, checker) {
+        const info = getImmediatelyContainingArgumentInfo(node3, position3, sourceFile4, checker);
         return !info || info.isTypeParameterList || info.invocation.kind !== 0 ? void 0 : { invocation: info.invocation.node, argumentCount: info.argumentCount, argumentIndex: info.argumentIndex };
       }
-      function getArgumentOrParameterListInfo(node3, position2, sourceFile4, checker) {
+      function getArgumentOrParameterListInfo(node3, position3, sourceFile4, checker) {
         const info = getArgumentOrParameterListAndIndex(node3, sourceFile4, checker);
         if (!info) return void 0;
         const { list, argumentIndex } = info;
@@ -207977,17 +207977,17 @@ ${content2}
           return list && { list, argumentIndex: getArgumentIndex(checker, list, node3) };
         }
       }
-      function getImmediatelyContainingArgumentInfo(node3, position2, sourceFile4, checker) {
+      function getImmediatelyContainingArgumentInfo(node3, position3, sourceFile4, checker) {
         const { parent: parent22 } = node3;
         if (isCallOrNewExpression(parent22)) {
           const invocation = parent22;
-          const info = getArgumentOrParameterListInfo(node3, position2, sourceFile4, checker);
+          const info = getArgumentOrParameterListInfo(node3, position3, sourceFile4, checker);
           if (!info) return void 0;
           const { list, argumentIndex, argumentCount, argumentsSpan } = info;
           const isTypeParameterList = !!parent22.typeArguments && parent22.typeArguments.pos === list.pos;
           return { isTypeParameterList, invocation: { kind: 0, node: invocation }, argumentsSpan, argumentIndex, argumentCount };
         } else if (isNoSubstitutionTemplateLiteral3(node3) && isTaggedTemplateExpression(parent22)) {
-          if (isInsideTemplateLiteral(node3, position2, sourceFile4)) {
+          if (isInsideTemplateLiteral(node3, position3, sourceFile4)) {
             return getArgumentListInfoForTemplate(
               parent22,
               /*argumentIndex*/
@@ -208003,16 +208003,16 @@ ${content2}
             templateExpression.kind === 229
             /* TemplateExpression */
           );
-          const argumentIndex = isInsideTemplateLiteral(node3, position2, sourceFile4) ? 0 : 1;
+          const argumentIndex = isInsideTemplateLiteral(node3, position3, sourceFile4) ? 0 : 1;
           return getArgumentListInfoForTemplate(tagExpression, argumentIndex, sourceFile4);
         } else if (isTemplateSpan(parent22) && isTaggedTemplateExpression(parent22.parent.parent)) {
           const templateSpan = parent22;
           const tagExpression = parent22.parent.parent;
-          if (isTemplateTail(node3) && !isInsideTemplateLiteral(node3, position2, sourceFile4)) {
+          if (isTemplateTail(node3) && !isInsideTemplateLiteral(node3, position3, sourceFile4)) {
             return void 0;
           }
           const spanIndex = templateSpan.parent.templateSpans.indexOf(templateSpan);
-          const argumentIndex = getArgumentIndexForTemplatePiece(spanIndex, node3, position2, sourceFile4);
+          const argumentIndex = getArgumentIndexForTemplatePiece(spanIndex, node3, position3, sourceFile4);
           return getArgumentListInfoForTemplate(tagExpression, argumentIndex, sourceFile4);
         } else if (isJsxOpeningLikeElement(parent22)) {
           const attributeSpanStart = parent22.attributes.pos;
@@ -208040,8 +208040,8 @@ ${content2}
           return void 0;
         }
       }
-      function getImmediatelyContainingArgumentOrContextualParameterInfo(node3, position2, sourceFile4, checker) {
-        return tryGetParameterInfo(node3, position2, sourceFile4, checker) || getImmediatelyContainingArgumentInfo(node3, position2, sourceFile4, checker);
+      function getImmediatelyContainingArgumentOrContextualParameterInfo(node3, position3, sourceFile4, checker) {
+        return tryGetParameterInfo(node3, position3, sourceFile4, checker) || getImmediatelyContainingArgumentInfo(node3, position3, sourceFile4, checker);
       }
       function getHighestBinary(b) {
         return isBinaryExpression2(b.parent) ? getHighestBinary(b.parent) : b;
@@ -208049,10 +208049,10 @@ ${content2}
       function countBinaryExpressionParameters(b) {
         return isBinaryExpression2(b.left) ? countBinaryExpressionParameters(b.left) + 1 : 2;
       }
-      function tryGetParameterInfo(startingToken, position2, sourceFile4, checker) {
+      function tryGetParameterInfo(startingToken, position3, sourceFile4, checker) {
         const node3 = getAdjustedNode(startingToken);
         if (node3 === void 0) return void 0;
-        const info = getContextualSignatureLocationInfo(node3, sourceFile4, position2, checker);
+        const info = getContextualSignatureLocationInfo(node3, sourceFile4, position3, checker);
         if (info === void 0) return void 0;
         const { contextualType, argumentIndex, argumentCount, argumentsSpan } = info;
         const nonNullableContextualType = contextualType.getNonNullableType();
@@ -208072,14 +208072,14 @@ ${content2}
             return findAncestor(node3.parent, (n) => isParameter2(n) ? true : isBindingElement(n) || isObjectBindingPattern(n) || isArrayBindingPattern(n) ? false : "quit");
         }
       }
-      function getContextualSignatureLocationInfo(node3, sourceFile4, position2, checker) {
+      function getContextualSignatureLocationInfo(node3, sourceFile4, position3, checker) {
         const { parent: parent22 } = node3;
         switch (parent22.kind) {
           case 218:
           case 175:
           case 219:
           case 220:
-            const info = getArgumentOrParameterListInfo(node3, position2, sourceFile4, checker);
+            const info = getArgumentOrParameterListInfo(node3, position3, sourceFile4, checker);
             if (!info) return void 0;
             const { argumentIndex, argumentCount, argumentsSpan } = info;
             const contextualType = isMethodDeclaration2(parent22) ? checker.getContextualTypeForObjectLiteralElement(parent22) : checker.getContextualType(parent22);
@@ -208156,10 +208156,10 @@ ${content2}
         }
         return args.length && last(args).kind === 28 ? argumentIndex + 1 : argumentIndex;
       }
-      function getArgumentIndexForTemplatePiece(spanIndex, node3, position2, sourceFile4) {
-        Debug.assert(position2 >= node3.getStart(), "Assumed 'position' could not occur before node.");
+      function getArgumentIndexForTemplatePiece(spanIndex, node3, position3, sourceFile4) {
+        Debug.assert(position3 >= node3.getStart(), "Assumed 'position' could not occur before node.");
         if (isTemplateLiteralToken(node3)) {
-          if (isInsideTemplateLiteral(node3, position2, sourceFile4)) {
+          if (isInsideTemplateLiteral(node3, position3, sourceFile4)) {
             return 0;
           }
           return spanIndex + 2;
@@ -208206,10 +208206,10 @@ ${content2}
         }
         return createTextSpan(applicableSpanStart, applicableSpanEnd - applicableSpanStart);
       }
-      function getContainingArgumentInfo(node3, position2, sourceFile4, checker, isManuallyInvoked) {
+      function getContainingArgumentInfo(node3, position3, sourceFile4, checker, isManuallyInvoked) {
         for (let n = node3; !isSourceFile(n) && (isManuallyInvoked || !isBlock(n)); n = n.parent) {
           Debug.assert(rangeContainsRange(n.parent, n), "Not a subspan", () => `Child: ${Debug.formatSyntaxKind(n.kind)}, parent: ${Debug.formatSyntaxKind(n.parent.kind)}`);
-          const argumentInfo = getImmediatelyContainingArgumentOrContextualParameterInfo(n, position2, sourceFile4, checker);
+          const argumentInfo = getImmediatelyContainingArgumentOrContextualParameterInfo(n, position3, sourceFile4, checker);
           if (argumentInfo) {
             return argumentInfo;
           }
@@ -209940,11 +209940,11 @@ ${content2}
         insertModifierBefore(sourceFile4, modifier, before) {
           return this.insertModifierAt(sourceFile4, before.getStart(sourceFile4), modifier, { suffix: " " });
         }
-        insertCommentBeforeLine(sourceFile4, lineNumber, position2, commentText) {
+        insertCommentBeforeLine(sourceFile4, lineNumber, position3, commentText) {
           const lineStartPosition = getStartPositionOfLine(lineNumber, sourceFile4);
           const startPosition = getFirstNonSpaceCharacterPosition(sourceFile4.text, lineStartPosition);
           const insertAtLineStart = isValidLocationToAddComment(sourceFile4, startPosition);
-          const token = getTouchingToken(sourceFile4, insertAtLineStart ? startPosition : position2);
+          const token = getTouchingToken(sourceFile4, insertAtLineStart ? startPosition : position3);
           const indent3 = sourceFile4.text.slice(lineStartPosition, startPosition);
           const text3 = `${insertAtLineStart ? "" : this.newLineCharacter}//${commentText}${this.newLineCharacter}${indent3}`;
           this.insertText(sourceFile4, token.getStart(sourceFile4), text3);
@@ -210781,20 +210781,20 @@ ${options.prefix}` : "\n" : options.prefix
             break;
           }
         }
-        let position2 = 0;
+        let position3 = 0;
         const text3 = sourceFile4.text;
         if (lastPrologue) {
-          position2 = lastPrologue.end;
+          position3 = lastPrologue.end;
           advancePastLineBreak();
-          return position2;
+          return position3;
         }
         const shebang = getShebang(text3);
         if (shebang !== void 0) {
-          position2 = shebang.length;
+          position3 = shebang.length;
           advancePastLineBreak();
         }
-        const ranges = getLeadingCommentRanges(text3, position2);
-        if (!ranges) return position2;
+        const ranges = getLeadingCommentRanges(text3, position3);
+        if (!ranges) return position3;
         let lastComment;
         let firstNodeLine;
         for (const range of ranges) {
@@ -210821,24 +210821,24 @@ ${options.prefix}` : "\n" : options.prefix
           lastComment = { range, pinnedOrTripleSlash: false };
         }
         if (lastComment) {
-          position2 = lastComment.range.end;
+          position3 = lastComment.range.end;
           advancePastLineBreak();
         }
-        return position2;
+        return position3;
         function advancePastLineBreak() {
-          if (position2 < text3.length) {
-            const charCode = text3.charCodeAt(position2);
+          if (position3 < text3.length) {
+            const charCode = text3.charCodeAt(position3);
             if (isLineBreak2(charCode)) {
-              position2++;
-              if (position2 < text3.length && charCode === 13 && text3.charCodeAt(position2) === 10) {
-                position2++;
+              position3++;
+              if (position3 < text3.length && charCode === 13 && text3.charCodeAt(position3) === 10) {
+                position3++;
               }
             }
           }
         }
       }
-      function isValidLocationToAddComment(sourceFile4, position2) {
-        return !isInComment(sourceFile4, position2) && !isInString(sourceFile4, position2) && !isInTemplateString(sourceFile4, position2) && !isInJSXText(sourceFile4, position2);
+      function isValidLocationToAddComment(sourceFile4, position3) {
+        return !isInComment(sourceFile4, position3) && !isInString(sourceFile4, position3) && !isInTemplateString(sourceFile4, position3) && !isInJSXText(sourceFile4, position3);
       }
       function needSemicolonBetween(a, b) {
         return (isPropertySignature3(a) || isPropertyDeclaration2(a)) && isClassOrTypeElement(b) && b.name.kind === 168 || isStatementButNotDeclaration(a) && isStatementButNotDeclaration(b);
@@ -213296,10 +213296,10 @@ ${options.prefix}` : "\n" : options.prefix
         return RulesPosition2;
       })(RulesPosition || {});
       function addRule(rules, rule2, specificTokens, constructionState, rulesBucketIndex) {
-        const position2 = rule2.action & 3 ? specificTokens ? 0 : RulesPosition.StopRulesAny : rule2.context !== anyContext ? specificTokens ? RulesPosition.ContextRulesSpecific : RulesPosition.ContextRulesAny : specificTokens ? RulesPosition.NoContextRulesSpecific : RulesPosition.NoContextRulesAny;
+        const position3 = rule2.action & 3 ? specificTokens ? 0 : RulesPosition.StopRulesAny : rule2.context !== anyContext ? specificTokens ? RulesPosition.ContextRulesSpecific : RulesPosition.ContextRulesAny : specificTokens ? RulesPosition.NoContextRulesSpecific : RulesPosition.NoContextRulesAny;
         const state2 = constructionState[rulesBucketIndex] || 0;
-        rules.splice(getInsertionIndex(state2, position2), 0, rule2);
-        constructionState[rulesBucketIndex] = increaseInsertionIndex(state2, position2);
+        rules.splice(getInsertionIndex(state2, position3), 0, rule2);
+        constructionState[rulesBucketIndex] = increaseInsertionIndex(state2, position3);
       }
       function getInsertionIndex(indexBitmap, maskPosition) {
         let index = 0;
@@ -213323,8 +213323,8 @@ ${options.prefix}` : "\n" : options.prefix
         }
         return textRangeWithKind;
       }
-      function formatOnEnter(position2, sourceFile4, formatContext) {
-        const line = sourceFile4.getLineAndCharacterOfPosition(position2).line;
+      function formatOnEnter(position3, sourceFile4, formatContext) {
+        const line = sourceFile4.getLineAndCharacterOfPosition(position3).line;
         if (line === 0) {
           return [];
         }
@@ -213349,8 +213349,8 @@ ${options.prefix}` : "\n" : options.prefix
           /* FormatOnEnter */
         );
       }
-      function formatOnSemicolon(position2, sourceFile4, formatContext) {
-        const semicolon2 = findImmediatelyPrecedingTokenOfKind(position2, 27, sourceFile4);
+      function formatOnSemicolon(position3, sourceFile4, formatContext) {
+        const semicolon2 = findImmediatelyPrecedingTokenOfKind(position3, 27, sourceFile4);
         return formatNodeLines(
           findOutermostNodeWithinListLevel(semicolon2),
           sourceFile4,
@@ -213359,8 +213359,8 @@ ${options.prefix}` : "\n" : options.prefix
           /* FormatOnSemicolon */
         );
       }
-      function formatOnOpeningCurly(position2, sourceFile4, formatContext) {
-        const openingCurly = findImmediatelyPrecedingTokenOfKind(position2, 19, sourceFile4);
+      function formatOnOpeningCurly(position3, sourceFile4, formatContext) {
+        const openingCurly = findImmediatelyPrecedingTokenOfKind(position3, 19, sourceFile4);
         if (!openingCurly) {
           return [];
         }
@@ -213369,7 +213369,7 @@ ${options.prefix}` : "\n" : options.prefix
         const textRange = {
           pos: getLineStartPositionForPosition(outermostNode.getStart(sourceFile4), sourceFile4),
           // TODO: GH#18217
-          end: position2
+          end: position3
         };
         return formatSpan(
           textRange,
@@ -213379,8 +213379,8 @@ ${options.prefix}` : "\n" : options.prefix
           /* FormatOnOpeningCurlyBrace */
         );
       }
-      function formatOnClosingCurly(position2, sourceFile4, formatContext) {
-        const precedingToken = findImmediatelyPrecedingTokenOfKind(position2, 20, sourceFile4);
+      function formatOnClosingCurly(position3, sourceFile4, formatContext) {
+        const precedingToken = findImmediatelyPrecedingTokenOfKind(position3, 20, sourceFile4);
         return formatNodeLines(
           findOutermostNodeWithinListLevel(precedingToken),
           sourceFile4,
@@ -214255,18 +214255,18 @@ ${options.prefix}` : "\n" : options.prefix
           return 0;
         }
       }
-      function getRangeOfEnclosingComment(sourceFile4, position2, precedingToken, tokenAtPosition = getTokenAtPosition(sourceFile4, position2)) {
+      function getRangeOfEnclosingComment(sourceFile4, position3, precedingToken, tokenAtPosition = getTokenAtPosition(sourceFile4, position3)) {
         const jsdoc = findAncestor(tokenAtPosition, isJSDoc);
         if (jsdoc) tokenAtPosition = jsdoc.parent;
         const tokenStart = tokenAtPosition.getStart(sourceFile4);
-        if (tokenStart <= position2 && position2 < tokenAtPosition.getEnd()) {
+        if (tokenStart <= position3 && position3 < tokenAtPosition.getEnd()) {
           return void 0;
         }
-        precedingToken = precedingToken === null ? void 0 : precedingToken === void 0 ? findPrecedingToken(position2, sourceFile4) : precedingToken;
+        precedingToken = precedingToken === null ? void 0 : precedingToken === void 0 ? findPrecedingToken(position3, sourceFile4) : precedingToken;
         const trailingRangesOfPreviousToken = precedingToken && getTrailingCommentRanges(sourceFile4.text, precedingToken.end);
         const leadingCommentRangesOfNextToken = getLeadingCommentRangesOfNode(tokenAtPosition, sourceFile4);
         const commentRanges = concatenate(trailingRangesOfPreviousToken, leadingCommentRangesOfNextToken);
-        return commentRanges && find(commentRanges, (range) => rangeContainsPositionExclusive(range, position2) || // The end marker of a single-line comment does not include the newline character.
+        return commentRanges && find(commentRanges, (range) => rangeContainsPositionExclusive(range, position3) || // The end marker of a single-line comment does not include the newline character.
         // With caret at `^`, in the following case, we are inside a comment (^ denotes the cursor position):
         //
         //    // asdf   ^\n
@@ -214279,7 +214279,7 @@ ${options.prefix}` : "\n" : options.prefix
         //
         // Internally, we represent the end of the comment at the newline and closing '/', respectively.
         //
-        position2 === range.end && (range.kind === 2 || position2 === sourceFile4.getFullWidth()));
+        position3 === range.end && (range.kind === 2 || position3 === sourceFile4.getFullWidth()));
       }
       function getOpenTokenForList(node3, list) {
         switch (node3.kind) {
@@ -214386,37 +214386,37 @@ ${options.prefix}` : "\n" : options.prefix
         ((Value2) => {
           Value2[Value2["Unknown"] = -1] = "Unknown";
         })(Value || (Value = {}));
-        function getIndentation(position2, sourceFile4, options, assumeNewLineBeforeCloseBrace = false) {
-          if (position2 > sourceFile4.text.length) {
+        function getIndentation(position3, sourceFile4, options, assumeNewLineBeforeCloseBrace = false) {
+          if (position3 > sourceFile4.text.length) {
             return getBaseIndentation(options);
           }
           if (options.indentStyle === 0) {
             return 0;
           }
           const precedingToken = findPrecedingToken(
-            position2,
+            position3,
             sourceFile4,
             /*startNode*/
             void 0,
             /*excludeJsdoc*/
             true
           );
-          const enclosingCommentRange = getRangeOfEnclosingComment(sourceFile4, position2, precedingToken || null);
+          const enclosingCommentRange = getRangeOfEnclosingComment(sourceFile4, position3, precedingToken || null);
           if (enclosingCommentRange && enclosingCommentRange.kind === 3) {
-            return getCommentIndent(sourceFile4, position2, options, enclosingCommentRange);
+            return getCommentIndent(sourceFile4, position3, options, enclosingCommentRange);
           }
           if (!precedingToken) {
             return getBaseIndentation(options);
           }
           const precedingTokenIsLiteral = isStringOrRegularExpressionOrTemplateLiteral(precedingToken.kind);
-          if (precedingTokenIsLiteral && precedingToken.getStart(sourceFile4) <= position2 && position2 < precedingToken.end) {
+          if (precedingTokenIsLiteral && precedingToken.getStart(sourceFile4) <= position3 && position3 < precedingToken.end) {
             return 0;
           }
-          const lineAtPosition = sourceFile4.getLineAndCharacterOfPosition(position2).line;
-          const currentToken = getTokenAtPosition(sourceFile4, position2);
+          const lineAtPosition = sourceFile4.getLineAndCharacterOfPosition(position3).line;
+          const currentToken = getTokenAtPosition(sourceFile4, position3);
           const isObjectLiteral = currentToken.kind === 19 && currentToken.parent.kind === 211;
           if (options.indentStyle === 1 || isObjectLiteral) {
-            return getBlockIndent(sourceFile4, position2, options);
+            return getBlockIndent(sourceFile4, position3, options);
           }
           if (precedingToken.kind === 28 && precedingToken.parent.kind !== 227) {
             const actualIndentation = getActualIndentationForListItemBeforeComma(precedingToken, sourceFile4, options);
@@ -214424,7 +214424,7 @@ ${options.prefix}` : "\n" : options.prefix
               return actualIndentation;
             }
           }
-          const containerList = getListByPosition(position2, precedingToken.parent, sourceFile4);
+          const containerList = getListByPosition(position3, precedingToken.parent, sourceFile4);
           if (containerList && !rangeContainsRange(containerList, precedingToken)) {
             const useTheSameBaseIndentation = [
               219,
@@ -214434,26 +214434,26 @@ ${options.prefix}` : "\n" : options.prefix
             const indentSize = useTheSameBaseIndentation ? 0 : options.indentSize;
             return getActualIndentationForListStartLine(containerList, sourceFile4, options) + indentSize;
           }
-          return getSmartIndent(sourceFile4, position2, precedingToken, lineAtPosition, assumeNewLineBeforeCloseBrace, options);
+          return getSmartIndent(sourceFile4, position3, precedingToken, lineAtPosition, assumeNewLineBeforeCloseBrace, options);
         }
         SmartIndenter2.getIndentation = getIndentation;
-        function getCommentIndent(sourceFile4, position2, options, enclosingCommentRange) {
-          const previousLine = getLineAndCharacterOfPosition(sourceFile4, position2).line - 1;
+        function getCommentIndent(sourceFile4, position3, options, enclosingCommentRange) {
+          const previousLine = getLineAndCharacterOfPosition(sourceFile4, position3).line - 1;
           const commentStartLine = getLineAndCharacterOfPosition(sourceFile4, enclosingCommentRange.pos).line;
           Debug.assert(commentStartLine >= 0);
           if (previousLine <= commentStartLine) {
-            return findFirstNonWhitespaceColumn(getStartPositionOfLine(commentStartLine, sourceFile4), position2, sourceFile4, options);
+            return findFirstNonWhitespaceColumn(getStartPositionOfLine(commentStartLine, sourceFile4), position3, sourceFile4, options);
           }
           const startPositionOfLine = getStartPositionOfLine(previousLine, sourceFile4);
-          const { column, character } = findFirstNonWhitespaceCharacterAndColumn(startPositionOfLine, position2, sourceFile4, options);
+          const { column, character } = findFirstNonWhitespaceCharacterAndColumn(startPositionOfLine, position3, sourceFile4, options);
           if (column === 0) {
             return column;
           }
           const firstNonWhitespaceCharacterCode = sourceFile4.text.charCodeAt(startPositionOfLine + character);
           return firstNonWhitespaceCharacterCode === 42 ? column - 1 : column;
         }
-        function getBlockIndent(sourceFile4, position2, options) {
-          let current = position2;
+        function getBlockIndent(sourceFile4, position3, options) {
+          let current = position3;
           while (current > 0) {
             const char = sourceFile4.text.charCodeAt(current);
             if (!isWhiteSpaceLike(char)) {
@@ -214464,11 +214464,11 @@ ${options.prefix}` : "\n" : options.prefix
           const lineStart = getLineStartPositionForPosition(current, sourceFile4);
           return findFirstNonWhitespaceColumn(lineStart, current, sourceFile4, options);
         }
-        function getSmartIndent(sourceFile4, position2, precedingToken, lineAtPosition, assumeNewLineBeforeCloseBrace, options) {
+        function getSmartIndent(sourceFile4, position3, precedingToken, lineAtPosition, assumeNewLineBeforeCloseBrace, options) {
           let previous;
           let current = precedingToken;
           while (current) {
-            if (positionBelongsToNode(current, position2, sourceFile4) && shouldIndentChildNode(
+            if (positionBelongsToNode(current, position3, sourceFile4) && shouldIndentChildNode(
               options,
               current,
               previous,
@@ -218446,10 +218446,10 @@ ${options.prefix}` : "\n" : options.prefix
           const svc = this.tryUseScriptVersionCache();
           return svc ? svc.lineOffsetToPosition(line, offset) : computePositionOfLineAndCharacter(this.getLineMap(), line - 1, offset - 1, this.text, allowEdits);
         }
-        positionToLineOffset(position2) {
+        positionToLineOffset(position3) {
           const svc = this.tryUseScriptVersionCache();
-          if (svc) return svc.positionToLineOffset(position2);
-          const { line, character } = computeLineAndCharacterOfPosition(this.getLineMap(), position2);
+          if (svc) return svc.positionToLineOffset(position3);
+          const { line, character } = computeLineAndCharacterOfPosition(this.getLineMap(), position3);
           return { line: line + 1, offset: character + 1 };
         }
         getFileTextAndSize(tempFileName) {
@@ -218756,9 +218756,9 @@ ${options.prefix}` : "\n" : options.prefix
         lineOffsetToPosition(line, offset, allowEdits) {
           return this.textStorage.lineOffsetToPosition(line, offset, allowEdits);
         }
-        positionToLineOffset(position2) {
-          failIfInvalidPosition(position2);
-          const location4 = this.textStorage.positionToLineOffset(position2);
+        positionToLineOffset(position3) {
+          failIfInvalidPosition(position3);
+          const location4 = this.textStorage.positionToLineOffset(position3);
           failIfInvalidLocation(location4);
           return location4;
         }
@@ -218773,9 +218773,9 @@ ${options.prefix}` : "\n" : options.prefix
           }
         }
       };
-      function failIfInvalidPosition(position2) {
-        Debug.assert(typeof position2 === "number", `Expected position ${position2} to be a number.`);
-        Debug.assert(position2 >= 0, `Expected position to be non-negative.`);
+      function failIfInvalidPosition(position3) {
+        Debug.assert(typeof position3 === "number", `Expected position ${position3} to be a number.`);
+        Debug.assert(position3 >= 0, `Expected position to be non-negative.`);
       }
       function failIfInvalidLocation(location4) {
         Debug.assert(typeof location4.line === "number", `Expected line ${location4.line} to be a number.`);
@@ -219851,8 +219851,8 @@ ${options.prefix}` : "\n" : options.prefix
             }
           };
           for (const file4 of files3) {
-            const basename3 = getBaseFileName(file4);
-            if (basename3 === "package.json" || basename3 === "bower.json") {
+            const basename4 = getBaseFileName(file4);
+            if (basename4 === "package.json" || basename4 === "bower.json") {
               createProjectWatcher(
                 file4,
                 "FileWatcher"
@@ -223536,8 +223536,8 @@ All files are: ${JSON.stringify(names4)}`,
               var _a3;
               const fileOrDirectoryPath = removeIgnoredPath(this.toPath(fileOrDirectory));
               if (!fileOrDirectoryPath) return;
-              const basename3 = getBaseFileName(fileOrDirectoryPath);
-              if (((_a3 = result.affectedModuleSpecifierCacheProjects) == null ? void 0 : _a3.size) && (basename3 === "package.json" || basename3 === "node_modules")) {
+              const basename4 = getBaseFileName(fileOrDirectoryPath);
+              if (((_a3 = result.affectedModuleSpecifierCacheProjects) == null ? void 0 : _a3.size) && (basename4 === "package.json" || basename4 === "node_modules")) {
                 result.affectedModuleSpecifierCacheProjects.forEach((project2) => {
                   var _a22;
                   (_a22 = project2.getModuleSpecifierCache()) == null ? void 0 : _a22.clear();
@@ -225575,7 +225575,7 @@ ${json3}${newLine}`;
             true
           ),
           mapDefinitionInProject,
-          (project2, position2) => project2.getLanguageService().findRenameLocations(position2.fileName, position2.pos, findInStrings, findInComments, preferences),
+          (project2, position3) => project2.getLanguageService().findRenameLocations(position3.fileName, position3.pos, findInStrings, findInComments, preferences),
           (renameLocation, cb) => cb(documentSpanLocation(renameLocation))
         );
         if (isArray(perProjectResults)) {
@@ -225618,9 +225618,9 @@ ${json3}${newLine}`;
             false
           ),
           mapDefinitionInProject,
-          (project2, position2) => {
-            logger.info(`Finding references to ${position2.fileName} position ${position2.pos} in project ${project2.getProjectName()}`);
-            return project2.getLanguageService().findReferences(position2.fileName, position2.pos);
+          (project2, position3) => {
+            logger.info(`Finding references to ${position3.fileName} position ${position3.pos} in project ${project2.getProjectName()}`);
+            return project2.getLanguageService().findReferences(position3.fileName, position3.pos);
           },
           (referencedSymbol, cb) => {
             cb(documentSpanLocation(referencedSymbol.definition));
@@ -225764,8 +225764,8 @@ ${json3}${newLine}`;
           const projectResults = getResultsForPosition(project2, location4);
           if (!projectResults || !forPositionInResult) return projectResults;
           for (const result of projectResults) {
-            forPositionInResult(result, (position2) => {
-              const originalLocation = projectService.getOriginalLocationEnsuringConfiguredProject(project2, position2);
+            forPositionInResult(result, (position3) => {
+              const originalLocation = projectService.getOriginalLocationEnsuringConfiguredProject(project2, position3);
               if (!originalLocation) return;
               const originalScriptInfo = projectService.getScriptInfo(originalLocation.fileName);
               for (const project22 of originalScriptInfo.containingProjects) {
@@ -227429,8 +227429,8 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
         }
         getDefinition(args, simplifiedResult) {
           const { file: file4, project: project2 } = this.getFileAndProject(args);
-          const position2 = this.getPositionInFile(args, file4);
-          const definitions = this.mapDefinitionInfoLocations(project2.getLanguageService().getDefinitionAtPosition(file4, position2) || emptyArray2, project2);
+          const position3 = this.getPositionInFile(args, file4);
+          const definitions = this.mapDefinitionInfoLocations(project2.getLanguageService().getDefinitionAtPosition(file4, position3) || emptyArray2, project2);
           return simplifiedResult ? this.mapDefinitionInfo(definitions, project2) : definitions.map(_Session.mapToOriginalLocation);
         }
         mapDefinitionInfoLocations(definitions, project2) {
@@ -227449,9 +227449,9 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
         }
         getDefinitionAndBoundSpan(args, simplifiedResult) {
           const { file: file4, project: project2 } = this.getFileAndProject(args);
-          const position2 = this.getPositionInFile(args, file4);
+          const position3 = this.getPositionInFile(args, file4);
           const scriptInfo = Debug.checkDefined(project2.getScriptInfo(file4));
-          const unmappedDefinitionAndBoundSpan = project2.getLanguageService().getDefinitionAndBoundSpan(file4, position2);
+          const unmappedDefinitionAndBoundSpan = project2.getLanguageService().getDefinitionAndBoundSpan(file4, position3);
           if (!unmappedDefinitionAndBoundSpan || !unmappedDefinitionAndBoundSpan.definitions) {
             return {
               definitions: emptyArray2,
@@ -227475,8 +227475,8 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
         findSourceDefinition(args) {
           var _a3;
           const { file: file4, project: project2 } = this.getFileAndProject(args);
-          const position2 = this.getPositionInFile(args, file4);
-          const unmappedDefinitions = project2.getLanguageService().getDefinitionAtPosition(file4, position2);
+          const position3 = this.getPositionInFile(args, file4);
+          const unmappedDefinitions = project2.getLanguageService().getDefinitionAtPosition(file4, position3);
           let definitions = this.mapDefinitionInfoLocations(unmappedDefinitions || emptyArray2, project2).slice();
           const needsJsResolution = this.projectService.serverMode === 0 && (!some(definitions, (d) => toNormalizedPath(d.fileName) !== file4 && !d.isAmbient) || some(definitions, (d) => !!d.failedAliasResolution));
           if (needsJsResolution) {
@@ -227489,7 +227489,7 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
             const ls = noDtsProject.getLanguageService();
             const jsDefinitions = (_a3 = ls.getDefinitionAtPosition(
               file4,
-              position2,
+              position3,
               /*searchOtherFilesOnly*/
               true,
               /*stopAtAlias*/
@@ -227573,7 +227573,7 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
           function getAmbientCandidatesByClimbingAccessChain() {
             const ls = project2.getLanguageService();
             const program = ls.getProgram();
-            const initialNode = getTouchingPropertyName(program.getSourceFile(file4), position2);
+            const initialNode = getTouchingPropertyName(program.getSourceFile(file4), position3);
             if ((isStringLiteralLike3(initialNode) || isIdentifier4(initialNode)) && isAccessExpression(initialNode.parent)) {
               return forEachNameInAccessChainWalkingLeft(initialNode, (nameInChain) => {
                 var _a22;
@@ -227602,7 +227602,7 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
             if (!fileToSearch) {
               return void 0;
             }
-            const initialNode = getTouchingPropertyName(program.getSourceFile(file4), position2);
+            const initialNode = getTouchingPropertyName(program.getSourceFile(file4), position3);
             const symbol = program.getTypeChecker().getSymbolAtLocation(initialNode);
             const importSpecifier = symbol && getDeclarationOfKind(
               symbol,
@@ -227716,8 +227716,8 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
         }
         getTypeDefinition(args) {
           const { file: file4, project: project2 } = this.getFileAndProject(args);
-          const position2 = this.getPositionInFile(args, file4);
-          const definitions = this.mapDefinitionInfoLocations(project2.getLanguageService().getTypeDefinitionAtPosition(file4, position2) || emptyArray2, project2);
+          const position3 = this.getPositionInFile(args, file4);
+          const definitions = this.mapDefinitionInfoLocations(project2.getLanguageService().getTypeDefinitionAtPosition(file4, position3) || emptyArray2, project2);
           return this.mapDefinitionInfo(definitions, project2);
         }
         mapImplementationLocations(implementations, project2) {
@@ -227732,8 +227732,8 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
         }
         getImplementation(args, simplifiedResult) {
           const { file: file4, project: project2 } = this.getFileAndProject(args);
-          const position2 = this.getPositionInFile(args, file4);
-          const implementations = this.mapImplementationLocations(project2.getLanguageService().getImplementationAtPosition(file4, position2) || emptyArray2, project2);
+          const position3 = this.getPositionInFile(args, file4);
+          const implementations = this.mapImplementationLocations(project2.getLanguageService().getImplementationAtPosition(file4, position3) || emptyArray2, project2);
           return simplifiedResult ? implementations.map(({ fileName, textSpan, contextSpan }) => this.toFileSpanWithContext(fileName, textSpan, contextSpan, project2)) : implementations.map(_Session.mapToOriginalLocation);
         }
         getSyntacticDiagnosticsSync(args) {
@@ -227777,22 +227777,22 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
         }
         getJsxClosingTag(args) {
           const { file: file4, languageService } = this.getFileAndLanguageServiceForSyntacticOperation(args);
-          const position2 = this.getPositionInFile(args, file4);
-          const tag2 = languageService.getJsxClosingTagAtPosition(file4, position2);
+          const position3 = this.getPositionInFile(args, file4);
+          const tag2 = languageService.getJsxClosingTagAtPosition(file4, position3);
           return tag2 === void 0 ? void 0 : { newText: tag2.newText, caretOffset: 0 };
         }
         getLinkedEditingRange(args) {
           const { file: file4, languageService } = this.getFileAndLanguageServiceForSyntacticOperation(args);
-          const position2 = this.getPositionInFile(args, file4);
-          const linkedEditInfo = languageService.getLinkedEditingRangeAtPosition(file4, position2);
+          const position3 = this.getPositionInFile(args, file4);
+          const linkedEditInfo = languageService.getLinkedEditingRangeAtPosition(file4, position3);
           const scriptInfo = this.projectService.getScriptInfoForNormalizedPath(file4);
           if (scriptInfo === void 0 || linkedEditInfo === void 0) return void 0;
           return convertLinkedEditInfoToRanges(linkedEditInfo, scriptInfo);
         }
         getDocumentHighlights(args, simplifiedResult) {
           const { file: file4, project: project2 } = this.getFileAndProject(args);
-          const position2 = this.getPositionInFile(args, file4);
-          const documentHighlights = project2.getLanguageService().getDocumentHighlights(file4, position2, args.filesToSearch);
+          const position3 = this.getPositionInFile(args, file4);
+          const documentHighlights = project2.getLanguageService().getDocumentHighlights(file4, position3, args.filesToSearch);
           if (!documentHighlights) return emptyArray2;
           if (!simplifiedResult) return documentHighlights;
           return documentHighlights.map(({ fileName, highlightSpans }) => {
@@ -227811,10 +227811,10 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
           const scriptInfo = this.projectService.getScriptInfoForNormalizedPath(file4);
           const hints = project2.getLanguageService().provideInlayHints(file4, args, this.getPreferences(file4));
           return hints.map((hint) => {
-            const { position: position2, displayParts } = hint;
+            const { position: position3, displayParts } = hint;
             return {
               ...hint,
-              position: scriptInfo.positionToLineOffset(position2),
+              position: scriptInfo.positionToLineOffset(position3),
               displayParts: displayParts == null ? void 0 : displayParts.map(({ text: text3, span, file: file22 }) => {
                 if (span) {
                   Debug.assertIsDefined(file22, "Target file should be defined together with its span.");
@@ -227916,9 +227916,9 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
         }
         getRenameInfo(args) {
           const { file: file4, project: project2 } = this.getFileAndProject(args);
-          const position2 = this.getPositionInFile(args, file4);
+          const position3 = this.getPositionInFile(args, file4);
           const preferences = this.getPreferences(file4);
-          return project2.getLanguageService().getRenameInfo(file4, position2, preferences);
+          return project2.getLanguageService().getRenameInfo(file4, position3, preferences);
         }
         getProjects(args, getScriptInfoEnsuringProjectsUptoDate, ignoreNoProjectError) {
           let projects;
@@ -227962,19 +227962,19 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
         }
         getRenameLocations(args, simplifiedResult) {
           const file4 = toNormalizedPath(args.file);
-          const position2 = this.getPositionInFile(args, file4);
+          const position3 = this.getPositionInFile(args, file4);
           const projects = this.getProjects(args);
           const defaultProject = this.getDefaultProject(args);
           const preferences = this.getPreferences(file4);
           const renameInfo = this.mapRenameInfo(
-            defaultProject.getLanguageService().getRenameInfo(file4, position2, preferences),
+            defaultProject.getLanguageService().getRenameInfo(file4, position3, preferences),
             Debug.checkDefined(this.projectService.getScriptInfo(file4))
           );
           if (!renameInfo.canRename) return simplifiedResult ? { info: renameInfo, locs: [] } : [];
           const locations = getRenameLocationsWorker(
             projects,
             defaultProject,
-            { fileName: args.file, pos: position2 },
+            { fileName: args.file, pos: position3 },
             !!args.findInStrings,
             !!args.findInComments,
             preferences,
@@ -228006,11 +228006,11 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
         getReferences(args, simplifiedResult) {
           const file4 = toNormalizedPath(args.file);
           const projects = this.getProjects(args);
-          const position2 = this.getPositionInFile(args, file4);
+          const position3 = this.getPositionInFile(args, file4);
           const references = getReferencesWorker(
             projects,
             this.getDefaultProject(args),
-            { fileName: args.file, pos: position2 },
+            { fileName: args.file, pos: position3 },
             this.host.useCaseSensitiveFileNames,
             this.logger
           );
@@ -228018,7 +228018,7 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
           const preferences = this.getPreferences(file4);
           const defaultProject = this.getDefaultProject(args);
           const scriptInfo = defaultProject.getScriptInfoForNormalizedPath(file4);
-          const nameInfo = defaultProject.getLanguageService().getQuickInfoAtPosition(file4, position2);
+          const nameInfo = defaultProject.getLanguageService().getQuickInfoAtPosition(file4, position3);
           const symbolDisplayString = nameInfo ? displayPartsToString(nameInfo.displayParts) : "";
           const nameSpan = nameInfo && nameInfo.textSpan;
           const symbolStartOffset = nameSpan ? scriptInfo.positionToLineOffset(nameSpan.start).offset : 0;
@@ -228127,36 +228127,36 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
         }
         getDocCommentTemplate(args) {
           const { file: file4, languageService } = this.getFileAndLanguageServiceForSyntacticOperation(args);
-          const position2 = this.getPositionInFile(args, file4);
-          return languageService.getDocCommentTemplateAtPosition(file4, position2, this.getPreferences(file4), this.getFormatOptions(file4));
+          const position3 = this.getPositionInFile(args, file4);
+          return languageService.getDocCommentTemplateAtPosition(file4, position3, this.getPreferences(file4), this.getFormatOptions(file4));
         }
         getSpanOfEnclosingComment(args) {
           const { file: file4, languageService } = this.getFileAndLanguageServiceForSyntacticOperation(args);
           const onlyMultiLine = args.onlyMultiLine;
-          const position2 = this.getPositionInFile(args, file4);
-          return languageService.getSpanOfEnclosingComment(file4, position2, onlyMultiLine);
+          const position3 = this.getPositionInFile(args, file4);
+          return languageService.getSpanOfEnclosingComment(file4, position3, onlyMultiLine);
         }
         getIndentation(args) {
           const { file: file4, languageService } = this.getFileAndLanguageServiceForSyntacticOperation(args);
-          const position2 = this.getPositionInFile(args, file4);
+          const position3 = this.getPositionInFile(args, file4);
           const options = args.options ? convertFormatOptions(args.options) : this.getFormatOptions(file4);
-          const indentation2 = languageService.getIndentationAtPosition(file4, position2, options);
-          return { position: position2, indentation: indentation2 };
+          const indentation2 = languageService.getIndentationAtPosition(file4, position3, options);
+          return { position: position3, indentation: indentation2 };
         }
         getBreakpointStatement(args) {
           const { file: file4, languageService } = this.getFileAndLanguageServiceForSyntacticOperation(args);
-          const position2 = this.getPositionInFile(args, file4);
-          return languageService.getBreakpointStatementAtPosition(file4, position2);
+          const position3 = this.getPositionInFile(args, file4);
+          return languageService.getBreakpointStatementAtPosition(file4, position3);
         }
         getNameOrDottedNameSpan(args) {
           const { file: file4, languageService } = this.getFileAndLanguageServiceForSyntacticOperation(args);
-          const position2 = this.getPositionInFile(args, file4);
-          return languageService.getNameOrDottedNameSpan(file4, position2, position2);
+          const position3 = this.getPositionInFile(args, file4);
+          return languageService.getNameOrDottedNameSpan(file4, position3, position3);
         }
         isValidBraceCompletion(args) {
           const { file: file4, languageService } = this.getFileAndLanguageServiceForSyntacticOperation(args);
-          const position2 = this.getPositionInFile(args, file4);
-          return languageService.isValidBraceCompletionAtPosition(file4, position2, args.openingBrace.charCodeAt(0));
+          const position3 = this.getPositionInFile(args, file4);
+          return languageService.isValidBraceCompletionAtPosition(file4, position3, args.openingBrace.charCodeAt(0));
         }
         getQuickInfoWorker(args, simplifiedResult) {
           const { file: file4, project: project2 } = this.getFileAndProject(args);
@@ -228225,13 +228225,13 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
         getFormattingEditsAfterKeystroke(args) {
           const { file: file4, languageService } = this.getFileAndLanguageServiceForSyntacticOperation(args);
           const scriptInfo = this.projectService.getScriptInfoForNormalizedPath(file4);
-          const position2 = scriptInfo.lineOffsetToPosition(args.line, args.offset);
+          const position3 = scriptInfo.lineOffsetToPosition(args.line, args.offset);
           const formatOptions = this.getFormatOptions(file4);
-          const edits = languageService.getFormattingEditsAfterKeystroke(file4, position2, args.key, formatOptions);
-          if (args.key === "\n" && (!edits || edits.length === 0 || allEditsBeforePos(edits, position2))) {
+          const edits = languageService.getFormattingEditsAfterKeystroke(file4, position3, args.key, formatOptions);
+          if (args.key === "\n" && (!edits || edits.length === 0 || allEditsBeforePos(edits, position3))) {
             const { lineText, absolutePosition } = scriptInfo.textStorage.getAbsolutePositionAndLineText(args.line);
             if (lineText && lineText.search("\\S") < 0) {
-              const preferredIndent = languageService.getIndentationAtPosition(file4, position2, formatOptions);
+              const preferredIndent = languageService.getIndentationAtPosition(file4, position3, formatOptions);
               let hasIndent = 0;
               let i, len;
               for (i = 0, len = lineText.length; i < len; i++) {
@@ -228266,10 +228266,10 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
         getCompletions(args, kind2) {
           const { file: file4, project: project2 } = this.getFileAndProject(args);
           const scriptInfo = this.projectService.getScriptInfoForNormalizedPath(file4);
-          const position2 = this.getPosition(args, scriptInfo);
+          const position3 = this.getPosition(args, scriptInfo);
           const completions = project2.getLanguageService().getCompletionsAtPosition(
             file4,
-            position2,
+            position3,
             {
               ...convertUserPreferences(this.getPreferences(file4)),
               triggerCharacter: args.triggerCharacter,
@@ -228307,12 +228307,12 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
         getCompletionEntryDetails(args, fullResult) {
           const { file: file4, project: project2 } = this.getFileAndProject(args);
           const scriptInfo = this.projectService.getScriptInfoForNormalizedPath(file4);
-          const position2 = this.getPosition(args, scriptInfo);
+          const position3 = this.getPosition(args, scriptInfo);
           const formattingOptions = project2.projectService.getFormatCodeOptions(file4);
           const useDisplayParts = !!this.getPreferences(file4).displayPartsForJSDoc;
           const result = mapDefined(args.entryNames, (entryName) => {
             const { name: name8, source, data } = typeof entryName === "string" ? { name: entryName, source: void 0, data: void 0 } : entryName;
-            return project2.getLanguageService().getCompletionEntryDetails(file4, position2, name8, formattingOptions, source, this.getPreferences(file4), data ? cast(data, isCompletionEntryData) : void 0);
+            return project2.getLanguageService().getCompletionEntryDetails(file4, position3, name8, formattingOptions, source, this.getPreferences(file4), data ? cast(data, isCompletionEntryData) : void 0);
           });
           return fullResult ? useDisplayParts ? result : result.map((details2) => ({ ...details2, tags: this.mapJSDocTagInfo(
             details2.tags,
@@ -228380,8 +228380,8 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
         getSignatureHelpItems(args, simplifiedResult) {
           const { file: file4, project: project2 } = this.getFileAndProject(args);
           const scriptInfo = this.projectService.getScriptInfoForNormalizedPath(file4);
-          const position2 = this.getPosition(args, scriptInfo);
-          const helpItems = project2.getLanguageService().getSignatureHelpItems(file4, position2, args);
+          const position3 = this.getPosition(args, scriptInfo);
+          const helpItems = project2.getLanguageService().getSignatureHelpItems(file4, position3, args);
           const useDisplayParts = !!this.getPreferences(file4).displayPartsForJSDoc;
           if (helpItems && simplifiedResult) {
             const span = helpItems.applicableSpan;
@@ -228597,14 +228597,14 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
           return locationOrSpan.line !== void 0;
         }
         extractPositionOrRange(args, scriptInfo) {
-          let position2;
+          let position3;
           let textRange;
           if (this.isLocation(args)) {
-            position2 = getPosition(args);
+            position3 = getPosition(args);
           } else {
             textRange = this.getRange(args, scriptInfo);
           }
-          return Debug.checkDefined(position2 === void 0 ? textRange : position2);
+          return Debug.checkDefined(position3 === void 0 ? textRange : position3);
           function getPosition(loc) {
             return loc.position !== void 0 ? loc.position : scriptInfo.lineOffsetToPosition(loc.line, loc.offset);
           }
@@ -228813,8 +228813,8 @@ Additional information: BADCLIENT: Bad error code, ${badCode} not found in range
         getBraceMatching(args, simplifiedResult) {
           const { file: file4, languageService } = this.getFileAndLanguageServiceForSyntacticOperation(args);
           const scriptInfo = this.projectService.getScriptInfoForNormalizedPath(file4);
-          const position2 = this.getPosition(args, scriptInfo);
-          const spans = languageService.getBraceMatchingAtPosition(file4, position2);
+          const position3 = this.getPosition(args, scriptInfo);
+          const spans = languageService.getBraceMatchingAtPosition(file4, position3);
           return !spans ? void 0 : simplifiedResult ? spans.map((span) => toProtocolTextSpan(span, scriptInfo)) : spans;
         }
         getDiagnosticsForProject(next, delay, fileName) {
@@ -228971,8 +228971,8 @@ Additional information: BADCLIENT: Bad error code, ${badCode} not found in range
           const { file: file4, project: project2 } = this.getFileAndProject(args);
           const scriptInfo = this.projectService.getScriptInfoForNormalizedPath(file4);
           if (scriptInfo) {
-            const position2 = this.getPosition(args, scriptInfo);
-            const result = project2.getLanguageService().prepareCallHierarchy(file4, position2);
+            const position3 = this.getPosition(args, scriptInfo);
+            const result = project2.getLanguageService().prepareCallHierarchy(file4, position3);
             return result && mapOneOrMany(result, (item) => this.toProtocolCallHierarchyItem(item));
           }
           return void 0;
@@ -229201,8 +229201,8 @@ Additional information: BADCLIENT: Bad error code, ${badCode} not found in range
       function convertTextChangeToCodeEdit(change, scriptInfo) {
         return { start: positionToLineOffset(scriptInfo, change.span.start), end: positionToLineOffset(scriptInfo, textSpanEnd(change.span)), newText: change.newText };
       }
-      function positionToLineOffset(info, position2) {
-        return isConfigFile(info) ? locationFromLineAndCharacter(info.getLineAndCharacterOfPosition(position2)) : info.positionToLineOffset(position2);
+      function positionToLineOffset(info, position3) {
+        return isConfigFile(info) ? locationFromLineAndCharacter(info.getLineAndCharacterOfPosition(position3)) : info.positionToLineOffset(position3);
       }
       function convertLinkedEditInfoToRanges(linkedEdit, scriptInfo) {
         const ranges = linkedEdit.ranges.map(
@@ -229502,8 +229502,8 @@ Additional information: BADCLIENT: Bad error code, ${badCode} not found in range
         lineOffsetToPosition(line, column) {
           return this._getSnapshot().index.absolutePositionOfStartOfLine(line) + (column - 1);
         }
-        positionToLineOffset(position2) {
-          return this._getSnapshot().index.positionToLineOffset(position2);
+        positionToLineOffset(position3) {
+          return this._getSnapshot().index.positionToLineOffset(position3);
         }
         lineToTextSpan(line) {
           const index = this._getSnapshot().index;
@@ -229575,12 +229575,12 @@ Additional information: BADCLIENT: Bad error code, ${badCode} not found in range
         absolutePositionOfStartOfLine(oneBasedLine) {
           return this.lineNumberToInfo(oneBasedLine).absolutePosition;
         }
-        positionToLineOffset(position2) {
-          const { oneBasedLine, zeroBasedColumn } = this.root.charOffsetToLineInfo(1, position2);
+        positionToLineOffset(position3) {
+          const { oneBasedLine, zeroBasedColumn } = this.root.charOffsetToLineInfo(1, position3);
           return { line: oneBasedLine, offset: zeroBasedColumn + 1 };
         }
-        positionToColumnAndLineText(position2) {
-          return this.root.charOffsetToLineInfo(1, position2);
+        positionToColumnAndLineText(position3) {
+          return this.root.charOffsetToLineInfo(1, position3);
         }
         getLineCount() {
           return this.root.lineCount();
@@ -229588,8 +229588,8 @@ Additional information: BADCLIENT: Bad error code, ${badCode} not found in range
         lineNumberToInfo(oneBasedLine) {
           const lineCount = this.getLineCount();
           if (oneBasedLine <= lineCount) {
-            const { position: position2, leaf } = this.root.lineNumberToInfo(oneBasedLine, 0);
-            return { absolutePosition: position2, lineText: leaf && leaf.text };
+            const { position: position3, leaf } = this.root.lineNumberToInfo(oneBasedLine, 0);
+            return { absolutePosition: position3, lineText: leaf && leaf.text };
           } else {
             return { absolutePosition: this.root.charCount(), lineText: void 0 };
           }
@@ -230023,8 +230023,8 @@ Additional information: BADCLIENT: Bad error code, ${badCode} not found in range
         installPackage(options) {
           this.packageInstallId++;
           const request2 = { kind: "installPackage", ...options, id: this.packageInstallId };
-          const promise = new Promise((resolve19, reject) => {
-            (this.packageInstalledPromise ?? (this.packageInstalledPromise = /* @__PURE__ */ new Map())).set(this.packageInstallId, { resolve: resolve19, reject });
+          const promise = new Promise((resolve20, reject) => {
+            (this.packageInstalledPromise ?? (this.packageInstalledPromise = /* @__PURE__ */ new Map())).set(this.packageInstallId, { resolve: resolve20, reject });
           });
           this.installer.send(request2);
           return promise;
@@ -230296,9 +230296,9 @@ Additional information: BADCLIENT: Bad error code, ${badCode} not found in range
         };
       }
     })({ get exports() {
-      return ts36;
+      return ts38;
     }, set exports(v) {
-      ts36 = v;
+      ts38 = v;
       if (typeof module !== "undefined" && module.exports) {
         module.exports = v;
       }
@@ -231381,28 +231381,28 @@ function fileAnchor(sourceFile4) {
 }
 function isOwnerUiEntry(ownership, architecture) {
   const owner5 = ownershipName(ownership);
-  const relative14 = ownerRelativePath(ownership);
-  if (!owner5 || relative14 === null || relative14.includes("/")) return false;
-  if (ownership.kind !== "part" && relative14.length === 0) return false;
+  const relative15 = ownerRelativePath(ownership);
+  if (!owner5 || relative15 === null || relative15.includes("/")) return false;
+  if (ownership.kind !== "part" && relative15.length === 0) return false;
   const expected = `${pascalName(owner5)}${architecture.uiSuffix}`;
   return baseName(ownership.fileName) === expected;
 }
 function isOwnerConnectorEntry(ownership, architecture) {
   const owner5 = ownershipName(ownership);
-  const relative14 = ownerRelativePath(ownership);
-  if (!owner5 || relative14 === null || relative14.includes("/")) return false;
-  if (ownership.kind !== "part" && relative14.length === 0) return false;
+  const relative15 = ownerRelativePath(ownership);
+  if (!owner5 || relative15 === null || relative15.includes("/")) return false;
+  if (ownership.kind !== "part" && relative15.length === 0) return false;
   return baseName(ownership.fileName) === `${pascalName(owner5)}${architecture.connectorSuffix}`;
 }
 function structureDiagnosticsForFile(file4, sourceFile4, ownership, architecture) {
   if (ownership.kind === "outside") return [];
   const owner5 = ownershipName(ownership);
-  const relative14 = ownerRelativePath(ownership);
-  if (!owner5 || relative14 === null) return [];
+  const relative15 = ownerRelativePath(ownership);
+  if (!owner5 || relative15 === null) return [];
   const fileName = baseName(file4.fileName);
   const anchor2 = fileAnchor(sourceFile4);
   const output2 = [];
-  const relativeSegments = relative14.split("/");
+  const relativeSegments = relative15.split("/");
   if (ownership.kind === "shared-ui") {
     const expectedUi = `${pascalName(owner5)}${architecture.uiSuffix}`;
     const expectedTypes = `${camelName(owner5)}${architecture.typesSuffix}`;
@@ -231448,7 +231448,7 @@ function structureDiagnosticsForFile(file4, sourceFile4, ownership, architecture
     const helperSuffix = helperStem.slice(ownerPrefix.length);
     const privateSlice = relativeSegments.length === 2 && relativeSegments[0] === architecture.storesDirectory && helperStem.startsWith(ownerPrefix) && /^[A-Z0-9][A-Za-z0-9]*$/.test(helperSuffix);
     const expandedGateway = relativeSegments.length === 2 && relativeSegments[0] === architecture.storesDirectory && fileName === expected;
-    const flatGateway = !relative14.includes("/") && fileName === expected;
+    const flatGateway = !relative15.includes("/") && fileName === expected;
     if (!flatGateway && !expandedGateway && !privateSlice) {
       output2.push(
         diagnostic(
@@ -231468,7 +231468,7 @@ function structureDiagnosticsForFile(file4, sourceFile4, ownership, architecture
   ]) {
     if (!fileName.endsWith(suffix)) continue;
     const expected = `${camelName(owner5)}${suffix}`;
-    if (relative14.includes("/") || fileName !== expected) {
+    if (relative15.includes("/") || fileName !== expected) {
       output2.push(
         diagnostic(
           "SRIJIKA4105",
@@ -231482,7 +231482,7 @@ function structureDiagnosticsForFile(file4, sourceFile4, ownership, architecture
   }
   const insideHooksDirectory = relativeSegments[0] === architecture.hooksDirectory;
   const expectedHook = `use${pascalName(owner5)}.ts`;
-  const flatGatewayHook = !relative14.includes("/") && fileName === expectedHook;
+  const flatGatewayHook = !relative15.includes("/") && fileName === expectedHook;
   const expandedGatewayHook = relativeSegments.length === 2 && relativeSegments[0] === architecture.hooksDirectory && fileName === expectedHook;
   const canonicalGatewayHook = flatGatewayHook || expandedGatewayHook;
   const isHook = canonicalGatewayHook || insideHooksDirectory || /^use[A-Z0-9].*\.(?:ts|tsx)$/.test(fileName);
@@ -231501,7 +231501,7 @@ function structureDiagnosticsForFile(file4, sourceFile4, ownership, architecture
     }
   }
   const architectureFile = fileName.endsWith(architecture.uiSuffix) || fileName.endsWith(architecture.connectorSuffix) || fileName.endsWith(architecture.storeSuffix) || fileName.endsWith(architecture.logicSuffix) || fileName.endsWith(architecture.apiSuffix) || fileName.endsWith(architecture.typesSuffix);
-  if (architectureFile && !relative14.includes("/") && ownership.kind !== "shared-capability") {
+  if (architectureFile && !relative15.includes("/") && ownership.kind !== "shared-capability") {
     const expectedUi = `${pascalName(owner5)}${architecture.uiSuffix}`;
     const expectedConnector = `${pascalName(owner5)}${architecture.connectorSuffix}`;
     const expectedStore = `${camelName(owner5)}${architecture.storeSuffix}`;
@@ -231542,12 +231542,12 @@ function structureDiagnosticsForFile(file4, sourceFile4, ownership, architecture
   const javascriptModule = relativeSegments.length === 2 && relativeSegments[0] === "js" && /^[a-z][a-z0-9.-]*\.m?js$/.test(fileName);
   if (javascriptModule && file4.source.replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n").length > 28) {
     const start = sourceFile4.getPositionOfLineAndCharacter(28, 0);
-    const position2 = { start, end: start + 1, line: 29, column: 1 };
+    const position3 = { start, end: start + 1, line: 29, column: 1 };
     output2.push(
       diagnostic(
         "SRIJIKA4110",
         file4.fileName,
-        position2,
+        position3,
         "JavaScript modules may contain at most 28 lines.",
         "Move a responsibility into a sibling module in the same js directory."
       )
@@ -231590,8 +231590,8 @@ function pathSegments(value) {
 function isNoncanonicalSharedSourcePath(fileName, projectRoot, architecture) {
   const normalizedFile = normalizePath(fileName);
   const normalizedRoot = normalizePath(projectRoot).replace(/\/$/, "");
-  const relative14 = normalizedFile.startsWith(`${normalizedRoot}/`) ? normalizedFile.slice(normalizedRoot.length + 1) : normalizedFile;
-  const segments2 = pathSegments(relative14);
+  const relative15 = normalizedFile.startsWith(`${normalizedRoot}/`) ? normalizedFile.slice(normalizedRoot.length + 1) : normalizedFile;
+  const segments2 = pathSegments(relative15);
   const sharedSegments = pathSegments(architecture.sharedRoot);
   let sharedIndex = -1;
   for (let index = 0; index <= segments2.length - sharedSegments.length; index += 1) {
@@ -231712,9 +231712,9 @@ function isJsxTagReference(node3) {
   const parent2 = current.parent;
   return (import_typescript2.default.isJsxOpeningElement(parent2) || import_typescript2.default.isJsxClosingElement(parent2) || import_typescript2.default.isJsxSelfClosingElement(parent2)) && parent2.tagName === current;
 }
-function isPresentationalExternalImport(sourceFile4, reference) {
-  if (isPresentationalAssetSpecifier(reference.specifier)) return true;
-  const declaration = reference.node.parent;
+function isPresentationalExternalImport(sourceFile4, reference2) {
+  if (isPresentationalAssetSpecifier(reference2.specifier)) return true;
+  const declaration = reference2.node.parent;
   if (!import_typescript2.default.isImportDeclaration(declaration) || !declaration.importClause) return false;
   const clause = declaration.importClause;
   const bindings2 = [];
@@ -231744,12 +231744,12 @@ function isPresentationalExternalImport(sourceFile4, reference) {
   }
   return true;
 }
-function isSafeReactUiSupportImport(sourceFile4, reference) {
-  if (reference.specifier === "react/jsx-runtime" || reference.specifier === "react/jsx-dev-runtime") {
+function isSafeReactUiSupportImport(sourceFile4, reference2) {
+  if (reference2.specifier === "react/jsx-runtime" || reference2.specifier === "react/jsx-dev-runtime") {
     return true;
   }
-  if (reference.specifier !== "react") return false;
-  const declaration = reference.node.parent;
+  if (reference2.specifier !== "react") return false;
+  const declaration = reference2.node.parent;
   if (!import_typescript2.default.isImportDeclaration(declaration)) return false;
   const clause = declaration.importClause;
   if (!clause) return true;
@@ -231936,10 +231936,10 @@ function baseName(fileName) {
 }
 function isMainEntry(ownership, architecture) {
   const file4 = baseName(ownership.fileName);
-  const relative14 = ownerRelativePath(ownership);
+  const relative15 = ownerRelativePath(ownership);
   const owner5 = ownership.kind === "feature" ? ownership.feature : ownership.kind === "slot" ? ownership.slot : ownership.kind === "part" ? ownership.part : ownership.shared;
   if (!owner5) return false;
-  if (file4 === "index.ts" || file4 === "index.tsx") return relative14 === file4;
+  if (file4 === "index.ts" || file4 === "index.tsx") return relative15 === file4;
   const base = file4.endsWith(architecture.uiSuffix) ? file4.slice(0, -architecture.uiSuffix.length) : file4.endsWith(architecture.connectorSuffix) ? file4.slice(0, -architecture.connectorSuffix.length) : null;
   return base !== null && normalizedName(base) === normalizedName(owner5);
 }
@@ -231985,10 +231985,10 @@ function ownerKey(ownership) {
 }
 function capabilityForOwnerFile(ownership, architecture) {
   const owner5 = ownershipName(ownership);
-  const relative14 = ownerRelativePath(ownership);
-  if (!owner5 || relative14 === null) return null;
+  const relative15 = ownerRelativePath(ownership);
+  if (!owner5 || relative15 === null) return null;
   const file4 = baseName(ownership.fileName);
-  const segments2 = relative14.split("/");
+  const segments2 = relative15.split("/");
   const atRoot = segments2.length === 1;
   const inHooks = segments2.length === 2 && segments2[0] === architecture.hooksDirectory;
   const inStores = segments2.length === 2 && segments2[0] === architecture.storesDirectory;
@@ -232003,18 +232003,18 @@ function capabilityForOwnerFile(ownership, architecture) {
 }
 function isOwnerHelperHook(ownership, architecture) {
   const owner5 = ownershipName(ownership);
-  const relative14 = ownerRelativePath(ownership);
-  if (!owner5 || relative14 === null) return false;
-  const segments2 = relative14.split("/");
+  const relative15 = ownerRelativePath(ownership);
+  if (!owner5 || relative15 === null) return false;
+  const segments2 = relative15.split("/");
   return segments2.length === 2 && segments2[0] === architecture.hooksDirectory && new RegExp(`^use${pascalName(owner5)}[A-Z0-9][A-Za-z0-9]*\\.ts$`).test(
     baseName(ownership.fileName)
   );
 }
 function isOwnerHelperStore(ownership, architecture) {
   const owner5 = ownershipName(ownership);
-  const relative14 = ownerRelativePath(ownership);
-  if (!owner5 || relative14 === null) return false;
-  const segments2 = relative14.split("/");
+  const relative15 = ownerRelativePath(ownership);
+  if (!owner5 || relative15 === null) return false;
+  const segments2 = relative15.split("/");
   const file4 = baseName(ownership.fileName);
   if (segments2.length !== 2 || segments2[0] !== architecture.storesDirectory) return false;
   if (!file4.endsWith(architecture.storeSuffix)) return false;
@@ -232467,20 +232467,20 @@ function validateSrijikaArchitecture(files3, options = {}) {
     });
     const key = ownerKey(ownership);
     const owner5 = ownershipName(ownership);
-    const relative14 = ownerRelativePath(ownership);
-    if (!key || !owner5 || relative14 === null || ownership.kind === "outside") continue;
+    const relative15 = ownerRelativePath(ownership);
+    if (!key || !owner5 || relative15 === null || ownership.kind === "outside") continue;
     const layout = layouts.get(key) ?? {
       owner: owner5,
       kind: ownership.kind,
       helperHooks: [],
       helperStores: []
     };
-    if (relative14 === `use${pascalName(owner5)}.ts`) layout.flatHook = file4;
-    if (relative14 === `${architecture.hooksDirectory}/use${pascalName(owner5)}.ts`)
+    if (relative15 === `use${pascalName(owner5)}.ts`) layout.flatHook = file4;
+    if (relative15 === `${architecture.hooksDirectory}/use${pascalName(owner5)}.ts`)
       layout.expandedHook = file4;
     if (isOwnerHelperHook(ownership, architecture)) layout.helperHooks.push(file4);
-    if (relative14 === `${camelName(owner5)}${architecture.storeSuffix}`) layout.flatStore = file4;
-    if (relative14 === `${architecture.storesDirectory}/${camelName(owner5)}${architecture.storeSuffix}`)
+    if (relative15 === `${camelName(owner5)}${architecture.storeSuffix}`) layout.flatStore = file4;
+    if (relative15 === `${architecture.storesDirectory}/${camelName(owner5)}${architecture.storeSuffix}`)
       layout.expandedStore = file4;
     if (isOwnerHelperStore(ownership, architecture)) layout.helperStores.push(file4);
     layouts.set(key, layout);
@@ -232596,12 +232596,12 @@ function validateSrijikaArchitecture(files3, options = {}) {
     }
     diagnostics.push(...structureDiagnosticsForFile(file4, sourceFile4, origin, architecture));
     if (governedOrigin || isUi) {
-      for (const reference of collectUnprovenDynamicModuleReferences(sourceFile4)) {
+      for (const reference2 of collectUnprovenDynamicModuleReferences(sourceFile4)) {
         diagnostics.push(
           diagnostic(
             "SRIJIKA4119",
             file4.fileName,
-            spanForNode(sourceFile4, reference),
+            spanForNode(sourceFile4, reference2),
             "This dynamic module reference cannot be proven against Srijika ownership boundaries.",
             "Use a static string literal or no-substitution template literal in import()/require(). Computed module targets are forbidden inside Feature, Slot, Part, and Shared ownership roots."
           )
@@ -232622,12 +232622,12 @@ function validateSrijikaArchitecture(files3, options = {}) {
           );
           continue;
         }
-        for (const reference of passiveTypesReferenceViolations(statement)) {
+        for (const reference2 of passiveTypesReferenceViolations(statement)) {
           diagnostics.push(
             diagnostic(
               "SRIJIKA4117",
               file4.fileName,
-              spanForNode(sourceFile4, reference),
+              spanForNode(sourceFile4, reference2),
               `${baseName(file4.fileName)} references a runtime value from its passive Types contract.`,
               "Replace typeof/computed runtime references with an explicit passive interface or type alias imported through import type/export type."
             )
@@ -232811,40 +232811,40 @@ function validateSrijikaArchitecture(files3, options = {}) {
         }
       }
     }
-    for (const reference of collectImportReferences(sourceFile4)) {
-      const span = moduleSpecifierSpan(sourceFile4, reference.node);
-      const uiRuntimeImport = isUi && !reference.typeOnly;
-      const sharedUiRuntimeImport = origin.kind === "shared-ui" && !reference.typeOnly;
-      if (isPresentationalAssetSpecifier(reference.specifier)) continue;
+    for (const reference2 of collectImportReferences(sourceFile4)) {
+      const span = moduleSpecifierSpan(sourceFile4, reference2.node);
+      const uiRuntimeImport = isUi && !reference2.typeOnly;
+      const sharedUiRuntimeImport = origin.kind === "shared-ui" && !reference2.typeOnly;
+      if (isPresentationalAssetSpecifier(reference2.specifier)) continue;
       const targetFileName = resolveImportTarget(
         normalizedFileName,
-        reference.specifier,
+        reference2.specifier,
         fileLookup,
         projectRoot,
         aliases
       );
-      const declaredAlias = matchingProjectAlias(reference.specifier, aliases);
-      if ((declaredAlias !== void 0 || isReservedProjectAlias(reference.specifier)) && (!declaredAlias || !targetFileName || !sourceByFile.has(normalizePath(targetFileName)) || !isWithinConfiguredOwnershipRoot(targetFileName, projectRoot, architecture))) {
+      const declaredAlias = matchingProjectAlias(reference2.specifier, aliases);
+      if ((declaredAlias !== void 0 || isReservedProjectAlias(reference2.specifier)) && (!declaredAlias || !targetFileName || !sourceByFile.has(normalizePath(targetFileName)) || !isWithinConfiguredOwnershipRoot(targetFileName, projectRoot, architecture))) {
         diagnostics.push(
           diagnostic(
             "SRIJIKA4120",
             file4.fileName,
             span,
-            `The project-local alias ${reference.specifier} does not resolve to a scanned governed source file.`,
+            `The project-local alias ${reference2.specifier} does not resolve to a scanned governed source file.`,
             "Declare the alias in tsconfig.json compilerOptions.paths and point it to a source inside the configured Feature or Shared ownership roots. Unresolved project aliases fail closed; use ordinary package specifiers only for external npm dependencies.",
             targetFileName ?? void 0
           )
         );
         continue;
       }
-      const projectLocalImport = reference.specifier.startsWith(".") || reference.specifier.startsWith("src/");
+      const projectLocalImport = reference2.specifier.startsWith(".") || reference2.specifier.startsWith("src/");
       if ((governedOrigin || isUi) && projectLocalImport && (!targetFileName || !sourceByFile.has(normalizePath(targetFileName)) || !isWithinConfiguredOwnershipRoot(targetFileName, projectRoot, architecture))) {
         diagnostics.push(
           diagnostic(
             "SRIJIKA4121",
             file4.fileName,
             span,
-            `The project-local module ${reference.specifier} does not resolve to a scanned governed source file.`,
+            `The project-local module ${reference2.specifier} does not resolve to a scanned governed source file.`,
             `Keep source imports inside ${architecture.featuresRoot} or ${architecture.sharedRoot}, and make sure the target exists in the bounded architecture scan. Styles and static assets remain allowed; external packages must use bare npm specifiers.`,
             targetFileName ?? void 0
           )
@@ -232852,26 +232852,26 @@ function validateSrijikaArchitecture(files3, options = {}) {
         continue;
       }
       if (!targetFileName) {
-        const concern = externalRuntimeConcern(reference.specifier);
+        const concern = externalRuntimeConcern(reference2.specifier);
         if (isLogic && isForbiddenLogicExternalConcern(concern)) {
           diagnostics.push(
             diagnostic(
               "SRIJIKA4118",
               file4.fileName,
               span,
-              `Business Logic cannot import the ${concern} runtime module ${reference.specifier}.`,
+              `Business Logic cannot import the ${concern} runtime module ${reference2.specifier}.`,
               "Keep Logic framework-free and deterministic. Put React and query lifecycle behavior in the owner Hook, shared client state in Store, routing in Connector, and request transport in API."
             )
           );
         }
-        const safeReactSupport = concern === "react" && isSafeReactUiSupportImport(sourceFile4, reference);
-        if (uiRuntimeImport && !safeReactSupport && (concern !== null || !isPresentationalExternalImport(sourceFile4, reference))) {
+        const safeReactSupport = concern === "react" && isSafeReactUiSupportImport(sourceFile4, reference2);
+        if (uiRuntimeImport && !safeReactSupport && (concern !== null || !isPresentationalExternalImport(sourceFile4, reference2))) {
           diagnostics.push(
             diagnostic(
               "SRIJIKA4101",
               file4.fileName,
               span,
-              origin.kind === "shared-ui" ? `Shared UI primitives cannot import the non-presentational runtime module ${reference.specifier}.` : `Pure UI files cannot import the non-presentational runtime module ${reference.specifier}.`,
+              origin.kind === "shared-ui" ? `Shared UI primitives cannot import the non-presentational runtime module ${reference2.specifier}.` : `Pure UI files cannot import the non-presentational runtime module ${reference2.specifier}.`,
               origin.kind === "shared-ui" ? "Keep this primitive renderer-only. External imports are limited to styles/assets, safe React JSX support, or bindings used exclusively as JSX tags; move hooks, state, routing, data access, and callable utilities into a Shared Widget Connector." : "Keep this UI renderer-only. External imports are limited to styles/assets, safe React JSX support, or bindings used exclusively as JSX tags; move hooks, state, routing, data access, and callable utilities into the matching Connector chain."
             )
           );
@@ -232889,7 +232889,7 @@ function validateSrijikaArchitecture(files3, options = {}) {
             "SRIJIKA4101",
             file4.fileName,
             span,
-            `Shared UI primitives cannot import the runtime module ${reference.specifier}.`,
+            `Shared UI primitives cannot import the runtime module ${reference2.specifier}.`,
             `Keep this primitive renderer-only. It may compose another canonical ${architecture.sharedRoot}/ui public UI boundary, styles/assets, and external bindings used exclusively as JSX tags; all behavior belongs in a Shared Widget Connector.`,
             targetFileName
           )
@@ -232899,13 +232899,13 @@ function validateSrijikaArchitecture(files3, options = {}) {
       const targetKey = ownerKey(target);
       const originCapability = fileCapabilities.get(normalizedFileName);
       const targetCapability = fileCapabilities.get(normalizePath(targetFileName));
-      if (normalizePath(targetFileName).endsWith(architecture.typesSuffix) && !reference.typeOnly) {
+      if (normalizePath(targetFileName).endsWith(architecture.typesSuffix) && !reference2.typeOnly) {
         diagnostics.push(
           diagnostic(
             "SRIJIKA4117",
             file4.fileName,
             span,
-            `${reference.specifier} is a passive Types contract but is imported or exported as a runtime value.`,
+            `${reference2.specifier} is a passive Types contract but is imported or exported as a runtime value.`,
             "Use import type/export type for canonical Types modules. Move every runtime value to the matching Hook, Store, Logic, or API owner capability.",
             targetFileName
           )
@@ -232949,7 +232949,7 @@ function validateSrijikaArchitecture(files3, options = {}) {
             "SRIJIKA4201",
             file4.fileName,
             span,
-            `The ${name8} Connector bypasses its canonical Hook gateway to import the private helper ${reference.specifier}.`,
+            `The ${name8} Connector bypasses its canonical Hook gateway to import the private helper ${reference2.specifier}.`,
             `Import ${architecture.hooksDirectory}/use${pascalName(name8)}.ts from the Connector. The gateway may compose owner-prefixed helpers internally.`,
             targetFileName,
             recommendation
@@ -232975,7 +232975,7 @@ function validateSrijikaArchitecture(files3, options = {}) {
             "SRIJIKA4201",
             file4.fileName,
             span,
-            `The ${ownershipName(origin) ?? "module"} ${originCapability ?? "module"} bypasses the ${name8} canonical Store gateway to import the private slice ${reference.specifier}.`,
+            `The ${ownershipName(origin) ?? "module"} ${originCapability ?? "module"} bypasses the ${name8} canonical Store gateway to import the private slice ${reference2.specifier}.`,
             `Import ${architecture.storesDirectory}/${camelName(name8)}${architecture.storeSuffix}. Only that public Store gateway may expose owner-private Store concerns.`,
             targetFileName,
             recommendation
@@ -233006,7 +233006,7 @@ function validateSrijikaArchitecture(files3, options = {}) {
               "SRIJIKA4201",
               file4.fileName,
               span,
-              `The ${name8} ${originCapability} jumps over the available ${expected} capability to import ${reference.specifier}.`,
+              `The ${name8} ${originCapability} jumps over the available ${expected} capability to import ${reference2.specifier}.`,
               `Route this behavior through ${expected}. The owner-local runtime chain is Connector \u2192 Hook \u2192 Store \u2192 Logic \u2192 API; only absent capabilities may be skipped. Types remain passive and may be imported directly.`,
               targetFileName,
               recommendation
@@ -233057,7 +233057,7 @@ ${targetSource}`);
         }
         if (originCapability === "connector" && !capabilities.has("hook") && (originSignals.lifecycleCache || originSignals.asyncHandlers >= 2 || originSignals.reactHooks >= 3 || targetCapability === "store" && (storeSignals.storeMembers >= 5 || storeSignals.storeAsyncCache))) {
           const aboveStore = targetCapability === "store" && (storeSignals.storeMembers >= 5 || storeSignals.storeAsyncCache);
-          const evidence = aboveStore ? storeSignals.storeMembers >= 5 ? { metric: "store-members", value: storeSignals.storeMembers, threshold: 5 } : { metric: "store-async-cache", value: 1, threshold: 1 } : originSignals.lifecycleCache ? { metric: "lifecycle-cache", value: 1, threshold: 1 } : originSignals.asyncHandlers >= 2 ? {
+          const evidence2 = aboveStore ? storeSignals.storeMembers >= 5 ? { metric: "store-members", value: storeSignals.storeMembers, threshold: 5 } : { metric: "store-async-cache", value: 1, threshold: 1 } : originSignals.lifecycleCache ? { metric: "lifecycle-cache", value: 1, threshold: 1 } : originSignals.asyncHandlers >= 2 ? {
             metric: "async-handlers",
             value: originSignals.asyncHandlers,
             threshold: 2
@@ -233076,7 +233076,7 @@ ${targetSource}`);
             recommendedTarget: "hook",
             message: `The ${name8} Connector is coordinating lifecycle/cache/async React behavior${aboveStore ? " or a complex Store surface" : ""}; add the canonical owner Hook as its single runtime gateway.`,
             suggestedFileName: `use${pascalName(name8)}.ts`,
-            evidence
+            evidence: evidence2
           });
         }
         if ((originCapability === "connector" || originCapability === "hook") && !capabilities.has("store") && originSignals.localStateFields >= 4) {
@@ -233124,7 +233124,7 @@ ${targetSource}`);
               "SRIJIKA4101",
               file4.fileName,
               span,
-              `Pure UI files cannot import a ${forbidden}: ${reference.specifier}.`,
+              `Pure UI files cannot import a ${forbidden}: ${reference2.specifier}.`,
               `Move this ${forbidden} dependency to the matching Connector and pass the result into the UI through typed props.`,
               targetFileName
             )
@@ -233139,7 +233139,7 @@ ${targetSource}`);
             "SRIJIKA4113",
             file4.fileName,
             span,
-            `Shared code cannot import the Feature-owned module ${reference.specifier}.`,
+            `Shared code cannot import the Feature-owned module ${reference2.specifier}.`,
             `Shared dependencies are one-way: Features may consume public Shared boundaries, but Shared owners never depend on src/features. Move genuinely cross-feature behavior into ${architecture.sharedRoot}.`,
             targetFileName
           )
@@ -233160,12 +233160,12 @@ ${targetSource}`);
               "SRIJIKA4114",
               file4.fileName,
               span,
-              `The ${target.shared ?? "target"} ${target.kind} keeps ${reference.specifier} behind its public Shared boundary.`,
+              `The ${target.shared ?? "target"} ${target.kind} keeps ${reference2.specifier} behind its public Shared boundary.`,
               target.kind === "shared-ui" ? `Import only its canonical pure UI entry${targetCapabilities.has("types") ? " or passive Types contract" : ""}.` : target.kind === "shared-widget" ? `Import only its canonical Connector entry or passive Types contract.` : `Import the highest available capability gateway (${highestCapability ?? "Hook, Store, Logic, or API"}), an explicit API boundary, or its passive Types contract. Private helpers and lower runtime layers remain owner-private.`,
               targetFileName
             )
           );
-        } else if (originIsShared && originKey && targetKey && !reference.typeOnly && (!sharedUiRuntimeImport || sharedUiPublicPrimitiveImport)) {
+        } else if (originIsShared && originKey && targetKey && !reference2.typeOnly && (!sharedUiRuntimeImport || sharedUiPublicPrimitiveImport)) {
           sharedDependencyEdges.push({
             originKey,
             targetKey,
@@ -233188,7 +233188,7 @@ ${targetSource}`);
             "SRIJIKA4102",
             file4.fileName,
             span,
-            `The ${target.feature ?? "target"} feature keeps ${reference.specifier} private.`,
+            `The ${target.feature ?? "target"} feature keeps ${reference2.specifier} private.`,
             promotion ? `${promotion.message} Use ${promotion.suggestedFileName} as the canonical promoted gateway in the shared domain.` : `Import the feature's public UI/Connector entry instead. If both features own this behavior or state, promote it to the nearest shared domain rather than crossing a private feature boundary.`,
             targetFileName,
             promotion
@@ -233205,7 +233205,7 @@ ${targetSource}`);
               "SRIJIKA4103",
               file4.fileName,
               span,
-              `The ${target.slot ?? "target"} slot keeps ${reference.specifier} inside its own subtree.`,
+              `The ${target.slot ?? "target"} slot keeps ${reference2.specifier} inside its own subtree.`,
               promotion ? `${promotion.message} Use ${promotion.suggestedFileName} as the canonical promoted gateway.` : `Do not import slot stores, hooks, parts, or private modules from a parent or sibling slot. If multiple areas need it, promote it to the ${target.feature ?? "feature"} feature scope.`,
               targetFileName,
               promotion
@@ -233238,7 +233238,7 @@ ${targetSource}`);
             "SRIJIKA4104",
             file4.fileName,
             span,
-            targetIsPublicEntry && importingSibling ? `The ${origin.part ?? "current"} sibling part cannot import the ${target.part ?? "target"} part public entry ${reference.specifier}.` : `The ${target.part ?? "target"} part keeps ${reference.specifier} private to its own subtree.`,
+            targetIsPublicEntry && importingSibling ? `The ${origin.part ?? "current"} sibling part cannot import the ${target.part ?? "target"} part public entry ${reference2.specifier}.` : `The ${target.part ?? "target"} part keeps ${reference2.specifier} private to its own subtree.`,
             promotion ? `${promotion.message} Use ${promotion.suggestedFileName} as the canonical promoted gateway at the slot scope.` : targetIsPublicEntry && importingSibling ? `Compose the ${target.part ?? "target"} public UI/Connector from the owning ${target.slot ?? "slot"} slot. Promote shared sibling behavior to that slot scope.` : `The owning ${target.slot ?? "slot"} slot may compose only this part's public UI/Connector. Keep part stores, hooks, and private files inside ${target.part ?? "the part"}; promote genuinely shared behavior to the slot scope.`,
             targetFileName,
             promotion
@@ -233355,7 +233355,7 @@ ${targetSource}`);
     }
     const storeNeedsHook = storeFileName !== void 0 && (storeSignals.storeMembers >= 5 || storeSignals.storeAsyncCache);
     if (connectorFileName && !hookFileName && (connectorSignals.lifecycleCache || connectorSignals.asyncHandlers >= 2 || connectorSignals.reactHooks >= 3 || storeNeedsHook)) {
-      const evidence = storeNeedsHook ? storeSignals.storeMembers >= 5 ? { metric: "store-members", value: storeSignals.storeMembers, threshold: 5 } : { metric: "store-async-cache", value: 1, threshold: 1 } : connectorSignals.lifecycleCache ? { metric: "lifecycle-cache", value: 1, threshold: 1 } : connectorSignals.asyncHandlers >= 2 ? {
+      const evidence2 = storeNeedsHook ? storeSignals.storeMembers >= 5 ? { metric: "store-members", value: storeSignals.storeMembers, threshold: 5 } : { metric: "store-async-cache", value: 1, threshold: 1 } : connectorSignals.lifecycleCache ? { metric: "lifecycle-cache", value: 1, threshold: 1 } : connectorSignals.asyncHandlers >= 2 ? {
         metric: "async-handlers",
         value: connectorSignals.asyncHandlers,
         threshold: 2
@@ -233375,7 +233375,7 @@ ${targetSource}`);
           recommendedTarget: "hook",
           message: `The ${name8} Connector is coordinating lifecycle/cache/async React behavior${storeNeedsHook ? " or a complex Store surface" : ""}; add the canonical owner Hook as its single runtime gateway.`,
           suggestedFileName: `use${pascalName(name8)}.ts`,
-          evidence
+          evidence: evidence2
         },
         connectorFileName
       );
@@ -233727,10 +233727,10 @@ function buildSrijikaTestContract(inputFiles, options = {}) {
   const fileLookup = createFileLookup2(files3);
   const dependencies = /* @__PURE__ */ new Map();
   for (const file4 of files3) {
-    for (const reference of collectImportReferences2(file4.source, file4.fileName)) {
+    for (const reference2 of collectImportReferences2(file4.source, file4.fileName)) {
       const target = resolveImportTarget2(
         file4.fileName,
-        reference.specifier,
+        reference2.specifier,
         fileLookup,
         projectRoot,
         options.aliases ?? {}
@@ -233741,7 +233741,7 @@ function buildSrijikaTestContract(inputFiles, options = {}) {
       const dependency = {
         fromFile: file4.fileName,
         toFile: target,
-        kind: reference.kind,
+        kind: reference2.kind,
         ...fromOwnerId ? { fromOwnerId } : {},
         ...toOwnerId ? { toOwnerId } : {}
       };
@@ -234890,6 +234890,29 @@ var init_architecture = __esm({
   }
 });
 
+// packages/project-scaffold/src/mcp.ts
+function projectMcpProfile(value = "discover") {
+  if (value === "discover" || value === "context" || value === "full") return value;
+  throw new TypeError("Choose --mcp-profile discover, context or full.");
+}
+function projectMcpArguments(root2, profile3, groups3 = "code") {
+  const choice = projectMcpProfile(profile3);
+  return [
+    "-y",
+    "@srijika/mcp-server@0.16.0",
+    "--project",
+    root2,
+    "--profile",
+    choice,
+    ...choice === "discover" ? ["--groups", groups3] : []
+  ];
+}
+var init_mcp = __esm({
+  "packages/project-scaffold/src/mcp.ts"() {
+    "use strict";
+  }
+});
+
 // packages/architecture-rules/src/portable.ts
 function createSrijikaArchitectureValidatorScript(architecture = {}) {
   const config4 = resolveSrijikaArchitectureConfig(architecture);
@@ -234922,7 +234945,7 @@ var init_portable = __esm({
     "use strict";
     init_config();
     portableMain = async function portableMain2(runtime2, projectRoot, rawConfig) {
-      const { fs, fsConstants, path: path3, ts: ts36 } = runtime2;
+      const { fs, fsConstants, path: path3, ts: ts38 } = runtime2;
       const MAX_CONFIG_BYTES = 64 * 1024;
       const MAX_TSCONFIG_BYTES3 = 1024 * 1024;
       const MAX_SOURCE_BYTES4 = 4 * 1024 * 1024;
@@ -235040,7 +235063,7 @@ var init_portable = __esm({
       function record8(value) {
         return value !== null && typeof value === "object" && !Array.isArray(value) ? value : null;
       }
-      function validatedRelativePath2(value, field4, maximumSegments) {
+      function validatedRelativePath3(value, field4, maximumSegments) {
         if (typeof value !== "string" || !value || value.includes("\0") || value.includes("\\") || value.startsWith("/") || value.endsWith("/") || /^[A-Za-z]:/.test(value)) {
           throw new Error(`architecture.${field4} must be a normalized project-relative path.`);
         }
@@ -235080,12 +235103,12 @@ var init_portable = __esm({
         if (!architecture || architecture["profile"] !== supportedProfile) {
           throw new Error(`architecture.profile must be the supported ${supportedProfile} profile.`);
         }
-        const featuresRoot = validatedRelativePath2(
+        const featuresRoot = validatedRelativePath3(
           architecture["featuresRoot"] ?? defaultConfig.featuresRoot,
           "featuresRoot",
           10
         );
-        const sharedRoot = validatedRelativePath2(
+        const sharedRoot = validatedRelativePath3(
           architecture["sharedRoot"] ?? defaultConfig.sharedRoot,
           "sharedRoot",
           10
@@ -235097,22 +235120,22 @@ var init_portable = __esm({
             "architecture.featuresRoot and architecture.sharedRoot must be separate non-overlapping directories."
           );
         }
-        const slotsDirectory = validatedRelativePath2(
+        const slotsDirectory = validatedRelativePath3(
           architecture["slotsDirectory"] ?? defaultConfig.slotsDirectory,
           "slotsDirectory",
           1
         );
-        const partsDirectory = validatedRelativePath2(
+        const partsDirectory = validatedRelativePath3(
           architecture["partsDirectory"] ?? defaultConfig.partsDirectory,
           "partsDirectory",
           1
         );
-        const hooksDirectory = validatedRelativePath2(
+        const hooksDirectory = validatedRelativePath3(
           architecture["hooksDirectory"] ?? defaultConfig.hooksDirectory,
           "hooksDirectory",
           1
         );
-        const storesDirectory = validatedRelativePath2(
+        const storesDirectory = validatedRelativePath3(
           architecture["storesDirectory"] ?? defaultConfig.storesDirectory,
           "storesDirectory",
           1
@@ -235188,7 +235211,7 @@ var init_portable = __esm({
           throw new Error(`${field4} must be ${allowEmpty ? "an" : "a nonempty"} bounded path array.`);
         }
         const output2 = value.map(
-          (entry4, index) => validatedRelativePath2(entry4, `${field4}[${index}]`, 32)
+          (entry4, index) => validatedRelativePath3(entry4, `${field4}[${index}]`, 32)
         );
         assertDistinct(output2, field4);
         return output2.sort((left, right) => left.localeCompare(right));
@@ -235199,7 +235222,7 @@ var init_portable = __esm({
           throw new Error(`${field4} must be a nonempty bounded directory-name array.`);
         }
         const output2 = value.map(
-          (entry4, index) => validatedRelativePath2(entry4, `${field4}[${index}]`, 1)
+          (entry4, index) => validatedRelativePath3(entry4, `${field4}[${index}]`, 1)
         );
         assertDistinct(output2, field4);
         return output2.sort((left, right) => left.localeCompare(right));
@@ -235300,7 +235323,7 @@ var init_portable = __esm({
               `adoption.ownership.exclude[${index}].${unknownExclusionField} is not supported.`
             );
           }
-          const exclusionPath = validatedRelativePath2(
+          const exclusionPath = validatedRelativePath3(
             exclusion["path"],
             `adoption.ownership.exclude[${index}].path`,
             32
@@ -235383,7 +235406,7 @@ var init_portable = __esm({
         if (projectConfig["sourceOfTruth"] !== "tsx") {
           throw new Error('srijika.config.json sourceOfTruth must be "tsx".');
         }
-        entrySource = validatedRelativePath2(projectConfig["entry"], "entry", 32);
+        entrySource = validatedRelativePath3(projectConfig["entry"], "entry", 32);
         if (!entrySource.endsWith(config4.uiSuffix)) {
           throw new Error(
             `srijika.config.json entry must end with the configured UI suffix ${config4.uiSuffix}.`
@@ -235415,10 +235438,10 @@ var init_portable = __esm({
         return result;
       }
       function parseTypeScriptAliases(source) {
-        const parsed = ts36.parseConfigFileTextToJson("tsconfig.json", source);
+        const parsed = ts38.parseConfigFileTextToJson("tsconfig.json", source);
         if (parsed.error) {
           throw new Error(
-            `tsconfig.json is not valid JSONC: ${ts36.flattenDiagnosticMessageText(parsed.error.messageText, " ")}`
+            `tsconfig.json is not valid JSONC: ${ts38.flattenDiagnosticMessageText(parsed.error.messageText, " ")}`
           );
         }
         const root2 = record8(parsed.config);
@@ -235621,20 +235644,20 @@ var init_portable = __esm({
       }
       function scriptKindForFile2(fileName) {
         const normalized2 = fileName.toLowerCase();
-        if (normalized2.endsWith(".tsx")) return ts36.ScriptKind.TSX;
-        if (normalized2.endsWith(".jsx")) return ts36.ScriptKind.JSX;
+        if (normalized2.endsWith(".tsx")) return ts38.ScriptKind.TSX;
+        if (normalized2.endsWith(".jsx")) return ts38.ScriptKind.JSX;
         if (normalized2.endsWith(".js") || normalized2.endsWith(".mjs") || normalized2.endsWith(".cjs")) {
-          return ts36.ScriptKind.JS;
+          return ts38.ScriptKind.JS;
         }
-        return ts36.ScriptKind.TS;
+        return ts38.ScriptKind.TS;
       }
       function clean(value) {
         return value.replaceAll("\\", "/").replace(/\/{2,}/g, "/");
       }
       function classify(fileName) {
         const normalized2 = clean(fileName);
-        const relative14 = normalized2.startsWith(`${normalizedProjectRoot}/`) ? normalized2.slice(normalizedProjectRoot.length + 1) : normalized2;
-        const segments2 = relative14.split("/").filter(Boolean);
+        const relative15 = normalized2.startsWith(`${normalizedProjectRoot}/`) ? normalized2.slice(normalizedProjectRoot.length + 1) : normalized2;
+        const segments2 = relative15.split("/").filter(Boolean);
         const sharedRootSegments = config4.sharedRoot.split("/").filter(Boolean);
         let sharedRootIndex = -1;
         for (let index = 0; index <= segments2.length - sharedRootSegments.length; index += 1) {
@@ -235691,8 +235714,8 @@ var init_portable = __esm({
       }
       function isNoncanonicalSharedSourcePath2(fileName) {
         const normalized2 = clean(fileName);
-        const relative14 = normalized2.startsWith(`${normalizedProjectRoot}/`) ? normalized2.slice(normalizedProjectRoot.length + 1) : normalized2;
-        const segments2 = relative14.split("/").filter(Boolean);
+        const relative15 = normalized2.startsWith(`${normalizedProjectRoot}/`) ? normalized2.slice(normalizedProjectRoot.length + 1) : normalized2;
+        const segments2 = relative15.split("/").filter(Boolean);
         const sharedSegments = config4.sharedRoot.split("/").filter(Boolean);
         let sharedIndex = -1;
         for (let index = 0; index <= segments2.length - sharedSegments.length; index += 1) {
@@ -235758,26 +235781,26 @@ var init_portable = __esm({
       }
       function isEntry(owner5) {
         const file4 = owner5.fileName.split("/").at(-1) ?? "";
-        const relative14 = ownerRelative(owner5);
+        const relative15 = ownerRelative(owner5);
         const name8 = owner5.kind === "feature" ? owner5.feature : owner5.kind === "slot" ? owner5.slot : owner5.kind === "part" ? owner5.part : owner5.shared;
         if (!name8) return false;
         if (file4 === "index.ts" || file4 === "index.tsx") {
-          return relative14.length === 1 && relative14[0] === file4;
+          return relative15.length === 1 && relative15[0] === file4;
         }
         const suffix = file4.endsWith(config4.uiSuffix) ? config4.uiSuffix : file4.endsWith(config4.connectorSuffix) ? config4.connectorSuffix : null;
         return suffix !== null && normalizedName2(file4.slice(0, -suffix.length)) === normalizedName2(name8);
       }
       function isOwnerUi(owner5) {
         const name8 = ownerName(owner5);
-        const relative14 = ownerRelative(owner5);
-        if (!name8 || (owner5.kind === "part" ? relative14.length > 1 : relative14.length !== 1))
+        const relative15 = ownerRelative(owner5);
+        if (!name8 || (owner5.kind === "part" ? relative15.length > 1 : relative15.length !== 1))
           return false;
         return (owner5.fileName.split("/").at(-1) ?? "") === `${pascalName3(name8)}${config4.uiSuffix}`;
       }
       function isOwnerConnector(owner5) {
         const name8 = ownerName(owner5);
-        const relative14 = ownerRelative(owner5);
-        if (!name8 || (owner5.kind === "part" ? relative14.length > 1 : relative14.length !== 1))
+        const relative15 = ownerRelative(owner5);
+        if (!name8 || (owner5.kind === "part" ? relative15.length > 1 : relative15.length !== 1))
           return false;
         return (owner5.fileName.split("/").at(-1) ?? "") === `${pascalName3(name8)}${config4.connectorSuffix}`;
       }
@@ -235800,12 +235823,12 @@ var init_portable = __esm({
       }
       function ownerCapability(owner5) {
         const name8 = ownerName(owner5);
-        const relative14 = ownerRelative(owner5);
+        const relative15 = ownerRelative(owner5);
         if (!name8) return null;
         const file4 = owner5.fileName.split("/").at(-1) ?? "";
-        const atRoot = relative14.length === 1;
-        const inHooks = relative14.length === 2 && relative14[0] === config4.hooksDirectory;
-        const inStores = relative14.length === 2 && relative14[0] === config4.storesDirectory;
+        const atRoot = relative15.length === 1;
+        const inHooks = relative15.length === 2 && relative15[0] === config4.hooksDirectory;
+        const inStores = relative15.length === 2 && relative15[0] === config4.storesDirectory;
         if (atRoot && file4 === `${pascalName3(name8)}${config4.connectorSuffix}`) return "connector";
         if ((atRoot || inHooks) && file4 === `use${pascalName3(name8)}.ts`) return "hook";
         if ((atRoot || inStores) && file4 === `${camelName2(name8)}${config4.storeSuffix}`) return "store";
@@ -235847,15 +235870,15 @@ var init_portable = __esm({
       }
       function isOwnerHelperHook2(owner5) {
         const name8 = ownerName(owner5);
-        const relative14 = ownerRelative(owner5);
+        const relative15 = ownerRelative(owner5);
         const file4 = owner5.fileName.split("/").at(-1) ?? "";
-        return !!name8 && relative14.length === 2 && relative14[0] === config4.hooksDirectory && new RegExp(`^use${pascalName3(name8)}[A-Z0-9][A-Za-z0-9]*\\.ts$`).test(file4);
+        return !!name8 && relative15.length === 2 && relative15[0] === config4.hooksDirectory && new RegExp(`^use${pascalName3(name8)}[A-Z0-9][A-Za-z0-9]*\\.ts$`).test(file4);
       }
       function isOwnerHelperStore2(owner5) {
         const name8 = ownerName(owner5);
-        const relative14 = ownerRelative(owner5);
+        const relative15 = ownerRelative(owner5);
         const file4 = owner5.fileName.split("/").at(-1) ?? "";
-        if (!name8 || relative14.length !== 2 || relative14[0] !== config4.storesDirectory || !file4.endsWith(config4.storeSuffix)) {
+        if (!name8 || relative15.length !== 2 || relative15[0] !== config4.storesDirectory || !file4.endsWith(config4.storeSuffix)) {
           return false;
         }
         const prefix = camelName2(name8);
@@ -235898,7 +235921,7 @@ var init_portable = __esm({
       const uiFileMeaningfulLineLimit = 300;
       const uiContractMemberLimit = 16;
       function isCommentLikeNode3(node3) {
-        return node3.kind >= ts36.SyntaxKind.FirstJSDocNode && node3.kind <= ts36.SyntaxKind.LastJSDocNode;
+        return node3.kind >= ts38.SyntaxKind.FirstJSDocNode && node3.kind <= ts38.SyntaxKind.LastJSDocNode;
       }
       function countMeaningfulLines3(sourceFile4, root2) {
         const lines = /* @__PURE__ */ new Set();
@@ -235909,7 +235932,7 @@ var init_portable = __esm({
             for (const child of children3) visit2(child);
             return;
           }
-          if (node3.kind === ts36.SyntaxKind.EndOfFileToken) return;
+          if (node3.kind === ts38.SyntaxKind.EndOfFileToken) return;
           const start = node3.getStart(sourceFile4);
           const end = node3.getEnd();
           if (end <= start) return;
@@ -235931,10 +235954,10 @@ var init_portable = __esm({
       function exportedOwnerUiFunction2(sourceFile4, owner5) {
         const expectedName = `${pascalName3(owner5)}UI`;
         return sourceFile4.statements.find(
-          (statement) => ts36.isFunctionDeclaration(statement) && statement.name?.text === expectedName && statement.modifiers?.some((modifier) => modifier.kind === ts36.SyntaxKind.ExportKeyword) === true
+          (statement) => ts38.isFunctionDeclaration(statement) && statement.name?.text === expectedName && statement.modifiers?.some((modifier) => modifier.kind === ts38.SyntaxKind.ExportKeyword) === true
         ) ?? null;
       }
-      function resolve19(origin, specifier) {
+      function resolve20(origin, specifier) {
         let candidate = null;
         if (specifier.startsWith(".")) candidate = clean(path3.resolve(path3.dirname(origin), specifier));
         else {
@@ -235964,12 +235987,12 @@ var init_portable = __esm({
         return { start, end, line: point.line + 1, column: point.character + 1 };
       }
       function report(code, fileName, span, message, guidance, severity = "error", stableId) {
-        const relative14 = clean(path3.relative(projectRoot, fileName));
-        if (adoption && relative14 !== entrySource && !adoption.adoptedOwners.some((owner5) => containsRelative(owner5, relative14))) {
+        const relative15 = clean(path3.relative(projectRoot, fileName));
+        if (adoption && relative15 !== entrySource && !adoption.adoptedOwners.some((owner5) => containsRelative(owner5, relative15))) {
           return;
         }
         process.stderr.write(
-          `${relative14}:${span.line}:${span.column} - ${severity} ${code}${stableId ? ` [${stableId}]` : ""}: ${message}
+          `${relative15}:${span.line}:${span.column} - ${severity} ${code}${stableId ? ` [${stableId}]` : ""}: ${message}
   ${guidance}
 `
         );
@@ -236002,28 +236025,28 @@ var init_portable = __esm({
         const owner5 = classify(file4.fileName);
         const key = ownerKey2(owner5);
         const name8 = ownerName(owner5);
-        const relative14 = ownerRelative(owner5);
+        const relative15 = ownerRelative(owner5);
         if (!key || !name8) continue;
         const layout = layouts.get(key) ?? {
           name: name8,
           helperHooks: [],
           helperStores: []
         };
-        if (relative14.join("/") === `use${pascalName3(name8)}.ts`) layout.flatHook = file4;
-        if (relative14.join("/") === `${config4.hooksDirectory}/use${pascalName3(name8)}.ts`)
+        if (relative15.join("/") === `use${pascalName3(name8)}.ts`) layout.flatHook = file4;
+        if (relative15.join("/") === `${config4.hooksDirectory}/use${pascalName3(name8)}.ts`)
           layout.expandedHook = file4;
         if (isOwnerHelperHook2(owner5)) layout.helperHooks.push(file4);
-        if (relative14.join("/") === `${camelName2(name8)}${config4.storeSuffix}`) layout.flatStore = file4;
-        if (relative14.join("/") === `${config4.storesDirectory}/${camelName2(name8)}${config4.storeSuffix}`)
+        if (relative15.join("/") === `${camelName2(name8)}${config4.storeSuffix}`) layout.flatStore = file4;
+        if (relative15.join("/") === `${config4.storesDirectory}/${camelName2(name8)}${config4.storeSuffix}`)
           layout.expandedStore = file4;
         if (isOwnerHelperStore2(owner5)) layout.helperStores.push(file4);
         layouts.set(key, layout);
       }
       function layoutSpan(file4) {
-        const sourceFile4 = ts36.createSourceFile(
+        const sourceFile4 = ts38.createSourceFile(
           file4.fileName,
           file4.source,
-          ts36.ScriptTarget.Latest,
+          ts38.ScriptTarget.Latest,
           true,
           scriptKindForFile2(file4.fileName)
         );
@@ -236099,42 +236122,42 @@ var init_portable = __esm({
         }
       }
       function isTypeOnlyModuleReference2(node3) {
-        if (ts36.isImportDeclaration(node3)) {
+        if (ts38.isImportDeclaration(node3)) {
           const clause = node3.importClause;
           if (!clause) return false;
           if (clause.isTypeOnly) return true;
-          return !clause.name && !!clause.namedBindings && ts36.isNamedImports(clause.namedBindings) && clause.namedBindings.elements.length > 0 && clause.namedBindings.elements.every((element) => element.isTypeOnly);
+          return !clause.name && !!clause.namedBindings && ts38.isNamedImports(clause.namedBindings) && clause.namedBindings.elements.length > 0 && clause.namedBindings.elements.every((element) => element.isTypeOnly);
         }
-        if (ts36.isExportDeclaration(node3)) {
+        if (ts38.isExportDeclaration(node3)) {
           if (node3.isTypeOnly) return true;
-          return !!node3.exportClause && ts36.isNamedExports(node3.exportClause) && node3.exportClause.elements.length > 0 && node3.exportClause.elements.every((element) => element.isTypeOnly);
+          return !!node3.exportClause && ts38.isNamedExports(node3.exportClause) && node3.exportClause.elements.length > 0 && node3.exportClause.elements.every((element) => element.isTypeOnly);
         }
-        if (ts36.isImportEqualsDeclaration(node3)) return node3.isTypeOnly;
+        if (ts38.isImportEqualsDeclaration(node3)) return node3.isTypeOnly;
         return false;
       }
       function isPassiveTypesStatement2(statement) {
-        if (ts36.isInterfaceDeclaration(statement) || ts36.isTypeAliasDeclaration(statement)) return true;
-        if (ts36.isImportDeclaration(statement)) return isTypeOnlyModuleReference2(statement);
-        if (ts36.isExportDeclaration(statement)) {
-          if (!statement.moduleSpecifier && statement.exportClause && ts36.isNamedExports(statement.exportClause)) {
+        if (ts38.isInterfaceDeclaration(statement) || ts38.isTypeAliasDeclaration(statement)) return true;
+        if (ts38.isImportDeclaration(statement)) return isTypeOnlyModuleReference2(statement);
+        if (ts38.isExportDeclaration(statement)) {
+          if (!statement.moduleSpecifier && statement.exportClause && ts38.isNamedExports(statement.exportClause)) {
             return statement.exportClause.elements.length === 0 || isTypeOnlyModuleReference2(statement);
           }
           return isTypeOnlyModuleReference2(statement);
         }
-        return ts36.isEmptyStatement(statement);
+        return ts38.isEmptyStatement(statement);
       }
       function passiveTypesReferenceViolations2(statement) {
         const violations = [];
         function inspect(node3) {
-          if (ts36.isTypeQueryNode(node3)) {
+          if (ts38.isTypeQueryNode(node3)) {
             violations.push(node3.exprName);
             return;
           }
-          if (ts36.isComputedPropertyName(node3)) {
+          if (ts38.isComputedPropertyName(node3)) {
             violations.push(node3.expression);
             return;
           }
-          ts36.forEachChild(node3, inspect);
+          ts38.forEachChild(node3, inspect);
         }
         inspect(statement);
         return violations;
@@ -236174,11 +236197,11 @@ var init_portable = __esm({
       }
       function isJsxTagReference2(node3) {
         let current = node3;
-        while (ts36.isPropertyAccessExpression(current.parent) && current.parent.expression === current) {
+        while (ts38.isPropertyAccessExpression(current.parent) && current.parent.expression === current) {
           current = current.parent;
         }
         const parent2 = current.parent;
-        return (ts36.isJsxOpeningElement(parent2) || ts36.isJsxClosingElement(parent2) || ts36.isJsxSelfClosingElement(parent2)) && parent2.tagName === current;
+        return (ts38.isJsxOpeningElement(parent2) || ts38.isJsxClosingElement(parent2) || ts38.isJsxSelfClosingElement(parent2)) && parent2.tagName === current;
       }
       function forbiddenUiModule2(targetFileName) {
         const normalized2 = clean(targetFileName);
@@ -236204,12 +236227,12 @@ var init_portable = __esm({
       function isPresentationalExternalImport2(sourceFile4, moduleNode) {
         if (isPresentationalAssetSpecifier2(moduleNode.text)) return true;
         const declaration = moduleNode.parent;
-        if (!ts36.isImportDeclaration(declaration) || !declaration.importClause) return false;
+        if (!ts38.isImportDeclaration(declaration) || !declaration.importClause) return false;
         const clause = declaration.importClause;
         const bindings2 = [];
         if (clause.name) bindings2.push(clause.name);
         if (clause.namedBindings) {
-          if (ts36.isNamespaceImport(clause.namedBindings)) bindings2.push(clause.namedBindings.name);
+          if (ts38.isNamespaceImport(clause.namedBindings)) bindings2.push(clause.namedBindings.name);
           else {
             for (const element of clause.namedBindings.elements) {
               if (!element.isTypeOnly) bindings2.push(element.name);
@@ -236220,11 +236243,11 @@ var init_portable = __esm({
         for (const binding2 of bindings2) {
           let inspect2 = function(node3) {
             if (!rendererOnly || node3 === declaration) return;
-            if (ts36.isIdentifier(node3) && node3.text === binding2.text) {
+            if (ts38.isIdentifier(node3) && node3.text === binding2.text) {
               references += 1;
               if (!isJsxTagReference2(node3)) rendererOnly = false;
             }
-            ts36.forEachChild(node3, inspect2);
+            ts38.forEachChild(node3, inspect2);
           };
           var inspect = inspect2;
           let references = 0;
@@ -236240,13 +236263,13 @@ var init_portable = __esm({
         }
         if (moduleNode.text !== "react") return false;
         const declaration = moduleNode.parent;
-        if (!ts36.isImportDeclaration(declaration)) return false;
+        if (!ts38.isImportDeclaration(declaration)) return false;
         const clause = declaration.importClause;
         if (!clause) return true;
         const bindings2 = [];
         if (clause.name) bindings2.push(clause.name);
         if (clause.namedBindings) {
-          if (ts36.isNamespaceImport(clause.namedBindings)) bindings2.push(clause.namedBindings.name);
+          if (ts38.isNamespaceImport(clause.namedBindings)) bindings2.push(clause.namedBindings.name);
           else {
             for (const element of clause.namedBindings.elements) {
               if (!element.isTypeOnly) bindings2.push(element.name);
@@ -236256,13 +236279,13 @@ var init_portable = __esm({
         for (const binding2 of bindings2) {
           let inspect2 = function(node3) {
             if (!safe || node3 === declaration) return;
-            if (ts36.isIdentifier(node3) && node3.text === binding2.text) {
+            if (ts38.isIdentifier(node3) && node3.text === binding2.text) {
               if (isJsxTagReference2(node3)) return;
               let access3 = node3;
-              while (ts36.isPropertyAccessExpression(access3.parent) && access3.parent.expression === access3) {
+              while (ts38.isPropertyAccessExpression(access3.parent) && access3.parent.expression === access3) {
                 access3 = access3.parent;
               }
-              if (ts36.isCallExpression(access3.parent) && access3.parent.expression === access3) {
+              if (ts38.isCallExpression(access3.parent) && access3.parent.expression === access3) {
                 const name8 = propertyAccessPath2(access3)?.at(-1);
                 if (name8 && (name8 === "use" || /^use[A-Z0-9]/.test(name8) || name8 === "createElement" || name8 === "cloneElement")) {
                   return;
@@ -236270,7 +236293,7 @@ var init_portable = __esm({
               }
               safe = false;
             }
-            ts36.forEachChild(node3, inspect2);
+            ts38.forEachChild(node3, inspect2);
           };
           var inspect = inspect2;
           let safe = true;
@@ -236290,12 +236313,12 @@ var init_portable = __esm({
         };
       }
       function propertyAccessPath2(expression) {
-        if (ts36.isIdentifier(expression)) return [expression.text];
-        if (ts36.isPropertyAccessExpression(expression)) {
+        if (ts38.isIdentifier(expression)) return [expression.text];
+        if (ts38.isPropertyAccessExpression(expression)) {
           const parent2 = propertyAccessPath2(expression.expression);
           return parent2 ? [...parent2, expression.name.text] : null;
         }
-        if (ts36.isElementAccessExpression(expression) && expression.argumentExpression && (ts36.isStringLiteralLike(expression.argumentExpression) || ts36.isNumericLiteral(expression.argumentExpression))) {
+        if (ts38.isElementAccessExpression(expression) && expression.argumentExpression && (ts38.isStringLiteralLike(expression.argumentExpression) || ts38.isNumericLiteral(expression.argumentExpression))) {
           const parent2 = propertyAccessPath2(expression.expression);
           return parent2 ? [...parent2, expression.argumentExpression.text] : null;
         }
@@ -236303,8 +236326,8 @@ var init_portable = __esm({
       }
       function isTypePosition2(node3) {
         let current = node3;
-        while (current && !ts36.isStatement(current)) {
-          if (ts36.isTypeNode(current)) return true;
+        while (current && !ts38.isStatement(current)) {
+          if (ts38.isTypeNode(current)) return true;
           current = current.parent;
         }
         return false;
@@ -236312,21 +236335,21 @@ var init_portable = __esm({
       function isStandaloneRuntimeIdentifier2(node3) {
         const parent2 = node3.parent;
         if (isTypePosition2(node3)) return false;
-        if (ts36.isPropertyAccessExpression(parent2) && parent2.name === node3 || ts36.isPropertyAssignment(parent2) && parent2.name === node3 || ts36.isBindingElement(parent2) && (parent2.name === node3 || parent2.propertyName === node3) || ts36.isVariableDeclaration(parent2) && parent2.name === node3 || ts36.isParameter(parent2) && parent2.name === node3 || ts36.isFunctionDeclaration(parent2) && parent2.name === node3 || ts36.isFunctionExpression(parent2) && parent2.name === node3 || ts36.isClassDeclaration(parent2) && parent2.name === node3 || ts36.isClassExpression(parent2) && parent2.name === node3 || ts36.isInterfaceDeclaration(parent2) && parent2.name === node3 || ts36.isTypeAliasDeclaration(parent2) && parent2.name === node3 || ts36.isTypeParameterDeclaration(parent2) && parent2.name === node3 || ts36.isPropertySignature(parent2) && parent2.name === node3 || ts36.isMethodSignature(parent2) && parent2.name === node3 || ts36.isImportClause(parent2) && parent2.name === node3 || ts36.isJsxAttribute(parent2) && parent2.name === node3 || ts36.isMethodDeclaration(parent2) && parent2.name === node3 || ts36.isPropertyDeclaration(parent2) && parent2.name === node3 || ts36.isGetAccessorDeclaration(parent2) && parent2.name === node3 || ts36.isSetAccessorDeclaration(parent2) && parent2.name === node3 || ts36.isImportEqualsDeclaration(parent2) && parent2.name === node3 || ts36.isModuleDeclaration(parent2) && parent2.name === node3 || ts36.isEnumMember(parent2) && parent2.name === node3 || ts36.isImportSpecifier(parent2) || ts36.isExportSpecifier(parent2) || ts36.isNamespaceImport(parent2) || isJsxTagReference2(node3)) {
+        if (ts38.isPropertyAccessExpression(parent2) && parent2.name === node3 || ts38.isPropertyAssignment(parent2) && parent2.name === node3 || ts38.isBindingElement(parent2) && (parent2.name === node3 || parent2.propertyName === node3) || ts38.isVariableDeclaration(parent2) && parent2.name === node3 || ts38.isParameter(parent2) && parent2.name === node3 || ts38.isFunctionDeclaration(parent2) && parent2.name === node3 || ts38.isFunctionExpression(parent2) && parent2.name === node3 || ts38.isClassDeclaration(parent2) && parent2.name === node3 || ts38.isClassExpression(parent2) && parent2.name === node3 || ts38.isInterfaceDeclaration(parent2) && parent2.name === node3 || ts38.isTypeAliasDeclaration(parent2) && parent2.name === node3 || ts38.isTypeParameterDeclaration(parent2) && parent2.name === node3 || ts38.isPropertySignature(parent2) && parent2.name === node3 || ts38.isMethodSignature(parent2) && parent2.name === node3 || ts38.isImportClause(parent2) && parent2.name === node3 || ts38.isJsxAttribute(parent2) && parent2.name === node3 || ts38.isMethodDeclaration(parent2) && parent2.name === node3 || ts38.isPropertyDeclaration(parent2) && parent2.name === node3 || ts38.isGetAccessorDeclaration(parent2) && parent2.name === node3 || ts38.isSetAccessorDeclaration(parent2) && parent2.name === node3 || ts38.isImportEqualsDeclaration(parent2) && parent2.name === node3 || ts38.isModuleDeclaration(parent2) && parent2.name === node3 || ts38.isEnumMember(parent2) && parent2.name === node3 || ts38.isImportSpecifier(parent2) || ts38.isExportSpecifier(parent2) || ts38.isNamespaceImport(parent2) || isJsxTagReference2(node3)) {
           return false;
         }
         return true;
       }
       function outermostPropertyAccess2(expression) {
         let current = expression;
-        while ((ts36.isPropertyAccessExpression(current.parent) || ts36.isElementAccessExpression(current.parent)) && current.parent.expression === current) {
+        while ((ts38.isPropertyAccessExpression(current.parent) || ts38.isElementAccessExpression(current.parent)) && current.parent.expression === current) {
           current = current.parent;
         }
         return current;
       }
       function isCoveredByRuntimePropertyAccess2(identifier10, runtimeNames) {
         let current = identifier10;
-        while ((ts36.isPropertyAccessExpression(current.parent) || ts36.isElementAccessExpression(current.parent)) && current.parent.expression === current) {
+        while ((ts38.isPropertyAccessExpression(current.parent) || ts38.isElementAccessExpression(current.parent)) && current.parent.expression === current) {
           current = current.parent;
           const terminalName = propertyAccessPath2(current)?.at(-1);
           if (terminalName !== void 0 && runtimeNames.has(terminalName)) return true;
@@ -236339,7 +236362,7 @@ var init_portable = __esm({
       }
       function isDirectInvocationTarget2(identifier10) {
         const parent2 = identifier10.parent;
-        return (ts36.isCallExpression(parent2) || ts36.isNewExpression(parent2)) && parent2.expression === identifier10;
+        return (ts38.isCallExpression(parent2) || ts38.isNewExpression(parent2)) && parent2.expression === identifier10;
       }
       for (const file4 of files3) {
         let reportUiRuntimeReference2 = function(node3, name8) {
@@ -236371,9 +236394,9 @@ var init_portable = __esm({
             "SRIJIKA-ARCH-LOGIC-RUNTIME-CONCERN"
           );
         }, visit2 = function(node3) {
-          if (ts36.isCallExpression(node3) && (node3.expression.kind === ts36.SyntaxKind.ImportKeyword || ts36.isIdentifier(node3.expression) && node3.expression.text === "require")) {
+          if (ts38.isCallExpression(node3) && (node3.expression.kind === ts38.SyntaxKind.ImportKeyword || ts38.isIdentifier(node3.expression) && node3.expression.text === "require")) {
             const argument = node3.arguments[0];
-            if (!argument || !ts36.isStringLiteralLike(argument)) {
+            if (!argument || !ts38.isStringLiteralLike(argument)) {
               report(
                 "SRIJIKA4119",
                 file4.fileName,
@@ -236387,16 +236410,16 @@ var init_portable = __esm({
           }
           let moduleNode = null;
           let moduleTypeOnly = false;
-          if ((ts36.isImportDeclaration(node3) || ts36.isExportDeclaration(node3)) && node3.moduleSpecifier && ts36.isStringLiteralLike(node3.moduleSpecifier)) {
+          if ((ts38.isImportDeclaration(node3) || ts38.isExportDeclaration(node3)) && node3.moduleSpecifier && ts38.isStringLiteralLike(node3.moduleSpecifier)) {
             moduleNode = node3.moduleSpecifier;
             moduleTypeOnly = isTypeOnlyModuleReference2(node3);
-          } else if (ts36.isImportEqualsDeclaration(node3) && ts36.isExternalModuleReference(node3.moduleReference) && node3.moduleReference.expression && ts36.isStringLiteralLike(node3.moduleReference.expression)) {
+          } else if (ts38.isImportEqualsDeclaration(node3) && ts38.isExternalModuleReference(node3.moduleReference) && node3.moduleReference.expression && ts38.isStringLiteralLike(node3.moduleReference.expression)) {
             moduleNode = node3.moduleReference.expression;
             moduleTypeOnly = isTypeOnlyModuleReference2(node3);
-          } else if (ts36.isImportTypeNode(node3) && ts36.isLiteralTypeNode(node3.argument) && ts36.isStringLiteralLike(node3.argument.literal)) {
+          } else if (ts38.isImportTypeNode(node3) && ts38.isLiteralTypeNode(node3.argument) && ts38.isStringLiteralLike(node3.argument.literal)) {
             moduleNode = node3.argument.literal;
             moduleTypeOnly = true;
-          } else if (ts36.isCallExpression(node3) && node3.arguments.length > 0 && node3.arguments[0] !== void 0 && ts36.isStringLiteralLike(node3.arguments[0]) && (node3.expression.kind === ts36.SyntaxKind.ImportKeyword || ts36.isIdentifier(node3.expression) && node3.expression.text === "require")) {
+          } else if (ts38.isCallExpression(node3) && node3.arguments.length > 0 && node3.arguments[0] !== void 0 && ts38.isStringLiteralLike(node3.arguments[0]) && (node3.expression.kind === ts38.SyntaxKind.ImportKeyword || ts38.isIdentifier(node3.expression) && node3.expression.text === "require")) {
             moduleNode = node3.arguments[0];
           }
           if (moduleNode) {
@@ -236404,10 +236427,10 @@ var init_portable = __esm({
             const uiRuntimeImport = isUi && !moduleTypeOnly;
             const sharedUiRuntimeImport = origin.kind === "shared-ui" && !moduleTypeOnly;
             if (isPresentationalAssetSpecifier2(moduleNode.text)) {
-              ts36.forEachChild(node3, visit2);
+              ts38.forEachChild(node3, visit2);
               return;
             }
-            const targetName = resolve19(file4.fileName, moduleNode.text);
+            const targetName = resolve20(file4.fileName, moduleNode.text);
             const declaredAlias = matchingAlias(moduleNode.text);
             if ((declaredAlias !== void 0 || isReservedProjectAlias2(moduleNode.text)) && (!declaredAlias || !targetName || !collectedFiles.has(targetName) || classify(targetName).kind === "outside")) {
               report(
@@ -236419,7 +236442,7 @@ var init_portable = __esm({
                 "error",
                 "SRIJIKA-ARCH-UNRESOLVED-PROJECT-ALIAS"
               );
-              ts36.forEachChild(node3, visit2);
+              ts38.forEachChild(node3, visit2);
               return;
             }
             const projectLocalImport = moduleNode.text.startsWith(".") || moduleNode.text.startsWith("src/");
@@ -236433,7 +236456,7 @@ var init_portable = __esm({
                 "error",
                 "SRIJIKA-ARCH-UNRESOLVED-PROJECT-IMPORT"
               );
-              ts36.forEachChild(node3, visit2);
+              ts38.forEachChild(node3, visit2);
               return;
             }
             if (!targetName) {
@@ -236701,10 +236724,10 @@ ${targetSource}`);
               }
             }
           }
-          if (isUi && ts36.isCallExpression(node3)) {
+          if (isUi && ts38.isCallExpression(node3)) {
             const accessPath = propertyAccessPath2(node3.expression);
             const name8 = accessPath?.at(-1);
-            const importedIdentifier = ts36.isIdentifier(node3.expression) && importedHookNames.has(node3.expression.text);
+            const importedIdentifier = ts38.isIdentifier(node3.expression) && importedHookNames.has(node3.expression.text);
             if (name8 && (name8 === "use" || /^use[A-Z0-9]/.test(name8)) && !importedIdentifier) {
               report(
                 "SRIJIKA4101",
@@ -236715,53 +236738,53 @@ ${targetSource}`);
               );
             }
           }
-          if (isLogic && ts36.isCallExpression(node3)) {
+          if (isLogic && ts38.isCallExpression(node3)) {
             const accessPath = propertyAccessPath2(node3.expression);
             const name8 = accessPath?.at(-1);
             if (name8 && (name8 === "use" || /^use[A-Z0-9]/.test(name8) || queryLifecycleNames.has(name8) || logicTransportNames.has(name8))) {
               reportLogicRuntimeReference2(node3.expression, accessPath?.join(".") ?? name8);
             }
-          } else if (isLogic && ts36.isNewExpression(node3)) {
+          } else if (isLogic && ts38.isNewExpression(node3)) {
             const accessPath = propertyAccessPath2(node3.expression);
             const name8 = accessPath?.at(-1);
             if (name8 && (queryRuntimeConstructors.has(name8) || logicTransportNames.has(name8))) {
               reportLogicRuntimeReference2(node3.expression, accessPath?.join(".") ?? name8);
             }
           }
-          if (isUi && ts36.isIdentifier(node3) && browserRuntimeNames.has(node3.text)) {
+          if (isUi && ts38.isIdentifier(node3) && browserRuntimeNames.has(node3.text)) {
             if (isStandaloneRuntimeIdentifier2(node3)) reportUiRuntimeReference2(node3, node3.text);
-          } else if (isUi && ts36.isIdentifier(node3) && browserGlobals2.has(node3.text)) {
+          } else if (isUi && ts38.isIdentifier(node3) && browserGlobals2.has(node3.text)) {
             if (isStandaloneRuntimeIdentifier2(node3) && !isCoveredByRuntimePropertyAccess2(node3, browserRuntimeNames)) {
               reportUiRuntimeReference2(node3, node3.text);
             }
-          } else if (isUi && !isTypePosition2(node3) && (ts36.isPropertyAccessExpression(node3) || ts36.isElementAccessExpression(node3))) {
+          } else if (isUi && !isTypePosition2(node3) && (ts38.isPropertyAccessExpression(node3) || ts38.isElementAccessExpression(node3))) {
             const accessPath = propertyAccessPath2(node3);
             const name8 = accessPath?.at(-1);
             if (accessPath && name8 && browserRuntimeNames.has(name8) && browserGlobals2.has(accessPath[0] ?? "")) {
               reportUiRuntimeReference2(node3, name8);
             }
           }
-          if (isLogic && ts36.isIdentifier(node3) && logicTransportNames.has(node3.text)) {
+          if (isLogic && ts38.isIdentifier(node3) && logicTransportNames.has(node3.text)) {
             if (isStandaloneRuntimeIdentifier2(node3) && !isDirectInvocationTarget2(node3)) {
               reportLogicRuntimeReference2(node3, node3.text);
             }
-          } else if (isLogic && ts36.isIdentifier(node3) && logicBrowserGlobals.has(node3.text)) {
+          } else if (isLogic && ts38.isIdentifier(node3) && logicBrowserGlobals.has(node3.text)) {
             if (isStandaloneRuntimeIdentifier2(node3) && !isCoveredByStaticPropertyAccess2(node3)) {
               reportLogicRuntimeReference2(node3, node3.text);
             }
-          } else if (isLogic && !isTypePosition2(node3) && (ts36.isPropertyAccessExpression(node3) || ts36.isElementAccessExpression(node3))) {
+          } else if (isLogic && !isTypePosition2(node3) && (ts38.isPropertyAccessExpression(node3) || ts38.isElementAccessExpression(node3))) {
             const accessPath = propertyAccessPath2(node3);
             if (accessPath && logicBrowserGlobals.has(accessPath[0] ?? "")) {
               reportLogicRuntimeReference2(node3, accessPath.join("."));
             }
           }
-          ts36.forEachChild(node3, visit2);
+          ts38.forEachChild(node3, visit2);
         };
         var reportUiRuntimeReference = reportUiRuntimeReference2, reportLogicRuntimeReference = reportLogicRuntimeReference2, visit = visit2;
-        const sourceFile4 = ts36.createSourceFile(
+        const sourceFile4 = ts38.createSourceFile(
           file4.fileName,
           file4.source,
-          ts36.ScriptTarget.Latest,
+          ts38.ScriptTarget.Latest,
           true,
           scriptKindForFile2(file4.fileName)
         );
@@ -236779,7 +236802,7 @@ ${targetSource}`);
           column: anchorPoint.character + 1
         };
         const owner5 = ownerName(origin);
-        const relative14 = ownerRelative(origin);
+        const relative15 = ownerRelative(origin);
         const currentBase = file4.fileName.split("/").at(-1) ?? "";
         const importedHookNames = /* @__PURE__ */ new Set();
         if (isNoncanonicalSharedSourcePath2(file4.fileName)) {
@@ -236821,11 +236844,11 @@ ${targetSource}`);
               );
               continue;
             }
-            for (const reference of passiveTypesReferenceViolations2(statement)) {
+            for (const reference2 of passiveTypesReferenceViolations2(statement)) {
               report(
                 "SRIJIKA4117",
                 file4.fileName,
-                nodeLocation(sourceFile4, reference),
+                nodeLocation(sourceFile4, reference2),
                 `${currentBase} references a runtime value from its passive Types contract.`,
                 "Replace typeof/computed runtime references with an explicit passive interface or type alias imported through import type/export type.",
                 "error",
@@ -236836,10 +236859,10 @@ ${targetSource}`);
         }
         if (isUi) {
           for (const statement of sourceFile4.statements) {
-            if (!ts36.isImportDeclaration(statement) || !statement.importClause) continue;
+            if (!ts38.isImportDeclaration(statement) || !statement.importClause) continue;
             const clause = statement.importClause;
-            const modulePath3 = ts36.isStringLiteralLike(statement.moduleSpecifier) ? statement.moduleSpecifier.text : "";
-            const architectureHookTarget = forbiddenUiModule2(modulePath3) !== null && resolve19(file4.fileName, modulePath3) !== null;
+            const modulePath3 = ts38.isStringLiteralLike(statement.moduleSpecifier) ? statement.moduleSpecifier.text : "";
+            const architectureHookTarget = forbiddenUiModule2(modulePath3) !== null && resolve20(file4.fileName, modulePath3) !== null;
             if (clause.name && (clause.name.text === "use" || /^use[A-Z0-9]/.test(clause.name.text))) {
               importedHookNames.add(clause.name.text);
               if (!architectureHookTarget) {
@@ -236852,7 +236875,7 @@ ${targetSource}`);
                 );
               }
             }
-            if (!clause.namedBindings || !ts36.isNamedImports(clause.namedBindings)) continue;
+            if (!clause.namedBindings || !ts38.isNamedImports(clause.namedBindings)) continue;
             for (const element of clause.namedBindings.elements) {
               const importedName = element.propertyName?.text ?? element.name.text;
               if (importedName !== "use" && !/^use[A-Z0-9]/.test(importedName)) continue;
@@ -236873,7 +236896,7 @@ ${targetSource}`);
           if (origin.kind === "shared-ui") {
             const expectedUi = `${pascalName3(owner5)}${config4.uiSuffix}`;
             const expectedTypes = `${camelName2(owner5)}${config4.typesSuffix}`;
-            if (relative14.length !== 1 || currentBase !== expectedUi && currentBase !== expectedTypes) {
+            if (relative15.length !== 1 || currentBase !== expectedUi && currentBase !== expectedTypes) {
               report(
                 "SRIJIKA4110",
                 file4.fileName,
@@ -236897,9 +236920,9 @@ ${targetSource}`);
             const helperStem = currentBase.slice(0, -config4.storeSuffix.length);
             const ownerPrefix = camelName2(owner5);
             const helperSuffix = helperStem.slice(ownerPrefix.length);
-            const privateSlice = relative14.length === 2 && relative14[0] === config4.storesDirectory && helperStem.startsWith(ownerPrefix) && /^[A-Z0-9][A-Za-z0-9]*$/.test(helperSuffix);
-            const flatGateway = relative14.length === 1 && currentBase === expected;
-            const expandedGateway = relative14.length === 2 && relative14[0] === config4.storesDirectory && currentBase === expected;
+            const privateSlice = relative15.length === 2 && relative15[0] === config4.storesDirectory && helperStem.startsWith(ownerPrefix) && /^[A-Z0-9][A-Za-z0-9]*$/.test(helperSuffix);
+            const flatGateway = relative15.length === 1 && currentBase === expected;
+            const expandedGateway = relative15.length === 2 && relative15[0] === config4.storesDirectory && currentBase === expected;
             if (!flatGateway && !expandedGateway && !privateSlice) {
               report(
                 "SRIJIKA4105",
@@ -236918,7 +236941,7 @@ ${targetSource}`);
             ]) {
               if (!currentBase.endsWith(suffix)) continue;
               const expected = `${camelName2(owner5)}${suffix}`;
-              if (relative14.length !== 1 || currentBase !== expected) {
+              if (relative15.length !== 1 || currentBase !== expected) {
                 report(
                   "SRIJIKA4105",
                   file4.fileName,
@@ -236928,9 +236951,9 @@ ${targetSource}`);
                 );
               }
             }
-          const insideHooksDirectory = origin.kind !== "shared-ui" && relative14[0] === config4.hooksDirectory;
+          const insideHooksDirectory = origin.kind !== "shared-ui" && relative15[0] === config4.hooksDirectory;
           const expectedHook = `use${pascalName3(owner5)}.ts`;
-          const canonicalGatewayHook = relative14.length === 1 && currentBase === expectedHook || relative14.length === 2 && relative14[0] === config4.hooksDirectory && currentBase === expectedHook;
+          const canonicalGatewayHook = relative15.length === 1 && currentBase === expectedHook || relative15.length === 2 && relative15[0] === config4.hooksDirectory && currentBase === expectedHook;
           if (canonicalGatewayHook || insideHooksDirectory || /^use[A-Z0-9].*\.(?:ts|tsx)$/.test(currentBase)) {
             const expectedPrefix = `use${pascalName3(owner5)}`;
             if (!canonicalGatewayHook && (!insideHooksDirectory || !currentBase.startsWith(expectedPrefix) || !currentBase.endsWith(".ts"))) {
@@ -236944,7 +236967,7 @@ ${targetSource}`);
             }
           }
           const architectureFile = currentBase.endsWith(config4.uiSuffix) || currentBase.endsWith(config4.connectorSuffix) || currentBase.endsWith(config4.storeSuffix) || currentBase.endsWith(config4.logicSuffix) || currentBase.endsWith(config4.apiSuffix) || currentBase.endsWith(config4.typesSuffix);
-          if (origin.kind !== "shared-ui" && architectureFile && relative14.length === 1 && origin.kind !== "shared-capability") {
+          if (origin.kind !== "shared-ui" && architectureFile && relative15.length === 1 && origin.kind !== "shared-capability") {
             const expectedUi = `${pascalName3(owner5)}${config4.uiSuffix}`;
             const expectedConnector = `${pascalName3(owner5)}${config4.connectorSuffix}`;
             const expectedStore = `${camelName2(owner5)}${config4.storeSuffix}`;
@@ -236980,24 +237003,24 @@ ${targetSource}`);
             `${camelName2(owner5)}${config4.apiSuffix}`,
             `${camelName2(owner5)}${config4.typesSuffix}`
           ]);
-          const javascriptModule = relative14.length === 2 && relative14[0] === "js" && /^[a-z][a-z0-9.-]*\.m?js$/.test(currentBase);
+          const javascriptModule = relative15.length === 2 && relative15[0] === "js" && /^[a-z][a-z0-9.-]*\.m?js$/.test(currentBase);
           if (javascriptModule && file4.source.replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n").length > 28) {
             const start = sourceFile4.getPositionOfLineAndCharacter(28, 0);
-            const position2 = { start, end: start + 1, line: 29, column: 1 };
+            const position3 = { start, end: start + 1, line: 29, column: 1 };
             report(
               "SRIJIKA4110",
               file4.fileName,
-              position2,
+              position3,
               "JavaScript modules may contain at most 28 lines.",
               "Move a responsibility into a sibling module in the same js directory.",
               "error",
               "SRIJIKA-ARCH-STRICT-OWNER-SHAPE"
             );
           }
-          const allowedRoot = origin.kind !== "shared-ui" && relative14.length === 1 && canonicalRootFiles.has(currentBase);
-          const allowedHookFile = relative14.length === 2 && relative14[0] === config4.hooksDirectory && (currentBase === `use${pascalName3(owner5)}.ts` || new RegExp(`^use${pascalName3(owner5)}[A-Z0-9][A-Za-z0-9]*\\.ts$`).test(currentBase));
+          const allowedRoot = origin.kind !== "shared-ui" && relative15.length === 1 && canonicalRootFiles.has(currentBase);
+          const allowedHookFile = relative15.length === 2 && relative15[0] === config4.hooksDirectory && (currentBase === `use${pascalName3(owner5)}.ts` || new RegExp(`^use${pascalName3(owner5)}[A-Z0-9][A-Za-z0-9]*\\.ts$`).test(currentBase));
           const storePrefix = camelName2(owner5);
-          const allowedStoreFile = relative14.length === 2 && relative14[0] === config4.storesDirectory && (currentBase === `${storePrefix}${config4.storeSuffix}` || new RegExp(`^${storePrefix}[A-Z0-9][A-Za-z0-9]*\\.store\\.ts$`).test(currentBase));
+          const allowedStoreFile = relative15.length === 2 && relative15[0] === config4.storesDirectory && (currentBase === `${storePrefix}${config4.storeSuffix}` || new RegExp(`^${storePrefix}[A-Z0-9][A-Za-z0-9]*\\.store\\.ts$`).test(currentBase));
           const recognizedButMisnamed = architectureFile || canonicalGatewayHook || insideHooksDirectory || /^use[A-Z0-9].*\.(?:ts|tsx)$/.test(currentBase) || currentBase.endsWith(".store.ts") || currentBase.endsWith(".store.tsx");
           const forbiddenHeadlessVisual = origin.kind === "shared-capability" && (currentBase.endsWith(config4.uiSuffix) || currentBase.endsWith(config4.connectorSuffix));
           if (forbiddenHeadlessVisual) {
@@ -237085,9 +237108,9 @@ ${targetSource}`);
             const fileLines = countMeaningfulLines3(sourceFile4, sourceFile4);
             const functionLines = countMeaningfulLines3(sourceFile4, component);
             const parameterType = component.parameters[0]?.type;
-            const contractName = parameterType && ts36.isTypeReferenceNode(parameterType) && ts36.isIdentifier(parameterType.typeName) ? parameterType.typeName.text : null;
+            const contractName = parameterType && ts38.isTypeReferenceNode(parameterType) && ts38.isIdentifier(parameterType.typeName) ? parameterType.typeName.text : null;
             const contract2 = contractName ? sourceFile4.statements.find(
-              (statement) => ts36.isInterfaceDeclaration(statement) && statement.name.text === contractName
+              (statement) => ts38.isInterfaceDeclaration(statement) && statement.name.text === contractName
             ) : void 0;
             const contractMembers = contract2?.members.length ?? 0;
             const breaches = [];
@@ -237236,10 +237259,10 @@ ${targetSource}`);
         const connectorSignals = recommendationSignals2(sourceFor2(connectorFileName));
         const storeSignals = recommendationSignals2(sourceFor2(storeFileName));
         const warningSpanFor = (fileName) => {
-          const sourceFile4 = ts36.createSourceFile(
+          const sourceFile4 = ts38.createSourceFile(
             fileName,
             sourceFor2(fileName),
-            ts36.ScriptTarget.Latest,
+            ts38.ScriptTarget.Latest,
             true,
             scriptKindForFile2(fileName)
           );
@@ -237337,10 +237360,10 @@ ${targetSource}`);
         let pending = 0;
         let excluded2 = 0;
         for (const file4 of files3) {
-          const relative14 = clean(path3.relative(projectRoot, file4.fileName));
-          if (!adoption.include.some((included) => containsRelative(included, relative14))) continue;
-          if (adoption.adoptedOwners.some((owner5) => containsRelative(owner5, relative14))) governed += 1;
-          else if (adoption.exclude.some(({ path: excludedPath }) => containsRelative(excludedPath, relative14))) {
+          const relative15 = clean(path3.relative(projectRoot, file4.fileName));
+          if (!adoption.include.some((included) => containsRelative(included, relative15))) continue;
+          if (adoption.adoptedOwners.some((owner5) => containsRelative(owner5, relative15))) governed += 1;
+          else if (adoption.exclude.some(({ path: excludedPath }) => containsRelative(excludedPath, relative15))) {
             excluded2 += 1;
           } else pending += 1;
         }
@@ -238439,6 +238462,7 @@ var DEFAULT_PROJECT_NAME, DEFAULT_DISPLAY_NAME, DEFAULT_VSCODE_EXTENSION_ID, PAC
 var init_templates = __esm({
   "packages/project-scaffold/src/templates.ts"() {
     "use strict";
+    init_mcp();
     init_portable();
     init_brand();
     init_generated_pnpm_lockfile();
@@ -238514,11 +238538,12 @@ var init_templates = __esm({
         projectName,
         displayName,
         vscodeExtensionId,
-        reactQuery: options.reactQuery ?? false
+        reactQuery: options.reactQuery ?? false,
+        mcpProfile: projectMcpProfile(options.mcpProfile)
       };
     };
     createSrijikaProjectFileMap = (options = {}) => {
-      const { displayName, projectName, reactQuery, vscodeExtensionId } = resolveOptions(options);
+      const { displayName, projectName, reactQuery, vscodeExtensionId, mcpProfile } = resolveOptions(options);
       const displayNameExpression = JSON.stringify(displayName);
       const files3 = {
         ".gitignore": sourceFile(`
@@ -238534,7 +238559,7 @@ dist
           mcpServers: {
             "srijika-project": {
               command: "npx",
-              args: ["-y", "@srijika/mcp-server@0.15.0", "--project", "."],
+              args: projectMcpArguments(".", mcpProfile),
               cwd: "."
             }
           }
@@ -238544,7 +238569,7 @@ dist
             "srijika-project": {
               type: "stdio",
               command: "npx",
-              args: ["-y", "@srijika/mcp-server@0.15.0", "--project", "${workspaceFolder}"]
+              args: projectMcpArguments("${workspaceFolder}", mcpProfile)
             }
           }
         }),
@@ -238641,8 +238666,10 @@ adapters; the files in this folder are the source of truth.
   \`npx @srijika/cli check\` after edits. Never overwrite generated owner files.
 - React Query is absent by default. Enable it only for a new project with the
   explicit \`--react-query\` create/init option.
-- MCP clients should connect through \`.mcp.json\` and call
-  \`srijika_get_code_project\` before planning changes. Plan with
+- Connect through \`.mcp.json\` and list tools. If available, use
+  \`srijika_load_tools\` with group \`code\` and refresh the list before planning.
+  For read-only profiles, inspect context and run checks only. With the code
+  group, inspect \`srijika_get_code_project\` before planning changes. Plan with
   \`srijika_plan_code_structure\`, review its paths, then pass its one-time
   \`planId\` to \`srijika_apply_code_structure\`.
 `),
@@ -238764,7 +238791,7 @@ Studio later requires no migration: open this same project folder.
           scripts: {
             dev: "vite",
             "validate:srijika": "node scripts/srijika-validate.mjs",
-            "mcp:srijika": "npx -y @srijika/mcp-server@0.15.0 --project .",
+            "mcp:srijika": ["npx", ...projectMcpArguments(".", mcpProfile)].join(" "),
             build: "pnpm run validate:srijika && tsc -p tsconfig.json && vite build",
             preview: "vite preview",
             typecheck: "pnpm run validate:srijika && tsc -p tsconfig.json"
@@ -240725,7 +240752,7 @@ function createSrijikaNextProjectFileMap(options) {
   packageMetadata.scripts = {
     dev: "next dev",
     "validate:srijika": "node scripts/srijika-validate.mjs",
-    "mcp:srijika": "npx -y @srijika/mcp-server@0.5.0 --project .",
+    "mcp:srijika": packageMetadata.scripts["mcp:srijika"],
     build: "pnpm run validate:srijika && tsc -p tsconfig.json --noEmit && next build",
     start: "next start",
     typecheck: "pnpm run validate:srijika && tsc -p tsconfig.json --noEmit"
@@ -243105,6 +243132,7 @@ var init_evidence = __esm({
 var init_src4 = __esm({
   "packages/project-scaffold/src/index.ts"() {
     "use strict";
+    init_mcp();
     init_brand();
     init_templates();
     init_next_templates();
@@ -243367,12 +243395,12 @@ function sanitizeIdentifier(value, fallback) {
   return /^[A-Za-z]/.test(normalized2) ? normalized2 : `srijika_${normalized2}`;
 }
 function shortHash(value) {
-  let hash5 = 2166136261;
+  let hash6 = 2166136261;
   for (let index = 0; index < value.length; index += 1) {
-    hash5 ^= value.charCodeAt(index);
-    hash5 = Math.imul(hash5, 16777619);
+    hash6 ^= value.charCodeAt(index);
+    hash6 = Math.imul(hash6, 16777619);
   }
-  return (hash5 >>> 0).toString(36);
+  return (hash6 >>> 0).toString(36);
 }
 function stableNodeId(value) {
   const normalized2 = value.replace(/[^A-Za-z0-9_-]+/g, "_");
@@ -243702,8 +243730,8 @@ var init_compiler = __esm({
         visitDynamicImport(this.#sourceFile);
       }
       #registerFrameworkBinding(moduleSpecifier, exportName, localName, declaration, reportUnsupported, anchor2) {
-        const manifest3 = this.#frameworkRegistry.resolve(moduleSpecifier, exportName);
-        if (!manifest3) {
+        const manifest4 = this.#frameworkRegistry.resolve(moduleSpecifier, exportName);
+        if (!manifest4) {
           if (reportUnsupported) {
             this.#addDiagnostic(
               "SRIJIKA5001",
@@ -243721,7 +243749,7 @@ var init_compiler = __esm({
           );
           return;
         }
-        this.#frameworkImports.set(localName, { manifest: manifest3, declaration, localName });
+        this.#frameworkImports.set(localName, { manifest: manifest4, declaration, localName });
       }
       #validateFileComplexity() {
         const meaningfulLines = countMeaningfulLines2(this.#sourceFile, this.#sourceFile);
@@ -244319,24 +244347,24 @@ var init_compiler = __esm({
         this.#frameworkUses.push({ binding: binding2, nodeIds: Object.freeze([id3]) });
         return [id3];
       }
-      #compileFrameworkAttributes(node3, manifest3, attributes) {
+      #compileFrameworkAttributes(node3, manifest4, attributes) {
         const seen = /* @__PURE__ */ new Set();
         const instanceProps = {};
         for (const attribute of attributes.properties) {
           if (ts11.isJsxSpreadAttribute(attribute)) {
             this.#addDiagnostic(
               "SRIJIKA5002",
-              `Spread props on ${manifest3.displayName} are not statically provable. Pass registered props explicitly.`,
+              `Spread props on ${manifest4.displayName} are not statically provable. Pass registered props explicitly.`,
               attribute
             );
             continue;
           }
           const name8 = attribute.name.getText(this.#sourceFile);
-          const spec = manifest3.props[name8];
+          const spec = manifest4.props[name8];
           if (!spec) {
             this.#addDiagnostic(
               "SRIJIKA5003",
-              `Prop ${name8} is not registered for ${manifest3.displayName}.`,
+              `Prop ${name8} is not registered for ${manifest4.displayName}.`,
               attribute.name
             );
             continue;
@@ -244345,7 +244373,7 @@ var init_compiler = __esm({
           if (!attribute.initializer && spec.type !== "boolean") {
             this.#addDiagnostic(
               "SRIJIKA5003",
-              `Prop ${name8} on ${manifest3.displayName} requires a ${spec.type} value.`,
+              `Prop ${name8} on ${manifest4.displayName} requires a ${spec.type} value.`,
               attribute
             );
           }
@@ -244354,22 +244382,22 @@ var init_compiler = __esm({
           if (actualType !== "unknown" && actualType !== spec.type) {
             this.#addDiagnostic(
               "SRIJIKA5003",
-              `Prop ${name8} on ${manifest3.displayName} expects ${spec.type}, received ${actualType}.`,
+              `Prop ${name8} on ${manifest4.displayName} expects ${spec.type}, received ${actualType}.`,
               attribute
             );
           }
           if (!spec.previewProp) continue;
           this.#setFrameworkPreviewProp(node3, spec.previewProp, spec, expression, instanceProps);
         }
-        for (const [name8, spec] of Object.entries(manifest3.props)) {
+        for (const [name8, spec] of Object.entries(manifest4.props)) {
           if (!spec.required || seen.has(name8)) continue;
           this.#addDiagnostic(
             "SRIJIKA5003",
-            `${manifest3.displayName} requires prop ${name8}.`,
+            `${manifest4.displayName} requires prop ${name8}.`,
             attributes
           );
         }
-        if (manifest3.id === "srijika.next.image") {
+        if (manifest4.id === "srijika.next.image") {
           const usesFill = seen.has("fill");
           if (!usesFill && (!seen.has("width") || !seen.has("height"))) {
             this.#addDiagnostic(
@@ -246754,17 +246782,17 @@ var require_trim_comparator_whitespace = __commonJS({
       return fullVersionEnd !== start ? fullVersionEnd : findPartialVersionEndIndex(range, start, digitRuns);
     };
     var findRemovableWhitespaceIndex = (range, matchStart) => {
-      let position2 = matchStart;
-      if (isWhitespace(range[position2])) {
-        position2++;
+      let position3 = matchStart;
+      if (isWhitespace(range[position3])) {
+        position3++;
       }
-      if (range[position2] === "<" || range[position2] === ">") {
-        position2++;
+      if (range[position3] === "<" || range[position3] === ">") {
+        position3++;
       }
-      if (range[position2] === "=") {
-        position2++;
+      if (range[position3] === "=") {
+        position3++;
       }
-      return isWhitespace(range[position2]) ? position2 : -1;
+      return isWhitespace(range[position3]) ? position3 : -1;
     };
     var trimComparatorWhitespace = (range) => {
       let result = "";
@@ -247563,21 +247591,21 @@ async function importPlaywright() {
     );
   }
 }
-function publicManifestHash(manifest3) {
-  return sha256(stableJson(manifest3));
+function publicManifestHash(manifest4) {
+  return sha256(stableJson(manifest4));
 }
-function assertManifestSemantics(manifest3) {
-  if (!Array.isArray(manifest3.routes) || manifest3.routes.length < 1 || manifest3.routes.length > MAX_ROUTES || new Set(manifest3.routes).size !== manifest3.routes.length || manifest3.routes.some((route) => typeof route !== "string" || normalizeRoute(route) !== route)) {
+function assertManifestSemantics(manifest4) {
+  if (!Array.isArray(manifest4.routes) || manifest4.routes.length < 1 || manifest4.routes.length > MAX_ROUTES || new Set(manifest4.routes).size !== manifest4.routes.length || manifest4.routes.some((route) => typeof route !== "string" || normalizeRoute(route) !== route)) {
     throw new Error("Browser parity manifest routes are invalid.");
   }
-  const viewports = validateViewports(manifest3.viewports);
-  if (!Array.isArray(manifest3.cases) || manifest3.cases.length !== manifest3.routes.length * viewports.length || manifest3.thresholds?.maximumPixelMismatchRatio !== MAX_PIXEL_MISMATCH_RATIO || manifest3.thresholds?.maximumMeanPixelDelta !== MAX_MEAN_PIXEL_DELTA || !Number.isSafeInteger(manifest3.totalCaptureBytes) || manifest3.totalCaptureBytes < 1 || manifest3.totalCaptureBytes > MAX_CAPTURE_BYTES || !new RegExp(`^${EVIDENCE_ROOT.replaceAll("/", "\\/")}\\/[0-9]+-[0-9a-f-]+$`, "u").test(
-    manifest3.evidenceDirectory
+  const viewports = validateViewports(manifest4.viewports);
+  if (!Array.isArray(manifest4.cases) || manifest4.cases.length !== manifest4.routes.length * viewports.length || manifest4.thresholds?.maximumPixelMismatchRatio !== MAX_PIXEL_MISMATCH_RATIO || manifest4.thresholds?.maximumMeanPixelDelta !== MAX_MEAN_PIXEL_DELTA || !Number.isSafeInteger(manifest4.totalCaptureBytes) || manifest4.totalCaptureBytes < 1 || manifest4.totalCaptureBytes > MAX_CAPTURE_BYTES || !new RegExp(`^${EVIDENCE_ROOT.replaceAll("/", "\\/")}\\/[0-9]+-[0-9a-f-]+$`, "u").test(
+    manifest4.evidenceDirectory
   )) {
     throw new Error("Browser parity manifest bounds or thresholds are invalid.");
   }
-  const cases = manifest3.cases;
-  const bindings2 = [manifest3.servers?.source, manifest3.servers?.target];
+  const cases = manifest4.cases;
+  const bindings2 = [manifest4.servers?.source, manifest4.servers?.target];
   for (const binding2 of bindings2) {
     if (!binding2 || binding2.host !== "127.0.0.1" || !Number.isSafeInteger(binding2.port) || binding2.port < 1 || binding2.port > 65535 || !["pnpm", "npm", "yarn", "bun"].includes(binding2.packageManager) || !Array.isArray(binding2.command) || binding2.command.length < 2 || binding2.command.length > 16 || binding2.command.some((entry4) => typeof entry4 !== "string" || entry4.length > 512)) {
       throw new Error("Browser parity server binding is invalid.");
@@ -247587,7 +247615,7 @@ function assertManifestSemantics(manifest3) {
       throw new Error("Browser parity server command is not the canonical engine Vite command.");
     }
   }
-  if (manifest3.servers.source.port === manifest3.servers.target.port || manifest3.servers.source.cwdKind !== "temporary-source-copy" || manifest3.servers.target.cwdKind !== "target-root" || typeof manifest3.includeInstall !== "boolean") {
+  if (manifest4.servers.source.port === manifest4.servers.target.port || manifest4.servers.source.cwdKind !== "temporary-source-copy" || manifest4.servers.target.cwdKind !== "target-root" || typeof manifest4.includeInstall !== "boolean") {
     throw new Error("Browser parity source and target server identities are invalid.");
   }
   const caseKeys = /* @__PURE__ */ new Set();
@@ -247596,7 +247624,7 @@ function assertManifestSemantics(manifest3) {
       (candidate) => candidate.name === parityCase.viewport?.name && candidate.width === parityCase.viewport?.width && candidate.height === parityCase.viewport?.height
     );
     const key = `${parityCase.route}\0${parityCase.viewport?.name ?? ""}`;
-    if (!manifest3.routes.includes(parityCase.route) || !viewport || caseKeys.has(key)) {
+    if (!manifest4.routes.includes(parityCase.route) || !viewport || caseKeys.has(key)) {
       throw new Error("Browser parity manifest contains an unknown or duplicate case.");
     }
     caseKeys.add(key);
@@ -247604,8 +247632,8 @@ function assertManifestSemantics(manifest3) {
       throw new Error("Browser parity manifest comparison metrics are invalid.");
     }
     for (const [capture, binding2] of [
-      [parityCase.source, manifest3.servers.source],
-      [parityCase.target, manifest3.servers.target]
+      [parityCase.source, manifest4.servers.source],
+      [parityCase.target, manifest4.servers.target]
     ]) {
       const requested = capture ? new URL(capture.requestedUrl) : void 0;
       const final = capture ? new URL(capture.finalUrl) : void 0;
@@ -247626,13 +247654,13 @@ function assertManifestSemantics(manifest3) {
       throw new Error("Browser parity case pass state is inconsistent with engine thresholds.");
     }
   }
-  const shouldPass = Array.isArray(manifest3.errors) && manifest3.errors.length === 0 && cases.every((parityCase) => parityCase.passed);
-  if (manifest3.passed !== shouldPass) {
+  const shouldPass = Array.isArray(manifest4.errors) && manifest4.errors.length === 0 && cases.every((parityCase) => parityCase.passed);
+  if (manifest4.passed !== shouldPass) {
     throw new Error("Browser parity manifest pass state is inconsistent with its cases.");
   }
 }
-async function persistManifest(targetRoot, evidenceDirectory, manifest3) {
-  const serialized = `${JSON.stringify(manifest3, null, 2)}
+async function persistManifest(targetRoot, evidenceDirectory, manifest4) {
+  const serialized = `${JSON.stringify(manifest4, null, 2)}
 `;
   await writeFile2(join2(evidenceDirectory.absolutePath, "manifest.json"), serialized, {
     flag: "wx"
@@ -248113,12 +248141,12 @@ async function captureReactMigrationBrowserParity(request2) {
       errors: Object.freeze(manifestErrors),
       passed: manifestErrors.length === 0 && cases.length === routes.length * viewports.length && cases.every((entry4) => entry4.passed)
     };
-    const manifest3 = Object.freeze({
+    const manifest4 = Object.freeze({
       ...withoutHash,
       manifestSha256: publicManifestHash(withoutHash)
     });
-    await persistManifest(session.targetRoot, evidenceDirectory, manifest3);
-    return manifest3;
+    await persistManifest(session.targetRoot, evidenceDirectory, manifest4);
+    return manifest4;
   } catch (error2) {
     if (evidenceDirectory)
       await rm2(evidenceDirectory.absolutePath, { recursive: true, force: true });
@@ -248142,20 +248170,20 @@ async function loadReactMigrationBrowserParity(target) {
   const session = await getReactMigrationStatus(target);
   const fileSystem = await SrijikaProjectFileSystem.open(session.targetRoot);
   const serialized = await fileSystem.readText(LATEST_MANIFEST_PATH, 4 * 1024 * 1024);
-  const manifest3 = JSON.parse(serialized.source);
-  if (manifest3.schema !== "srijika-react-browser-parity-v1")
+  const manifest4 = JSON.parse(serialized.source);
+  if (manifest4.schema !== "srijika-react-browser-parity-v1")
     throw new Error("Unsupported browser parity manifest schema.");
-  const { manifestSha256, ...withoutHash } = manifest3;
+  const { manifestSha256, ...withoutHash } = manifest4;
   if (publicManifestHash(withoutHash) !== manifestSha256)
     throw new Error("Browser parity manifest hash is invalid.");
-  assertManifestSemantics(manifest3);
-  if (manifest3.sourceRoot !== session.sourceRoot || manifest3.targetRoot !== session.targetRoot || manifest3.sourceSnapshotSha256 !== session.inventory.snapshotSha256 || manifest3.targetSnapshotSha256 !== await currentTargetSnapshot(session.targetRoot)) {
+  assertManifestSemantics(manifest4);
+  if (manifest4.sourceRoot !== session.sourceRoot || manifest4.targetRoot !== session.targetRoot || manifest4.sourceSnapshotSha256 !== session.inventory.snapshotSha256 || manifest4.targetSnapshotSha256 !== await currentTargetSnapshot(session.targetRoot)) {
     throw new Error("Browser parity manifest is stale for the current migration source or target.");
   }
   let captureBytes = 0;
-  for (const parityCase of manifest3.cases) {
+  for (const parityCase of manifest4.cases) {
     for (const capture of [parityCase.source, parityCase.target]) {
-      if (!capture.screenshotPath.startsWith(`${manifest3.evidenceDirectory}/`)) {
+      if (!capture.screenshotPath.startsWith(`${manifest4.evidenceDirectory}/`)) {
         throw new Error("Browser parity artifact escaped its engine evidence directory.");
       }
       const bytes = await readBoundedBinary(
@@ -248171,10 +248199,10 @@ async function loadReactMigrationBrowserParity(target) {
       }
     }
   }
-  if (captureBytes !== manifest3.totalCaptureBytes || captureBytes > MAX_CAPTURE_BYTES) {
+  if (captureBytes !== manifest4.totalCaptureBytes || captureBytes > MAX_CAPTURE_BYTES) {
     throw new Error("Browser parity artifact byte total is invalid.");
   }
-  return Object.freeze(manifest3);
+  return Object.freeze(manifest4);
 }
 var MAX_ROUTES, MAX_VIEWPORTS, MAX_ROUTE_SOURCE_BYTES, MAX_ROUTE_SOURCE_TOTAL_BYTES, MAX_TARGET_FILES, MAX_TARGET_BYTES, MAX_SCREENSHOT_BYTES, MAX_CAPTURE_BYTES, MAX_DOM_ELEMENTS, MAX_DOM_TEXT_BYTES, NAVIGATION_TIMEOUT_MS, CAPTURE_TIMEOUT_MS, MAX_PIXEL_MISMATCH_RATIO, MAX_MEAN_PIXEL_DELTA, EVIDENCE_ROOT, LATEST_MANIFEST_PATH, defaultViewports;
 var init_react_migration_browser_parity = __esm({
@@ -250109,8 +250137,8 @@ async function snapshotTargetLockfiles(targetRoot) {
     )
   );
 }
-async function restoreTargetLockfiles(targetRoot, snapshots) {
-  for (const snapshot2 of snapshots) {
+async function restoreTargetLockfiles(targetRoot, snapshots2) {
+  for (const snapshot2 of snapshots2) {
     const target = safeTargetPath(targetRoot, snapshot2.relativePath);
     await assertNoSymlinkAncestors(targetRoot, target);
     if (snapshot2.before === null) {
@@ -251030,13 +251058,13 @@ async function applyReactMigrationSlice(request2) {
         throw new Error(`Mapped target cannot be deleted by its migration slice: ${targetPath}`);
       }
       if (writePaths.has(targetPath)) continue;
-      const hash5 = await existingHash(session.targetRoot, targetPath);
-      if (hash5 === null) {
+      const hash6 = await existingHash(session.targetRoot, targetPath);
+      if (hash6 === null) {
         throw new Error(
           `Mapped target does not exist and is not written by this slice: ${targetPath}`
         );
       }
-      trackedTargetHashes.set(targetPath, hash5);
+      trackedTargetHashes.set(targetPath, hash6);
     }
   }
   await assertSrijikaUiWritesValid(session.targetRoot, slice2.writes);
@@ -251114,8 +251142,8 @@ async function applyReactMigrationSlice(request2) {
         );
       }
       for (const lockfile of dependencyLockfileSnapshots) {
-        const hash5 = await existingHash(session.targetRoot, lockfile.relativePath);
-        if (hash5 !== null) trackedTargetHashes.set(lockfile.relativePath, hash5);
+        const hash6 = await existingHash(session.targetRoot, lockfile.relativePath);
+        if (hash6 !== null) trackedTargetHashes.set(lockfile.relativePath, hash6);
       }
     }
     try {
@@ -251255,11 +251283,11 @@ async function verifyReactMigrationSlice(targetDirectory, sliceId, commands = []
   const normalized2 = normalizedCommands(commands);
   const sliceTargetSnapshot = await projectSnapshotSha256(session.targetRoot);
   for (const name8 of ["typecheck", "build"]) {
-    const evidence = normalized2.find((command) => command.name === name8);
-    const receiptValid = evidence !== void 0 && await commandReceiptValid(session, evidence, sliceTargetSnapshot);
-    if (evidence?.status !== "passed" || !receiptValid) {
+    const evidence2 = normalized2.find((command) => command.name === name8);
+    const receiptValid = evidence2 !== void 0 && await commandReceiptValid(session, evidence2, sliceTargetSnapshot);
+    if (evidence2?.status !== "passed" || !receiptValid) {
       throw new Error(
-        `Migration slice ${sliceId} requires passed ${name8} evidence (status ${evidence?.status ?? "missing"}, receipt snapshot ${evidence?.receipt?.targetSnapshotSha256 ?? "missing"}, current snapshot ${sliceTargetSnapshot}; ${evidence?.details ?? "no gate details"}).`
+        `Migration slice ${sliceId} requires passed ${name8} evidence (status ${evidence2?.status ?? "missing"}, receipt snapshot ${evidence2?.receipt?.targetSnapshotSha256 ?? "missing"}, current snapshot ${sliceTargetSnapshot}; ${evidence2?.details ?? "no gate details"}).`
       );
     }
   }
@@ -251503,24 +251531,24 @@ function hasResponsiveVisualDetails(details2) {
   return namedViewports.length >= 2 || measuredViewports.length >= 2;
 }
 async function browserParityCommandStatuses(session) {
-  let manifest3;
+  let manifest4;
   try {
     const { loadReactMigrationBrowserParity: loadReactMigrationBrowserParity2 } = await Promise.resolve().then(() => (init_react_migration_browser_parity(), react_migration_browser_parity_exports));
-    manifest3 = await loadReactMigrationBrowserParity2(session.targetRoot);
+    manifest4 = await loadReactMigrationBrowserParity2(session.targetRoot);
   } catch {
     return Object.freeze([]);
   }
   const details2 = JSON.stringify({
     kind: "srijika-engine-browser-parity-v1",
-    manifestSha256: manifest3.manifestSha256,
-    routes: manifest3.routes,
-    viewports: manifest3.viewports.map(
+    manifestSha256: manifest4.manifestSha256,
+    routes: manifest4.routes,
+    viewports: manifest4.viewports.map(
       (viewport) => `${viewport.name} ${viewport.width}x${viewport.height}`
     ),
-    cases: manifest3.cases.length,
-    errors: manifest3.errors
+    cases: manifest4.cases.length,
+    errors: manifest4.errors
   });
-  const status = manifest3.passed ? "passed" : "failed";
+  const status = manifest4.passed ? "passed" : "failed";
   return Object.freeze([
     await signedReactMigrationCommandStatus(session, { name: "routes", status, details: details2 }),
     await signedReactMigrationCommandStatus(session, { name: "visual", status, details: details2 })
@@ -251799,10 +251827,10 @@ async function verifyReactMigration(request2) {
   const commandErrors = [];
   const requiredCommandNames = ["typecheck", "build", "test"];
   for (const name8 of requiredCommandNames) {
-    const evidence = required3.get(name8);
-    if (!evidence) commandErrors.push(`Missing ${name8} verification evidence.`);
-    else if (evidence.status !== "passed") commandErrors.push(`${name8} verification must pass.`);
-    else if (!await commandReceiptValid(session, evidence, nativeInspection.targetSnapshotSha256)) {
+    const evidence2 = required3.get(name8);
+    if (!evidence2) commandErrors.push(`Missing ${name8} verification evidence.`);
+    else if (evidence2.status !== "passed") commandErrors.push(`${name8} verification must pass.`);
+    else if (!await commandReceiptValid(session, evidence2, nativeInspection.targetSnapshotSha256)) {
       commandErrors.push(
         `${name8} verification receipt is missing or stale for the target snapshot.`
       );
@@ -254862,6 +254890,129 @@ function handleIntersectionResults(result, left, right) {
   result.value = merged.data;
   return result;
 }
+var $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def) => {
+  $ZodType.init(inst, def);
+  const items = def.items;
+  const memo2 = globalConfig.memoizer;
+  memo2?.attach(inst);
+  inst._zod.parse = (payload, ctx) => {
+    const input3 = payload.value;
+    if (!Array.isArray(input3)) {
+      payload.issues.push({
+        input: input3,
+        inst,
+        expected: "tuple",
+        code: "invalid_type"
+      });
+      return payload;
+    }
+    payload.value = memo2 ? memo2.alloc(inst, payload, [], ctx) : [];
+    const proms = [];
+    const optinStart = getTupleOptStart(items, "optin");
+    const optoutStart = getTupleOptStart(items, "optout");
+    if (!def.rest) {
+      if (input3.length < optinStart) {
+        payload.issues.push({
+          code: "too_small",
+          minimum: optinStart,
+          inclusive: true,
+          input: input3,
+          inst,
+          origin: "array"
+        });
+        return payload;
+      }
+      if (input3.length > items.length) {
+        payload.issues.push({
+          code: "too_big",
+          maximum: items.length,
+          inclusive: true,
+          input: input3,
+          inst,
+          origin: "array"
+        });
+      }
+    }
+    const itemResults = new Array(items.length);
+    const abortEarly = def.rest ? ctx?.abortEarly : void 0;
+    let itemAborted = false;
+    for (let i = 0; i < items.length; i++) {
+      const r = items[i]._zod.run({ value: input3[i], issues: [] }, ctx);
+      if (r instanceof Promise) {
+        proms.push(r.then((rr) => {
+          itemResults[i] = rr;
+        }));
+      } else {
+        itemResults[i] = r;
+        if (abortEarly && !itemAborted && r.issues.length)
+          itemAborted = aborted(r);
+      }
+    }
+    if (def.rest && !itemAborted) {
+      let i = items.length - 1;
+      const rest = input3.slice(items.length);
+      let seen = payload.issues.length;
+      for (const el of rest) {
+        if (abortEarly && payload.issues.length !== seen) {
+          if (aborted(payload, seen))
+            break;
+          seen = payload.issues.length;
+        }
+        i++;
+        const result = def.rest._zod.run({ value: el, issues: [] }, ctx);
+        if (result instanceof Promise) {
+          proms.push(result.then((r) => handleTupleResult(r, payload, i)));
+        } else {
+          handleTupleResult(result, payload, i);
+        }
+      }
+    }
+    if (proms.length) {
+      return Promise.all(proms).then(() => handleTupleResults(itemResults, payload, items, input3, optoutStart));
+    }
+    return handleTupleResults(itemResults, payload, items, input3, optoutStart);
+  };
+});
+function getTupleOptStart(items, key) {
+  for (let i = items.length - 1; i >= 0; i--) {
+    const omittable = key === "optin" ? items[i]._zod.optin !== void 0 : items[i]._zod.optout === "optional";
+    if (!omittable)
+      return i + 1;
+  }
+  return 0;
+}
+function handleTupleResult(result, final, index) {
+  if (result.issues.length) {
+    final.issues.push(...prefixIssues(index, result.issues));
+  }
+  final.value[index] = result.value;
+}
+function handleTupleResults(itemResults, final, items, input3, optoutStart) {
+  for (let i = 0; i < items.length; i++) {
+    const r = itemResults[i];
+    const isPresent = i < input3.length;
+    if (!isPresent && i >= optoutStart && items[i]._zod.optin === "optional") {
+      final.value.length = i;
+      break;
+    }
+    if (r.issues.length) {
+      if (!isPresent && i >= optoutStart) {
+        final.value.length = i;
+        break;
+      }
+      final.issues.push(...prefixIssues(i, r.issues));
+    }
+    final.value[i] = r.value;
+  }
+  for (let i = final.value.length - 1; i >= input3.length; i--) {
+    if (items[i]._zod.optout === "optional" && final.value[i] === void 0) {
+      final.value.length = i;
+    } else {
+      break;
+    }
+  }
+  return final;
+}
 var $ZodRecord = /* @__PURE__ */ $constructor("$ZodRecord", (inst, def) => {
   $ZodType.init(inst, def);
   const memo2 = globalConfig.memoizer;
@@ -255358,7 +255509,7 @@ var recursive = /* @__PURE__ */ new WeakMap();
 var NONE = 0;
 var ASSUMED = 1;
 var PROVEN = 2;
-function isRecursive(inst, stack, resolve19) {
+function isRecursive(inst, stack, resolve20) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
     return cached2 ? PROVEN : NONE;
@@ -255368,7 +255519,7 @@ function isRecursive(inst, stack, resolve19) {
   let result = NONE;
   const check = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve19);
+      const answer = isRecursive(child, stack, resolve20);
       if (answer > result)
         result = answer;
     }
@@ -255379,7 +255530,7 @@ function isRecursive(inst, stack, resolve19) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve19) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve20) : NONE;
       if (child > answer)
         answer = child;
     }
@@ -255443,7 +255594,7 @@ function isRecursive(inst, stack, resolve19) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve19 ? inst._zod.innerType : void 0);
+      const inner = def._cachedInner ?? (resolve20 ? inst._zod.innerType : void 0);
       merge2(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
@@ -258324,6 +258475,39 @@ function intersection(left, right) {
     right
   });
 }
+var ZodTuple = /* @__PURE__ */ $constructor("ZodTuple", (inst, def) => {
+  _ensureDefaultMemoizer();
+  $ZodTuple.init(inst, def);
+  ZodType.init(inst, def);
+  inst._zod.processJSONSchema = (ctx, json3, params) => tupleProcessor(inst, ctx, json3, params);
+}, {
+  rest(rest) {
+    return this.clone({
+      ...this._zod.def,
+      rest
+    });
+  },
+  partial() {
+    const def = this._zod.def;
+    if (def.checks?.length)
+      throw new Error(".partial() cannot be used on tuple schemas containing refinements");
+    return this.clone({
+      ...def,
+      items: def.items.map((item) => new ZodOptional({ type: "optional", innerType: item }))
+    });
+  }
+});
+function tuple(items, _paramsOrRest, _params) {
+  const hasRest = _paramsOrRest instanceof $ZodType;
+  const params = hasRest ? _params : _paramsOrRest;
+  const rest = hasRest ? _paramsOrRest : null;
+  return new ZodTuple({
+    type: "tuple",
+    items,
+    rest,
+    ...util_exports.normalizeParams(params)
+  });
+}
 var ZodRecord = /* @__PURE__ */ $constructor("ZodRecord", (inst, def) => {
   _ensureDefaultMemoizer();
   $ZodRecord.init(inst, def);
@@ -260269,12 +260453,12 @@ var StdioServerTransport = class {
     this.onclose?.();
   }
   send(message) {
-    return new Promise((resolve19) => {
+    return new Promise((resolve20) => {
       const json3 = serializeMessage(message);
       if (this._stdout.write(json3)) {
-        resolve19();
+        resolve20();
       } else {
-        this._stdout.once("drain", resolve19);
+        this._stdout.once("drain", resolve20);
       }
     });
   }
@@ -262537,8 +262721,8 @@ function deepPartialify(schema6) {
     return ZodOptional2.create(deepPartialify(schema6.unwrap()));
   } else if (schema6 instanceof ZodNullable2) {
     return ZodNullable2.create(deepPartialify(schema6.unwrap()));
-  } else if (schema6 instanceof ZodTuple) {
-    return ZodTuple.create(schema6.items.map((item) => deepPartialify(item)));
+  } else if (schema6 instanceof ZodTuple2) {
+    return ZodTuple2.create(schema6.items.map((item) => deepPartialify(item)));
   } else {
     return schema6;
   }
@@ -263174,7 +263358,7 @@ ZodIntersection2.create = (left, right, params) => {
     ...processCreateParams(params)
   });
 };
-var ZodTuple = class _ZodTuple extends ZodType2 {
+var ZodTuple2 = class _ZodTuple extends ZodType2 {
   _parse(input3) {
     const { status, ctx } = this._processInputParams(input3);
     if (ctx.parsedType !== ZodParsedType.array) {
@@ -263230,11 +263414,11 @@ var ZodTuple = class _ZodTuple extends ZodType2 {
     });
   }
 };
-ZodTuple.create = (schemas, params) => {
+ZodTuple2.create = (schemas, params) => {
   if (!Array.isArray(schemas)) {
     throw new Error("You must pass an array of schemas to z.tuple([ ... ])");
   }
-  return new ZodTuple({
+  return new ZodTuple2({
     items: schemas,
     typeName: ZodFirstPartyTypeKind.ZodTuple,
     rest: null,
@@ -263524,7 +263708,7 @@ var ZodFunction = class _ZodFunction extends ZodType2 {
   args(...items) {
     return new _ZodFunction({
       ...this._def,
-      args: ZodTuple.create(items).rest(ZodUnknown2.create())
+      args: ZodTuple2.create(items).rest(ZodUnknown2.create())
     });
   }
   returns(returnType) {
@@ -263543,7 +263727,7 @@ var ZodFunction = class _ZodFunction extends ZodType2 {
   }
   static create(args, returns, params) {
     return new _ZodFunction({
-      args: args ? args : ZodTuple.create([]).rest(ZodUnknown2.create()),
+      args: args ? args : ZodTuple2.create([]).rest(ZodUnknown2.create()),
       returns: returns || ZodUnknown2.create(),
       typeName: ZodFirstPartyTypeKind.ZodFunction,
       ...processCreateParams(params)
@@ -264159,7 +264343,7 @@ var strictObjectType = ZodObject2.strictCreate;
 var unionType = ZodUnion2.create;
 var discriminatedUnionType = ZodDiscriminatedUnion2.create;
 var intersectionType = ZodIntersection2.create;
-var tupleType = ZodTuple.create;
+var tupleType = ZodTuple2.create;
 var recordType = ZodRecord2.create;
 var mapType = ZodMap.create;
 var setType = ZodSet.create;
@@ -266254,7 +266438,7 @@ var Protocol = class {
           return;
         }
         const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
-        await new Promise((resolve19) => setTimeout(resolve19, pollInterval));
+        await new Promise((resolve20) => setTimeout(resolve20, pollInterval));
         options?.signal?.throwIfAborted();
       }
     } catch (error2) {
@@ -266271,7 +266455,7 @@ var Protocol = class {
    */
   request(request2, resultSchema, options) {
     const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
-    return new Promise((resolve19, reject) => {
+    return new Promise((resolve20, reject) => {
       const earlyReject = (error2) => {
         reject(error2);
       };
@@ -266349,7 +266533,7 @@ var Protocol = class {
           if (!parseResult.success) {
             reject(parseResult.error);
           } else {
-            resolve19(parseResult.data);
+            resolve20(parseResult.data);
           }
         } catch (error2) {
           reject(error2);
@@ -266611,12 +266795,12 @@ var Protocol = class {
       }
     } catch {
     }
-    return new Promise((resolve19, reject) => {
+    return new Promise((resolve20, reject) => {
       if (signal.aborted) {
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
         return;
       }
-      const timeoutId = setTimeout(resolve19, interval);
+      const timeoutId = setTimeout(resolve20, interval);
       signal.addEventListener("abort", () => {
         clearTimeout(timeoutId);
         reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -267756,7 +267940,7 @@ var McpServer = class {
     let task = createTaskResult.task;
     const pollInterval = task.pollInterval ?? 5e3;
     while (task.status !== "completed" && task.status !== "failed" && task.status !== "cancelled") {
-      await new Promise((resolve19) => setTimeout(resolve19, pollInterval));
+      await new Promise((resolve20) => setTimeout(resolve20, pollInterval));
       const updatedTask = await extra.taskStore.getTask(taskId);
       if (!updatedTask) {
         throw new McpError(ErrorCode.InternalError, `Task ${taskId} not found during polling`);
@@ -269371,14 +269555,14 @@ async function verifySrijikaOwnerTests(request2 = {}) {
     gates.push(gate);
     if (command.gate === "typecheck") typecheckPassed = gate.status === "passed";
   }
-  const evidence = await collectSrijikaTestEvidence({
+  const evidence2 = await collectSrijikaTestEvidence({
     project: project2.root,
     framework,
     architecturePassed,
     typecheckPassed,
     minimumReportModifiedMillis: reportFreshnessMillis
   });
-  const status = evidence.manifest.status === "passed" && gates.every(
+  const status = evidence2.manifest.status === "passed" && gates.every(
     ({ name: name8, status: gateStatus }) => name8 === "install" && request2.skipInstall ? true : gateStatus === "passed"
   ) ? "passed" : "failed";
   return {
@@ -269393,24 +269577,161 @@ async function verifySrijikaOwnerTests(request2 = {}) {
       preserved: synchronization.write?.preserved ?? [],
       packageWrite: synchronization.packageWrite
     },
-    evidence
+    evidence: evidence2
   };
 }
 
 // packages/developer-engine/src/workspace.ts
+init_src4();
 init_architecture();
 init_project();
 init_project_filesystem();
 import { dirname as dirname4, posix as posix3, resolve as resolve11 } from "node:path";
 init_ui_diagnostics();
 var WORKSPACE_FILE = "srijika.workspace.json";
+var WORKSPACE_VERSION = 1;
 var MAX_WORKSPACE_BYTES = 256 * 1024;
+var MAX_WORKSPACE_PROJECTS = 128;
+var MAX_WORKSPACE_SHARED_PACKAGES = 128;
 var lockfiles = Object.freeze({
   pnpm: "pnpm-lock.yaml",
   npm: "package-lock.json",
   yarn: "yarn.lock",
   bun: "bun.lock"
 });
+function recordValue2(value, label) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error(`${label} must be a JSON object.`);
+  }
+  return value;
+}
+function exactKeys(record8, allowed2, label) {
+  const allowedKeys = new Set(allowed2);
+  const unknown2 = Object.keys(record8).find((key) => !allowedKeys.has(key));
+  if (unknown2) throw new Error(`${label}.${unknown2} is not supported.`);
+}
+function validatedRelativePath2(value, label) {
+  if (typeof value !== "string" || value.length === 0 || value.length > 512) {
+    throw new Error(`${label} must be a nonempty project-relative path.`);
+  }
+  if (value.includes("\0") || value.includes("\\") || value.startsWith("/") || /^[A-Za-z]:/.test(value)) {
+    throw new Error(`${label} must remain inside the workspace root.`);
+  }
+  const segments2 = value.split("/");
+  if (segments2.some((segment) => !segment || segment === "." || segment === "..")) {
+    throw new Error(`${label} must be a normalized project-relative path.`);
+  }
+  return segments2.join("/");
+}
+function pathsOverlap(left, right) {
+  const leftKey = left.toLowerCase();
+  const rightKey = right.toLowerCase();
+  return leftKey === rightKey || leftKey.startsWith(`${rightKey}/`) || rightKey.startsWith(`${leftKey}/`);
+}
+function parsePackageManager(value, label) {
+  if (value !== "pnpm" && value !== "npm" && value !== "yarn" && value !== "bun") {
+    throw new Error(`${label} must be pnpm, npm, yarn, or bun.`);
+  }
+  return value;
+}
+function parseSrijikaWorkspaceManifest(source) {
+  let parsed;
+  try {
+    parsed = JSON.parse(source);
+  } catch (error2) {
+    throw new Error(`${WORKSPACE_FILE} must contain valid JSON.`, { cause: error2 });
+  }
+  const root2 = recordValue2(parsed, WORKSPACE_FILE);
+  exactKeys(
+    root2,
+    ["$schema", "version", "packageManager", "projects", "sharedPackages"],
+    WORKSPACE_FILE
+  );
+  if (root2["version"] !== WORKSPACE_VERSION) {
+    throw new Error(`${WORKSPACE_FILE} version must be ${WORKSPACE_VERSION}.`);
+  }
+  const packageManager = parsePackageManager(
+    root2["packageManager"],
+    `${WORKSPACE_FILE}.packageManager`
+  );
+  if (!Array.isArray(root2["projects"]) || root2["projects"].length === 0) {
+    throw new Error(`${WORKSPACE_FILE}.projects must contain at least one project.`);
+  }
+  if (root2["projects"].length > MAX_WORKSPACE_PROJECTS) {
+    throw new Error(
+      `${WORKSPACE_FILE}.projects exceeds the ${MAX_WORKSPACE_PROJECTS}-project limit.`
+    );
+  }
+  const ids = /* @__PURE__ */ new Set();
+  const projectRoots = /* @__PURE__ */ new Set();
+  const ports = /* @__PURE__ */ new Set();
+  const projects = root2["projects"].map((value, index) => {
+    const project2 = recordValue2(value, `${WORKSPACE_FILE}.projects[${index}]`);
+    exactKeys(
+      project2,
+      ["id", "root", "framework", "testPort"],
+      `${WORKSPACE_FILE}.projects[${index}]`
+    );
+    const id3 = project2["id"];
+    if (typeof id3 !== "string" || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(id3)) {
+      throw new Error(
+        `${WORKSPACE_FILE}.projects[${index}].id must be a lowercase kebab-case identifier.`
+      );
+    }
+    if (ids.has(id3)) throw new Error(`Duplicate Srijika workspace project id: ${id3}.`);
+    ids.add(id3);
+    const projectRoot = validatedRelativePath2(
+      project2["root"],
+      `${WORKSPACE_FILE}.projects[${index}].root`
+    );
+    const rootKey = projectRoot.toLowerCase();
+    if (projectRoots.has(rootKey))
+      throw new Error(`Duplicate Srijika workspace project root: ${projectRoot}.`);
+    if ([...projectRoots].some((other) => pathsOverlap(projectRoot, other))) {
+      throw new Error(`Srijika workspace project roots must not overlap: ${projectRoot}.`);
+    }
+    projectRoots.add(rootKey);
+    const framework = project2["framework"];
+    if (framework !== "vite" && framework !== "next") {
+      throw new Error(`${WORKSPACE_FILE}.projects[${index}].framework must be vite or next.`);
+    }
+    const testPort = project2["testPort"];
+    if (!Number.isInteger(testPort) || testPort < 1 || testPort > 65535) {
+      throw new Error(
+        `${WORKSPACE_FILE}.projects[${index}].testPort must be an integer between 1 and 65535.`
+      );
+    }
+    if (ports.has(testPort))
+      throw new Error(`Duplicate Srijika workspace test port: ${String(testPort)}.`);
+    ports.add(testPort);
+    return Object.freeze({ id: id3, root: projectRoot, framework, testPort });
+  });
+  const sharedInput = root2["sharedPackages"] ?? [];
+  if (!Array.isArray(sharedInput))
+    throw new Error(`${WORKSPACE_FILE}.sharedPackages must be an array.`);
+  if (sharedInput.length > MAX_WORKSPACE_SHARED_PACKAGES) {
+    throw new Error(
+      `${WORKSPACE_FILE}.sharedPackages exceeds the ${MAX_WORKSPACE_SHARED_PACKAGES}-package limit.`
+    );
+  }
+  const sharedKeys = /* @__PURE__ */ new Set();
+  const sharedPackages = sharedInput.map((value, index) => {
+    const path3 = validatedRelativePath2(value, `${WORKSPACE_FILE}.sharedPackages[${index}]`);
+    const key = path3.toLowerCase();
+    if (sharedKeys.has(key)) throw new Error(`Duplicate shared package path: ${path3}.`);
+    if (projects.some((project2) => pathsOverlap(project2.root, path3))) {
+      throw new Error(`Shared package path must not overlap a Srijika project root: ${path3}.`);
+    }
+    sharedKeys.add(key);
+    return path3;
+  });
+  return Object.freeze({
+    version: WORKSPACE_VERSION,
+    packageManager,
+    projects: Object.freeze(projects),
+    sharedPackages: Object.freeze(sharedPackages)
+  });
+}
 async function findSrijikaWorkspaceRoot(startDirectory = process.cwd()) {
   let candidate = resolve11(startDirectory);
   for (; ; ) {
@@ -270309,8 +270630,8 @@ function readField(node3) {
     }
     field4[flag2] = value.kind === import_typescript16.default.SyntaxKind.TrueKeyword;
   }
-  const reference = props.get("references");
-  if (reference) field4.references = literal3(reference);
+  const reference2 = props.get("references");
+  if (reference2) field4.references = literal3(reference2);
   if (field4.primary && (field4.type !== "uuid" || field4.writable || field4.private)) {
     throw new DeclarationError(node3, "A primary key must be a public server-owned UUID.");
   }
@@ -270585,11 +270906,11 @@ async function readBindingConfig(fs, target = "typescript") {
   } catch {
     throw new Error("Expected valid JSON in " + bindingFile + ".");
   }
-  const manifest3 = record3(raw, bindingFile, ["version", "targets", "routes"]);
-  if (manifest3["version"] !== 1) throw new Error("Unsupported backend bindings version.");
-  const routes = manifest3["routes"];
-  if (!Object.hasOwn(manifest3, "targets") && target === "typescript") return { target, routes };
-  const map3 = record3(manifest3["targets"], "targets", targets);
+  const manifest4 = record3(raw, bindingFile, ["version", "targets", "routes"]);
+  if (manifest4["version"] !== 1) throw new Error("Unsupported backend bindings version.");
+  const routes = manifest4["routes"];
+  if (!Object.hasOwn(manifest4, "targets") && target === "typescript") return { target, routes };
+  const map3 = record3(manifest4["targets"], "targets", targets);
   if (!Object.hasOwn(map3, target))
     throw new BindingError(
       "Missing " + target + " target in " + bindingFile + ".",
@@ -270681,8 +271002,8 @@ async function readGateways(root2, model) {
       throw new Error("Unknown custom operation in gateway " + id3);
     if (typeof timeoutMs !== "number" || !Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 3e4 || typeof concurrency !== "number" || !Number.isSafeInteger(concurrency) || concurrency < 1 || concurrency > 16)
       throw new Error("Invalid timeout or concurrency: " + id3);
-    const manifest3 = g["manifest"];
-    if (manifest3 !== void 0 && (typeof manifest3 !== "string" || !/^gateways\/[a-z0-9_-]+\.manifest\.json$/.test(manifest3)))
+    const manifest4 = g["manifest"];
+    if (manifest4 !== void 0 && (typeof manifest4 !== "string" || !/^gateways\/[a-z0-9_-]+\.manifest\.json$/.test(manifest4)))
       throw new Error("Invalid external dependency manifest path.");
     result.set(id3, {
       mode: g["mode"],
@@ -270691,7 +271012,7 @@ async function readGateways(root2, model) {
       operations,
       timeoutMs,
       concurrency,
-      ...typeof manifest3 === "string" && { manifest: manifest3 }
+      ...typeof manifest4 === "string" && { manifest: manifest4 }
     });
   }
   return result;
@@ -271015,7 +271336,7 @@ function lineSpans(source) {
   }));
 }
 function typescriptAnalyzer(options = {}) {
-  const resolve19 = typeScriptResolver(options);
+  const resolve20 = typeScriptResolver(options);
   return {
     language: "typescript",
     publicEntries: [
@@ -271039,7 +271360,7 @@ function typescriptAnalyzer(options = {}) {
           specifier,
           typeOnly,
           location: location(node3),
-          target: resolve19(path3, specifier, paths)
+          target: resolve20(path3, specifier, paths)
         })
       );
       for (const node3 of collectUnprovenDynamicModuleReferences(tree)) {
@@ -271849,7 +272170,7 @@ function goResolver(workspace, packages2, diagnostics, selection4) {
     for (const entry4 of prior.imports) dependencies.push(entry4);
     for (const issue3 of prior.diagnostics) diagnostics.push(issue3);
   }
-  function resolve19(path3, tree, capture) {
+  function resolve20(path3, tree, capture) {
     const before = { count: count3, bindings: bindings2, issues: diagnostics.length };
     const source = packages2.get(directory(path3));
     const declared = source?.names.has(tree.name) ? source.exports : new Set(tree.exports);
@@ -271959,7 +272280,7 @@ function goResolver(workspace, packages2, diagnostics, selection4) {
       diagnostics: diagnostics.slice(before.issues)
     });
   }
-  return { resolve: resolve19, reuse, imports: imports2, dependencies };
+  return { resolve: resolve20, reuse, imports: imports2, dependencies };
 }
 function valid(path3) {
   return !!path3 && path3.length <= 1024 && !/[\s\\:@\p{Cc}]/u.test(path3) && path3.split("/").every((part) => part !== "" && part !== "." && part !== "..");
@@ -276274,7 +276595,7 @@ function reader(fs, observe, selection4) {
   async function text3(path3) {
     return count3(path3, await read(path3));
   }
-  async function manifest3(root2) {
+  async function manifest4(root2) {
     const file4 = posix10.join(root2, "go.mod");
     if (!await fs.isRegularFile(file4))
       throw new Error("Missing local Go manifest: " + file4 + ".");
@@ -276312,7 +276633,7 @@ function reader(fs, observe, selection4) {
     for await (const { path: path3, file: file4 } of files3) result.push({ path: path3, source: count3(path3, file4) });
     return result;
   }
-  return { text: text3, manifest: manifest3, sources };
+  return { text: text3, manifest: manifest4, sources };
 }
 function bindings() {
   const names4 = /* @__PURE__ */ new Map();
@@ -276394,7 +276715,7 @@ async function readGoWorkspace(fs, observe, selection4) {
     if (name8) return posix10.join(name8, parent(file4).slice(base ? base.length + 1 : 0));
     return void 0;
   }
-  function resolve19(_file2, specifier, includeMissing = false) {
+  function resolve20(_file2, specifier, includeMissing = false) {
     if (specifier.length > 4096 || specifier.split("/").some((part) => !part || part === ".." || part === "."))
       return { kind: "local", directories: [] };
     let missing = { kind: "external" };
@@ -276416,7 +276737,7 @@ async function readGoWorkspace(fs, observe, selection4) {
     if (omitted && found.size) return { kind: "ambiguous", directories: [...found].sort() };
     return found.size ? { kind: "local", directories: [...found].sort() } : missing;
   }
-  return { sources, diagnostics, root: root2, importPath: importPath3, resolve: resolve19 };
+  return { sources, diagnostics, root: root2, importPath: importPath3, resolve: resolve20 };
 }
 
 // packages/developer-engine/src/backend/go-analyzer.ts
@@ -276452,7 +276773,7 @@ function checkGoSources(workspace, syntax2, rules, selection4, checks) {
       "No active Go sources. Check the module directory, build tags and test selection."
     );
   const packages2 = indexPackages(syntax2, diagnostics, workspace.root);
-  const { resolve: resolve19, reuse, dependencies, imports: imports2 } = goResolver(
+  const { resolve: resolve20, reuse, dependencies, imports: imports2 } = goResolver(
     workspace,
     packages2,
     diagnostics,
@@ -276461,7 +276782,7 @@ function checkGoSources(workspace, syntax2, rules, selection4, checks) {
   for (const [path3, tree] of syntax2) {
     const earlier = checks?.resolved.get(path3);
     if (earlier) reuse(path3, earlier);
-    else resolve19(path3, tree, checks?.resolved);
+    else resolve20(path3, tree, checks?.resolved);
   }
   const analyzer = {
     language: "go",
@@ -282968,14 +283289,14 @@ function object4(value) {
 async function readManifest(fs) {
   if (!await fs.isRegularFile("package.json")) return {};
   const { source } = await fs.readText("package.json", 256 * 1024);
-  let manifest3;
+  let manifest4;
   try {
-    manifest3 = JSON.parse(source);
+    manifest4 = JSON.parse(source);
   } catch {
     throw new Error("Expected valid JSON in package.json.");
   }
-  if (!object4(manifest3)) throw new Error("Expected a JSON object in package.json.");
-  return manifest3;
+  if (!object4(manifest4)) throw new Error("Expected a JSON object in package.json.");
+  return manifest4;
 }
 function subpaths(map3, field4) {
   if (!object4(map3)) throw new Error("Expected an object for package.json " + field4 + ".");
@@ -282997,7 +283318,7 @@ function subpaths(map3, field4) {
     }
   };
 }
-function packageDependencies(manifest3) {
+function packageDependencies(manifest4) {
   const declared = /* @__PURE__ */ new Set();
   const dependencies = /* @__PURE__ */ new Map();
   for (const field4 of [
@@ -283006,7 +283327,7 @@ function packageDependencies(manifest3) {
     "devDependencies",
     "peerDependencies"
   ]) {
-    const entries = manifest3[field4];
+    const entries = manifest4[field4];
     if (entries === void 0) continue;
     if (!object4(entries)) throw new Error("Expected an object for package.json " + field4 + ".");
     for (const [name8, version2] of Object.entries(entries)) {
@@ -283022,14 +283343,14 @@ function packageDependencies(manifest3) {
   }
   return { dependencies, declared };
 }
-function packageResolver(manifest3) {
-  const imports2 = subpaths(manifest3["imports"] ?? {}, "imports");
-  const entry4 = manifest3["exports"];
+function packageResolver(manifest4) {
+  const imports2 = subpaths(manifest4["imports"] ?? {}, "imports");
+  const entry4 = manifest4["exports"];
   const exports = subpaths(
     object4(entry4) && Object.keys(entry4).some((key) => key.startsWith(".")) ? entry4 : { ".": entry4 },
     "exports"
   );
-  const { dependencies, declared } = packageDependencies(manifest3);
+  const { dependencies, declared } = packageDependencies(manifest4);
   function allowExternalFallback(name8, path3) {
     const parts = name8.split("/");
     if (parts.some((part) => !part || part === "." || part === "..")) return false;
@@ -283067,10 +283388,10 @@ function packageResolver(manifest3) {
       const target = value.replaceAll("*", () => capture);
       if (target.startsWith("./")) local(target);
       else if (isImport && !/^(?:[./\\]|[A-Za-z]:|file:|link:|workspace:|portal:)/iu.test(target))
-        resolve19(target, depth + 1);
+        resolve20(target, depth + 1);
       else unsupported = true;
     }
-    function resolve19(name8, depth) {
+    function resolve20(name8, depth) {
       if (name8.startsWith("#")) {
         const alias = imports2(name8);
         if (alias) visit(alias.target, alias.capture, true, depth);
@@ -283080,7 +283401,7 @@ function packageResolver(manifest3) {
       const parts = name8.split("/");
       const dependency = parts.splice(0, name8.startsWith("@") ? 2 : 1).join("/");
       const path3 = parts.join("/");
-      if (dependency === manifest3["name"]) {
+      if (dependency === manifest4["name"]) {
         if (entry4 === void 0) local("src/" + (path3 || "index"));
         else {
           const exported = exports(path3 ? "./" + path3 : ".");
@@ -283096,18 +283417,18 @@ function packageResolver(manifest3) {
       else unsupported = true;
     }
     if (specifier.startsWith("#") && !imports2(specifier)) return null;
-    resolve19(specifier, 0);
+    resolve20(specifier, 0);
     if (unsupported) return [];
     return candidates.size ? [...candidates] : external ? void 0 : [];
   }
   return { packageTargets, allowExternalFallback };
 }
 async function readArchitectureOptions(fs) {
-  const [options, manifest3] = await Promise.all([
+  const [options, manifest4] = await Promise.all([
     readTypeScriptOptions(fs, "architecture"),
     readManifest(fs)
   ]);
-  return { ...options, ...packageResolver(manifest3) };
+  return { ...options, ...packageResolver(manifest4) };
 }
 
 // packages/developer-engine/src/backend/python-resolver.ts
@@ -283595,7 +283916,7 @@ function pythonImports(input3) {
   ]);
   const guards = /* @__PURE__ */ new Set();
   const name8 = (node3) => input3.text(node3).normalize("NFKC");
-  const join12 = (nodes) => nodes.map(name8).join("");
+  const join13 = (nodes) => nodes.map(name8).join("");
   const span = (nodes) => input3.locate({ from: nodes[0].from, to: nodes.at(-1).to });
   function typeOnly(node3) {
     for (let p = node3.parent; p; p = p.parent) {
@@ -283631,7 +283952,7 @@ function pythonImports(input3) {
     const mark = tokens2.findIndex((t2) => t2.name === "import");
     const base = tokens2.slice(1, mark);
     const from = base.length > 0;
-    const prefix = join12(base);
+    const prefix = join13(base);
     if (prefix.length > 1024) throw new Error("Python import prefix exceeds 1024 characters.");
     const type2 = typeOnly(node3);
     const declared = [];
@@ -283642,7 +283963,7 @@ function pythonImports(input3) {
       const local = tokens2[i]?.name === "as" ? tokens2[++i] : void 0;
       i++;
       if (!parts.length) continue;
-      const member = join12(parts);
+      const member = join13(parts);
       const binding2 = local ? name8(local) : from ? member : member.split(".")[0];
       alias(binding2, from ? prefix + "." + member : local ? member : binding2);
       if (binding2 !== "*") declared.push(binding2);
@@ -283677,9 +283998,9 @@ function pythonImports(input3) {
     if (args.at(-1)?.name === ",") args.pop();
     const first = args[0];
     const specifier = first?.name === "String" ? plainString(input3.text(first)) : void 0;
-    const relative14 = specifier?.startsWith(".");
+    const relative15 = specifier?.startsWith(".");
     const current = mode === "module" && args[1]?.name === "," && (args.length === 3 || args.length === 5 && name8(args[2]) === "package" && args[3]?.name === "AssignOp") && name8(args.at(-1)) === "__package__";
-    const literal6 = mode !== "path" && specifier && moduleName(specifier) && (relative14 ? current : args.length === 1);
+    const literal6 = mode !== "path" && specifier && moduleName(specifier) && (relative15 ? current : args.length === 1);
     refs.push({
       specifier: literal6 ? specifier : null,
       location: input3.locate(callee),
@@ -283960,7 +284281,7 @@ async function inspectPythonArchitecture(fs) {
     syntax2.set(source.path, parsed);
   }
   const diagnostics = [];
-  const resolve19 = pythonResolver(syntax2, edges, diagnostics);
+  const resolve20 = pythonResolver(syntax2, edges, diagnostics);
   const imports2 = /* @__PURE__ */ new Map();
   const analyzer = {
     language: "python",
@@ -283969,7 +284290,7 @@ async function inspectPythonArchitecture(fs) {
     modulePath: logicalPythonSource,
     analyze({ path: path3 }) {
       const tree = syntax2.get(path3);
-      const refs = tree.diagnostics.length ? [] : tree.refs.flatMap((ref) => resolve19(path3, ref));
+      const refs = tree.diagnostics.length ? [] : tree.refs.flatMap((ref) => resolve20(path3, ref));
       imports2.set(path3, refs);
       return {
         tree,
@@ -284703,9 +285024,9 @@ function runtimePath(name8, value, gateways = false) {
   const part = /^srijika-(storage|identity|operations|sqlite|gateways)$/u.exec(name8)?.[1];
   return !!part && (gateways ? part !== "sqlite" && part !== "identity" : part !== "gateways") && object5(value) && Object.keys(value).length === 1 && value["path"] === "../../crates/backend-" + part;
 }
-async function starterEntry(manifest3, read) {
-  const pkg = manifest3["package"], deps = manifest3["dependencies"];
-  if (!object5(pkg) || pkg["name"] !== "srijika-orders" && pkg["name"] !== "srijika-quote" || pkg["edition"] !== "2024" || pkg["publish"] !== false || !object5(manifest3["workspace"]) || !object5(deps) || !runtimePath("srijika-storage", deps["srijika-storage"]) || !runtimePath("srijika-operations", deps["srijika-operations"]))
+async function starterEntry(manifest4, read) {
+  const pkg = manifest4["package"], deps = manifest4["dependencies"];
+  if (!object5(pkg) || pkg["name"] !== "srijika-orders" && pkg["name"] !== "srijika-quote" || pkg["edition"] !== "2024" || pkg["publish"] !== false || !object5(manifest4["workspace"]) || !object5(deps) || !runtimePath("srijika-storage", deps["srijika-storage"]) || !runtimePath("srijika-operations", deps["srijika-operations"]))
     return;
   const [db, bindings2] = await Promise.all([
     read("srijika.database.json"),
@@ -284774,9 +285095,9 @@ function logicalPath(module) {
   return { root: crate.root, source };
 }
 function namespace(file4, crate) {
-  const relative14 = posix12.relative(posix12.join(crate.root, "src"), file4);
-  if (relative14.startsWith("../") || crate.entries.includes(file4)) return [];
-  const parts = relative14.slice(0, -3).split("/");
+  const relative15 = posix12.relative(posix12.join(crate.root, "src"), file4);
+  if (relative15.startsWith("../") || crate.entries.includes(file4)) return [];
+  const parts = relative15.slice(0, -3).split("/");
   if (parts.at(-1) === "mod" || crate.starter?.hooks.has(file4) && parts.at(-1) === parts.at(-2))
     parts.pop();
   return parts;
@@ -285109,7 +285430,7 @@ function visible(from, container, vis) {
 function rustResolver(roots) {
   const cache = /* @__PURE__ */ new Map();
   const active = /* @__PURE__ */ new Set();
-  function resolve19(from, ref) {
+  function resolve20(from, ref) {
     const known = cache.get(ref);
     if (known) return known;
     if (active.has(ref) || active.size > 64)
@@ -285176,7 +285497,7 @@ function rustResolver(roots) {
         continue;
       }
       if ("item" in member) return { kind: "local", module: current, symbol: true };
-      const target = resolve19(current, member.alias);
+      const target = resolve20(current, member.alias);
       if (target.kind !== "local") return target;
       if (target.symbol || index === rest.length - 1) {
         const facade = member.visibility !== "private" && current !== from;
@@ -285186,7 +285507,7 @@ function rustResolver(roots) {
     }
     return { kind: "local", module: current, symbol: false };
   }
-  return resolve19;
+  return resolve20;
 }
 
 // packages/developer-engine/src/backend/rust-workspace.ts
@@ -285993,8 +286314,8 @@ function cargoManifest(source, file4) {
   }
   return data;
 }
-function rustWorkspace(manifest3) {
-  const workspace = table2(manifest3["workspace"]);
+function rustWorkspace(manifest4) {
+  const workspace = table2(manifest4["workspace"]);
   function patterns(name8) {
     const values = workspace[name8] ?? [];
     if (!Array.isArray(values) || values.length > 128 || !values.every((v) => typeof v === "string"))
@@ -286029,9 +286350,9 @@ function localDependency(alias, value, root2, inherited) {
     renamed: spec["package"] !== void 0
   };
 }
-function localDependencies(root2, manifest3, inherited, starter) {
+function localDependencies(root2, manifest4, inherited, starter) {
   const paths = [];
-  const sections = [manifest3, ...Object.values(table2(manifest3["target"])).map(table2)];
+  const sections = [manifest4, ...Object.values(table2(manifest4["target"])).map(table2)];
   for (const section of sections) {
     for (const key of [
       "dependencies",
@@ -286041,7 +286362,7 @@ function localDependencies(root2, manifest3, inherited, starter) {
       "build_dependencies"
     ]) {
       for (const [name8, spec] of Object.entries(table2(section[key]))) {
-        if (starter && section === manifest3 && key === "dependencies" && runtimePath(name8, spec, starter.gateways))
+        if (starter && section === manifest4 && key === "dependencies" && runtimePath(name8, spec, starter.gateways))
           continue;
         const dep = localDependency(name8, spec, root2, inherited);
         if (dep) paths.push(dep);
@@ -286051,22 +286372,22 @@ function localDependencies(root2, manifest3, inherited, starter) {
   }
   return paths;
 }
-function rustPackage(root2, manifest3, inherited, starter) {
-  const pkg = table2(manifest3["package"]);
+function rustPackage(root2, manifest4, inherited, starter) {
+  const pkg = table2(manifest4["package"]);
   const packageName = identifier7(pkg["name"]);
   if (pkg["workspace"] !== void 0 && rustDirectory(root2, pkg["workspace"]) !== "")
     throw new Error("Select the containing Cargo workspace.");
-  const lib = table2(manifest3["lib"]);
-  const bins = manifest3["bin"] ?? [];
+  const lib = table2(manifest4["lib"]);
+  const bins = manifest4["bin"] ?? [];
   if (!Array.isArray(bins) || bins.length > 1 || bins.some((bin) => table2(bin)["path"] !== void 0 && table2(bin)["path"] !== "src/main.rs") || lib["path"] !== void 0 && lib["path"] !== "src/lib.rs" || pkg["build"] !== void 0 && typeof pkg["build"] !== "boolean" && pkg["build"] !== "build.rs" || pkg["autobins"] === false || pkg["autolib"] === false)
     throw new Error("Unsupported Cargo target. Use src/main.rs, src/lib.rs and build.rs.");
   return {
     packageName,
     name: identifier7(lib["name"] ?? packageName).replaceAll("-", "_"),
-    needsLibrary: manifest3["lib"] !== void 0,
+    needsLibrary: manifest4["lib"] !== void 0,
     needsBinary: bins.length > 0,
     ...starter && { starter },
-    local: localDependencies(root2, manifest3, inherited, starter)
+    local: localDependencies(root2, manifest4, inherited, starter)
   };
 }
 
@@ -286105,7 +286426,7 @@ function reader2(fs, scan) {
   async function optional2(path3) {
     return await fs.isRegularFile(path3) ? text3(path3) : void 0;
   }
-  async function manifest3(root2) {
+  async function manifest4(root2) {
     const path3 = posix15.join(root2, "Cargo.toml");
     if (!await fs.isRegularFile(path3))
       throw new Error("Missing local Cargo manifest: " + path3 + ".");
@@ -286148,19 +286469,19 @@ function reader2(fs, scan) {
     if (paths.size > maxSources) throw new Error("Rust check exceeds the 2048-file limit.");
     return paths;
   }
-  return { manifest: manifest3, expand, files: files3, scripts, text: text3, optional: optional2 };
+  return { manifest: manifest4, expand, files: files3, scripts, text: text3, optional: optional2 };
 }
 async function packages(scan) {
-  const manifest3 = await scan.manifest("");
-  const workspace = rustWorkspace(manifest3);
-  const starter = await starterEntry(manifest3, scan.optional);
+  const manifest4 = await scan.manifest("");
+  const workspace = rustWorkspace(manifest4);
+  const starter = await starterEntry(manifest4, scan.optional);
   const roots = /* @__PURE__ */ new Set();
   const excluded2 = /* @__PURE__ */ new Set();
   function include(root2) {
     roots.add(root2);
     if (roots.size > maxCrates) throw new Error("Rust workspace exceeds the 128-crate limit.");
   }
-  if (manifest3["package"]) include("");
+  if (manifest4["package"]) include("");
   for (const pattern of workspace.exclude)
     for (const root2 of await scan.expand(pattern)) excluded2.add(root2);
   for (const pattern of workspace.members) {
@@ -286171,7 +286492,7 @@ async function packages(scan) {
   if (!roots.size) throw new Error("Expected a Cargo package or workspace members.");
   const result = /* @__PURE__ */ new Map();
   for (const root2 of roots) {
-    const data = root2 ? await scan.manifest(root2) : manifest3;
+    const data = root2 ? await scan.manifest(root2) : manifest4;
     if (root2 && data["workspace"])
       throw new Error("Nested Cargo workspace. Select its directory separately.");
     const pkg = rustPackage(root2, data, workspace.dependencies, root2 ? void 0 : starter);
@@ -286267,7 +286588,7 @@ function traceRust(workspace, options, integration) {
     options.cfg,
     integration
   );
-  const resolve19 = rustResolver(roots);
+  const resolve20 = rustResolver(roots);
   const source = new Map(workspace.sources.map((item) => [item.path, item.source]));
   const edges = /* @__PURE__ */ new Map();
   const explicit = /* @__PURE__ */ new Set();
@@ -286280,7 +286601,7 @@ function traceRust(workspace, options, integration) {
   }
   for (const [ref, from] of scopes) {
     const location4 = ref.location;
-    const result = resolve19(from, ref);
+    const result = resolve20(from, ref);
     if (result.kind === "private" || result.kind === "missing") {
       diagnostics.push({
         ...location4,
@@ -286497,16 +286818,17 @@ import { homedir as homedir2 } from "node:os";
 import { isAbsolute as isAbsolute10, join as join4 } from "node:path";
 var maxBytes = 8 * 1024 * 1024;
 var hash3 = (item) => typeof item === "string" && /^[a-f0-9]{64}$/.test(item);
+var position = (n) => typeof n === "number" && Number.isSafeInteger(n) && n >= 0 && n <= 524289;
 function validEntry(value) {
   if (!Array.isArray(value) || value.length !== 2 || !hash3(value[0])) return false;
   const entry4 = value[1];
   if (!Array.isArray(entry4) || entry4.length !== 2) return false;
   const [spans, fields2] = entry4;
   return Array.isArray(spans) && spans.length <= 65536 && spans.every(
-    (span) => Array.isArray(span) && span.length === 4 && span.every(
-      (n) => typeof n === "number" && Number.isSafeInteger(n) && n >= 0 && n <= 524289
-    )
-  ) && Array.isArray(fields2) && fields2.length <= 4096 && fields2.every(hash3);
+    (span) => Array.isArray(span) && span.length === 4 && span.every(position)
+  ) && Array.isArray(fields2) && fields2.length <= 4096 && fields2.every(
+    (field4) => Array.isArray(field4) && field4.length === 5 && hash3(field4[0]) && field4.slice(1).every(position)
+  );
 }
 function decode3(source, project2) {
   try {
@@ -286529,7 +286851,8 @@ async function cacheFile(project2, clear) {
   };
 }
 async function privateCacheFile(project2, clear) {
-  if (!/^(?:go-)?[a-f0-9]{64}$/u.test(project2)) throw new Error("Invalid project cache key.");
+  if (!/^(?:(?:go|delta|strict)-)?[a-f0-9]{64}$/u.test(project2))
+    throw new Error("Invalid project cache key.");
   const base = process.env["XDG_CACHE_HOME"] || homedir2();
   if (!isAbsolute10(base)) throw new Error("Expected an absolute cache root.");
   const home = await SrijikaProjectFileSystem.open(base);
@@ -286959,7 +287282,7 @@ async function pythonImpact(fs, prefix, part, hashes, model, gateways = /* @__PU
     }
   }
   const diagnostics = [];
-  const resolve19 = pythonResolver(
+  const resolve20 = pythonResolver(
     new Map([...units].map(([name8, u]) => [name8, u.syntax])),
     manual,
     diagnostics
@@ -286969,7 +287292,7 @@ async function pythonImpact(fs, prefix, part, hashes, model, gateways = /* @__PU
     if (syntax2.diagnostics.length) continue;
     for (const ref of syntax2.refs) {
       charge();
-      for (const { target, location: location4, typeOnly } of resolve19(path3, ref)) {
+      for (const { target, location: location4, typeOnly } of resolve20(path3, ref)) {
         const explicit = ref.specifier === null;
         if (target.kind === "external") {
           if (ref.specifier && ref.binding) {
@@ -288036,9 +288359,9 @@ function plan(previous, key, hashes, checked) {
   if (!previous.complete) return "incomplete";
   if (previous.hashes.size !== hashes.size) return "file-set";
   const affected = /* @__PURE__ */ new Set();
-  for (const [path3, hash5] of hashes) {
+  for (const [path3, hash6] of hashes) {
     if (!previous.hashes.has(path3)) return "file-set";
-    if (previous.hashes.get(path3) === hash5) continue;
+    if (previous.hashes.get(path3) === hash6) continue;
     if (path3.endsWith(".d.ts")) return "configuration";
     affected.add(previous.owners.get(path3));
   }
@@ -289779,6 +290102,12 @@ function unpack([spans, properties], file4, text3) {
       at: { file: file4, start, end, line, column }
     });
   }
+  let remaining = text3.length;
+  for (const [hash6, start, end, line, column] of properties) {
+    remaining -= end - start;
+    if (remaining < 0 || !line || !column || end <= start || end > text3.length || digest(text3.slice(start, end)) !== hash6)
+      return;
+  }
   return { links, properties };
 }
 var memory = /* @__PURE__ */ new Map();
@@ -289794,7 +290123,10 @@ async function openImpactCache(root2, options, start) {
   if (mode === "disk" || mode === "clear") {
     try {
       disk = await cacheFile(project2, mode === "clear");
-      if (mode === "clear") persistence = "cleared";
+      if (mode === "clear") {
+        await privateCacheFile("delta-" + project2, true);
+        persistence = "cleared";
+      }
     } catch (error2) {
       if (mode === "clear") {
         if (!(error2 instanceof Error && "code" in error2 && error2.code === "ENOENT")) {
@@ -289851,39 +290183,62 @@ init_source_batches();
 // packages/developer-engine/src/backend/context-ranking.ts
 var import_typescript21 = __toESM(require_typescript(), 1);
 var uses = /* @__PURE__ */ new WeakMap();
-function recordProperties(node3, hashes) {
-  if (hashes?.length) uses.set(node3, new Set(hashes));
+function recordProperties(node3, root2, hash6, spans = []) {
+  uses.set(node3, {
+    root: root2,
+    file: node3.location.file,
+    hash: hash6,
+    positions: new Map(spans.map((span) => [span[0], span]))
+  });
+}
+function sourceProperties(node3) {
+  return uses.get(node3);
 }
 function propertyUse(node3) {
-  if (import_typescript21.default.isPropertyAccessExpression(node3)) return node3.name.text;
+  if (import_typescript21.default.isPropertyAccessExpression(node3)) return node3.name;
   if (import_typescript21.default.isElementAccessExpression(node3) && import_typescript21.default.isStringLiteralLike(node3.argumentExpression))
-    return node3.argumentExpression.text;
+    return node3.argumentExpression;
   if (import_typescript21.default.isBindingElement(node3) && import_typescript21.default.isObjectBindingPattern(node3.parent) && !node3.dotDotDotToken) {
     const key = node3.propertyName ?? node3.name;
-    if (import_typescript21.default.isIdentifier(key) || import_typescript21.default.isStringLiteralLike(key)) return key.text;
+    if (import_typescript21.default.isIdentifier(key) || import_typescript21.default.isStringLiteralLike(key)) return key;
   }
   if (import_typescript21.default.isPropertyAssignment(node3) || import_typescript21.default.isShorthandPropertyAssignment(node3)) {
-    if (import_typescript21.default.isIdentifier(node3.name) || import_typescript21.default.isStringLiteralLike(node3.name)) return node3.name.text;
+    if (import_typescript21.default.isIdentifier(node3.name) || import_typescript21.default.isStringLiteralLike(node3.name)) return node3.name;
   }
-  return void 0;
+}
+function propertySpan(property) {
+  const source = property.getSourceFile();
+  const quote = import_typescript21.default.isStringLiteralLike(property) ? 1 : 0;
+  const start = property.getStart(source) + quote;
+  const { line, character } = source.getLineAndCharacterOfPosition(start);
+  return [digest(property.text), start, property.getEnd() - quote, line + 1, character + 1];
 }
 function rankContext(graph, target, found, order3) {
   const byDistance = (a, b) => a.path.length - b.path.length || compareText(a.node.id, b.node.id);
   found.sort(byDistance);
-  if (order3 === "distance" || target.kind !== "field") return found;
+  if (target.kind !== "field") return found;
   const property = digest(target.label);
-  const direct = new Set(
-    found.filter(
-      ({ node: node3 }) => node3.location.file !== target.location.file && uses.get(node3)?.has(property)
-    ).map(({ node: node3 }) => node3.id)
-  );
+  const direct = /* @__PURE__ */ new Set();
+  for (const hit of found) {
+    const { node: node3 } = hit;
+    const source = uses.get(node3);
+    if (!source || node3.location.file === target.location.file) continue;
+    const position3 = source.positions.get(property);
+    if (!position3) continue;
+    const [, start, end, line, column] = position3;
+    const match2 = { ...node3, location: { file: node3.location.file, start, end, line, column } };
+    uses.set(match2, source);
+    hit.node = match2;
+    hit.reason += " \xB7 matching property name (inferred)";
+    direct.add(node3.id);
+  }
+  if (order3 === "distance") return found;
   const callers = new Set(graph.edges.filter((e) => direct.has(e.to)).map((e) => e.from));
   const scores = /* @__PURE__ */ new Map();
   let owner5 = false, test = false;
   for (const item of found) {
     const { id: id3, kind: kind2 } = item.node;
     if (direct.has(id3)) {
-      item.reason += " \xB7 matching property name (inferred)";
       if (kind2 === "test") {
         scores.set(id3, test ? 4 : 1);
         test = true;
@@ -289911,6 +290266,8 @@ import { posix as posix20 } from "node:path";
 var script2 = /\.[cm]?[jt]sx?$/i;
 var verbs = /* @__PURE__ */ new Set(["GET", "POST", "PATCH", "PUT", "DELETE", "HEAD", "OPTIONS"]);
 var pathShape = /^\/(?!\/)[a-zA-Z0-9_./:-]{0,240}$/;
+var staticModule = "@hono/node-server/serve-static";
+var staticPathShape = /^\/(?:[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\/)+\*$/;
 var symbolAt = (n) => {
   return location(n);
 };
@@ -289933,11 +290290,32 @@ function requestMethod(options) {
   }
   return method && verbs.has(method) ? method : void 0;
 }
+function staticHandlers(source, imports2) {
+  const names4 = new Set(imports2.keys());
+  if (!names4.size) return names4;
+  function visit(n) {
+    if (import_typescript22.default.isIdentifier(n) && n !== imports2.get(n.text) && "name" in n.parent && n.parent.name === n)
+      names4.delete(n.text);
+    import_typescript22.default.forEachChild(n, visit);
+  }
+  visit(source);
+  return names4;
+}
+function staticAssetHandler(handler, imports2) {
+  if (!import_typescript22.default.isCallExpression(handler) || !import_typescript22.default.isIdentifier(handler.expression) || !imports2.has(handler.expression.text) || handler.arguments.length !== 1)
+    return false;
+  const [options] = handler.arguments;
+  if (!options || !import_typescript22.default.isObjectLiteralExpression(options) || options.properties.length !== 1)
+    return false;
+  const [root2] = options.properties;
+  return !!root2 && (import_typescript22.default.isShorthandPropertyAssignment(root2) || import_typescript22.default.isPropertyAssignment(root2)) && (import_typescript22.default.isIdentifier(root2.name) || import_typescript22.default.isStringLiteral(root2.name)) && root2.name.text === "root";
+}
 function summarize(file4, text3, backend) {
   const source = import_typescript22.default.createSourceFile(file4, text3, import_typescript22.default.ScriptTarget.Latest, true);
   const links = [];
   const clients = /* @__PURE__ */ new Set(), hooks = /* @__PURE__ */ new Set(), routers = /* @__PURE__ */ new Set();
   const factories2 = /* @__PURE__ */ new Set(), hookFactories = /* @__PURE__ */ new Set(), constructors = /* @__PURE__ */ new Set();
+  const staticImports = /* @__PURE__ */ new Map();
   for (const { node: node3, specifier } of collectImportReferences(source))
     links.push({ kind: "import", target: specifier, at: symbolAt(node3) });
   for (const stmt of source.statements) {
@@ -289951,16 +290329,22 @@ function summarize(file4, text3, backend) {
       if (e.isTypeOnly) continue;
       const name8 = (e.propertyName ?? e.name).text;
       if (name8 === "Hono" && module === "hono") constructors.add(e.name.text);
+      if (name8 === "serveStatic" && module === staticModule) staticImports.set(e.name.text, e.name);
       if (name8 === "createClient" && (module === "@workspace/api-client" || local && /\/client(?:\.[cm]?[jt]s)?$/.test(module)))
         factories2.add(e.name.text);
       if (name8 === "createHooks" && (module === "@workspace/api-client/hooks" || local && /\/hooks(?:\.[cm]?[jt]s)?$/.test(module)))
         hookFactories.add(e.name.text);
     }
   }
-  const properties = /* @__PURE__ */ new Set();
+  const staticAssets = staticHandlers(source, staticImports);
+  const properties = /* @__PURE__ */ new Map();
   function visit(n) {
-    const nameUsed = propertyUse(n);
-    if (nameUsed && properties.size < 4096) properties.add(nameUsed);
+    const property = propertyUse(n);
+    if (property?.text) {
+      const first = properties.get(property.text);
+      if (first ? property.getStart(source) < first[1] : properties.size < 4096)
+        properties.set(property.text, propertySpan(property));
+    }
     if (import_typescript22.default.isVariableDeclaration(n) && import_typescript22.default.isIdentifier(n.name) && n.initializer) {
       const init = n.initializer;
       if (import_typescript22.default.isNewExpression(init) && import_typescript22.default.isIdentifier(init.expression) && constructors.has(init.expression.text))
@@ -289993,17 +290377,18 @@ function summarize(file4, text3, backend) {
       const registration2 = backend && import_typescript22.default.isPropertyAccessExpression(expr) && verbs.has(name8.toUpperCase()) && !!first && !!second && (import_typescript22.default.isIdentifier(expr.expression) && routers.has(expr.expression.text) || expr.expression.getText().match(/(?:^|\.)(?:app|api|server|router|routes|hono)$/i));
       if (registration2 || name8 === "fetch") {
         const path3 = first && import_typescript22.default.isStringLiteralLike(first) ? first.text.split(/[?#]/)[0] : void 0;
+        const staticRoute = registration2 && method === "GET" && !!path3 && path3.length <= 241 && !!first && import_typescript22.default.isStringLiteralLike(first) && first.text === path3 && staticPathShape.test(path3) && n.arguments.length === 2 && !!second && staticAssetHandler(second, staticAssets);
         links.push({
           kind: registration2 ? "route" : "request",
           at: symbolAt(n),
-          ...path3 && pathShape.test(path3) && method ? { method, target: path3 } : {}
+          ...path3 && (pathShape.test(path3) || staticRoute) && method ? { method, target: path3 } : {}
         });
       }
     }
     import_typescript22.default.forEachChild(n, visit);
   }
   visit(source);
-  return { links, properties: Array.from(properties, (name8) => digest(name8)) };
+  return { links, properties: [...properties.values()] };
 }
 async function readAliases(fs, root2, hashes) {
   const aliases = [];
@@ -290033,7 +290418,9 @@ function importResolver(aliases) {
   return typeScriptResolver({ paths, allowExternalFallback: () => true });
 }
 function samePath(path3, route) {
-  const a = path3.split("/"), b = route.split("/");
+  if (route.staticAssets)
+    return path3.startsWith(route.path.slice(0, -1)) && !path3.split("/").some((segment) => segment === "." || segment === "..");
+  const a = path3.split("/"), b = route.path.split("/");
   return a.length === b.length && b.every((s, i) => s.startsWith(":") ? !!a[i] : a[i] === s);
 }
 async function listScriptPaths(fs, apps) {
@@ -290060,7 +290447,7 @@ async function sourceImpact(fs, cache, model, apps, part, hashes, standaloneReac
     if (nativeReader(file4)) paths.push(posix20.join(apiRoot, file4));
   }
   if (paths.length > 8192) throw new Error("Source graph exceeds 8192 files.");
-  const context = digest(JSON.stringify(["imports-v2", hashes, apps]));
+  const context = digest(JSON.stringify(["imports-v3", hashes, apps]));
   const files3 = /* @__PURE__ */ new Map();
   let budget = 32 * 1024 * 1024, links = 0;
   const read = async (file4) => {
@@ -290072,10 +290459,10 @@ async function sourceImpact(fs, cache, model, apps, part, hashes, standaloneReac
     const app2 = appOf(file4);
     budget -= size;
     if (budget < 0) throw new Error("Source graph exceeds 32 MiB.");
-    const hash5 = digest(source);
-    hashes.push(file4 + ":" + hash5);
+    const hash6 = digest(source);
+    hashes.push(file4 + ":" + hash6);
     const backend = !standaloneReact && (app2?.kind === "api" || !apps.length);
-    const key = context + (backend ? "api:" : "ui:") + hash5;
+    const key = context + (backend ? "api:" : "ui:") + hash6;
     const summary = nativeReader(file4) ? { links: [] } : cache.read(file4, key, source, () => summarize(file4, source, backend));
     links += summary.links.length;
     if (links > 65536) throw new Error("Source graph exceeds 65536 references.");
@@ -290087,7 +290474,7 @@ async function sourceImpact(fs, cache, model, apps, part, hashes, standaloneReac
       location: { ...sourceAt(file4), start: 0, end: source.length },
       ...app2 && { app: app2.id }
     });
-    recordProperties(part.nodes[part.nodes.length - 1], summary.properties);
+    recordProperties(part.nodes[part.nodes.length - 1], fs.root, hash6, summary.properties);
   }
   const routes = [], clients = /* @__PURE__ */ new Set();
   const edge2 = (from, to, reason, at) => part.edges.push({ from, to, reason, location: at });
@@ -290146,12 +290533,12 @@ async function sourceImpact(fs, cache, model, apps, part, hashes, standaloneReac
     resolvers.set(root2, importResolver(root2 ? [...local, ...aliases.get("")] : local));
   for (const [file4, summary] of files3) {
     const app2 = appOf(file4), from = "file/" + file4;
-    const resolve19 = resolvers.get(app2?.root ?? "");
+    const resolve20 = resolvers.get(app2?.root ?? "");
     let ordinal = 0;
     for (const link2 of summary.links) {
       const { kind: kind2, at, target, method } = link2;
       if (kind2 === "import") {
-        const resolved = target ? resolve19(file4, target, indexed) : void 0;
+        const resolved = target ? resolve20(file4, target, indexed) : void 0;
         if (resolved?.kind === "local") edge2(from, "file/" + resolved.path, "Imports module", at);
         else if (!target || resolved?.kind === "ambiguous" || resolved?.kind === "unresolved" && !/\.(?:css|scss|less|sass)(?:[?#].*)?$/i.test(target) && (!standaloneReact || script2.test(target) || !posix20.extname(target))) {
           const id4 = "uncertain/import/" + digest(file4 + ":" + at.line + ":" + at.column).slice(0, 24);
@@ -290183,11 +290570,14 @@ async function sourceImpact(fs, cache, model, apps, part, hashes, standaloneReac
       }
       if (kind2 !== "route" && kind2 !== "request") continue;
       const id3 = kind2 + "/" + file4 + "#" + ++ordinal;
-      const label = method && target ? method + " " + target : "Dynamic " + kind2;
+      const wildcard = kind2 === "route" && !!target && staticPathShape.test(target);
+      const staticAssets = wildcard && resolve20(file4, staticModule, indexed).kind === "external";
+      const label = method && target && (!wildcard || staticAssets) ? (staticAssets ? "Static assets " : "") + method + " " + target : "Dynamic " + kind2;
       part.nodes.push({ id: id3, kind: kind2, label, location: at, ...app2 && { app: app2.id } });
       if (kind2 === "route") {
         edge2(id3, from, "Registered in module", at);
-        if (target && method) routes.push({ id: id3, method, path: target });
+        if (target && method && (!wildcard || staticAssets))
+          routes.push({ id: id3, method, path: target, ...staticAssets && { staticAssets } });
       } else {
         edge2(from, id3, "Makes Fetch request", at);
         requests.push({ id: id3, link: link2 });
@@ -290200,7 +290590,7 @@ async function sourceImpact(fs, cache, model, apps, part, hashes, standaloneReac
     id: id3,
     link: { target, method, at }
   } of requests) {
-    const hits = target && method ? routes.filter((r) => r.method === method && samePath(target, r.path)) : [];
+    const hits = target && method ? routes.filter((r) => r.method === method && samePath(target, r)) : [];
     if (hits.length === 1) edge2(id3, hits[0].id, "Matches local route", at);
     else {
       const unresolved = "uncertain/" + id3;
@@ -290469,8 +290859,8 @@ def identifier(value: str) -> str:
 async function hasPythonTarget(fs, prefix) {
   const source = await readCurrent(fs, prefix + bindingFile);
   if (!source) return false;
-  const manifest3 = JSON.parse(source);
-  return !!manifest3?.targets?.["python"] && !manifest3.targets["typescript"];
+  const manifest4 = JSON.parse(source);
+  return !!manifest4?.targets?.["python"] && !manifest4.targets["typescript"];
 }
 function valid2(path3, source, maxLines) {
   const facts = parsePython({ path: path3, source });
@@ -292755,8 +293145,8 @@ async function planInstall(root2, name8, options, catalog3) {
   const data = { version: 1, modules: {}, files: { ...installed.files } };
   if (language !== "typescript") data.target = language;
   const included = /* @__PURE__ */ new Set();
-  async function add(relative14, source, raw = false) {
-    const path3 = raw ? relative14 : prefix + relative14;
+  async function add(relative15, source, raw = false) {
+    const path3 = raw ? relative15 : prefix + relative15;
     if (included.has(path3)) throw new Error("Duplicate module path: " + path3);
     included.add(path3);
     const file4 = await describeFile(fs, path3, source, installed.files[path3]);
@@ -296490,12 +296880,12 @@ async function inspectServiceWorkspace(start, adding) {
     await fs.inspectDirectory(app2.root);
     await fs.inspectRegularFile(app2.root + "/package.json");
     if (app2.kind === "api") continue;
-    const manifest3 = JSON.parse(
+    const manifest4 = JSON.parse(
       (await fs.readText(app2.root + "/package.json", 256 * 1024)).source
     );
-    if (manifest3.dependencies?.["@workspace/api-client"] !== "workspace:*")
+    if (manifest4.dependencies?.["@workspace/api-client"] !== "workspace:*")
       throw new Error("Missing public client dependency for " + app2.id + ".");
-    const dependencies = manifest3.dependencies;
+    const dependencies = manifest4.dependencies;
     if (adding && Object.hasOwn(dependencies, adding))
       throw new Error("Dashboard name conflicts with a dependency of " + app2.id + ": " + adding);
     if (workspace.apps.some((other) => Object.hasOwn(dependencies, other.id)))
@@ -297206,12 +297596,12 @@ function validateReferences(level, aliases) {
     }
   }
 }
-function levelEdges(source, manifest3, files3, edges, issues) {
+function levelEdges(source, manifest4, files3, edges, issues) {
   const rows = readLocations(source);
   const levels = parseLevels(source, rows);
   const at = (id3) => rows.get(id3) ?? 1;
   for (const level of levels) {
-    edges.push({ from: manifest3, to: "level:" + level.id, kind: "level", line: at(level.id) });
+    edges.push({ from: manifest4, to: "level:" + level.id, kind: "level", line: at(level.id) });
   }
   for (const level of levels) {
     const from = "level:" + level.id;
@@ -297228,7 +297618,7 @@ function levelEdges(source, manifest3, files3, edges, issues) {
         }
       } else if (!files3.has(to))
         issues.push({
-          file: manifest3,
+          file: manifest4,
           line,
           message: "Missing dependency for " + level.id + ": " + to
         });
@@ -297393,7 +297783,7 @@ async function profile(fs) {
 var entry3 = "public/src/main.js";
 var ownerPath2 = /^public\/src\/(features|shared)\/[a-z][a-z0-9-]*(?:\/slots\/[a-z][a-z0-9-]*(?:\/parts\/[a-z][a-z0-9-]*)?)?\/[a-z][a-z0-9.-]*\.m?js$/;
 var script3 = /\.(?:[mc]?[jt]sx?)$/i;
-function imports(path3, source, issues, resolve19, call) {
+function imports(path3, source, issues, resolve20, call) {
   const file4 = import_typescript30.default.createSourceFile(path3, source, import_typescript30.default.ScriptTarget.Latest, true, import_typescript30.default.ScriptKind.JS);
   const deps = [];
   function visit(node3) {
@@ -297404,7 +297794,7 @@ function imports(path3, source, issues, resolve19, call) {
       if (!import_typescript30.default.isStringLiteralLike(spec) || spec.text.includes("\\")) {
         issues.push({ file: path3, line, message: "Use a literal ES module specifier." });
       } else {
-        const target = resolve19(spec.text, path3);
+        const target = resolve20(spec.text, path3);
         if (target) deps.push({ target, line });
         else
           issues.push({
@@ -297435,7 +297825,7 @@ function validate3(files3, config4) {
     revision2.update(JSON.stringify([file4, files3.get(file4)]));
   const diagnostics = [];
   const dependencies = /* @__PURE__ */ new Map();
-  const resolve19 = libraries(files3);
+  const resolve20 = libraries(files3);
   const graph = [];
   const assets = assetGraph(files3, config4.vendor, diagnostics, graph);
   for (const required3 of [entry3, "public/index.html", ...config4.grid ? [manifest2] : []]) {
@@ -297495,7 +297885,7 @@ function validate3(files3, config4) {
     }
     if (file4 === "tools/vendor.mjs" || file4 === "tools/build.mjs") continue;
     const edges = [];
-    for (const { target, line } of imports(file4, source, diagnostics, resolve19, assets.call)) {
+    for (const { target, line } of imports(file4, source, diagnostics, resolve20, assets.call)) {
       graph.push({
         from: file4,
         to: target,
@@ -297529,7 +297919,7 @@ function validate3(files3, config4) {
     active.delete(file4);
   }
   for (const file4 of dependencies.keys()) visit(file4);
-  if (config4.checkJs) checkJavaScript(files3, dependencies, resolve19, diagnostics);
+  if (config4.checkJs) checkJavaScript(files3, dependencies, resolve20, diagnostics);
   return {
     profile: "browser",
     revision: revision2.digest("hex"),
@@ -297574,6 +297964,145 @@ async function inspectBrowser(fs, config4) {
 async function inspectBrowserProject(root2) {
   const fs = await SrijikaProjectFileSystem.open(root2);
   return inspectBrowser(fs, await profile(fs));
+}
+
+// packages/developer-engine/src/backend/context-delta.ts
+var hash4 = (value) => digest(JSON.stringify(value));
+var isHash = (value) => typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+var receiptOf = (snapshot2) => hash4(snapshot2);
+function validSnapshot(value) {
+  if (!value || typeof value !== "object" || Object.keys(value).length !== 4) return false;
+  const { request: request2, revision: revision2, metadata: metadata2, rows } = value;
+  return [request2, revision2, metadata2].every(isHash) && Array.isArray(rows) && rows.length <= 100 && rows.every((row) => Array.isArray(row) && row.length === 2 && row.every(isHash));
+}
+function snapshots(raw) {
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length > 32) return [];
+    return parsed.filter(validSnapshot);
+  } catch {
+    return [];
+  }
+}
+function difference(previous, current, receipt) {
+  const before = new Map(previous.rows.map(([id3], i) => [id3, i]));
+  const added = [], edited = [];
+  const order3 = current.rows.map(([id3, value], index) => {
+    const old = before.get(id3);
+    if (old === void 0) added.push(index);
+    else {
+      before.delete(id3);
+      if (previous.rows[old][1] === value) return old;
+      edited.push(index);
+    }
+    return null;
+  });
+  const removed = [...before.values()];
+  if (!removed.length && order3.every((old, i) => old === i) && current.metadata === previous.metadata)
+    return { status: "unchanged", receipt };
+  return { status: "changed", receipt, added, edited, removed, order: order3 };
+}
+async function compareContext(root2, prior, request2, revision2, metadata2, rows) {
+  if (prior !== "new" && !isHash(prior)) throw new Error("Use --delta new or a previous receipt.");
+  const project2 = digest(root2);
+  const current = {
+    request: hash4([project2, request2]),
+    revision: revision2,
+    metadata: hash4(metadata2),
+    rows: rows.map(({ id: id3, value }) => [digest(id3), hash4(value)])
+  };
+  const receipt = receiptOf(current);
+  try {
+    const file4 = await privateCacheFile("delta-" + project2, false);
+    if (file4) {
+      const pages = snapshots(file4.original);
+      const previous = pages.find(
+        (page2) => page2.request === current.request && receiptOf(page2) === prior
+      );
+      const next = pages.filter((page2) => receiptOf(page2) !== receipt).slice(-31);
+      if (await file4.save(JSON.stringify([...next, current])) !== "unavailable")
+        return previous ? difference(previous, current, receipt) : { status: "fresh", receipt };
+    }
+  } catch {
+  }
+  return { status: "fresh", receipt: null };
+}
+
+// packages/developer-engine/src/backend/context-compact.ts
+function encodeRef({ id: id3, kind: kind2, file: file4, line, column }) {
+  return [id3 === "file/" + file4 ? null : id3, kind2, file4, line, column];
+}
+function encodeCompactContext(page2) {
+  return {
+    ...page2,
+    version: 2,
+    target: encodeRef(page2.target),
+    items: page2.items.map((item) => {
+      const row = [
+        ...encodeRef(item),
+        item.relation,
+        item.distance,
+        item.inferred ? 1 : 0
+      ];
+      return item.evidence ? [...row, item.evidence] : row;
+    })
+  };
+}
+
+// packages/developer-engine/src/backend/context-evidence.ts
+var import_typescript31 = __toESM(require_typescript(), 1);
+init_project_filesystem();
+var sensitivePath = /(?:^|\/)(?:\.|(?:credentials?|secrets?|private|passwords?|tokens?|keys?)(?:[./_-]|$))|[\\:\0\r\n]/iu;
+var sensitiveLine = /(?:password|secret|token|api[_-]?key|authorization|cookie|private[_ -]?key|(?:bearer|basic)\s+\S+|:\/\/|\?[^?\s]*=)/iu;
+function excerpts(file4, source, field4) {
+  const tree = import_typescript31.default.createSourceFile(file4, source, import_typescript31.default.ScriptTarget.Latest, true);
+  const positions4 = [];
+  let truncated = false;
+  function visit(node3) {
+    const key = propertyUse(node3);
+    if (key?.text === field4) {
+      if (positions4.length === 3) truncated = true;
+      if (positions4.length < 3 || key.getStart(tree) < positions4[2].start) {
+        const [, start, , line, column] = propertySpan(key);
+        positions4.push({ start, line, column });
+        positions4.sort((a, b) => a.start - b.start);
+        if (positions4.length > 3) positions4.pop();
+      }
+    }
+    import_typescript31.default.forEachChild(node3, visit);
+  }
+  visit(tree);
+  const lines = source.split(/\r\n|[\r\n\u2028\u2029]/u);
+  const matches2 = positions4.map(({ line, column }) => {
+    const excerpt = [];
+    for (let n = Math.max(1, line - 1); n <= Math.min(lines.length, line + 1); n++) {
+      const text3 = lines[n - 1];
+      if (sensitiveLine.test(text3)) continue;
+      const start = n === line ? Math.max(0, column - 61) : 0;
+      excerpt.push({ line: n, column: start + 1, text: text3.slice(start, start + 160) });
+    }
+    return { line, column, excerpt };
+  });
+  return { confidence: "inferred", matches: matches2, truncated };
+}
+async function fieldEvidence(root2, target, items) {
+  if (target.kind !== "field") throw new Error("Use --evidence with a field ID.");
+  const fs = await SrijikaProjectFileSystem.open(root2);
+  const field4 = digest(target.label);
+  let remaining = 32 * 1024 * 1024;
+  for (const item of items) {
+    const { node: node3 } = item;
+    const record8 = sourceProperties(node3);
+    if (!record8 || record8.root !== fs.root || !record8.positions.has(field4)) continue;
+    const { file: file4, hash: hash6 } = record8;
+    if (file4 !== node3.location.file || file4 === target.location.file || node3.id !== "file/" + file4 || sensitivePath.test(file4) || !/\.[cm]?[jt]sx?$/i.test(file4) || !node3.app && !/^(?:src|app|server|packages|test|tests|e2e)\//.test(file4))
+      continue;
+    const { source, size } = await fs.readText(file4, Math.min(remaining, 512 * 1024));
+    remaining -= size;
+    if (digest(source) !== hash6) throw new Error("Stale graph revision. Repeat the first page.");
+    const evidence2 = excerpts(file4, source, target.label);
+    if (evidence2.matches.length) item.evidence = evidence2;
+  }
 }
 
 // packages/developer-engine/src/backend/context.ts
@@ -297632,6 +298161,7 @@ async function loadProjectImpact(start, index = new BackendImpactIndex(), option
   await cache.finish();
   return { root: fs.root, graph };
 }
+var taskBudgets = { small: 500, medium: 1500, large: 4e3 };
 function selectNode(graph, selector) {
   if (!selector || selector.length > 1024)
     throw new Error("Provide one resource, route, file or graph ID.");
@@ -297665,9 +298195,9 @@ function ownerOf(node3) {
 function ranked(graph, target, depth, order3) {
   const nodes = new Map(graph.nodes.map((n) => [n.id, n]));
   const adjacency = /* @__PURE__ */ new Map();
-  function append(from, next, relation2, reason) {
+  function append(from, next, relation3, reason) {
     const steps = adjacency.get(from) ?? [];
-    steps.push({ next, relation: relation2, reason });
+    steps.push({ next, relation: relation3, reason });
     adjacency.set(from, steps);
   }
   for (const e of graph.edges) {
@@ -297682,13 +298212,13 @@ function ranked(graph, target, depth, order3) {
     const current = queue[i];
     for (const step of adjacency.get(current.id) ?? []) {
       if (step.next === target.id) continue;
-      let relation2 = step.relation;
+      let relation3 = step.relation;
       const node3 = nodes.get(step.next);
-      if (current.path.length && current.relation !== relation2) {
+      if (current.path.length && current.relation !== relation3) {
         if (current.relation !== "caller" || node3.kind !== "shared") continue;
-        relation2 = "reuse";
+        relation3 = "reuse";
       }
-      const key = relation2 + ":" + node3.id;
+      const key = relation3 + ":" + node3.id;
       if (expanded.has(key)) continue;
       if (current.path.length >= depth) {
         if (!seen.has(node3.id)) deeper = true;
@@ -297696,8 +298226,8 @@ function ranked(graph, target, depth, order3) {
       }
       expanded.add(key);
       const path3 = [...current.path, node3.id];
-      if (relation2 !== "reuse") queue.push({ id: node3.id, path: path3, relation: relation2, reason: step.reason });
-      if (!seen.has(node3.id)) found.push({ node: node3, path: path3, relation: relation2, reason: step.reason });
+      if (relation3 !== "reuse") queue.push({ id: node3.id, path: path3, relation: relation3, reason: step.reason });
+      if (!seen.has(node3.id)) found.push({ node: node3, path: path3, relation: relation3, reason: step.reason });
       seen.add(node3.id);
     }
   }
@@ -297709,8 +298239,10 @@ function ranked(graph, target, depth, order3) {
 function sourceRef({ id: id3, kind: kind2, location: { file: file4, line, column } }) {
   return { id: id3, kind: kind2, file: file4, line, column };
 }
-function focusView(graph, selector, options = {}) {
-  const { tokens: tokens2 } = options;
+function prepareContext(graph, selector, options) {
+  const { tokens: tokens2, budget } = options;
+  if (budget !== void 0 && budget !== "auto" && !Object.hasOwn(taskBudgets, budget))
+    throw new Error("Use --budget small, medium, large or auto.");
   if (tokens2 !== void 0 && (!Number.isSafeInteger(tokens2) || tokens2 < 1 || tokens2 > 98304))
     throw new Error("Use --tokens 1\u201398304.");
   const { depth = 8, bytes = 16384, offset = 0, limit: limit4 = 40, revision: revision2 } = options;
@@ -297721,71 +298253,152 @@ function focusView(graph, selector, options = {}) {
   const target = selectNode(graph, selector);
   const { found, deeper } = ranked(graph, target, depth, options.rank ?? "relevance");
   if (offset > found.length) throw new Error("Offset exceeds the number of matches.");
-  const items = [];
-  function result() {
-    const next = offset + items.length;
-    const nextOffset = next < found.length ? next : null;
-    const common3 = {
-      version: 1,
-      revision: graph.revision,
-      ...options.backend && { backend: options.backend },
-      owner: ownerOf(target),
-      depth,
-      total: found.length,
-      offset,
-      nextOffset,
-      truncated: deeper || nextOffset !== null,
-      depthLimited: deeper,
-      tests: items.filter((item) => item.node.kind === "test").map((item) => item.node.id),
-      ...tokens2 !== void 0 && {
-        budget: { tokens: tokens2, bytesPerToken: 3, estimatedTokens: 0 }
-      }
-    };
-    if (options.compact)
-      return {
-        ...common3,
-        compact: true,
-        target: sourceRef(target),
-        items: items.map(({ node: node3, path: path3, relation: relation2, reason }) => ({
-          ...sourceRef(node3),
-          relation: relation2,
-          distance: path3.length,
-          ...reason.includes("(inferred)") && { inferred: true }
-        }))
-      };
+  const size = budget === "auto" ? found.length <= 5 ? "small" : found.length <= 20 ? "medium" : "large" : budget;
+  return {
+    revision: graph.revision,
+    depth,
+    bytes,
+    offset,
+    limit: limit4,
+    target,
+    total: found.length,
+    deeper,
+    candidates: found.slice(offset, offset + limit4),
+    tokens: tokens2 ?? (size && taskBudgets[size]),
+    size
+  };
+}
+function contextResult(state2, options, items) {
+  const { revision: revision2, depth, offset, total, deeper, target, tokens: tokens2, size } = state2;
+  const delta = options.delta === void 0 ? void 0 : { status: "fresh", receipt: "0".repeat(64) };
+  const next = offset + items.length;
+  const nextOffset = next < total ? next : null;
+  const common3 = {
+    version: 1,
+    revision: revision2,
+    ...delta && { delta },
+    ...options.backend && { backend: options.backend },
+    owner: ownerOf(target),
+    depth,
+    total,
+    offset,
+    nextOffset,
+    truncated: deeper || nextOffset !== null,
+    depthLimited: deeper,
+    tests: items.filter((item) => item.node.kind === "test").map((item) => item.node.id),
+    ...tokens2 !== void 0 && {
+      budget: { tokens: tokens2, ...size && { size }, bytesPerToken: 3, estimatedTokens: 0 }
+    }
+  };
+  if (options.compact || options.compactV2)
     return {
       ...common3,
-      target,
-      followUp: nextOffset !== null ? "Repeat with --offset " + nextOffset + " --revision " + graph.revision : deeper ? "Select an item ID as the next context target." : null,
-      items: items.map((hit) => ({ ...hit, owner: ownerOf(hit.node) })),
-      documentation: "https://srijika.com/docs/context/"
+      compact: true,
+      target: sourceRef(target),
+      items: items.map(({ node: node3, path: path3, relation: relation3, reason, evidence: evidence2 }) => ({
+        ...sourceRef(node3),
+        relation: relation3,
+        distance: path3.length,
+        ...evidence2 && { evidence: evidence2 },
+        ...reason.includes("(inferred)") && { inferred: true }
+      }))
     };
-  }
-  function fits(page3) {
-    let size = Buffer.byteLength(JSON.stringify(page3));
-    if (page3.budget) {
-      const budget = page3.budget;
-      while (budget.estimatedTokens !== Math.ceil(size / budget.bytesPerToken)) {
-        budget.estimatedTokens = Math.ceil(size / budget.bytesPerToken);
-        size = Buffer.byteLength(JSON.stringify(page3));
-      }
-      if (budget.estimatedTokens > budget.tokens) return false;
+  return {
+    ...common3,
+    target,
+    followUp: nextOffset !== null ? "Repeat with --offset " + nextOffset + " --revision " + revision2 : deeper ? "Select an item ID as the next context target." : null,
+    items: items.map((hit) => ({ ...hit, owner: ownerOf(hit.node) })),
+    documentation: "https://srijika.com/docs/context/"
+  };
+}
+function fits(page2, bytes) {
+  let size = Buffer.byteLength(JSON.stringify(page2));
+  if (page2.budget) {
+    const budget = page2.budget;
+    while (budget.estimatedTokens !== Math.ceil(size / budget.bytesPerToken)) {
+      budget.estimatedTokens = Math.ceil(size / budget.bytesPerToken);
+      size = Buffer.byteLength(JSON.stringify(page2));
     }
-    return size <= bytes;
+    if (budget.estimatedTokens > budget.tokens) return false;
   }
-  for (const hit of found.slice(offset, offset + limit4)) {
+  return size <= bytes;
+}
+function renderContext(state2, options, encode5) {
+  const items = [];
+  const result = () => encode5(contextResult(state2, options, items));
+  for (const hit of state2.candidates) {
     items.push(hit);
-    if (!fits(result())) {
+    if (!fits(result(), state2.bytes)) {
       items.pop();
       break;
     }
   }
   const page2 = result();
-  if (page2.nextOffset !== null && !items.length || !fits(page2))
+  if (page2.nextOffset !== null && !items.length || !fits(page2, state2.bytes))
     throw new Error(
-      tokens2 === void 0 ? "Increase --bytes to fit the next item or select a closer node." : "Increase --tokens or --bytes to fit the next context result."
+      state2.tokens === void 0 ? "Increase --bytes to fit the next item or select a closer node." : "Increase --tokens or --bytes to fit the next context result."
     );
   return page2;
+}
+function changedRows(page2, delta) {
+  return {
+    ...page2,
+    delta,
+    items: page2.items.filter((_, i) => delta.order?.[i] === null)
+  };
+}
+async function readContextPage(root2, graph, selector, options = {}) {
+  const state2 = prepareContext(graph, selector, options);
+  const render = () => renderContext(
+    state2,
+    options,
+    (result) => options.compactV2 && "compact" in result ? encodeCompactContext(result) : result
+  );
+  let page2 = render();
+  if (options.evidence) {
+    await fieldEvidence(root2, state2.target, state2.candidates.slice(0, page2.items.length));
+    page2 = render();
+  }
+  if (options.delta === void 0) return page2;
+  const request2 = [
+    selector,
+    state2.target.id,
+    options.backend,
+    options.rank ?? "relevance",
+    state2.depth,
+    state2.limit,
+    state2.offset,
+    state2.bytes,
+    options.tokens,
+    options.budget,
+    !!options.evidence,
+    "compact" in page2 ? page2.version : 0
+  ];
+  const metadata2 = [
+    page2.target,
+    sourceProperties(state2.target)?.hash,
+    page2.owner,
+    page2.total,
+    page2.depthLimited,
+    page2.nextOffset,
+    page2.tests
+  ];
+  const rows = page2.items.map((row, i) => {
+    const { node: node3 } = state2.candidates[i];
+    return { id: node3.id, value: [row, sourceProperties(node3)?.hash] };
+  });
+  const delta = await compareContext(root2, options.delta, request2, graph.revision, metadata2, rows);
+  if (delta.status !== "fresh") {
+    const changes = changedRows(page2, delta);
+    if (fits(changes, state2.bytes)) return changes;
+  }
+  page2.delta = { status: "fresh", receipt: delta.receipt };
+  fits(page2, state2.bytes);
+  return page2;
+}
+function taskMatches(graph, selector) {
+  const target = selectNode(graph, selector);
+  return { target, ...ranked(graph, target, 8, "relevance") };
 }
 
 // packages/developer-engine/src/backend/workflow.ts
@@ -297793,6 +298406,50 @@ init_project_filesystem();
 
 // packages/developer-engine/src/backend/modules/features.ts
 init_project_filesystem();
+
+// packages/developer-engine/src/backend/modules/recipes.ts
+var featureRecipes = {
+  account: {
+    title: "Account and roles",
+    description: "Owner setup, sign-in, account management and permission grants.",
+    modules: ["auth", "roles"],
+    setup: ["Initialize the first owner and configure session handling for your host."]
+  },
+  "settings-crud": {
+    title: "Settings editor",
+    description: "Read, create, update and reset entries in the fixed branding settings schema.",
+    modules: ["settings"],
+    setup: ["Initialize the first owner. A TypeScript workspace can include an appearance page."]
+  },
+  "inventory-catalog": {
+    title: "Inventory and stock catalog",
+    description: "Register stock items, units and locations, then read balances and track movements.",
+    modules: ["inventory"],
+    setup: ["Initialize the first owner and assign inventory permissions by location."]
+  },
+  "billing-ledger": {
+    title: "Billing ledger",
+    description: "Record unique sales tickets and review the local billing ledger.",
+    modules: ["billing"],
+    setup: [
+      "Initialize the first owner. Payment processing and tax calculation need application code."
+    ]
+  },
+  restaurant: {
+    title: "Restaurant operations",
+    description: "Stock operations, notifications, billing and payroll records.",
+    modules: ["inventory", "notifications", "billing", "payroll"],
+    setup: [
+      "Initialize the first owner and assign inventory and notification permissions.",
+      "Configure an external notification provider if external delivery is required."
+    ]
+  }
+};
+
+// packages/developer-engine/src/backend/modules/features.ts
+var featureSets = {
+  restaurant: featureRecipes.restaurant.modules
+};
 
 // packages/developer-engine/src/backend/project-summary.ts
 init_esm();
@@ -297807,6 +298464,79 @@ var history = Type.Object({
   after: fingerprints
 });
 
+// packages/developer-engine/src/backend/affected-tests.ts
+function relative13(path3) {
+  if (!path3 || path3.length > 1024 || path3.startsWith("-") || /[\\:\p{Cc}]/u.test(path3) || path3.split("/").some((part) => !part || part === "." || part === ".."))
+    throw new Error("Use a graph ID or a project-relative path with forward slashes.");
+  return path3;
+}
+function connectionWarning(node3) {
+  const { file: file4, line, column } = node3.location;
+  const next = node3.kind === "route" ? "Review the route path and its handler." : node3.label === "Unresolved request" || node3.label === "Ambiguous route" ? "Review the request URL, method and matching route." : /import/i.test(node3.label) ? "Review the import and its path mapping." : "Review this dependency.";
+  return `Unresolved connection in ${file4}:${line}:${column} (${node3.label}). ` + next + ` Inspect graph node ${node3.id} and verify the full suite while the connection is uncertain.`;
+}
+function planAffectedTests(graph, selectors, all = false) {
+  if (all ? selectors.length > 0 : !selectors.length || selectors.length > 64)
+    throw new Error("Provide 1\u201364 changed paths or graph IDs, or use --all alone.");
+  const nodes = new Map(graph.nodes.map((node3) => [node3.id, node3]));
+  const callers = /* @__PURE__ */ new Map();
+  for (const edge2 of graph.edges) {
+    const edges = callers.get(edge2.to) ?? [];
+    edges.push(edge2);
+    callers.set(edge2.to, edges);
+  }
+  const selected = /* @__PURE__ */ new Map();
+  const warnings = /* @__PURE__ */ new Set();
+  const choose = (node3, reason) => {
+    const file4 = relative13(node3.location.file);
+    const existing = selected.get(file4) ?? [];
+    if (!existing.some((item) => item.selector === reason.selector)) existing.push(reason);
+    selected.set(file4, existing);
+  };
+  for (const selector of [...new Set(selectors)].sort(compareText)) {
+    if (!selector || selector.length > 1024 || new RegExp("\\p{Cc}", "u").test(selector))
+      throw new Error("Invalid test selector.");
+    const exact = nodes.get(selector);
+    const file4 = exact?.location.file ?? relative13(selector.replace(/^file:/, "").replace(/^\.\//, ""));
+    const roots = exact && !exact.id.startsWith("file/") ? [exact] : graph.nodes.filter((node3) => node3.location.file === file4);
+    if (!roots.length) {
+      warnings.add("Unknown or deleted change: " + selector);
+      continue;
+    }
+    const queue = roots.map((node3) => ({ node: node3, via: node3.id, reason: "Changed directly" }));
+    const seen = new Set(roots.map((node3) => node3.id));
+    let covered = false;
+    for (let i = 0; i < queue.length; i++) {
+      const { node: node3, via, reason } = queue[i];
+      if (node3.kind === "test") {
+        choose(node3, { selector, via, reason });
+        covered = true;
+      }
+      for (const edge2 of callers.get(node3.id) ?? []) {
+        if (seen.has(edge2.from)) continue;
+        const caller = nodes.get(edge2.from);
+        if (!caller) throw new Error("Unknown caller in test graph.");
+        seen.add(edge2.from);
+        queue.push({ node: caller, via: node3.id, reason: edge2.reason });
+      }
+    }
+    if (!covered) warnings.add("No affected tests found for " + selector);
+  }
+  for (const node3 of graph.nodes) {
+    if (node3.kind === "uncertain" || node3.kind === "route" && node3.label === "Dynamic route")
+      warnings.add(connectionWarning(node3));
+    if (all && node3.kind === "test")
+      choose(node3, { selector: "--all", via: node3.id, reason: "All indexed tests requested" });
+  }
+  if (!selected.size) warnings.add("No tests selected.");
+  return {
+    revision: graph.revision,
+    mode: !selected.size || !all && warnings.size ? "fallback" : all ? "all" : "selected",
+    warnings: [...warnings].sort(compareText),
+    tests: [...selected].sort(([a], [b]) => compareText(a, b)).map(([file4, reasons3]) => ({ file: file4, reasons: reasons3 }))
+  };
+}
+
 // packages/developer-engine/src/backend/postgres-discovery.ts
 init_project_filesystem();
 
@@ -297816,7 +298546,7 @@ init_project_filesystem();
 // packages/developer-engine/src/backend/python-type-diagnostics.ts
 init_esm();
 var count = Type.Integer({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER });
-var position = Type.Object({ line: count, character: count });
+var position2 = Type.Object({ line: count, character: count });
 var issue2 = Type.Object({
   file: Type.String({ minLength: 1 }),
   message: Type.String({ minLength: 1 }),
@@ -297825,7 +298555,7 @@ var issue2 = Type.Object({
     Type.Literal("warning"),
     Type.Literal("information")
   ]),
-  range: Type.Object({ start: position, end: position }),
+  range: Type.Object({ start: position2, end: position2 }),
   rule: Type.Optional(Type.String())
 });
 var schema5 = Type.Object({
@@ -297833,7 +298563,215 @@ var schema5 = Type.Object({
   summary: Type.Object({ filesAnalyzed: count, errorCount: count })
 });
 
-// packages/mcp-server/src/backend-scope.ts
+// packages/developer-engine/src/workspace-discovery.ts
+import { basename as basename3, posix as posix25 } from "node:path";
+init_project_filesystem();
+var manifest3 = "srijika.workspace.json";
+var workspaceMarkers = [
+  ["workspace", manifest3],
+  ["browser", "srijika.browser.json"],
+  ["react", "srijika.config.json"],
+  ["api", "srijika.database.json"],
+  ["api", "srijika.backend.json"],
+  ["api", "srijika.bindings.json"],
+  ["api", "srijika.rust.json"],
+  ["api", "srijika.go.json"],
+  ["api", "srijika.python.json"]
+];
+async function openRoot(start) {
+  try {
+    return await SrijikaProjectFileSystem.open(start);
+  } catch (error2) {
+    if (error2 instanceof Error && "code" in error2 && error2.code === "ENOENT")
+      throw new Error("Project directory does not exist. Check --project or the workspace path.", {
+        cause: error2
+      });
+    throw error2;
+  }
+}
+function checkPath(path3) {
+  if (path3.length > 512 || /[\p{Cc}\\:]/u.test(path3))
+    throw new Error("Workspace discovery requires portable project-relative paths.");
+}
+async function declaredApps(fs) {
+  const { source } = await fs.readText(manifest3, 256 * 1024);
+  let data;
+  try {
+    data = JSON.parse(source);
+  } catch (error2) {
+    throw new Error("Invalid JSON in " + manifest3 + ".", { cause: error2 });
+  }
+  if (data && typeof data === "object" && "version" in data && data.version === 2) {
+    const workspace = data;
+    validateServiceWorkspace(workspace);
+    const apps = workspace.apps.map(({ id: id3, root: root2, kind: kind2 }) => ({ id: id3, root: root2, kind: kind2 }));
+    for (const app2 of apps) await fs.inspectRegularFile(app2.root + "/package.json");
+    return { source: "service", apps };
+  }
+  const { projects } = parseSrijikaWorkspaceManifest(source);
+  for (const { root: root2 } of projects) {
+    checkPath(root2);
+    await fs.inspectRegularFile(root2 + "/srijika.config.json");
+    await fs.inspectRegularFile(root2 + "/package.json");
+  }
+  return {
+    source: "workspace",
+    apps: projects.map(({ id: id3, root: root2, framework }) => ({ id: id3, root: root2, kind: framework }))
+  };
+}
+function markerKind(files3) {
+  const kinds = new Set(
+    workspaceMarkers.filter(([, file4]) => files3.has(file4)).map(([kind2]) => kind2)
+  );
+  if (kinds.has("workspace")) kinds.delete("api");
+  if (kinds.size > 1)
+    throw new Error("Ambiguous project markers. Select a project root with one application kind.");
+  return [...kinds][0];
+}
+async function workspaceMarkerKind(fs, path3 = "") {
+  const files3 = /* @__PURE__ */ new Set();
+  for (const [, file4] of workspaceMarkers)
+    if (await fs.isRegularFile(posix25.join(path3, file4))) files3.add(file4);
+  return markerKind(files3);
+}
+async function discover2(fs) {
+  const direct = await workspaceMarkerKind(fs);
+  if (direct === "workspace") return declaredApps(fs);
+  if (direct)
+    return { source: "project", apps: [{ id: basename3(fs.root), root: ".", kind: direct }] };
+  const apps = [];
+  const ignored2 = SRIJIKA_IGNORED_PROJECT_DIRECTORIES;
+  let directories = 0;
+  let remaining = 65536;
+  async function visit(path3, depth) {
+    if (depth > 12 || ++directories > 8192)
+      throw new Error(
+        "Workspace discovery exceeds 12 levels or 8192 directories. Select a narrower root."
+      );
+    const entries = await fs.readDirectory(path3, {
+      maximumEntries: remaining,
+      entryLimitLabel: 65536,
+      ignoredSymlinkNames: ignored2
+    });
+    remaining -= entries.length;
+    if (path3) {
+      const kind2 = markerKind(new Set(entries.filter((e) => e.isFile()).map((e) => e.name)));
+      if (kind2) {
+        checkPath(path3);
+        if (apps.length === 128) throw new Error("Workspace discovery exceeds 128 applications.");
+        apps.push({ id: posix25.basename(path3), root: path3, kind: kind2 });
+        return;
+      }
+    }
+    for (const entry4 of entries) {
+      if (!entry4.isDirectory() || ignored2.has(entry4.name)) continue;
+      const child = posix25.join(path3, entry4.name);
+      checkPath(child);
+      await visit(child, depth + 1);
+    }
+  }
+  await visit("", 0);
+  apps.sort((a, b) => a.root.localeCompare(b.root));
+  return { source: "scan", apps };
+}
+async function discoverWorkspaceApps(start) {
+  return discover2(await openRoot(start));
+}
+
+// packages/developer-engine/src/workspace-incremental.ts
+var import_typescript32 = __toESM(require_typescript(), 1);
+init_project_filesystem();
+
+// packages/developer-engine/src/backend/task-brief.ts
+function reference(node3) {
+  const { file: file4, line, column } = node3.location;
+  return { id: node3.id, kind: node3.kind, file: file4, line, column };
+}
+function interleave(groups3) {
+  const entries = [];
+  for (let i = 0; groups3.some((group) => group.length > i); i++) {
+    for (const group of groups3) if (i < group.length) entries.push(group[i]);
+  }
+  return entries;
+}
+function taskBrief(graph, selector, options = {}) {
+  const { tokens: tokens2 = 1500, offset = 0 } = options;
+  if (!Number.isSafeInteger(tokens2) || tokens2 < 256 || tokens2 > 16384)
+    throw new Error("Use a task budget between 256 and 16384 tokens.");
+  if (!Number.isSafeInteger(offset) || offset < 0 || offset > 0 && !options.revision)
+    throw new Error("Use a nonnegative offset and supply the first revision for later pages.");
+  const { target, found, deeper } = taskMatches(graph, selector);
+  const decisions = (options.decisions ?? []).filter((d) => d.selector === target.id);
+  const revision2 = digest(JSON.stringify([graph.revision, target.id, decisions]));
+  if (options.revision !== void 0 && options.revision !== revision2)
+    throw new Error("Task changed. Repeat the first page.");
+  const plan2 = planAffectedTests(graph, [target.id]);
+  if (options.filtered) {
+    plan2.mode = "fallback";
+    plan2.warnings.unshift("Connections were excluded for privacy. Run the full suite.");
+  }
+  const contracts = [], clients = [], related = [];
+  for (const { node: node3, relation: relation3, path: path3, reason } of found) {
+    if (node3.kind === "test") continue;
+    const group = ["operation", "contract", "route", "policy", "grant", "gateway"].includes(
+      node3.kind
+    ) ? contracts : ["client", "request", "screen", "hook"].includes(node3.kind) ? clients : related;
+    group.push({
+      ...reference(node3),
+      owner: ownerOf(node3),
+      relation: relation3,
+      distance: path3.length,
+      ...reason.includes("(inferred)") && { inferred: true }
+    });
+  }
+  const entries = interleave([
+    plan2.warnings.map((message) => ({ kind: "warning", message })),
+    decisions.map(({ id: id3, note, revision: at }) => ({
+      kind: "decision",
+      id: id3,
+      note,
+      stale: at !== graph.revision
+    })),
+    contracts,
+    clients,
+    plan2.tests.map(({ file: file4 }) => ({ kind: "test", file: file4 })),
+    related
+  ]);
+  if (offset > entries.length) throw new Error("Offset exceeds task results.");
+  const items = [];
+  const result = {
+    version: 1,
+    revision: revision2,
+    target: reference(target),
+    owner: ownerOf(target),
+    verification: plan2.mode === "fallback" ? "full-suite" : "selected",
+    warnings: plan2.warnings.length,
+    tests: plan2.tests.length,
+    depthLimited: deeper,
+    total: entries.length,
+    offset,
+    nextOffset: null,
+    items
+  };
+  const fits2 = () => Buffer.byteLength(JSON.stringify(result)) <= tokens2 * 3;
+  if (!fits2()) throw new Error("Increase the task budget to include the target.");
+  for (const entry4 of entries.slice(offset, offset + 100)) {
+    const next = offset + items.length + 1;
+    const previous = result.nextOffset;
+    result.nextOffset = next < entries.length ? next : null;
+    items.push(entry4);
+    if (!fits2()) {
+      if (items.length === 1) throw new Error("Increase the task budget to include the next item.");
+      items.pop();
+      result.nextOffset = previous;
+      break;
+    }
+  }
+  return result;
+}
+
+// packages/developer-engine/src/backend/selection.ts
+init_project_filesystem();
 var ScopeError = class extends Error {
 };
 function scopeFailure(error2) {
@@ -297915,8 +298853,7 @@ async function backendScope(root2, requested) {
       return;
     throw new ScopeError("Cannot verify the service workspace boundary.");
   });
-  if (parent2 && parent2 !== fs.root)
-    throw new ScopeError("Select the service workspace root for this MCP server.");
+  if (parent2 && parent2 !== fs.root) throw new ScopeError("Select the service workspace root.");
   const workspace = await fs.isRegularFile("srijika.workspace.json");
   const entry4 = workspace ? await serviceWorkspaceAt(fs.root).catch(() => {
     throw new ScopeError("Check the service workspace and its API.");
@@ -297931,27 +298868,9 @@ async function backendScope(root2, requested) {
     throw new ScopeError("Target does not match the selected project.");
   return { target, mode, apiRoot, prefix: api ? api.root + "/" : "", standalone: !workspace };
 }
-
-// packages/mcp-server/src/backend-inspection.ts
 var sensitive = /(?:^|\/)(?:\.env(?:\.[^/]*)?|\.git|\.ssh|\.npmrc|\.netrc|credentials(?:\.[^/]*)?|[^/]+\.(?:key|pem|pfx))(?:$|\/)|(?:bearer|basic)\s+\S+|(?:password|token|secret|api[_-]?key|authorization)\s*[:=]\s*\S+|[a-z]+:\/\/|[\r\n\0]/iu;
 function validSelection(value) {
   return !!value && !sensitive.test(value) && !/(?:^|[\\/])\.\.(?:[\\/]|$)|[\\]|^[a-z]:/iu.test(value);
-}
-var InspectionError = class extends Error {
-};
-function inspectionFailure(error2) {
-  if (error2 instanceof Error && error2.message.startsWith("Increase --tokens"))
-    return "Increase tokens or bytes to fit the next result.";
-  if (error2 instanceof InspectionError) return error2.message;
-  if (error2 instanceof Error && /^(?:Stale graph revision\.|Increase --bytes to fit|Offset exceeds the number|Ambiguous target\.|Unknown context target\.|Unknown graph node:)/u.test(
-    error2.message
-  )) {
-    if (error2.message.startsWith("Stale")) return "Stale graph revision. Repeat the first page.";
-    if (error2.message.startsWith("Increase")) return "Increase bytes to fit the next result.";
-    if (error2.message.startsWith("Offset")) return "Offset exceeds the number of results.";
-    return "Choose a valid, unambiguous graph ID or project-relative source.";
-  }
-  return scopeFailure(error2) ?? "Cannot inspect this backend. Check the selected root, source files and bindings.";
 }
 function visibleGraph(graph, prefix) {
   const nodes = graph.nodes.filter(
@@ -297975,11 +298894,30 @@ async function inspectGraph(root2, target) {
   const architecture = scope.mode === "architecture-only";
   const snapshot2 = architecture ? await architectureImpact(scope.apiRoot, scope.target) : await loadBackendImpact(root2, void 0, scope.target, { standalone: scope.standalone });
   if (!architecture && (!("apiRoot" in snapshot2) || snapshot2.apiRoot !== scope.apiRoot))
-    throw new InspectionError("The backend selection changed. Reconnect to the project.");
+    throw new ScopeError("The backend selection changed. Reconnect to the project.");
   const graph = visibleGraph(snapshot2.graph, architecture ? scope.prefix : "");
   const backend = { target: scope.target, mode: scope.mode, readOnly: architecture };
   const details2 = target !== void 0 || scope.target !== "typescript" || scope.mode !== "managed";
-  return { scope, graph, backend, details: details2 };
+  const filtered = graph.nodes.length !== snapshot2.graph.nodes.length || graph.edges.length !== snapshot2.graph.edges.length;
+  return { scope, graph, backend, details: details2, filtered };
+}
+
+// packages/mcp-server/src/backend-inspection.ts
+var InspectionError = class extends Error {
+};
+function inspectionFailure(error2) {
+  if (error2 instanceof Error && error2.message.startsWith("Increase --tokens"))
+    return "Increase tokens or bytes to fit the next result.";
+  if (error2 instanceof InspectionError) return error2.message;
+  if (error2 instanceof Error && /^(?:Stale graph revision\.|Increase --bytes to fit|Offset exceeds the number|Ambiguous target\.|Unknown context target\.|Unknown graph node:)/u.test(
+    error2.message
+  )) {
+    if (error2.message.startsWith("Stale")) return "Stale graph revision. Repeat the first page.";
+    if (error2.message.startsWith("Increase")) return "Increase bytes to fit the next result.";
+    if (error2.message.startsWith("Offset")) return "Offset exceeds the number of results.";
+    return "Choose a valid, unambiguous graph ID or project-relative source.";
+  }
+  return scopeFailure(error2) ?? "Cannot inspect this backend. Check the selected root, source files and bindings.";
 }
 async function operationOwner(root2, scope, graph, id3) {
   const node3 = graph.nodes.find((n) => n.id === id3);
@@ -298055,14 +298993,14 @@ async function inspectPage(root2, request2) {
 
 // packages/mcp-server/src/context-schemas.ts
 var text2 = string2();
-var hash4 = string2().regex(/^[0-9a-f]{64}$/);
+var hash5 = string2().regex(/^[0-9a-f]{64}$/);
 var count2 = number2().int().nonnegative();
 var page = {
   version: literal(1).default(1),
   offset: count2.default(0),
   limit: number2().int().min(1).max(100).default(40)
 };
-var revision = hash4.optional();
+var revision = hash5.optional();
 var app = literal("api").optional();
 var backendTargetInput = _enum(["typescript", "go", "rust", "python"]);
 var backendMode = _enum(["managed", "hybrid", "architecture-only"]);
@@ -298074,6 +299012,10 @@ var contextInput = strictObject({
   target: backendTargetInput.optional(),
   revision,
   compact: boolean2().default(false),
+  compactV2: boolean2().default(false),
+  evidence: boolean2().default(false),
+  budget: _enum(["small", "medium", "large", "auto"]).optional(),
+  delta: union([literal("new"), hash5]).optional(),
   tokens: number2().int().min(1).max(98304).optional(),
   rank: _enum(["relevance", "distance"]).default("relevance"),
   selector: string2().min(1).max(1024),
@@ -298095,7 +299037,7 @@ var previewInput = strictObject({
   kind,
   module: _enum(moduleNames).optional(),
   ui: string2().regex(/^[a-z][a-z0-9-]{0,63}$/).optional(),
-  expectedPlanId: hash4.optional()
+  expectedPlanId: hash5.optional()
 });
 var fields = {
   version: literal(1),
@@ -298115,14 +299057,41 @@ var node2 = object({
   resource: text2.optional()
 });
 var sourceRef2 = { id: text2, kind: text2, ...location2 };
+var relation2 = _enum(["caller", "uses", "reuse"]);
+var evidence = object({
+  confidence: literal("inferred"),
+  matches: array(
+    object({
+      line: count2,
+      column: count2,
+      excerpt: array(object({ line: count2, column: count2, text: text2.max(160) })).max(3)
+    })
+  ).max(3),
+  truncated: boolean2()
+});
+var refRow = [text2.nullable(), text2, text2, count2, count2];
+var compactRow = [...refRow, relation2, count2, union([literal(0), literal(1)])];
 var contextFields = {
   version: fields.version,
   total: count2,
   offset: count2,
   nextOffset: fields.nextOffset,
   truncated: fields.truncated,
-  budget: object({ tokens: count2, estimatedTokens: count2, bytesPerToken: literal(3) }).optional(),
-  revision: hash4,
+  budget: object({
+    tokens: count2,
+    size: _enum(["small", "medium", "large"]).optional(),
+    estimatedTokens: count2,
+    bytesPerToken: literal(3)
+  }).optional(),
+  revision: hash5,
+  delta: object({
+    status: _enum(["fresh", "unchanged", "changed"]),
+    receipt: hash5.nullable(),
+    added: array(count2).optional(),
+    edited: array(count2).optional(),
+    removed: array(count2).optional(),
+    order: array(count2.nullable()).optional()
+  }).optional(),
   backend: object({ target: backendTargetInput, mode: backendMode, readOnly: boolean2() }).optional(),
   owner: text2,
   depth: count2,
@@ -298133,12 +299102,20 @@ var contextOutput = {
   result: union([
     object({
       ...contextFields,
+      version: literal(2),
+      compact: literal(true),
+      target: tuple(refRow),
+      items: array(union([tuple(compactRow), tuple([...compactRow, evidence])]))
+    }),
+    object({
+      ...contextFields,
       compact: literal(true),
       target: object(sourceRef2),
       items: array(
         object({
           ...sourceRef2,
-          relation: _enum(["caller", "uses", "reuse"]),
+          relation: relation2,
+          evidence: evidence.optional(),
           distance: count2,
           inferred: literal(true).optional()
         })
@@ -298154,7 +299131,8 @@ var contextOutput = {
           node: node2,
           owner: text2,
           path: array(text2),
-          relation: _enum(["caller", "uses", "reuse"]),
+          relation: relation2,
+          evidence: evidence.optional(),
           reason: text2
         })
       )
@@ -298165,14 +299143,14 @@ var checkOutput = {
   result: object({
     ...fields,
     ...selection2,
-    revision: hash4,
+    revision: hash5,
     profile: profile2,
     blocked: boolean2(),
     kind: _enum(["react", "browser", "api", "workspace"]),
     items: array(
       object({
         ...location2,
-        id: hash4.optional(),
+        id: hash5.optional(),
         start: count2.optional(),
         end: count2.optional(),
         code: text2,
@@ -298187,7 +299165,7 @@ var previewOutput = {
   result: object({
     ...fields,
     ...selection2,
-    planId: hash4,
+    planId: hash5,
     app: text2,
     kind,
     driver: text2,
@@ -298346,13 +299324,63 @@ function registerBackendTools(server3, root2) {
   return true;
 }
 
-// packages/mcp-server/src/context-tools.ts
+// packages/mcp-server/src/workspace-discovery.ts
 import { existsSync as existsSync2 } from "node:fs";
-import { resolve as resolve17, join as join10 } from "node:path";
+import { join as join10, resolve as resolve17 } from "node:path";
+function registerWorkspaceDiscovery(server3, root2) {
+  const project2 = resolve17(root2);
+  const marker = workspaceMarkers.find(([, file4]) => existsSync2(join10(project2, file4)));
+  if (marker && marker[0] !== "workspace") return;
+  server3.registerTool(
+    "srijika_workspace_discover",
+    {
+      title: "Find project roots",
+      description: "List marked apps below the connected root. Reconnect with --project to inspect one.",
+      inputSchema: strictObject({}),
+      outputSchema: object({
+        source: _enum(["scan", "workspace", "service"]),
+        apps: array(object({ id: string2(), root: string2(), kind: string2() })),
+        guidance: string2()
+      }),
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false
+      }
+    },
+    async () => {
+      try {
+        const { source, apps } = await discoverWorkspaceApps(project2);
+        if (source === "project" || apps.some(({ id: id3, root: root3 }) => !validSelection(id3) || !validSelection(root3)) || Buffer.byteLength(JSON.stringify(apps)) > 92 * 1024)
+          throw new Error("Reconnect to the project root.");
+        const guidance = source === "service" ? "Use the service workspace root and workspace-relative file selectors." : apps.length ? "Choose one app. Reconnect with --project set to its root relative to this directory." : "No marked Srijika apps found. Check --project and reconnect to a marked project root.";
+        return {
+          content: [{ type: "text", text: guidance }],
+          structuredContent: { source, apps, guidance }
+        };
+      } catch {
+        return {
+          isError: true,
+          content: [
+            {
+              type: "text",
+              text: "Cannot discover apps safely. Check the directory and workspace manifest or reconnect with --project set to a marked app root."
+            }
+          ]
+        };
+      }
+    }
+  );
+}
+
+// packages/mcp-server/src/context-tools.ts
+import { existsSync as existsSync3 } from "node:fs";
+import { resolve as resolve18, join as join11 } from "node:path";
 
 // packages/mcp-server/src/project-checks.ts
 import { createHash as createHash13 } from "node:crypto";
-import { relative as relative13 } from "node:path";
+import { relative as relative14 } from "node:path";
 var documentation = "https://srijika.com/docs/context/";
 async function selectBackend({ fs, kind: kind2 }, request2) {
   if (kind2 !== "api" && kind2 !== "workspace")
@@ -298386,7 +299414,7 @@ var reasons2 = {
   "backend/relation": "Reference a compatible primary or unique field.",
   "backend/syntax": "Correct the syntax at this location."
 };
-function checkPath(path3) {
+function checkPath2(path3) {
   if (path3.length > 1024 || !validSelection(path3) || /[\p{Cc}:]/u.test(path3) || path3.split("/").some(
     (segment) => !segment || segment.startsWith(".") || /^(?:node_modules|target|dist|coverage|vendor|secrets?)$/iu.test(segment)
   ))
@@ -298397,7 +299425,7 @@ async function backendChecks(fs, backend, selected) {
   if (selected) {
     if (!selected.startsWith(prefix)) throw new Error("Choose a file inside the API app.");
     const path3 = selected.slice(prefix.length);
-    checkPath(path3);
+    checkPath2(path3);
     if (!/\.(?:[cm]?[jt]s|[jt]sx|rs|go|py)$|(?:^|\/)(?:Cargo\.toml|go\.(?:mod|work)|srijika\.(?:bindings|gateways|rules|rust|go|python)\.json)$/u.test(
       path3
     ))
@@ -298419,7 +299447,7 @@ async function backendChecks(fs, backend, selected) {
   for (const d of diagnostics) {
     const file4 = prefix + d.file;
     if (selected && file4 !== selected) continue;
-    checkPath(file4);
+    checkPath2(file4);
     const { line, column, code, start } = d;
     let end = d.end;
     if (code === "backend/line-limit") {
@@ -298497,7 +299525,7 @@ async function scopedChecks(scope, request2) {
       for (const d of report?.diagnostics ?? []) {
         results.push({
           group,
-          file: relative13(fs.root, fs.resolve(d.fileName)).replaceAll("\\", "/"),
+          file: relative14(fs.root, fs.resolve(d.fileName)).replaceAll("\\", "/"),
           line: d.span.line,
           column: d.span.column,
           code: d.code,
@@ -298592,18 +299620,43 @@ async function preview2(scope, request2) {
   };
 }
 
+// packages/mcp-server/src/task-tool.ts
+function registerTaskTool(server3, backend, run) {
+  server3.registerTool(
+    "srijika_task",
+    {
+      description: "Find the owner, contracts, callers, test scope and warnings. Continue with nextOffset and revision.",
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false
+      },
+      inputSchema: strictObject({
+        selector: string2().min(1).max(1024),
+        target: backendTargetInput.optional(),
+        tokens: number2().int().min(256).max(16384).default(1500),
+        offset: number2().int().nonnegative().default(0),
+        revision: string2().regex(/^[0-9a-f]{64}$/).optional()
+      })
+    },
+    ({ selector, target, tokens: tokens2, offset, revision: revision2 }) => run(async ({ fs }) => {
+      const options = { tokens: tokens2, offset, ...revision2 && { revision: revision2 } };
+      if (!backend) {
+        if (target) throw new Error("Choose a backend project to use a target.");
+        return taskBrief((await loadProjectImpact(fs.root)).graph, selector, options);
+      }
+      if (!validSelection(selector))
+        throw new Error("Select a graph ID, a project path or a route.");
+      const result = await inspectGraph(fs.root, target).catch((error2) => {
+        throw new Error(inspectionFailure(error2), { cause: error2 });
+      });
+      return taskBrief(result.graph, selector, { ...options, filtered: result.filtered });
+    })
+  );
+}
+
 // packages/mcp-server/src/context-tools.ts
-var markers = [
-  ["browser", "srijika.browser.json"],
-  ["react", "srijika.config.json"],
-  ["workspace", "srijika.workspace.json"],
-  ["api", "srijika.database.json"],
-  ["api", "srijika.backend.json"],
-  ["api", "srijika.bindings.json"],
-  ["api", "srijika.rust.json"],
-  ["api", "srijika.go.json"],
-  ["api", "srijika.python.json"]
-];
 var annotations = {
   readOnlyHint: true,
   destructiveHint: false,
@@ -298611,15 +299664,15 @@ var annotations = {
   openWorldHint: false
 };
 function registerContextTools(server3, root2) {
-  const project2 = resolve17(root2);
-  const marker = markers.find(([, file5]) => existsSync2(join10(project2, file5)));
+  const project2 = resolve18(root2);
+  const marker = workspaceMarkers.find(([, file5]) => existsSync3(join11(project2, file5)));
   if (!marker) return;
   const [kind2, file4] = marker;
   const backend = kind2 === "workspace" || kind2 === "api";
   async function run(work) {
     try {
       const fs = await SrijikaProjectFileSystem.open(project2);
-      if (!await fs.isRegularFile(file4))
+      if (!await fs.isRegularFile(file4) || await workspaceMarkerKind(fs) !== kind2)
         throw new Error("Project marker changed. Reconnect to the project root.");
       if (backend) {
         const parent2 = await findSrijikaWorkspaceRoot(fs.root).catch((e) => {
@@ -298645,18 +299698,38 @@ function registerContextTools(server3, root2) {
       return { isError: true, content: [{ type: "text", text: text3 }] };
     }
   }
+  registerTaskTool(server3, backend, run);
   server3.registerTool(
     "srijika_context",
     {
       title: "Trace a change",
-      description: "Rank dependencies, affected callers and tests for a graph ID, file, resource or route. Use the first revision for later pages.",
+      description: "Rank dependencies, affected callers and tests for a graph ID, file, resource or route. Use the first revision for later pages. Evidence includes local source excerpts. Set delta to new to save a page or pass its receipt.",
       annotations,
       inputSchema: contextInput,
       outputSchema: contextOutput
     },
-    ({ selector, compact, tokens: tokens2, rank, limit: limit4, offset, depth, bytes, revision: revision2, target }) => run(async ({ fs }) => {
+    ({
+      selector,
+      compact,
+      compactV2,
+      evidence: evidence2,
+      delta,
+      budget,
+      tokens: tokens2,
+      rank,
+      limit: limit4,
+      offset,
+      depth,
+      bytes,
+      revision: revision2,
+      target
+    }) => run(async ({ fs }) => {
       const options = {
         compact,
+        compactV2,
+        evidence: evidence2,
+        ...delta !== void 0 && { delta },
+        ...budget !== void 0 && { budget },
         ...tokens2 !== void 0 && { tokens: tokens2 },
         rank,
         limit: limit4,
@@ -298667,17 +299740,24 @@ function registerContextTools(server3, root2) {
       };
       if (!backend) {
         if (target) throw new Error("Select a backend project to use a backend target.");
-        return focusView((await loadProjectImpact(fs.root)).graph, selector, options);
+        return readContextPage(
+          fs.root,
+          (await loadProjectImpact(fs.root)).graph,
+          selector,
+          options
+        );
       }
       if (!validSelection(selector))
         throw new Error("Select a graph ID, a project path or a route.");
       try {
         const result = await inspectGraph(fs.root, target);
-        return focusView(result.graph, selector, {
+        return await readContextPage(fs.root, result.graph, selector, {
           ...options,
           ...result.details && { backend: result.backend }
         });
       } catch (error2) {
+        if (error2 instanceof Error && error2.message === "Use --evidence with a field ID.")
+          throw new Error("Use evidence with a field ID.", { cause: error2 });
         throw new Error(inspectionFailure(error2), { cause: error2 });
       }
     })
@@ -298708,7 +299788,7 @@ function registerContextTools(server3, root2) {
 }
 
 // packages/mcp-server/src/code-project.ts
-import { resolve as resolve18 } from "node:path";
+import { resolve as resolve19 } from "node:path";
 var MAX_PROJECT_FILES = 2e3;
 var MAX_PROJECT_ENTRIES = 16e3;
 var MAX_PROJECT_DIRECTORIES = 2e3;
@@ -298722,7 +299802,7 @@ var SrijikaCodeProjectService = class {
     const configured = this.#configuredRoot ? await findSrijikaProjectRoot(this.#configuredRoot) : void 0;
     if (!requested) return configured ?? findSrijikaProjectRoot(process.cwd());
     const selected = await findSrijikaProjectRoot(requested);
-    if (configured && resolve18(selected) !== resolve18(configured)) {
+    if (configured && resolve19(selected) !== resolve19(configured)) {
       throw new Error("This MCP server is bounded to its configured Srijika project.");
     }
     return selected;
@@ -299854,7 +300934,7 @@ function registerSrijikaDocumentation(server3) {
 // packages/mcp-server/src/react-migration.ts
 import { createHash as createHash14 } from "node:crypto";
 import { access as access2 } from "node:fs/promises";
-import { join as join11 } from "node:path";
+import { join as join12 } from "node:path";
 var SrijikaReactMigrationService = class {
   async scan(request2) {
     return pageInventory(
@@ -299874,7 +300954,7 @@ var SrijikaReactMigrationService = class {
         ]
       };
     }
-    const sessionFile = join11(request2.target, ".srijika", "migrations", "react", "session.json");
+    const sessionFile = join12(request2.target, ".srijika", "migrations", "react", "session.json");
     try {
       await access2(sessionFile);
     } catch (error2) {
@@ -300736,6 +301816,8 @@ function createSrijikaMcpServer(options = {}) {
   );
   registerSrijikaDocumentation(server3);
   registerContextTools(server3, root2);
+  if (options.profile === "context" || options.profile === "discover")
+    registerWorkspaceDiscovery(server3, root2);
   registerProfile(server3, options, {
     backend: () => registerBackendTools(server3, root2),
     code: () => registerCodeTools(server3, root2),

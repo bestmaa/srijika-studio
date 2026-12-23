@@ -56,7 +56,7 @@ const currentStatus = [
   {
     title: "React Native + Expo beta",
     body: "Create a separate mobile project, use Native diagnostics and Structure Graph in VS Code, and preview on a physical phone with Expo Go. See the Native guide for release downloads and current limits.",
-    status: "0.15.0 beta",
+    status: "0.16.0 beta",
   },
   {
     title: "Public CLI and npm launcher",
@@ -89,9 +89,9 @@ const currentStatus = [
     status: "Available now",
   },
   {
-    title: "Incremental Go checks",
-    body: "Recheck changed packages and their callers. Keep existing routes and map PostgreSQL tables with composite keys.",
-    status: "New in v0.15.0",
+    title: "Focused change planning",
+    body: "Trace a field to its callers, inspect the matching lines and check which tests to run. Request only what changed on the next lookup.",
+    status: "New in v0.16.0",
   },
 ];
 
@@ -151,7 +151,7 @@ export function HomeUI(props: HomeUIProps) {
           <a href="#status">Product status</a>
           <a href="/docs/cli-runtime/">CLI guide</a>
           <a href="/docs/react-native/">React Native</a>
-          <a class="nav-status" href="/docs/product-status/">Public alpha</a>
+          <a class="nav-status" href="/docs/product-status/">v0.16.0 · Public alpha</a>
         </div>
       </nav>
     </header>
@@ -374,9 +374,9 @@ npx @srijika/cli studio</code></pre>
             <h2>What you can build today</h2>
           </div>
           <p>
-            In <a href="https://github.com/bestmaa/srijika-studio/releases/tag/v0.15.0">v0.15.0</a>,
-            <a href="/docs/backend/#recheck-changed-go-packages">recheck changed Go packages</a>
-            or <a href="/docs/backend/#adopt-an-existing-go-service">adopt an existing Go service</a> one package at a time.
+            In <a href="https://github.com/bestmaa/srijika-studio/releases/tag/v0.16.0">v0.16.0</a>,
+            <a href="/docs/context/#plan-one-change">plan a change</a> from a field, route or file.
+            Follow callers and contracts, then check the affected tests.
           </p>
         </div>
         <div class="status-grid">

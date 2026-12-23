@@ -1,3 +1,4 @@
+import { projectMcpArguments, type ProjectMcpProfile } from '@srijika/project-scaffold';
 import { randomUUID } from 'node:crypto';
 import { rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, posix, resolve } from 'node:path';
@@ -25,7 +26,7 @@ const WORKSPACE_SCAN_FILES = 512;
 const WORKSPACE_SCAN_ENTRIES = 65_536;
 const WORKSPACE_SCAN_DIRECTORIES = 8_192;
 const WORKSPACE_SCAN_DEPTH = 12;
-export const SRIJIKA_PACKAGE_VERSION = '0.15.0';
+export const SRIJIKA_PACKAGE_VERSION = '0.16.0';
 
 export type SrijikaWorkspaceFramework = 'vite' | 'next';
 
@@ -61,6 +62,7 @@ export interface SrijikaWorkspaceMetadata {
 }
 
 export interface InitializeSrijikaWorkspaceRequest {
+  mcpProfile?: ProjectMcpProfile;
   workspace?: string;
   dryRun?: boolean;
 }
@@ -399,7 +401,10 @@ function manifestSource(manifest: SrijikaWorkspaceManifest): string {
   )}\n`;
 }
 
-function workspaceArtifacts(manifest: SrijikaWorkspaceManifest): Readonly<Record<string, string>> {
+function workspaceArtifacts(
+  manifest: SrijikaWorkspaceManifest,
+  profile?: ProjectMcpProfile,
+): Readonly<Record<string, string>> {
   const workspaceFolders = [
     ...manifest.projects.map((project) => ({ name: project.id, path: project.root })),
     ...manifest.sharedPackages.map((path) => ({ name: path.split('/').at(-1) ?? path, path })),
@@ -409,7 +414,7 @@ function workspaceArtifacts(manifest: SrijikaWorkspaceManifest): Readonly<Record
       `srijika-${project.id}`,
       {
         command: 'npx',
-        args: ['-y', `@srijika/mcp-server@${SRIJIKA_PACKAGE_VERSION}`, '--project', project.root],
+        args: projectMcpArguments(project.root, profile),
         cwd: '.',
       },
     ]),
@@ -478,7 +483,7 @@ export async function initializeSrijikaWorkspace(
     ),
     sharedPackages: Object.freeze([]),
   });
-  const files = workspaceArtifacts(manifest);
+  const files = workspaceArtifacts(manifest, request.mcpProfile);
   if (request.dryRun) {
     return { root, manifest, files, created: [], preserved: [], dryRun: true };
   }

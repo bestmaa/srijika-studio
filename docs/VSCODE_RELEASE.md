@@ -9,7 +9,7 @@ upload must use a new semantic version.
 From the repository root:
 
 ```bash
-pnpm release:version 0.15.0
+pnpm release:version 0.16.0
 pnpm install --lockfile-only
 pnpm install --frozen-lockfile
 pnpm release:build
@@ -18,7 +18,7 @@ pnpm --filter srijika-language-support typecheck
 pnpm --filter srijika-language-support test
 pnpm --filter srijika-language-support build
 pnpm --filter @srijika/portal build
-RELEASE_TAG=v0.15.0 pnpm release:verify
+RELEASE_TAG=v0.16.0 pnpm release:verify
 ```
 
 `release:version` keeps the CLI, MCP server, create launcher, VS Code extension,
@@ -34,15 +34,15 @@ Follow the [coordinated release checklist](BACKEND_RELEASE.md) on Linux. It pack
 ```bash
 cd apps/vscode-srijika
 pnpm dlx @vscode/vsce@3.9.2 package --no-dependencies \
-  --out ../../release-bundles/srijika-language-support-0.15.0.vsix
+  --out ../../release-bundles/srijika-language-support-0.16.0.vsix
 
 code --install-extension \
-  ../../release-bundles/srijika-language-support-0.15.0.vsix --force
+  ../../release-bundles/srijika-language-support-0.16.0.vsix --force
 code --list-extensions --show-versions
 ```
 
 Confirm that the installed list contains
-`srijika.srijika-language-support@0.15.0`. The `release-bundles` directory and
+`srijika.srijika-language-support@0.16.0`. The `release-bundles` directory and
 VSIX files are intentionally ignored by Git; attach the verified artifact to
 the matching GitHub Release instead.
 
@@ -53,7 +53,7 @@ or use `@vscode/vsce` with a securely supplied publisher token:
 
 ```bash
 pnpm dlx @vscode/vsce@3.9.2 publish \
-  --packagePath ../../release-bundles/srijika-language-support-0.15.0.vsix
+  --packagePath ../../release-bundles/srijika-language-support-0.16.0.vsix
 ```
 
 Never add a Marketplace token to the repository, command history, release

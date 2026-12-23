@@ -2,7 +2,7 @@
 
 Create a headless service, change the shipping fee and test cancellation with the generated client. The server uses local SQLite. The HTTP host is Go `net/http` or Rust Axum with Tokio. Both expose the same Orders API.
 
-**Use [CLI 0.15.0](BACKEND_PATHS.md#install-from-npm).** You can also [pack the matching checkout](BACKEND_PATHS.md#install-the-candidate). The 0.11.0 baseline predates these native commands. Keep the same Bash shell on Linux or WSL so `cli` points at the installed CLI and `work` at the temporary directory.
+**Use [CLI 0.16.0](BACKEND_PATHS.md#install-from-npm).** You can also [pack the matching checkout](BACKEND_PATHS.md#install-the-candidate). The 0.11.0 baseline predates these native commands. Keep the same Bash shell on Linux or WSL so `cli` points at the installed CLI and `work` at the temporary directory.
 
 ## What to install
 

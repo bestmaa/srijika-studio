@@ -4,6 +4,7 @@ import {
   BackendImpactIndex,
   findSrijikaWorkspaceRoot,
   focusImpact,
+  planAffectedTests,
   loadProjectImpact,
   moduleNames,
   planModules,
@@ -138,13 +139,17 @@ export async function focusContext() {
   );
   const actions = new Map<string, ContextAction>();
   let generation = 0;
-  function draw() {
+  function draw(currentGraph: typeof graph) {
     actions.clear();
-    panel.webview.html = renderContext(page, (action) => {
-      const key = randomUUID();
-      actions.set(key, action);
-      return 'command:' + command + '?' + encodeURIComponent(JSON.stringify([key]));
-    });
+    panel.webview.html = renderContext(
+      page,
+      (action) => {
+        const key = randomUUID();
+        actions.set(key, action);
+        return 'command:' + command + '?' + encodeURIComponent(JSON.stringify([key]));
+      },
+      planAffectedTests(currentGraph, [page.target.id]),
+    );
   }
   const registration = vscode.commands.registerCommand(command, async (key: string) => {
     const action = actions.get(key);
@@ -156,14 +161,17 @@ export async function focusContext() {
       if (action.kind !== 'refresh' && page.revision !== next.revision)
         throw new Error('Saved files changed. Refresh the context before continuing.');
       if (action.kind === 'open') {
-        const node = next.nodes.find((n) => n.id === action.id);
+        const node =
+          action.id === page.target.id
+            ? page.target
+            : page.items.find((item) => item.node.id === action.id)?.node;
         if (node) await openSource(fs, node);
         return;
       }
       page = focusImpact(next, action.kind === 'focus' ? action.id : page.target.id, {
         offset: action.kind === 'page' ? action.offset : 0,
       });
-      draw();
+      draw(next);
     } catch (error) {
       report(error);
     }
@@ -173,7 +181,7 @@ export async function focusContext() {
     actions.clear();
     registration.dispose();
   });
-  draw();
+  draw(graph);
 }
 
 export function registerProjectContext() {

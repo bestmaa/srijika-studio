@@ -12,6 +12,16 @@ assert(
 );
 const localOnly = mode === 'candidate';
 const pages = [
+  '/docs/',
+  '/docs/context/',
+  '/docs/product-status/',
+  '/docs/modules/',
+  '/reference/tasks/',
+  '/reference/feature-recipes/',
+  '/reference/context/',
+  '/reference/strict-workspaces/',
+  '/reference/workspace-discovery/',
+  '/reference/affected-tests/',
   '/docs/backend/',
   '/docs/code-first-plan/',
   '/docs/vscode/',

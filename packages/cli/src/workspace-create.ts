@@ -1,3 +1,4 @@
+import { projectMcpArguments, projectMcpProfile } from '@srijika/project-scaffold';
 import { createInterface } from 'node:readline';
 import { stdin, stderr } from 'node:process';
 import { join } from 'node:path';
@@ -110,7 +111,15 @@ async function promptWorkspace() {
 }
 
 async function selection(parsed: ParsedArguments, legacyDatabase: () => Promise<string>) {
-  assertKnownOptions(parsed, [...names, 'config', 'interactive', 'json', 'dry-run', 'strict']);
+  assertKnownOptions(parsed, [
+    ...names,
+    'mcp-profile',
+    'config',
+    'interactive',
+    'json',
+    'dry-run',
+    'strict',
+  ]);
   booleanOption(parsed, 'json');
   const file = stringOption(parsed, 'config');
   const interactive = booleanOption(parsed, 'interactive');
@@ -183,6 +192,19 @@ export async function runWorkspaceCreate(
         files['apps/api/src/host/' + file.slice('examples/node-http/'.length)] = content;
     }
   }
+  const profile = projectMcpProfile(stringOption(parsed, 'mcp-profile'));
+  const connection = (root: string) => ({
+    command: 'npx',
+    args: projectMcpArguments(root, profile, 'backend,code'),
+  });
+  files['.mcp.json'] =
+    JSON.stringify({ mcpServers: { 'srijika-project': connection('.') } }, null, 2) + '\n';
+  files['.vscode/mcp.json'] =
+    JSON.stringify(
+      { servers: { 'srijika-project': { type: 'stdio', ...connection('${workspaceFolder}') } } },
+      null,
+      2,
+    ) + '\n';
   if (assets['LICENSE']) files['SRIJIKA-LICENSE'] = assets['LICENSE'];
   files['README.md'] = choice.target === 'python' ? pythonGuide(choice) : workspaceGuide(choice);
   if (choice.strict) {

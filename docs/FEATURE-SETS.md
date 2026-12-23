@@ -4,6 +4,8 @@ Use `srijika features --list` to see presets, module names, supported runtimes
 and required provider bindings. The `restaurant` preset requests inventory,
 notifications, billing and payroll. The planner also includes auth and roles.
 On an existing project it keeps previously installed modules in the lock file.
+See [feature recipes](FEATURE-RECIPES.md) for recipes covering accounts,
+settings, stock and billing, and how to compose them together.
 
 ## Preview a restaurant
 

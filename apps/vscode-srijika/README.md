@@ -83,7 +83,9 @@ or offering managed operation edits.
 
 ### Check an existing backend
 
-In version 0.15.0 the editor reads the [backend line limit](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ARCHITECTURE_ONLY.md#adjust-the-backend-line-limit)
+In 0.16.0, **Srijika: Focus Change Context** opens inferred field uses at their reported lines and indicates when uncertain dependencies require the full test suite. Expand the warning summary to see the first five reasons. See [change planning and MCP profiles](https://srijika.com/docs/context/#plan-one-change).
+
+The editor reads the [backend line limit](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ARCHITECTURE_ONLY.md#adjust-the-backend-line-limit)
 from `srijika.rules.json` beside the backend manifest. For example, save
 `{"version":1,"maxMeaningfulLines":80}` to flag the 81st meaningful line.
 Remove the file to restore the default of 28.

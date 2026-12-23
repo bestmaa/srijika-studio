@@ -2,6 +2,12 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## 0.16.0
+
+- Open an inferred field match at its reported usage line in Focus Change Context.
+- See when a full test run is needed and inspect the first verification warnings before editing.
+- Use the same on-demand MCP profile as the terminal when opening new generated projects.
+
 ## 0.15.0
 
 - Set a backend line limit in `srijika.rules.json`. Diagnostics use the same limit as the CLI and default to 28 meaningful lines.

@@ -10,6 +10,7 @@ import {
   SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
   type BackendDiagnostic,
   type WorkspaceTarget,
+  type TypeScriptVerification,
 } from '@srijika/developer-engine';
 
 export class MissingPrerequisite extends Error {}
@@ -33,7 +34,7 @@ const strictOptions = [
   'strictBuiltinIteratorReturn',
 ] as const;
 
-async function typescript(root: string, service: boolean) {
+async function typescript(root: string, service: boolean, verification?: TypeScriptVerification) {
   const fs = await SrijikaProjectFileSystem.open(root);
   if (!(await fs.isRegularFile('tsconfig.json')))
     throw new MissingPrerequisite('Missing tsconfig.json. Add a strict TypeScript configuration.');
@@ -60,9 +61,11 @@ async function typescript(root: string, service: boolean) {
     if (options[key] === false) errors.push('Remove the ' + key + ' override in tsconfig.json.');
   if (options.noCheck) errors.push('Disable noCheck in tsconfig.json.');
   if (service && options.allowJs) errors.push('Disable allowJs in strict service apps.');
+  const compilerOptions = { ...options, noEmit: true, noCheck: false };
   const program = ts.createProgram({
     rootNames: config.fileNames,
-    options: { ...options, noEmit: true, noCheck: false },
+    options: compilerOptions,
+    ...(verification && { host: verification.host(compilerOptions) }),
     ...(config.projectReferences && { projectReferences: config.projectReferences }),
   });
   if (service) {
@@ -89,7 +92,11 @@ async function typescript(root: string, service: boolean) {
         errors.push('Remove @ts-nocheck: ' + relativePath);
     }
   }
-  return [...errors, ...format(ts.getPreEmitDiagnostics(program))];
+  const diagnostics =
+    verification && !errors.length
+      ? await verification.diagnostics(program)
+      : ts.getPreEmitDiagnostics(program);
+  return [...errors, ...format(diagnostics)];
 }
 
 const execute = promisify(execFile);
@@ -118,8 +125,9 @@ export async function languageDiagnostics(
   target: WorkspaceTarget,
   checker?: string,
   service = true,
+  verification?: TypeScriptVerification,
 ) {
-  if (target === 'typescript') return typescript(root, service);
+  if (target === 'typescript') return typescript(root, service, verification);
   if (target === 'go' || target === 'rust') return native(root, target);
   if (!checker || !isAbsolute(checker))
     throw new MissingPrerequisite(

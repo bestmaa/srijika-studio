@@ -29,6 +29,23 @@ function relative(path: string) {
   return path;
 }
 
+function connectionWarning(node: ImpactNode) {
+  const { file, line, column } = node.location;
+  const next =
+    node.kind === 'route'
+      ? 'Review the route path and its handler.'
+      : node.label === 'Unresolved request' || node.label === 'Ambiguous route'
+        ? 'Review the request URL, method and matching route.'
+        : /import/i.test(node.label)
+          ? 'Review the import and its path mapping.'
+          : 'Review this dependency.';
+  return (
+    `Unresolved connection in ${file}:${line}:${column} (${node.label}). ` +
+    next +
+    ` Inspect graph node ${node.id} and verify the full suite while the connection is uncertain.`
+  );
+}
+
 export function planAffectedTests(
   graph: BackendImpactGraph,
   selectors: readonly string[],
@@ -89,7 +106,7 @@ export function planAffectedTests(
 
   for (const node of graph.nodes) {
     if (node.kind === 'uncertain' || (node.kind === 'route' && node.label === 'Dynamic route'))
-      warnings.add('Unresolved connection in ' + node.location.file);
+      warnings.add(connectionWarning(node));
     if (all && node.kind === 'test')
       choose(node, { selector: '--all', via: node.id, reason: 'All indexed tests requested' });
   }

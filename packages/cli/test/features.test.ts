@@ -17,18 +17,41 @@ it('lists feature sets and installs one reviewed workspace selection', async () 
     print.mockClear();
     expect(await runSrijikaCli(['features', ...args, '--json'])).toBe(0);
     expect(print).toHaveBeenCalledTimes(1);
-    return JSON.parse(String(print.mock.lastCall?.[0])) as { planId?: string };
+    return JSON.parse(String(print.mock.lastCall?.[0])) as {
+      planId?: string;
+      recipes?: unknown[];
+    };
   }
-  expect(await output('--list')).toMatchObject({
+  const listing = await output('--list');
+  expect(listing).toMatchObject({
     sets: { restaurant: ['inventory', 'notifications', 'billing', 'payroll'] },
   });
+  expect(listing.recipes).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ name: 'account', modules: ['auth', 'roles'] }),
+      expect.objectContaining({ name: 'settings-crud', prerequisites: ['auth', 'roles'] }),
+      expect.objectContaining({ name: 'billing-ledger', prerequisites: ['auth'] }),
+    ]),
+  );
+  expect(await runSrijikaCli(['features', '--list'])).toBe(0);
+  expect(print.mock.calls.flat().join(' ')).toContain('settings-crud');
   await createServiceWorkspace(root, 'sqlite', ['dashboard']);
-  const args = ['settings', 'inventory', '--project', root, '--app', 'api', '--ui', 'dashboard'];
+  const args = [
+    'settings-crud',
+    'inventory',
+    '--project',
+    root,
+    '--app',
+    'api',
+    '--ui',
+    'dashboard',
+  ];
   await expect(output('inventory', '--project', root)).rejects.toThrow('--app api');
   const plan = await output(...args, '--dry-run');
   expect(plan).toMatchObject({
     applied: false,
     modules: ['auth', 'roles', 'inventory', 'settings'],
+    recipes: [expect.objectContaining({ name: 'settings-crud' })],
   });
   expect(plan.planId).toMatch(/^[a-f0-9]{64}$/);
   await expect(output(...args, '--dry-run', '--plan-id', plan.planId!)).rejects.toThrow('Choose');

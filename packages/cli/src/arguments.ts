@@ -30,6 +30,9 @@ const BOOLEAN_OPTIONS = new Set([
   'graph',
   'record',
   'compact',
+  'compact-v2',
+  'evidence',
+  'memory',
   'stats',
   'strict',
   'headless',
@@ -73,6 +76,8 @@ export function parseSrijikaArguments(args: readonly string[]): ParsedArguments 
     if (!long) throw new Error(`Unknown option: ${argument}`);
     const equals = long.indexOf('=');
     const option = long.split('=', 1)[0]!;
+    if (options.has(option) && ['app', 'mcp-profile', 'note'].includes(option))
+      throw new Error('Duplicate option: --' + option);
     if (options.has(option)) duplicate ??= option;
     if (equals >= 0) {
       const name = long.slice(0, equals);

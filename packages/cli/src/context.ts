@@ -1,9 +1,11 @@
+import { join } from 'node:path';
 import {
   SrijikaProjectFileSystem,
   loadProjectImpact,
   type ImpactCacheOptions,
   type ImpactCacheStats,
-  focusView,
+  readContextPage,
+  resolveContextRoot,
   contextText,
   impactMarkdown,
 } from '@srijika/developer-engine';
@@ -15,24 +17,63 @@ import {
 } from './arguments.js';
 import { captureContextUsage } from './usage.js';
 
+async function loadContextGraph(root: string, options: ImpactCacheOptions) {
+  try {
+    return await loadProjectImpact(root, undefined, options);
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      'code' in error &&
+      error.code === 'ENOENT' &&
+      'path' in error &&
+      (error.path === join(root, 'src') || error.path === join(root, 'src/features'))
+    )
+      throw new Error(
+        'The API has no src/features directory. Check --project or choose another marked app with --app. For a source-only backend, use srijika task <file> --target <language>.',
+        { cause: error },
+      );
+    throw error;
+  }
+}
+
 export async function runContext(parsed: ParsedArguments) {
   const start = performance.now();
   const record = booleanOption(parsed, 'record');
   const showStats = booleanOption(parsed, 'stats');
   let observed: ImpactCacheStats | undefined;
   const get = (name: string) => stringOption(parsed, name);
-  const root = get('project') ?? process.cwd();
+  const root = await resolveContextRoot(get('project') ?? process.cwd(), get('app'));
   const graphMode = booleanOption(parsed, 'graph');
   const compact = booleanOption(parsed, 'compact');
-  const budgeted = get('tokens') !== undefined;
+  const compactV2 = booleanOption(parsed, 'compact-v2');
+  const evidence = booleanOption(parsed, 'evidence');
+  const delta = get('delta');
+  const budget = get('budget');
+  if (
+    budget !== undefined &&
+    budget !== 'small' &&
+    budget !== 'medium' &&
+    budget !== 'large' &&
+    budget !== 'auto'
+  )
+    throw new Error('Use --budget small, medium, large or auto.');
+  const jsonOnly =
+    get('tokens') !== undefined ||
+    budget !== undefined ||
+    compact ||
+    compactV2 ||
+    evidence ||
+    delta !== undefined;
   const format = booleanOption(parsed, 'json')
     ? 'json'
-    : (get('format') ?? (graphMode || compact || budgeted ? 'json' : 'text'));
+    : (get('format') ?? (graphMode || jsonOnly ? 'json' : 'text'));
   if (booleanOption(parsed, 'json') && get('format')) throw new Error('Choose --format or --json.');
-  const common = ['project', 'graph', 'format', 'json', 'cache', 'stats', 'record'];
+  const common = ['project', 'app', 'graph', 'format', 'json', 'cache', 'stats', 'record'];
   const cache = get('cache') ?? 'memory';
   if (!['memory', 'disk', 'off', 'clear'].includes(cache))
     throw new Error('Use --cache memory, disk, off or clear.');
+  if (delta !== undefined && (cache === 'off' || cache === 'clear'))
+    throw new Error('Remove --delta when using --cache off or --cache clear.');
   const options: ImpactCacheOptions = {
     cache: cache as NonNullable<ImpactCacheOptions['cache']>,
     onStats: (stats) => {
@@ -44,7 +85,7 @@ export async function runContext(parsed: ParsedArguments) {
     assertKnownOptions(parsed, [...common, 'check']);
     if (parsed.positionals.length || !['json', 'markdown'].includes(format))
       throw new Error('Use context --graph --format json or markdown without a selector.');
-    const { graph, root: workspace } = await loadProjectImpact(root, undefined, options);
+    const { graph, root: workspace } = await loadContextGraph(root, options);
     const output = format === 'markdown' ? impactMarkdown(graph) : JSON.stringify(graph, null, 2);
     const check = get('check');
     if (check) {
@@ -63,6 +104,10 @@ export async function runContext(parsed: ParsedArguments) {
     ...common,
     'tokens',
     'compact',
+    'compact-v2',
+    'budget',
+    'delta',
+    'evidence',
     'rank',
     'bytes',
     'depth',
@@ -72,15 +117,21 @@ export async function runContext(parsed: ParsedArguments) {
   ]);
   if (parsed.positionals.length !== 1 || !['json', 'text'].includes(format))
     throw new Error('Use context <selector> [--json] or context --graph.');
-  if ((budgeted || compact) && format !== 'json')
-    throw new Error('Use JSON for --tokens or --compact.');
+  if (jsonOnly && format !== 'json')
+    throw new Error(
+      'Use JSON for --tokens, --budget, --compact, --compact-v2, --delta or --evidence.',
+    );
   const rank = get('rank') ?? 'relevance';
   if (rank !== 'relevance' && rank !== 'distance')
     throw new Error('Use --rank relevance or distance.');
   const revision = get('revision');
-  const { graph, root: workspace } = await loadProjectImpact(root, undefined, options);
-  const page = focusView(graph, parsed.positionals[0]!, {
+  const { graph, root: workspace } = await loadContextGraph(root, options);
+  const page = await readContextPage(workspace, graph, parsed.positionals[0]!, {
     compact,
+    compactV2,
+    evidence,
+    ...(delta !== undefined && { delta }),
+    ...(budget !== undefined && { budget }),
     rank,
     ...(revision !== undefined ? { revision } : {}),
     ...Object.fromEntries(

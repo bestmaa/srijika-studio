@@ -1,4 +1,4 @@
-import type { focusImpact, planModules } from '@srijika/developer-engine';
+import type { AffectedTestPlan, focusImpact, planModules } from '@srijika/developer-engine';
 
 type Page = ReturnType<typeof focusImpact>;
 type Preview = Awaited<ReturnType<typeof planModules>>;
@@ -36,7 +36,37 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:10px 0}summary{cu
 export type ContextAction =
   { kind: 'open' | 'focus'; id: string } | { kind: 'page'; offset: number } | { kind: 'refresh' };
 
-export function renderContext(page: Page, link: (action: ContextAction) => string) {
+function verification(plan?: AffectedTestPlan) {
+  if (!plan) return '';
+  if (plan.mode === 'fallback')
+    return (
+      '<details><summary>Run the full suite · ' +
+      plan.warnings.length +
+      (plan.warnings.length === 1
+        ? ' verification warning</summary>'
+        : ' verification warnings</summary>') +
+      plan.warnings
+        .slice(0, 5)
+        .map((w) => '<p>' + escape(w) + '</p>')
+        .join('') +
+      (plan.warnings.length > 5
+        ? '<p>Use the task command to page through all warnings.</p>'
+        : '') +
+      '</details>'
+    );
+  return (
+    '<p>Selected tests · ' +
+    plan.tests.length +
+    (plan.tests.length === 1 ? ' file' : ' files') +
+    ' across all pages</p>'
+  );
+}
+
+export function renderContext(
+  page: Page,
+  link: (action: ContextAction) => string,
+  plan?: AffectedTestPlan,
+) {
   const row = (hit: Page['items'][number]) => {
     const { node, reason, path } = hit;
     return `<article><b>${escape(node.kind)}</b><div><strong><a href="${escape(link({ kind: 'focus', id: node.id }))}">${escape(node.label)}</a></strong><small>${escape(reason)} · ${path.length} ${path.length === 1 ? 'step' : 'steps'}</small><small>${escape(node.location.file)}:${node.location.line}</small></div><a href="${escape(link({ kind: 'open', id: node.id }))}" aria-label="Open ${escape(node.id)}">Open ↗</a></article>`;
@@ -50,6 +80,7 @@ export function renderContext(page: Page, link: (action: ContextAction) => strin
  <a href="${escape(link({ kind: 'refresh' }))}">Refresh</a></nav>`;
   const body =
     navigation +
+    verification(plan) +
     group(
       'Related tests',
       page.items.filter((i) => i.node.kind === 'test'),

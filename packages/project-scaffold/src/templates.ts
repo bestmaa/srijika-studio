@@ -1,3 +1,4 @@
+import { projectMcpProfile, projectMcpArguments } from './mcp.js';
 import { createSrijikaArchitectureValidatorScript } from '@srijika/architecture-rules/portable';
 
 import { srijikaMark } from './brand.js';
@@ -195,6 +196,7 @@ const resolveOptions = (
     displayName,
     vscodeExtensionId,
     reactQuery: options.reactQuery ?? false,
+    mcpProfile: projectMcpProfile(options.mcpProfile),
   };
 };
 
@@ -205,7 +207,8 @@ const resolveOptions = (
 export const createSrijikaProjectFileMap = (
   options: SrijikaProjectScaffoldOptions = {},
 ): SrijikaProjectFileMap => {
-  const { displayName, projectName, reactQuery, vscodeExtensionId } = resolveOptions(options);
+  const { displayName, projectName, reactQuery, vscodeExtensionId, mcpProfile } =
+    resolveOptions(options);
   const displayNameExpression = JSON.stringify(displayName);
 
   const files: Record<string, string> = {
@@ -222,7 +225,7 @@ dist
       mcpServers: {
         'srijika-project': {
           command: 'npx',
-          args: ['-y', '@srijika/mcp-server@0.15.0', '--project', '.'],
+          args: projectMcpArguments('.', mcpProfile),
           cwd: '.',
         },
       },
@@ -232,7 +235,7 @@ dist
         'srijika-project': {
           type: 'stdio',
           command: 'npx',
-          args: ['-y', '@srijika/mcp-server@0.15.0', '--project', '${workspaceFolder}'],
+          args: projectMcpArguments('${workspaceFolder}', mcpProfile),
         },
       },
     }),
@@ -329,8 +332,10 @@ adapters; the files in this folder are the source of truth.
   \`npx @srijika/cli check\` after edits. Never overwrite generated owner files.
 - React Query is absent by default. Enable it only for a new project with the
   explicit \`--react-query\` create/init option.
-- MCP clients should connect through \`.mcp.json\` and call
-  \`srijika_get_code_project\` before planning changes. Plan with
+- Connect through \`.mcp.json\` and list tools. If available, use
+  \`srijika_load_tools\` with group \`code\` and refresh the list before planning.
+  For read-only profiles, inspect context and run checks only. With the code
+  group, inspect \`srijika_get_code_project\` before planning changes. Plan with
   \`srijika_plan_code_structure\`, review its paths, then pass its one-time
   \`planId\` to \`srijika_apply_code_structure\`.
 `),
@@ -452,7 +457,7 @@ Studio later requires no migration: open this same project folder.
       scripts: {
         dev: 'vite',
         'validate:srijika': 'node scripts/srijika-validate.mjs',
-        'mcp:srijika': 'npx -y @srijika/mcp-server@0.15.0 --project .',
+        'mcp:srijika': ['npx', ...projectMcpArguments('.', mcpProfile)].join(' '),
         build: 'pnpm run validate:srijika && tsc -p tsconfig.json && vite build',
         preview: 'vite preview',
         typecheck: 'pnpm run validate:srijika && tsc -p tsconfig.json',
