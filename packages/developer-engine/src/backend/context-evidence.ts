@@ -63,7 +63,7 @@ export async function fieldEvidence(
       node.id !== 'file/' + file ||
       sensitivePath.test(file) ||
       !/\.[cm]?[jt]sx?$/i.test(file) ||
-      (!node.app && !/^(?:src|app|packages|test|tests|e2e)\//.test(file))
+      (!node.app && !/^(?:src|app|server|packages|test|tests|e2e)\//.test(file))
     )
       continue;
     const { source, size } = await fs.readText(file, Math.min(remaining, 512 * 1024));

@@ -336,3 +336,25 @@ it('keeps source out of snapshots and treats missing, damaged or unsafe caches a
   expect(unavailable.delta).toEqual({ status: 'fresh', receipt: null });
   expect(unavailable.items).toEqual(first.items);
 });
+
+it('includes reviewed standalone server source and excludes credential files', async () => {
+  const { root } = await fixture();
+  const api = join(root, 'apps/api');
+  await rm(join(root, 'srijika.workspace.json'));
+  await mkdir(join(api, 'server'));
+  for (const file of ['order.ts', 'credentials.ts']) {
+    await writeFile(
+      join(api, 'server', file),
+      "import '../src/features/orders/orders.resource.js';\nread(row.note);\n",
+    );
+  }
+  const { graph } = await loadProjectImpact(api);
+  const page = await readContextPage(api, graph, field, { compact: true, evidence: true });
+  if (!('compact' in page) || page.version !== 1) throw new Error('Expected compact page');
+  expect(
+    page.items.find((item) => item.file === 'server/order.ts')?.evidence?.matches[0],
+  ).toMatchObject({ line: 2, column: 10 });
+  expect(
+    page.items.find((item) => item.file === 'server/credentials.ts')?.evidence,
+  ).toBeUndefined();
+});

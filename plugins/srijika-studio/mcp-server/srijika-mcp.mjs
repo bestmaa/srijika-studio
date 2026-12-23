@@ -298095,7 +298095,7 @@ async function fieldEvidence(root2, target, items) {
     const record8 = sourceProperties(node3);
     if (!record8 || record8.root !== fs.root || !record8.positions.has(field4)) continue;
     const { file: file4, hash: hash6 } = record8;
-    if (file4 !== node3.location.file || file4 === target.location.file || node3.id !== "file/" + file4 || sensitivePath.test(file4) || !/\.[cm]?[jt]sx?$/i.test(file4) || !node3.app && !/^(?:src|app|packages|test|tests|e2e)\//.test(file4))
+    if (file4 !== node3.location.file || file4 === target.location.file || node3.id !== "file/" + file4 || sensitivePath.test(file4) || !/\.[cm]?[jt]sx?$/i.test(file4) || !node3.app && !/^(?:src|app|server|packages|test|tests|e2e)\//.test(file4))
       continue;
     const { source, size } = await fs.readText(file4, Math.min(remaining, 512 * 1024));
     remaining -= size;

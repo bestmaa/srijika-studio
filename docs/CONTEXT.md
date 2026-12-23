@@ -285,7 +285,7 @@ on either side. Each excerpt line carries its own starting column and up to
 160 UTF-16 units. `evidence.truncated` flags further matches in the file.
 
 The reader checks indexed JavaScript and TypeScript in workspace apps or the
-`src`, `app`, `packages`, `test`, `tests` and `e2e` trees. It verifies the file
+`src`, `app`, `server`, `packages`, `test`, `tests` and `e2e` trees. It verifies the file
 against the scan, rejects links and limits reads to 512 KiB per file and 32 MiB
 in total. Hidden and credential paths are skipped. Lines resembling credentials
 or URLs can be omitted. Review excerpts before sharing because the filter cannot
