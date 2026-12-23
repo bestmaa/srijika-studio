@@ -1,4 +1,10 @@
-import { featureSets, moduleSupport, planFeatures, applyFeatures } from '@srijika/developer-engine';
+import {
+  featureSets,
+  recipeSupport,
+  moduleSupport,
+  planFeatures,
+  applyFeatures,
+} from '@srijika/developer-engine';
 import {
   assertKnownOptions,
   booleanOption,
@@ -12,10 +18,23 @@ export async function runFeatures(parsed: ParsedArguments) {
     assertKnownOptions(parsed, ['list', 'json']);
     if (parsed.positionals.length) throw new Error('Use features --list without a selection.');
     const modules = moduleSupport();
-    if (json) console.log(JSON.stringify({ sets: featureSets, modules }));
+    const recipes = recipeSupport();
+    if (json) console.log(JSON.stringify({ sets: featureSets, recipes, modules }));
     else {
-      for (const [name, members] of Object.entries(featureSets))
-        console.log(name, members.join(', '));
+      for (const recipe of recipes) {
+        console.log(recipe.name, '—', recipe.description);
+        console.log('  Modules', recipe.modules.join(', '));
+        if (recipe.prerequisites.length)
+          console.log('  Module prerequisites', recipe.prerequisites.join(', '));
+        for (const [target, support] of Object.entries(recipe.targets))
+          console.log(
+            ' ',
+            target,
+            support.available ? 'available' : 'missing ' + support.unsupported.join(', '),
+            support.requires.length ? '(requires ' + support.requires.join(', ') + ')' : '',
+          );
+        for (const instruction of recipe.setup) console.log(' ', instruction);
+      }
       for (const item of modules)
         console.log(
           item.name,
@@ -48,6 +67,10 @@ export async function runFeatures(parsed: ParsedArguments) {
   if (json) console.log(JSON.stringify({ ...result, applied: id !== undefined }));
   else {
     console.log(id ? 'Installed' : 'Preview', result.target, result.modules.join(', '));
+    for (const recipe of result.recipes) {
+      console.log('Recipe', recipe.name, '—', recipe.description);
+      for (const instruction of recipe.setup) console.log(' ', instruction);
+    }
     for (const item of result.details) {
       console.log(
         item.name,

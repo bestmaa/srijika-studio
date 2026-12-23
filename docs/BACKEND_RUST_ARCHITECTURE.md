@@ -1,6 +1,6 @@
 # Check a Rust backend
 
-Run `srijika backend check [directory] --architecture-only --target rust [--json]` with [CLI 0.15.0](BACKEND_PATHS.md#install-from-npm). The analyzer reads Rust syntax and Cargo manifests offline. It does not run Cargo, build scripts, procedural macros or the application. Use it with plain Rust or a framework of your choice. Keep your own compilation and tests for type checking, visibility and runtime behavior.
+Run `srijika backend check [directory] --architecture-only --target rust [--json]` with [CLI 0.16.0](BACKEND_PATHS.md#install-from-npm). The analyzer reads Rust syntax and Cargo manifests offline. It does not run Cargo, build scripts, procedural macros or the application. Use it with plain Rust or a framework of your choice. Keep your own compilation and tests for type checking, visibility and runtime behavior.
 
 For a managed API, see [Rust resource declarations](BACKEND_RUST_DECLARATIONS.md) to define the schema directly in Rust.
 

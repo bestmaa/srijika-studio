@@ -75,6 +75,9 @@ it('matches CLI context pages and rejects stale, oversized and unsupported input
   }
   await writeFile(join(root, 'apps/seller/app/Table.test.ts'), "import './page';");
   expect((await call(name, next)).isError).toBe(true);
+  await writeFile(join(root, 'srijika.config.json'), '{}');
+  expect((await call(name, request)).isError).toBe(true);
+  await rm(join(root, 'srijika.config.json'));
   await rm(join(root, 'srijika.workspace.json'));
   expect((await call(name, request)).isError).toBe(true);
 });
@@ -252,6 +255,11 @@ it('exposes inspection counters separately from graph JSON and supports a clean 
   await createServiceWorkspace(root, 'sqlite', ['seller']);
   const stderr = vi.spyOn(console, 'error').mockImplementation(() => {});
   try {
+    for (const cache of ['off', 'clear']) {
+      await expect(
+        cli('context', 'orders', '--project', root, '--cache', cache, '--delta', 'new'),
+      ).rejects.toThrow(/Remove --delta/);
+    }
     const cold = await cli('context', 'orders', '--project', root, '--stats', '--cache', 'off');
     expect(JSON.parse(String(stderr.mock.lastCall?.[0]))).toMatchObject({ mode: 'off', reused: 0 });
     const first = await cli('context', 'orders', '--project', root, '--stats');
@@ -267,4 +275,113 @@ it('exposes inspection counters separately from graph JSON and supports a clean 
   } finally {
     stderr.mockRestore();
   }
+});
+
+it('returns the same bounded evidence, compact rows and receipts over CLI and MCP', async () => {
+  vi.stubEnv('XDG_CACHE_HOME', parent);
+  try {
+    await createServiceWorkspace(root, 'sqlite', []);
+    const file = join(root, 'apps/api/src/features/orders/rows.ts');
+    await writeFile(file, "import './orders.resource.js';\r\nconst label = row.note;");
+    const { call, result } = await connect();
+    const tool = 'srijika_context';
+    const selector = 'orders/field/note';
+    const request = {
+      selector,
+      compactV2: true,
+      budget: 'auto',
+      evidence: true,
+      delta: 'new',
+      limit: 2,
+    };
+    const page = await result(tool, request);
+    expect(page).toEqual(
+      await cli(
+        'context',
+        selector,
+        '--compact-v2',
+        '--budget',
+        'auto',
+        '--evidence',
+        '--delta',
+        'new',
+        '--limit',
+        '2',
+        '--project',
+        root,
+      ),
+    );
+    expect(page).toMatchObject({
+      version: 2,
+      compact: true,
+      nextOffset: 2,
+      delta: { status: 'fresh' },
+    });
+    expect(JSON.stringify(page)).toContain('const label = row.note;');
+    expect(JSON.stringify(await result(tool, { selector, compactV2: true }))).not.toContain(
+      'const label',
+    );
+    const delta = (page['delta'] as { receipt: string }).receipt;
+    expect(await result(tool, { ...request, delta })).toMatchObject({
+      items: [],
+      delta: { status: 'unchanged' },
+      nextOffset: 2,
+    });
+    const next = { ...request, offset: 2, revision: page['revision'], delta };
+    expect(await result(tool, next)).toMatchObject({ offset: 2, delta: { status: 'fresh' } });
+    for (const invalid of [
+      { budget: 'tall' },
+      { delta: '../file' },
+      { compactV2: 'yes' },
+      { evidence: 'file' },
+      { selector: 'orders' },
+    ])
+      expect((await call(tool, { ...request, ...invalid })).isError).toBe(true);
+    await writeFile(file, "import './orders.resource.js';\n\nconst label = row.note;");
+    expect((await call(tool, next)).isError).toBe(true);
+    expect(await result(tool, { ...request, delta })).toMatchObject({
+      delta: { status: 'changed', edited: [0] },
+    });
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+it('presents the same read-only task and continuation through both clients', async () => {
+  await createServiceWorkspace(root, 'sqlite', ['seller']);
+  const { call, result } = await connect();
+  const request = { selector: 'orders', tokens: 256 };
+  const first = await result('srijika_task', request);
+  expect(first).toEqual(await cli('task', 'orders', '--project', root, '--tokens', '256'));
+  expect(Buffer.byteLength(JSON.stringify(first))).toBeLessThanOrEqual(768);
+  expect(first['nextOffset']).toBeGreaterThan(0);
+  const more = { ...request, offset: first['nextOffset'], revision: first['revision'] };
+  expect((await result('srijika_task', more))['offset']).toEqual(first['nextOffset']);
+  expect((await call('srijika_task', { ...request, memory: true })).isError).toBe(true);
+  await writeFile(join(root, 'apps/seller/app/Additional.test.ts'), "import './page';");
+  expect((await call('srijika_task', more)).isError).toBe(true);
+});
+
+it('keeps a full verification gate when private dependencies are hidden', async () => {
+  await createServiceWorkspace(root, 'sqlite', ['seller']);
+  const project = join(root, 'apps/api/src');
+  await writeFile(join(project, 'view.ts'), 'export const view = 1;');
+  await writeFile(join(project, 'view.test.ts'), "import './view';");
+  await writeFile(join(project, 'credentials.ts'), 'fetch(url)');
+  const { result } = await connect();
+  const selector = 'apps/api/src/view.ts';
+  const page = await result('srijika_task', { selector });
+  expect(page).toMatchObject({ verification: 'full-suite' });
+  expect(JSON.stringify(page)).not.toContain('credentials.ts');
+  expect(page).toEqual(await cli('task', selector, '--project', root));
+});
+
+it('requires a target for a multi-runtime API and selects the same Go implementation', async () => {
+  const project = join(process.cwd(), 'examples/native-gateways');
+  const selector = 'src/features/orders/operations/quote/quote.go';
+  const { result } = await connect(project);
+  await expect(cli('task', selector, '--project', project)).rejects.toThrow(/target/);
+  expect(await result('srijika_task', { selector, target: 'go' })).toEqual(
+    await cli('task', selector, '--target', 'go', '--project', project),
+  );
 });

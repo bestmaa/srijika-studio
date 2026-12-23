@@ -10,7 +10,7 @@ Start with the code you want to keep. An existing service can adopt the structur
 
 **0.13.0 projects.** This release added Python to the TypeScript, Rust and Go targets.
 
-**0.15.0.** [Install the CLI from npm](#install-from-npm) or [pack the checkout](#install-the-candidate). Use the matching CLI, MCP server and VS Code extension. The [walkthrough](INSPECTION.md) covers [strict workspace checks](STRICT-WORKSPACES.md), [feature sets](FEATURE-SETS.md) and [resource workflows](RESOURCE-WORKFLOW.md).
+**0.16.0.** [Install the CLI from npm](#install-from-npm) or [pack the checkout](#install-the-candidate). Use the matching CLI, MCP server and VS Code extension. The [walkthrough](INSPECTION.md) covers [strict workspace checks](STRICT-WORKSPACES.md), [feature sets](FEATURE-SETS.md) and [resource workflows](RESOURCE-WORKFLOW.md).
 
 **Python.** Choose a package that lists Python in `backend workspace options`. Follow the [Python quickstarts](BACKEND_PYTHON_PATHS.md) for plain packages, a custom host, ASGI, WSGI, optional FastAPI or a separate worker. Use the matching CLI, VS Code extension and MCP server.
 
@@ -31,7 +31,7 @@ A deployed Go, Rust or Python API can serve the four static admin files without 
 
 ## Install the candidate
 
-Use Bash on Linux or WSL from the 0.15.0 checkout with Node.js 22.23.4, pnpm 11.18.0 and npm. Keep one shell open. Each quickstart uses a different subdirectory of the temporary installation. The extra router and type packages support these examples.
+Use Bash on Linux or WSL from the 0.16.0 checkout with Node.js 22.23.4, pnpm 11.18.0 and npm. Keep one shell open. Each quickstart uses a different subdirectory of the temporary installation. The extra router and type packages support these examples.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -59,14 +59,14 @@ Run these commands in a fresh Bash shell with Node.js 22.23.4 and npm. The quick
 work="$(mktemp -d)"
 printf '%s\n' '{"private":true,"type":"module"}' > "$work/package.json"
 (cd "$work" && npm install --prefix "$work" --ignore-scripts --no-audit --no-fund --omit=optional --save-exact \
-  @srijika/cli@0.15.0 typescript@6.0.3 @types/node@22.19.21 radix3@1.1.2)
+  @srijika/cli@0.16.0 typescript@6.0.3 @types/node@22.19.21 radix3@1.1.2)
 cli="$work/node_modules/@srijika/cli/dist/cli.mjs"
 mkdir "$work"/{adapter,managed,native,upgrade}
 node "$cli" --version
 node "$cli" backend workspace options --json
 ```
 
-Confirm the installed version before creating a project. If you see only 21 profiles, check which CLI executable you are running. A 0.15.0 installation must list all 34. Keep `cli` and `work` in this shell. If you already have the CLI installed in a project, `./node_modules/.bin/srijika backend workspace options` lists the choices for that installation.
+Confirm the installed version before creating a project. If you see only 21 profiles, check which CLI executable you are running. A 0.16.0 installation must list all 34. Keep `cli` and `work` in this shell. If you already have the CLI installed in a project, `./node_modules/.bin/srijika backend workspace options` lists the choices for that installation.
 
 ## Architecture-only quickstart
 

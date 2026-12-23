@@ -42,6 +42,27 @@ An import of `./menu.mjs` can resolve to `menu.mts`. If an extensionless
 other tests match. Review those imports and run the full suite. A catch-all
 `*` mapping still permits external packages without local source files.
 
+In 0.16.0 the planner recognizes literal, fixed-prefix GET asset wildcards
+such as `app.get('/owner-assets/*', serveStatic({ root: owner }))` when
+`serveStatic` is imported directly from `@hono/node-server/serve-static`.
+An aliased import works too. A matching literal Fetch path reaches the
+static route and its registration file. The supported pattern uses a single
+static middleware with an inline `root` option. Custom wildcard handlers,
+other middleware, dynamic prefixes, overlapping route matches and unknown
+request methods still require review.
+
+For example, a test that constructs a loopback URL at runtime may reach an
+API route whose dependency cannot be proved from its saved source. In a
+fallback plan, the warning identifies the exact project-relative path,
+line, column, connection label and graph node ID. Review the URL and its
+method and match them against the current route registrations. Inspect the
+node using `srijika context <graph-node-id>` and, where practical, use a
+literal local path so the graph can infer the edge. A
+[reviewed connection](CONTEXT.md#declare-a-dynamic-edge) can document the
+relationship for graph inspection, while uncertainty still forces fallback
+for test selection. Run the project suite until the dependencies can be
+accounted for.
+
 ## Execute a reviewed selection
 
 Supply `--runner node` only in a trusted project. Every invocation rebuilds

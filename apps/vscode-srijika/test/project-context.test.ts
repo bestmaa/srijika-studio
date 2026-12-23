@@ -101,6 +101,7 @@ it('focuses a saved source, links tests and refuses stale jumps until refreshed'
   );
   await focusContext();
   expect(controls.content.html).toContain('Related tests');
+  expect(controls.content.html).toContain('Selected tests · 1 file across all pages');
   const [open, refresh, focus] = keys();
   await controls.run('invalid');
   expect(controls.show).not.toHaveBeenCalled();

@@ -1,10 +1,12 @@
 # Roadmap and deliberate limits
 
+The [0.16.0 roadmap](https://github.com/bestmaa/srijika-studio/issues/334) covers [project discovery](WORKSPACE-DISCOVERY.md), [field evidence and receipts](CONTEXT.md), [task briefs and local decisions](TASKS.md), [feature recipes](FEATURE-RECIPES.md) and [incremental strict checks](STRICT-WORKSPACES.md).
+
 Follow the [code-first tracker](https://github.com/bestmaa/srijika-studio/issues/77) for the original CLI work and the [backend roadmap](https://github.com/bestmaa/srijika-studio/issues/122) for native servers and adapters.
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
 
-The [0.15.0 release](https://srijika.com/reference/backend_paths/) keeps TypeScript and Hono as the default and supports Go, Rust and Python. For an existing 0.11.0 API, [rehearse the upgrade](https://srijika.com/reference/backend_upgrade/) on a copy first.
+The [0.16.0 release](https://srijika.com/reference/backend_paths/) keeps TypeScript and Hono as the default and supports Go, Rust and Python. For an existing 0.11.0 API, [rehearse the upgrade](https://srijika.com/reference/backend_upgrade/) on a copy first.
 
 The [project creation and inspection roadmap](https://github.com/bestmaa/srijika-studio/issues/285) covers [strict setup and reviewed generation](INSPECTION.md), [project summaries](PROJECT-SUMMARY.md), [affected tests](AFFECTED-TESTS.md) and [local usage reports](USAGE.md).
 

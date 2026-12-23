@@ -1,3 +1,4 @@
+export * from './mcp.js';
 export { srijikaMark, srijikaMarkUri } from './brand.js';
 export { createSrijikaProjectFileMap, createSrijikaUiSourcePair } from './templates.js';
 export { createSrijikaNextProjectFileMap } from './next-templates.js';

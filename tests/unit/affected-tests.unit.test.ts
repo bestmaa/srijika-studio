@@ -3,7 +3,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { runSrijikaCli } from '../../packages/cli/src/cli';
-import { type AffectedTestPlan, planAffectedTests } from '../../packages/developer-engine/src';
+import {
+  type AffectedTestPlan,
+  initializeBackend,
+  loadProjectImpact,
+  planAffectedTests,
+} from '../../packages/developer-engine/src';
 import {
   sourceAt,
   type BackendImpactGraph,
@@ -95,8 +100,105 @@ it('blocks partial coverage, deleted changes and unresolved dynamic dependencies
   await save('src/dynamic.mjs', 'const load = page => import(page);');
   const result = await invoke('src/view.mjs', '--runner', 'node');
   expect(result).toMatchObject({ code: 1, mode: 'fallback', execution: null });
-  expect(result.warnings.join()).toContain('Unresolved connection in src/dynamic.mjs');
+  expect(result.warnings.join()).toMatch(
+    /Unresolved connection in src\/dynamic\.mjs:1:\d+ \(Dynamic import\).*Review the import/,
+  );
   expect((await invoke('--all')).tests).toHaveLength(2);
+});
+
+const portal = `import type { Hono } from 'hono';
+import { serveStatic, serveStatic as serveAssets } from '@hono/node-server/serve-static';
+const owner = 'admin/dist';
+const operations = 'operations/dist';
+export function mountPortal(app: Hono) {
+  app.get('/owner-assets/*', serveStatic({ root: owner }));
+  app.get('/operations-assets/*', serveAssets({ root: operations }));
+}
+`;
+
+async function portalFixture() {
+  await rm(join(root, 'srijika.config.json'));
+  await initializeBackend(root, 'sqlite');
+  await save('src/portal.ts', portal);
+}
+
+it('recognizes direct Hono static middleware with a literal wildcard prefix and traces its requests', async () => {
+  await portalFixture();
+  const { graph } = await loadProjectImpact(root);
+  expect(graph.nodes).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ kind: 'route', label: 'Static assets GET /owner-assets/*' }),
+      expect.objectContaining({ kind: 'route', label: 'Static assets GET /operations-assets/*' }),
+    ]),
+  );
+  expect(await invoke('src/view.mjs')).toMatchObject({
+    code: 0,
+    mode: 'selected',
+    warnings: [],
+    tests: [{ file: 'src/view.test.mjs' }],
+  });
+  await save(
+    'src/assets.test.mjs',
+    "fetch('/owner-assets/assets/index.js'); fetch('/operations-assets/style.css');",
+  );
+  expect(await invoke('src/portal.ts')).toMatchObject({
+    mode: 'selected',
+    warnings: [],
+    tests: [{ file: 'src/assets.test.mjs' }],
+  });
+  expect(await invoke('src/view.mjs')).toMatchObject({
+    mode: 'selected',
+    tests: [{ file: 'src/view.test.mjs' }],
+  });
+});
+
+it('reports the actual unresolved test URL when supported static wildcard routes coexist', async () => {
+  await portalFixture();
+  await save(
+    'src/sqlite-restore.test.mjs',
+    "const port = 3000;\nfetch('http://127.0.0.1:' + port + '/api/orders');",
+  );
+  const result = await invoke('src/view.mjs', '--runner', 'node');
+  expect(result).toMatchObject({ code: 1, mode: 'fallback', execution: null });
+  expect(result.warnings).toHaveLength(1);
+  expect(result.warnings[0]).toContain('src/sqlite-restore.test.mjs:2:1 (Unresolved request)');
+  expect(result.warnings[0]).toContain('Review the request URL, method and matching route.');
+  expect(result.warnings[0]).toContain('uncertain/request/src/sqlite-restore.test.mjs#1');
+});
+
+it('keeps custom, shadowed and chained wildcard handlers uncertain', async () => {
+  await portalFixture();
+  for (const source of [
+    "app.get('/api/*', handler);",
+    "app.get('/owner-assets/*', authorize, serveStatic({root: owner}));",
+    "function mount(app, serveStatic) { app.get('/owner-assets/*', serveStatic({root: owner})); }",
+    "app.get('/owner-assets/*', serveStatic({root: owner, onNotFound: handler}));",
+  ]) {
+    await save('src/portal.ts', portal + source);
+    const result = await invoke('src/view.mjs', '--runner', 'node');
+    expect(result).toMatchObject({ code: 1, mode: 'fallback', execution: null });
+    expect(result.warnings.join()).toMatch(/src\/portal\.ts:\d+:\d+ \(Dynamic route\)/);
+    expect(result.warnings.join()).toContain('Review the route path and its handler.');
+  }
+});
+
+it('does not use static wildcards to resolve unknown methods, paths or overlapping routes', async () => {
+  await portalFixture();
+  for (const source of [
+    "fetch('/api/orders');",
+    "fetch('/owner-assets/config', {method: 'POST'});",
+    "fetch('/owner-assets/../api/orders');",
+  ]) {
+    await save('src/assets.test.mjs', source);
+    const result = await invoke('src/view.mjs');
+    expect(result).toMatchObject({ code: 1, mode: 'fallback' });
+    expect(result.warnings.join()).toContain('(Unresolved request)');
+  }
+  await save('src/portal.ts', portal + "app.get('/owner-assets/config', handler);");
+  await save('src/assets.test.mjs', "fetch('/owner-assets/config');");
+  const result = await invoke('src/view.mjs');
+  expect(result).toMatchObject({ code: 1, mode: 'fallback' });
+  expect(result.warnings.join()).toContain('(Ambiguous route)');
 });
 
 it('rejects runner strings, unsafe or linked paths and missing test evidence', async () => {
@@ -158,11 +260,13 @@ it('blocks incomplete selections for ambiguous modules and missing explicit alia
   await save('src/price.js', 'export const price = 2;');
   for (const name of ['./price', '@shop/price', '@shop/missing', './price.mjs']) {
     await save('src/other.test.mjs', "import '" + name + "';" + passing);
-    expect(await invoke('src/view.mjs', '--runner', 'node')).toMatchObject({
+    const result = await invoke('src/view.mjs', '--runner', 'node');
+    expect(result).toMatchObject({
       mode: 'fallback',
-      warnings: ['Unresolved connection in src/other.test.mjs'],
       code: 1,
       execution: null,
     });
+    expect(result.warnings).toHaveLength(1);
+    expect(result.warnings[0]).toMatch(/Unresolved connection in src\/other\.test\.mjs:1:\d+/);
   }
 });

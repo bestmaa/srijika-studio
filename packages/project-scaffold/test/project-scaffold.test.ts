@@ -116,7 +116,7 @@ describe('createSrijikaProjectFileMap', () => {
     });
     expect(packageMetadata.scripts['validate:srijika']).toBe('node scripts/srijika-validate.mjs');
     expect(packageMetadata.scripts['mcp:srijika']).toBe(
-      'npx -y @srijika/mcp-server@0.15.0 --project .',
+      'npx -y @srijika/mcp-server@0.16.0 --project . --profile discover --groups code',
     );
     expect(packageMetadata.scripts['typecheck']).toContain('validate:srijika');
     expect(packageMetadata.scripts['build']).toContain('validate:srijika');
@@ -158,7 +158,7 @@ describe('createSrijikaProjectFileMap', () => {
         },
       }),
     );
-    expect(files['.mcp.json']).toContain('@srijika/mcp-server@0.15.0');
+    expect(files['.mcp.json']).toContain('@srijika/mcp-server@0.16.0');
     expect(files['.vscode/mcp.json']).toContain('${workspaceFolder}');
     expect(files['.vscode/tasks.json']).toContain('Srijika: Run App');
     expect(files['AGENTS.md']).toContain('srijika_plan_code_structure');
@@ -480,4 +480,26 @@ describe('writeSrijikaProject', () => {
     await expect(writeSrijikaProject(target)).rejects.toThrow(/must be empty/);
     await expect(readFile(existingPath, 'utf8')).resolves.toBe('owned by the user');
   });
+});
+
+it('pins one launch profile for the editor, terminal and Next.js', () => {
+  for (const mcpProfile of ['context', 'discover', 'full'] as const) {
+    const expected = [
+      '--profile',
+      mcpProfile,
+      ...(mcpProfile === 'discover' ? ['--groups', 'code'] : []),
+    ];
+    for (const files of [
+      createSrijikaProjectFileMap({ mcpProfile }),
+      createSrijikaNextProjectFileMap({ mcpProfile, nextVersion: '16.0.0', appRoot: 'app' }),
+    ]) {
+      const config = JSON.parse(files['.mcp.json']!) as {
+        mcpServers: Record<string, { args: string[] }>;
+      };
+      const args = config.mcpServers['srijika-project']!.args;
+      expect(args.slice(4)).toEqual(expected);
+      expect(files['.vscode/mcp.json']).toContain(args[1]!);
+      expect(files['package.json']).toContain('npx ' + args.join(' '));
+    }
+  }
 });

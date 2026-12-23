@@ -21,7 +21,7 @@ assert(Array.isArray(configured?.args), 'Missing srijika-project MCP arguments')
 const localBundle = join(workspace, 'plugins/srijika-studio/mcp-server/srijika-mcp.mjs');
 const command = useLocalBundle ? process.execPath : configured.command;
 const args = useLocalBundle
-  ? [localBundle, '--project', project]
+  ? [localBundle, ...configured.args.slice(2).map((value) => (value === '.' ? project : value))]
   : configured.args.map((argument) => (argument === '.' ? project : argument));
 const configuredCwd = configured.cwd ?? '.';
 const cwd = isAbsolute(configuredCwd) ? configuredCwd : resolve(project, configuredCwd);
@@ -34,7 +34,16 @@ const client = new Client({ name: 'srijika-generated-project-smoke', version: '1
 
 try {
   await client.connect(transport);
-  const tools = await client.listTools();
+  let tools = await client.listTools();
+  if (tools.tools.some(({ name }) => name === 'srijika_load_tools')) {
+    assert(!tools.tools.some(({ name }) => name === 'srijika_apply_code_structure'));
+    const loaded = await client.callTool({
+      name: 'srijika_load_tools',
+      arguments: { group: 'code' },
+    });
+    assert(!loaded.isError);
+    tools = await client.listTools();
+  }
   const resources = await client.listResources();
   assert(tools.tools.some(({ name }) => name === 'srijika_get_code_project'));
   assert(tools.tools.some(({ name }) => name === 'srijika_check_code_project'));

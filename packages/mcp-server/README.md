@@ -1,5 +1,7 @@
 <img src="https://raw.githubusercontent.com/bestmaa/srijika-studio/main/apps/studio/src-tauri/icons/128x128.png" width="64" height="64" alt="Srijika Studio" />
 
+Use the [connection profiles and task guide](https://srijika.com/reference/tasks/#start-mcp-with-fewer-tools) for generated projects. With `--profile discover --groups backend,code`, call `srijika_task` directly. Call `srijika_load_tools` with a permitted group and refresh the list before using that group. On an unmarked parent choose a project with `srijika_workspace_discover`, then reconnect at its root.
+
 # Srijika MCP Server
 
 This stdio MCP server lets MCP clients understand, validate, plan,

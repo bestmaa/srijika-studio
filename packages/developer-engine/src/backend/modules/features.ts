@@ -4,10 +4,11 @@ import { orderModules } from './definition.js';
 import { digest } from './files.js';
 import { moduleProviders } from './module-providers.js';
 import { install, moduleTarget, planInstall, type AddOptions } from './planner.js';
+import { featureRecipes, isFeatureRecipe, recipeSupport } from './recipes.js';
 import { capability } from './support.js';
 
 export const featureSets = {
-  restaurant: ['inventory', 'notifications', 'billing', 'payroll'],
+  restaurant: featureRecipes.restaurant.modules,
 } as const;
 
 const access: Record<string, string[]> = {
@@ -24,15 +25,16 @@ const access: Record<string, string[]> = {
 };
 
 function selection(names: readonly string[]) {
-  if (!names.length) throw new Error('Choose a feature set or module names.');
+  if (!names.length) throw new Error('Choose a feature recipe, feature set or module names.');
   const expanded = names.flatMap((name) =>
-    Object.hasOwn(featureSets, name) ? [...featureSets[name as keyof typeof featureSets]] : [name],
+    isFeatureRecipe(name) ? [...featureRecipes[name].modules] : [name],
   );
   return [...new Set(expanded)].sort();
 }
 
 async function review(root: string, names: readonly string[], options: AddOptions) {
   const requested = selection(names);
+  const recipes = recipeSupport().filter((recipe) => names.includes(recipe.name));
   const modules = orderModules(requested, catalog);
   const { selection: choice, api } = await moduleTarget(root, options);
   const target = choice?.target ?? 'typescript';
@@ -72,7 +74,7 @@ async function review(root: string, names: readonly string[], options: AddOption
       }
     }
   }
-  const summary = { target, requested, details, providers, blockers };
+  const summary = { target, requested, recipes, details, providers, blockers };
   if (blockers.length) return { summary, plan: null, planId: null };
   const plan = await planInstall(root, requested, options, catalog);
   if (plan.target !== target) throw new Error('Backend target changed during preview.');

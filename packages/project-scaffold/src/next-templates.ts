@@ -40,7 +40,7 @@ export function createSrijikaNextProjectFileMap(
   packageMetadata.scripts = {
     dev: 'next dev',
     'validate:srijika': 'node scripts/srijika-validate.mjs',
-    'mcp:srijika': 'npx -y @srijika/mcp-server@0.5.0 --project .',
+    'mcp:srijika': packageMetadata.scripts['mcp:srijika']!,
     build: 'pnpm run validate:srijika && tsc -p tsconfig.json --noEmit && next build',
     start: 'next start',
     typecheck: 'pnpm run validate:srijika && tsc -p tsconfig.json --noEmit',

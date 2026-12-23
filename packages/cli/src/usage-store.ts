@@ -68,7 +68,11 @@ async function storage(root: string, create: boolean) {
 }
 
 // Only the writer that created the lock may remove it. Other CLI processes wait briefly.
-async function withWriter(path: string, write: () => Promise<void>) {
+export async function withWriter<T>(
+  path: string,
+  write: () => Promise<T>,
+  label = 'Usage history',
+) {
   const lock = path + '.lock';
   for (let attempt = 0; ; attempt++) {
     try {
@@ -82,7 +86,7 @@ async function withWriter(path: string, write: () => Promise<void>) {
       if (error.code !== 'EEXIST' && !pendingRemoval) throw error;
       if (attempt >= 100) {
         if (pendingRemoval) throw error;
-        throw new Error('Usage history is busy. Retry or inspect the project lock.', {
+        throw new Error(label + ' is busy. Retry or inspect the project lock.', {
           cause: error,
         });
       }
@@ -90,7 +94,7 @@ async function withWriter(path: string, write: () => Promise<void>) {
     }
   }
   try {
-    await write();
+    return await write();
   } finally {
     await rmdir(lock);
   }

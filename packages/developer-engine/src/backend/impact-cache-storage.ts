@@ -5,12 +5,16 @@ import { isAbsolute, join } from 'node:path';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import { digest } from './impact.js';
 
-// Only literal import spans and field digests survive between inspections.
-export type PackedSummary = [spans: number[][], properties: string[]];
+// Only literal import spans, field digests and positions survive between inspections.
+export type PropertySpan = [hash: string, start: number, end: number, line: number, column: number];
+export type PackedSummary = [spans: number[][], properties: PropertySpan[]];
 export type CacheRecords = Map<string, PackedSummary>;
 const maxBytes = 8 * 1024 * 1024;
 const hash = (item: unknown): item is string =>
   typeof item === 'string' && /^[a-f0-9]{64}$/.test(item);
+
+const position = (n: unknown) =>
+  typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 && n <= 524289;
 
 function validEntry(value: unknown): value is [string, PackedSummary] {
   if (!Array.isArray(value) || value.length !== 2 || !hash(value[0])) return false;
@@ -21,16 +25,17 @@ function validEntry(value: unknown): value is [string, PackedSummary] {
     Array.isArray(spans) &&
     spans.length <= 65536 &&
     spans.every(
-      (span: unknown) =>
-        Array.isArray(span) &&
-        span.length === 4 &&
-        span.every(
-          (n: unknown) => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 && n <= 524289,
-        ),
+      (span: unknown) => Array.isArray(span) && span.length === 4 && span.every(position),
     ) &&
     Array.isArray(fields) &&
     fields.length <= 4096 &&
-    fields.every(hash)
+    fields.every(
+      (field: unknown) =>
+        Array.isArray(field) &&
+        field.length === 5 &&
+        hash(field[0]) &&
+        field.slice(1).every(position),
+    )
   );
 }
 
@@ -66,7 +71,8 @@ export async function cacheFile(project: string, clear: boolean) {
 }
 
 export async function privateCacheFile(project: string, clear: boolean) {
-  if (!/^(?:go-)?[a-f0-9]{64}$/u.test(project)) throw new Error('Invalid project cache key.');
+  if (!/^(?:(?:go|delta|strict)-)?[a-f0-9]{64}$/u.test(project))
+    throw new Error('Invalid project cache key.');
   const base = process.env['XDG_CACHE_HOME'] || homedir();
   if (!isAbsolute(base)) throw new Error('Expected an absolute cache root.');
   const home = await SrijikaProjectFileSystem.open(base);

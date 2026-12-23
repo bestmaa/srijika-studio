@@ -7,7 +7,7 @@ description: Follow source dependencies, custom routes and tests, then check dia
 
 | Stage               | Guidance                                                                                                                                    |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Version             | [Srijika CLI 0.15.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.                |
+| Version             | [Srijika CLI 0.16.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.                |
 | Prerequisites       | Open a project or workspace root. Install matching editor or server builds only if using those tools.                                       |
 | Migration           | Regenerate diagrams after changes. For old clients keep the existing backend impact commands.                                               |
 | Errors and rollback | An unknown selector can mean a rename. Start from the current file and reset paging. Restore the previous diagram with its source revision. |
@@ -32,6 +32,35 @@ Use each item's location to open the source. Check the shared dependencies
 before duplicating a formatter. Run the related test files listed on each
 page. After changing the resource and exporting the new contract, inspect
 the replacement field and rerun those tests.
+
+## Plan one change
+
+Inside the shop workspace, start with one decision. Use the brief to see
+the owner, callers, contracts and tests before opening source files.
+
+```sh
+srijika task orders/field/note --tokens 600
+srijika context orders/field/note --compact-v2 --budget auto
+srijika context orders/field/note --compact --evidence --limit 3
+srijika context orders/field/note --compact --limit 5 --delta new
+```
+
+If verification says `full-suite`, review the warnings and run all tests.
+Follow numeric `nextOffset` values with the same command, `--offset` and
+`--revision`. Ask for evidence only when sharing nearby code is appropriate.
+To compare the same page after editing, replace `new` with the last
+`delta.receipt`. A missing receipt returns a fresh page.
+[See the exact row format and how to apply a delta](/reference/context/).
+
+- [Discover apps](/reference/workspace-discovery/) with `srijika workspace discover .` in a repository without a root manifest.
+- [Remember a decision](/reference/tasks/#save-a-decision-locally) with `srijika memory save`. Only `task --memory` includes the saved notes in a brief.
+- [Preview feature recipes](/reference/feature-recipes/) with `srijika features --list`, then select a recipe and run it with `--dry-run`.
+- [Reuse successful TypeScript checks](/reference/strict-workspaces/) with `srijika workspace check . --strict --incremental`. Keep complete checks for releases.
+
+New React and service projects start with [on-demand MCP connections](/reference/tasks/#start-mcp-with-fewer-tools).
+Call `srijika_task` directly for a read-only brief. For backend inspection,
+load the permitted `backend` group using `srijika_load_tools` and refresh
+the tool list first. Use `--mcp-profile full` for clients with a fixed list.
 
 ## Start with a smaller result
 
@@ -96,7 +125,7 @@ project, select a component, hook or shared module by path.
 
 ## Follow an operation through MCP
 
-[Connect the 0.15.0 MCP server](/docs/studio-bridge/#update-a-project-connection)
+[Connect the 0.16.0 MCP server](/docs/studio-bridge/#update-a-project-connection)
 to the workspace root. Ask `srijika_context` for a field, then pass the returned
 graph revision to `srijika_backend_inspect`. Use the owner view for the
 implementation and the tests view for downstream coverage. The selected
@@ -148,6 +177,6 @@ The extension reads the local `@srijika/cli` package metadata under
 The following webviews use a local SQLite fixture. VS Code supplies your
 editor's fonts and theme colors.
 
-![Change context with the Orders component, its related test and API dependencies](/context-view.png)
+![Change context with the Orders component, its related test and API dependencies](/context-verification.jpg)
 
 ![Module preview with auth tables, migration details and planned file paths](/module-preview.png)

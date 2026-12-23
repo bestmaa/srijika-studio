@@ -85,7 +85,7 @@ import {
   type ResolvedSrijikaBrownfieldAdoptionConfig,
   type SrijikaArchitectureConfig,
 } from '@srijika/architecture-rules';
-import { writeSrijikaProject } from '@srijika/project-scaffold';
+import { projectMcpProfile, writeSrijikaProject } from '@srijika/project-scaffold';
 
 import { buildStaticAdmin } from './admin-build.js';
 import { runWorkspaceCreate, workspaceOptions } from './workspace-create.js';
@@ -99,6 +99,8 @@ import { runSummary } from './summary.js';
 import { runWorkflow } from './workflow.js';
 import { runFeatures } from './features.js';
 import { runUsage } from './usage.js';
+import { runWorkspaceDiscover } from './workspace-discovery.js';
+import { runTask, runMemory } from './task.js';
 import { runContext } from './context.js';
 import { isModule, runModules } from './modules/index.js';
 import { addSrijikaStructure } from './add.js';
@@ -117,7 +119,7 @@ import {
   SRIJIKA_VSCODE_EXTENSION_ID,
 } from './vscode.js';
 
-export const SRIJIKA_CLI_VERSION = '0.15.0';
+export const SRIJIKA_CLI_VERSION = '0.16.0';
 
 const HELP = `Srijika CLI ${SRIJIKA_CLI_VERSION}
 
@@ -130,7 +132,7 @@ Usage:
   srijika backend workspace options [--json]
   srijika backend admin build [workspace] --out <new directory> [--mount /admin] [--brand <name>]
   srijika backend workspace create <directory> [--dry-run] [--interactive | --config srijika.backend.json]
-  srijika backend workspace create <directory> [--strict] [--dry-run] [--target typescript|rust|go|python] [--mode managed|hybrid|architecture-only] [--adapter starter|custom|none|asgi|wsgi|fastapi] [--apps admin,storefront,seller] [--auth builtin|custom] [--database pglite|postgres|sqlite]
+  srijika backend workspace create <directory> [--strict] [--mcp-profile discover|context|full] [--dry-run] [--target typescript|rust|go|python] [--mode managed|hybrid|architecture-only] [--adapter starter|custom|none|asgi|wsgi|fastapi] [--apps admin,storefront,seller] [--auth builtin|custom] [--database pglite|postgres|sqlite]
   srijika backend workspace add <directory> --app <name>
   srijika backend workflow [directory] [--target typescript|rust|go|python] [--headless] [--verify | --apply <planId>] [--json]
   srijika backend export [directory] [--previous contract.json] [--react] [--target typescript|rust|go|python] [--json]
@@ -155,17 +157,21 @@ Usage:
   srijika create <directory> --template <vanilla|three|phaser> [--bundle] [--json]
   srijika add level <id> [--project directory] [--dry-run] [--json]
   srijika create [directory] [--name package-name] [--display-name "App Name"]
-                 [--react-query] [--no-install] [--no-vscode] [--no-extension] [--no-studio]
-  srijika init [directory] [--name package-name] [--display-name "App Name"] [--react-query] [--install]
+                 [--mcp-profile discover|context|full] [--react-query] [--no-install] [--no-vscode] [--no-extension] [--no-studio]
+  srijika init [directory] [--name package-name] [--display-name "App Name"] [--react-query] [--mcp-profile discover|context|full] [--install]
   srijika add feature <Name> [--hook] [--store] [--logic] [--api] [--types]
   srijika affected-tests <selectors...> [--project <root>] [--runner node] [--json]
   srijika affected-tests --all [--project <root>] [--runner node] [--json]
   srijika summary refresh|check [--project <root>] [--watch] [--json]
   srijika features --list [--json]
-  srijika features restaurant|<module> [module...] [--project <dir>] [--app api] [--ui <app>] [--dry-run | --plan-id <id>] [--json]
+  srijika features restaurant|<recipe>|<module> [module...] [--project <dir>] [--app api] [--ui <app>] [--dry-run | --plan-id <id>] [--json]
   srijika usage [show|record|clear] [--project <root>] [--format html|json|text] [--task <name>] [--json]
-  srijika context <selector> [--record] [--cache memory|disk|off|clear] [--stats] [--rank relevance|distance] [--compact] [--tokens <n>] [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
-  srijika context --graph [--record] [--cache memory|disk|off|clear] [--stats] [--format markdown|json] [--project <root>] [--check <file>]
+  srijika task <selector> [--project <root>] [--app <name>] [--target <language>] [--tokens <n>] [--offset <n>] [--revision <hash>] [--memory] [--json]
+  srijika memory save <selector> --note <text> [--target <language>] [--project <root>] [--json]
+  srijika memory list [selector] [--target <language>] [--project <root>] [--json]
+  srijika memory forget <id> [--project <root>] [--json]
+  srijika context <selector> [--app <name>] [--evidence] [--compact-v2] [--delta new|<receipt>] [--budget small|medium|large|auto] [--record] [--cache memory|disk|off|clear] [--stats] [--rank relevance|distance] [--compact] [--tokens <n>] [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
+  srijika context --graph [--app <name>] [--record] [--cache memory|disk|off|clear] [--stats] [--format markdown|json] [--project <root>] [--check <file>]
   srijika add --list [--json]
   srijika add <auth|roles|audit|settings|file-upload|notifications|reporting|inventory> [--project <root>] [--app <name>] [--ui <name>] [--dry-run] [--plan-id <hash>] [--json]
   srijika add slot <Name> --in <feature-folder> [optional capability flags]
@@ -185,9 +191,10 @@ Usage:
   srijika tests sync [project] [--framework vite|next] [--dry-run] [--port 4174] [--json]
   srijika tests evidence [project] [--framework vite|next] [--json]
   srijika tests verify [project] [--framework vite|next] [--skip-install] [--port 4174] [--json]
-  srijika workspace init [root] [--dry-run] [--json]
+  srijika workspace discover [root] [--json]
+  srijika workspace init [root] [--mcp-profile discover|context|full] [--dry-run] [--json]
   srijika workspace inspect [root] [--json]
-  srijika workspace check [root] [--project-id <id>] [--strict [--checker <absolute Python checker>]] [--json]
+  srijika workspace check [root] [--project-id <id>] [--strict [--incremental] [--checker <absolute Python checker>]] [--json]
   srijika workspace tests sync [root] [--project-id <id>] [--dry-run] [--json]
   srijika workspace tests verify [root] [--project-id <id>] [--skip-install] [--json]
   srijika adopt [project] --framework next [--dry-run] [--json]
@@ -268,6 +275,8 @@ async function createProjectFiles(parsed: ParsedArguments): Promise<CreatedProje
   const displayName = stringOption(parsed, 'display-name') ?? basename(target);
   const migrationSource = stringOption(parsed, 'from');
   if (migrationSource) {
+    if (parsed.options.has('mcp-profile'))
+      throw new Error('--mcp-profile cannot be combined with --from.');
     if (booleanOption(parsed, 'react-query')) {
       throw new Error(
         '--react-query is not supported with --from; migrate providers as a reviewed slice.',
@@ -291,6 +300,7 @@ async function createProjectFiles(parsed: ParsedArguments): Promise<CreatedProje
     projectName,
     displayName,
     reactQuery: booleanOption(parsed, 'react-query'),
+    mcpProfile: projectMcpProfile(stringOption(parsed, 'mcp-profile')),
   });
   return { target, projectName, displayName, files: result.files };
 }
@@ -327,7 +337,14 @@ function kebabName(value: string): string {
 }
 
 async function runInit(parsed: ParsedArguments): Promise<number> {
-  assertKnownOptions(parsed, ['name', 'display-name', 'install', 'json', 'react-query']);
+  assertKnownOptions(parsed, [
+    'name',
+    'display-name',
+    'install',
+    'json',
+    'react-query',
+    'mcp-profile',
+  ]);
   const result = await createProjectFiles(parsed);
   const { target, projectName } = result;
   const install = booleanOption(parsed, 'install');
@@ -357,6 +374,7 @@ async function runCreate(parsed: ParsedArguments): Promise<number> {
     'no-extension',
     'extension',
     'react-query',
+    'mcp-profile',
     'from',
   ]);
   const result = await createProjectFiles(parsed);
@@ -581,14 +599,16 @@ async function selectDatabase(parsed: ParsedArguments) {
 async function runWorkspace(parsed: ParsedArguments): Promise<number> {
   const [operation, subOperation, positionalRoot, ...extra] = parsed.positionals;
   const json = booleanOption(parsed, 'json');
-  if (!operation) throw new Error('workspace requires init, inspect, check, or tests.');
+  if (!operation) throw new Error('workspace requires discover, init, inspect, check, or tests.');
+  if (operation === 'discover') return runWorkspaceDiscover(parsed);
   if (operation === 'init') {
-    assertKnownOptions(parsed, ['dry-run', 'json']);
+    assertKnownOptions(parsed, ['dry-run', 'json', 'mcp-profile']);
     if (positionalRoot || extra.length > 0) {
       throw new Error('workspace init accepts at most one workspace root.');
     }
     const root = subOperation ?? process.cwd();
     const result = await initializeSrijikaWorkspace({
+      mcpProfile: projectMcpProfile(stringOption(parsed, 'mcp-profile')),
       workspace: root,
       dryRun: booleanOption(parsed, 'dry-run'),
     });
@@ -1659,6 +1679,10 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runFeatures(parsed);
     case 'usage':
       return runUsage(parsed);
+    case 'task':
+      return runTask(parsed);
+    case 'memory':
+      return runMemory(parsed);
     case 'context':
       return runContext(parsed);
     case 'add':

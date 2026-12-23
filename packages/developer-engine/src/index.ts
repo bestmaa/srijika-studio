@@ -328,6 +328,7 @@ export * from './browser/index.js';
 export * from './backend/context.js';
 export { resourceWorkflow } from './backend/workflow.js';
 export { featureSets, planFeatures, applyFeatures } from './backend/modules/features.js';
+export { featureRecipes, recipeSupport, type FeatureRecipe } from './backend/modules/recipes.js';
 export { BackendAnalysisIndex, type BackendAnalysisStats } from './backend/analysis-index.js';
 export { refreshProjectSummary } from './backend/project-summary.js';
 export { planAffectedTests, type AffectedTestPlan } from './backend/affected-tests.js';
@@ -351,3 +352,12 @@ export * from './backend/workspace-choice.js';
 
 export { inspectPythonTypes } from './backend/python-types.js';
 export type { PythonTypeChecker, PythonTypeRequest } from './backend/python-type-adapter.js';
+
+export * from './workspace-discovery.js';
+export * from './backend/context-compact.js';
+export {
+  incrementalWorkspaceChecks,
+  type TypeScriptVerification,
+} from './workspace-incremental.js';
+export * from './backend/task-brief.js';
+export * from './backend/selection.js';

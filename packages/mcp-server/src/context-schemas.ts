@@ -21,6 +21,10 @@ export const contextInput = z.strictObject({
   target: backendTargetInput.optional(),
   revision,
   compact: z.boolean().default(false),
+  compactV2: z.boolean().default(false),
+  evidence: z.boolean().default(false),
+  budget: z.enum(['small', 'medium', 'large', 'auto']).optional(),
+  delta: z.union([z.literal('new'), hash]).optional(),
   tokens: z.number().int().min(1).max(98304).optional(),
   rank: z.enum(['relevance', 'distance']).default('relevance'),
   selector: z.string().min(1).max(1024),
@@ -70,6 +74,22 @@ const node = z.object({
   resource: text.optional(),
 });
 const sourceRef = { id: text, kind: text, ...location };
+const relation = z.enum(['caller', 'uses', 'reuse']);
+const evidence = z.object({
+  confidence: z.literal('inferred'),
+  matches: z
+    .array(
+      z.object({
+        line: count,
+        column: count,
+        excerpt: z.array(z.object({ line: count, column: count, text: text.max(160) })).max(3),
+      }),
+    )
+    .max(3),
+  truncated: z.boolean(),
+});
+const refRow = [text.nullable(), text, text, count, count] as const;
+const compactRow = [...refRow, relation, count, z.union([z.literal(0), z.literal(1)])] as const;
 const contextFields = {
   version: fields.version,
   total: count,
@@ -77,10 +97,24 @@ const contextFields = {
   nextOffset: fields.nextOffset,
   truncated: fields.truncated,
   budget: z
-    .object({ tokens: count, estimatedTokens: count, bytesPerToken: z.literal(3) })
+    .object({
+      tokens: count,
+      size: z.enum(['small', 'medium', 'large']).optional(),
+      estimatedTokens: count,
+      bytesPerToken: z.literal(3),
+    })
     .optional(),
   revision: hash,
-
+  delta: z
+    .object({
+      status: z.enum(['fresh', 'unchanged', 'changed']),
+      receipt: hash.nullable(),
+      added: z.array(count).optional(),
+      edited: z.array(count).optional(),
+      removed: z.array(count).optional(),
+      order: z.array(count.nullable()).optional(),
+    })
+    .optional(),
   backend: z
     .object({ target: backendTargetInput, mode: backendMode, readOnly: z.boolean() })
     .optional(),
@@ -93,12 +127,20 @@ export const contextOutput = {
   result: z.union([
     z.object({
       ...contextFields,
+      version: z.literal(2),
+      compact: z.literal(true),
+      target: z.tuple(refRow),
+      items: z.array(z.union([z.tuple(compactRow), z.tuple([...compactRow, evidence])])),
+    }),
+    z.object({
+      ...contextFields,
       compact: z.literal(true),
       target: z.object(sourceRef),
       items: z.array(
         z.object({
           ...sourceRef,
-          relation: z.enum(['caller', 'uses', 'reuse']),
+          relation,
+          evidence: evidence.optional(),
           distance: count,
           inferred: z.literal(true).optional(),
         }),
@@ -114,7 +156,8 @@ export const contextOutput = {
           node,
           owner: text,
           path: z.array(text),
-          relation: z.enum(['caller', 'uses', 'reuse']),
+          relation,
+          evidence: evidence.optional(),
           reason: text,
         }),
       ),

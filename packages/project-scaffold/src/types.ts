@@ -1,6 +1,9 @@
+import type { ProjectMcpProfile } from './mcp.js';
+
 export type SrijikaProjectFileMap = Readonly<Record<string, string>>;
 
 export interface SrijikaProjectScaffoldOptions {
+  mcpProfile?: ProjectMcpProfile;
   /** A valid, unscoped npm package name. */
   projectName?: string;
   /** Human-readable application name used by the starter UI. */

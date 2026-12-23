@@ -9,6 +9,7 @@ import {
   type SrijikaPayloadNextProfile,
 } from '@srijika/architecture-rules';
 import {
+  projectMcpArguments,
   applySrijikaOwnershipCreationPlan,
   buildSrijikaNextTestAdapterPlan,
 } from '@srijika/project-scaffold';
@@ -382,7 +383,7 @@ function desiredEditorAndMcpFiles(): readonly SrijikaNextAdoptionFile[] {
         mcpServers: {
           'srijika-project': {
             command: 'npx',
-            args: ['-y', '@srijika/mcp-server@0.5.0', '--project', '.'],
+            args: projectMcpArguments('.'),
             cwd: '.',
           },
         },
@@ -399,7 +400,7 @@ function desiredEditorAndMcpFiles(): readonly SrijikaNextAdoptionFile[] {
           'srijika-project': {
             type: 'stdio',
             command: 'npx',
-            args: ['-y', '@srijika/mcp-server@0.5.0', '--project', '${workspaceFolder}'],
+            args: projectMcpArguments('${workspaceFolder}'),
           },
         },
       }),

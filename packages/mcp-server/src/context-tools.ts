@@ -3,7 +3,9 @@ import { resolve, join } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
   findSrijikaWorkspaceRoot,
-  focusView,
+  readContextPage,
+  workspaceMarkerKind,
+  workspaceMarkers,
   loadProjectImpact,
   SrijikaProjectFileSystem,
 } from '@srijika/developer-engine';
@@ -17,18 +19,8 @@ import {
 } from './context-schemas';
 import { inspectGraph, inspectionFailure, validSelection } from './backend-inspection.js';
 import { scopedChecks, preview, type Kind } from './project-checks';
+import { registerTaskTool } from './task-tool.js';
 
-const markers = [
-  ['browser', 'srijika.browser.json'],
-  ['react', 'srijika.config.json'],
-  ['workspace', 'srijika.workspace.json'],
-  ['api', 'srijika.database.json'],
-  ['api', 'srijika.backend.json'],
-  ['api', 'srijika.bindings.json'],
-  ['api', 'srijika.rust.json'],
-  ['api', 'srijika.go.json'],
-  ['api', 'srijika.python.json'],
-] as const;
 const annotations = {
   readOnlyHint: true,
   destructiveHint: false,
@@ -38,7 +30,7 @@ const annotations = {
 
 export function registerContextTools(server: McpServer, root: string) {
   const project = resolve(root);
-  const marker = markers.find(([, file]) => existsSync(join(project, file)));
+  const marker = workspaceMarkers.find(([, file]) => existsSync(join(project, file)));
   if (!marker) return;
   const [kind, file] = marker;
   const backend = kind === 'workspace' || kind === 'api';
@@ -48,7 +40,7 @@ export function registerContextTools(server: McpServer, root: string) {
   ) {
     try {
       const fs = await SrijikaProjectFileSystem.open(project);
-      if (!(await fs.isRegularFile(file)))
+      if (!(await fs.isRegularFile(file)) || (await workspaceMarkerKind(fs)) !== kind)
         throw new Error('Project marker changed. Reconnect to the project root.');
       if (backend) {
         const parent = await findSrijikaWorkspaceRoot(fs.root).catch((e: unknown) => {
@@ -78,20 +70,41 @@ export function registerContextTools(server: McpServer, root: string) {
     }
   }
 
+  registerTaskTool(server, backend, run);
+
   server.registerTool(
     'srijika_context',
     {
       title: 'Trace a change',
       description:
-        'Rank dependencies, affected callers and tests for a graph ID, file, resource or route. Use the first revision for later pages.',
+        'Rank dependencies, affected callers and tests for a graph ID, file, resource or route. Use the first revision for later pages. Evidence includes local source excerpts. Set delta to new to save a page or pass its receipt.',
       annotations,
       inputSchema: contextInput,
       outputSchema: contextOutput,
     },
-    ({ selector, compact, tokens, rank, limit, offset, depth, bytes, revision, target }) =>
+    ({
+      selector,
+      compact,
+      compactV2,
+      evidence,
+      delta,
+      budget,
+      tokens,
+      rank,
+      limit,
+      offset,
+      depth,
+      bytes,
+      revision,
+      target,
+    }) =>
       run(async ({ fs }) => {
         const options = {
           compact,
+          compactV2,
+          evidence,
+          ...(delta !== undefined && { delta }),
+          ...(budget !== undefined && { budget }),
           ...(tokens !== undefined && { tokens }),
           rank,
           limit,
@@ -102,17 +115,24 @@ export function registerContextTools(server: McpServer, root: string) {
         };
         if (!backend) {
           if (target) throw new Error('Select a backend project to use a backend target.');
-          return focusView((await loadProjectImpact(fs.root)).graph, selector, options);
+          return readContextPage(
+            fs.root,
+            (await loadProjectImpact(fs.root)).graph,
+            selector,
+            options,
+          );
         }
         if (!validSelection(selector))
           throw new Error('Select a graph ID, a project path or a route.');
         try {
           const result = await inspectGraph(fs.root, target);
-          return focusView(result.graph, selector, {
+          return await readContextPage(fs.root, result.graph, selector, {
             ...options,
             ...(result.details && { backend: result.backend }),
           });
         } catch (error) {
+          if (error instanceof Error && error.message === 'Use --evidence with a field ID.')
+            throw new Error('Use evidence with a field ID.', { cause: error });
           throw new Error(inspectionFailure(error), { cause: error });
         }
       }),

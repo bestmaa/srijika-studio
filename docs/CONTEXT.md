@@ -1,6 +1,6 @@
 # Source graph and focused context
 
-Use [CLI 0.15.0](https://srijika.com/reference/backend_paths/#install-from-npm)
+Use [CLI 0.16.0](https://srijika.com/reference/backend_paths/#install-from-npm)
 to trace changes across TypeScript, Go and Rust. The 0.11.0 baseline already
 supports `srijika context` for TypeScript. The command reads local files without
 starting the project or opening a database.
@@ -15,6 +15,11 @@ srijika context "route:GET /api/orders"
 srijika context file:apps/seller/app/page.jsx
 srijika backend impact --node orders/field/note --direction downstream
 ```
+
+If a directory contains multiple projects, run `srijika workspace discover .`.
+Use `srijika context <selector> --project . --app <id-or-relative-path>` to choose
+a marked app. For service workspaces use the workspace root and a workspace-relative
+selector. See [workspace discovery](WORKSPACE-DISCOVERY.md).
 
 Each edge runs from a consumer to its dependency. A test imports a component,
 the component imports a hook, the hook makes a Fetch request, and the matched
@@ -112,7 +117,7 @@ omits later results. Measurements vary with source, configuration and version.
 
 ## Trace an order through MCP
 
-Use the 0.15.0 MCP server for the `target` and `view` options on
+Use the 0.16.0 MCP server for the `target` and `view` options on
 `srijika_backend_inspect`. To reproduce the example from a source
 checkout, build the server and give an MCP client the following stdio command
 from the repository root. The server waits for protocol messages.
@@ -260,9 +265,36 @@ exported graph. Computed keys, native code and custom runtimes can lack
 evidence. Follow more pages, increase depth or select a caller directly.
 Keep uncertain edges in review and run the full tests before release.
 
+## Inspect the matching lines
+
+A direct property match points to the first use of the field name in source order,
+including the name inside a quoted key. Lines and UTF-16 columns start at one.
+A test inferred from a dependency keeps its file location. The inference flag
+still applies even when the position is exact.
+
+```sh
+srijika context orders/field/note --evidence --limit 3
+srijika context orders/field/note --compact --evidence --bytes 4096
+```
+
+Choose `evidence: true` in `srijika_context` for the same result. Only use it
+when local code may be shared with the recipient. A matching row can include
+`evidence.confidence` set to `inferred` and up to three `matches`. Each match has
+a line, column and an `excerpt` with the matching line and at most one neighbor
+on either side. Each excerpt line carries its own starting column and up to
+160 UTF-16 units. `evidence.truncated` flags further matches in the file.
+
+The reader checks indexed JavaScript and TypeScript in workspace apps or the
+`src`, `app`, `packages`, `test`, `tests` and `e2e` trees. It verifies the file
+against the scan, rejects links and limits reads to 512 KiB per file and 32 MiB
+in total. Hidden and credential paths are skipped. Lines resembling credentials
+or URLs can be omitted. Review excerpts before sharing because the filter cannot
+identify every secret. Graphs, default pages and cache entries omit excerpts.
+
 ## Limit the first read
 
-CLI 0.15.0 selects JSON output when you pass `--compact` or `--tokens`.
+CLI 0.16.0 selects JSON output for `--compact`, `--compact-v2`, `--tokens`,
+`--budget`, `--evidence` and `--delta`.
 
 ```sh
 srijika context orders/field/note --compact --tokens 500
@@ -283,3 +315,76 @@ up. It excludes trailing newlines, transport wrappers, tool definitions and
 other conversation content. Actual tokenization varies by model and language.
 The independent byte cap still applies. If one row cannot fit, increase the
 limiting budget. Existing calls without these options keep the detailed format.
+
+### Pick a task budget
+
+```sh
+srijika context orders/field/note --budget auto --compact-v2
+srijika context orders/field/note --budget medium --tokens 900 --bytes 2200
+```
+
+Set `budget` in MCP or `--budget` on the CLI. Auto uses the total ranked matches
+at the chosen depth, so it keeps the same cap across pages of a revision.
+
+| Budget   | Estimated token cap | Auto selects it for  |
+| -------- | ------------------: | -------------------- |
+| `small`  |                 500 | Up to 5 matches      |
+| `medium` |               1,500 | 6 to 20 matches      |
+| `large`  |               4,000 | More than 20 matches |
+
+An explicit `--tokens` overrides the named cap. `--bytes` independently limits
+the serialized page. In the second example, 2,200 bytes is the tighter bound.
+The result reports the selected `budget.size`, effective `budget.tokens` and
+`budget.estimatedTokens`. Use provider records for billing and actual usage.
+
+### Decode compact rows
+
+Request `--compact-v2` or `compactV2: true` to receive `version: 2` and
+`compact: true`. The MCP request version stays at 1. The target tuple contains
+`[id, kind, file, line, column]`. Each item appends `relation`, `distance` and
+an inference bit, followed by the optional evidence object. Replace a null
+ID with `"file/" + file`. A 1 sets `inferred: true` and a 0 omits the flag.
+Keep the other top-level fields unchanged and set the decoded version to 1.
+The engine exports `encodeCompactContext` and `decodeCompactContext` for this
+round trip. Estimated token counts describe the transmitted form.
+
+For the Go example above, request `orders/field/shipping_cents` with `limit: 4`
+and `target: "go"`. Compare `compact: true` with `compactV2: true`, continuing
+at offset 4 with the same revision. These measurements use the minified
+result without optional budget metadata.
+
+| Offset | Compact bytes | Compact estimate | V2 bytes | V2 estimate |
+| -----: | ------------: | ---------------: | -------: | ----------: |
+|      0 |         1,027 |              343 |      731 |         244 |
+|      4 |         1,046 |              349 |      791 |         264 |
+
+### Check a saved page for changes
+
+```sh
+srijika context orders/field/note --compact --limit 5 --delta new
+srijika context orders/field/note --compact --limit 5 --delta RECEIPT
+```
+
+Receipts require local storage. Omit `--delta` when using `--cache off` or `--cache clear`.
+Save the first page and its `delta.receipt`. Replace `RECEIPT` with the
+64-character digest. In MCP set `delta` to `"new"` or the returned digest.
+Repeat the same selector, project, backend selection, page offset, rank,
+depth, limits and output options. Omit an old revision when checking for
+edits. A supplied revision still rejects stale requests. Use the current
+`revision` and `nextOffset` to continue and keep a separate receipt per page.
+
+- `fresh` returns a full page for a new request, a miss or a patch that would
+  exceed the budget. Replace the saved page.
+- `unchanged` returns empty `items`. Reuse the saved rows.
+- `changed` returns added and edited rows in current page order. Walk
+  `delta.order` from left to right. A number copies that zero-based index
+  from the saved rows. A null consumes the next returned item.
+  `added` and `edited` index the current page and `removed` indexes the saved
+  page. Moving off the page counts as removal even if the file still exists.
+
+Always use the new metadata and receipt. Page changes include inferred and
+uncertain results. The private graph cache holds up to 32 snapshots per project
+as hashes, without selectors, paths or source. Only `--delta` requests save
+these snapshots. A null receipt means storage was unavailable. Use
+`srijika context orders --cache clear` to clear the project's graph cache and
+receipts.

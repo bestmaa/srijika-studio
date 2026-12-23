@@ -12,12 +12,12 @@ supports these operations.
 
 | What you use                      | What to update                                                                                                                                  |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Terminal or VS Code               | Update the CLI and Srijika Language Support for the [0.15.0 workflow](/docs/code-first-plan/#choose-your-version). No bridge setup is needed.   |
+| Terminal or VS Code               | Update the CLI and Srijika Language Support for the [0.16.0 workflow](/docs/code-first-plan/#choose-your-version). No bridge setup is needed.   |
 | Project tools in an MCP client    | Update `@srijika/mcp-server` in the client configuration. Keep the project root and any custom settings.                                        |
 | A live Studio document or preview | Match the desktop build, MCP server and any bundled plugin launcher. Use an explicit path when the two sides expect different descriptor names. |
 
 The 0.11.0 tools can keep using their matching desktop build. MCP versions 0.12.0
-through 0.15.0 and their matching Studio source builds use `studio-bridge-v1.json`.
+through 0.16.0 and their matching Studio source builds use `studio-bridge-v1.json`.
 Updating an npm package or editor extension leaves a separately installed
 desktop application and bundled plugin unchanged.
 
@@ -25,7 +25,7 @@ desktop application and bundled plugin unchanged.
 
 1. Back up your current client configuration. Locate the Srijika entry in
    `.mcp.json`, `.vscode/mcp.json` or the settings of your MCP client.
-2. Set the program to `npx`. Pass `-y`, `@srijika/mcp-server@0.15.0`,
+2. Set the program to `npx`. Pass `-y`, `@srijika/mcp-server@0.16.0`,
    `--project` and the absolute project path as separate arguments.
    If your client launches a bundled server, update the plugin through that
    client instead. Keep the host's required filenames and keys.

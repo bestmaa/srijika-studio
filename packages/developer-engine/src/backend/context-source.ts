@@ -1,6 +1,6 @@
 import { readBatches } from '../source-batches.js';
 import type { SrijikaSafeTextFile } from '../project-filesystem.js';
-import { propertyUse, recordProperties } from './context-ranking.js';
+import { propertyUse, propertySpan, recordProperties } from './context-ranking.js';
 import { typeScriptResolver } from './typescript-resolution.js';
 import { nativeReader } from './declaration-readers.js';
 import { routeId } from './impact-bindings.js';
@@ -22,11 +22,14 @@ import {
 import type { BackendModel } from './model.js';
 import type { ServiceApp } from './workspace.js';
 
+import type { PropertySpan } from './impact-cache-storage.js';
 import type { ImpactCache, SourceLink as Link, SourceSummary as Summary } from './impact-cache.js';
 
 const script = /\.[cm]?[jt]sx?$/i;
 const verbs = new Set(['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'HEAD', 'OPTIONS']);
 const pathShape = /^\/(?!\/)[a-zA-Z0-9_./:-]{0,240}$/;
+const staticModule = '@hono/node-server/serve-static';
+const staticPathShape = /^\/(?:[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\/)+\*$/;
 const symbolAt = (n: ts.Node) => {
   return location(n);
 };
@@ -55,6 +58,44 @@ function requestMethod(options: ts.Expression | undefined) {
   return method && verbs.has(method) ? method : undefined;
 }
 
+function staticHandlers(source: ts.SourceFile, imports: Map<string, ts.Identifier>) {
+  const names = new Set(imports.keys());
+  if (!names.size) return names;
+  function visit(n: ts.Node) {
+    // Conservatively drop an import name if another declaration might shadow it.
+    if (
+      ts.isIdentifier(n) &&
+      n !== imports.get(n.text) &&
+      'name' in n.parent &&
+      n.parent.name === n
+    )
+      names.delete(n.text);
+    ts.forEachChild(n, visit);
+  }
+  visit(source);
+  return names;
+}
+
+function staticAssetHandler(handler: ts.Expression, imports: ReadonlySet<string>) {
+  if (
+    !ts.isCallExpression(handler) ||
+    !ts.isIdentifier(handler.expression) ||
+    !imports.has(handler.expression.text) ||
+    handler.arguments.length !== 1
+  )
+    return false;
+  const [options] = handler.arguments;
+  if (!options || !ts.isObjectLiteralExpression(options) || options.properties.length !== 1)
+    return false;
+  const [root] = options.properties;
+  return (
+    !!root &&
+    (ts.isShorthandPropertyAssignment(root) || ts.isPropertyAssignment(root)) &&
+    (ts.isIdentifier(root.name) || ts.isStringLiteral(root.name)) &&
+    root.name.text === 'root'
+  );
+}
+
 function summarize(file: string, text: string, backend: boolean): Summary {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const links: Link[] = [];
@@ -64,6 +105,7 @@ function summarize(file: string, text: string, backend: boolean): Summary {
   const factories = new Set<string>(),
     hookFactories = new Set<string>(),
     constructors = new Set<string>();
+  const staticImports = new Map<string, ts.Identifier>();
   for (const { node, specifier } of collectImportReferences(source))
     links.push({ kind: 'import', target: specifier, at: symbolAt(node) });
   for (const stmt of source.statements) {
@@ -81,6 +123,7 @@ function summarize(file: string, text: string, backend: boolean): Summary {
       if (e.isTypeOnly) continue;
       const name = (e.propertyName ?? e.name).text;
       if (name === 'Hono' && module === 'hono') constructors.add(e.name.text);
+      if (name === 'serveStatic' && module === staticModule) staticImports.set(e.name.text, e.name);
       if (
         name === 'createClient' &&
         (module === '@workspace/api-client' || (local && /\/client(?:\.[cm]?[jt]s)?$/.test(module)))
@@ -94,10 +137,15 @@ function summarize(file: string, text: string, backend: boolean): Summary {
         hookFactories.add(e.name.text);
     }
   }
-  const properties = new Set<string>();
+  const staticAssets = staticHandlers(source, staticImports);
+  const properties = new Map<string, PropertySpan>();
   function visit(n: ts.Node) {
-    const nameUsed = propertyUse(n);
-    if (nameUsed && properties.size < 4096) properties.add(nameUsed);
+    const property = propertyUse(n);
+    if (property?.text) {
+      const first = properties.get(property.text);
+      if (first ? property.getStart(source) < first[1] : properties.size < 4096)
+        properties.set(property.text, propertySpan(property));
+    }
     if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer) {
       const init = n.initializer;
       if (
@@ -154,18 +202,32 @@ function summarize(file: string, text: string, backend: boolean): Summary {
       if (registration || name === 'fetch') {
         const path =
           first && ts.isStringLiteralLike(first) ? first.text.split(/[?#]/)[0] : undefined;
+        const staticRoute =
+          registration &&
+          method === 'GET' &&
+          !!path &&
+          path.length <= 241 &&
+          !!first &&
+          ts.isStringLiteralLike(first) &&
+          first.text === path &&
+          staticPathShape.test(path) &&
+          n.arguments.length === 2 &&
+          !!second &&
+          staticAssetHandler(second, staticAssets);
         // Never retain headers, query strings, absolute URLs or dynamic expression text.
         links.push({
           kind: registration ? 'route' : 'request',
           at: symbolAt(n),
-          ...(path && pathShape.test(path) && method ? { method, target: path } : {}),
+          ...(path && (pathShape.test(path) || staticRoute) && method
+            ? { method, target: path }
+            : {}),
         });
       }
     }
     ts.forEachChild(n, visit);
   }
   visit(source);
-  return { links, properties: Array.from(properties, (name) => digest(name)) };
+  return { links, properties: [...properties.values()] };
 }
 
 type Alias = { pattern: string; targets: string[] };
@@ -208,10 +270,16 @@ interface Route {
   id: string;
   method: string;
   path: string;
+  staticAssets?: boolean;
 }
-function samePath(path: string, route: string) {
+function samePath(path: string, route: Route) {
+  if (route.staticAssets)
+    return (
+      path.startsWith(route.path.slice(0, -1)) &&
+      !path.split('/').some((segment) => segment === '.' || segment === '..')
+    );
   const a = path.split('/'),
-    b = route.split('/');
+    b = route.path.split('/');
   return a.length === b.length && b.every((s, i) => (s.startsWith(':') ? !!a[i] : a[i] === s));
 }
 
@@ -252,7 +320,7 @@ export async function sourceImpact(
     if (nativeReader(file)) paths.push(posix.join(apiRoot, file));
   }
   if (paths.length > 8192) throw new Error('Source graph exceeds 8192 files.');
-  const context = digest(JSON.stringify(['imports-v2', hashes, apps]));
+  const context = digest(JSON.stringify(['imports-v3', hashes, apps]));
   const files = new Map<string, Summary>();
   let budget = 32 * 1024 * 1024,
     links = 0;
@@ -282,7 +350,7 @@ export async function sourceImpact(
       location: { ...sourceAt(file), start: 0, end: source.length },
       ...(app && { app: app.id }),
     });
-    recordProperties(part.nodes[part.nodes.length - 1]!, summary.properties);
+    recordProperties(part.nodes[part.nodes.length - 1]!, fs.root, hash, summary.properties);
   }
   const routes: Route[] = [],
     clients = new Set<string>();
@@ -393,11 +461,17 @@ export async function sourceImpact(
       }
       if (kind !== 'route' && kind !== 'request') continue;
       const id = kind + '/' + file + '#' + ++ordinal;
-      const label = method && target ? method + ' ' + target : 'Dynamic ' + kind;
+      const wildcard = kind === 'route' && !!target && staticPathShape.test(target);
+      const staticAssets = wildcard && resolve(file, staticModule, indexed).kind === 'external';
+      const label =
+        method && target && (!wildcard || staticAssets)
+          ? (staticAssets ? 'Static assets ' : '') + method + ' ' + target
+          : 'Dynamic ' + kind;
       part.nodes.push({ id, kind, label, location: at, ...(app && { app: app.id }) });
       if (kind === 'route') {
         edge(id, from, 'Registered in module', at);
-        if (target && method) routes.push({ id, method, path: target });
+        if (target && method && (!wildcard || staticAssets))
+          routes.push({ id, method, path: target, ...(staticAssets && { staticAssets }) });
       } else {
         edge(from, id, 'Makes Fetch request', at);
         requests.push({ id, link });
@@ -411,7 +485,7 @@ export async function sourceImpact(
     link: { target, method, at },
   } of requests) {
     const hits =
-      target && method ? routes.filter((r) => r.method === method && samePath(target, r.path)) : [];
+      target && method ? routes.filter((r) => r.method === method && samePath(target, r)) : [];
     if (hits.length === 1) edge(id, hits[0]!.id, 'Matches local route', at);
     else {
       const unresolved = 'uncertain/' + id;
