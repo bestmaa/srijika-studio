@@ -1,7 +1,7 @@
 import {
   SrijikaProjectFileSystem,
   loadProjectImpact,
-  focusImpact,
+  focusView,
   contextText,
   impactMarkdown,
 } from '@srijika/developer-engine';
@@ -16,9 +16,11 @@ export async function runContext(parsed: ParsedArguments) {
   const get = (name: string) => stringOption(parsed, name);
   const root = get('project') ?? process.cwd();
   const graphMode = booleanOption(parsed, 'graph');
+  const compact = booleanOption(parsed, 'compact');
+  const budgeted = get('tokens') !== undefined;
   const format = booleanOption(parsed, 'json')
     ? 'json'
-    : (get('format') ?? (graphMode ? 'json' : 'text'));
+    : (get('format') ?? (graphMode || compact || budgeted ? 'json' : 'text'));
   if (booleanOption(parsed, 'json') && get('format')) throw new Error('Choose --format or --json.');
   const common = ['project', 'graph', 'format', 'json'];
   if (graphMode) {
@@ -36,18 +38,35 @@ export async function runContext(parsed: ParsedArguments) {
     } else console.log(output);
     return 0;
   }
-  assertKnownOptions(parsed, [...common, 'bytes', 'depth', 'offset', 'limit', 'revision']);
+  assertKnownOptions(parsed, [
+    ...common,
+    'tokens',
+    'compact',
+    'rank',
+    'bytes',
+    'depth',
+    'offset',
+    'limit',
+    'revision',
+  ]);
   if (parsed.positionals.length !== 1 || !['json', 'text'].includes(format))
     throw new Error('Use context <selector> [--json] or context --graph.');
+  if ((budgeted || compact) && format !== 'json')
+    throw new Error('Use JSON for --tokens or --compact.');
+  const rank = get('rank') ?? 'relevance';
+  if (rank !== 'relevance' && rank !== 'distance')
+    throw new Error('Use --rank relevance or distance.');
   const revision = get('revision');
-  const page = focusImpact((await loadProjectImpact(root)).graph, parsed.positionals[0]!, {
+  const page = focusView((await loadProjectImpact(root)).graph, parsed.positionals[0]!, {
+    compact,
+    rank,
     ...(revision !== undefined ? { revision } : {}),
     ...Object.fromEntries(
-      ['bytes', 'offset', 'depth', 'limit'].flatMap((k) =>
+      ['tokens', 'bytes', 'offset', 'depth', 'limit'].flatMap((k) =>
         get(k) !== undefined ? [[k, Number(get(k))]] : [],
       ),
     ),
   });
-  console.log(format === 'json' ? JSON.stringify(page) : contextText(page));
+  console.log(format === 'json' || 'compact' in page ? JSON.stringify(page) : contextText(page));
   return 0;
 }

@@ -20,6 +20,8 @@ export function validSelection(value: string) {
 
 class InspectionError extends Error {}
 export function inspectionFailure(error: unknown) {
+  if (error instanceof Error && error.message.startsWith('Increase --tokens'))
+    return 'Increase tokens or bytes to fit the next result.';
   if (error instanceof InspectionError) return error.message;
   if (
     error instanceof Error &&

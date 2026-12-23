@@ -20,6 +20,9 @@ export const contextInput = z.strictObject({
   ...page,
   target: backendTargetInput.optional(),
   revision,
+  compact: z.boolean().default(false),
+  tokens: z.number().int().min(1).max(98304).optional(),
+  rank: z.enum(['relevance', 'distance']).default('relevance'),
   selector: z.string().min(1).max(1024),
   depth: z.number().int().min(1).max(16).default(8),
   bytes: z.number().int().min(1024).max(98304).default(16384),
@@ -66,29 +69,57 @@ const node = z.object({
   app: text.optional(),
   resource: text.optional(),
 });
+const sourceRef = { id: text, kind: text, ...location };
+const contextFields = {
+  version: fields.version,
+  total: count,
+  offset: count,
+  nextOffset: fields.nextOffset,
+  truncated: fields.truncated,
+  budget: z
+    .object({ tokens: count, estimatedTokens: count, bytesPerToken: z.literal(3) })
+    .optional(),
+  revision: hash,
+
+  backend: z
+    .object({ target: backendTargetInput, mode: backendMode, readOnly: z.boolean() })
+    .optional(),
+  owner: text,
+  depth: count,
+  depthLimited: z.boolean(),
+  tests: z.array(text),
+};
 export const contextOutput = {
-  result: z.object({
-    ...fields,
-    revision: hash,
-    target: node,
-    backend: z
-      .object({ target: backendTargetInput, mode: backendMode, readOnly: z.boolean() })
-      .optional(),
-    owner: text,
-    depth: count,
-    depthLimited: z.boolean(),
-    followUp: text.nullable(),
-    tests: z.array(text),
-    items: z.array(
-      z.object({
-        node,
-        owner: text,
-        path: z.array(text),
-        relation: z.enum(['caller', 'uses', 'reuse']),
-        reason: text,
-      }),
-    ),
-  }),
+  result: z.union([
+    z.object({
+      ...contextFields,
+      compact: z.literal(true),
+      target: z.object(sourceRef),
+      items: z.array(
+        z.object({
+          ...sourceRef,
+          relation: z.enum(['caller', 'uses', 'reuse']),
+          distance: count,
+          inferred: z.literal(true).optional(),
+        }),
+      ),
+    }),
+    z.object({
+      ...contextFields,
+      target: node,
+      documentation: text,
+      followUp: text.nullable(),
+      items: z.array(
+        z.object({
+          node,
+          owner: text,
+          path: z.array(text),
+          relation: z.enum(['caller', 'uses', 'reuse']),
+          reason: text,
+        }),
+      ),
+    }),
+  ]),
 };
 export const checkOutput = {
   result: z.object({

@@ -14,6 +14,7 @@ import { SrijikaCodeProjectService } from './code-project';
 import { registerSrijikaDocumentation } from './documentation';
 import { SRIJIKA_REACT_MIGRATION_TOOL_NAMES } from './react-migration-contract';
 import { SrijikaReactMigrationService, type SrijikaReactMigrationCaller } from './react-migration';
+import { registerProfile, type ProfileOptions } from './profiles';
 import { toolInputs } from './tool-schemas';
 
 const READ_ONLY = {
@@ -39,7 +40,7 @@ const DESTRUCTIVE = {
 
 type JsonObject = Record<string, unknown>;
 
-export interface SrijikaMcpServerOptions {
+export interface SrijikaMcpServerOptions extends ProfileOptions {
   bridgeClient?: SrijikaBridgeCaller;
   projectRoot?: string;
   reactMigrationService?: SrijikaReactMigrationCaller;
@@ -190,49 +191,33 @@ async function callReactMigrationReview(operation: () => Promise<unknown>) {
 }
 
 export function createSrijikaMcpServer(options: SrijikaMcpServerOptions = {}): McpServer {
-  const bridge = options.bridgeClient ?? new SrijikaBridgeClient();
-  const codeProject = new SrijikaCodeProjectService(
-    options.projectRoot ? { projectRoot: options.projectRoot } : {},
-  );
-  const reactMigration = options.reactMigrationService ?? new SrijikaReactMigrationService();
-  const plannedStructures = new Map<string, Parameters<typeof codeProject.scaffold>[0]>();
+  const root = options.projectRoot ?? process.env['SRIJIKA_PROJECT_ROOT'] ?? process.cwd();
   const server = new McpServer(
     { name: 'srijika-studio', version: TOOL_VERSION },
     {
       instructions:
-        'For CLI-first TSX projects, inspect and validate the code project before planning or applying canonical Feature, Slot, Part, strict Shared, and capability files; no Studio required. For an existing React project, create a migration only to a distinct new target or a recognizable clean generated Srijika starter; source is immutable. Follow the paged deterministic ownership plan, implement one semantic slice, review its native owner/role mappings, apply only the bound review token, then verify. The engine executes target gates and snapshot-signs receipts; never submit a caller-authored command status or receipt. For route and visual parity the engine prepares an isolated temporary source copy plus the target runtime, chooses distinct loopback ports, derives routes, captures fixed-viewport DOM and PNG evidence, applies fixed thresholds, and persists a snapshot-bound manifest. Never accept caller URLs, routes, viewports, screenshots, evidence paths, details, or pass claims. Compatibility and adapter findings are planning hints only and cannot be reviewed or applied; runtime ignores, bookkeeping targets, copied legacy code, wrappers, fallbacks, open target graphs, and unowned target modules block completion. Never claim arbitrary rewrites or zero context loss. Shared kinds are exactly shared-ui, shared-widget, and shared-capability. Only a matching Connector renders owner UI (except pure Shared UI Primitive composition); UI never owns Hooks, browser APIs, or external runtime behavior. Types remain passive import type/export type contracts. Logic remains framework-free and deterministic: React/query/router/state lifecycle belongs in Hook, Connector, or Store, while request transport belongs in API. Honor validated bounded custom roots/directories/suffixes. An absent architecture block uses defaults; an explicit block requires exact feature-slot-part-v1 and otherwise fails closed. Treat generated validation, configured-root watch, and exact-file/safe-move previews as resolved canonical-planner behavior, never hardcoded paths. Never bypass direct-child-UI, passive-Types, Logic-runtime-concern, path-containment, canonical-name, freehand-Shared, Shared-cycle, PROMOTE, or SPLIT diagnostics. Use bridge tools only for a running Studio document, include expectedRevision on every document write, and validate before preview.',
+        options.profile === 'context' || options.profile === 'discover'
+          ? 'Start with tools/list. Inspect the project context and checks. Only load explicitly permitted groups when needed. Review plans before applying changes.'
+          : 'For CLI-first TSX projects, inspect and validate the code project before planning or applying canonical Feature, Slot, Part, strict Shared, and capability files; no Studio required. For an existing React project, create a migration only to a distinct new target or a recognizable clean generated Srijika starter; source is immutable. Follow the paged deterministic ownership plan, implement one semantic slice, review its native owner/role mappings, apply only the bound review token, then verify. The engine executes target gates and snapshot-signs receipts; never submit a caller-authored command status or receipt. For route and visual parity the engine prepares an isolated temporary source copy plus the target runtime, chooses distinct loopback ports, derives routes, captures fixed-viewport DOM and PNG evidence, applies fixed thresholds, and persists a snapshot-bound manifest. Never accept caller URLs, routes, viewports, screenshots, evidence paths, details, or pass claims. Compatibility and adapter findings are planning hints only and cannot be reviewed or applied; runtime ignores, bookkeeping targets, copied legacy code, wrappers, fallbacks, open target graphs, and unowned target modules block completion. Never claim arbitrary rewrites or zero context loss. Shared kinds are exactly shared-ui, shared-widget, and shared-capability. Only a matching Connector renders owner UI (except pure Shared UI Primitive composition); UI never owns Hooks, browser APIs, or external runtime behavior. Types remain passive import type/export type contracts. Logic remains framework-free and deterministic: React/query/router/state lifecycle belongs in Hook, Connector, or Store, while request transport belongs in API. Honor validated bounded custom roots/directories/suffixes. An absent architecture block uses defaults; an explicit block requires exact feature-slot-part-v1 and otherwise fails closed. Treat generated validation, configured-root watch, and exact-file/safe-move previews as resolved canonical-planner behavior, never hardcoded paths. Never bypass direct-child-UI, passive-Types, Logic-runtime-concern, path-containment, canonical-name, freehand-Shared, Shared-cycle, PROMOTE, or SPLIT diagnostics. Use bridge tools only for a running Studio document, include expectedRevision on every document write, and validate before preview.',
     },
   );
   registerSrijikaDocumentation(server);
 
-  const structureInput = {
-    kind: z.enum([
-      'feature',
-      'slot',
-      'part',
-      'shared-ui',
-      'shared-widget',
-      'shared-capability',
-      'connector',
-      'hook',
-      'behavior-hook',
-      'store',
-      'store-slice',
-      'logic',
-      'api',
-      'types',
-    ]),
-    name: z
-      .string()
-      .regex(/^[A-Z][A-Za-z0-9]{0,63}$/)
-      .optional(),
-    ownerFolder: z.string().min(1).max(1_024).optional(),
-    optionalCapabilities: z
-      .array(z.enum(['hook', 'store', 'logic', 'api', 'types']))
-      .max(5)
-      .default([]),
-  };
+  registerContextTools(server, root);
+  registerProfile(server, options, {
+    backend: () => registerBackendTools(server, root),
+    code: () => registerCodeTools(server, root),
+    migration: () =>
+      registerMigrationTools(
+        server,
+        options.reactMigrationService ?? new SrijikaReactMigrationService(),
+      ),
+    studio: () => registerStudioTools(server, options.bridgeClient ?? new SrijikaBridgeClient()),
+  });
+  return server;
+}
 
+function registerMigrationTools(server: McpServer, reactMigration: SrijikaReactMigrationCaller) {
   const migrationRootInput = {
     source: z.string().min(1).max(4_096),
     target: z.string().min(1).max(4_096).optional(),
@@ -403,110 +388,6 @@ export function createSrijikaMcpServer(options: SrijikaMcpServerOptions = {}): M
         });
       }
     });
-
-  registerContextTools(
-    server,
-    options.projectRoot ?? process.env['SRIJIKA_PROJECT_ROOT'] ?? process.cwd(),
-  );
-  registerBackendTools(
-    server,
-    options.projectRoot ?? process.env['SRIJIKA_PROJECT_ROOT'] ?? process.cwd(),
-  );
-  server.registerTool(
-    'srijika_get_code_project',
-    {
-      title: 'Inspect Srijika code project',
-      description: 'Inspect bounded code-project metadata and files.',
-      inputSchema: {},
-      annotations: READ_ONLY,
-    },
-    () => callCodeProject(() => codeProject.inspect(), 'Srijika code project inspected.'),
-  );
-
-  server.registerTool(
-    'srijika_check_code_project',
-    {
-      title: 'Check Srijika code project',
-      description: 'Run strict UI and architecture checks.',
-      inputSchema: {},
-      annotations: READ_ONLY,
-    },
-    () => callCodeProject(() => codeProject.check(), 'Srijika code project checked.'),
-  );
-
-  server.registerTool(
-    'srijika_plan_code_structure',
-    {
-      title: 'Plan Srijika code structure',
-      description: 'Plan canonical owner files without writing.',
-      inputSchema: structureInput,
-      annotations: READ_ONLY,
-    },
-    async (input) => {
-      try {
-        const result = await codeProject.scaffold(input, true);
-        const planId = randomUUID();
-        if (plannedStructures.size >= 32)
-          plannedStructures.delete(plannedStructures.keys().next().value!);
-        plannedStructures.set(planId, input);
-        return successResult({ ...result, planId }, 'Srijika structure plan completed.');
-      } catch (error) {
-        return errorResult(error);
-      }
-    },
-  );
-
-  server.registerTool(
-    'srijika_apply_code_structure',
-    {
-      title: 'Apply Srijika code structure',
-      description: 'Apply a reviewed one-time structure plan without overwrite.',
-      inputSchema: { planId: z.string().uuid() },
-      annotations: MUTATING,
-    },
-    ({ planId }) => {
-      const input = plannedStructures.get(planId);
-      if (!input)
-        return errorResult(
-          new Error('The structure plan is missing, expired, or already applied.'),
-        );
-      plannedStructures.delete(planId);
-      return callCodeProject(
-        () => codeProject.scaffold(input, false),
-        'Srijika structure files created.',
-      );
-    },
-  );
-
-  server.registerTool(
-    'srijika_owner_tests',
-    {
-      description: 'Owner tests.',
-      inputSchema: {
-        action: z.enum(['sync', 'verify', 'evidence']),
-        dryRun: z.boolean().optional(),
-        port: z.number().int().min(1_024).max(65_535).optional(),
-        framework: z.enum(['vite', 'next-app-router']).optional(),
-        skipInstall: z.boolean().optional(),
-      },
-      annotations: MUTATING,
-    },
-    ({ action, dryRun, port, framework, skipInstall }) =>
-      action === 'sync'
-        ? callCodeProject(
-            () => codeProject.synchronizeTests({ dryRun, port, framework }),
-            'Srijika owner tests synchronized.',
-          )
-        : action === 'verify'
-          ? callCodeProject(
-              () => codeProject.verifyTests({ framework, port, skipInstall }),
-              'Srijika owner tests verified.',
-            )
-          : callCodeProject(
-              () => codeProject.testEvidence({ framework }),
-              'Srijika owner evidence collected.',
-            ),
-  );
 
   server.registerTool(
     SRIJIKA_REACT_MIGRATION_TOOL_NAMES.create,
@@ -893,7 +774,137 @@ export function createSrijikaMcpServer(options: SrijikaMcpServerOptions = {}): M
         'React migration finalized with required evidence.',
       ),
   );
+}
 
+function registerCodeTools(server: McpServer, projectRoot: string) {
+  const codeProject = new SrijikaCodeProjectService({ projectRoot });
+  const plannedStructures = new Map<string, Parameters<typeof codeProject.scaffold>[0]>();
+  const structureInput = {
+    kind: z.enum([
+      'feature',
+      'slot',
+      'part',
+      'shared-ui',
+      'shared-widget',
+      'shared-capability',
+      'connector',
+      'hook',
+      'behavior-hook',
+      'store',
+      'store-slice',
+      'logic',
+      'api',
+      'types',
+    ]),
+    name: z
+      .string()
+      .regex(/^[A-Z][A-Za-z0-9]{0,63}$/)
+      .optional(),
+    ownerFolder: z.string().min(1).max(1_024).optional(),
+    optionalCapabilities: z
+      .array(z.enum(['hook', 'store', 'logic', 'api', 'types']))
+      .max(5)
+      .default([]),
+  };
+
+  server.registerTool(
+    'srijika_get_code_project',
+    {
+      title: 'Inspect Srijika code project',
+      description: 'Inspect bounded code-project metadata and files.',
+      inputSchema: {},
+      annotations: READ_ONLY,
+    },
+    () => callCodeProject(() => codeProject.inspect(), 'Srijika code project inspected.'),
+  );
+
+  server.registerTool(
+    'srijika_check_code_project',
+    {
+      title: 'Check Srijika code project',
+      description: 'Run strict UI and architecture checks.',
+      inputSchema: {},
+      annotations: READ_ONLY,
+    },
+    () => callCodeProject(() => codeProject.check(), 'Srijika code project checked.'),
+  );
+
+  server.registerTool(
+    'srijika_plan_code_structure',
+    {
+      title: 'Plan Srijika code structure',
+      description: 'Plan canonical owner files without writing.',
+      inputSchema: structureInput,
+      annotations: READ_ONLY,
+    },
+    async (input) => {
+      try {
+        const result = await codeProject.scaffold(input, true);
+        const planId = randomUUID();
+        if (plannedStructures.size >= 32)
+          plannedStructures.delete(plannedStructures.keys().next().value!);
+        plannedStructures.set(planId, input);
+        return successResult({ ...result, planId }, 'Srijika structure plan completed.');
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    'srijika_apply_code_structure',
+    {
+      title: 'Apply Srijika code structure',
+      description: 'Apply a reviewed one-time structure plan without overwrite.',
+      inputSchema: { planId: z.string().uuid() },
+      annotations: MUTATING,
+    },
+    ({ planId }) => {
+      const input = plannedStructures.get(planId);
+      if (!input)
+        return errorResult(
+          new Error('The structure plan is missing, expired, or already applied.'),
+        );
+      plannedStructures.delete(planId);
+      return callCodeProject(
+        () => codeProject.scaffold(input, false),
+        'Srijika structure files created.',
+      );
+    },
+  );
+
+  server.registerTool(
+    'srijika_owner_tests',
+    {
+      description: 'Owner tests.',
+      inputSchema: {
+        action: z.enum(['sync', 'verify', 'evidence']),
+        dryRun: z.boolean().optional(),
+        port: z.number().int().min(1_024).max(65_535).optional(),
+        framework: z.enum(['vite', 'next-app-router']).optional(),
+        skipInstall: z.boolean().optional(),
+      },
+      annotations: MUTATING,
+    },
+    ({ action, dryRun, port, framework, skipInstall }) =>
+      action === 'sync'
+        ? callCodeProject(
+            () => codeProject.synchronizeTests({ dryRun, port, framework }),
+            'Srijika owner tests synchronized.',
+          )
+        : action === 'verify'
+          ? callCodeProject(
+              () => codeProject.verifyTests({ framework, port, skipInstall }),
+              'Srijika owner tests verified.',
+            )
+          : callCodeProject(
+              () => codeProject.testEvidence({ framework }),
+              'Srijika owner evidence collected.',
+            ),
+  );
+}
+
+function registerStudioTools(server: McpServer, bridge: SrijikaBridgeCaller) {
   server.registerTool(
     SRIJIKA_TOOL_NAMES.getCapabilities,
     {
@@ -1095,6 +1106,4 @@ export function createSrijikaMcpServer(options: SrijikaMcpServerOptions = {}): M
     },
     (params) => callBridge(bridge, SRIJIKA_RPC_METHODS.importDesignImage, params),
   );
-
-  return server;
 }

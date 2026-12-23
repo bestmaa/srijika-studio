@@ -237,3 +237,49 @@ transport envelope. They vary with project content.
 
 The same test query with linked fixtures returned 1,314 bytes for TypeScript,
 1,684 for Go and 1,452 for Rust. Do not put secrets in public route names or connection metadata.
+
+## Start with field owners
+
+```sh
+srijika context orders/field/note --limit 5 --json
+srijika context orders/field/note --rank distance --depth 12 --json
+```
+
+For a field, the default `relevance` order promotes a matching implementation
+and test, tests depending on a match, other matches and declaration owners.
+Within a group the shortest path and then the ID break ties. Set
+`rank: "distance"` in `srijika_context` or use the second command to browse
+the original shortest-path order. Keep the same rank, depth and revision
+when continuing a page.
+
+A JavaScript or TypeScript property access, literal index, object key or
+destructured name on an already reachable file is a hint. The reason says
+“inferred” because unrelated objects can have the same key. Only the first
+4,096 distinct names per file are considered. This hint stays outside the
+exported graph. Computed keys, native code and custom runtimes can lack
+evidence. Follow more pages, increase depth or select a caller directly.
+Keep uncertain edges in review and run the full tests before release.
+
+## Limit the first read
+
+These options require a build containing #287. They select JSON output.
+
+```sh
+srijika context orders/field/note --compact --tokens 500
+srijika context orders/field/note --compact --tokens 1000 --bytes 4096
+srijika context orders/field/note --tokens 2000 --json
+```
+
+Use `compact: true` and `tokens: 500` in `srijika_context` for the same
+page. Compact rows keep IDs, source positions, relation, distance and any
+inference flag. Inspect an ID without compact mode to see its full path and
+reason. Continue with the same options and the returned `nextOffset` and
+`revision` as `--offset` and `--revision`. A null offset ends this search.
+Check `depthLimited` before assuming it covered the whole graph.
+
+The optional budget (1 to 98,304) uses the UTF-8 byte length of the entire
+minified JSON result, including budget metadata, divided by three and rounded
+up. It excludes trailing newlines, transport wrappers, tool definitions and
+other conversation content. Actual tokenization varies by model and language.
+The independent byte cap still applies. If one row cannot fit, increase the
+limiting budget. Existing calls without these options keep the detailed format.
