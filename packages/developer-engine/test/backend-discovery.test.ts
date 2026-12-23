@@ -32,6 +32,7 @@ const seed = `
     customer uuid REFERENCES legacy.customers(id),
     "Note" text NOT NULL DEFAULT 'do-not-export-default',
     details jsonb,
+    unsupported numeric(18,4),
     normalized text GENERATED ALWAYS AS (lower("Note")) STORED,
     CHECK ("Note" <> 'do-not-export-check')
   );
@@ -220,7 +221,7 @@ describe.skipIf(!bin)('read-only PostgreSQL adoption', () => {
       expect.arrayContaining([
         expect.objectContaining({ name: 'Order ID', scalar: 'uuid', default: 'uuid' }),
         expect.objectContaining({ name: 'Note', required: true, default: 'expression' }),
-        expect.objectContaining({ name: 'details', scalar: null }),
+        expect.objectContaining({ name: 'details', scalar: 'jsonb' }),
         expect.objectContaining({ name: 'normalized', generated: true }),
       ]),
     );
@@ -239,11 +240,11 @@ describe.skipIf(!bin)('read-only PostgreSQL adoption', () => {
     );
     const issues = sales.issues.join(' ');
     expect(issues).toMatch(/ambiguous/i);
-    expect(issues).toMatch(/unsupported.*details/i);
+    expect(issues).toMatch(/unsupported.*unsupported/i);
     expect(issues).toMatch(/generated.*normalized/i);
     expect(tables.find((t) => t.name === 'lines')).toMatchObject({
       primary: ['parent', 'line'],
-      issues: [expect.stringMatching(/composite/i)],
+      issues: [],
     });
     expect(tables.find((t) => t.name === 'recent_orders')?.kind).toBe('view');
     expect(tables.find((t) => t.name === 'restricted')).toMatchObject({
@@ -256,6 +257,112 @@ describe.skipIf(!bin)('read-only PostgreSQL adoption', () => {
     expect(explicit).toEqual(report);
     expect(await readdir(root, { recursive: true })).toEqual(files);
     expect(await snapshot()).toBe(before);
+  });
+
+  it('adopts ordered composite keys with exact external types and checks every key component', async () => {
+    const { root, writeMap, preview, saved } = await api(url);
+    await admin.query(`
+      CREATE TABLE legacy.logs (
+        record bigint, tenant uuid, data jsonb, payload bytea, tags text[], ids bigint[],
+        docs jsonb[], chunks bytea[], flags boolean[], refs uuid[], counts integer[],
+        times timestamptz[], unsupported numeric[], PRIMARY KEY (tenant, record)
+      );
+      INSERT INTO legacy.logs (record, tenant, data) SELECT 9223372036854775807,
+        "Order ID", details FROM legacy."Sales Orders";
+      GRANT SELECT ON legacy.logs TO discovery_reader;
+    `);
+    try {
+      const before = await snapshot();
+      const source = { schema: 'legacy', table: 'logs', resource: 'logs' };
+      const fields = {
+        amount: 'record',
+        owner: 'tenant',
+        data: 'data',
+        payload: 'payload',
+        tags: 'tags',
+        ids: 'ids',
+        docs: 'docs',
+        chunks: 'chunks',
+        flags: 'flags',
+        refs: 'refs',
+        counts: 'counts',
+        times: 'times',
+      };
+      for (const incomplete of [{ id: 'record' }, { id: 'tenant' }]) {
+        await writeMap({ ...source, fields: incomplete });
+        await expect(preview()).rejects.toThrow(/composite/i);
+      }
+      await writeMap({ ...source, fields: { ...fields, custom: 'unsupported' } });
+      await expect(preview()).rejects.toThrow(/unsupported/i);
+      await writeMap({ ...source, fields, expose: ['tags'] });
+      const report = await preview();
+      const resource = report.resources![0]!;
+      expect(resource.primaryKey).toEqual(['owner', 'amount']);
+      expect(resource.fields.filter((f) => f.primary).map((f) => f.name)).toEqual([
+        'amount',
+        'owner',
+      ]);
+      expect(resource.fields.filter((f) => !f.private).map((f) => f.name)).toEqual(['tags']);
+      expect(Object.fromEntries(resource.fields.map((f) => [f.name, f.type]))).toEqual({
+        amount: 'bigint',
+        owner: 'uuid',
+        data: 'jsonb',
+        payload: 'bytea',
+        tags: 'text[]',
+        ids: 'bigint[]',
+        docs: 'jsonb[]',
+        chunks: 'bytea[]',
+        flags: 'boolean[]',
+        refs: 'uuid[]',
+        counts: 'integer[]',
+        times: 'timestamp[]',
+      });
+      await discoverBackendDatabase(root, { ...mapped, adopt: report.reviewId });
+      expect(JSON.parse(await readFile(saved, 'utf8'))).toMatchObject({
+        resources: [{ primaryKey: ['owner', 'amount'] }],
+      });
+      await expect(discoverBackendDatabase(root, { verify: true })).resolves.toMatchObject({
+        verified: true,
+        reviewId: report.reviewId,
+      });
+      expect(await snapshot()).toBe(before);
+      await admin.query(
+        'ALTER TABLE legacy.logs DROP CONSTRAINT logs_pkey, ADD PRIMARY KEY(record,tenant)',
+      );
+      await expect(discoverBackendDatabase(root, { verify: true })).rejects.toThrow(/drift/i);
+    } finally {
+      await admin.query('DROP TABLE legacy.logs');
+    }
+  });
+
+  it('maps a bigint key to id and rejects missing, generated or unsupported keys', async () => {
+    const { writeMap, preview } = await api(url);
+    await admin.query(`
+      CREATE TABLE legacy.keys (key bigint PRIMARY KEY);
+      GRANT SELECT ON legacy.keys TO discovery_reader;
+    `);
+    try {
+      const source = { schema: 'legacy', table: 'keys', resource: 'events' };
+      await writeMap({ ...source, fields: { alias: 'key' } });
+      await expect(preview()).rejects.toThrow(/primary/i);
+      await writeMap({ ...source, fields: { id: 'key' } });
+      const report = await preview();
+      expect(report.resources![0]!.fields).toEqual([
+        { name: 'id', column: 'key', type: 'bigint', primary: true, private: true, required: true },
+      ]);
+      await admin.query('ALTER TABLE legacy.keys DROP CONSTRAINT keys_pkey');
+      await expect(preview()).rejects.toThrow(/primary/i);
+      await admin.query(
+        'ALTER TABLE legacy.keys ALTER COLUMN key ADD GENERATED ALWAYS AS IDENTITY, ADD PRIMARY KEY(key)',
+      );
+      await expect(preview()).rejects.toThrow(/generated|primary/i);
+      await admin.query(
+        'ALTER TABLE legacy.keys ALTER COLUMN key DROP IDENTITY; ALTER TABLE legacy.keys ALTER COLUMN key TYPE numeric',
+      );
+      await expect(preview()).rejects.toThrow(/unsupported|primary/i);
+    } finally {
+      await admin.query('DROP TABLE legacy.keys');
+    }
   });
 
   it('keeps partial mappings private, requires review, and saves just the selected baseline once', async () => {
@@ -388,7 +495,7 @@ describe.skipIf(!bin)('read-only PostgreSQL adoption', () => {
       [[{ ...orders, table: 'recent_orders' }], /ordinary|view/i],
       [[{ ...orders, table: 'restricted' }], /security|polic/i],
       [[{ ...orders, table: 'audited' }], /trigger/i],
-      [[{ ...orders, fields: { ...orders.fields, payload: 'details' } }], /unsupported/i],
+      [[{ ...orders, fields: { ...orders.fields, amount: 'unsupported' } }], /unsupported/i],
       [[{ ...orders, fields: { ...orders.fields, derived: 'normalized' } }], /generated/i],
       [[{ ...orders, fields: { ...orders.fields, alias: 'Note' } }], /ambiguous/i],
       [[{ ...orders, expose: ['unknown'] }], /exposure|mapped/i],

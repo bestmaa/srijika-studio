@@ -13,6 +13,7 @@ func TestMalformedCells(t *testing.T) {
 		pgtype.Int4OID: {0}, pgtype.UUIDOID: {0},
 		pgtype.TextOID: {255}, pgtype.JSONBOID: {0},
 		pgtype.NumericOID: nil, pgtype.JSONOID: []byte("{"),
+		pgtype.NumericArrayOID: nil, pgtype.TextArrayOID: {0}, pgtype.JSONBArrayOID: {0},
 		pgtype.TimestamptzOID: {127, 255, 255, 255, 255, 255, 255, 255},
 	} {
 		field := binaryField(oid)

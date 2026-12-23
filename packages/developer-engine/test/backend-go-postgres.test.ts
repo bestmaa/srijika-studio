@@ -56,6 +56,13 @@ async function extraChecks(admin: Client, binary: string, runtime: string) {
   await admin.query(`
     CREATE TABLE public.positive(value integer CHECK (value > 0));
     GRANT INSERT ON public.positive TO orders_runtime;
+    CREATE TABLE public.legacy_lines (
+      tenant text, seq bigint, tags text[], PRIMARY KEY (tenant, seq)
+    );
+    INSERT INTO public.legacy_lines VALUES
+      ('other', 9223372036854775807, ARRAY['hidden']),
+      ('chosen', 9223372036854775807, ARRAY['a,b',NULL,'NULL']);
+    GRANT SELECT ON public.legacy_lines TO orders_runtime;
   `);
   return ['check', 'ddl', 'history', 'multiple', 'stale'];
 }

@@ -3,6 +3,8 @@ package postgres
 import (
 	"strings"
 	"unicode/utf8"
+
+	"github.com/bestmaa/srijika-studio/packages/go-storage"
 )
 
 func validText(value string) bool {
@@ -19,4 +21,11 @@ func params(args []any) ([]any, error) {
 		result[i] = value
 	}
 	return result, nil
+}
+
+func parameter(arg any) (any, error) {
+	if v, ok := arg.(storage.Array); ok {
+		return bindArray(v)
+	}
+	return scalarParam(arg)
 }

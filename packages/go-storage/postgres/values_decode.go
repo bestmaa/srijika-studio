@@ -6,7 +6,7 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-func decodeCell(types *pgtype.Map, field pgconn.FieldDescription, raw []byte) (any, error) {
+func decodeScalar(types *pgtype.Map, field pgconn.FieldDescription, raw []byte, layout string) (any, error) {
 	if raw == nil {
 		return nil, nil
 	}
@@ -25,5 +25,5 @@ func decodeCell(types *pgtype.Map, field pgconn.FieldDescription, raw []byte) (a
 	if err != nil {
 		return nil, storage.ErrDatabase
 	}
-	return canonical(value)
+	return canonical(value, layout)
 }

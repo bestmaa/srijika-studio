@@ -23,5 +23,6 @@ func create(tx storage.Transaction) error {
 	value, err := json.Marshal(rows[0]["doc"].(json.RawMessage))
 	require(err == nil && string(value) == string(doc))
 	require(string(rows[0]["bytes"].([]byte)) == "\x00\xff")
+	checkExternal(tx)
 	return nil
 }

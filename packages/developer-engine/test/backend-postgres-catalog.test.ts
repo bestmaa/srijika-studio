@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdtemp, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -44,6 +45,48 @@ it('fails on excess relations or metadata instead of returning a truncated selec
 });
 
 const exec = promisify(execFile);
+it('preserves prior fingerprints when omitted columns gain support', async () => {
+  const base = {
+    schema: 'legacy',
+    name: 'events',
+    kind: 'table',
+    partition: false,
+    rowSecurity: false,
+    inherits: false,
+  };
+  const column = {
+    name: 'metadata',
+    type: 'jsonb',
+    scalar: null,
+    default: 'none',
+    required: false,
+    generated: false,
+  };
+  const original = {
+    ...base,
+    columns: [column],
+    primary: [],
+    constraints: [],
+    indexes: [],
+    triggers: [],
+    policies: [],
+    fingerprint: '',
+  };
+  const expected = createHash('sha256')
+    .update(JSON.stringify([original, ['table', 'field']]))
+    .digest('hex');
+  const query = vi
+    .fn()
+    .mockResolvedValueOnce({ rows: [{ ...base, id: 2, readable: true, signature: 'table' }] })
+    .mockResolvedValueOnce({
+      rows: [{ id: 2, section: 'columns', item: column, signature: 'field' }],
+    });
+  const tables = await readPostgresCatalog({ query, close: vi.fn(), script: vi.fn() }, ['legacy']);
+  expect(tables).toEqual([
+    { ...original, columns: [{ ...column, scalar: 'jsonb' }], fingerprint: expected },
+  ]);
+});
+
 const bin = process.env['SRIJIKA_TEST_POSTGRES_BIN'];
 const legacy = 'Order,s "legacy"';
 const fixture = `
@@ -71,6 +114,7 @@ const fixture = `
     note pg_catalog.text DEFAULT 'private_default', region pg_catalog.text, code integer,
     total numeric(8,2), "User type" "text", stamp timestamp, rank integer GENERATED ALWAYS AS IDENTITY,
     doubled integer GENERATED ALWAYS AS ("Qty" * 2) STORED,
+    domains "text"[], modified timestamptz(3)[],
     CONSTRAINT buyer FOREIGN KEY (code, region) REFERENCES customers (code, region),
     CONSTRAINT note_check CHECK(note <> 'private_check')
   );
@@ -196,6 +240,8 @@ describe.skipIf(!bin)('PostgreSQL catalog', () => {
       ['stamp', null, 'none', false],
       ['rank', 'integer', 'none', true],
       ['doubled', 'integer', 'expression', true],
+      ['domains', null, 'none', false],
+      ['modified', null, 'none', false],
     ]);
     expect(items!.columns[1]).toMatchObject({ required: true, type: 'integer' });
     expect(items!.columns[8]).toMatchObject({ required: false, type: 'numeric(8,2)' });

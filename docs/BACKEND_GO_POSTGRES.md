@@ -131,6 +131,36 @@ Check the returned ID and `"note":"Ready"`. The private `internal_note` stays hi
 - Use [`storage.Status(err)`](../packages/go-storage/status.go) for the HTTP status. Supply your own safe public error message. Missing records map to 404. Unique, foreign key and check constraint conflicts map to 409. A pool acquisition timeout returns 503. An expired transaction returns 504.
 - Cancellation before commit rolls back the callback's changes. A lost response during commit can leave the outcome unknown. Read the record before retrying. External effects require separate recovery.
 
+## Read an external table
+
+Start with the current source checkout. Follow the [composite key rehearsal](BACKEND_DISCOVERY.md#include-a-composite-key), verify the baseline and connect the pool with a dedicated role that has schema usage and read access only. The external owner maintains the schema. Skip managed migrations for that table. Check access to the requested order in your Go host before calling this function. It takes an active transaction and selects only the exposed column.
+
+```go
+func lineTags(tx storage.Transaction, order string, line int64) (storage.Array, error) {
+    const sql = "SELECT tags FROM ONLY legacy.lines WHERE order_id=$1 AND line_no=$2"
+    rows, err := tx.Query(sql, storage.UUID(order), line)
+    if err != nil {
+        return storage.Array{}, err
+    }
+    if len(rows) == 0 {
+        return storage.Array{}, storage.ErrMissing
+    }
+    tags, ok := rows[0]["tags"].(storage.Array)
+    if !ok {
+        return storage.Array{}, storage.ErrDatabase
+    }
+    return tags, nil
+}
+```
+
+For the demo, pass order `00000000-0000-4000-8000-000000000001` and line `9007199254740993`. Expect `tags.Elements` to contain `"sample"` and `nil`. The sample requires a non-null tags value. For nullable results, handle a `nil` cell before the type assertion. Keep BIGINT path parameters as decimal strings until you parse them with `strconv.ParseInt(value, 10, 64)`. Avoid converting through a JavaScript number.
+
+### Bind arrays and keep data exact
+
+Bind `storage.Array{Elements: []any{"new", nil, "NULL"}}` to `$1::text[]`. Bind `storage.Array{}` for an empty array and `nil` for SQL NULL. Each non-null element must have the same supported Go scalar type. Bind `int64` to BIGINT, `[]byte` to BYTEA and `json.RawMessage` to JSONB. A JSON document containing `null` stays distinct from a SQL NULL element.
+
+Arrays of `uuid`, `text`, `integer`, `bigint`, `boolean`, `timestamptz`, `jsonb` and `bytea` return a [storage.Array](../packages/go-storage/array.go). Elements follow scalar result conventions, with UTC timestamps retaining PostgreSQL microseconds. The `Dimensions` slice preserves each axis length and lower bound in row-major order. For a flat list, omit dimensions when binding. For other shapes provide `[]storage.Dimension` and exactly the product of the lengths in `Elements`. Validate the shape before projecting an array into an existing HTTP response. When rebinding a result, convert decimal strings back to `int64`, UUID strings to `storage.UUID` and timestamps to `storage.Timestamp`.
+
 ## Replace the driver
 
 Implement the [two interfaces](../packages/go-storage/storage.go) in your driver package.
