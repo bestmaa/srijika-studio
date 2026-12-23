@@ -80,9 +80,13 @@ async function typescript(root: string, service: boolean) {
       acceptFile: (name) => /\.[cm]?[jt]sx?$/u.test(name),
     });
     for (const { relativePath, absolutePath } of sources) {
+      // Use the parser's effective directive so comments in strings and superseded directives are ignored.
+      const source: (ts.SourceFile & { checkJsDirective?: ts.CheckJsDirective }) | undefined =
+        program.getSourceFile(absolutePath);
       if (/\.[cm]?jsx?$/u.test(relativePath)) errors.push('Untyped source: ' + relativePath);
-      else if (!program.getSourceFile(absolutePath))
-        errors.push('Outside tsconfig.json: ' + relativePath);
+      else if (!source) errors.push('Outside tsconfig.json: ' + relativePath);
+      else if (source.checkJsDirective?.enabled === false)
+        errors.push('Remove @ts-nocheck: ' + relativePath);
     }
   }
   return [...errors, ...format(ts.getPreEmitDiagnostics(program))];

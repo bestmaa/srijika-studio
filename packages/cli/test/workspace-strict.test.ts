@@ -68,6 +68,18 @@ it('runs architecture and compiler checks independently, including meaningful li
   });
 }, 30000);
 
+it('rejects disabled type checking on a service file and respects the effective directive', async () => {
+  const { run, set } = await fixture();
+  const path = 'src/features/orders/public.ts';
+  const optOut = '// Header\n// @ts-nocheck\n';
+  await set(path, optOut + 'export const price: number = "wrong";');
+  const disabled = await run();
+  expect(disabled).toMatchObject({ typescript: { status: 'failed' } });
+  expect(disabled['typescript']?.details).toContain('Remove @ts-nocheck: ./' + path);
+  await set(path, optOut + '// @ts-check\nexport const note = "// @ts-nocheck";');
+  expect(await run()).toMatchObject({ typescript: { status: 'passed' } });
+}, 30000);
+
 it('prevents shortcuts via unchecked sources, configuration overrides or unsupported selections', async () => {
   const { run, set, root, parent } = await fixture();
   await set('script.js', 'export const example = 1;');

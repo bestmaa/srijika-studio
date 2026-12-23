@@ -69,3 +69,6 @@ choices. JavaScript projects can continue to use their existing browser
 libraries and `srijika check ./web --code --check-js`. Keep standalone browser
 projects separate from typed service apps. Strict service checks reject
 untyped application files, excluded source files and disabled type checks.
+If an API or dashboard file disables checking with a leading `@ts-nocheck`
+directive, the report identifies its path. Remove the directive and rerun
+the check to see the underlying type errors.
