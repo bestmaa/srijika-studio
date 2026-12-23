@@ -6,7 +6,7 @@ import { inspectBackendArchitecture } from './architecture-only.js';
 import { windowsDeviceName } from './generation-model.js';
 import { resource, text, relation } from './modules/definition.js';
 import { planModules, applyModules } from './modules/index.js';
-import { adminTemplates } from './admin-templates.js';
+import { dashboardFiles } from './dashboard-files.js';
 import { basename, dirname, isAbsolute, relative, join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import {
@@ -108,42 +108,6 @@ async function writeFiles(root: string, files: Record<string, string>) {
   }
 }
 
-function dashboardFiles(app: ServiceApp, builtin = false): Record<string, string> {
-  const files: Record<string, string> = {
-    'package.json': json({
-      name: app.id,
-      private: true,
-      type: 'module',
-      scripts: { dev: 'next dev', build: 'next build', start: 'next start' },
-      dependencies: dashboardDependencies,
-    }),
-    'next.config.mjs':
-      'export default { basePath: ' + JSON.stringify(app.mount === '/' ? '' : app.mount) + ' };\n',
-    'app/layout.jsx':
-      'export default function Layout({children}) { return <html lang="en"><body>{children}</body></html>; }\n',
-    'app/page.jsx':
-      "import { createClient } from '@workspace/api-client';\nexport const dynamic = 'force-dynamic';\nexport default async function Page(){\n  const client=createClient({baseUrl:process.env.API_ORIGIN ?? 'http://127.0.0.1:3000',headers:()=>({Authorization:'Bearer '+(process.env.ORDERS_READ_TOKEN??'')})});\n  const {data}=await client.orders.list();\n  return <main><h1>" +
-      app.id +
-      '</h1><ul>{data.map(order=><li key={order.id}>{order.note ?? order.id}</li>)}</ul></main>;\n}\n',
-  };
-  if (app.kind === 'admin') {
-    delete files['app/page.jsx'];
-    Object.assign(files, adminTemplates);
-    files['lib/mode.js'] = 'export const builtin = ' + String(builtin) + ';\n';
-    files['next.config.mjs'] = [
-      "import {readFileSync} from 'node:fs';",
-      "const workspace=JSON.parse(readFileSync(new URL('../../srijika.workspace.json',import.meta.url),'utf8'));",
-      "const admin=workspace.apps.find(app=>app.id==='admin');",
-      'const mount=admin.mount;',
-      "if(!/^\\/(?:[a-z0-9-]+(?:\\/[a-z0-9-]+)*)?$/.test(mount)||workspace.apps.some(a=>a.id!==admin.id&&a.host===admin.host&&a.mount===mount))throw new Error('Invalid or conflicting admin mount.');",
-      "const basePath=mount==='/'?'':mount;",
-      'export default {basePath,env:{NEXT_PUBLIC_ADMIN_BASE:basePath}};',
-      '',
-    ].join('\n');
-  }
-  return files;
-}
-
 export async function createServiceWorkspace(
   target: string,
   driver: DatabaseDriver,
@@ -207,7 +171,10 @@ export async function createConfiguredWorkspace(
     const api = join(tmp, 'apps/api');
     if (choice.database !== 'none') await initializeBackend(api, choice.database);
     for (const app of workspace.apps.filter((a) => a.kind !== 'api'))
-      await writeFiles(join(tmp, app.root), dashboardFiles(app, builtin));
+      await writeFiles(
+        join(tmp, app.root),
+        dashboardFiles(app, dashboardDependencies, builtin, choice.strict),
+      );
     if (builtin && !native) {
       const options = { app: 'api' };
       const plan = await planModules(tmp, 'audit', options);
@@ -360,7 +327,10 @@ export async function addServiceDashboard(start: string, id: string) {
     const rollback = pending + '.original';
     const config = join(entry.root, choiceFile);
     try {
-      await writeFiles(tmp, dashboardFiles(app, choice?.auth === 'builtin'));
+      await writeFiles(
+        tmp,
+        dashboardFiles(app, dashboardDependencies, choice?.auth === 'builtin', choice?.strict),
+      );
       if (choice) {
         await writeFile(saved, json(choice), { flag: 'wx' });
         await writeFile(rollback, await readFile(config), { flag: 'wx' });

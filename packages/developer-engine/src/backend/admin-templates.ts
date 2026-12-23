@@ -1,3 +1,4 @@
+import { adminContracts } from './admin-contracts.js';
 import { adminTeam } from './admin-team.js';
 import { adminLogin } from './admin-login.js';
 import { adminRecords } from './admin-records.js';
@@ -6,12 +7,15 @@ import { adminStyles } from './admin-styles.js';
 import { graphPage } from './graph-page.js';
 export const adminTemplates: Readonly<Record<string, string>> = {
   ...adminStyles,
+  ...adminContracts,
   ...adminTeam,
   ...adminLogin,
   ...adminDirectory,
   ...adminRecords,
-  'app/graph-view/page.jsx': graphPage,
-  'lib/session.js': String.raw`import { cookies, headers } from 'next/headers';
+  'app/graph-view/page.tsx': graphPage,
+  'lib/session.ts': String.raw`import type { ModuleResponses } from './team';
+import type { Capabilities, Graph } from './contracts';
+import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { builtin } from './mode';
 import { createClient } from '@workspace/api-client';
@@ -24,32 +28,34 @@ export async function environment() {
       !builtin || !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host))) notFound();
   return { baseUrl: process.env.API_ORIGIN ?? 'http://127.0.0.1:3000', h };
 }
-export async function moduleRequest(path, body, credential) {
+export async function moduleRequest(path: string, body?: object, credential?: string) {
   const {baseUrl}=await environment();
   if(!builtin || !/^(auth|roles|audit)\/[a-z-]+$/.test(path)) notFound();
   const token=credential ?? (await cookies()).get('srijika-admin-user')?.value;
   return fetch(new URL('/api/_modules/'+path,baseUrl),{
     method:body?'POST':'GET',
     headers:{'content-type':'application/json',...(token && {cookie:'sj_session='+token})},
-    body:body?JSON.stringify(body):undefined,cache:'no-store',redirect:'error'
+    ...(body && { body: JSON.stringify(body) }),cache:'no-store',redirect:'error'
   });
 }
-export async function moduleData(path) {
+export async function moduleData<K extends keyof ModuleResponses>(path: K): Promise<ModuleResponses[K] | null> {
   const response=await moduleRequest(path);
-  return response.ok ? (await response.json()).data : null;
+  if (!response.ok) return null;
+  const payload: { data: ModuleResponses[K] } = await response.json();
+  return payload.data;
 }
-export async function session(credential) {
+export async function session(credential?: string) {
   const { baseUrl, h } = await environment();
   const auth =
     builtin ? (credential ?? (await cookies()).get('srijika-admin-user')?.value) : credential ?? h.get('authorization') ?? (await cookies()).get('srijika-admin-session')?.value;
-  const requestHeaders = auth ? builtin ? {cookie:"sj_session="+auth} : { authorization: auth } : {};
+  const requestHeaders: HeadersInit = auth ? builtin ? {cookie:"sj_session="+auth} : { authorization: auth } : {};
   const client = createClient({
     baseUrl,
     headers: requestHeaders,
     fetch: (url, opts) => fetch(url, { ...opts, redirect: 'error', cache: 'no-store' }),
   });
   let canExplore=false, management=false;
-  async function capabilities(resource, id) {
+  async function capabilities(resource?: string, id?: string) {
     const url = new URL('/api/_admin/capabilities', baseUrl);
     if (resource) url.searchParams.set('resource', resource);
     if (id) url.searchParams.set('id', id);
@@ -57,12 +63,12 @@ export async function session(credential) {
     if (res.status === 404) notFound();
     if (res.status === 403) return null;
     if (!res.ok) throw new Error('Administration service unavailable.');
-    const data=await res.json();
+    const data: Capabilities = await res.json();
     canExplore=data.canExplore;
     management=builtin && data.canManage===true;
     return data.resources;
   }
-  async function graph(){
+  async function graph(): Promise<Graph> {
     const res=await fetch(new URL('/api/_admin/graph',baseUrl),{headers:requestHeaders,cache:'no-store',redirect:'error'});
     if(res.status===403 || res.status===404)notFound();
     if(!res.ok)throw new Error('Connections unavailable.');
@@ -71,13 +77,14 @@ export async function session(credential) {
   return { client, capabilities, graph,canManage:()=>management,canExploreGraph:()=>canExplore, authenticated: Boolean(auth) };
 }
 `,
-  'lib/record-input.js': String.raw`export function operationArgs(name, id, input) {
+  'lib/record-input.ts': String.raw`import type { Cell, Fields, Row } from './contracts';
+export function operationArgs(name: string, id: string | undefined, input: unknown) {
   if (name === 'create') return { input };
   if (name === 'delete') return { id };
   return { id, input };
 }
-export function recordInput(operation, fields, original, form) {
-  const input = Object.create(null);
+export function recordInput(operation: 'create' | 'update', fields: Fields, original: Row, form: FormData) {
+  const input: Record<string, Cell> = Object.create(null);
   for (const [key, field] of Object.entries(fields)) {
     if (!field.write || !form.has(key)) continue;
     const raw = String(form.get(key));
@@ -92,30 +99,36 @@ export function recordInput(operation, fields, original, form) {
   return input;
 }
 `,
-  'lib/actions.js': String.raw`'use server';
+  'lib/actions.ts': String.raw`'use server';
+import { ApiError } from '@workspace/api-client';
+import type { FormResult, AccountResult, AccountMode } from './team';
+import type { Row } from './contracts';
+import { resourceClient } from './resource';
 import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { environment, session, moduleRequest } from './session';
 import { builtin } from './mode';
 const base=process.env.NEXT_PUBLIC_ADMIN_BASE || '/';
-export async function manage(path,body) {
+export async function manage(path: string, body: object): Promise<FormResult> {
   if(!['auth/create','auth/active','auth/reset','auth/owner','roles/role','roles/department','roles/assign'].includes(path))
     return {ok:false,message:'Unknown action.'};
   const current=await session();
   if(!await current.capabilities() || !current.canManage())return {ok:false,message:'Owner access required.'};
   const res=await moduleRequest(path,body);
   if(res.ok)revalidatePath('/','layout');
-  return {ok:res.ok,message:res.ok?'Saved.':(await res.json()).error || 'Check the details.'};
+  if (res.ok) return { ok: true, message: 'Saved.' };
+  const failure: { error?: string } = await res.json();
+  return { ok: false, message: failure.error || 'Check the details.' };
 }
-export async function account(mode,previous,form){
+export async function account(mode: AccountMode, previous: AccountResult, form: FormData): Promise<AccountResult>{
   if(!['bootstrap','recover','sign-in'].includes(mode))return {message:'Invalid action.'};
-  const field=name=>String(form.get(name)??'');
+  const field=(name: string)=>String(form.get(name)??'');
   const password=field('password');
   if(mode!=='sign-in' && field('confirm')!==password)return {message:'Passwords do not match.'};
   const res=await moduleRequest('auth/'+mode,{
     username:field('username').trim(),password,setup:field('setup'),recovery:field('recovery')
   });
-  const result=await res.json();
+  const result: { error?: string; data: { recovery: string } } = await res.json();
   if(!res.ok)return {message:result.error || 'Access denied.'};
   if(mode!=='sign-in')return {recovery:result.data.recovery};
   const token=/^sj_session=([0-9a-f]{64});/.exec(res.headers.get('set-cookie')||'')?.[1];
@@ -131,7 +144,7 @@ export async function account(mode,previous,form){
 }
 import { recordInput, operationArgs } from './record-input';
 const cookie = 'srijika-admin-session';
-export async function login(previous, form) {
+export async function login(previous: string, form: FormData) {
   if(builtin)return 'Use your password.';
   const value = String(form.get('credential') ?? '');
   if (!value || value.length > 4096 || /[\r\n]/.test(value)) return 'Enter a valid access token.';
@@ -155,7 +168,7 @@ export async function logout() {
   } else (await cookies()).set(cookie, '', { path: process.env.NEXT_PUBLIC_ADMIN_BASE || '/', maxAge: 0 });
   revalidatePath('/', 'layout');
 }
-export async function operate(resource, id, name, original, previous, form) {
+export async function operate(resource: string, id: string | undefined, name: string, original: Row, previous: string, form: FormData) {
   if (![resource, name].every((v) => typeof v === 'string' && /^[a-z][a-z0-9_-]*$/.test(v)))
     return 'Unknown operation.';
   const { client, capabilities } = await session();
@@ -164,26 +177,28 @@ export async function operate(resource, id, name, original, previous, form) {
   if (
     !spec ||
     !Object.hasOwn(spec, name) ||
-    !Object.hasOwn(client[resource] ?? {}, name) ||
+    !spec[name] ||
     ['read', 'list'].includes(name)
   )
     return 'Access denied.';
   try {
-    let input = {};
+    let input: unknown = {};
     if (name === 'create' || name === 'update') {
-      input = recordInput(name, spec[name].fields, original, form);
-      if (name === 'update' && !Object.keys(input).length) return 'No changes to save.';
+      const edits = recordInput(name, spec[name].fields, original, form);
+      input = edits;
+      if (name === 'update' && !Object.keys(edits).length) return 'No changes to save.';
     } else {
       if (form.get('confirm') !== 'yes') return 'Confirm the operation.';
       if (name !== 'delete') input = JSON.parse(String(form.get('input') || '{}'));
     }
-    await client[resource][name](operationArgs(name, id, input));
+    await resourceClient(client, resource).call(name, operationArgs(name, id, input));
   } catch (e) {
-    return e.status === 403
+    const status = e instanceof ApiError ? e.status : undefined;
+    return status === 403
       ? 'Access denied.'
-      : e.status === 409
+      : status === 409
         ? 'Record changed. Refresh and review.'
-        : e.status === 404
+        : status === 404
           ? 'Record no longer available.'
           : 'Check the submitted values and try again.';
   }
@@ -191,8 +206,9 @@ export async function operate(resource, id, name, original, previous, form) {
   return 'Saved.';
 }
 `,
-  'lib/list-query.js': String.raw`export function listQuery(params, fields) {
-  const result = {};
+  'lib/list-query.ts': String.raw`import type { Fields } from './contracts';
+export function listQuery(params: URLSearchParams, fields: Fields) {
+  const result: Record<string, string | number | boolean> = {};
   for (const [key, raw] of params) {
     if (key === 'limit' || key === 'offset') {
       result[key] = /^\d+$/.test(raw) ? Number(raw) : NaN;
@@ -209,7 +225,10 @@ export async function operate(resource, id, name, original, previous, form) {
   return result;
 }
 `,
-  'app/[[...segments]]/page.jsx': String.raw`import Workspace from '../../components/Workspace';
+  'app/[[...segments]]/page.tsx': String.raw`import { ApiError } from '@workspace/api-client';
+import type { Query, Row } from '../../lib/contracts';
+import { resourceClient } from '../../lib/resource';
+import Workspace from '../../components/Workspace';
 import Directory from '../../components/Directory';
 import { Mark, title } from '../../components/Symbol';
 import Link from 'next/link';
@@ -223,7 +242,7 @@ import OperationForm from '../../components/OperationForm';
 import Records from '../../components/Records';
 import Customize from '../../components/Customize';
 export const dynamic = 'force-dynamic';
-export default async function Admin({ params, searchParams }) {
+export default async function Admin({ params, searchParams }: { params: Promise<{ segments?: string[] }>; searchParams: Promise<Query> }) {
   const [resource, id, ...rest] = (await params).segments ?? [];
   if (rest.length) notFound();
   const { client, capabilities, authenticated, canManage, canExploreGraph } =
@@ -257,7 +276,7 @@ export default async function Admin({ params, searchParams }) {
   const names = Object.keys(directory).sort();
   const spec =
     resource && Object.hasOwn(resources, resource)
-      ? resources[resource].operations
+      ? resources[resource]?.operations
       : null;
   if (resource && !spec)
     return (
@@ -273,13 +292,13 @@ export default async function Admin({ params, searchParams }) {
         <h1>Access denied</h1>
       </main>
     );
-  let record;
-  if (id)
+  let record: Row | undefined;
+  if (id && resource)
     try {
-      record = (await client[resource].read({ id })).data;
+      record = (await resourceClient(client, resource).read(id)).data;
     } catch (e) {
-      if (e.status === 404) notFound();
-      if (e.status === 403)
+      if (e instanceof ApiError && e.status === 404) notFound();
+      if (e instanceof ApiError && e.status === 403)
         return (
           <main className="auth">
             <Mark /><strong>Srijika Studio</strong>
@@ -288,8 +307,7 @@ export default async function Admin({ params, searchParams }) {
         );
       throw e;
     }
-  const items = names.map((name, i) => {
-    const ops = directory[name].operations;
+  const items = Object.entries(directory).sort(([a], [b]) => a.localeCompare(b)).map(([name, { operations: ops }], i) => {
     const fields = new Set(
       Object.values(ops).flatMap((op) => Object.keys(op.fields)),
     );
@@ -309,7 +327,7 @@ export default async function Admin({ params, searchParams }) {
       connections={canExploreGraph()}
       management={canManage()}
     >
-      {!resource ? (
+      {!resource || !spec ? (
         <Directory items={items} />
       ) : (
         <>
@@ -367,14 +385,15 @@ export default async function Admin({ params, searchParams }) {
   );
 }
 `,
-  'components/Customize.jsx': String.raw`export default function Customize() {
+  'components/Customize.tsx': String.raw`import type { Row } from '../lib/contracts';
+export default function Customize(_props: { resource: string; record: Row | undefined }) {
   return null;
 }
 `,
-  'app/layout.jsx': String.raw`import './admin.css';
+  'app/layout.tsx': String.raw`import './admin.css';
 import './account.css';
 export const metadata = { title: 'Srijika Studio · Administration' };
-export default function Layout({ children }) {
+export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>{children}</body>

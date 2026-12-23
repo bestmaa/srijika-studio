@@ -51,48 +51,67 @@ beforeEach(() => {
   editor.pick.mockReset();
 });
 type Choice = { node?: { id: string }; action?: string; label: string; detail?: string };
-it('traces a field to its dashboard, opens the source and refreshes after a rename', async () => {
-  const temp = await realpath(await mkdtemp(join(tmpdir(), 'srijika-editor-')));
-  editor.root = join(temp, 'shop');
-  try {
-    await createServiceWorkspace(editor.root, 'pglite', ['seller']);
-    editor.pick
-      .mockImplementationOnce((c: Choice[]) => c.find((p) => p.node?.id === 'orders/field/note'))
-      .mockImplementationOnce((c: Choice[]) =>
-        c.find((p) => p.node?.id === 'screen/seller/apps/seller/app/page.jsx'),
-      )
-      .mockImplementationOnce((c: Choice[]) => c.find((p) => p.action === 'source'));
-    await openBackendImpact();
-    expect(editor.open).toHaveBeenCalledWith({
-      fsPath: join(editor.root, 'apps/seller/app/page.jsx'),
-    });
-    const opened = editor.show.mock.calls[0]?.[1] as { selection: { start: { line: number } } };
-    expect(opened.selection.start.line).toBe(4);
-    const file = join(editor.root, 'apps/api/src/features/orders/orders.resource.ts');
-    editor.pick
-      .mockImplementationOnce((c: Choice[]) => c.find((p) => p.node?.id === 'orders/field/note'))
-      .mockImplementationOnce(async (c: Choice[]) => {
-        await writeFile(file, (await readFile(file, 'utf8')).replace('note:', 'status:'));
-        return c.find((p) => p.action === 'refresh');
-      })
-      .mockImplementationOnce((c: Choice[]) => c.find((p) => p.node?.id === 'orders/field/status'))
-      .mockImplementationOnce((c: Choice[]) => c.find((p) => p.action === 'diagram'));
-    await openBackendImpact();
-    expect(editor.webview.html).toContain('<h1>status</h1>');
-    expect(editor.webview.html).toContain('Calls typed client method');
-    const { html } = editor.webview;
-    const css = /<style>([^<]+)<\/style>/.exec(html)?.[1] ?? '';
-    expect(css).toContain('overflow-wrap: anywhere');
-    const hash = createHash('sha256').update(css).digest('base64');
-    expect(html).toContain(
-      'default-src &apos;none&apos;; style-src &apos;sha256-' + hash + '&apos;',
-    );
-    expect(html).toContain('<ul aria-label="Reachable nodes">');
-    expect(html).not.toMatch(/<script|unsafe-inline|<svg/);
-  } finally {
-    await rm(temp, { recursive: true, force: true });
-  }
-});
+it.each(['jsx', 'tsx'])(
+  'traces a field to its %s dashboard and refreshes after a rename',
+  async (extension) => {
+    const temp = await realpath(await mkdtemp(join(tmpdir(), 'srijika-editor-')));
+    editor.root = join(temp, 'shop');
+    try {
+      if (extension === 'jsx') await createServiceWorkspace(editor.root, 'pglite', ['seller']);
+      else
+        await createConfiguredWorkspace(
+          editor.root,
+          workspaceChoice({
+            target: 'typescript',
+            mode: 'managed',
+            database: 'pglite',
+            apps: ['seller'],
+            strict: true,
+          }),
+          {},
+        );
+      const page = 'apps/seller/app/page.' + extension;
+      editor.pick
+        .mockImplementationOnce((c: Choice[]) => c.find((p) => p.node?.id === 'orders/field/note'))
+        .mockImplementationOnce((c: Choice[]) =>
+          c.find((p) => p.node?.id === 'screen/seller/' + page),
+        )
+        .mockImplementationOnce((c: Choice[]) => c.find((p) => p.action === 'source'));
+      await openBackendImpact();
+      expect(editor.open).toHaveBeenCalledWith({
+        fsPath: join(editor.root, page),
+      });
+      const opened = editor.show.mock.calls[0]?.[1] as { selection: { start: { line: number } } };
+      const lines = (await readFile(join(editor.root, page), 'utf8')).split('\n');
+      expect(lines[opened.selection.start.line]).toContain('client.orders.list(');
+      const file = join(editor.root, 'apps/api/src/features/orders/orders.resource.ts');
+      editor.pick
+        .mockImplementationOnce((c: Choice[]) => c.find((p) => p.node?.id === 'orders/field/note'))
+        .mockImplementationOnce(async (c: Choice[]) => {
+          await writeFile(file, (await readFile(file, 'utf8')).replace('note:', 'status:'));
+          return c.find((p) => p.action === 'refresh');
+        })
+        .mockImplementationOnce((c: Choice[]) =>
+          c.find((p) => p.node?.id === 'orders/field/status'),
+        )
+        .mockImplementationOnce((c: Choice[]) => c.find((p) => p.action === 'diagram'));
+      await openBackendImpact();
+      expect(editor.webview.html).toContain('<h1>status</h1>');
+      expect(editor.webview.html).toContain('Calls typed client method');
+      const { html } = editor.webview;
+      const css = /<style>([^<]+)<\/style>/.exec(html)?.[1] ?? '';
+      expect(css).toContain('overflow-wrap: anywhere');
+      const hash = createHash('sha256').update(css).digest('base64');
+      expect(html).toContain(
+        'default-src &apos;none&apos;; style-src &apos;sha256-' + hash + '&apos;',
+      );
+      expect(html).toContain('<ul aria-label="Reachable nodes">');
+      expect(html).not.toMatch(/<script|unsafe-inline|<svg/);
+    } finally {
+      await rm(temp, { recursive: true, force: true });
+    }
+  },
+);
 
 const select = (id: string) => (choices: Choice[]) => choices.find((p) => p.node?.id === id);
 const action = (name: string) => (choices: Choice[]) => choices.find((p) => p.action === name);

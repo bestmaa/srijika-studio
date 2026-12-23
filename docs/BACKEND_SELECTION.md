@@ -21,6 +21,8 @@ With no selection flags, `backend workspace create shop` keeps the TypeScript, H
 node "$cli" backend workspace create "$work/shop" --database pglite --apps admin,storefront
 ```
 
+For a source build with `--strict`, see [strict workspace checks](STRICT-WORKSPACES.md) and [typed admin and dashboard setup](STRICT-DASHBOARDS.md). Generated JavaScript dashboards remain available when the flag is omitted.
+
 ## Choose a mode
 
 | `--mode`            | What you get                                                                                                                    |

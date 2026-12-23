@@ -90,8 +90,11 @@ import { browserConfig, checkBrowser, createBrowser, addLevel } from './browser/
 import { runSetup } from './setup.js';
 import { runOwner } from './owner.js';
 import { runBackendTools } from './backend-tools.js';
+import { runStrictWorkspace } from './workspace-strict.js';
 import { runAffectedTests } from './affected-tests.js';
 import { runSummary } from './summary.js';
+import { runWorkflow } from './workflow.js';
+import { runFeatures } from './features.js';
 import { runContext } from './context.js';
 import { isModule, runModules } from './modules/index.js';
 import { addSrijikaStructure } from './add.js';
@@ -123,8 +126,9 @@ Usage:
   srijika backend workspace options [--json]
   srijika backend admin build [workspace] --out <new directory> [--mount /admin] [--brand <name>]
   srijika backend workspace create <directory> [--dry-run] [--interactive | --config srijika.backend.json]
-  srijika backend workspace create <directory> [--dry-run] [--target typescript|rust|go|python] [--mode managed|hybrid|architecture-only] [--adapter starter|custom|none|asgi|wsgi|fastapi] [--apps admin,storefront,seller] [--auth builtin|custom] [--database pglite|postgres|sqlite]
+  srijika backend workspace create <directory> [--strict] [--dry-run] [--target typescript|rust|go|python] [--mode managed|hybrid|architecture-only] [--adapter starter|custom|none|asgi|wsgi|fastapi] [--apps admin,storefront,seller] [--auth builtin|custom] [--database pglite|postgres|sqlite]
   srijika backend workspace add <directory> --app <name>
+  srijika backend workflow [directory] [--target typescript|rust|go|python] [--headless] [--verify | --apply <planId>] [--json]
   srijika backend export [directory] [--previous contract.json] [--react] [--target typescript|rust|go|python] [--json]
   srijika backend setup [directory] [--apply <plan-id>|--verify] [--json]
   srijika backend owner <create|recover> [directory] --username <name>  (password from stdin)
@@ -152,6 +156,8 @@ Usage:
   srijika affected-tests <selectors...> [--project <root>] [--runner node] [--json]
   srijika affected-tests --all [--project <root>] [--runner node] [--json]
   srijika summary refresh|check [--project <root>] [--watch] [--json]
+  srijika features --list [--json]
+  srijika features restaurant|<module> [module...] [--project <dir>] [--app api] [--ui <app>] [--dry-run | --plan-id <id>] [--json]
   srijika context <selector> [--cache memory|disk|off|clear] [--stats] [--rank relevance|distance] [--compact] [--tokens <n>] [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
   srijika context --graph [--cache memory|disk|off|clear] [--stats] [--format markdown|json] [--project <root>] [--check <file>]
   srijika add --list [--json]
@@ -175,7 +181,7 @@ Usage:
   srijika tests verify [project] [--framework vite|next] [--skip-install] [--port 4174] [--json]
   srijika workspace init [root] [--dry-run] [--json]
   srijika workspace inspect [root] [--json]
-  srijika workspace check [root] [--project-id <id>] [--json]
+  srijika workspace check [root] [--project-id <id>] [--strict [--checker <absolute Python checker>]] [--json]
   srijika workspace tests sync [root] [--project-id <id>] [--dry-run] [--json]
   srijika workspace tests verify [root] [--project-id <id>] [--skip-install] [--json]
   srijika adopt [project] --framework next [--dry-run] [--json]
@@ -596,6 +602,7 @@ async function runWorkspace(parsed: ParsedArguments): Promise<number> {
     return 0;
   }
   if (operation === 'inspect' || operation === 'check') {
+    if (operation === 'check' && booleanOption(parsed, 'strict')) return runStrictWorkspace(parsed);
     assertKnownOptions(parsed, ['project-id', 'json']);
     if (positionalRoot || extra.length > 0) {
       throw new Error(`workspace ${operation} accepts at most one workspace root.`);
@@ -1441,6 +1448,7 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
   }
   switch (command) {
     case 'backend': {
+      if (parsed.positionals[0] === 'workflow') return runWorkflow(parsed);
       if (parsed.positionals[0] === 'types') return runPythonTypes(parsed);
       if (parsed.positionals[0] === 'discover') return runBackendDiscovery(parsed);
       if (parsed.positionals[0] === 'generate') return runBackendGeneration(parsed);
@@ -1605,6 +1613,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runAffectedTests(parsed);
     case 'summary':
       return runSummary(parsed);
+    case 'features':
+      return runFeatures(parsed);
     case 'context':
       return runContext(parsed);
     case 'add':

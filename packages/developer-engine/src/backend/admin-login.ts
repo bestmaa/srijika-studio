@@ -1,10 +1,11 @@
 export const adminLogin = {
-  'components/Account.jsx': String.raw`'use client';
+  'components/Account.tsx': String.raw`'use client';
+import type { AccountMode } from '../lib/team';
 import { useActionState, useState } from 'react';
 import { account } from '../lib/actions';
 import { Mark } from './Symbol';
 
-export default function Account({ setup }) {
+export default function Account({ setup }: { setup: boolean }) {
   const [forgot, setForgot] = useState(false);
   const mode = setup ? 'bootstrap' : forgot ? 'recover' : 'sign-in';
   return (
@@ -14,7 +15,7 @@ export default function Account({ setup }) {
     </main>
   );
 }
-function Credentials({mode,toggle}) {
+function Credentials({mode,toggle}: { mode: AccountMode; toggle: () => void }) {
   const [result, submit, busy] = useActionState(account.bind(null,mode), {});
   const first = mode === 'bootstrap', login = mode === 'sign-in';
   if (result.recovery) return <>

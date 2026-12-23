@@ -30,6 +30,8 @@ const BOOLEAN_OPTIONS = new Set([
   'graph',
   'compact',
   'stats',
+  'strict',
+  'headless',
   'schema',
   'locations',
   'architecture-only',

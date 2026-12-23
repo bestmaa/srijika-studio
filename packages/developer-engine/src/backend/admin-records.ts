@@ -1,10 +1,12 @@
 export const adminRecords = {
-  'components/RecordTable.jsx': String.raw`'use client';
+  'components/RecordTable.tsx': String.raw`'use client';
+import type { Page } from '@workspace/api-client';
+import type { Row, Cell } from '../lib/contracts';
 import Link from 'next/link';
 import { useState } from 'react';
 import Symbol, { title } from './Symbol';
 
-function Value({ value }) {
+function Value({ value }: { value: Cell | undefined }) {
   const [expanded, setExpanded] = useState(false);
   if (typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9-]{27}$/i.test(value)) {
     return (
@@ -29,6 +31,9 @@ export default function RecordTable({
   page,
   previous,
   next,
+}: {
+  rows: Row[]; fields: string[]; path: string; read: boolean; page: Page<Row>['page'];
+  previous: string | null; next: string | null;
 }) {
   const [text, setText] = useState('');
   const shown = rows.filter((row) =>
@@ -117,22 +122,26 @@ export default function RecordTable({
   );
 }
 `,
-  'components/Records.jsx': String.raw`import RecordTable from './RecordTable';
+  'components/Records.tsx': String.raw`import { ApiError, type Client } from '@workspace/api-client';
+import type { Operations, Query } from '../lib/contracts';
+import { resourceClient } from '../lib/resource';
+import RecordTable from './RecordTable';
 import Symbol, { title } from './Symbol';
 import Link from 'next/link';
 import { listQuery } from '../lib/list-query';
-export default async function Records({ resource, spec, client, query }) {
+export default async function Records({ resource, spec, client, query }: {
+  resource: string; spec: Operations; client: Client; query: Query;
+}) {
+  if (!spec.list) return null;
   const path = '/' + resource;
   const permitted = new URLSearchParams();
   for (const [k, v] of Object.entries(query))
     if (typeof v === 'string' && v !== '') permitted.set(k, v);
   let response;
   try {
-    response = await client[resource].list({
-      query: listQuery(permitted, spec.list.fields),
-    });
+    response = await resourceClient(client, resource).list(listQuery(permitted, spec.list.fields));
   } catch (error) {
-    if (error.status !== 400 && !(error instanceof TypeError)) throw error;
+    if (!(error instanceof ApiError && error.status === 400) && !(error instanceof TypeError)) throw error;
     return (
       <section role="alert">
         Check the filter values. <Link href={path}>Reset filters</Link>
@@ -140,10 +149,10 @@ export default async function Records({ resource, spec, client, query }) {
     );
   }
   const fields = Object.entries(spec.list.fields).filter(([, f]) => f.read);
-  const rank = (key) =>
+  const rank = (key: string) =>
     ['name', 'title', 'label'].includes(key) ? 0 : key === 'id' ? 2 : 3;
   const columns = fields.map(([key]) => key).sort((a, b) => rank(a) - rank(b));
-  const pageLink = (offset) => {
+  const pageLink = (offset: number) => {
     const p = new URLSearchParams(permitted);
     p.set('offset', String(offset));
     return path + '?' + p;
@@ -222,7 +231,8 @@ export default async function Records({ resource, spec, client, query }) {
   );
 }
 `,
-  'components/OperationForm.jsx': String.raw`import FeedbackForm from './FeedbackForm';
+  'components/OperationForm.tsx': String.raw`import type { Operation, Row } from '../lib/contracts';
+import FeedbackForm from './FeedbackForm';
 import { operate } from '../lib/actions';
 export default function OperationForm({
   resource,
@@ -230,6 +240,8 @@ export default function OperationForm({
   name,
   spec,
   record = {},
+}: {
+  resource: string; id: string | undefined; name: string; spec: Operation; record: Row | undefined;
 }) {
   const fields = Object.entries(spec.fields).filter(([, f]) => f.write);
   const edit = name === 'create' || name === 'update';
@@ -272,7 +284,7 @@ export default function OperationForm({
                     !f.nullable &&
                     (name === 'create' || Object.hasOwn(record, key))
                   }
-                  defaultValue={record[key] ?? ''}
+                  defaultValue={String(record[key] ?? '')}
                 />
               )}
             </label>
@@ -296,11 +308,14 @@ export default function OperationForm({
   );
 }
 `,
-  'components/FeedbackForm.jsx': String.raw`'use client';
+  'components/FeedbackForm.tsx': String.raw`'use client';
 import { useActionState, startTransition } from 'react';
-export default function FeedbackForm({ action, children, label }) {
+export default function FeedbackForm({ action, children, label }: {
+  action: (previous: string, form: FormData) => Promise<string>;
+  children: React.ReactNode; label: string;
+}) {
   const [message, submit, pending] = useActionState(action, '');
-  function send(event) {
+  function send(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     startTransition(() => submit(data));
