@@ -1,4 +1,5 @@
 import { propertyUse, recordProperties } from './context-ranking.js';
+import { typeScriptResolver } from './typescript-resolution.js';
 import { nativeReader } from './declaration-readers.js';
 import { routeId } from './impact-bindings.js';
 import { posix } from 'node:path';
@@ -190,29 +191,15 @@ async function readAliases(
       aliases.push({ pattern, targets: targets.map((t) => posix.join(root, base, t)) });
     }
   }
-  return aliases.sort((a, b) => b.pattern.length - a.pattern.length);
+  return aliases;
 }
 
-function resolveImport(file: string, id: string, aliases: Alias[], files: Map<string, Summary>) {
-  const candidates: string[] = [];
-  if (id.startsWith('.')) candidates.push(posix.join(posix.dirname(file), id));
-  else
-    for (const { pattern, targets } of aliases) {
-      const [prefix = '', suffix] = pattern.split('*');
-      if (suffix === undefined ? pattern !== id : !id.startsWith(prefix) || !id.endsWith(suffix))
-        continue;
-      const capture = id.slice(prefix.length, id.length - (suffix?.length ?? 0));
-      for (const t of targets) candidates.push(t.replace('*', () => capture));
-    }
-  for (const candidate of candidates) {
-    const base = candidate.replace(/\.[cm]?jsx?$/, '');
-    if (files.has(candidate)) return candidate;
-    for (const ext of ['.ts', '.tsx', '.js', '.jsx', '.mts', '.mjs', '.cts', '.cjs']) {
-      if (files.has(base + ext)) return base + ext;
-      if (files.has(base + '/index' + ext)) return base + '/index' + ext;
-    }
-  }
-  return;
+function importResolver(aliases: Alias[]) {
+  // Local aliases take precedence. A catch-all can still name an external package.
+  const paths = Object.fromEntries(
+    aliases.map(({ pattern, targets }) => [pattern, targets] as const).reverse(),
+  );
+  return typeScriptResolver({ paths, allowExternalFallback: () => true });
 }
 
 interface Route {
@@ -337,19 +324,24 @@ export async function sourceImpact(
       routes.push({ id: routeId(route), method: route.method, path: route.path });
   }
   const requests: { id: string; link: Link }[] = [];
+  const indexed = new Set(files.keys());
+  const resolvers = new Map<string, ReturnType<typeof typeScriptResolver>>();
+  for (const [root, local] of aliases)
+    resolvers.set(root, importResolver(root ? [...local, ...aliases.get('')!] : local));
   for (const [file, summary] of files) {
     const app = appOf(file),
       from = 'file/' + file;
-    const localAliases = [...(app ? (aliases.get(app.root) ?? []) : []), ...aliases.get('')!];
+    const resolve = resolvers.get(app?.root ?? '')!;
     let ordinal = 0;
     for (const link of summary.links) {
       const { kind, at, target, method } = link;
       if (kind === 'import') {
-        const resolved = target && resolveImport(file, target, localAliases, files);
-        if (resolved) edge(from, 'file/' + resolved, 'Imports module', at);
+        const resolved = target ? resolve(file, target, indexed) : undefined;
+        if (resolved?.kind === 'local') edge(from, 'file/' + resolved.path, 'Imports module', at);
         else if (
           !target ||
-          (target.startsWith('.') &&
+          resolved?.kind === 'ambiguous' ||
+          (resolved?.kind === 'unresolved' &&
             !/\.(?:css|scss|less|sass)(?:[?#].*)?$/i.test(target) &&
             (!standaloneReact || script.test(target) || !posix.extname(target)))
         ) {
@@ -358,7 +350,11 @@ export async function sourceImpact(
           part.nodes.push({
             id,
             kind: 'uncertain',
-            label: target ? 'Unresolved local import' : 'Dynamic import',
+            label: !target
+              ? 'Dynamic import'
+              : resolved?.kind === 'ambiguous'
+                ? 'Ambiguous local import'
+                : 'Unresolved local import',
             location: at,
           });
           edge(from, id, 'Declare an explicit connection', at);

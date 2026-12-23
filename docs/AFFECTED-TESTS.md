@@ -35,6 +35,13 @@ that tests passed. A broken project marker, unreadable declaration or invalid
 connection can also prevent building the graph. Repair it and run the
 project's full suite if coverage is uncertain.
 
+The planner follows the compiler's extension rules for script imports.
+An import of `./menu.mjs` can resolve to `menu.mts`. If an extensionless
+`./price` could resolve to both `price.ts` and `price.js`, or a configured
+`@shop/*` alias points to a missing script, the plan falls back even if
+other tests match. Review those imports and run the full suite. A catch-all
+`*` mapping still permits external packages without local source files.
+
 ## Execute a reviewed selection
 
 Supply `--runner node` only in a trusted project. Every invocation rebuilds
