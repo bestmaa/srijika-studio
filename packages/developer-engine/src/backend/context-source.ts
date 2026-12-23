@@ -1,4 +1,5 @@
 import { propertyUse, recordProperties } from './context-ranking.js';
+import { typeScriptResolver } from './typescript-resolution.js';
 import { nativeReader } from './declaration-readers.js';
 import { routeId } from './impact-bindings.js';
 import { posix } from 'node:path';
@@ -12,7 +13,6 @@ import { location } from './declaration.js';
 import {
   digest,
   sourceAt,
-  type BackendImpactIndex,
   type ImpactLocation,
   type ImpactPart,
   type ImpactKind,
@@ -20,18 +20,8 @@ import {
 import type { BackendModel } from './model.js';
 import type { ServiceApp } from './workspace.js';
 
-interface Link {
-  kind: 'import' | 'route' | 'request' | 'operation';
-  target?: string;
-  method?: string;
-  at: ImpactLocation;
-}
-interface Summary {
-  hash: string;
-  links: Link[];
-  properties?: string[];
-}
-const cache = new WeakMap<BackendImpactIndex, Map<string, Summary>>();
+import type { ImpactCache, SourceLink as Link, SourceSummary as Summary } from './impact-cache.js';
+
 const script = /\.[cm]?[jt]sx?$/i;
 const verbs = new Set(['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'HEAD', 'OPTIONS']);
 const pathShape = /^\/(?!\/)[a-zA-Z0-9_./:-]{0,240}$/;
@@ -63,7 +53,7 @@ function requestMethod(options: ts.Expression | undefined) {
   return method && verbs.has(method) ? method : undefined;
 }
 
-function summarize(file: string, text: string, hash: string, backend: boolean): Summary {
+function summarize(file: string, text: string, backend: boolean): Summary {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const links: Link[] = [];
   const clients = new Set<string>(),
@@ -127,6 +117,12 @@ function summarize(file: string, text: string, hash: string, backend: boolean): 
           ? expr.text
           : '';
       const [first, second] = n.arguments;
+      if (
+        (expr.kind === ts.SyntaxKind.ImportKeyword ||
+          (ts.isIdentifier(expr) && expr.text === 'require')) &&
+        (!first || !ts.isStringLiteralLike(first))
+      )
+        links.push({ kind: 'import', at: symbolAt(n) });
       if (ts.isPropertyAccessExpression(expr) && ts.isPropertyAccessExpression(expr.expression)) {
         const target = expr.expression;
         if (ts.isIdentifier(target.expression)) {
@@ -167,7 +163,7 @@ function summarize(file: string, text: string, hash: string, backend: boolean): 
     ts.forEachChild(n, visit);
   }
   visit(source);
-  return { hash, links, properties: Array.from(properties, (name) => digest(name)) };
+  return { links, properties: Array.from(properties, (name) => digest(name)) };
 }
 
 type Alias = { pattern: string; targets: string[] };
@@ -195,29 +191,15 @@ async function readAliases(
       aliases.push({ pattern, targets: targets.map((t) => posix.join(root, base, t)) });
     }
   }
-  return aliases.sort((a, b) => b.pattern.length - a.pattern.length);
+  return aliases;
 }
 
-function resolveImport(file: string, id: string, aliases: Alias[], files: Map<string, Summary>) {
-  const candidates: string[] = [];
-  if (id.startsWith('.')) candidates.push(posix.join(posix.dirname(file), id));
-  else
-    for (const { pattern, targets } of aliases) {
-      const [prefix = '', suffix] = pattern.split('*');
-      if (suffix === undefined ? pattern !== id : !id.startsWith(prefix) || !id.endsWith(suffix))
-        continue;
-      const capture = id.slice(prefix.length, id.length - (suffix?.length ?? 0));
-      for (const t of targets) candidates.push(t.replace('*', () => capture));
-    }
-  for (const candidate of candidates) {
-    const base = candidate.replace(/\.[cm]?jsx?$/, '');
-    if (files.has(candidate)) return candidate;
-    for (const ext of ['.ts', '.tsx', '.js', '.jsx', '.mts', '.mjs', '.cts', '.cjs']) {
-      if (files.has(base + ext)) return base + ext;
-      if (files.has(base + '/index' + ext)) return base + '/index' + ext;
-    }
-  }
-  return;
+function importResolver(aliases: Alias[]) {
+  // Local aliases take precedence. A catch-all can still name an external package.
+  const paths = Object.fromEntries(
+    aliases.map(({ pattern, targets }) => [pattern, targets] as const).reverse(),
+  );
+  return typeScriptResolver({ paths, allowExternalFallback: () => true });
 }
 
 interface Route {
@@ -233,7 +215,7 @@ function samePath(path: string, route: string) {
 
 export async function sourceImpact(
   fs: SrijikaProjectFileSystem,
-  index: BackendImpactIndex,
+  cache: ImpactCache,
   model: BackendModel,
   apps: ServiceApp[],
   part: ImpactPart,
@@ -261,8 +243,8 @@ export async function sourceImpact(
     if (nativeReader(file)) paths.push(posix.join(apiRoot, file));
   }
   if (paths.length > 8192) throw new Error('Source graph exceeds 8192 files.');
-  const previous = cache.get(index),
-    files = new Map<string, Summary>();
+  const context = digest(JSON.stringify(['imports-v2', hashes, apps]));
+  const files = new Map<string, Summary>();
   let budget = 32 * 1024 * 1024,
     links = 0;
   for (const file of paths) {
@@ -272,12 +254,10 @@ export async function sourceImpact(
     const hash = digest(source);
     hashes.push(file + ':' + hash);
     const backend = !standaloneReact && (app?.kind === 'api' || !apps.length);
-    const key = (backend ? 'api:' : 'ui:') + hash;
-    let summary = previous?.get(file);
-    if (summary?.hash !== key)
-      summary = nativeReader(file)
-        ? { hash: key, links: [] }
-        : summarize(file, source, key, backend);
+    const key = context + (backend ? 'api:' : 'ui:') + hash;
+    const summary: Summary = nativeReader(file)
+      ? { links: [] }
+      : cache.read(file, key, source, () => summarize(file, source, backend));
     links += summary.links.length;
     if (links > 65536) throw new Error('Source graph exceeds 65536 references.');
     files.set(file, summary);
@@ -290,7 +270,6 @@ export async function sourceImpact(
     });
     recordProperties(part.nodes[part.nodes.length - 1]!, summary.properties);
   }
-  cache.set(index, files);
   const routes: Route[] = [],
     clients = new Set<string>();
   const edge = (from: string, to: string, reason: string, at: ImpactLocation) =>
@@ -345,23 +324,37 @@ export async function sourceImpact(
       routes.push({ id: routeId(route), method: route.method, path: route.path });
   }
   const requests: { id: string; link: Link }[] = [];
+  const indexed = new Set(files.keys());
+  const resolvers = new Map<string, ReturnType<typeof typeScriptResolver>>();
+  for (const [root, local] of aliases)
+    resolvers.set(root, importResolver(root ? [...local, ...aliases.get('')!] : local));
   for (const [file, summary] of files) {
     const app = appOf(file),
       from = 'file/' + file;
-    const localAliases = [...(app ? (aliases.get(app.root) ?? []) : []), ...aliases.get('')!];
+    const resolve = resolvers.get(app?.root ?? '')!;
     let ordinal = 0;
     for (const link of summary.links) {
       const { kind, at, target, method } = link;
-      if (kind === 'import' && target) {
-        const resolved = resolveImport(file, target, localAliases, files);
-        if (resolved) edge(from, 'file/' + resolved, 'Imports module', at);
-        else if (!standaloneReact && target.startsWith('.')) {
+      if (kind === 'import') {
+        const resolved = target ? resolve(file, target, indexed) : undefined;
+        if (resolved?.kind === 'local') edge(from, 'file/' + resolved.path, 'Imports module', at);
+        else if (
+          !target ||
+          resolved?.kind === 'ambiguous' ||
+          (resolved?.kind === 'unresolved' &&
+            !/\.(?:css|scss|less|sass)(?:[?#].*)?$/i.test(target) &&
+            (!standaloneReact || script.test(target) || !posix.extname(target)))
+        ) {
           const id =
             'uncertain/import/' + digest(file + ':' + at.line + ':' + at.column).slice(0, 24);
           part.nodes.push({
             id,
             kind: 'uncertain',
-            label: 'Unresolved local import',
+            label: !target
+              ? 'Dynamic import'
+              : resolved?.kind === 'ambiguous'
+                ? 'Ambiguous local import'
+                : 'Unresolved local import',
             location: at,
           });
           edge(from, id, 'Declare an explicit connection', at);

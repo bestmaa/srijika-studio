@@ -323,6 +323,10 @@ export {
 } from './backend/authoring.js';
 export * from './browser/index.js';
 export * from './backend/context.js';
+export { BackendAnalysisIndex, type BackendAnalysisStats } from './backend/analysis-index.js';
+export { refreshProjectSummary } from './backend/project-summary.js';
+export { planAffectedTests, type AffectedTestPlan } from './backend/affected-tests.js';
+export type { ImpactCacheOptions, ImpactCacheStats } from './backend/impact-cache.js';
 export {
   moduleSupport,
   moduleNames,

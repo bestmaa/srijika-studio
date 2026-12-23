@@ -129,7 +129,10 @@ export async function snapshot(fs: SrijikaProjectFileSystem, directory: string, 
       const name = directory + '/' + path;
       const info = await fs.inspectRegularFile(name);
       if (info.nlink > 1) throw new Error('Refusing linked output file: ' + path);
-      const { source, size } = await fs.readText(name, path === manifestName ? 4 * limit : limit);
+      const { source, size } = await fs.readText(
+        name,
+        path === manifestName ? 4 * limit : id === 'summary' ? 16 * limit : limit,
+      );
       if (Buffer.byteLength(source) !== size)
         throw new Error('Unexpected byte order mark in ' + path);
       current.set(path, hash(source));

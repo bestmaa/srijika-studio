@@ -29,6 +29,7 @@ const BOOLEAN_OPTIONS = new Set([
   'watch',
   'graph',
   'compact',
+  'stats',
   'schema',
   'locations',
   'architecture-only',

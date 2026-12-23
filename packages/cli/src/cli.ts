@@ -90,6 +90,8 @@ import { browserConfig, checkBrowser, createBrowser, addLevel } from './browser/
 import { runSetup } from './setup.js';
 import { runOwner } from './owner.js';
 import { runBackendTools } from './backend-tools.js';
+import { runAffectedTests } from './affected-tests.js';
+import { runSummary } from './summary.js';
 import { runContext } from './context.js';
 import { isModule, runModules } from './modules/index.js';
 import { addSrijikaStructure } from './add.js';
@@ -147,8 +149,11 @@ Usage:
                  [--react-query] [--no-install] [--no-vscode] [--no-extension] [--no-studio]
   srijika init [directory] [--name package-name] [--display-name "App Name"] [--react-query] [--install]
   srijika add feature <Name> [--hook] [--store] [--logic] [--api] [--types]
-  srijika context <selector> [--rank relevance|distance] [--compact] [--tokens <n>] [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
-  srijika context --graph [--format markdown|json] [--project <root>] [--check <file>]
+  srijika affected-tests <selectors...> [--project <root>] [--runner node] [--json]
+  srijika affected-tests --all [--project <root>] [--runner node] [--json]
+  srijika summary refresh|check [--project <root>] [--watch] [--json]
+  srijika context <selector> [--cache memory|disk|off|clear] [--stats] [--rank relevance|distance] [--compact] [--tokens <n>] [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
+  srijika context --graph [--cache memory|disk|off|clear] [--stats] [--format markdown|json] [--project <root>] [--check <file>]
   srijika add --list [--json]
   srijika add <auth|roles|audit|settings|file-upload|notifications|reporting|inventory> [--project <root>] [--app <name>] [--ui <name>] [--dry-run] [--plan-id <hash>] [--json]
   srijika add slot <Name> --in <feature-folder> [optional capability flags]
@@ -1596,6 +1601,10 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runCreate(parsed);
     case 'init':
       return runInit(parsed);
+    case 'affected-tests':
+      return runAffectedTests(parsed);
+    case 'summary':
+      return runSummary(parsed);
     case 'context':
       return runContext(parsed);
     case 'add':

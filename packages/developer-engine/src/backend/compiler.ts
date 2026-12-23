@@ -1,3 +1,4 @@
+import type { BackendAnalysisIndex } from './analysis-index.js';
 import { nativeFacts } from './declaration-native.js';
 import { nativeReader, resourceSuffixes } from './declaration-readers.js';
 import {
@@ -25,15 +26,20 @@ export function compileBackend(
   sources: readonly BackendSource[],
   options: TypeScriptAnalysisOptions = {},
   config?: BindingConfig,
+  index?: BackendAnalysisIndex,
+  scope = '',
 ): BackendCompileResult {
   const typescript = typescriptAnalyzer(options);
-  const analysis = analyzeBackendSources(sources, {
+  const analyzer: ReturnType<typeof typescriptAnalyzer> = {
     ...typescript,
     analyze(input, paths) {
       const reader = nativeReader(input.path);
       return reader ? nativeFacts(input, reader) : typescript.analyze(input, paths);
     },
-  });
+  };
+  const analysis = index
+    ? index.analyze(sources, analyzer, options, config, scope)
+    : analyzeBackendSources(sources, analyzer);
   const diagnostics = analysis.diagnostics;
   const files = new Map(Array.from(analysis.files, ([path, facts]) => [path, facts.tree]));
   const model: BackendModel = {
@@ -61,6 +67,7 @@ export function compileBackend(
       if (field.references === undefined) continue;
       const from = resource.id + '/field/' + name;
       const [id, key, extra] = field.references.split('.');
+      if (id) index?.trackRelation(resource.file, id);
       const referenced = model.resources.find((r) => r.id === id)?.fields[key ?? ''];
       if (
         extra !== undefined ||
@@ -102,14 +109,16 @@ function bindingError(error: unknown) {
 export async function inspectBackend(
   root: string,
   target: BackendTarget = 'typescript',
+  index?: BackendAnalysisIndex,
 ): Promise<BackendCompileResult> {
-  return (await inspectBackendProject(root, target)).result;
+  return (await inspectBackendProject(root, target, undefined, index)).result;
 }
 
 export async function inspectBackendProject(
   root: string,
   target: BackendTarget = 'typescript',
   proposed: ReadonlyMap<string, string> = new Map(),
+  index?: BackendAnalysisIndex,
 ) {
   const fs = await SrijikaProjectFileSystem.open(root);
   await fs.inspectDirectory('src/features');
@@ -135,12 +144,19 @@ export async function inspectBackendProject(
   } catch (error) {
     return { result: { model: null, diagnostics: [bindingError(error)] } };
   }
-  const result = compileBackend(sources, await readTypeScriptOptions(fs), config);
+  const result = compileBackend(
+    sources,
+    await readTypeScriptOptions(fs),
+    config,
+    proposed.size ? undefined : index,
+    fs.root,
+  );
+  const analysis = index?.stats;
   if (!result.model) return { result };
   try {
     const gateways = await readGateways(fs.root, result.model);
     for (const g of gateways.values()) if (g.manifest) await externalDependencies(fs, g.manifest);
-    return { result, gateways };
+    return { result, gateways, analysis };
   } catch (error) {
     return {
       result: {
