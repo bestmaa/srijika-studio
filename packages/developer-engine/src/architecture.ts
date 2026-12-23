@@ -12,7 +12,9 @@ import { inspectSrijikaProject } from './project.js';
 import {
   SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
   SrijikaProjectFileSystem,
+  sameFileIdentity,
 } from './project-filesystem.js';
+import { readBatches } from './source-batches.js';
 import type { SrijikaArchitectureCheckResult } from './types.js';
 
 const SOURCE_PATTERN = /\.(?:[cm]?[jt]s|[jt]sx)$/;
@@ -43,7 +45,7 @@ export class SrijikaArchitectureIndex {
     const scanRoots = project.adoption
       ? project.adoption.managedRoots
       : [architecture.featuresRoot, architecture.sharedRoot];
-    const discoveredFiles = await fileSystem.walkFiles(scanRoots, {
+    const { files: discoveredFiles, stats } = await fileSystem.walkFilesWithStats(scanRoots, {
       maximumFiles: MAX_SOURCE_FILES,
       maximumEntries: MAX_SCAN_ENTRIES,
       maximumDirectories: MAX_SCAN_DIRECTORIES,
@@ -55,7 +57,7 @@ export class SrijikaArchitectureIndex {
     });
     const absoluteFiles = [...new Set(discoveredFiles.map(({ absolutePath }) => absolutePath))];
     const entryPath = fileSystem.resolve(project.entry);
-    if (!absoluteFiles.includes(entryPath)) absoluteFiles.push(entryPath);
+    if (!stats.has(entryPath)) absoluteFiles.push(entryPath);
     if (absoluteFiles.length > MAX_SOURCE_FILES) {
       throw new Error(
         `Architecture scan exceeds the ${MAX_SOURCE_FILES}-source-file safety limit after including the authoritative entry.`,
@@ -70,8 +72,10 @@ export class SrijikaArchitectureIndex {
     let reusedFiles = 0;
     let totalBytes = 0;
     const files: SrijikaArchitectureSourceFile[] = [];
+    // Check the combined budget before scheduling any source reads.
+    if (!stats.has(entryPath)) stats.set(entryPath, await fileSystem.inspectRegularFile(entryPath));
     for (const path of absoluteFiles) {
-      const metadata = await fileSystem.inspectRegularFile(path);
+      const metadata = stats.get(path)!;
       if (metadata.size > MAX_SOURCE_BYTES) {
         throw new Error(`${relative(project.root, path)} exceeds the 4 MiB source limit.`);
       }
@@ -79,8 +83,11 @@ export class SrijikaArchitectureIndex {
       if (totalBytes > MAX_SOURCE_TOTAL_BYTES) {
         throw new Error('Architecture scan exceeds the 24 MiB aggregate source safety limit.');
       }
+    }
+
+    const load = async (path: string) => {
+      const metadata = stats.get(path)!;
       const cached = this.#cache.get(path);
-      let source: string;
       if (
         cached &&
         cached.size === metadata.size &&
@@ -89,26 +96,35 @@ export class SrijikaArchitectureIndex {
         (cached.device === 0 || metadata.dev === 0 || cached.device === metadata.dev) &&
         (cached.inode === 0 || metadata.ino === 0 || cached.inode === metadata.ino)
       ) {
-        source = cached.source;
-        reusedFiles += 1;
-      } else {
-        const read = await fileSystem.readText(path, MAX_SOURCE_BYTES);
-        source = read.source;
-        totalBytes += read.size - metadata.size;
-        if (totalBytes > MAX_SOURCE_TOTAL_BYTES) {
-          throw new Error('Architecture scan exceeds the 24 MiB aggregate source safety limit.');
-        }
-        const refreshed = await fileSystem.inspectRegularFile(path);
-        this.#cache.set(path, {
+        if (!sameFileIdentity(metadata, await fileSystem.inspectRegularFile(path)))
+          throw new Error(relative(project.root, path) + ' changed during the architecture scan.');
+        return { path, entry: cached, reused: true };
+      }
+      const read = await fileSystem.readText(path, Math.max(1, metadata.size));
+      const refreshed = await fileSystem.inspectRegularFile(path);
+      if (
+        !sameFileIdentity(metadata, refreshed) ||
+        read.size !== metadata.size ||
+        read.modified !== metadata.mtimeMs
+      )
+        throw new Error(relative(project.root, path) + ' changed during the architecture scan.');
+      return {
+        path,
+        reused: false,
+        entry: {
           size: read.size,
           modified: read.modified,
           changed: refreshed.ctimeMs,
           device: refreshed.dev,
           inode: refreshed.ino,
-          source,
-        });
-      }
-      files.push({ fileName: path, source });
+          source: read.source,
+        },
+      };
+    };
+    for await (const { path, entry, reused } of readBatches(absoluteFiles, load)) {
+      if (reused) reusedFiles++;
+      else this.#cache.set(path, entry);
+      files.push({ fileName: path, source: entry.source });
     }
     const adoption = project.adoption
       ? planSrijikaBrownfieldAdoption(files, project.adoption, {

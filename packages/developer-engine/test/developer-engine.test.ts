@@ -12,7 +12,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   SrijikaArchitectureIndex,
@@ -546,6 +546,57 @@ describe('incremental architecture index', () => {
     expect(first.diagnostics).toEqual([]);
     expect(second.reusedFiles).toBe(2);
     expect(second.diagnostics).toEqual([]);
+  });
+
+  it('keeps diagnostic order across batches and refreshes just one changed source', async () => {
+    const root = await createProject();
+    const index = new SrijikaArchitectureIndex();
+    const paths = Array.from({ length: 25 }, (_, i) =>
+      join(root, 'src/features/home', 'extra' + i + '.ts'),
+    );
+    await Promise.all(paths.map((path) => writeFile(path, 'export {};')));
+    const first = await index.check(root);
+    expect(first.checkedFiles).toBe(27);
+    expect(first.diagnostics.length).toBeGreaterThan(0);
+    await writeFile(paths[13]!, 'export const updated = 1;');
+    const next = await index.check(root);
+    expect(next.reusedFiles).toBe(26);
+    expect(next.diagnostics).toEqual(
+      (await new SrijikaArchitectureIndex().check(root)).diagnostics,
+    );
+  });
+
+  it('does not reuse a cached source replaced during an earlier batch', async () => {
+    const root = await createProject();
+    const index = new SrijikaArchitectureIndex();
+    const paths = Array.from({ length: 24 }, (_, i) =>
+      join(root, 'src/features/home', 'sample' + String(i).padStart(2, '0') + '.ts'),
+    );
+    for (const file of paths) await writeFile(file, 'export {};');
+    await index.check(root);
+    await writeFile(paths[0]!, 'export const update = 1;');
+    const fs = await SrijikaProjectFileSystem.open(root);
+    const original = fs.readText.bind(fs);
+    const spy = vi
+      .spyOn(SrijikaProjectFileSystem.prototype, 'readText')
+      .mockImplementation(async (path, max) => {
+        if (path.endsWith('sample00.ts')) await writeFile(paths[23]!, 'export const later = 2;');
+        return original(path, max);
+      });
+    try {
+      await expect(index.check(root)).rejects.toThrow('changed during the architecture scan');
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('rejects the combined source budget before opening a malformed source', async () => {
+    const root = await createProject();
+    const folder = join(root, 'src/features/home');
+    await writeFile(join(folder, 'a.ts'), Buffer.from([255]));
+    const block = Buffer.alloc(4 * 1024 * 1024, 32);
+    for (let i = 0; i < 6; i++) await writeFile(join(folder, 'part' + i + '.ts'), block);
+    await expect(new SrijikaArchitectureIndex().check(root)).rejects.toThrow('24 MiB aggregate');
   });
 
   it('does not reuse a same-size replacement whose mtime was restored', async () => {
