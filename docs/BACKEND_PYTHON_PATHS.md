@@ -21,7 +21,7 @@ The package rehearsal uses the same service on WSGI, ASGI and FastAPI, with a se
 
 ## Install and check an existing package
 
-Use the [0.13.0 candidate](BACKEND_PATHS.md#install-the-candidate) from the matching checkout or [install the same version from npm after publication](BACKEND_PATHS.md#install-from-npm-after-publication). Keep the same shell with `cli` and `work` set. Check that `node "$cli" backend workspace options` lists Python. A CLI with only TypeScript, Rust and Go needs an upgrade.
+Use [CLI 0.14.0 from npm](BACKEND_PATHS.md#install-from-npm) or [pack the matching checkout](BACKEND_PATHS.md#install-the-candidate). Keep the same shell with `cli` and `work` set. Check that `node "$cli" backend workspace options` lists Python. A CLI with only TypeScript, Rust and Go needs an upgrade.
 
 ```sh
 mkdir -p "$work/plain/src"

@@ -10,7 +10,7 @@ Next.js. Only the framework-neutral ownership rules are shared.
 ## Install the Native release
 
 The independent [`@srijika/native` package](https://www.npmjs.com/package/@srijika/native)
-is published on npm. Create a mobile application with the stable release:
+ships on npm. To create a mobile application with the current beta, run the following commands.
 
 ```sh
 npm exec --yes --package=@srijika/native@latest -- srijika-native create my-mobile
@@ -20,9 +20,9 @@ pnpm verify
 pnpm start:tunnel
 ```
 
-`@latest` selects the published version. After release, check the
-[`v0.13.0` assets](https://github.com/bestmaa/srijika-studio/releases/tag/v0.13.0)
-for `srijika-native-0.13.0.tgz`.
+`@latest` selects the published version. For the matching archive, see the
+[`v0.14.0` assets](https://github.com/bestmaa/srijika-studio/releases/tag/v0.14.0)
+and look for `srijika-native-0.14.0.tgz`.
 
 Node.js 22.13 or newer and pnpm 11.18.0 are required. The generated application
 pins Expo, React Native and its own lockfile. Its standalone validator does not

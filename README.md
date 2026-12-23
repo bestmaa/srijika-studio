@@ -9,22 +9,22 @@ Srijika Studio is a code-first toolkit for frontend and backend applications. It
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/) · [Logo and installer assets](docs/BRANDING.md)
 
-Use matching 0.13.0 builds of the CLI, VS Code extension and MCP server for all four backends. If you have a 0.11.0 or 0.12.0 TypeScript project, [test the upgrade on a copy](docs/BACKEND_UPGRADE.md) first.
+Use matching 0.14.0 builds of the CLI, VS Code extension and MCP server for all four backends. If you have a 0.11.0 or 0.12.0 TypeScript project, [test the upgrade on a copy](docs/BACKEND_UPGRADE.md) first.
 
 ## Try the faster development workflow
 
-Use a build of this checkout for the new commands. Start with the
+Install `@srijika/cli@0.14.0` to use the new commands. Start with the
 [measured walkthrough](docs/INSPECTION.md) and
 [strict workspace examples](docs/STRICT-VERIFICATION.md). Review
 [feature selections](docs/FEATURE-SETS.md) and generate a
 [client, contract tests and optional form](docs/RESOURCE-WORKFLOW.md)
-before changing a database. The published 0.13.0 packages predate this workflow.
+before changing a database.
 
 ## Choose a backend
 
-TypeScript and Hono remain the default. The [0.13.0 walkthrough](docs/BACKEND_PATHS.md) covers Go and Rust starters, custom hosts and a static admin. For Python 3.11+, [check an existing package, run a worker or switch HTTP hosts](docs/BACKEND_PYTHON_PATHS.md). FastAPI is optional.
+TypeScript and Hono remain the default. The [0.14.0 walkthrough](docs/BACKEND_PATHS.md) covers Go and Rust starters, custom hosts and a static admin. For Python 3.11+, [check an existing package, run a worker or switch HTTP hosts](docs/BACKEND_PYTHON_PATHS.md). FastAPI is optional.
 
-[Install a local package](docs/BACKEND_PATHS.md#install-the-candidate) before publication. Once 0.13.0 is on npm, try `npx --yes @srijika/cli@0.13.0 backend workspace options`. Node.js runs the CLI and the TypeScript server. Compiled Go and Rust servers can serve the static admin without Node.js.
+[Install the CLI](docs/BACKEND_PATHS.md#install-from-npm) or try `npx --yes @srijika/cli@0.14.0 backend workspace options`. Node.js runs the CLI and the TypeScript server. Compiled Go and Rust servers can serve the static admin without Node.js.
 
 | Target     | Starter           | Other host options                            | Managed storage            |
 | ---------- | ----------------- | --------------------------------------------- | -------------------------- |
@@ -42,7 +42,7 @@ Run `pnpm test:backend-guides` with the documented toolchains to check a clean i
 
 ## Build an API and optional dashboards
 
-These TypeScript commands work with the 0.11.0 baseline and the 0.13.0 CLI. Use Node.js 22.23.4 or newer. For a new PostgreSQL project, provision a database and supply its connection URL. Review the SQL before applying it.
+These TypeScript commands work with the 0.11.0 baseline and the 0.14.0 CLI. Use Node.js 22.23.4 or newer. For a new PostgreSQL project, provision a database and supply its connection URL. Review the SQL before applying it.
 
 ```sh
 export DATABASE_URL='postgresql://shop_owner:PASSWORD@HOST:5432/shop'

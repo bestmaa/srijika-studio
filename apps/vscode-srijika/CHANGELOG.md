@@ -2,6 +2,12 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## 0.14.0
+
+- Focus a field to surface likely uses and related tests earlier in the change context. Inferred matches are labeled for review.
+- Follow a backend field to its client call in a strict TSX dashboard or an existing JSX dashboard.
+- Find the Srijika Studio mark in the Activity Bar, the migration dashboard and the owner creation view. The views use bundled artwork and work offline.
+
 ## 0.13.0
 
 - Check Python packages, service boundaries and the 28-line limit without installing an HTTP framework.

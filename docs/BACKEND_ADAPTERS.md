@@ -8,12 +8,12 @@ For managed operations and admin capabilities, `authenticate` handles an explici
 
 ## Choose a compatible package
 
-| Package or target              | What you can use                                                                                                                                                                                                |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Baseline `@srijika/cli@0.11.0` | Type-only server bindings at `@srijika/cli/backend`. Use `backend serve` for the supplied host.                                                                                                                 |
-| `@srijika/cli@0.13.0`          | Runtime entry point `@srijika/cli/adapter`, including `loadRuntimeBindings`, `startBackendAdapter`, `adapterVersion` and the adapter types. [Install the matching CLI](BACKEND_PATHS.md#install-the-candidate). |
-| Rust and Go                    | CLI 0.13.0 includes [native project options](BACKEND_SELECTION.md#choose-an-adapter). The TypeScript package exports apply to TypeScript hosts.                                                                 |
-| Python                         | The [Python service](BACKEND_PYTHON_PATHS.md) exports [typed host protocols and conformance checks](BACKEND_PYTHON_ADAPTERS.md) for sync and async hosts.                                                       |
+| Package or target              | What you can use                                                                                                                                                                                           |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Baseline `@srijika/cli@0.11.0` | Type-only server bindings at `@srijika/cli/backend`. Use `backend serve` for the supplied host.                                                                                                            |
+| `@srijika/cli@0.14.0`          | Runtime entry point `@srijika/cli/adapter`, including `loadRuntimeBindings`, `startBackendAdapter`, `adapterVersion` and the adapter types. [Install the matching CLI](BACKEND_PATHS.md#install-from-npm). |
+| Rust and Go                    | CLI 0.14.0 includes [native project options](BACKEND_SELECTION.md#choose-an-adapter). The TypeScript package exports apply to TypeScript hosts.                                                            |
+| Python                         | The [Python service](BACKEND_PYTHON_PATHS.md) exports [typed host protocols and conformance checks](BACKEND_PYTHON_ADAPTERS.md) for sync and async hosts.                                                  |
 
 Adapter version, package version and [backend IR version](BACKEND_IR.md) are independent. An adapter targets one supported interface version. Reject incompatible versions before opening a listener. Before publishing, run the [adapter conformance suite](BACKEND_ADAPTER_TESTS.md) against the packaged consumer with the capabilities you intend to advertise.
 

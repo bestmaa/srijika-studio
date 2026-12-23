@@ -81,6 +81,21 @@ independent Go or Rust package with your own server, save `{"version":1}` in
 architecture-only project checks source dependencies without starting a server
 or offering managed operation edits.
 
+### Trace an order field to the dashboard
+
+In a workspace with the generated seller app, run **Srijika: Explore
+Backend Connections**. Select `orders/field/note`, choose the seller page
+and choose **Open source**. The editor selects the `client.orders.list` call in
+`apps/seller/app/page.tsx` for a strict dashboard or `page.jsx` for an
+existing JavaScript dashboard. Save changes and refresh to update the graph.
+
+To find tests, run **Srijika: Focus Change Context** and choose the same
+field. Version 0.14.0 ranks matching property uses and related tests early.
+A property name can occur on unrelated objects. Review the reason on rows
+marked **inferred** before changing a file. See the
+[context guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/CONTEXT.md)
+for paging and the optional CLI token budget.
+
 ### Check Python
 
 Open a Python file in a plain source folder or add `{"version":1}` to

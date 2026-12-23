@@ -1,6 +1,6 @@
 # Check a Go backend
 
-Run `srijika backend check [directory] --architecture-only --target go [--json]` with [CLI 0.13.0](BACKEND_PATHS.md#install-the-candidate). The checker reads Go packages and manifests offline. It never invokes Go, downloads dependencies, runs `go generate` or starts the application. Keep your HTTP library and use `go test` separately to compile and exercise trusted code.
+Run `srijika backend check [directory] --architecture-only --target go [--json]` with [CLI 0.14.0](BACKEND_PATHS.md#install-from-npm). The checker reads Go packages and manifests offline. It never invokes Go, downloads dependencies, runs `go generate` or starts the application. Keep your HTTP library and use `go test` separately to compile and exercise trusted code.
 
 A root `go.work` or `go.mod` selects Go automatically when the root has neither `package.json` nor `Cargo.toml`. Use `--target go` explicitly in a mixed project. For other targets, see [architecture-only checks](BACKEND_ARCHITECTURE_ONLY.md#check-a-mixed-workspace).
 

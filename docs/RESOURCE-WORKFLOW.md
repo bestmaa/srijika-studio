@@ -1,6 +1,6 @@
 # Generate a feature from a resource
 
-Run this from a checkout with the workflow command built. Work in a fresh
+Use Srijika CLI 0.14.0. Run `srijika --version` to check your installation. Work in a fresh
 API directory initialized with `srijika backend init . --database sqlite` or use the API folder of an existing workspace. Keep your
 handwritten declaration and action outside the generated directory.
 

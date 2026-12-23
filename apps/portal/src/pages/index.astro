@@ -55,7 +55,7 @@ const currentStatus = [
   {
     title: "React Native + Expo beta",
     body: "Create a separate mobile project, use Native diagnostics and Structure Graph in VS Code, and preview on a physical phone with Expo Go. See the Native guide for release downloads and current limits.",
-    status: "0.13.0 beta",
+    status: "0.14.0 beta",
   },
   {
     title: "Public CLI and npm launcher",
@@ -85,8 +85,12 @@ const currentStatus = [
   {
     title: "TypeScript, Go, Rust and Python APIs",
     body: "Start with TypeScript and Hono, choose Go or Rust, or build a Python API with your preferred HTTP library.",
-    status: "Release candidate",
-    future: true,
+    status: "Available now",
+  },
+  {
+    title: "Focused context and strict checks",
+    body: "Trace a field to its owners and tests within a token budget. Verify app boundaries, API contracts and language types in one workspace check.",
+    status: "New in v0.14.0",
   },
 ];
 
@@ -366,16 +370,17 @@ npx @srijika/cli studio</code></pre>
         <div class="section-heading">
           <div>
             <p class="kicker">Public alpha status</p>
-            <h2>Clear about what exists—and what comes next.</h2>
+            <h2>What you can build today</h2>
           </div>
           <p>
-            Use the code-first React workflow today. For the <a href="https://github.com/bestmaa/srijika-studio/releases/tag/v0.13.0">v0.13.0</a> candidate, explore the
-            <a href="/reference/backend_paths/">backend options</a> and their build requirements.
+            In <a href="https://github.com/bestmaa/srijika-studio/releases/tag/v0.14.0">v0.14.0</a>,
+            <a href="/docs/context/#start-with-a-smaller-result">request less context</a> for a field change,
+            then <a href="/reference/strict-workspaces/">run strict checks</a> across your API and dashboards.
           </p>
         </div>
         <div class="status-grid">
           {currentStatus.map((item) => (
-            <article class:list={["status-card", { "status-card--future": item.future }]}>
+            <article class="status-card">
               <small>{item.status}</small>
               <h3>{item.title}</h3>
               <p>{item.body}</p>
@@ -391,15 +396,15 @@ npx @srijika/cli studio</code></pre>
             <h2>A staged path to complete applications.</h2>
           </div>
           <p>
-            Each phase strengthens the same source-first model instead of replacing it. Backend,
-            intelligence, and collaboration arrive through versioned contracts and reviewable edits.
+            Choose a <a href="/reference/backend_paths/">backend runtime</a> from the CLI today.
+            Visual API editing and unified deployment are planned for a later phase.
           </p>
         </div>
         <div class="roadmap">
           <article class="phase phase--active">
             <small>Current</small>
-            <h3>Code-first UI foundation</h3>
-            <p>Restricted TSX, project workflow, derived inspection, managed React runtime, and shared diagnostics.</p>
+            <h3>Code-first development</h3>
+            <p>React projects, API starters, shared diagnostics and checks across the workspace.</p>
           </article>
           <article class="phase">
             <small>Next</small>
