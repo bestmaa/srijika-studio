@@ -75,11 +75,17 @@ async function withWriter(path: string, write: () => Promise<void>) {
       await mkdir(lock, { mode: 0o700 });
       break;
     } catch (error) {
-      if (!(error instanceof Error && 'code' in error && error.code === 'EEXIST')) throw error;
-      if (attempt >= 100)
+      if (!(error instanceof Error && 'code' in error)) throw error;
+      // Windows can deny recreation while removal of the previous lock is pending.
+      const pendingRemoval =
+        process.platform === 'win32' && (error.code === 'EPERM' || error.code === 'EACCES');
+      if (error.code !== 'EEXIST' && !pendingRemoval) throw error;
+      if (attempt >= 100) {
+        if (pendingRemoval) throw error;
         throw new Error('Usage history is busy. Retry or inspect the project lock.', {
           cause: error,
         });
+      }
       await sleep(10);
     }
   }
