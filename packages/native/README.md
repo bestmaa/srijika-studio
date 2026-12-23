@@ -133,10 +133,15 @@ entries into its existing `pnpm-workspace.yaml`.
 overrides:
   '@expo/ngrok>uuid': 11.1.1
   '@expo/fingerprint>minimatch': 11.0.11
+  'simple-plist@1.3.1>plist': 5.0.1
 ```
 
-These two packages use the CommonJS UUID v4 and glob-matching APIs,
-respectively. The overrides select patched implementations for those consumers.
+The first two overrides update UUID and glob matching for the Expo tools.
+The third pins the XML reader used by `xcode` through `simple-plist@1.3.1`.
+It goes beyond the declared `plist` 3.x range. Use Node.js 22.13.0 or later
+so CommonJS can load the new module. Recheck the override when upgrading
+`simple-plist`. Expo's separate `@expo/plist` package stays unchanged.
+
 From the app directory, update the affected transitive dependencies and verify
 the resulting lockfile.
 

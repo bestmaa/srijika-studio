@@ -17,6 +17,9 @@ it('keeps generated project and editor marks aligned with the installer source',
   expect(
     asset('apps/vscode-srijika/media/srijika-icon.png').equals(asset(icons + '128x128@2x.png')),
   ).toBe(true);
+  expect(
+    asset('packages/native/templates/srijika.png').equals(asset(icons + 'ios/AppIcon-512@2x.png')),
+  ).toBe(true);
   expect(asset(icons + 'icon.ico').readUInt16LE(2)).toBe(1);
   expect(asset(icons + 'icon.icns').toString('ascii', 0, 4)).toBe('icns');
 });

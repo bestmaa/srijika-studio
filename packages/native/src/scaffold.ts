@@ -20,6 +20,15 @@ export function createNativeProjectFileMap(
   validatorSource: string,
   lockfileSource: string,
 ): Readonly<Record<string, string>> {
+  return nativeTextFiles(options, validatorSource, lockfileSource);
+}
+
+function nativeTextFiles(
+  options: NativeScaffoldOptions,
+  validatorSource: string,
+  lockfileSource: string,
+  icon?: string,
+): Readonly<Record<string, string>> {
   const projectName = options.projectName ?? 'srijika-native-app';
   const displayName = options.displayName ?? 'Srijika Native';
   if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(projectName) || projectName.length > 64)
@@ -68,6 +77,7 @@ allowBuilds:
 overrides:
   '@expo/ngrok>uuid': 11.1.1
   '@expo/fingerprint>minimatch': 11.0.11
+  'simple-plist@1.3.1>plist': 5.0.1
 `,
     'srijika.config.json': json({
       sourceOfTruth: 'tsx',
@@ -83,6 +93,7 @@ overrides:
       expo: {
         name: displayName,
         slug: projectName,
+        ...(icon ? { icon } : {}),
         version: '1.0.0',
         platforms: ['android', 'ios'],
         orientation: 'portrait',
@@ -203,7 +214,11 @@ export async function writeNativeProject(directory: string, options: NativeScaff
     new URL('../templates/pnpm-lock.yaml', import.meta.url),
     'utf8',
   );
-  const files = createNativeProjectFileMap(options, validatorSource, lockfileSource);
+  const icon = options.displayName === undefined ? 'assets/srijika.png' : undefined;
+  const files: Record<string, string | Uint8Array> = {
+    ...nativeTextFiles(options, validatorSource, lockfileSource, icon),
+  };
+  if (icon) files[icon] = await readFile(new URL('../templates/srijika.png', import.meta.url));
   let ancestor = target;
   for (;;) {
     try {

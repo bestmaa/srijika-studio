@@ -28,6 +28,10 @@ execFileSync(
   { cwd: resolve(root, 'apps/studio'), stdio: 'inherit' },
 );
 await copyFile(resolve(icons, '128x128@2x.png'), resolve(editor, 'srijika-icon.png'));
+await copyFile(
+  resolve(icons, 'ios/AppIcon-512@2x.png'),
+  resolve(root, 'packages/native/templates/srijika.png'),
+);
 await png(180).toFile(resolve(root, 'apps/portal/public/apple-touch-icon.png'));
 await writeFile(
   resolve(root, 'packages/project-scaffold/src/brand.ts'),

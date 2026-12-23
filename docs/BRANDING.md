@@ -11,7 +11,7 @@ The folded S identifies Srijika Studio throughout setup, the editor, the website
 
 ## Application branding
 
-New web starters include a local favicon. The default admin and offline usage report carry the mark without an external image request. A custom static admin brand keeps its own name and neutral symbol. Project creation does not retrofit an existing application. Replace the favicon or header in the project you own to use its identity.
+New web starters include a local favicon. A default Native starter includes a 1024 × 1024 PNG in `assets/srijika.png` and sets `expo.icon` in `app.json`. Supply `--display-name` to use your own app identity without the default icon. This setting applies to your standalone build. Expo Go keeps its own launcher icon. The default admin and offline usage report carry the mark without an external image request. A custom static admin brand keeps its own name and neutral symbol. Project creation does not retrofit an existing application. Replace the favicon or header in the project you own to use its identity.
 
 ## Regenerate and check the artwork
 

@@ -28,6 +28,10 @@ Node.js 22.13 or newer and pnpm 11.18.0 are required. The generated application
 pins Expo, React Native and its own lockfile. Its standalone validator does not
 depend on a Srijika repository checkout. Use `pnpm start` for a reachable LAN.
 
+The default starter sets `expo.icon` to a local 1024 × 1024 PNG for standalone builds.
+Replace `assets/srijika.png` with your icon, or pass `--display-name "My Shop"` to
+`create` to leave the icon unset. [See all installation artwork](/reference/branding/).
+
 Install Expo Go on your phone and scan the terminal QR code. Preview uses Metro
 and Expo Go; **Android Studio, Android SDK, JDK and an emulator are unnecessary**.
 The phone's Expo Go version must support the scaffold's Expo SDK.
