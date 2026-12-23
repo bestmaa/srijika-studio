@@ -251,6 +251,7 @@ export { pythonGenerator } from './backend/python-generator.js';
 export { goGenerator } from './backend/go-generator.js';
 export { rustGenerator } from './backend/rust-generator.js';
 export { inspectBackendArchitecture } from './backend/architecture-only.js';
+export { inspectGoIncremental } from './backend/go-incremental.js';
 export { inspectGoPackages } from './backend/go-analyzer.js';
 export { architectureImpact } from './backend/architecture-impact.js';
 export { analyzeBackendSources } from './backend/ownership.js';

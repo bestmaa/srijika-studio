@@ -2,6 +2,12 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## 0.15.0
+
+- Set a backend line limit in `srijika.rules.json`. Diagnostics use the same limit as the CLI and default to 28 meaningful lines.
+- Check Go code with a boolean assignment followed by a pointer assignment without a false syntax error.
+- Keep full editor diagnostics when using the optional Go package selection in the CLI.
+
 ## 0.14.0
 
 - Focus a field to surface likely uses and related tests earlier in the change context. Inferred matches are labeled for review.

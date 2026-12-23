@@ -7,7 +7,7 @@ description: Follow source dependencies, custom routes and tests, then check dia
 
 | Stage               | Guidance                                                                                                                                    |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Version             | [Srijika CLI 0.14.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.                |
+| Version             | [Srijika CLI 0.15.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.                |
 | Prerequisites       | Open a project or workspace root. Install matching editor or server builds only if using those tools.                                       |
 | Migration           | Regenerate diagrams after changes. For old clients keep the existing backend impact commands.                                               |
 | Errors and rollback | An unknown selector can mean a rename. Start from the current file and reset paging. Restore the previous diagram with its source revision. |
@@ -96,7 +96,7 @@ project, select a component, hook or shared module by path.
 
 ## Follow an operation through MCP
 
-[Connect the 0.14.0 MCP server](/docs/studio-bridge/#update-a-project-connection)
+[Connect the 0.15.0 MCP server](/docs/studio-bridge/#update-a-project-connection)
 to the workspace root. Ask `srijika_context` for a field, then pass the returned
 graph revision to `srijika_backend_inspect`. Use the owner view for the
 implementation and the tests view for downstream coverage. The selected

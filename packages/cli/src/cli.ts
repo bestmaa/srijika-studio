@@ -35,6 +35,7 @@ import {
   bindingReport,
   inspectBackend,
   inspectBackendArchitecture,
+  inspectGoIncremental,
   inspectGoPackages,
   inspectBackendIR,
   serializeBackendIR,
@@ -116,7 +117,7 @@ import {
   SRIJIKA_VSCODE_EXTENSION_ID,
 } from './vscode.js';
 
-export const SRIJIKA_CLI_VERSION = '0.14.0';
+export const SRIJIKA_CLI_VERSION = '0.15.0';
 
 const HELP = `Srijika CLI ${SRIJIKA_CLI_VERSION}
 
@@ -139,7 +140,7 @@ Usage:
   srijika backend init [directory] [--database pglite|postgres|sqlite]
   srijika backend promote [directory] [--target typescript|rust|go|python] [--dry-run | --review <reviewId>]
   srijika backend check [directory] [--architecture-only] [--target typescript|rust|go|python] [--json]
-  srijika backend check [directory] --architecture-only --target go --check-packages [--json]
+  srijika backend check [directory] --architecture-only --target go [--check-packages | --incremental] [--json]
   srijika backend generate [directory] [--generator typescript|rust|rust-postgres|go|go-postgres|python] [--target typescript|rust|go|python] [--dry-run | --apply <planId>] [--json]
   srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]
   srijika backend ir [directory] [--target typescript|rust|go|python] [--locations]
@@ -1576,7 +1577,13 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
         console.log(JSON.stringify(output, null, 2));
         return 0;
       }
-      assertKnownOptions(parsed, ['architecture-only', 'check-packages', 'json', 'target']);
+      assertKnownOptions(parsed, [
+        'architecture-only',
+        'check-packages',
+        'incremental',
+        'json',
+        'target',
+      ]);
       const [operation, root = process.cwd()] = parsed.positionals;
       if (operation !== 'check' || parsed.positionals.length > 2) {
         throw new Error(
@@ -1584,11 +1591,18 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
         );
       }
       const scoped = booleanOption(parsed, 'check-packages');
+      const incremental = booleanOption(parsed, 'incremental');
+      if (scoped && incremental)
+        throw new Error('Choose either --check-packages or --incremental.');
       if (
-        scoped &&
+        (scoped || incremental) &&
         (!booleanOption(parsed, 'architecture-only') || stringOption(parsed, 'target') !== 'go')
       )
-        throw new Error('Use --check-packages with --architecture-only --target go.');
+        throw new Error(
+          'Use ' +
+            (scoped ? '--check-packages' : '--incremental') +
+            ' with --architecture-only --target go.',
+        );
       if (booleanOption(parsed, 'architecture-only')) {
         const target = stringOption(parsed, 'target');
         if (
@@ -1600,9 +1614,21 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
         )
           throw new Error('Choose typescript, rust, go or python for --architecture-only.');
         const partial = scoped ? await inspectGoPackages(root) : undefined;
-        const report = partial ?? (await inspectBackendArchitecture(root, target));
+        const cached = incremental ? await inspectGoIncremental(root) : undefined;
+        const report = partial ?? cached ?? (await inspectBackendArchitecture(root, target));
         if (booleanOption(parsed, 'json')) console.log(JSON.stringify(report, null, 2));
         else {
+          if (cached) {
+            const { checkedPackages, reusedPackages, persistence } = cached.incremental;
+            console.log(
+              'Go packages · Checked: ' +
+                checkedPackages.length +
+                ' · Reused: ' +
+                reusedPackages.length +
+                ' · Cache: ' +
+                persistence,
+            );
+          }
           if (partial)
             console.log('Partial Go check · Packages: ' + partial.checkPackages.join(', '));
           console.log(

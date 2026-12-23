@@ -106,3 +106,43 @@ it('checks selected packages only on explicit Go requests and reports omitted lo
   expect(log).toHaveBeenCalledWith('Partial Go check · Packages: ., shared/...');
   await expect(run('--target', 'go')).rejects.toThrow(/262144-byte read limit/);
 });
+
+it('opts into incremental Go checks without mixing partial or non-Go results', async () => {
+  const { root, run, report, log } = await project();
+  const cache = await realpath(await mkdtemp(join(tmpdir(), 'check-cache-')));
+  vi.stubEnv('XDG_CACHE_HOME', cache);
+  onTestFinished(async () => {
+    vi.unstubAllEnvs();
+    await rm(cache, { recursive: true, force: true });
+  });
+  const args = ['--target', 'go', '--incremental'];
+  await expect(run('--incremental')).rejects.toThrow(/--target go/);
+  await expect(run('--target', 'rust', '--incremental')).rejects.toThrow(/--target go/);
+  await expect(run(...args, '--check-packages')).rejects.toThrow(/either/);
+  await expect(runSrijikaCli(['backend', 'check', root, ...args])).rejects.toThrow(
+    /--architecture-only/,
+  );
+  expect(await run(...args)).toBe(0);
+  expect(report()).toMatchObject({
+    incremental: {
+      checkedPackages: ['.', 'shared/logging'],
+      reusedPackages: [],
+      persistence: 'saved',
+    },
+  });
+  expect(await runSrijikaCli(['backend', 'check', root, '--architecture-only', ...args])).toBe(0);
+  expect(log.mock.calls.flat().join(' ')).toContain('Checked: 0 · Reused: 2');
+  await writeFile(join(root, 'main.go'), 'package main\n' + 'const _ = 1\n'.repeat(28));
+  expect(await run(...args)).toBe(1);
+  expect(report()).toMatchObject({
+    incremental: { checkedPackages: ['.'], reusedPackages: ['shared/logging'] },
+    diagnostics: [{ code: 'backend/line-limit' }],
+  });
+  expect(await run(...args)).toBe(1);
+  expect(report()).toMatchObject({
+    incremental: { checkedPackages: [] },
+    diagnostics: [{ code: 'backend/line-limit' }],
+  });
+  expect(await run('--target', 'go')).toBe(1);
+  expect(report()).not.toHaveProperty('incremental');
+});

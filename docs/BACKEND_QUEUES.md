@@ -2,7 +2,7 @@
 
 A restaurant marks order 27 ready. The order update and its notification belong in one database transaction. The worker should contact the delivery provider only after that transaction commits. If the transaction rolls back, there is no notification to deliver.
 
-Use `@srijika/cli/queue` from [CLI 0.14.0](BACKEND_PATHS.md#install-from-npm) for Node.js. The repository includes optional Go and Rust libraries. The editable TypeScript `notifications` module can publish to a queue. Native services can bind their own committed order operations without a JavaScript server.
+Use `@srijika/cli/queue` from [CLI 0.15.0](BACKEND_PATHS.md#install-from-npm) for Node.js. The repository includes optional Go and Rust libraries. The editable TypeScript `notifications` module can publish to a queue. Native services can bind their own committed order operations without a JavaScript server.
 
 ## Try a durable TypeScript queue
 

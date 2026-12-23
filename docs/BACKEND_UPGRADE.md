@@ -1,6 +1,6 @@
 # Upgrade an existing TypeScript API
 
-Use this rehearsal to check a CLI change separately from a schema or runtime change. The check runs separately from two published versions, `@srijika/cli@0.11.0` and `@srijika/cli@0.12.0`. Use [CLI 0.14.0 from npm](BACKEND_PATHS.md#install-from-npm) or [pack the matching checkout](BACKEND_PATHS.md#install-the-candidate). Check `node "$cli" --version` before switching. Keep each package digest and use absolute executable paths throughout.
+Use this rehearsal to check a CLI change separately from a schema or runtime change. The check runs separately from two published versions, `@srijika/cli@0.11.0` and `@srijika/cli@0.12.0`. Use [CLI 0.15.0 from npm](BACKEND_PATHS.md#install-from-npm) or [pack the matching checkout](BACKEND_PATHS.md#install-the-candidate). Check `node "$cli" --version` before switching. Keep each package digest and use absolute executable paths throughout.
 
 ## Run a disposable upgrade
 

@@ -20,7 +20,7 @@ export interface GoWorkspace {
   diagnostics: BackendDiagnostic[];
   root(this: void, file: string): string;
   importPath(file: string): string | undefined;
-  resolve(file: string, specifier: string): GoResolution;
+  resolve(file: string, specifier: string, includeMissing?: boolean): GoResolution;
 }
 
 export type GoManifestObserver = (path: string, source: string) => void;
@@ -185,7 +185,7 @@ export async function readGoWorkspace(
     if (name) return posix.join(name, parent(file).slice(base ? base.length + 1 : 0));
     return undefined;
   }
-  function resolve(_file: string, specifier: string): GoResolution {
+  function resolve(_file: string, specifier: string, includeMissing = false): GoResolution {
     if (
       specifier.length > 4096 ||
       specifier.split('/').some((part) => !part || part === '..' || part === '.')
@@ -210,7 +210,7 @@ export async function readGoWorkspace(
       if (missing.kind === 'external') missing = { kind: 'local', directories: candidates };
       for (const path of candidates) {
         if (selection && !selection.includes(path)) omitted = true;
-        if (packages.has(path)) found.add(path);
+        if (includeMissing || packages.has(path)) found.add(path);
       }
     }
     // A selected package cannot disambiguate an unchecked overlapping module.

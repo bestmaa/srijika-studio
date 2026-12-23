@@ -1,6 +1,6 @@
 # Release a backend across four targets
 
-Srijika 0.14.0 keeps TypeScript and Hono as the default and supports Go, Rust and Python. [Strict workspace checks](STRICT-WORKSPACES.md) combine ownership checks with the selected compiler or type checker. [Review the resource workflow](RESOURCE-WORKFLOW.md) before writing generated files.
+Srijika 0.15.0 keeps TypeScript and Hono as the default and supports Go, Rust and Python. [Strict workspace checks](STRICT-WORKSPACES.md) combine ownership checks with the selected compiler or type checker. [Review the resource workflow](RESOURCE-WORKFLOW.md) before writing generated files.
 
 For Python, use a direct worker, a standalone WSGI host, ASGI or an optional FastAPI mount. A custom adapter can connect another library to the same dispatcher. Existing TypeScript projects can keep their source, client and database. Rehearse the [upgrade from 0.11.0 or 0.12.0](BACKEND_UPGRADE.md) before changing the server or the schema.
 

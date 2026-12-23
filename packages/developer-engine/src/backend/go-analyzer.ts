@@ -1,14 +1,15 @@
-import { readBackendRules } from './rules.js';
+import { readBackendRules, type BackendRules } from './rules.js';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
-import type { BackendAnalyzer, BackendSource } from './analyzer.js';
+import type { BackendAnalyzer } from './analyzer.js';
 import { checkGoCycles } from './go-cycles.js';
 import { goOptions } from './go-options.js';
 import { indexPackages, logicalPackage } from './go-packages.js';
-import { goResolver } from './go-resolver.js';
+import { goResolver, type GoResolutionFacts } from './go-resolver.js';
 import { parseGo, type GoSyntax } from './go-syntax.js';
-import { readGoWorkspace, type GoManifestObserver } from './go-workspace.js';
+import { readGoWorkspace, type GoManifestObserver, type GoWorkspace } from './go-workspace.js';
 import type { SourceLocation } from './model.js';
-import { analyzeBackendSources } from './ownership.js';
+import type { GoSelection } from './go-selection.js';
+import { inspectSourceSet, type CheckedSource } from './ownership.js';
 
 const order = (a: SourceLocation, b: SourceLocation) =>
   a.file === b.file ? a.start - b.start : a.file < b.file ? -1 : 1;
@@ -38,27 +39,51 @@ export async function analyzeGoProject(
     selected ?? goOptions(fs, observe),
   ]);
   const syntax = new Map<string, GoSyntax>();
-  const active: BackendSource[] = [];
   for (const source of workspace.sources) {
     const parsed = parseGo(source, options);
     if (!parsed) continue;
     syntax.set(source.path, parsed);
-    active.push(source);
   }
   selected?.selection?.assertActive(syntax.keys());
+  const report = checkGoSources(
+    workspace,
+    syntax,
+    await readBackendRules(fs, observe),
+    selected?.selection,
+  );
+  return { report, workspace, syntax };
+}
+
+export interface GoChecks {
+  resolved: Map<string, GoResolutionFacts>;
+  checked: Map<string, CheckedSource<GoSyntax>>;
+}
+
+export function checkGoSources(
+  workspace: GoWorkspace,
+  syntax: Map<string, GoSyntax>,
+  rules: BackendRules,
+  selection?: GoSelection,
+  checks?: GoChecks,
+) {
+  const active = workspace.sources.filter(({ path }) => syntax.has(path));
   const diagnostics = [...workspace.diagnostics];
   if (!active.length && !diagnostics.length)
     throw new Error(
       'No active Go sources. Check the module directory, build tags and test selection.',
     );
   const packages = indexPackages(syntax, diagnostics, workspace.root);
-  const { resolve, dependencies, imports } = goResolver(
+  const { resolve, reuse, dependencies, imports } = goResolver(
     workspace,
     packages,
     diagnostics,
-    selected?.selection,
+    selection,
   );
-  for (const [path, tree] of syntax) resolve(path, tree);
+  for (const [path, tree] of syntax) {
+    const earlier = checks?.resolved.get(path);
+    if (earlier) reuse(path, earlier);
+    else resolve(path, tree, checks?.resolved);
+  }
   const analyzer: BackendAnalyzer<GoSyntax> = {
     language: 'go',
     publicEntries: ['package.go'],
@@ -77,7 +102,10 @@ export async function analyzeGoProject(
       };
     },
   };
-  const analysis = analyzeBackendSources(active, analyzer, await readBackendRules(fs, observe));
+  const analysis = inspectSourceSet(active, analyzer, {
+    ...rules,
+    ...(checks && { checked: checks.checked }),
+  });
   checkGoCycles(dependencies, diagnostics);
   // One import can fan out to many source files with the same ownership violation.
   const seen = new Set<string>();
@@ -98,5 +126,5 @@ export async function analyzeGoProject(
     dependencies: dependencies.sort((a, b) => order(a.location, b.location)),
     diagnostics: unique.sort(order),
   };
-  return { report, workspace, syntax };
+  return report;
 }

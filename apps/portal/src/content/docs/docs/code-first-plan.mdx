@@ -12,17 +12,18 @@ description: Choose a release, check a project, install service modules, trace d
 | CLI 0.12.0            | TypeScript, Go and Rust, independent hosts, static admin and 21 workspace profiles                                                                         | Use matching CLI, editor and MCP builds.                                                                                                   |
 | CLI 0.13.0            | [TypeScript, Rust, Go and Python](/reference/backend_paths/), custom adapters, static admin and native modules                                             | Node.js runs the CLI. Compile the [native starters](/reference/backend_native_quickstart/#what-to-install) with their language toolchains. |
 | CLI 0.14.0            | [Compact context](/docs/context/#start-with-a-smaller-result), [local usage reports](/reference/usage/) and [strict checks](/reference/strict-workspaces/) | Install workspace dependencies and the checkers for your target.                                                                           |
-| Editor and MCP 0.14.0 | [Check profiles and previews](/docs/context/#check-profiles-and-change-context-in-vs-code) and [trace native changes](/reference/backend_impact_graph/)    | Match Srijika Language Support and the MCP server to the CLI version.                                                                      |
+| CLI 0.15.0            | [Incremental Go checks](/docs/backend/#recheck-changed-go-packages) and [existing PostgreSQL tables](/docs/backend/#map-an-existing-postgresql-table)      | Use a private local cache for repeat checks and keep a complete scan in CI.                                                                |
+| Editor and MCP 0.15.0 | [Check profiles and previews](/docs/context/#check-profiles-and-change-context-in-vs-code) and [trace native changes](/reference/backend_impact_graph/)    | Match Srijika Language Support and the MCP server to the CLI version.                                                                      |
 
 Install the current CLI with Node.js 22.23.4 or newer. For the workspace examples use pnpm 11.18.0. For an existing project, [rehearse the upgrade](/reference/backend_upgrade/) first.
 
 ```sh
-npm install --global @srijika/cli@0.14.0
+npm install --global @srijika/cli@0.15.0
 srijika --version
 srijika help
 ```
 
-You can also replace `srijika` with `npx --yes @srijika/cli@0.14.0` in
+You can also replace `srijika` with `npx --yes @srijika/cli@0.15.0` in
 the examples. Start each standalone guide in its own empty directory.
 Local examples need no remote account.
 
@@ -101,7 +102,7 @@ Use [the VS Code workflow](/docs/context/#check-profiles-and-change-context-in-v
 for [#92](https://github.com/bestmaa/srijika-studio/issues/92).
 For [#93](https://github.com/bestmaa/srijika-studio/issues/93), [connect the MCP server](/docs/studio-bridge/#update-a-project-connection).
 Configure your stdio client to run
-`npx --yes @srijika/mcp-server@0.14.0 --project /absolute/path/to/shop`.
+`npx --yes @srijika/mcp-server@0.15.0 --project /absolute/path/to/shop`.
 Try `srijika_context` with `{"selector":"orders","limit":3}`, then
 `srijika_preview` with `{"kind":"module","module":"auth","app":"api"}`.
 The [tool reference](https://github.com/bestmaa/srijika-studio/blob/main/packages/mcp-server/README.md)
