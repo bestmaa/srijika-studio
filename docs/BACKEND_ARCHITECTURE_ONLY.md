@@ -22,6 +22,18 @@ srijika backend check services/health --architecture-only
 
 The scan includes package-root scripts and sources under `src/` with extensions `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs` or `.cjs`. Root scripts can import other root scripts. Local imports from within `src/` must stay inside `src/`. No resource file, Srijika runtime package, database setup or HTTP adapter is required.
 
+## Adjust the backend line limit
+
+The default is 28 meaningful lines per file. For example, an existing service might start at 80, split large handlers into private parts over time and then lower the limit. With a build that includes this option (after 0.14.0), save the following file as `srijika.rules.json` in the directory passed to `backend check`. In a service workspace put it inside the API application, beside its manifest.
+
+```json
+{ "version": 1, "maxMeaningfulLines": 80 }
+```
+
+Run `srijika backend check ./services/orders --architecture-only --target go` if the file is in `services/orders`. File ownership, import checks and scan limits stay active. The checker flags the first excess meaningful line, which is line 81 if the file contains no blank lines or comments. In a large Go module you can also [check a selection of packages](BACKEND_GO_ARCHITECTURE.md#adopt-one-package-at-a-time).
+
+The same policy applies to JavaScript and TypeScript backend checks, Go, Rust, Python and managed resource declarations. It has no effect on a separate frontend or browser script budget. Each backend reads only its own file. The policy must fit in 4 KiB and contain exactly the two keys above. The limit must be an integer from 1 to 262144, the maximum number of bytes in a source file. Invalid settings stop the check. Remove the file to restore the default. Commit the policy and use the same checker version locally and in CI.
+
 ## Use existing libraries and local packages
 
 A TypeScript or JavaScript configuration can search the entire source tree with `"paths": { "*": ["src/*"] }`. If that search finds no local source, the checker accepts Node built-ins and dependencies declared in the package manifest without installing them. A matching local file still goes through ownership checks. A missing named alias, a private target or a path outside the package still produces a diagnostic.
@@ -74,7 +86,7 @@ The JSON report identifies `mode` as `architecture-only`. Look in `files` for ea
 
 | Diagnostic             | What to change                                                                                                               |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `backend/line-limit`   | Move a cohesive block into a private part. The first excess line is the 29th meaningful line.                                |
+| `backend/line-limit`   | Move a cohesive block into a private part. By default, the first excess line is the 29th meaningful line.                    |
 | `backend/import`       | If Billing imports the private Orders handler, move reusable logic to a public shared entry.                                 |
 | `backend/shared-cycle` | Break the runtime cycle or mark a genuinely type-only reference as such.                                                     |
 | `backend/unresolved`   | Correct a missing local file or alias target.                                                                                |

@@ -67,7 +67,7 @@ The first command checks architecture. The second runs Cargo's compiler checks o
 
 ## Keep each operation small
 
-- Each handwritten file has a limit of **28 meaningful lines**. Blank and comment-only lines do not count. A closing brace counts. The 29th meaningful line triggers `backend/line-limit`. Move a calculation or validation step to a private module like `parts.rs` and keep the operation's public signature in `mod.rs`. An inline `mod parts { ... }` still counts toward its containing file.
+- Each handwritten file has a [default limit of **28 meaningful lines**](BACKEND_ARCHITECTURE_ONLY.md#adjust-the-backend-line-limit). Blank and comment-only lines do not count. A closing brace counts. By default the 29th meaningful line triggers `backend/line-limit`. Move a calculation or validation step to a private module like `parts.rs` and keep the operation's public signature in `mod.rs`. An inline `mod parts { ... }` still counts toward its containing file.
 - `pub(super)` lets the parent call `subtotal`. Keep the helper inside Quote. A sibling operation or another feature cannot depend on it. Move logic used by several Orders operations into the Orders feature. Expose only the entry point that the application needs.
 - For reuse across features, export a small API from `src/shared/<name>/mod.rs`. The example renames `to_cents` to `cents`. Import `crate::shared::money::cents` from outside Money. Importing the private `amounts` module violates Rust visibility (`backend/rust-visibility`) and crosses the [ownership boundary](BACKEND_ANALYZERS.md#keep-code-with-its-owner) (`backend/import`). If two shared capabilities depend on each other, extract their common logic into a third module to resolve `backend/shared-cycle`.
 

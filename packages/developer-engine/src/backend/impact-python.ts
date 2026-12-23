@@ -4,6 +4,7 @@ import { bindingReport } from './binding-plan.js';
 import type { GatewayContract } from './gateway-contract.js';
 import { digest, sourceAt, type ImpactEdge, type ImpactNode, type ImpactPart } from './impact.js';
 import { pythonFacts, type PythonFacts } from './impact-python-facts.js';
+import { readBackendRules } from './rules.js';
 import { pythonConnections } from './impact-python-links.js';
 import type { BackendDiagnostic, BackendModel, SourceLocation } from './model.js';
 import { pythonResolver } from './python-resolver.js';
@@ -35,6 +36,7 @@ export async function pythonImpact(
   gateways: ReadonlyMap<string, GatewayContract> = new Map(),
 ) {
   const inputs = (file: string, text: string) => hashes.push(prefix + file + ':' + digest(text));
+  await readBackendRules(fs, inputs);
   const [files, manual] = await Promise.all([pythonSources(fs, !!model), pythonEdges(fs, inputs)]);
   const declared = new Set(part.nodes.filter((n) => n.kind === 'contract').map((n) => n.id));
   const units = new Map<string, Unit>();

@@ -1,3 +1,4 @@
+import { readBackendRules } from './rules.js';
 import type { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import type { BackendAnalyzer, BackendSource } from './analyzer.js';
 import { checkGoCycles } from './go-cycles.js';
@@ -55,7 +56,7 @@ export async function analyzeGoProject(fs: SrijikaProjectFileSystem, observe?: G
       };
     },
   };
-  const analysis = analyzeBackendSources(active, analyzer);
+  const analysis = analyzeBackendSources(active, analyzer, await readBackendRules(fs, observe));
   checkGoCycles(dependencies, diagnostics);
   // One import can fan out to many source files with the same ownership violation.
   const seen = new Set<string>();

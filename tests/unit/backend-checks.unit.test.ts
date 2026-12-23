@@ -110,6 +110,18 @@ it.each([
     });
     expect(page.items[0]?.id).toMatch(/^[0-9a-f]{64}$/);
     expect(await result({ target, file })).toEqual(page);
+    await save('srijika.rules.json', JSON.stringify({ version: 1, maxMeaningfulLines: 29 }));
+    expect(await result({ file })).toMatchObject({
+      items: [
+        {
+          line: 32,
+          message:
+            'This file exceeds the backend line limit. Extract a private part or field group.',
+        },
+      ],
+    });
+    await save('srijika.rules.json', JSON.stringify({ version: 1, maxMeaningfulLines: 30 }));
+    expect(await result({ file })).toMatchObject({ total: 0 });
     expect((await ask({ target: target === 'go' ? 'rust' : 'go' })).isError).toBe(true);
     for (const args of [{ kind: 'setup' }, { kind: 'module', module: 'auth' }])
       expect((await ask(args, preview)).isError).toBe(true);

@@ -181,7 +181,7 @@ export async function loadBackendImpact(
   const mode = options.proposed ? 'off' : (options.cache ?? 'memory');
   const analysisIndex = projectAnalysis(fs.root, mode);
   const snapshot = options.proposed ? undefined : new Map<string, SrijikaSafeTextFile>();
-  const [{ result: compiled, analysis }, listed] = await Promise.all([
+  const [{ result: compiled, analysis, rules }, listed] = await Promise.all([
     inspectBackendProject(root, language, options.proposed, analysisIndex, snapshot),
     listScriptPaths(fs, ws?.workspace.apps ?? []),
   ]);
@@ -194,6 +194,7 @@ export async function loadBackendImpact(
     hashes: string[] = [];
   const apiFs = await SrijikaProjectFileSystem.open(root);
   hashes.push('target:' + language);
+  if (rules?.maxMeaningfulLines) hashes.push('maxMeaningfulLines:' + rules.maxMeaningfulLines);
   if (ws?.choice) hashes.push('choice:' + JSON.stringify(ws.choice));
   else if (await fs.isRegularFile('srijika.backend.json'))
     hashes.push('choice:' + digest((await fs.readText('srijika.backend.json', 64 * 1024)).source));

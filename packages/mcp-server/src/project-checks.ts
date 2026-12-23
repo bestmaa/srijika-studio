@@ -59,7 +59,7 @@ function digest(values: unknown[]) {
 const reasons: Record<string, string> = {
   'backend/import': 'Import crosses an owner boundary. Use the public entry point.',
   'backend/line-limit':
-    'This file exceeds 28 meaningful lines. Extract a private part or field group.',
+    'This file exceeds the backend line limit. Extract a private part or field group.',
   'backend/bindings':
     'Check the registered file, exported symbol and operation owner for this target.',
   'backend/declaration': 'Check this resource declaration against the supported literal schema.',
@@ -104,7 +104,7 @@ async function backendChecks(
     const path = selected.slice(prefix.length);
     checkPath(path);
     if (
-      !/\.(?:[cm]?[jt]s|[jt]sx|rs|go|py)$|(?:^|\/)(?:Cargo\.toml|go\.(?:mod|work)|srijika\.(?:bindings|gateways|rust|go|python)\.json)$/u.test(
+      !/\.(?:[cm]?[jt]s|[jt]sx|rs|go|py)$|(?:^|\/)(?:Cargo\.toml|go\.(?:mod|work)|srijika\.(?:bindings|gateways|rules|rust|go|python)\.json)$/u.test(
         path,
       )
     )

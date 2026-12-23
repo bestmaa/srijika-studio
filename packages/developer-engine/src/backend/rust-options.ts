@@ -1,3 +1,4 @@
+import { readBackendRules } from './rules.js';
 import { Type } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import type { SrijikaProjectFileSystem } from '../project-filesystem.js';
@@ -52,6 +53,7 @@ export async function rustOptions(
   }
   const used = new Set<string>();
   return {
+    rules: await readBackendRules(fs, input),
     cfg,
     targets(key: string) {
       const found = edges.get(key);

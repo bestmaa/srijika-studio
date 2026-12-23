@@ -133,7 +133,7 @@ export function traceRust(
       edge(ref, from, { kind: 'local', path: result.module.file }, result.module);
   }
   const active = workspace.sources.filter((source) => files.has(source.path));
-  const analysis = analyzeBackendSources(active, rustAnalyzer(syntax, files, edges));
+  const analysis = analyzeBackendSources(active, rustAnalyzer(syntax, files, edges), options.rules);
   diagnostics.push(...analysis.diagnostics, ...options.stale());
   const order = (a: { file: string; start: number }, b: { file: string; start: number }) =>
     a.file === b.file ? a.start - b.start : a.file < b.file ? -1 : 1;

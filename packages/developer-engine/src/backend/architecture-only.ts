@@ -1,3 +1,4 @@
+import { readBackendRules } from './rules.js';
 import ts from 'typescript';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import type { BackendImport, BackendSource } from './analyzer.js';
@@ -142,7 +143,10 @@ export async function inspectTypeScriptArchitecture(
   if (onSource) for (const { path, source } of sources) onSource(path, source);
   const analyzer = typescriptAnalyzer(await readArchitectureOptions(fs));
   analyzer.featureEntries = ['public.ts'];
-  const analysis = analyzeBackendSources(sources, analyzer, { includeRootEntries: true });
+  const analysis = analyzeBackendSources(sources, analyzer, {
+    ...(await readBackendRules(fs, onSource)),
+    includeRootEntries: true,
+  });
   diagnostics.push(...analysis.diagnostics);
   const violations = new Set(
     analysis.diagnostics

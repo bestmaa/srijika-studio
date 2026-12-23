@@ -14,7 +14,7 @@ See the [inspection walkthrough](https://srijika.com/reference/inspection/) for 
 
 ## Check an existing backend
 
-Run `srijika backend check [directory] --architecture-only [--json]` to check JavaScript or TypeScript ownership, dependencies and the 28-line limit offline. Keep your own server and libraries. See the [adoption guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ARCHITECTURE_ONLY.md) for package aliases and mixed workspaces.
+Run `srijika backend check [directory] --architecture-only [--json]` to check JavaScript or TypeScript ownership, dependencies and the default 28-line limit offline. Set `maxMeaningfulLines` in a version 1 `srijika.rules.json` at the backend root to change the limit. Keep your own server and libraries. See the [adoption guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ARCHITECTURE_ONLY.md) for package aliases and mixed workspaces.
 
 Add `--target rust` for [Rust modules, Cargo aliases and macro dependencies](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_RUST_ARCHITECTURE.md) or `--target go` for [Go packages and workspaces](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_GO_ARCHITECTURE.md).
 

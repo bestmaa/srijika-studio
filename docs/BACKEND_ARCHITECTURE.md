@@ -59,7 +59,7 @@ A private part can import public shared capabilities. A second operation in Orde
 
 ## Keep authored files small
 
-Every handwritten backend TypeScript source file under the API source root has a budget of 28 meaningful lines. Count distinct physical lines containing syntax tokens, including imports, type declarations and closing delimiters. Blank lines and comment-only lines contribute zero. A line with a trailing comment still counts once. A multiline literal contributes each nonblank line occupied by its token.
+Every handwritten backend TypeScript source file under the API source root has a [configurable default budget of 28 meaningful lines](BACKEND_ARCHITECTURE_ONLY.md#adjust-the-backend-line-limit). Count distinct physical lines containing syntax tokens, including imports, type declarations and closing delimiters. Blank lines and comment-only lines contribute zero. A line with a trailing comment still counts once. A multiline literal contributes each nonblank line occupied by its token.
 
 For example, a one-line export, a blank line, a comment and two imports count as three meaningful lines. With 27 meaningful lines above a closing brace, that brace is line 28 of the budget. The next declaration produces a diagnostic on its first excess line with the file, span and owner. Extract cohesive behavior into a private part. For a large resource, move named field groups into owner-local `*.fields.ts` files and compose their literal exports in the declaration. The compiler resolves these imports statically and rejects duplicate field keys.
 

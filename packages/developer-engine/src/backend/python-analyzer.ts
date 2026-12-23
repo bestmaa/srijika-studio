@@ -1,3 +1,4 @@
+import { readBackendRules } from './rules.js';
 import type { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import type { BackendAnalyzer, BackendImport } from './analyzer.js';
 import type { BackendDiagnostic, SourceLocation } from './model.js';
@@ -66,7 +67,7 @@ export async function inspectPythonArchitecture(fs: SrijikaProjectFileSystem) {
       };
     },
   };
-  const result = analyzeBackendSources(sources, analyzer);
+  const result = analyzeBackendSources(sources, analyzer, await readBackendRules(fs));
   diagnostics.push(...result.diagnostics, ...edges.stale());
   cycles(imports, diagnostics);
   const physical = new Map<string, string>();

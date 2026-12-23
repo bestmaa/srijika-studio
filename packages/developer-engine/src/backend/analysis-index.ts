@@ -1,3 +1,4 @@
+import type { BackendRules } from './rules.js';
 import type ts from 'typescript';
 import type { BackendAnalyzer, BackendSource } from './analyzer.js';
 import { digest } from './impact.js';
@@ -107,7 +108,7 @@ export class BackendAnalysisIndex {
   analyze(
     sources: readonly BackendSource[],
     analyzer: BackendAnalyzer<ts.SourceFile>,
-    options: TypeScriptAnalysisOptions,
+    options: TypeScriptAnalysisOptions & BackendRules,
     config: BindingConfig | undefined,
     scope: string,
   ) {
@@ -130,13 +131,17 @@ export class BackendAnalysisIndex {
     else reason = plan(this.#previous, key, hashes, checked);
     const reused = new Set(checked.keys());
     const cacheable = reason !== 'unsupported' && reason !== 'capacity';
-    let result = inspectSourceSet(sources, analyzer, cacheable ? { checked } : {});
+    const rules =
+      options.maxMeaningfulLines === undefined
+        ? {}
+        : { maxMeaningfulLines: options.maxMeaningfulLines };
+    let result = inspectSourceSet(sources, analyzer, cacheable ? { ...rules, checked } : rules);
     if (reused.size && !complete(result, sources.length)) {
       // New missing edges make the old dependency closure insufficient.
       reason = 'incomplete';
       for (const path of reused) checked.delete(path);
       reused.clear();
-      result = inspectSourceSet(sources, analyzer, { checked });
+      result = inspectSourceSet(sources, analyzer, { ...rules, checked });
     }
     const owners = ownersOf(result);
     const affected = new Set<string>();

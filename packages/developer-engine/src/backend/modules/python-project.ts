@@ -1,5 +1,6 @@
 import { parser } from '@lezer/python';
 import { bindingFile } from '../binding-plan.js';
+import { lineLimit, readBackendRules } from '../rules.js';
 import { parsePython } from '../python-syntax.js';
 import type { SrijikaProjectFileSystem } from '../../project-filesystem.js';
 import type { Providers } from './module-providers.js';
@@ -13,15 +14,16 @@ export async function hasPythonTarget(fs: SrijikaProjectFileSystem, prefix: stri
   return !!manifest?.targets?.['python'] && !manifest.targets['typescript'];
 }
 
-function valid(path: string, source: string) {
+function valid(path: string, source: string, maxLines: number) {
   const facts = parsePython({ path, source });
-  return !facts.diagnostics.length && facts.meaningfulLines.length <= 28;
+  return !facts.diagnostics.length && facts.meaningfulLines.length <= maxLines;
 }
 
 export async function pythonIdentityHost(fs: SrijikaProjectFileSystem) {
+  const maxLines = lineLimit(await readBackendRules(fs));
   for (const path of ['src/main.py', 'src/app.py']) {
     const source = await readCurrent(fs, path);
-    if (!source || !valid(path, source)) continue;
+    if (!source || !valid(path, source, maxLines)) continue;
     const imports = new Set<string>(),
       calls = new Set<string>();
     parser.parse(source).iterate({
@@ -75,7 +77,7 @@ export async function pythonFactory(
   const name = file.split('/')[2]!.replace(/\.py$/u, '');
   if (
     (await fs.isRegularFile(alias)) ||
-    !valid('src/example.py', 'from shared.' + name + ' import ' + symbol + '\n')
+    !valid('src/example.py', 'from shared.' + name + ' import ' + symbol + '\n', 1)
   )
     throw new Error(error);
   const { source } = await fs.readText(file, 256 * 1024);
@@ -94,7 +96,7 @@ export async function pythonFactory(
     !/^def\s+\w+\s*\(\s*\)/u.test(source.slice(fn.from, fn.to)) ||
     !facts.exports.has(symbol) ||
     facts.diagnostics.length ||
-    facts.meaningfulLines.length > 28
+    facts.meaningfulLines.length > lineLimit(await readBackendRules(fs))
   )
     throw new Error(error);
   return source;
