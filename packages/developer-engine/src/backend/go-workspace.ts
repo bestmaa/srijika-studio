@@ -1,3 +1,4 @@
+import { readBatches } from '../source-batches.js';
 import { posix } from 'node:path';
 import type { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import type { BackendSource } from './analyzer.js';
@@ -27,13 +28,16 @@ function reader(fs: SrijikaProjectFileSystem, observe?: GoManifestObserver) {
   let bytes = 0;
   let remaining = 16384;
   let directories = 0;
-  async function text(path: string) {
-    const content = await fs.readText(path, 256 * 1024);
+  const read = (path: string) => fs.readText(path, 256 * 1024);
+  function count(path: string, content: Awaited<ReturnType<typeof read>>) {
     bytes += content.size;
     if (bytes > 16 * 1024 * 1024)
       throw new Error('Go sources and manifests exceed the 16 MiB scan limit.');
     if (!path.endsWith('.go')) observe?.(path, content.source);
     return content.source;
+  }
+  async function text(path: string) {
+    return count(path, await read(path));
   }
   async function manifest(root: string) {
     const file = posix.join(root, 'go.mod');
@@ -68,7 +72,9 @@ function reader(fs: SrijikaProjectFileSystem, observe?: GoManifestObserver) {
   async function sources(roots: Iterable<string>) {
     for (const root of roots) await visit(root);
     const result: BackendSource[] = [];
-    for (const path of paths.sort()) result.push({ path, source: await text(path) });
+    // Charge bytes in path order even when later reads complete first.
+    const files = readBatches(paths.sort(), async (path) => ({ path, file: await read(path) }));
+    for await (const { path, file } of files) result.push({ path, source: count(path, file) });
     return result;
   }
   return { text, manifest, sources };
