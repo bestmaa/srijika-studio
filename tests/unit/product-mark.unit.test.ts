@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { srijikaMark, srijikaMarkUri } from '@srijika/project-scaffold/brand';
@@ -53,4 +54,16 @@ it('limits the install mark to interactive terminals and respects color preferen
   expect(terminalMark(true, {}, 20)).toBe('');
   expect(terminalMark(true, {}, 80)).toContain('Srijika Studio');
   expect(terminalMark(true, { NO_COLOR: '1' }, 80)).not.toContain('\x1b');
+});
+
+it('keys cached portal images by their actual bytes', () => {
+  const urls = JSON.parse(asset('apps/portal/src/brand.json').toString()) as Record<string, string>;
+  for (const [key, url, file] of [
+    ['icon', '/favicon.png', icons + 'icon.png'],
+    ['touch', '/apple-touch-icon.png', 'apps/portal/public/apple-touch-icon.png'],
+    ['social', 'https://srijika.com/srijika-social.png', 'apps/portal/public/srijika-social.png'],
+  ] as const) {
+    const revision = createHash('sha256').update(asset(file)).digest('hex').slice(0, 16);
+    expect(urls[key]).toBe(url + '?v=' + revision);
+  }
 });

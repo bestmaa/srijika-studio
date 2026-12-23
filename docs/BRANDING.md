@@ -23,7 +23,7 @@ pnpm exec vitest run tests/unit/product-mark.unit.test.ts tests/unit/admin-mark.
 pnpm --filter @srijika/portal build
 ```
 
-The generator writes desktop and mobile icons, Windows setup bitmaps, the editor tile, the embedded project mark, the touch icon and the social preview. Use DejaVu Sans to reproduce the preview typography. The portal build copies the desktop PNG into the documentation and favicon paths. When replacing cached images, update the version suffix on the homepage and in the documentation configuration together.
+The generator writes desktop and mobile icons, Windows setup bitmaps, the editor tile, the embedded project mark, the touch icon and the social preview. Use DejaVu Sans to reproduce the preview typography. The portal build copies the desktop PNG into the documentation and favicon paths. The generator also writes `apps/portal/src/brand.json`. Each image URL includes a digest of that file. Commit this manifest with updated artwork so the homepage and the guides request fresh images after deployment.
 
 Review the editor silhouette in `apps/vscode-srijika/media/srijika-structure.svg` and the terminal rendering in `packages/terminal-mark.ts` separately. These variants are drawn for their display constraints. Inspect the welcome screen, the browser tab at 16 pixels, the narrow mobile header and both editor themes. Open a project and confirm that the title is still readable with images disabled.
 

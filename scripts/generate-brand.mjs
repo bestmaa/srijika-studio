@@ -1,5 +1,6 @@
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { copyFile, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -139,3 +140,19 @@ const card = svg(
   ].join(''),
 );
 await sharp(card).png().toFile(resolve(root, 'apps/portal/public/srijika-social.png'));
+
+// The CDN caches images independently of the HTML that references them.
+async function imageUrl(path, file = resolve(root, 'apps/portal/public', path)) {
+  const revision = createHash('sha256')
+    .update(await readFile(file))
+    .digest('hex')
+    .slice(0, 16);
+  return '/' + path + '?v=' + revision;
+}
+
+const brand = {
+  icon: await imageUrl('favicon.png', resolve(icons, 'icon.png')),
+  touch: await imageUrl('apple-touch-icon.png'),
+  social: 'https://srijika.com' + (await imageUrl('srijika-social.png')),
+};
+await writeFile(resolve(root, 'apps/portal/src/brand.json'), JSON.stringify(brand, null, 2) + '\n');
