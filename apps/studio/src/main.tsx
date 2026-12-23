@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 
 import '@srijika/core-components/styles.css';
 
+import { StudioMark } from './components/StudioMark';
 import {
   applyAppearanceToElement,
   loadAppearancePreferences,
@@ -37,6 +38,7 @@ createRoot(root).render(
     <Suspense
       fallback={
         <main className="app-loading-shell" role="status" aria-live="polite">
+          <StudioMark size={44} />
           Loading Srijika Studio…
         </main>
       }

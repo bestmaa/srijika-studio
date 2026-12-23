@@ -1,7 +1,8 @@
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, realpath, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, onTestFinished } from 'vitest';
+import { srijikaMarkUri } from '../src/brand.js';
 import { createConfiguredWorkspace } from '../src/backend/workspace.js';
 import { workspaceChoice } from '../src/backend/workspace-choice.js';
 import { loadBackendImpact } from '../src/backend/workspace-impact.js';
@@ -18,6 +19,10 @@ it.each(['tsx', 'jsx'])(
       strict: extension === 'tsx',
     });
     await createConfiguredWorkspace(root, choice, {});
+    for (const part of ['app/layout', 'components/Symbol']) {
+      const text = await readFile(join(root, 'apps/admin', part + '.' + extension), 'utf8');
+      expect(text).toContain(srijikaMarkUri);
+    }
     const { graph } = await loadBackendImpact(root);
     const file = 'apps/admin/app/[[...segments]]/page.' + extension;
     const source = graph.nodes.find((node) => node.id === 'file/' + file);

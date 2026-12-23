@@ -1,4 +1,5 @@
 import {
+  srijikaMarkUri,
   starterProfile,
   vendorFiles,
   type BrowserTemplate as Template,
@@ -200,6 +201,7 @@ export function browserFiles(kind: Template, bundled = false) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
+<link rel="icon" type="image/svg+xml" href="${srijikaMarkUri}">
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>

@@ -1,6 +1,8 @@
 # Release a backend across four targets
 
-The 0.13.0 release plan keeps TypeScript and Hono as the default. It adds Python workspaces to the TypeScript, Go and Rust options. Use a direct worker, a standalone WSGI host, ASGI or an optional FastAPI mount. A custom adapter can connect another library to the same dispatcher. Existing TypeScript projects can keep their source, client and database. Rehearse the [upgrade from 0.11.0 or 0.12.0](BACKEND_UPGRADE.md) before changing the server or the schema.
+Srijika 0.14.0 keeps TypeScript and Hono as the default and supports Go, Rust and Python. [Strict workspace checks](STRICT-WORKSPACES.md) combine ownership checks with the selected compiler or type checker. [Review the resource workflow](RESOURCE-WORKFLOW.md) before writing generated files.
+
+For Python, use a direct worker, a standalone WSGI host, ASGI or an optional FastAPI mount. A custom adapter can connect another library to the same dispatcher. Existing TypeScript projects can keep their source, client and database. Rehearse the [upgrade from 0.11.0 or 0.12.0](BACKEND_UPGRADE.md) before changing the server or the schema.
 
 Use the [Python guide](BACKEND_PYTHON_PATHS.md) to choose the host and dependencies. The [Python trial](BACKEND_PYTHON_RESTAURANT.md) covers interruption and rollback. The [measurements](BACKEND_PYTHON_BENCHMARKS.md) describe the benchmark setup and its limits.
 
@@ -34,6 +36,7 @@ export SRIJIKA_TEST_GO=1 SRIJIKA_TEST_RUST=1
 export SRIJIKA_RELEASE_PYTHON="$(command -v python3)"
 version=$(node -p "require('./packages/cli/package.json').version")
 export RELEASE_TAG="v$version"
+pnpm test:inspection
 pnpm release:build
 pnpm release:verify
 pnpm release:pack

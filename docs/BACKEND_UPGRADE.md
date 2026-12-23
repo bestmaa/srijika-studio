@@ -1,10 +1,10 @@
 # Upgrade an existing TypeScript API
 
-Use this rehearsal to check a CLI change separately from a schema or runtime change. The check runs separately from two published versions, `@srijika/cli@0.11.0` and `@srijika/cli@0.12.0`. Use the 0.13.0 candidate from the matching checkout or the exact npm package once published. Check `node "$cli" --version` before switching. Keep each package digest and use absolute executable paths throughout.
+Use this rehearsal to check a CLI change separately from a schema or runtime change. The check runs separately from two published versions, `@srijika/cli@0.11.0` and `@srijika/cli@0.12.0`. Use [CLI 0.14.0 from npm](BACKEND_PATHS.md#install-from-npm) or [pack the matching checkout](BACKEND_PATHS.md#install-the-candidate). Check `node "$cli" --version` before switching. Keep each package digest and use absolute executable paths throughout.
 
 ## Run a disposable upgrade
 
-[Install the candidate](BACKEND_PATHS.md#install-the-candidate) and keep the Bash variables `cli` and `work`. From the repository root, with Node.js 22.23.4, npm, access to the public npm registry and permission to bind loopback ports, run the following.
+Keep the installation shell open with the Bash variables `cli` and `work`. From the repository root, with Node.js 22.23.4, npm, access to the public npm registry and permission to bind loopback ports, run the following.
 
 ```bash
 mkdir -p "$work/upgrade"

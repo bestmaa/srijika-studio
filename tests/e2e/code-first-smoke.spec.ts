@@ -19,6 +19,28 @@ test.describe('Srijika code-first authoring', () => {
     await expect(page).toHaveScreenshot('srijika-code-first-shell.png', { fullPage: false });
   });
 
+  test('uses the Studio favicon on welcome, in the toolbar and in settings', async ({ page }) => {
+    await page.goto('/');
+    const favicon = await page
+      .locator('link[rel="icon"]')
+      .evaluate((link: HTMLLinkElement) => link.href);
+    const checkMark = async (container: string) => {
+      const mark = page.locator(container + ' img.studio-mark');
+      await expect(mark).toBeVisible();
+      await expect(mark).toHaveAttribute('alt', '');
+      const source = await mark.evaluate(async (image: HTMLImageElement) => {
+        await image.decode();
+        return image.currentSrc;
+      });
+      expect(new URL(source).pathname).toBe(new URL(favicon).pathname);
+    };
+    await checkMark('.code-first-welcome-topline');
+    await page.getByRole('button', { name: 'Create Demo Project', exact: true }).click();
+    await checkMark('.code-first-brand');
+    await page.getByRole('button', { name: 'Open settings' }).click();
+    await checkMark('.settings-sidebar-heading');
+  });
+
   test('applies Settings accent and Srijika dark colors across the code-first shell', async ({
     page,
   }) => {

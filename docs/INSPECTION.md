@@ -1,7 +1,7 @@
 # Build and inspect a small feature
 
 This walkthrough accompanies [roadmap #285](https://github.com/bestmaa/srijika-studio/issues/285).
-Use a local build of the proposed changes. The commands below assume a
+Use `@srijika/cli@0.14.0` or a local build. The commands below assume a
 trusted checkout and a shell with the built CLI on its path. To build in the
 repository, run `pnpm install --frozen-lockfile` and `pnpm cli:build`. Use
 `node packages/cli/dist/cli.mjs` in place of `srijika` from the repository

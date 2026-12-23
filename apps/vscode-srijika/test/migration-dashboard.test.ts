@@ -96,6 +96,9 @@ describe('Srijika VS Code migration dashboard', () => {
       connectors: { scope: 'target', paths: ['.vscode/mcp.json', '.mcp.json'] },
     });
 
+    expect(html).toContain('class="studio-brand"><span aria-hidden="true"><svg');
+    expect(html).toContain('</span>Srijika Studio</div>');
+    expect(html).toContain("default-src 'none'");
     expect(html).toContain('Srijika Studio');
     expect(html).toContain('React migration');
     expect(html).toContain('New target folder · Recommended');

@@ -1,3 +1,5 @@
+import { srijikaMark } from '../../../developer-engine/src/brand.js';
+
 export const root = document.querySelector<HTMLElement>('#app')!;
 export const mount = root.dataset['mount']!;
 export const path = location.pathname.slice(mount.length).replace(/\/$/u, '');
@@ -83,12 +85,22 @@ export function heading(name: string, hint: string, ...actions: Child[]) {
     ...actions,
   );
 }
-export let brand = 'Srijika Studio';
+const defaultBrand = 'Srijika Studio';
+export let brand = defaultBrand;
 export function setBrand(value: string) {
   brand = value;
 }
+function brandMark() {
+  if (brand !== defaultBrand) return el('span', 'mark custom-mark', el('i'), el('i'), el('i'));
+  // The static admin only accepts same-origin images. Inline the bundled artwork.
+  const mark = new DOMParser().parseFromString(srijikaMark, 'image/svg+xml').documentElement;
+  mark.setAttribute('class', 'mark');
+  return mark;
+}
 export function logo() {
-  return el('div', 'brand', el('span', 'mark', el('i'), el('i'), el('i')), el('strong', '', brand));
+  const mark = brandMark();
+  mark.setAttribute('aria-hidden', 'true');
+  return el('div', 'brand', mark, el('strong', '', brand));
 }
 export function value(raw: unknown): string {
   if (raw == null) return '—';

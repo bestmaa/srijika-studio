@@ -189,6 +189,12 @@ async function payload(root: string) {
     files[key] = sha(await readFile(path));
   }
   assert(files['dist/extension.cjs']);
+  if (mode === 'candidate') {
+    assert.equal(manifest['icon'], 'media/srijika-icon.png');
+    for (const asset of ['media/srijika-icon.png', 'media/srijika-structure.svg']) {
+      assert.equal(files[asset], sha(await readFile(join(source, asset))), 'Installed ' + asset);
+    }
+  }
   return files;
 }
 

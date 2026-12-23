@@ -6,6 +6,7 @@ import * as ts from 'typescript';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
+  srijikaMark,
   createSrijikaNextProjectFileMap,
   createSrijikaProjectFileMap,
   createSrijikaUiSourcePair,
@@ -52,7 +53,8 @@ describe('createSrijikaProjectFileMap', () => {
     expect(first['src/features/home/Home.ui.tsx']).toContain('className="studio-window"');
     expect(first['src/styles.css']).toContain('@media (max-width: 680px)');
     expect(first['src/styles.css']).toContain('@media (prefers-reduced-motion: reduce)');
-    expect(first['public/srijika-mark.svg']).toContain('linearGradient');
+    expect(first['public/srijika-mark.svg']?.trim()).toBe(srijikaMark);
+    expect(first['index.html']).toContain('href="/srijika-mark.svg"');
   });
 
   it('adds TanStack React Query only when explicitly requested', () => {
@@ -114,7 +116,7 @@ describe('createSrijikaProjectFileMap', () => {
     });
     expect(packageMetadata.scripts['validate:srijika']).toBe('node scripts/srijika-validate.mjs');
     expect(packageMetadata.scripts['mcp:srijika']).toBe(
-      'npx -y @srijika/mcp-server@0.13.0 --project .',
+      'npx -y @srijika/mcp-server@0.14.0 --project .',
     );
     expect(packageMetadata.scripts['typecheck']).toContain('validate:srijika');
     expect(packageMetadata.scripts['build']).toContain('validate:srijika');
@@ -156,7 +158,7 @@ describe('createSrijikaProjectFileMap', () => {
         },
       }),
     );
-    expect(files['.mcp.json']).toContain('@srijika/mcp-server@0.13.0');
+    expect(files['.mcp.json']).toContain('@srijika/mcp-server@0.14.0');
     expect(files['.vscode/mcp.json']).toContain('${workspaceFolder}');
     expect(files['.vscode/tasks.json']).toContain('Srijika: Run App');
     expect(files['AGENTS.md']).toContain('srijika_plan_code_structure');

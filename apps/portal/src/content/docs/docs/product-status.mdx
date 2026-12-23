@@ -60,15 +60,22 @@ extension is published on the Visual Studio Marketplace. It exposes the shared
 architecture, migration, runtime, and owner-test workflows directly in VS Code.
 
 Releases are verified in GitHub Actions and published through npm Trusted
-Publishing with provenance. Before installing a candidate from npm, check the
-[`v0.13.0` release](https://github.com/bestmaa/srijika-studio/releases/tag/v0.13.0)
-and confirm the package version on npm.
+Publishing with provenance. See the
+[`v0.14.0` release](https://github.com/bestmaa/srijika-studio/releases/tag/v0.14.0)
+for the matching artifacts.
+
+## What changed in 0.14.0
+
+- [Limit context by estimated tokens](/docs/context/#start-with-a-smaller-result) and start with the implementations and tests most relevant to a field.
+- [Measure usage locally](/reference/usage/) by recording selected lookups and comparing their output sizes.
+- [Run strict workspace checks](/reference/strict-workspaces/) to verify ownership, contracts and language types for the API and its dashboards.
+- The generated Next.js admin, static admin and offline usage report now display the same Srijika Studio mark by default. Existing customized projects keep their branding.
 
 ## Rust: present versus planned
 
 Rust is already used in the Tauri desktop boundary and core project services. It validates filesystem access, persistence rules, process management, and stable document envelopes.
 
-The [0.13.0 candidate](/reference/backend_paths/) includes TypeScript, Rust, Go and Python backends. Select a starter or keep an existing host. Deploy each server with its own runtime dependencies. The planned visual API workflow and unified deployment are separate roadmap items.
+The [0.14.0 CLI](/reference/backend_paths/) includes TypeScript, Rust, Go and Python backends. Select a starter or keep an existing host. Deploy each server with its own runtime dependencies. The planned visual API workflow and unified deployment are separate roadmap items.
 
 ## Alpha communication rule
 

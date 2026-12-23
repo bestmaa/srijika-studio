@@ -30,6 +30,24 @@ afterEach(async () => {
 });
 
 describe('Native scaffold and ownership checks', () => {
+  it('bundles a launch icon for the default app and leaves custom identities alone', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'srijika-icon-'));
+    temporaryRoots.push(directory);
+    const root = join(directory, 'mobile');
+    const { files } = await writeNativeProject(root);
+    const icon = 'assets/srijika.png';
+    expect(files).toContain(icon);
+    const config = async (dir: string) =>
+      JSON.parse(await readFile(join(dir, 'app.json'), 'utf8')) as { expo: { icon?: string } };
+    expect((await config(root)).expo.icon).toBe(icon);
+    const bytes = await readFile(join(root, icon));
+    expect(bytes.equals(await readFile(resolve('templates/srijika.png')))).toBe(true);
+    expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([1024, 1024]);
+    const custom = await project();
+    expect((await config(custom)).expo).not.toHaveProperty('icon');
+    await expect(readFile(join(custom, icon))).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
   it('creates a self-contained, pinned Expo Go project with a working standalone validator', async () => {
     const root = await project();
     const report = await checkNativeProject(root);
@@ -59,6 +77,19 @@ describe('Native scaffold and ownership checks', () => {
     expect(manifest.dependencies).not.toHaveProperty('react-native-web');
     expect(manifest.scripts['start']).toContain('--go --lan');
     expect(manifest.scripts['start:tunnel']).toContain('--go --tunnel');
+  });
+
+  it('pins the XML parser only for the Xcode property list reader', async () => {
+    const root = await project();
+    const workspace = await readFile(join(root, 'pnpm-workspace.yaml'), 'utf8');
+    const lockfile = await readFile(join(root, 'pnpm-lock.yaml'), 'utf8');
+    expect(workspace).toContain("'simple-plist@1.3.1>plist': 5.0.1");
+    expect(lockfile).toContain('simple-plist@1.3.1>plist: 5.0.1');
+    const reader = lockfile
+      .split('  simple-plist@1.3.1:\n    dependencies:\n')[1]
+      ?.split('\n\n')[0];
+    expect(reader).toContain('      plist: 5.0.1');
+    expect(lockfile).not.toContain('  plist@3.1.1:');
   });
 
   it('accepts the shipped lockfile and scoped overrides in a frozen install plan', async () => {

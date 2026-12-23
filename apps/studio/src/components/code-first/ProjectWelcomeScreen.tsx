@@ -14,6 +14,8 @@ import {
 } from 'lucide-react';
 import { useId } from 'react';
 
+import { StudioMark } from '../StudioMark';
+
 export interface ProjectWelcomeScreenProps {
   mode: 'browser' | 'desktop';
   disabled?: boolean;
@@ -61,9 +63,7 @@ export function ProjectWelcomeScreen({
       <section className="code-first-welcome-surface">
         <header className="code-first-welcome-hero">
           <div className="code-first-welcome-topline">
-            <span className="code-first-welcome-mark" aria-hidden="true">
-              <Boxes size={20} />
-            </span>
+            <StudioMark size={36} />
             <span className="code-first-welcome-product">Srijika Studio</span>
             <div className="code-first-welcome-top-actions">
               {onBackToProject && (

@@ -100,7 +100,7 @@ On a phone, open the menu in the header to navigate or sign out. The theme butto
 
 ### Upgrade a customized admin
 
-Updating the CLI leaves existing workspaces intact. Commit or back up the admin first. Generate a separate reference workspace from a directory outside your project. The command below recreates the 0.11.0 baseline. To compare with [0.13.0](BACKEND_PATHS.md#install-the-candidate), repeat it with `node "$cli"` in place of `npx --yes @srijika/cli@0.11.0` and use a different workspace name.
+Updating the CLI leaves existing workspaces intact. Commit or back up the admin first. Generate a separate reference workspace from a directory outside your project. The command below recreates the 0.11.0 baseline. To compare with [0.14.0](BACKEND_PATHS.md#install-from-npm), repeat it with `node "$cli"` in place of `npx --yes @srijika/cli@0.11.0` and use a different workspace name.
 
 ```sh
 npx --yes @srijika/cli@0.11.0 backend workspace create admin-reference --database sqlite --apps admin

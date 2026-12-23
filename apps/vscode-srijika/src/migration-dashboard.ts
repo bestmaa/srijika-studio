@@ -1,3 +1,4 @@
+import { studioBrand, studioBrandStyles } from './studio-brand';
 import { isAbsolute } from 'node:path';
 import type { ReactMigrationSession } from '@srijika/developer-engine';
 
@@ -152,7 +153,7 @@ export function renderSrijikaMigrationDashboard(model: SrijikaMigrationDashboard
     * { box-sizing: border-box; }
     body { margin: 0; padding: 12px; color: var(--vscode-foreground); background: var(--vscode-sideBar-background); font: 12px/1.45 var(--vscode-font-family); }
     h1 { margin: 3px 0 4px; font-size: 17px; } h2 { margin: 0; font-size: 13px; } p { margin: 5px 0 10px; }
-    .eyebrow { color: var(--vscode-textLink-foreground); font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    ${studioBrandStyles}
     .muted, .empty, small { color: var(--vscode-descriptionForeground); }
     .card { margin: 10px 0; padding: 11px; border: 1px solid var(--vscode-panel-border); border-radius: 7px; background: var(--vscode-editor-background); }
     .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
@@ -191,7 +192,7 @@ export function renderSrijikaMigrationDashboard(model: SrijikaMigrationDashboard
   </style>
 </head>
 <body>
-  <div class="eyebrow">Srijika Studio</div>
+  ${studioBrand}
   <h1>React migration</h1>
   <p class="muted">Choose a React project and a separate Srijika target. The source is never modified.</p>
 

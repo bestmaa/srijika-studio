@@ -21,11 +21,16 @@ flowchart LR
 ```
 
 Generated React projects include `.mcp.json`, `.vscode/mcp.json` and project instructions.
-Before npm publication, [run the local MCP build](https://srijika.com/docs/studio-bridge/#update-a-project-connection).
-Once published, `npx -y @srijika/mcp-server@0.13.0 --project .` bounds all code-project tools to
+For a source checkout, [run the local MCP build](https://srijika.com/docs/studio-bridge/#update-a-project-connection).
+Running `npx -y @srijika/mcp-server@0.14.0 --project .` bounds all code-project tools to
 that project. The read tools publish metadata, canonical files, and diagnostics;
 the plan/apply pair uses the same atomic no-overwrite scaffold service as CLI and
 VS Code. A missing Studio descriptor affects only visual document/preview tools.
+
+For read-only inspection, add `--profile context` to the command. A recognized
+React or browser project offers context and checks. A backend also offers
+offline preview. Without a project marker the server offers documentation
+but no project tools. Omit the flag to keep the default full profile.
 
 ## Layers
 
@@ -204,7 +209,7 @@ This is independent of Node versus Bun selection.
 
 ## Authentication and local security
 
-MCP versions 0.12.0 and 0.13.0 and their matching desktop source builds use
+MCP versions 0.12.0, 0.13.0 and 0.14.0 and their matching desktop source builds use
 `studio-bridge-v1.json` in the user's local `studio.srijika.desktop` data
 directory. An existing matched installation can retain its own default.
 For a protocol 1.0 mixed installation, set `SRIJIKA_STUDIO_BRIDGE_DESCRIPTOR`

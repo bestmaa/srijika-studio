@@ -13,6 +13,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { srijikaMarkUri } from '../../packages/developer-engine/src/brand';
 import { runSrijikaCli } from '../../packages/cli/src/cli';
 import { readUsage, saveUsage, type Sample } from '../../packages/cli/src/usage-store';
 import type { UsageSummary } from '../../packages/cli/src/usage-summary';
@@ -117,6 +118,9 @@ it('separates measured counts, applies current rates and refuses incomplete tota
   expect(totals.costUSD).toBeNull();
   const html = await invoke('usage', '--format', 'html', ...rates);
   expect(html).toContain('Measured tokens');
+  expect(html).toContain('<img src="' + srijikaMarkUri + '"');
+  expect(html).toContain('<link rel="icon" href="' + srijikaMarkUri + '"');
+  expect(html).toContain("default-src 'none'; img-src data:");
   expect(html).not.toMatch(/<script|https?:|private-project/);
   await expect(invoke('usage', 'record', '--task', '<script>', '--input', '0')).rejects.toThrow(
     /task/,

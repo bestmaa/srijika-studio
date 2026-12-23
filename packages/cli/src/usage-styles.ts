@@ -7,7 +7,7 @@ main { padding:36px 0 }
 header div,header b { display:flex; align-items:center; gap:12px }
 header div { justify-content:space-between; padding:17px 0 }
 header b { font-size:17px; letter-spacing:-.4px }
-i { display:grid; place-items:center; width:32px; height:32px; border-radius:9px; background:#08796e; color:white; font:700 20px Georgia }
+header img { flex:none }
 .tag { background:#e4f7f2; color:#086b60; padding:5px 12px; font-size:12px; font-weight:600; border-radius:24px }
 h1,h2,p { margin:0 }
 h1 { font-size:32px; letter-spacing:-1px }

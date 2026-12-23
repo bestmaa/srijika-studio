@@ -1,5 +1,7 @@
 import { createSrijikaArchitectureValidatorScript } from '@srijika/architecture-rules/portable';
 
+import { srijikaMark } from './brand.js';
+
 import type {
   SrijikaProjectFileMap,
   SrijikaProjectScaffoldOptions,
@@ -220,7 +222,7 @@ dist
       mcpServers: {
         'srijika-project': {
           command: 'npx',
-          args: ['-y', '@srijika/mcp-server@0.13.0', '--project', '.'],
+          args: ['-y', '@srijika/mcp-server@0.14.0', '--project', '.'],
           cwd: '.',
         },
       },
@@ -230,7 +232,7 @@ dist
         'srijika-project': {
           type: 'stdio',
           command: 'npx',
-          args: ['-y', '@srijika/mcp-server@0.13.0', '--project', '${workspaceFolder}'],
+          args: ['-y', '@srijika/mcp-server@0.14.0', '--project', '${workspaceFolder}'],
         },
       },
     }),
@@ -429,6 +431,7 @@ Studio later requires no migration: open this same project folder.
       content="A code-first React experience created with Srijika Studio."
     />
     <meta name="theme-color" content="#070b17" />
+    <link rel="icon" href="/srijika-mark.svg" type="image/svg+xml" />
     <title>${escapeHtml(displayName)}</title>
   </head>
   <body>
@@ -449,7 +452,7 @@ Studio later requires no migration: open this same project folder.
       scripts: {
         dev: 'vite',
         'validate:srijika': 'node scripts/srijika-validate.mjs',
-        'mcp:srijika': 'npx -y @srijika/mcp-server@0.13.0 --project .',
+        'mcp:srijika': 'npx -y @srijika/mcp-server@0.14.0 --project .',
         build: 'pnpm run validate:srijika && tsc -p tsconfig.json && vite build',
         preview: 'vite preview',
         typecheck: 'pnpm run validate:srijika && tsc -p tsconfig.json',
@@ -486,19 +489,7 @@ Studio later requires no migration: open this same project folder.
     'pnpm-workspace.yaml': sourceFile(`
 nodeLinker: hoisted
 `),
-    'public/srijika-mark.svg': sourceFile(`
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-label="Srijika mark">
-  <defs>
-    <linearGradient id="orbit" x1="8" y1="64" x2="64" y2="8" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#6EE7F9" />
-      <stop offset="0.48" stop-color="#8B5CF6" />
-      <stop offset="1" stop-color="#F472B6" />
-    </linearGradient>
-  </defs>
-  <rect width="72" height="72" rx="20" fill="#11182D" />
-  <path d="M20 25.5c0-7 5.7-12.5 12.7-12.5H51L42.5 22H32.7a3.5 3.5 0 0 0 0 7h6.6a12.5 12.5 0 1 1 0 25H21l8.5-9h9.8a3.5 3.5 0 1 0 0-7h-6.6C25.7 38 20 32.5 20 25.5Z" fill="url(#orbit)" />
-</svg>
-`),
+    'public/srijika-mark.svg': sourceFile(srijikaMark),
     // Keep the canonical Shared creation root visible in fresh Git checkouts.
     // Shared owners themselves are still created only through validated actions.
     'src/shared/.gitkeep': '',

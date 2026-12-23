@@ -7,12 +7,12 @@ description: Preview, install and adapt source-owned business modules.
 
 | Stage               | Guidance                                                                                                                                            |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Version             | [Srijika CLI 0.13.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.                        |
+| Version             | [Srijika CLI 0.14.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.                        |
 | Prerequisites       | Use an initialized API and optionally a registered dashboard. See each module below for storage or provider requirements.                           |
 | Migration           | Review the dependency order, local changes and registration. Approve source and database changes separately.                                        |
 | Errors and rollback | On conflict, keep your edited files and merge manually. Restore the prior lock file and source together. Reconcile applied data changes separately. |
 
-Run `srijika add --list` with CLI 0.13.0 to see the module names.
+Run `srijika add --list` with CLI 0.14.0 to see the module names.
 Use Node 22.18+ for direct TypeScript imports. Keep server source and lock files
 under version control. Stop the local API before running database setup.
 
@@ -80,7 +80,8 @@ export default { authenticate, policies, modules };
 
 ### Upgrade an existing workspace
 
-Use the same package for the API and the generator. Before publication, install the packed CLI in the API package. Once 0.13.0 is on npm, run `pnpm --filter api add -E @srijika/cli@0.13.0` in the workspace if the CLI runs the production service. Add `-D` for development-only installs.
+Use the same package for the API and the generator. If the CLI runs your production service, run `pnpm --filter api add -E @srijika/cli@0.14.0` from the workspace root. Add `-D` for a development-only install.
+
 Keep `import type { RuntimeBindings } from '@srijika/cli/backend'` in the API
 server. If you copied a preview declaration into your project, switch back
 to that package import and remove the temporary declaration. Keep the

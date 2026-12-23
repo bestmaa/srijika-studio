@@ -327,11 +327,11 @@ Use its project tools to
 For live documents and previews, [connect the Studio bridge](/docs/studio-bridge/).
 File inspection and scaffolding work with the desktop closed.
 
-Before publication, [connect a local MCP build](/docs/studio-bridge/#update-a-project-connection).
-Once the pinned version is on npm, you can run this from the project root.
+To [update a project connection](/docs/studio-bridge/#update-a-project-connection),
+configure the client to run the following command from the project root.
 
 ```bash
-npx -y @srijika/mcp-server@0.13.0 --project .
+npx -y @srijika/mcp-server@0.14.0 --project .
 ```
 
 Usually you do not need to run this yourself—the generated MCP configuration
@@ -421,12 +421,13 @@ version.
   </Card>
 </CardGrid>
 
-Use the [packed candidate](/reference/backend_paths/#install-the-candidate)
-until [`v0.13.0`](https://github.com/bestmaa/srijika-studio/releases/tag/v0.13.0)
-and the matching npm packages are published.
-Packages are verified by GitHub Actions and publish through npm
-Trusted Publishing with short-lived OIDC credentials rather than a long-lived
-repository token.
+[Release v0.14.0](https://github.com/bestmaa/srijika-studio/releases/tag/v0.14.0)
+adds [compact context queries](/docs/context/#start-with-a-smaller-result),
+[local usage reports](/reference/usage/) and
+[strict workspace checks](/reference/strict-workspaces/).
+Use the [version guide](/docs/code-first-plan/#choose-your-version) to pin
+the CLI and MCP server together. GitHub Actions verifies the packages
+before npm Trusted Publishing uses short-lived OIDC credentials to publish them.
 
 <LinkButton href="https://www.npmjs.com/package/create-srijika">
   View create-srijika on npm

@@ -5,23 +5,24 @@ description: Choose a release, check a project, install service modules, trace d
 
 ## Choose your version
 
-| Build                 | What to use                                                                                                                                             | Prerequisites                                                                                                                              |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Previous 0.9.1        | [Backend and database guide](/docs/backend/), migration plan and apply, client export, declared impact                                                  | Node 22.13 or newer. Use 22.23.4 for direct TypeScript loading.                                                                            |
-| Baseline CLI 0.11.0   | Database setup, validated clients and hooks, context, modules, check profiles and browser templates                                                     | Tested with Node 22.23.4 and pnpm 11.18.0.                                                                                                 |
-| CLI 0.12.0            | TypeScript, Go and Rust, independent hosts, static admin and 21 workspace profiles                                                                      | Use matching CLI, editor and MCP builds.                                                                                                   |
-| CLI 0.13.0            | [TypeScript, Rust, Go and Python](/reference/backend_paths/), custom adapters, static admin and native modules                                          | Node.js runs the CLI. Compile the [native starters](/reference/backend_native_quickstart/#what-to-install) with their language toolchains. |
-| Editor and MCP 0.13.0 | [Check profiles and previews](/docs/context/#check-profiles-and-change-context-in-vs-code) and [trace native changes](/reference/backend_impact_graph/) | Match Srijika Language Support and the MCP server to the CLI version.                                                                      |
+| Build                 | What to use                                                                                                                                                | Prerequisites                                                                                                                              |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Previous 0.9.1        | [Backend and database guide](/docs/backend/), migration plan and apply, client export, declared impact                                                     | Node 22.13 or newer. Use 22.23.4 for direct TypeScript loading.                                                                            |
+| Baseline CLI 0.11.0   | Database setup, validated clients and hooks, context, modules, check profiles and browser templates                                                        | Tested with Node 22.23.4 and pnpm 11.18.0.                                                                                                 |
+| CLI 0.12.0            | TypeScript, Go and Rust, independent hosts, static admin and 21 workspace profiles                                                                         | Use matching CLI, editor and MCP builds.                                                                                                   |
+| CLI 0.13.0            | [TypeScript, Rust, Go and Python](/reference/backend_paths/), custom adapters, static admin and native modules                                             | Node.js runs the CLI. Compile the [native starters](/reference/backend_native_quickstart/#what-to-install) with their language toolchains. |
+| CLI 0.14.0            | [Compact context](/docs/context/#start-with-a-smaller-result), [local usage reports](/reference/usage/) and [strict checks](/reference/strict-workspaces/) | Install workspace dependencies and the checkers for your target.                                                                           |
+| Editor and MCP 0.14.0 | [Check profiles and previews](/docs/context/#check-profiles-and-change-context-in-vs-code) and [trace native changes](/reference/backend_impact_graph/)    | Match Srijika Language Support and the MCP server to the CLI version.                                                                      |
 
-For 0.13.0, [install the packed CLI](/reference/backend_paths/#install-the-candidate) before publication. Use `node "$cli"` in place of `srijika` in the same Bash session. The npm commands below apply once 0.13.0 is published. For an existing project, [rehearse the upgrade](/reference/backend_upgrade/) first.
+Install the current CLI with Node.js 22.23.4 or newer. For the workspace examples use pnpm 11.18.0. For an existing project, [rehearse the upgrade](/reference/backend_upgrade/) first.
 
 ```sh
-npm install --global @srijika/cli@0.13.0
+npm install --global @srijika/cli@0.14.0
 srijika --version
 srijika help
 ```
 
-You can also replace `srijika` with `npx --yes @srijika/cli@0.13.0` in
+You can also replace `srijika` with `npx --yes @srijika/cli@0.14.0` in
 the examples. Start each standalone guide in its own empty directory.
 Local examples need no remote account.
 
@@ -31,6 +32,27 @@ Local examples need no remote account.
 2. [Export validated clients](/docs/typed-consumers/) from the API directory. Give a separate frontend the public export. Register an application policy before testing protected operations. Keep server row types in the API.
 3. [Follow a field change](/docs/context/) from the workspace root. Include [custom routes and dynamic links](/reference/context/) and compare a generated diagram in CI. For a different HTTP framework see the [adapter example](/reference/backend_operations/#write-a-custom-http-adapter).
 4. [Preview an editable module](/docs/modules/) before applying. If your API already has a server entry, merge the returned registration into that file. Review database setup again before restarting.
+
+## Verify a new service workspace
+
+In a trusted development directory, create a separate example with a TypeScript API and two dashboards.
+
+```sh
+srijika backend workspace create strict-shop --strict --target typescript --mode hybrid --database sqlite --apps admin,seller
+cd strict-shop
+pnpm install
+srijika workspace check . --strict --json
+```
+
+The creation flag saves the selection. Pass `--strict` again when checking the
+workspace to run the compilers. Use a trusted checkout without production
+credentials because dependencies and build scripts can run code.
+
+Read `passed` and `layers` in the result. Start with workspace boundaries,
+then examine ownership, resource contracts and the type check for each app.
+A missing checker or failed layer returns a nonzero exit code. Use
+[the strict workspace guide](/reference/strict-workspaces/) for Go, Rust,
+Python and checks limited to one dashboard.
 
 ## Check an existing React project
 
@@ -77,9 +99,9 @@ as the application needs them. Omit `--ui` for API-only use.
 
 Use [the VS Code workflow](/docs/context/#check-profiles-and-change-context-in-vs-code)
 for [#92](https://github.com/bestmaa/srijika-studio/issues/92).
-For [#93](https://github.com/bestmaa/srijika-studio/issues/93), [connect a local MCP build](/docs/studio-bridge/#update-a-project-connection).
-After npm publication, configure your stdio client to run
-`npx --yes @srijika/mcp-server@0.13.0 --project /absolute/path/to/shop`.
+For [#93](https://github.com/bestmaa/srijika-studio/issues/93), [connect the MCP server](/docs/studio-bridge/#update-a-project-connection).
+Configure your stdio client to run
+`npx --yes @srijika/mcp-server@0.14.0 --project /absolute/path/to/shop`.
 Try `srijika_context` with `{"selector":"orders","limit":3}`, then
 `srijika_preview` with `{"kind":"module","module":"auth","app":"api"}`.
 The [tool reference](https://github.com/bestmaa/srijika-studio/blob/main/packages/mcp-server/README.md)

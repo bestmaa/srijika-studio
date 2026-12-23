@@ -10,7 +10,7 @@ Next.js. Only the framework-neutral ownership rules are shared.
 ## Install the Native release
 
 The independent [`@srijika/native` package](https://www.npmjs.com/package/@srijika/native)
-is published on npm. Create a mobile application with the stable release:
+ships on npm. To create a mobile application with the current beta, run the following commands.
 
 ```sh
 npm exec --yes --package=@srijika/native@latest -- srijika-native create my-mobile
@@ -20,13 +20,17 @@ pnpm verify
 pnpm start:tunnel
 ```
 
-`@latest` selects the published version. After release, check the
-[`v0.13.0` assets](https://github.com/bestmaa/srijika-studio/releases/tag/v0.13.0)
-for `srijika-native-0.13.0.tgz`.
+`@latest` selects the published version. For the matching archive, see the
+[`v0.14.0` assets](https://github.com/bestmaa/srijika-studio/releases/tag/v0.14.0)
+and look for `srijika-native-0.14.0.tgz`.
 
 Node.js 22.13 or newer and pnpm 11.18.0 are required. The generated application
 pins Expo, React Native and its own lockfile. Its standalone validator does not
 depend on a Srijika repository checkout. Use `pnpm start` for a reachable LAN.
+
+The default starter sets `expo.icon` to a local 1024 × 1024 PNG for standalone builds.
+Replace `assets/srijika.png` with your icon, or pass `--display-name "My Shop"` to
+`create` to leave the icon unset. [See all installation artwork](/reference/branding/).
 
 Install Expo Go on your phone and scan the terminal QR code. Preview uses Metro
 and Expo Go; **Android Studio, Android SDK, JDK and an emulator are unnecessary**.

@@ -7,7 +7,7 @@ description: Follow source dependencies, custom routes and tests, then check dia
 
 | Stage               | Guidance                                                                                                                                    |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Version             | [Srijika CLI 0.13.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.                |
+| Version             | [Srijika CLI 0.14.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.                |
 | Prerequisites       | Open a project or workspace root. Install matching editor or server builds only if using those tools.                                       |
 | Migration           | Regenerate diagrams after changes. For old clients keep the existing backend impact commands.                                               |
 | Errors and rollback | An unknown selector can mean a rename. Start from the current file and reset paging. Restore the previous diagram with its source revision. |
@@ -33,16 +33,48 @@ before duplicating a formatter. Run the related test files listed on each
 page. After changing the resource and exporting the new contract, inspect
 the replacement field and rerun those tests.
 
+## Start with a smaller result
+
+For the same Orders workspace, request the most relevant matches first.
+
+```sh
+srijika context orders/field/note --compact --tokens 500
+```
+
+The first page gives you IDs, source locations and relationships. Field
+queries prioritize likely implementations and tests. An inferred match can
+refer to a different object with the same field name. Check the source
+before editing. Use `--rank distance` to see the nearest matches first.
+
+The token budget is an estimate based on the JSON size. If a row cannot fit,
+increase the budget. To see a full path and reason, look up its ID without
+`--compact`. In MCP, try `srijika_context` with
+`{"selector":"orders/field/note","compact":true,"tokens":500}`.
+
+To compare the size of a focused page with a full graph, record both
+lookups from the workspace root. Review the [usage report](/reference/usage/)
+locally. These commands write two output files and a report, so choose
+unused filenames.
+
+```sh
+srijika context orders/field/note --compact --tokens 500 --record > focused.json
+srijika context --graph --record > graph.json
+srijika usage --format html > usage.html
+```
+
+Open `usage.html` and compare the two entries under **Recent activity**.
+Usage history is opt-in. Other prompts, responses and the provider's
+tokenization can change the actual cost.
+
 ## Read paths and page through results
 
-Every arrow points from a consumer to its dependency. The nearest matches appear
-first. `uses` shows dependencies, `caller` shows affected consumers and
+Every arrow points from a consumer to its dependency. `uses` shows dependencies, `caller` shows affected consumers and
 `reuse` identifies shared code reached through a caller. A dynamic or ambiguous
 Fetch call can have an unresolved link. Use the request ID to declare its
 target in `srijika.connections.json`.
 
-Keep the selector and options constant when following `nextOffset`.
-Pass `--revision` with the first page's revision. Restart the query if the
+For another page, pass `nextOffset` as `--offset` and the first page's
+revision as `--revision`. Keep the selector and other options unchanged. Restart the query if the
 snapshot changed. When `depthLimited` is true, select a node at the edge of
 the result to continue. Small byte budgets can require additional pages.
 
@@ -64,7 +96,7 @@ project, select a component, hook or shared module by path.
 
 ## Follow an operation through MCP
 
-[Connect the 0.13.0 MCP server](/docs/studio-bridge/#update-a-project-connection)
+[Connect the 0.14.0 MCP server](/docs/studio-bridge/#update-a-project-connection)
 to the workspace root. Ask `srijika_context` for a field, then pass the returned
 graph revision to `srijika_backend_inspect`. Use the owner view for the
 implementation and the tests view for downstream coverage. The selected

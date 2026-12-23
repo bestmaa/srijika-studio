@@ -1,6 +1,6 @@
 # Source graph and focused context
 
-Use [CLI 0.13.0](https://srijika.com/reference/backend_paths/#install-the-candidate)
+Use [CLI 0.14.0](https://srijika.com/reference/backend_paths/#install-from-npm)
 to trace changes across TypeScript, Go and Rust. The 0.11.0 baseline already
 supports `srijika context` for TypeScript. The command reads local files without
 starting the project or opening a database.
@@ -112,7 +112,7 @@ omits later results. Measurements vary with source, configuration and version.
 
 ## Trace an order through MCP
 
-Use the 0.13.0 MCP server for the `target` and `view` options on
+Use the 0.14.0 MCP server for the `target` and `view` options on
 `srijika_backend_inspect`. To reproduce the example from a source
 checkout, build the server and give an MCP client the following stdio command
 from the repository root. The server waits for protocol messages.
@@ -262,7 +262,7 @@ Keep uncertain edges in review and run the full tests before release.
 
 ## Limit the first read
 
-These options require a build containing #287. They select JSON output.
+CLI 0.14.0 selects JSON output when you pass `--compact` or `--tokens`.
 
 ```sh
 srijika context orders/field/note --compact --tokens 500

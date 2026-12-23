@@ -1,3 +1,4 @@
+import { showInstallMark } from '../../terminal-mark.js';
 import { realpathSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -8,7 +9,7 @@ import { printNativeCheck } from './project.js';
 import { startNativePreview } from './runtime.js';
 import { writeNativeProject } from './scaffold.js';
 
-export const SRIJIKA_NATIVE_VERSION = '0.13.0';
+export const SRIJIKA_NATIVE_VERSION = '0.14.0';
 
 const HELP = `Srijika Native ${SRIJIKA_NATIVE_VERSION}
 
@@ -64,6 +65,7 @@ export async function runNativeCli(args: readonly string[]): Promise<number> {
   const path = positionals[0];
   if (command === 'create') {
     if (!path) throw new Error('Provide a new Native project directory.');
+    showInstallMark();
     const name = options.get('name');
     const displayName = options.get('display-name');
     const projectName =

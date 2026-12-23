@@ -19,6 +19,7 @@ const releasePackages = [
       'dist/editor.mjs',
       'dist/check.mjs',
       'templates/pnpm-lock.yaml',
+      'templates/srijika.png',
     ],
   },
   {

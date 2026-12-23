@@ -74,13 +74,6 @@ body,
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.32);
 }
 
-.brand-mark,
-.settings-mark {
-  color: var(--chrome-accent-contrast);
-  background: var(--chrome-accent);
-  box-shadow: 0 4px 13px var(--chrome-accent-soft);
-}
-
 .brand-copy strong,
 .panel-heading h2,
 .hierarchy-panel h2,
@@ -671,17 +664,6 @@ body,
   align-items: center;
   gap: 10px;
   padding: 0 6px 20px;
-}
-
-.settings-mark {
-  display: grid;
-  width: 30px;
-  height: 30px;
-  flex: 0 0 auto;
-  place-items: center;
-  border-radius: 8px;
-  font-size: 11px;
-  font-weight: 800;
 }
 
 .settings-sidebar-heading > div {

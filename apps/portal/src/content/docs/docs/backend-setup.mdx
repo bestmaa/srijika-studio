@@ -7,7 +7,7 @@ description: Preview and verify schema changes before starting a service on SQLi
 
 | Stage               | Guidance                                                                                                                             |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Version             | [Srijika CLI 0.13.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.         |
+| Version             | [Srijika CLI 0.14.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.         |
 | Prerequisites       | Start with local SQLite, PGlite or an empty PostgreSQL database. Keep committed migration history.                                   |
 | Migration           | Stop writes and preview against your existing resources. Back up local data before promotion.                                        |
 | Errors and rollback | For a pending migration, apply only its approved plan. On failure, restore compatible data and configuration before resuming writes. |
@@ -16,7 +16,7 @@ description: Preview and verify schema changes before starting a service on SQLi
 
 For Rust or Go, [preview the database and migration before creating a workspace](/reference/backend_native_sqlite/#preview-the-workspace). The commands below use TypeScript.
 
-Install [CLI 0.13.0](/docs/code-first-plan/#choose-your-version) and confirm
+Install [CLI 0.14.0](/docs/code-first-plan/#choose-your-version) and confirm
 `srijika help` lists `backend setup`. Review the [database guide](/docs/backend/)
 before changing drivers.
 
@@ -44,7 +44,7 @@ new migration. A changed schema or migration invalidates the original plan.
 Existing applications can keep their migration directories. Review setup before
 upgrading the server because startup now checks readiness.
 
-For a starter with built-in accounts, CLI 0.13.0 also supports a [static admin with a custom brand and mount](/reference/backend_static_admin/#build-the-public-files).
+For a starter with built-in accounts, CLI 0.14.0 also supports a [static admin with a custom brand and mount](/reference/backend_static_admin/#build-the-public-files).
 
 ## Choose the database
 

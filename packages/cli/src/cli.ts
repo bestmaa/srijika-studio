@@ -1,3 +1,4 @@
+import { showInstallMark } from '../../terminal-mark.js';
 import { constants, existsSync, realpathSync, watch } from 'node:fs';
 import { lstat, open } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
@@ -114,7 +115,7 @@ import {
   SRIJIKA_VSCODE_EXTENSION_ID,
 } from './vscode.js';
 
-export const SRIJIKA_CLI_VERSION = '0.13.0';
+export const SRIJIKA_CLI_VERSION = '0.14.0';
 
 const HELP = `Srijika CLI ${SRIJIKA_CLI_VERSION}
 
@@ -1448,6 +1449,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
     console.log(HELP);
     return 0;
   }
+  if (['create', 'init', 'install'].includes(command) && !parsed.options.has('json'))
+    showInstallMark();
   switch (command) {
     case 'backend': {
       if (parsed.positionals[0] === 'workflow') return runWorkflow(parsed);

@@ -1,3 +1,5 @@
+import { srijikaMarkUri } from '../brand.js';
+
 export const adminDirectory = {
   'components/Workspace.tsx': String.raw`'use client';
 import { useState, useEffect, useRef } from 'react';
@@ -405,11 +407,7 @@ export function title(value: string) {
     .replace(/\bId\b/g, 'ID');
 }
 export function Mark() {
-  return (
-    <span className="mark">
-      <Symbol name="layers" size={23} />
-    </span>
-  );
+  return <img className="mark" src="${srijikaMarkUri}" width={35} height={35} alt="" />;
 }
 export default function Symbol({ name, resource, size = 18 }: { name?: keyof typeof paths; resource?: string; size?: number }) {
   const key = resource

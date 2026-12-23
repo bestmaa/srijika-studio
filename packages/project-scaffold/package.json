@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./brand": "./src/brand.ts",
     "./templates": "./src/templates.ts",
     "./next-templates": "./src/next-templates.ts",
     "./types": "./src/types.ts",

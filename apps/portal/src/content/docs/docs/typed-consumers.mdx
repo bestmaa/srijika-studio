@@ -7,14 +7,14 @@ description: Export database rows, validation functions, typed clients and OpenA
 
 | Stage               | Guidance                                                                                                                                   |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Version             | [Srijika CLI 0.13.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.               |
+| Version             | [Srijika CLI 0.14.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.               |
 | Prerequisites       | Use an initialized API and a Fetch implementation. Install React and its types only for hooks.                                             |
 | Migration           | Keep the old export, regenerate and diff the contract. Check each consumer with strict TypeScript.                                         |
 | Errors and rollback | For invalid or unexpected fields compare policies and the public contract. Restore the previous client together with its matching service. |
 
 ## Choose the audience
 
-Use CLI 0.13.0 with Node 22.23.4 or later as described
+Use CLI 0.14.0 with Node 22.23.4 or later as described
 in [database setup](/docs/backend-setup/). Keep your previous export until you
 have compared the new contract and tested the consuming applications.
 

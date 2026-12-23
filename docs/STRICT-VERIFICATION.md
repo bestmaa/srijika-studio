@@ -5,7 +5,7 @@ tarball and a disposable Orders project. The test used Node.js 24.19.0,
 npm 12.0.2, pnpm 11.18.0 and Ubuntu 26.04 x86-64 under WSL2 on a Ryzen 7
 8700G. The candidate identified itself as 0.13.0 during development.
 Use a source checkout containing the strict changes to reproduce these results.
-The published package with that version may predate these commands.
+Use version 0.14.0 or newer for these commands on npm.
 
 ## What passed
 
