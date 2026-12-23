@@ -3,6 +3,26 @@ import type { SqlConnection } from './database.js';
 import type { FieldType } from './model.js';
 import { checkSchemas } from './postgres-mapping.js';
 
+type PostgresScalar = FieldType | 'jsonb' | 'bigint' | 'bytea';
+type ExternalType = PostgresScalar | `${PostgresScalar}[]`;
+
+// format_type qualifies user types under our fixed pg_catalog search path.
+// Extend the adapter projection only after hashing the original catalog shape.
+// Older reviews may omit columns that are now supported.
+const externalTypes = new Map<string, ExternalType>([
+  ['jsonb', 'jsonb'],
+  ['bigint', 'bigint'],
+  ['bytea', 'bytea'],
+  ['uuid[]', 'uuid[]'],
+  ['text[]', 'text[]'],
+  ['integer[]', 'integer[]'],
+  ['boolean[]', 'boolean[]'],
+  ['timestamp with time zone[]', 'timestamp[]'],
+  ['jsonb[]', 'jsonb[]'],
+  ['bigint[]', 'bigint[]'],
+  ['bytea[]', 'bytea[]'],
+]);
+
 export interface CatalogTable {
   schema: string;
   name: string;
@@ -12,7 +32,7 @@ export interface CatalogTable {
   columns: {
     name: string;
     type: string;
-    scalar: FieldType | null;
+    scalar: ExternalType | null;
     required: boolean;
     default: 'none' | 'uuid' | 'expression';
     generated: boolean;
@@ -240,5 +260,9 @@ export async function readPostgresCatalog(
         ),
       )
       .digest('hex'),
+    columns: table.columns.map((column) => ({
+      ...column,
+      scalar: column.scalar ?? externalTypes.get(column.type) ?? null,
+    })),
   }));
 }

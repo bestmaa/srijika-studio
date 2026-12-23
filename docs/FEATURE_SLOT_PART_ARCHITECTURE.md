@@ -748,6 +748,11 @@ migration inventory accept at most 4,096 source files, 32,768 directory entries,
 corpus to 24 MiB. A limit violation invalidates the check or migration rather
 than silently omitting files.
 
+After validating the project entry, architecture checks verify the combined size
+before loading the source batches. They read up to twelve files at once and report findings in path order.
+Repeated checks reuse unchanged source text within the same index. If a source
+changes during a read, save the file and rerun the check.
+
 The root `tsconfig.json` is parsed as JSONC, so comments and trailing commas are
 supported. `extends` is rejected. `references` may be absent or an empty array;
 nonempty project references are rejected because the governed graph must stay

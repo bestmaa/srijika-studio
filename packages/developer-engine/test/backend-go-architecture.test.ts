@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, it, onTestFinished } from 'vitest';
 import { inspectBackendArchitecture } from '../src/backend/architecture-only.js';
+import { inspectGoPackages } from '../src/backend/go-analyzer.js';
 
 const manifest = 'module example.org/shop\n\ngo 1.22\n';
 const order = 'features/orders';
@@ -287,3 +288,101 @@ it.each(['features', 'shared'])(
     expect(report.files.find((f) => f.path.endsWith('/main.go'))?.owner.kind).toBe('project');
   },
 );
+
+it('requires safe, distinct package directories with active sources for a partial check', async () => {
+  const root = await project({
+    'cmd/api/main.go': 'package main\n',
+    'cmd/api/other_windows.go': 'not selected\n',
+    'features/tasks/worker_windows.go': 'package tasks\n',
+  });
+  for (const checkPackages of [
+    [],
+    [''],
+    ['cmd/api', 'cmd/api'],
+    ['../cmd'],
+    ['../...'],
+    ['cmd/./api'],
+    ['cmd//api'],
+    ['cmd/api/'],
+    ['cmd/*'],
+    ['cmd/api/main.go/..'],
+    ['vendor/...'],
+    ['/cmd/api'],
+    ['C:\\cmd\\api'],
+    ['.srijika/...'],
+    ['features/../cmd'],
+    ['ignored\u0000'],
+    ['_private/...'],
+    ['...'],
+    Array.from({ length: 129 }, (_, i) => 'a' + i),
+  ]) {
+    await writeFile(join(root, options), JSON.stringify({ version: 1, checkPackages }));
+    await expect(inspectGoPackages(root), JSON.stringify(checkPackages)).rejects.toThrow(
+      /checkPackages/,
+    );
+  }
+  for (const entry of ['cmd', 'cmd/api/main.go', 'features/...', 'missing']) {
+    await writeFile(
+      join(root, options),
+      JSON.stringify({ version: 1, checkPackages: ['cmd/api', entry] }),
+    );
+    await expect(inspectGoPackages(root)).rejects.toThrow(/No active Go sources for checkPackages/);
+  }
+  await writeFile(join(root, options), JSON.stringify({ version: 1, checkPackages: ['cmd/api'] }));
+  await rm(join(root, 'go.mod'));
+  await expect(inspectGoPackages(root)).rejects.toThrow(/go.mod or go.work/);
+});
+
+it('checks all files and owners in package trees, including workspace dependencies', async () => {
+  const root = await project({
+    'go.work': 'go 1.22\nuse .\nuse ./modules/billing\n',
+    'modules/billing/go.mod': 'module shop.test/billing\n',
+    'modules/billing/logging/log.go': 'package logging\n',
+    'cmd/api/main.go': use('main', 'features/orders/parts'),
+    'cmd/api/main_test.go': 'package main\n',
+    'cmd/apiv2/main.go': 'invalid Go in another API\n',
+    'features/other/main.go': 'invalid Go in a sibling feature\n',
+    'features/orders/main.go': 'package orders\nimport _ "shop.test/billing/logging"\n',
+    'features/orders/parts/value.go': 'package parts\n' + 'const _ = 1\n'.repeat(28),
+    'features/orders/parts/detail.go': 'package parts\n',
+    [options]: JSON.stringify({
+      version: 1,
+      checkPackages: ['cmd/api', 'features/orders/...', 'modules/billing/logging'],
+    }),
+  });
+  const { files, diagnostics, dependencies } = await inspectGoPackages(root);
+  expect(files.map(({ path }) => path)).toEqual([
+    'cmd/api/main.go',
+    'cmd/api/main_test.go',
+    'features/orders/main.go',
+    'features/orders/parts/detail.go',
+    'features/orders/parts/value.go',
+    'modules/billing/logging/log.go',
+  ]);
+  expect(diagnostics.some((d) => d.code === 'backend/import')).toBe(true);
+  expect(diagnostics.some((d) => d.code === 'backend/line-limit')).toBe(true);
+  expect(diagnostics.some((d) => d.code === 'backend/syntax')).toBe(false);
+  expect(dependencies.at(-1)?.target).toEqual({
+    kind: 'local',
+    path: 'modules/billing/logging/log.go',
+  });
+  expect(
+    (await inspectBackendArchitecture(root, 'go')).diagnostics.some(
+      (d) => d.code === 'backend/syntax',
+    ),
+  ).toBe(true);
+});
+
+it('does not resolve an overlapping module by ignoring the other candidate', async () => {
+  const root = await project({
+    'go.work': 'go 1.22\nuse .\nuse ./modules/logging\n',
+    'modules/logging/go.mod': 'module example.org/shop/shared/logging\n',
+    'modules/logging/main.go': 'package logging\n',
+    'cmd/api/main.go': use('main', 'shared/logging'),
+    'shared/logging/main.go': 'package logging\n',
+    [options]: JSON.stringify({ version: 1, checkPackages: ['cmd/api', 'shared/logging'] }),
+  });
+  expect((await inspectGoPackages(root)).diagnostics).toMatchObject([
+    { code: 'backend/ambiguous' },
+  ]);
+});

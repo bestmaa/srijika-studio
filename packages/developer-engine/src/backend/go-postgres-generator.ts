@@ -82,6 +82,7 @@ function routes(ir: BackendIR, bindings: BindingPlan) {
         ...op,
         canonical: op.path,
         path,
+        ...(path.endsWith('/') && { preserveTrailingSlash: true }),
       }));
     }),
   );

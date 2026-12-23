@@ -99,6 +99,50 @@ it('allows Go semicolon insertion after predeclared identifiers and comments onl
   expect(parse(source.replace('false\ncase', 'false case'))?.diagnostics.length).toBeGreaterThan(0);
 });
 
+it.each(['\n', '\r\n'])(
+  'inserts semicolons before pointer assignments and keeps original offsets (%j)',
+  (newline) => {
+    const source = [
+      'package main',
+      'import "fmt"',
+      'func main() {',
+      '  x, y := true, false',
+      '  p := &y',
+      '  x = false',
+      '  *p = true',
+      '  fmt.Println(x, y)',
+      '  p = nil',
+      '  fmt.Println(p)',
+      '}',
+    ].join(newline);
+    expect(read(source).meaningfulLines[7]).toMatchObject({
+      start: source.indexOf('  fmt'),
+      line: 8,
+    });
+    const invalid = source.replace('true' + newline + '  fmt', 'true fmt');
+    expect(parse(invalid)?.diagnostics[0]?.code).toBe('backend/syntax');
+  },
+);
+
+it('keeps literal paths, aliases, comments and similar identifiers intact around assignments', () => {
+  const source = [
+    'package flags',
+    'import trueFlag "example.org/true/false/nil"',
+    'const Truth = "true /* nil */ false"',
+    'func Ready() {',
+    '  flag := false /* false */',
+    '  trueFlag.Set(&flag)',
+    '  flag = true // false',
+    '  trueFlag.Set(&flag)',
+    '}',
+  ].join('\n');
+  const result = read(source);
+  expect(result.imports).toMatchObject([
+    { alias: 'trueFlag', specifier: 'example.org/true/false/nil' },
+  ]);
+  expect(result.exports).toEqual(['Truth', 'Ready']);
+});
+
 it('keeps unbound ranges over integers and collections with the original source positions', () => {
   const source = [
     'package data',

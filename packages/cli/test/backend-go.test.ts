@@ -23,7 +23,7 @@ async function project() {
   onTestFinished(() => log.mockRestore());
   const run = (...args: string[]) =>
     runSrijikaCli(['backend', 'check', root, '--architecture-only', '--json', ...args]);
-  return { root, run, report: () => JSON.parse(String(log.mock.lastCall?.[0])) as unknown };
+  return { root, run, log, report: () => JSON.parse(String(log.mock.lastCall?.[0])) as unknown };
 }
 
 it('checks the entire Go package offline and never starts project code', async () => {
@@ -71,4 +71,38 @@ it('keeps mixed packages explicit and honors the selected target', async () => {
   await expect(runSrijikaCli(['backend', 'check', root, '--target', 'go'])).rejects.toThrow(
     /architecture-only/,
   );
+});
+
+it('checks selected packages only on explicit Go requests and reports omitted local imports', async () => {
+  const { root, run, report, log } = await project();
+  const config = join(root, 'srijika.go.json');
+  const select = (...checkPackages: string[]) =>
+    writeFile(config, JSON.stringify({ version: 1, checkPackages }));
+  const args = ['--target', 'go', '--check-packages'];
+  await expect(run(...args)).rejects.toThrow(/checkPackages/);
+  await select('.');
+  await expect(run('--check-packages')).rejects.toThrow(/--target go/);
+  await expect(run('--target', 'rust', '--check-packages')).rejects.toThrow(/--target go/);
+  await expect(runSrijikaCli(['backend', 'check', root, ...args])).rejects.toThrow(
+    /--architecture-only/,
+  );
+  expect(await run(...args)).toBe(1);
+  expect(report()).toMatchObject({
+    checkPackages: ['.'],
+    files: [{ path: 'main.go' }],
+    diagnostics: [{ code: 'backend/unresolved' }],
+  });
+  expect(JSON.stringify(report())).toContain('Include the local dependency in checkPackages');
+  await mkdir(join(root, 'unrelated'));
+  await writeFile(join(root, 'unrelated/large.go'), ' '.repeat(256 * 1024 + 1));
+  await select('.', 'shared/...');
+  expect(await run(...args)).toBe(0);
+  expect(report()).toMatchObject({
+    checkPackages: ['.', 'shared/...'],
+    files: [{ path: 'main.go' }, { path: 'shared/logging/log.go' }],
+    diagnostics: [],
+  });
+  expect(await runSrijikaCli(['backend', 'check', root, '--architecture-only', ...args])).toBe(0);
+  expect(log).toHaveBeenCalledWith('Partial Go check · Packages: ., shared/...');
+  await expect(run('--target', 'go')).rejects.toThrow(/262144-byte read limit/);
 });

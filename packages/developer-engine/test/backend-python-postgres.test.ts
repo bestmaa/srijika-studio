@@ -30,6 +30,11 @@ async function beforeSwitch(admin: Client, root: string, runtime: string) {
     CREATE SCHEMA legacy;
     CREATE TABLE legacy."Sale %s" ("Order ID" uuid PRIMARY KEY, "Note" text, "Private" text);
     INSERT INTO legacy."Sale %s" VALUES ('${existing}', 'mapped', 'hidden');
+    CREATE TABLE legacy.lines (id uuid, seq bigint, PRIMARY KEY(id,seq));
+    INSERT INTO legacy.lines VALUES ('${existing}', 1);
+    CREATE TABLE legacy.attachments (id uuid PRIMARY KEY, bytes bytea);
+    INSERT INTO legacy.attachments VALUES ('${existing}', NULL);
+    GRANT SELECT ON legacy.lines, legacy.attachments TO orders_runtime;
     GRANT USAGE ON SCHEMA srijika_meta, srijika_data, legacy TO orders_runtime;
     GRANT SELECT ON srijika_meta.migrations, legacy."Sale %s" TO orders_runtime;
     GRANT SELECT, INSERT, UPDATE, DELETE ON srijika_data.orders TO orders_runtime;
@@ -41,8 +46,24 @@ async function beforeSwitch(admin: Client, root: string, runtime: string) {
     fields: { id: 'Order ID', note: 'Note', internal: 'Private' },
     expose: ['note'],
   };
+  const lines = {
+    schema: 'legacy',
+    table: 'lines',
+    resource: 'lines',
+    fields: { id: 'id', seq: 'seq' },
+  };
+  const attachments = {
+    schema: 'legacy',
+    table: 'attachments',
+    resource: 'attachments',
+    fields: { id: 'id', bytes: 'bytes' },
+    expose: ['bytes'],
+  };
   const options = { schemas: ['legacy'], map: 'mapping.json' };
-  await writeFile(join(root, options.map), JSON.stringify({ version: 1, resources: [resource] }));
+  await writeFile(
+    join(root, options.map),
+    JSON.stringify({ version: 1, resources: [resource, lines, attachments] }),
+  );
   const { reviewId } = await discoverBackendDatabase(root, options, runtime);
   if (!reviewId) throw new Error('Expected a reviewed catalog mapping.');
   await discoverBackendDatabase(root, { ...options, adopt: reviewId }, runtime);

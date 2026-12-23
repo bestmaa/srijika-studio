@@ -231,8 +231,11 @@ def read(db: Connection, mapping: Row, uid: str) -> Row | None:
     schema = _text(mapping.get("schema"))
     name = _text(mapping.get("table"))
     fields = _entries(mapping.get("fields"))
-    primary = [f for f in fields if f.get("name") == "id" and f.get("type") == "uuid" and f.get("primary") is True]
-    if len(primary) != 1:
+    primary = [f for f in fields if f.get("primary") is True]
+    if len(primary) != 1 or primary[0].get("name") != "id" or primary[0].get("type") != "uuid":
+        raise HistoryError()
+    public = [f for f in fields if f.get("private") is False]
+    if any(f.get("type") not in ("uuid", "text", "integer", "boolean", "timestamp") for f in public):
         raise HistoryError()
     key = UUID(identifier(uid))
     table = quote(schema) + "." + quote(name)
@@ -240,7 +243,6 @@ def read(db: Connection, mapping: Row, uid: str) -> Row | None:
     db.execute("LOCK TABLE ONLY " + table.replace("%%", "%") + " IN ACCESS SHARE MODE")
     _verify(db, schema, name, _text(mapping.get("fingerprint")))
     id_column = quote(_text(primary[0].get("column")))
-    public = [f for f in fields if f.get("private") is False]
     columns = ", ".join(quote(_text(f["column"])) for f in public) or "1"
     values = db.execute(f"SELECT {columns} FROM ONLY {table} WHERE {id_column} = %s LIMIT 2", (key,)).fetchall()
     if not values:

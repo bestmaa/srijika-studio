@@ -52,12 +52,15 @@ function blockers(table: CatalogTable) {
   const issues: string[] = [];
   if (table.kind !== 'table' || table.inherits || table.partition)
     issues.push('Only ordinary, independent tables can be mapped.');
-  if (table.primary.length > 1) issues.push('Composite primary key requires a custom adapter.');
-  else if (
-    table.primary.length !== 1 ||
-    !table.columns.some((column) => column.name === table.primary[0] && column.scalar === 'uuid')
-  )
-    issues.push('A single UUID primary key is required.');
+  if (!table.primary.length) issues.push('A primary key is required.');
+  for (const key of table.primary) {
+    const column = table.columns.find((c) => c.name === key);
+    if (
+      !column?.scalar ||
+      !['uuid', 'text', 'integer', 'bigint', 'boolean'].includes(column.scalar)
+    )
+      issues.push('Unsupported primary key column: ' + key);
+  }
   if (table.triggers.length) issues.push('Review custom triggers before adoption.');
   if (table.rowSecurity || table.policies.length)
     issues.push('Review row security and policies before adoption.');
@@ -92,30 +95,41 @@ function validOwner(name: string) {
 
 function mapFields(selection: Selection, table: CatalogTable) {
   const fields = selection.fields;
-  if (fields['id'] !== table.primary[0]) throw new Error('Map the UUID primary key to id.');
+  if (table.primary.length === 1 && fields['id'] !== table.primary[0])
+    throw new Error('Map the primary key to id.');
+  const entries = Object.entries(fields);
+  const aliases = new Map(entries.map(([key, value]) => [value, key]));
+  if (aliases.size !== entries.length)
+    throw new Error('Ambiguous mapping. A column cannot have two field owners.');
+  const primaryKey = table.primary.map((column) => {
+    const mapped = aliases.get(column);
+    if (!mapped) throw new Error('Map every component of the composite primary key.');
+    return mapped;
+  });
+  const columns = new Map(table.columns.map((column) => [column.name, column]));
   const exposed = new Set(selection.expose ?? []);
   for (const key of exposed)
     if (!Object.hasOwn(fields, key)) throw new Error('Exposure requires a mapped field.');
-  const seen = new Set<string>();
-  return Object.keys(fields)
-    .sort()
-    .map((name) => {
+  const mappedFields = entries
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([name, source]) => {
       validOwner(name);
-      const column = table.columns.find((c) => c.name === fields[name]);
+      const column = columns.get(source);
       if (!column || !column.scalar || column.generated)
         throw new Error('Unknown, generated or unsupported mapped column: ' + name);
-      if (seen.has(column.name))
-        throw new Error('Ambiguous mapping. A column cannot have two field owners.');
-      seen.add(column.name);
       return {
         name,
         column: column.name,
         type: column.scalar,
         required: column.required,
-        primary: name === 'id',
+        primary: table.primary.includes(column.name),
         private: !exposed.has(name),
       };
     });
+  return {
+    ...(primaryKey.length > 1 && { primaryKey }),
+    fields: mappedFields,
+  };
 }
 
 export function mapPostgresResources(tables: CatalogTable[], selected: Selection[]) {
@@ -139,7 +153,7 @@ export function mapPostgresResources(tables: CatalogTable[], selected: Selection
         schema,
         table,
         fingerprint: relation.fingerprint,
-        fields: mapFields(selection, relation),
+        ...mapFields(selection, relation),
       };
     })
     .sort((a, b) => (a.resource < b.resource ? -1 : a.resource > b.resource ? 1 : 0));

@@ -7,7 +7,7 @@ import (
 	"github.com/bestmaa/srijika-studio/packages/go-storage"
 )
 
-func parameter(arg any) (any, error) {
+func scalarParam(arg any) (any, error) {
 	switch v := arg.(type) {
 	case nil, bool, int32, int64:
 		return v, nil

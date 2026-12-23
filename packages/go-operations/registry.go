@@ -8,11 +8,11 @@ import (
 type Operation struct{ Method, Path, Resource, Operation, Policy string }
 type endpoint struct {
 	Operation
-	Canonical, Action string
-	Success           int
-	Fields, Input     map[string]Field
+	Canonical, Action     string
+	PreserveTrailingSlash bool
+	Success               int
+	Fields, Input         map[string]Field
 }
-type Registry struct{ routes []endpoint }
 
 func Parse(data []byte) (*Registry, error) {
 	var r Registry

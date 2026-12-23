@@ -17,7 +17,9 @@ func validColumns(fields []pgconn.FieldDescription) bool {
 			pgtype.OIDOID, pgtype.TextOID, pgtype.VarcharOID, pgtype.BPCharOID, pgtype.NameOID,
 			pgtype.UUIDOID, pgtype.TimestamptzOID, pgtype.JSONOID, pgtype.JSONBOID:
 		default:
-			return false
+			if arrayTypes[field.DataTypeOID] == 0 {
+				return false
+			}
 		}
 	}
 	return true

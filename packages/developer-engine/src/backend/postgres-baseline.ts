@@ -26,6 +26,9 @@ const owner = Type.Object(
     table: Type.String(),
     resource: Type.String(),
     fingerprint: digest,
+    primaryKey: Type.Optional(
+      Type.Array(Type.String(), { minItems: 2, maxItems: 1600, uniqueItems: true }),
+    ),
     fields: Type.Array(field, { minItems: 1, maxItems: 1600 }),
   },
   closed,

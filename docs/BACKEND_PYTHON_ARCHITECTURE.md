@@ -6,7 +6,7 @@ Specify `--target python` even when `pyproject.toml` is present. In a mixed work
 
 ## Split a long function without changing its callers
 
-A file has room for 28 meaningful lines. The first excess line gets `backend/line-limit`. Blank lines and comment-only lines are free. Nonblank lines inside triple-quoted strings, including lines starting with `#`, count.
+The [default backend limit](BACKEND_ARCHITECTURE_ONLY.md#adjust-the-backend-line-limit) is 28 meaningful lines per file. The first excess line gets `backend/line-limit`. Blank lines and comment-only lines are free. Nonblank lines inside triple-quoted strings, including lines starting with `#`, count.
 
 Suppose a long `quote` function validates quantity, computes the amount and sends a response. Keep the public name `quote` in Orders. Move the calculation and its checks into a private part of the Quote operation. Keep the transport code in your own entry point.
 

@@ -4,7 +4,7 @@ import "strings"
 
 func (r endpoint) overlaps(other endpoint) bool {
 	a, b := strings.Split(r.Path, "/"), strings.Split(other.Path, "/")
-	if r.Method != other.Method || len(a) != len(b) {
+	if r.Method != other.Method || r.PreserveTrailingSlash != other.PreserveTrailingSlash || len(a) != len(b) {
 		return false
 	}
 	for i, part := range a {

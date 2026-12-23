@@ -1,3 +1,4 @@
+import { defaultLineLimit } from './rules.js';
 import ts from 'typescript';
 import type { BackendSource, SourceFacts } from './analyzer.js';
 import type { BackendDiagnostic } from './model.js';
@@ -81,6 +82,7 @@ function validate(input: BackendSource, { start, end }: NativeDeclaration) {
 export function nativeFacts(
   input: BackendSource,
   read: (input: BackendSource) => NativeDeclaration,
+  maxLines = defaultLineLimit,
 ): SourceFacts<ts.SourceFile> {
   const { path: file, source } = input;
   const diagnostics: BackendDiagnostic[] = [];
@@ -112,7 +114,7 @@ export function nativeFacts(
         start: match.index,
         end: match.index + match[0].length,
       });
-    if (meaningfulLines.length > 28) break;
+    if (meaningfulLines.length > maxLines) break;
   }
   return { tree, location, meaningfulLines, diagnostics, imports: [] };
 }

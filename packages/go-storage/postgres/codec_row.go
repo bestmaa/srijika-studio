@@ -20,3 +20,10 @@ func decodeRow(types *pgtype.Map, fields []pgconn.FieldDescription, raw [][]byte
 	}
 	return row, nil
 }
+
+func decodeCell(types *pgtype.Map, field pgconn.FieldDescription, raw []byte) (any, error) {
+	if element := arrayTypes[field.DataTypeOID]; element != 0 && raw != nil {
+		return decodeArray(types, field, element, raw)
+	}
+	return decodeScalar(types, field, raw, "2006-01-02T15:04:05.000Z")
+}

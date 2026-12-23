@@ -7,6 +7,8 @@ import { rustModels } from './rust-models.js';
 
 function hooks(ir: BackendIR, bindings: BindingPlan) {
   const { files, binding } = rustBindings(bindings, true);
+  if (bindings.routes.some((r) => r.access === 'managed' && r.preserveTrailingSlash))
+    throw new Error('The Rust PostgreSQL service does not support trailing slash aliases.');
   const aliases = bindings.routes.flatMap((route) =>
     route.access === 'managed' && !route.canonical
       ? [{ operation: route.operation, method: route.method, path: route.path }]

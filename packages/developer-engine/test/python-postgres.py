@@ -135,6 +135,13 @@ def live(review: str) -> None:
         generated_ids(db)
         overlap(db)
         assert db.mapped_read("old_orders", EXISTING, review_id=review) == {"note": "mapped"}
+        for unsupported in ("lines", "attachments"):
+            try:
+                db.mapped_read(unsupported, EXISTING, review_id=review)
+            except HistoryError:
+                pass
+            else:
+                raise AssertionError("partial key or unsupported field in UUID lookup")
         try:
             db.mapped_read("old_orders", EXISTING, review_id="0" * 64)
         except Failure as error:

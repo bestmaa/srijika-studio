@@ -146,7 +146,7 @@ The [host](../examples/go-postgres/cmd/orders/app.go) uses three distinct bearer
 
 `Filter` adds row conditions to the client's query. `Readable` and `Writable` narrow the declared fields. A nil slice adds no restriction. An empty slice permits no fields. A private field such as `internal_note` stays hidden in either case. Replace the example tokens and note condition with a trusted identity provider and a tenant or ownership rule before deployment.
 
-The [managed alias](BACKEND_BINDINGS.md) `GET /api/tickets/:id` maps to `orders.read`. On an alias request, the hook sees `call.Path` as `/api/tickets/:id` and `call.Canonical` as `/api/orders/:id`. Test it with the same credentials as `GET /api/orders/:id`. Both should return the same visible fields. A denied operation returns 403. Reading a row outside the caller's scope returns 404.
+The [managed alias](BACKEND_BINDINGS.md) `GET /api/tickets/:id` maps to `orders.read`. On an alias request, the hook sees `call.Path` as `/api/tickets/:id` and `call.Canonical` as `/api/orders/:id`. Test it with the same credentials as `GET /api/orders/:id`. Both should return the same visible fields. A denied operation returns 403. Reading a row outside the caller's scope returns 404. For URLs ending in a slash, [declare each exact alias](BACKEND_GO_HTTP.md#keep-existing-go-urls) and keep both route grants.
 
 ## Try a cancellation and verify rollback
 

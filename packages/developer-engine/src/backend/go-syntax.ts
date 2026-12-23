@@ -77,15 +77,20 @@ function hasRangeShape(loop: SyntaxNode) {
   return operand?.type.is('Expr') && adjacent(operand, 'nextSibling')?.name === 'Block';
 }
 
-function syntax(source: string, hide: (span: Span) => void) {
+// Go inserts semicolons after identifiers. The grammar specializes these names,
+// and error recovery can discard a later token before a retry can see it.
+// Project them as ordinary identifiers up front. Width and delimiters stay
+// unchanged; all names, literals, comments and diagnostics use the original text.
+const predeclared = /(?<![\p{L}\p{Nd}_])(?:true|false|nil)(?![\p{L}\p{Nd}_])/gu;
+
+function syntax(text: string, hide: (span: Span) => void) {
+  const source = text.replace(predeclared, (name) => '_' + name.slice(1));
   const tree = parser.parse(source);
   let failed = false,
     start = 0;
   const parts: string[] = [];
   const ranges: number[] = [];
-  // The grammar misses Go's automatic semicolons after true, false, nil and
-  // trailing block comments. Retry with ordinary identifiers and whitespace,
-  // preserving every offset and retaining the original source for extraction.
+  // Retry trailing block comments and ambiguous bare ranges as whitespace.
   tree.iterate({
     enter(node) {
       if (node.type.isError) failed = true;
@@ -97,10 +102,10 @@ function syntax(source: string, hide: (span: Span) => void) {
       const loop = node.type.isError ? rangeLoop(node.node) : undefined;
       const range = loop !== undefined;
       if (range) ranges.push(loop);
-      if (comment || range || node.name === 'Bool' || node.name === 'Nil') {
+      if (comment || range) {
         parts.push(source.slice(start, node.from));
         const token = source.slice(node.from, node.to);
-        parts.push(comment || range ? token.replace(/[^\r\n]/g, ' ') : '_' + token.slice(1));
+        parts.push(token.replace(/[^\r\n]/g, ' '));
         start = node.to;
       }
     },

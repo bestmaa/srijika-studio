@@ -1,3 +1,4 @@
+import { readBackendRules, type BackendRules } from './rules.js';
 import type { SrijikaSafeTextFile } from '../project-filesystem.js';
 import type { BackendAnalysisIndex } from './analysis-index.js';
 import { nativeFacts } from './declaration-native.js';
@@ -25,7 +26,7 @@ import { readResource } from './resource.js';
 
 export function compileBackend(
   sources: readonly BackendSource[],
-  options: TypeScriptAnalysisOptions = {},
+  options: TypeScriptAnalysisOptions & BackendRules = {},
   config?: BindingConfig,
   index?: BackendAnalysisIndex,
   scope = '',
@@ -35,12 +36,14 @@ export function compileBackend(
     ...typescript,
     analyze(input, paths) {
       const reader = nativeReader(input.path);
-      return reader ? nativeFacts(input, reader) : typescript.analyze(input, paths);
+      return reader
+        ? nativeFacts(input, reader, options.maxMeaningfulLines)
+        : typescript.analyze(input, paths);
     },
   };
   const analysis = index
     ? index.analyze(sources, analyzer, options, config, scope)
-    : analyzeBackendSources(sources, analyzer);
+    : analyzeBackendSources(sources, analyzer, options);
   const diagnostics = analysis.diagnostics;
   const files = new Map(Array.from(analysis.files, ([path, facts]) => [path, facts.tree]));
   const model: BackendModel = {
@@ -157,9 +160,10 @@ export async function inspectBackendProject(
   } catch (error) {
     return { result: { model: null, diagnostics: [bindingError(error)] } };
   }
+  const rules = await readBackendRules(fs);
   const result = compileBackend(
     sources,
-    await readTypeScriptOptions(fs),
+    { ...(await readTypeScriptOptions(fs)), ...rules },
     config,
     proposed.size ? undefined : index,
     fs.root,
@@ -169,7 +173,7 @@ export async function inspectBackendProject(
   try {
     const gateways = await readGateways(fs.root, result.model);
     for (const g of gateways.values()) if (g.manifest) await externalDependencies(fs, g.manifest);
-    return { result, gateways, analysis };
+    return { result, gateways, analysis, rules };
   } catch (error) {
     return {
       result: {

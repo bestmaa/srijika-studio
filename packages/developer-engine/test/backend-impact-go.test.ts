@@ -144,7 +144,7 @@ it('hashes the exact workspace, active module manifests and build options used f
     'go.work': 'go 1.25\nuse ./api\nuse ./lib\n',
     'api/go.mod': mod,
     'lib/go.mod': 'module shop.test/lib\n',
-    'srijika.go.json': '{"version":1,"tests":false,"tags":["invoice"]}\n',
+    'srijika.go.json': '{"version":1,"tests":false,"tags":["invoice"],"checkPackages":["api"]}\n',
   };
   const { scan, write } = await project({
     ...inputs,

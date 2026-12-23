@@ -8,7 +8,7 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-func canonical(value any) (any, error) {
+func canonical(value any, layout string) (any, error) {
 	switch v := value.(type) {
 	case bool, int16, int32, uint32, []byte:
 		return v, nil
@@ -23,7 +23,7 @@ func canonical(value any) (any, error) {
 	case time.Time:
 		utc := v.UTC()
 		if utc.Year() >= 0 && utc.Year() <= 9999 {
-			return utc.Format("2006-01-02T15:04:05.000Z"), nil
+			return utc.Format(layout), nil
 		}
 	}
 	return nil, storage.ErrDatabase

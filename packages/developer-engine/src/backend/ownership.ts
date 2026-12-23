@@ -1,3 +1,4 @@
+import { lineLimit, type BackendRules } from './rules.js';
 import { posix } from 'node:path';
 import type { BackendAnalyzer, BackendImport, BackendSource, SourceFacts } from './analyzer.js';
 import type { BackendDiagnostic, SourceLocation } from './model.js';
@@ -79,6 +80,7 @@ function checkFile<T>(
   analyzer: BackendAnalyzer<T>,
   paths: ReadonlySet<string>,
   rootEntries: ReadonlySet<string>,
+  maxLines: number,
   modulePath: NonNullable<BackendAnalyzer<T>['modulePath']>,
 ): CheckedSource<T> {
   const path = input.path;
@@ -88,12 +90,15 @@ function checkFile<T>(
   const from = owner(modulePath(path));
   const diagnostics = [...facts.diagnostics];
   if (facts.diagnostics.length) return { facts, diagnostics, shared, unresolved };
-  const excess = facts.meaningfulLines[28];
+  const excess = facts.meaningfulLines[maxLines];
   if (excess)
     diagnostics.push({
       ...excess,
       code: 'backend/line-limit',
-      message: 'Extract a private part or field group. This file exceeds 28 meaningful lines.',
+      message:
+        'Extract a private part or field group. This file exceeds ' +
+        maxLines +
+        ' meaningful lines.',
     });
   for (const ref of facts.imports) {
     if (ref.target.kind === 'unresolved' || ref.target.kind === 'ambiguous') unresolved.push(ref);
@@ -108,20 +113,25 @@ function checkFile<T>(
 export function analyzeBackendSources<T>(
   inputs: readonly BackendSource[],
   analyzer: BackendAnalyzer<T>,
-  options: { includeRootEntries?: boolean } = {},
+  options: BackendRules & { includeRootEntries?: boolean } = {},
 ) {
-  return inspectSourceSet(
-    inputs,
-    analyzer,
-    options.includeRootEntries ? { includeRootEntries: true } : {},
-  );
+  return inspectSourceSet(inputs, analyzer, {
+    ...(options.maxMeaningfulLines !== undefined && {
+      maxMeaningfulLines: options.maxMeaningfulLines,
+    }),
+    ...(options.includeRootEntries && { includeRootEntries: true }),
+  });
 }
 
 export function inspectSourceSet<T>(
   inputs: readonly BackendSource[],
   analyzer: BackendAnalyzer<T>,
-  options: { includeRootEntries?: boolean; checked?: Map<string, CheckedSource<T>> } = {},
+  options: BackendRules & {
+    includeRootEntries?: boolean;
+    checked?: Map<string, CheckedSource<T>>;
+  } = {},
 ) {
+  const maxLines = lineLimit(options);
   const files = new Map<string, SourceFacts<T> & { owner: Owner }>();
   const shared: SharedDependencies = new Map();
   const diagnostics: BackendDiagnostic[] = [];
@@ -173,7 +183,8 @@ export function inspectSourceSet<T>(
       continue;
     }
     const checked =
-      options.checked?.get(path) ?? checkFile(input, analyzer, paths, rootEntries, modulePath);
+      options.checked?.get(path) ??
+      checkFile(input, analyzer, paths, rootEntries, maxLines, modulePath);
     options.checked?.set(path, checked);
     const { facts } = checked;
     if (files.has(path))

@@ -67,6 +67,15 @@ it('reports unsupported constraints and routes before writing any output', async
     await writeFile(file, json.replace('{', '{"routes":[' + JSON.stringify(route) + '],'));
     await expect(run(root, '--generator', 'rust')).rejects.toThrow(/canonical managed routes/);
   }
+  const slash = {
+    access: 'managed',
+    method: 'GET',
+    operation: 'orders.list',
+    path: '/api/list-orders/',
+    preserveTrailingSlash: true,
+  };
+  await writeFile(file, json.replace('{', '{"routes":[' + JSON.stringify(slash) + '],'));
+  await expect(run(root, '--generator', 'rust-postgres')).rejects.toThrow(/trailing slash aliases/);
   expect(await readdir(root)).not.toContain('.srijika');
 });
 

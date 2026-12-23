@@ -46,7 +46,7 @@ const pathKey = (value: string): string =>
 const isMissingPathError = (error: unknown): boolean =>
   error instanceof Error && 'code' in error && error.code === 'ENOENT';
 
-function sameFileIdentity(left: Stats, right: Stats): boolean {
+export function sameFileIdentity(left: Stats, right: Stats): boolean {
   const stableHandleIdentity =
     left.dev !== 0 && left.ino !== 0 && right.dev !== 0 && right.ino !== 0;
   return (
@@ -254,15 +254,25 @@ export class SrijikaProjectFileSystem {
   }
 
   async walkFiles(relativeRoots: readonly string[], options: SrijikaSafeProjectWalkOptions) {
-    const batched = options.batchValidation === true;
-    const results = await this.#collect(relativeRoots, options, batched);
-    if (batched) {
-      const paths = results.map((file) => file.relativePath);
-      for await (const stat of readBatches(paths, (path) => this.inspectRegularFile(path))) {
-        if (!stat.isFile()) throw new Error('Expected a regular source file.');
-      }
+    if (!options.batchValidation) return this.#collect(relativeRoots, options, false);
+    return (await this.walkFilesWithStats(relativeRoots, options)).files;
+  }
+
+  async walkFilesWithStats(
+    relativeRoots: readonly string[],
+    options: SrijikaSafeProjectWalkOptions,
+  ) {
+    const files = await this.#collect(relativeRoots, options, true);
+    const stats = new Map<string, Stats>();
+    const paths = files.map((file) => file.absolutePath);
+    for await (const { path, metadata } of readBatches(paths, async (path) => ({
+      path,
+      metadata: await this.inspectRegularFile(path),
+    }))) {
+      if (!metadata.isFile()) throw new Error('Expected a regular source file.');
+      stats.set(path, metadata);
     }
-    return results;
+    return { files, stats };
   }
 
   async #collect(

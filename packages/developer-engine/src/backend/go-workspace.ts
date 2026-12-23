@@ -1,3 +1,4 @@
+import { readBatches } from '../source-batches.js';
 import { posix } from 'node:path';
 import type { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import type { BackendSource } from './analyzer.js';
@@ -9,6 +10,7 @@ import {
   type GoModule,
   type GoReplacement,
 } from './go-manifest.js';
+import type { GoSelection } from './go-selection.js';
 import type { BackendDiagnostic } from './model.js';
 
 type GoResolution = { kind: 'external' } | { kind: 'local' | 'ambiguous'; directories: string[] };
@@ -23,17 +25,24 @@ export interface GoWorkspace {
 
 export type GoManifestObserver = (path: string, source: string) => void;
 
-function reader(fs: SrijikaProjectFileSystem, observe?: GoManifestObserver) {
+function reader(
+  fs: SrijikaProjectFileSystem,
+  observe?: GoManifestObserver,
+  selection?: GoSelection,
+) {
   let bytes = 0;
   let remaining = 16384;
   let directories = 0;
-  async function text(path: string) {
-    const content = await fs.readText(path, 256 * 1024);
+  const read = (path: string) => fs.readText(path, 256 * 1024);
+  function count(path: string, content: Awaited<ReturnType<typeof read>>) {
     bytes += content.size;
     if (bytes > 16 * 1024 * 1024)
       throw new Error('Go sources and manifests exceed the 16 MiB scan limit.');
     if (!path.endsWith('.go')) observe?.(path, content.source);
     return content.source;
+  }
+  async function text(path: string) {
+    return count(path, await read(path));
   }
   async function manifest(root: string) {
     const file = posix.join(root, 'go.mod');
@@ -43,6 +52,8 @@ function reader(fs: SrijikaProjectFileSystem, observe?: GoManifestObserver) {
   }
   const paths: string[] = [];
   async function visit(dir: string, member = true): Promise<void> {
+    if (selection && !selection.visits(dir)) return;
+    const includeFiles = !selection || selection.includes(dir);
     if (++directories > 2048 || dir.split('/').length > 32)
       throw new Error('Go scan exceeds the 2048-directory or 32-level limit.');
     // Each selected module has a separate traversal. An unselected nested module is opaque.
@@ -58,7 +69,7 @@ function reader(fs: SrijikaProjectFileSystem, observe?: GoManifestObserver) {
       if (/[\\:\r\n]/u.test(entry.name)) throw new Error('Unsupported Go workspace filename.');
       const path = posix.join(dir, entry.name);
       if (entry.isDirectory()) await visit(path, false);
-      else if (entry.name.endsWith('.go')) {
+      else if (includeFiles && entry.name.endsWith('.go')) {
         if (!entry.isFile()) throw new Error('Expected a regular Go source file.');
         paths.push(path);
         if (paths.length > 2048) throw new Error('Go check exceeds the 2048-file limit.');
@@ -68,7 +79,9 @@ function reader(fs: SrijikaProjectFileSystem, observe?: GoManifestObserver) {
   async function sources(roots: Iterable<string>) {
     for (const root of roots) await visit(root);
     const result: BackendSource[] = [];
-    for (const path of paths.sort()) result.push({ path, source: await text(path) });
+    // Charge bytes in path order even when later reads complete first.
+    const files = readBatches(paths.sort(), async (path) => ({ path, file: await read(path) }));
+    for await (const { path, file } of files) result.push({ path, source: count(path, file) });
     return result;
   }
   return { text, manifest, sources };
@@ -153,9 +166,12 @@ function parent(path: string) {
 export async function readGoWorkspace(
   fs: SrijikaProjectFileSystem,
   observe?: GoManifestObserver,
+  selection?: GoSelection,
 ): Promise<GoWorkspace> {
-  const scan = reader(fs, observe);
+  const scan = reader(fs, observe, selection);
   const { targets, names, diagnostics } = await modules(fs, scan);
+  if (selection && names.size === 1 && names.has('') && !names.get(''))
+    throw new Error('Provide go.mod or go.work to resolve local imports with --check-packages.');
   const sources = await scan.sources(names.keys());
   const packages = new Set(sources.map(({ path }) => parent(path)));
 
@@ -177,6 +193,7 @@ export async function readGoWorkspace(
       return { kind: 'local', directories: [] };
     let missing: GoResolution = { kind: 'external' };
     const found = new Set<string>();
+    let omitted = false;
     // A single import can name packages under overlapping module prefixes. Let the
     // active build constraints decide among populated candidates.
     for (let prefix = specifier; prefix; prefix = parent(prefix)) {
@@ -191,8 +208,13 @@ export async function readGoWorkspace(
       if (target.remote || target.roots.size > 1)
         return { kind: 'ambiguous', directories: candidates };
       if (missing.kind === 'external') missing = { kind: 'local', directories: candidates };
-      for (const path of candidates) if (packages.has(path)) found.add(path);
+      for (const path of candidates) {
+        if (selection && !selection.includes(path)) omitted = true;
+        if (packages.has(path)) found.add(path);
+      }
     }
+    // A selected package cannot disambiguate an unchecked overlapping module.
+    if (omitted && found.size) return { kind: 'ambiguous', directories: [...found].sort() };
     return found.size ? { kind: 'local', directories: [...found].sort() } : missing;
   }
   return { sources, diagnostics, root, importPath, resolve };
