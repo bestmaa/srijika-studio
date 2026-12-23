@@ -42,6 +42,7 @@ import {
 import { TemplateGallery } from './TemplateGallery';
 import { LearnGallery } from './LearnGallery';
 import { SettingsDialog } from './SettingsDialog';
+import { StudioMark } from './StudioMark';
 
 const panelItems: Array<{ id: StudioPanel; label: string; icon: typeof Monitor }> = [
   { id: 'canvas', label: 'UI', icon: Monitor },
@@ -216,9 +217,7 @@ export function TopBar({ onEnterFullscreenPreview }: TopBarProps) {
   return (
     <header className="topbar">
       <div className="brand" aria-label="Srijika Studio">
-        <span className="brand-mark" aria-hidden="true">
-          S
-        </span>
+        <StudioMark size={31} />
         <span className="brand-copy">
           <strong>Srijika</strong>
           <small>Studio</small>

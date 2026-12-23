@@ -8,6 +8,7 @@ import {
   parseAppearanceExport,
   type StudioThemeMode,
 } from '../lib/appearance';
+import { StudioMark } from './StudioMark';
 
 interface SettingsDialogProps {
   open: boolean;
@@ -247,9 +248,7 @@ export function SettingsDialog({ open, onClose }: SettingsDialogProps) {
       >
         <aside className="settings-sidebar">
           <div className="settings-sidebar-heading">
-            <span className="settings-mark" aria-hidden="true">
-              S
-            </span>
+            <StudioMark size={30} />
             <div>
               <span>Preferences</span>
               <strong id="settings-title">Settings</strong>

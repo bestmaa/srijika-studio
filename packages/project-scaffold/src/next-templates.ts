@@ -72,6 +72,7 @@ import '${stylesImport}';
 export const metadata: Metadata = {
   title: ${JSON.stringify(options.displayName ?? 'Srijika App')},
   description: 'A code-first Srijika application running on the Next.js App Router.',
+  icons: { icon: '/srijika-mark.svg' },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

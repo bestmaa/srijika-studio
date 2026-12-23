@@ -63,7 +63,6 @@ summary,
 .badge,
 .back,
 .pager a,
-.mark,
 .stamp {
   display: inline-flex;
   align-items: center;
@@ -188,9 +187,8 @@ aside {
 .mark {
   width: 35px;
   height: 35px;
-  border-radius: 10px;
-  background: linear-gradient(140deg, #64eed2, #29bfae);
-  color: #0e2f3e;
+  vertical-align: middle;
+  flex: none;
 }
 .rail nav {
   overflow: auto;

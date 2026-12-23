@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Page } from 'playwright';
 import ts from 'typescript';
+import { srijikaMark } from '../src/brand.js';
 
 // Serve the existing static admin sources on the same origin. All API requests use real HTTP.
 async function adminAssets() {
@@ -24,6 +25,12 @@ async function adminAssets() {
 export async function openAdmin(page: Page, origin: string, root: string) {
   const assets = await adminAssets();
   page.setDefaultTimeout(5000);
+  await page.route(origin + '/developer-engine/src/brand.js', (route) =>
+    route.fulfill({
+      contentType: 'text/javascript',
+      body: 'export const srijikaMark = ' + JSON.stringify(srijikaMark),
+    }),
+  );
   await page.route(origin + '/admin**', (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === '/admin' || path === '/admin/team-access')

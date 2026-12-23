@@ -1,9 +1,14 @@
+<img src="https://raw.githubusercontent.com/bestmaa/srijika-studio/main/apps/vscode-srijika/media/srijika-icon.png" width="64" height="64" alt="Srijika Studio" />
+
 # Srijika Language Support
 
-Additive VS Code integration for code-first Srijika UI components. VS Code's
-built-in TypeScript/TSX language service remains responsible for standard
-TypeScript, React JSX, HTML attributes, navigation, and IntelliSense. Srijika
-only adds the stricter authoring contract used by Studio.
+Use Srijika Studio in VS Code to check UI components, trace backend changes
+and browse the structure of your project. Select the Srijika icon in the
+Activity Bar to open **Structure** and **Migration**.
+
+VS Code's built-in TypeScript service handles TypeScript, React JSX, HTML
+attributes, navigation and IntelliSense. Srijika adds Studio's stricter
+authoring checks.
 
 The extension validates documents ending in the resolved `uiSuffix`
 (`.ui.tsx` by default) with `@srijika/tsx-compiler` when they are opened,
@@ -21,7 +26,7 @@ In Next.js App Router projects, the same compiler recognizes exact registered
 Open page, layout, and route sources also receive shared server/client boundary
 diagnostics. Preview metadata is source-only; the extension never imports those
 runtime modules. See
-[`docs/NEXT_FRAMEWORK_ADAPTER.md`](../../docs/NEXT_FRAMEWORK_ADAPTER.md).
+[`docs/NEXT_FRAMEWORK_ADAPTER.md`](https://github.com/bestmaa/srijika-studio/blob/main/docs/NEXT_FRAMEWORK_ADAPTER.md).
 
 ## React Native + Expo projects
 
@@ -361,7 +366,7 @@ select managed roots and mark complete owners as adopted. VS Code uses the same
 resolved plan as the CLI: adopted owners receive strict architecture and UI
 diagnostics, pending owners stay report-only, and the Structure Graph displays
 governed/pending/blocked/excluded coverage without claiming partial adoption is
-complete. See [`docs/BROWNFIELD_ADOPTION.md`](../../docs/BROWNFIELD_ADOPTION.md).
+complete. See [`docs/BROWNFIELD_ADOPTION.md`](https://github.com/bestmaa/srijika-studio/blob/main/docs/BROWNFIELD_ADOPTION.md).
 
 Every UI rejects identifier/property Hooks, browser/runtime globals, local or
 external state/router/request/query behavior, and callable utilities. Only

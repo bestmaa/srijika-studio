@@ -1,3 +1,5 @@
+<img src="apps/studio/src-tauri/icons/128x128.png" width="64" height="64" alt="Srijika Studio" />
+
 # Srijika Studio
 
 [![Continuous integration](https://github.com/bestmaa/srijika-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/bestmaa/srijika-studio/actions/workflows/ci.yml)
@@ -5,7 +7,7 @@
 
 Srijika Studio is a code-first toolkit for frontend and backend applications. Its React studio derives the hierarchy, contract inspector, diagnostics and live preview from typed UI source files (`.ui.tsx` by default). Studio saves the developer-owned TSX and uses `UiDocument` as the validated renderer model.
 
-[Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
+[Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/) · [Logo and installer assets](docs/BRANDING.md)
 
 Use matching 0.13.0 builds of the CLI, VS Code extension and MCP server for all four backends. If you have a 0.11.0 or 0.12.0 TypeScript project, [test the upgrade on a copy](docs/BACKEND_UPGRADE.md) first.
 

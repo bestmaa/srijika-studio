@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/bestmaa/srijika-studio/main/apps/studio/src-tauri/icons/128x128.png" width="64" height="64" alt="Srijika Studio" />
+
 # Srijika Native
 
 `@srijika/native` is an independent React Native + Expo toolchain. Its compiler,

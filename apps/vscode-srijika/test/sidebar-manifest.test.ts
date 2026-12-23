@@ -3,6 +3,27 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 describe('VS Code Srijika Structure contribution', () => {
+  it('uses a square extension icon and a theme-aware local Activity Bar mark', () => {
+    const manifest = JSON.parse(
+      readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+    ) as {
+      icon: string;
+      contributes: { viewsContainers: { activitybar: { id: string; icon: string }[] } };
+    };
+    const assets = manifest.contributes.viewsContainers.activitybar;
+    const icon = assets.find(({ id }) => id === 'srijika')?.icon;
+    expect(manifest.icon).toBe('media/srijika-icon.png');
+    expect(icon).toBe('media/srijika-structure.svg');
+    const png = readFileSync(new URL('../' + manifest.icon, import.meta.url));
+    expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    expect(png.readUInt32BE(16)).toBeGreaterThanOrEqual(128);
+    expect(png.readUInt32BE(16)).toBe(png.readUInt32BE(20));
+    const svg = readFileSync(new URL('../' + icon, import.meta.url), 'utf8');
+    expect(svg).toContain('viewBox="0 0 24 24"');
+    expect(svg).toContain('currentColor');
+    expect(svg).not.toMatch(/<script|<foreignObject|\bhref=|\bon\w+=/iu);
+  });
+
   it('packages a Structure Activity Bar view with inline Add and Explorer right-click', () => {
     const manifest = JSON.parse(
       readFileSync(new URL('../package.json', import.meta.url), 'utf8'),

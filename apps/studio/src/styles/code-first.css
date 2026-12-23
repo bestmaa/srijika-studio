@@ -148,7 +148,7 @@
 
 .code-first-brand {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
   margin-right: 8px;
   white-space: nowrap;
@@ -2484,23 +2484,6 @@ span.code-first-ui-node-disclosure {
   gap: 9px;
   min-width: 0;
   margin-bottom: 27px;
-}
-
-.code-first-welcome-mark {
-  display: inline-grid;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
-  border: 1px solid color-mix(in srgb, var(--code-first-accent) 48%, transparent);
-  border-radius: 10px;
-  place-items: center;
-  color: white;
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--code-first-accent) 76%, white 24%),
-    var(--code-first-accent)
-  );
-  box-shadow: 0 8px 24px var(--code-first-accent-hover);
 }
 
 .code-first-welcome-product {

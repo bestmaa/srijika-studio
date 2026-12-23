@@ -1,3 +1,4 @@
+import { srijikaMarkUri } from '@srijika/developer-engine';
 import type { UsageSummary } from './usage-summary.js';
 import { reportCss } from './usage-styles.js';
 
@@ -65,9 +66,10 @@ export function usageHtml({ totals: t, byTask, rows, ratesPerMillionUSD: rates }
     .join('');
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
+<link rel="icon" href="${srijikaMarkUri}">
 <title>Project usage · Srijika Studio</title><style>${reportCss}</style></head>
-<body><header><div><b><i>S</i>Srijika Studio</b><span class="tag">Local report</span></div></header>
+<body><header><div><b><img src="${srijikaMarkUri}" width="32" height="32" alt="">Srijika Studio</b><span class="tag">Local report</span></div></header>
 <main><h1>Project usage</h1>
 <p>${t.count ? number(t.count) + ' records · Latest entry ' + timestamp(rows[0]!.at) + ' UTC' : 'No usage recorded yet.'}</p>
 ${

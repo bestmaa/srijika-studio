@@ -28,6 +28,7 @@
       "@srijika/react-codegen": ["./packages/react-codegen/src/index.ts"],
       "@srijika/tsx-compiler": ["./packages/tsx-compiler/src/index.ts"],
       "@srijika/project-scaffold": ["./packages/project-scaffold/src/index.ts"],
+      "@srijika/project-scaffold/brand": ["./packages/project-scaffold/src/brand.ts"],
       "@srijika/project-scaffold/templates": ["./packages/project-scaffold/src/templates.ts"],
       "@srijika/project-scaffold/types": ["./packages/project-scaffold/src/types.ts"],
       "@srijika/project-scaffold/ownership": ["./packages/project-scaffold/src/ownership.ts"],

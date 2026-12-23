@@ -8,14 +8,15 @@ export default defineConfig({
       title: 'Srijika Studio',
       description:
         'Product, authoring, architecture, and engineering documentation for Srijika Studio.',
-      favicon: '/favicon.png',
+      favicon: '/favicon.png?v=2',
       head: [
+        { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
         { tag: 'meta', attrs: { name: 'robots', content: 'index, follow' } },
         {
           tag: 'meta',
           attrs: {
             property: 'og:image',
-            content: 'https://srijika.com/srijika-social.png',
+            content: 'https://srijika.com/srijika-social.png?v=2',
           },
         },
         { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
@@ -23,7 +24,7 @@ export default defineConfig({
           tag: 'meta',
           attrs: {
             name: 'twitter:image',
-            content: 'https://srijika.com/srijika-social.png',
+            content: 'https://srijika.com/srijika-social.png?v=2',
           },
         },
       ],

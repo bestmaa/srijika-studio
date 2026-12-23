@@ -6,6 +6,7 @@ import * as ts from 'typescript';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
+  srijikaMark,
   createSrijikaNextProjectFileMap,
   createSrijikaProjectFileMap,
   createSrijikaUiSourcePair,
@@ -52,7 +53,8 @@ describe('createSrijikaProjectFileMap', () => {
     expect(first['src/features/home/Home.ui.tsx']).toContain('className="studio-window"');
     expect(first['src/styles.css']).toContain('@media (max-width: 680px)');
     expect(first['src/styles.css']).toContain('@media (prefers-reduced-motion: reduce)');
-    expect(first['public/srijika-mark.svg']).toContain('linearGradient');
+    expect(first['public/srijika-mark.svg']?.trim()).toBe(srijikaMark);
+    expect(first['index.html']).toContain('href="/srijika-mark.svg"');
   });
 
   it('adds TanStack React Query only when explicitly requested', () => {

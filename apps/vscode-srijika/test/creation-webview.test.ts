@@ -36,6 +36,9 @@ describe('Srijika visual creation form', () => {
       plan,
       nonce: 'audit-nonce',
     });
+    expect(html).toContain('class="studio-brand"><span aria-hidden="true"><svg');
+    expect(html).toContain('</span>Srijika Studio</div>');
+    expect(html).toContain("default-src 'none'");
     expect(html).toContain('UI + Connector · Required');
     expect(html).toContain('Hook gateway');
     expect(html).toContain('Business Logic');

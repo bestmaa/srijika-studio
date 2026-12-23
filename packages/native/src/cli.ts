@@ -1,3 +1,4 @@
+import { showInstallMark } from '../../terminal-mark.js';
 import { realpathSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -64,6 +65,7 @@ export async function runNativeCli(args: readonly string[]): Promise<number> {
   const path = positionals[0];
   if (command === 'create') {
     if (!path) throw new Error('Provide a new Native project directory.');
+    showInstallMark();
     const name = options.get('name');
     const displayName = options.get('display-name');
     const projectName =

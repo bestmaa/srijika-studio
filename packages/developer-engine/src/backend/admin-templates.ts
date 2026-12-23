@@ -1,3 +1,4 @@
+import { srijikaMarkUri } from '../brand.js';
 import { adminContracts } from './admin-contracts.js';
 import { adminTeam } from './admin-team.js';
 import { adminLogin } from './admin-login.js';
@@ -392,7 +393,10 @@ export default function Customize(_props: { resource: string; record: Row | unde
 `,
   'app/layout.tsx': String.raw`import './admin.css';
 import './account.css';
-export const metadata = { title: 'Srijika Studio · Administration' };
+export const metadata = {
+  title: 'Srijika Studio · Administration',
+  icons: { icon: "${srijikaMarkUri}" },
+};
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">

@@ -18,6 +18,7 @@ const aliases = {
   '@srijika/react-renderer': source('./packages/react-renderer/src/index.tsx'),
   '@srijika/react-codegen': source('./packages/react-codegen/src/index.ts'),
   '@srijika/tsx-compiler': source('./packages/tsx-compiler/src/index.ts'),
+  '@srijika/project-scaffold/brand': source('./packages/project-scaffold/src/brand.ts'),
   '@srijika/project-scaffold/templates': source('./packages/project-scaffold/src/templates.ts'),
   '@srijika/project-scaffold/types': source('./packages/project-scaffold/src/types.ts'),
   '@srijika/project-scaffold/ownership': source('./packages/project-scaffold/src/ownership.ts'),

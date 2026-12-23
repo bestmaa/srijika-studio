@@ -80,6 +80,7 @@ import {
 import { VIEWPORT_PRESET_SIZES, useStudioStore } from '../../store/studio-store';
 import { FullscreenPreview } from '../FullscreenPreview';
 import { SettingsDialog } from '../SettingsDialog';
+import { StudioMark } from '../StudioMark';
 import { BackendOperations } from './BackendOperations';
 import { CodeFirstInspectorPanel } from './CodeFirstInspectorPanel';
 import { CodeFirstPreviewFrame } from './CodeFirstPreviewFrame';
@@ -2359,6 +2360,7 @@ export function CodeFirstStudio() {
     <div className="code-first-shell">
       <header className="code-first-toolbar">
         <div className="code-first-brand">
+          <StudioMark size={28} />
           <strong>Srijika Studio</strong>
           <span>TSX source of truth</span>
         </div>

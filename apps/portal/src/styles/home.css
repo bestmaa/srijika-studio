@@ -882,6 +882,11 @@ h2 {
   font-size: 0.78rem;
 }
 
+.footer img {
+  margin-right: 0.4rem;
+  vertical-align: middle;
+}
+
 .footer strong {
   color: #b5b0bd;
 }

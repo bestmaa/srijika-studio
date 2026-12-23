@@ -12,8 +12,15 @@
   text-rendering: optimizeLegibility;
 }
 
+.studio-mark {
+  display: block;
+  flex: none;
+}
+
 .app-loading-shell {
   display: grid;
+  align-content: center;
+  gap: 12px;
   min-height: 100vh;
   place-items: center;
   background: var(--appearance-app-background, #111116);
@@ -181,19 +188,6 @@ button {
   align-items: center;
   width: 228px;
   gap: 9px;
-}
-
-.brand-mark {
-  display: grid;
-  width: 31px;
-  height: 31px;
-  place-items: center;
-  border-radius: 9px;
-  color: white;
-  background: linear-gradient(145deg, #7667ff, #5244cc);
-  box-shadow: 0 5px 14px rgba(87, 70, 213, 0.25);
-  font-size: 12px;
-  font-weight: 800;
 }
 
 .brand-copy {
@@ -3601,11 +3595,6 @@ body,
   width: 250px;
   min-width: 0;
   flex: 0 1 250px;
-}
-
-.brand-mark {
-  background: linear-gradient(145deg, #8f80ff, #6554db);
-  box-shadow: 0 4px 13px rgba(91, 72, 219, 0.34);
 }
 
 .brand-copy strong,

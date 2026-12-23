@@ -8,6 +8,7 @@
     "node": ">=22.13.0"
   },
   "scripts": {
+    "brand:generate": "node scripts/generate-brand.mjs",
     "dev": "pnpm --filter @srijika/studio dev",
     "dev:host": "pnpm --filter @srijika/studio dev --host 0.0.0.0",
     "build": "pnpm -r --if-present build",

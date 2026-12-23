@@ -1,3 +1,4 @@
+import { studioBrand, studioBrandStyles } from './studio-brand';
 import type {
   SrijikaStructureCreationAction,
   SrijikaStructureOwnerContext,
@@ -189,7 +190,7 @@ export function renderSrijikaCreationWebview(model: SrijikaCreationWebviewModel)
     :root { color-scheme: light dark; }
     body { margin: 0; padding: 24px; color: var(--vscode-foreground); background: var(--vscode-editor-background); font: 13px/1.45 var(--vscode-font-family); }
     main { max-width: 820px; margin: 0 auto; }
-    .eyebrow { color: var(--vscode-textLink-foreground); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+    ${studioBrandStyles}
     h1 { margin: 7px 0 4px; font-size: 24px; } p { margin: 0 0 18px; color: var(--vscode-descriptionForeground); }
     fieldset { border: 1px solid var(--vscode-panel-border); border-radius: 8px; margin: 16px 0; padding: 14px; }
     legend { padding: 0 7px; font-weight: 700; }
@@ -218,7 +219,7 @@ export function renderSrijikaCreationWebview(model: SrijikaCreationWebviewModel)
 </head>
 <body>
   <main>
-    <div class="eyebrow">Srijika ownership-aware creation</div>
+    ${studioBrand}
     <h1>Add to ${escapeHtml(model.ownerLabel)}</h1>
     <p>Strict predefined owners only: complete this owner, safely organize multiple Hooks or Stores, or create one valid child. Freehand shared folders and runtime imports in pure UI are not allowed.</p>
     ${modeCards ? `<fieldset><legend>Choose the job</legend><div class="grid">${modeCards}</div></fieldset>` : ''}

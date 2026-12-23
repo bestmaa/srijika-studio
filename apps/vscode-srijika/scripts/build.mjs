@@ -13,6 +13,7 @@ await build({
   outfile: `${outputDirectory}extension.cjs`,
   bundle: true,
   platform: 'node',
+  loader: { '.svg': 'text' },
   format: 'cjs',
   target: 'node20',
   external: ['vscode'],
