@@ -61,8 +61,15 @@ architecture, migration, runtime, and owner-test workflows directly in VS Code.
 
 Releases are verified in GitHub Actions and published through npm Trusted
 Publishing with provenance. See the
-[`v0.14.0` release](https://github.com/bestmaa/srijika-studio/releases/tag/v0.14.0)
+[`v0.15.0` release](https://github.com/bestmaa/srijika-studio/releases/tag/v0.15.0)
 for the matching artifacts.
+
+## What changed in 0.15.0
+
+- [Recheck changed Go packages](/docs/backend/#recheck-changed-go-packages) and their importers with `--incremental`. Keep earlier diagnostics for unrelated packages.
+- [Adopt an existing Go service](/docs/backend/#adopt-an-existing-go-service) in stages. Start with a few packages and choose a backend line limit. The Go checker also handles a boolean assignment followed by a pointer assignment on the next line.
+- [Map existing PostgreSQL tables](/reference/backend_discovery/#include-a-composite-key) with composite keys, JSONB, BIGINT, BYTEA and arrays. The original application keeps control of its schema.
+- [Preserve an existing URL with a trailing slash](/reference/backend_bindings/#preserve-a-trailing-slash) in the TypeScript dispatcher or Go PostgreSQL service.
 
 ## What changed in 0.14.0
 
@@ -75,7 +82,7 @@ for the matching artifacts.
 
 Rust is already used in the Tauri desktop boundary and core project services. It validates filesystem access, persistence rules, process management, and stable document envelopes.
 
-The [0.14.0 CLI](/reference/backend_paths/) includes TypeScript, Rust, Go and Python backends. Select a starter or keep an existing host. Deploy each server with its own runtime dependencies. The planned visual API workflow and unified deployment are separate roadmap items.
+The [0.15.0 CLI](/reference/backend_paths/) includes TypeScript, Rust, Go and Python backends. Select a starter or keep an existing host. Deploy each server with its own runtime dependencies. The planned visual API workflow and unified deployment are separate roadmap items.
 
 ## Alpha communication rule
 

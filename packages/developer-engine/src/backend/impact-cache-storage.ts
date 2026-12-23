@@ -54,6 +54,19 @@ function decode(source: string, project: string): CacheRecords {
 }
 
 export async function cacheFile(project: string, clear: boolean) {
+  const file = await privateCacheFile(project, clear);
+  if (!file) return;
+  return {
+    records: decode(file.original, project),
+    save(records: CacheRecords) {
+      const entries = [...records];
+      return file.save(JSON.stringify([project, digest(JSON.stringify(entries)), entries]));
+    },
+  };
+}
+
+export async function privateCacheFile(project: string, clear: boolean) {
+  if (!/^(?:go-)?[a-f0-9]{64}$/u.test(project)) throw new Error('Invalid project cache key.');
   const base = process.env['XDG_CACHE_HOME'] || homedir();
   if (!isAbsolute(base)) throw new Error('Expected an absolute cache root.');
   const home = await SrijikaProjectFileSystem.open(base);
@@ -82,10 +95,8 @@ export async function cacheFile(project: string, clear: boolean) {
       ? (await fs.readText(name, maxBytes)).source
       : '';
   return {
-    records: decode(original, project),
-    async save(records: CacheRecords) {
-      const entries = [...records];
-      const body = JSON.stringify([project, digest(JSON.stringify(entries)), entries]);
+    original,
+    async save(body: string) {
       if (body === original) return 'unchanged' as const;
       if (Buffer.byteLength(body) > maxBytes) return 'unavailable' as const;
       const tmp = fs.resolve(randomUUID() + '.tmp');

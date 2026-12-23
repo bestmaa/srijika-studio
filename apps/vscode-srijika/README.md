@@ -81,6 +81,16 @@ independent Go or Rust package with your own server, save `{"version":1}` in
 architecture-only project checks source dependencies without starting a server
 or offering managed operation edits.
 
+### Check an existing backend
+
+In version 0.15.0 the editor reads the [backend line limit](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ARCHITECTURE_ONLY.md#adjust-the-backend-line-limit)
+from `srijika.rules.json` beside the backend manifest. For example, save
+`{"version":1,"maxMeaningfulLines":80}` to flag the 81st meaningful line.
+Remove the file to restore the default of 28.
+
+For a large Go service, run a [package check](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_GO_ARCHITECTURE.md#adopt-one-package-at-a-time)
+from the terminal. The editor continues to check the full configured build.
+
 ### Trace an order field to the dashboard
 
 In a workspace with the generated seller app, run **Srijika: Explore
@@ -90,7 +100,7 @@ and choose **Open source**. The editor selects the `client.orders.list` call in
 existing JavaScript dashboard. Save changes and refresh to update the graph.
 
 To find tests, run **Srijika: Focus Change Context** and choose the same
-field. Version 0.14.0 ranks matching property uses and related tests early.
+field. Matching property uses and related tests appear early in the results.
 A property name can occur on unrelated objects. Review the reason on rows
 marked **inferred** before changing a file. See the
 [context guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/CONTEXT.md)

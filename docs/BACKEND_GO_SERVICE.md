@@ -1,6 +1,6 @@
 # Generate a standalone Go service
 
-Run `srijika backend generate [directory] --generator go` with [CLI 0.14.0](BACKEND_PATHS.md#install-from-npm). It reads the [shared resource model](BACKEND_IR.md), checks the Go sources and emits a module that calls your handwritten functions. The compiled service runs without Node.js.
+Run `srijika backend generate [directory] --generator go` with [CLI 0.15.0](BACKEND_PATHS.md#install-from-npm). It reads the [shared resource model](BACKEND_IR.md), checks the Go sources and emits a module that calls your handwritten functions. The compiled service runs without Node.js.
 
 Start with [Go Orders](../examples/go-orders/README.md) to preview, apply and build in a temporary copy. It uses the same [Orders declaration](../examples/go-orders/src/features/orders/orders.resource.ts) as the [Rust service](BACKEND_RUST_SERVICE.md). The fixed `Bearer demo` credential and in-memory store are for local testing.
 

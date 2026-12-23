@@ -5,7 +5,7 @@ description: Create an API, set up the first owner, grant roles access by method
 
 ## Choose a backend
 
-[Install CLI 0.14.0 from npm](/docs/code-first-plan/#choose-your-version). TypeScript with Hono is the default. Choose Rust, Go or Python when creating the workspace to use a different runtime. [Python workspaces](/docs/python/) support WSGI, ASGI and custom hosts. Start with the [installed client walkthrough](/reference/backend_python_paths/) to change hosts without editing business logic.
+[Install CLI 0.15.0 from npm](/docs/code-first-plan/#choose-your-version). TypeScript with Hono is the default. Choose Rust, Go or Python when creating the workspace to use a different runtime. [Python workspaces](/docs/python/) support WSGI, ASGI and custom hosts. Start with the [installed client walkthrough](/reference/backend_python_paths/) to change hosts without editing business logic.
 
 | Target     | HTTP starter      | Local development | Production API    |
 | ---------- | ----------------- | ----------------- | ----------------- |
@@ -18,7 +18,7 @@ All four can use PostgreSQL. Node.js runs the CLI. Go, Rust and Python can serve
 
 ## Choose where your data lives
 
-This guide uses the default TypeScript and Hono backend. With CLI 0.14.0 you can also [choose Rust, Go, Python, a custom router or architecture checks alone](/reference/backend_selection/).
+This guide uses the default TypeScript and Hono backend. With CLI 0.15.0 you can also [choose Rust, Go, Python, a custom router or architecture checks alone](/reference/backend_selection/).
 
 Rust and Go default to PostgreSQL. To work without a database server, [preview a native SQLite project and transfer it later](/reference/backend_native_sqlite/). PGlite is available with TypeScript.
 
@@ -156,7 +156,7 @@ The command reports an immutable directory containing public artifacts. Copy the
 
 ## Create the first owner
 
-The steps below use the hosted Next.js admin. With CLI 0.14.0, [serve a static admin on the API port](/reference/backend_static_admin/) using TypeScript, Go, Rust or Python. Both options use the same built-in accounts.
+The steps below use the hosted Next.js admin. With CLI 0.15.0, [serve a static admin on the API port](/reference/backend_static_admin/) using TypeScript, Go, Rust or Python. Both options use the same built-in accounts.
 
 Open a second terminal. From the directory containing `shop`, install the workspace dependencies and run the admin.
 
@@ -199,7 +199,7 @@ Deploy each app independently. Serve the admin over HTTPS, set `SRIJIKA_ADMIN_HO
 
 ## Browse resources and records
 
-In 0.14.0, the generated Next.js admin and the [static admin](/reference/backend_static_admin/#build-the-public-files) use the same Srijika Studio logo by default. Custom branding remains available. Each operator sees the resources and actions allowed by your API.
+The generated Next.js admin and the [static admin](/reference/backend_static_admin/#build-the-public-files) use the same Srijika Studio logo by default. Custom branding remains available. Each operator sees the resources and actions allowed by your API.
 
 ![Resource directory with editable and read-only resources](/admin-overview.png)
 
@@ -213,22 +213,22 @@ On a phone, open the menu in the header to navigate or sign out. The theme butto
 
 ### Upgrade a customized admin
 
-Updating the CLI leaves existing workspaces intact. Commit or back up the admin first. Generate a separate reference workspace from a directory outside your project. The first command recreates the 0.11.0 baseline. The second creates the 0.14.0 version for comparison.
+Updating the CLI leaves existing workspaces intact. Commit or back up the admin first. Generate a separate reference workspace from a directory outside your project. The first command recreates the 0.11.0 baseline. The second creates the 0.15.0 version for comparison.
 
 ```sh
 npx --yes @srijika/cli@0.11.0 backend workspace create admin-reference --database sqlite --apps admin
-npx --yes @srijika/cli@0.14.0 backend workspace create admin-current --database sqlite --apps admin
+npx --yes @srijika/cli@0.15.0 backend workspace create admin-current --database sqlite --apps admin
 ```
 
 If you want to retain an existing token login, add `--auth custom` to the reference command. To adopt built-in login, compare both the API and admin folders and merge the account resources, server bindings and sign-in pages together. Preserve your data, migration history, custom routes and policies. Follow the [upgrade checklist](/reference/backend_admin/#upgrade-a-customized-admin) and test the combined migration on a database copy before deploying.
 
 ## Use another HTTP framework
 
-`backend serve` runs Hono. An Express or Fastify app can call that service over HTTP with the exported client. To host the routes in your own server, [write a custom HTTP adapter](/reference/backend_operations/#write-a-custom-http-adapter) with `loadRuntimeBindings` and `startBackendAdapter` from `@srijika/cli/adapter` in 0.14.0. Check its behavior with [the conformance suite](/reference/backend_adapter_tests/).
+`backend serve` runs Hono. An Express or Fastify app can call that service over HTTP with the exported client. To host the routes in your own server, [write a custom HTTP adapter](/reference/backend_operations/#write-a-custom-http-adapter) with `loadRuntimeBindings` and `startBackendAdapter` from `@srijika/cli/adapter` in 0.15.0. Check its behavior with [the conformance suite](/reference/backend_adapter_tests/).
 
 ## Business logic, impact and tools
 
-The backend compiler reads TypeScript syntax and validates ownership boundaries, declared types and references, operation policies and the 28-meaningful-line limit on authored backend TypeScript files. Split fields into owner-local groups as resources grow. Implement custom operations under their owning feature and bind the handwritten action on the server. An authorized action receives the principal, locked row, input, transaction and its declared gateways. A local binary or an HTTP service can implement calculations in another language using a versioned JSON contract.
+The backend compiler reads TypeScript syntax and validates ownership boundaries, declared types and references, operation policies and the [backend line limit](/reference/backend_architecture_only/#adjust-the-backend-line-limit) on authored TypeScript files. The default is 28 meaningful lines. Split fields into owner-local groups as resources grow. Implement custom operations under their owning feature and bind the handwritten action on the server. An authorized action receives the principal, locked row, input, transaction and its declared gateways. A local binary or an HTTP service can implement calculations in another language using a versioned JSON contract.
 
 ```sh
 npx @srijika/cli backend inspect shop --search orders
@@ -252,3 +252,75 @@ The [Orders reference](/reference/backend_orders_reference/) includes a custom c
 Use the [backend benchmark guide](/reference/backend_benchmarks/) to compare authenticated requests, JSON transformations, gateways and queues with the same hardware budget.
 
 [Rehearse a restaurant shift](/reference/backend_restaurant/) with one waiter screen, kitchen queue, cashier and owner admin. Follow the same ticket through a runtime switch and check the receipt and stock after rollback.
+
+## Adopt an existing Go service
+
+Keep your router, authentication, migrations and React client. Start with a read-only endpoint such as `GET /api/legacy/orders/`. Record the current status, headers and response for an allowed request and a denied one. Repeat those checks on a staging copy before sending traffic to a new handler.
+
+### Check one part of the service
+
+In the directory containing `go.mod` or `go.work`, add `checkPackages` to `srijika.go.json`. Keep any existing platform and build tag settings. Replace these sample directories with your handler and its local dependencies.
+
+```json
+{
+  "version": 1,
+  "checkPackages": ["cmd/api", "features/orders/...", "shared/money"]
+}
+```
+
+```sh
+srijika backend check . --architecture-only --target go --check-packages --json
+```
+
+The `/...` suffix includes subdirectories. Add missing local dependencies to the list and repeat. The [partial check](/reference/backend_go_architecture/#adopt-one-package-at-a-time) cannot see callers outside the selection. Keep the full check in CI where the workspace fits the 2,048-file limit. Run the Go tests in each module.
+
+```sh
+srijika backend check . --architecture-only --target go
+go test ./...
+```
+
+If existing handlers need more than 28 meaningful lines, put this optional policy in `srijika.rules.json` beside the manifest. Lower the limit as you split the handlers. Removing this file restores 28. The [backend line limit](/reference/backend_architecture_only/#adjust-the-backend-line-limit) leaves ownership rules and frontend checks in place.
+
+```json
+{ "version": 1, "maxMeaningfulLines": 80 }
+```
+
+### Recheck changed Go packages
+
+For repeated local checks of a complete Go project, run the same command before and after an edit.
+
+```sh
+srijika backend check . --architecture-only --target go --incremental --json
+```
+
+If a handler imports a service that imports a pricing package, editing pricing rechecks all three packages. Unrelated packages keep their diagnostics. Compare `incremental.checkedPackages` with `incremental.reusedPackages`. With no changes, the first list should be empty after a successful cache write.
+
+The first pass and configuration changes trigger a full check. Every pass reads the files and checks the global graph. Keep the private [snapshot](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_GO_ARCHITECTURE.md#recheck-changed-go-packages) outside the checkout. It includes import paths, symbol names and diagnostics. Omit the flag in CI. Use `--check-packages` separately for a partial migration.
+
+### Keep a client's existing URL
+
+If you move the handler to a Go PostgreSQL service or the TypeScript dispatcher, declare the operation first. For a service with `orders.list`, add this object to the top-level `routes` array in `srijika.bindings.json`.
+
+```json
+{
+  "access": "managed",
+  "method": "GET",
+  "path": "/api/legacy/orders/",
+  "operation": "orders.list",
+  "preserveTrailingSlash": true
+}
+```
+
+When using route grants, grant both `GET /api/orders` and `GET /api/legacy/orders/` to the intended role. The alias without the final slash needs a separate entry. [Update the Go router and runtime](/reference/backend_go_http/#keep-existing-go-urls) and verify the old URL works without a redirect. Keep handling these aliases in your own router for in-memory Go, Rust or Python. See [trailing slash rules](/reference/backend_bindings/#preserve-a-trailing-slash) for detail routes.
+
+### Map an existing PostgreSQL table
+
+Point `DATABASE_URL` at a staging copy using a read-only account. From an initialized PostgreSQL API directory, inspect the catalog and keep the report private.
+
+```sh
+srijika backend discover . --schemas legacy --json
+```
+
+For `legacy.lines` with primary key `(order_id, line_no)`, [map both columns](/reference/backend_discovery/#include-a-composite-key) and [bind both values in your query](/reference/backend_go_postgres/#read-an-external-table). Check two rows that share an order ID. Preserve BIGINT values exactly when returning data to JavaScript.
+
+External table mappings support JSONB, BIGINT, BYTEA and arrays of the eight [supported built-in types](/reference/backend_discovery/#inspect-the-catalog). Leave tables with generated or identity keys under their current owner. Mapping creates no routes, grants or migrations. Generated CRUD still uses a single UUID key.

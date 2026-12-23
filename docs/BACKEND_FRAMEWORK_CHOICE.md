@@ -2,7 +2,7 @@
 
 Choose **architecture-only** to check files in an existing service. The service keeps its routes, validation and database code. Choose a **managed or hybrid** API with a custom host to keep the router and use Srijika operations and policies. This walkthrough tries both paths with the same TypeScript router. The CLI has no starter named `radix3`.
 
-[Install the CLI](BACKEND_PATHS.md#install-from-npm) first. Keep the same Bash shell, with `$work` pointing to that temporary project and `$cli` to its installed CLI script. The project supplies `radix3@1.1.2`, TypeScript 6.0.3 and Node types. Use Node.js 22.23.4 or newer. Use CLI 0.14.0 for these options and runtime adapter exports. The 0.11.0 baseline has only the server binding types.
+[Install the CLI](BACKEND_PATHS.md#install-from-npm) first. Keep the same Bash shell, with `$work` pointing to that temporary project and `$cli` to its installed CLI script. The project supplies `radix3@1.1.2`, TypeScript 6.0.3 and Node types. Use Node.js 22.23.4 or newer. Use CLI 0.15.0 for these options and runtime adapter exports. The 0.11.0 baseline has only the server binding types.
 
 ## Check an independent service
 

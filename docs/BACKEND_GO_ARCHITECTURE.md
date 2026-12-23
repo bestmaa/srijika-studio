@@ -1,10 +1,24 @@
 # Check a Go backend
 
-Run `srijika backend check [directory] --architecture-only --target go [--json]` with [CLI 0.14.0](BACKEND_PATHS.md#install-from-npm). The checker reads Go packages and manifests offline. It never invokes Go, downloads dependencies, runs `go generate` or starts the application. Keep your HTTP library and use `go test` separately to compile and exercise trusted code.
+Run `srijika backend check [directory] --architecture-only --target go [--json]` with [CLI 0.15.0](BACKEND_PATHS.md#install-from-npm). The checker reads Go packages and manifests offline. It never invokes Go, downloads dependencies, runs `go generate` or starts the application. Keep your HTTP library and use `go test` separately to compile and exercise trusted code.
 
 A root `go.work` or `go.mod` selects Go automatically when the root has neither `package.json` nor `Cargo.toml`. Use `--target go` explicitly in a mixed project. For other targets, see [architecture-only checks](BACKEND_ARCHITECTURE_ONLY.md#check-a-mixed-workspace).
 
 To generate typed operations from a resource declaration, see [Generate a Go service](BACKEND_GO_SERVICE.md).
+
+## Recheck changed Go packages
+
+For repeated local checks with a complete workspace, opt into a private disk cache.
+
+```sh
+srijika backend check . --architecture-only --target go --incremental --json
+```
+
+The first run checks every active package. Edit a file in `shared/money` and run the same command again. If `features/orders` imports money and `cmd/api` imports orders, all three packages are rechecked. An independent package keeps its previous results, including any existing errors. The exit status covers the complete report. JSON adds `incremental.checkedPackages`, `incremental.reusedPackages` and `incremental.persistence`. A dot denotes the root package.
+
+The checker still discovers and hashes all sources. It follows potential local imports, including missing targets, to handle new files, deletions, renames and overlapping modules. Package indexing, owner conflicts, graph limits and cycle checks stay global. Changes to the selected manifests, Go options or line policy invalidate the whole snapshot. Use the plain command in CI. A partial `--check-packages` run cannot establish which callers outside the selection are affected and cannot be combined with `--incremental`.
+
+The private `.srijika-graph-cache` directory under `XDG_CACHE_HOME` or the home directory holds one `go-<project hash>.json` file per project. It contains file digests, relative paths, package and symbol names, source positions, import paths, graph edges and diagnostics. It omits full source files. Use a trusted private cache directory outside the checkout and exclude it from shared CI caches. Remove that project's snapshot to reset it, or omit the flag to bypass it. Missing or corrupt entries cause a full check. A restricted cache directory, invalid imports or a snapshot over 8 MiB can prevent saving. `unavailable` means this run could not store an updated snapshot.
 
 ## Adopt one package at a time
 

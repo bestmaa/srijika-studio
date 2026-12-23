@@ -6,7 +6,7 @@ import type { readGoWorkspace } from './go-workspace.js';
 import type { BackendDiagnostic } from './model.js';
 
 type Workspace = Awaited<ReturnType<typeof readGoWorkspace>>;
-type Edge = BackendImport & { alias?: string };
+export type GoEdge = BackendImport & { alias?: string };
 
 export function goResolver(
   workspace: Workspace,
@@ -14,16 +14,29 @@ export function goResolver(
   diagnostics: BackendDiagnostic[],
   selection?: GoSelection,
 ) {
-  const dependencies: Edge[] = [];
-  const imports = new Map<string, Edge[]>();
+  const dependencies: GoEdge[] = [];
+  const imports = new Map<string, GoEdge[]>();
   let count = 0;
   let bindings = 0;
-  function resolve(path: string, tree: GoSyntax) {
+  function checkBudget() {
+    if (count > 65536) throw new Error('Go architecture check exceeds 65536 edges.');
+    if (bindings > 65536) throw new Error('Go architecture check exceeds 65536 imported names.');
+  }
+  function reuse(path: string, prior: GoResolutionFacts) {
+    count += prior.edges;
+    bindings += prior.bindings;
+    checkBudget();
+    imports.set(path, prior.imports);
+    for (const entry of prior.imports) dependencies.push(entry);
+    for (const issue of prior.diagnostics) diagnostics.push(issue);
+  }
+  function resolve(path: string, tree: GoSyntax, capture?: Map<string, GoResolutionFacts>) {
+    const before = { count, bindings, issues: diagnostics.length };
     const source = packages.get(directory(path));
     const declared = source?.names.has(tree.name) ? source.exports : new Set(tree.exports);
     const names = new Set<string>();
     const defaults = new Set<string>();
-    const edges: Edge[] = [];
+    const edges: GoEdge[] = [];
     imports.set(path, edges);
     for (const ref of tree.imports) {
       const { specifier, alias, location } = ref;
@@ -34,7 +47,7 @@ export function goResolver(
           target.kind === 'ambiguous' || target.kind === 'unresolved'
             ? Math.max(1, target.candidates.length)
             : 1;
-        if (count > 65536) throw new Error('Go architecture check exceeds 65536 edges.');
+        checkBudget();
         const entry = {
           location,
           specifier,
@@ -48,8 +61,8 @@ export function goResolver(
       }
       function bind(name: string) {
         if (name === '_' || name === '.') return;
-        if (++bindings > 65536)
-          throw new Error('Go architecture check exceeds 65536 imported names.');
+        bindings++;
+        checkBudget();
         if (names.has(name) || declared.has(name))
           report(
             'backend/ambiguous',
@@ -139,8 +152,21 @@ export function goResolver(
       if (message) report('backend/import', message);
       for (const candidate of candidates) edge({ kind: 'local', path: candidate });
     }
+    capture?.set(path, {
+      edges: count - before.count,
+      bindings: bindings - before.bindings,
+      imports: edges,
+      diagnostics: diagnostics.slice(before.issues),
+    });
   }
-  return { resolve, imports, dependencies };
+  return { resolve, reuse, imports, dependencies };
+}
+
+export interface GoResolutionFacts {
+  edges: number;
+  bindings: number;
+  imports: GoEdge[];
+  diagnostics: BackendDiagnostic[];
 }
 
 function valid(path: string) {
