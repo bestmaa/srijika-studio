@@ -1,3 +1,5 @@
+import { readBatches } from '../source-batches.js';
+import type { SrijikaSafeTextFile } from '../project-filesystem.js';
 import { propertyUse, recordProperties } from './context-ranking.js';
 import { typeScriptResolver } from './typescript-resolution.js';
 import { nativeReader } from './declaration-readers.js';
@@ -213,6 +215,22 @@ function samePath(path: string, route: string) {
   return a.length === b.length && b.every((s, i) => (s.startsWith(':') ? !!a[i] : a[i] === s));
 }
 
+export async function listScriptPaths(fs: SrijikaProjectFileSystem, apps: ServiceApp[]) {
+  return (
+    await fs.walkFiles(
+      apps.length ? [...apps.map((a) => a.root), 'tests', 'test', 'packages', 'e2e'] : [''],
+      {
+        maximumFiles: 8192,
+        batchValidation: true,
+        maximumEntries: 65536,
+        ignoredDirectoryNames: SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
+        allowIgnoredDirectorySymlinks: true,
+        acceptFile: (name) => script.test(name) && !name.endsWith('.d.ts'),
+      },
+    )
+  ).map(({ relativePath }) => relativePath);
+}
+
 export async function sourceImpact(
   fs: SrijikaProjectFileSystem,
   cache: ImpactCache,
@@ -221,23 +239,14 @@ export async function sourceImpact(
   part: ImpactPart,
   hashes: string[],
   standaloneReact = false,
+  snapshot?: ReadonlyMap<string, SrijikaSafeTextFile>,
+  listed?: string[],
 ) {
   const appOf = (file: string) => apps.find((a) => file.startsWith(a.root + '/'));
   const aliases = new Map<string, Alias[]>();
   for (const root of ['', ...apps.map((a) => a.root)])
     aliases.set(root, await readAliases(fs, root, hashes));
-  const paths = (
-    await fs.walkFiles(
-      apps.length ? [...apps.map((a) => a.root), 'tests', 'test', 'packages', 'e2e'] : [''],
-      {
-        maximumFiles: 8192,
-        maximumEntries: 65536,
-        ignoredDirectoryNames: SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
-        allowIgnoredDirectorySymlinks: true,
-        acceptFile: (name) => script.test(name) && !name.endsWith('.d.ts'),
-      },
-    )
-  ).map(({ relativePath }) => relativePath);
+  const paths = listed ?? (await listScriptPaths(fs, apps));
   const apiRoot = apps.find((a) => a.kind === 'api')?.root ?? '';
   for (const { file } of model.resources) {
     if (nativeReader(file)) paths.push(posix.join(apiRoot, file));
@@ -247,10 +256,15 @@ export async function sourceImpact(
   const files = new Map<string, Summary>();
   let budget = 32 * 1024 * 1024,
     links = 0;
-  for (const file of paths) {
+  const read = async (file: string) => {
+    const prefix = apiRoot ? apiRoot + '/' : '';
+    const known = file.startsWith(prefix) ? snapshot?.get(file.slice(prefix.length)) : undefined;
+    return { file, ...(known ?? (await fs.readText(file, 512 * 1024))) };
+  };
+  for await (const { file, source, size } of readBatches(paths, read)) {
     const app = appOf(file);
-    const { source, size } = await fs.readText(file, Math.min(512 * 1024, budget));
     budget -= size;
+    if (budget < 0) throw new Error('Source graph exceeds 32 MiB.');
     const hash = digest(source);
     hashes.push(file + ':' + hash);
     const backend = !standaloneReact && (app?.kind === 'api' || !apps.length);

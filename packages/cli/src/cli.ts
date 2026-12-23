@@ -95,6 +95,7 @@ import { runAffectedTests } from './affected-tests.js';
 import { runSummary } from './summary.js';
 import { runWorkflow } from './workflow.js';
 import { runFeatures } from './features.js';
+import { runUsage } from './usage.js';
 import { runContext } from './context.js';
 import { isModule, runModules } from './modules/index.js';
 import { addSrijikaStructure } from './add.js';
@@ -158,8 +159,9 @@ Usage:
   srijika summary refresh|check [--project <root>] [--watch] [--json]
   srijika features --list [--json]
   srijika features restaurant|<module> [module...] [--project <dir>] [--app api] [--ui <app>] [--dry-run | --plan-id <id>] [--json]
-  srijika context <selector> [--cache memory|disk|off|clear] [--stats] [--rank relevance|distance] [--compact] [--tokens <n>] [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
-  srijika context --graph [--cache memory|disk|off|clear] [--stats] [--format markdown|json] [--project <root>] [--check <file>]
+  srijika usage [show|record|clear] [--project <root>] [--format html|json|text] [--task <name>] [--json]
+  srijika context <selector> [--record] [--cache memory|disk|off|clear] [--stats] [--rank relevance|distance] [--compact] [--tokens <n>] [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
+  srijika context --graph [--record] [--cache memory|disk|off|clear] [--stats] [--format markdown|json] [--project <root>] [--check <file>]
   srijika add --list [--json]
   srijika add <auth|roles|audit|settings|file-upload|notifications|reporting|inventory> [--project <root>] [--app <name>] [--ui <name>] [--dry-run] [--plan-id <hash>] [--json]
   srijika add slot <Name> --in <feature-folder> [optional capability flags]
@@ -1615,6 +1617,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runSummary(parsed);
     case 'features':
       return runFeatures(parsed);
+    case 'usage':
+      return runUsage(parsed);
     case 'context':
       return runContext(parsed);
     case 'add':

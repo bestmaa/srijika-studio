@@ -9,6 +9,15 @@ Srijika Studio is a code-first toolkit for frontend and backend applications. It
 
 Use matching 0.13.0 builds of the CLI, VS Code extension and MCP server for all four backends. If you have a 0.11.0 or 0.12.0 TypeScript project, [test the upgrade on a copy](docs/BACKEND_UPGRADE.md) first.
 
+## Try the faster development workflow
+
+Use a build of this checkout for the new commands. Start with the
+[measured walkthrough](docs/INSPECTION.md) and
+[strict workspace examples](docs/STRICT-VERIFICATION.md). Review
+[feature selections](docs/FEATURE-SETS.md) and generate a
+[client, contract tests and optional form](docs/RESOURCE-WORKFLOW.md)
+before changing a database. The published 0.13.0 packages predate this workflow.
+
 ## Choose a backend
 
 TypeScript and Hono remain the default. The [0.13.0 walkthrough](docs/BACKEND_PATHS.md) covers Go and Rust starters, custom hosts and a static admin. For Python 3.11+, [check an existing package, run a worker or switch HTTP hosts](docs/BACKEND_PYTHON_PATHS.md). FastAPI is optional.

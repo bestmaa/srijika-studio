@@ -1,3 +1,4 @@
+import type { SrijikaSafeTextFile } from '../project-filesystem.js';
 import { projectAnalysis } from './analysis-index.js';
 import { moduleImpact } from './impact-modules.js';
 import { bindingImpact } from './impact-bindings.js';
@@ -5,7 +6,7 @@ import { pythonImpact } from './impact-python.js';
 import { nativeImpact } from './impact-native.js';
 import { jsonLocations } from './impact-locations.js';
 import { openImpactCache, type ImpactCacheOptions } from './impact-cache.js';
-import { sourceImpact } from './context-source.js';
+import { listScriptPaths, sourceImpact } from './context-source.js';
 import { readGateways, gatewayFile, externalDependencies } from './gateway-contract.js';
 import { join } from 'node:path';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
@@ -179,12 +180,11 @@ export async function loadBackendImpact(
   const language = target ?? ws?.choice?.target ?? 'typescript';
   const mode = options.proposed ? 'off' : (options.cache ?? 'memory');
   const analysisIndex = projectAnalysis(fs.root, mode);
-  const { result: compiled, analysis } = await inspectBackendProject(
-    root,
-    language,
-    options.proposed,
-    analysisIndex,
-  );
+  const snapshot = options.proposed ? undefined : new Map<string, SrijikaSafeTextFile>();
+  const [{ result: compiled, analysis }, listed] = await Promise.all([
+    inspectBackendProject(root, language, options.proposed, analysisIndex, snapshot),
+    listScriptPaths(fs, ws?.workspace.apps ?? []),
+  ]);
   if (!compiled.model)
     throw new Error(
       compiled.diagnostics.map((d) => d.file + ':' + d.line + ' ' + d.message).join('\n'),
@@ -202,7 +202,17 @@ export async function loadBackendImpact(
     options.proposed ? { cache: 'off' } : options,
     started,
   );
-  await sourceImpact(fs, cache, model, ws?.workspace.apps ?? [], part, hashes);
+  await sourceImpact(
+    fs,
+    cache,
+    model,
+    ws?.workspace.apps ?? [],
+    part,
+    hashes,
+    false,
+    snapshot,
+    listed,
+  );
   for (const app of ws?.workspace.apps ?? [])
     if (app.kind !== 'api') frontendImpact(app, model, part);
   if (language === 'rust' || language === 'go')

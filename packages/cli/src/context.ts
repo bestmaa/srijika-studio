@@ -2,6 +2,7 @@ import {
   SrijikaProjectFileSystem,
   loadProjectImpact,
   type ImpactCacheOptions,
+  type ImpactCacheStats,
   focusView,
   contextText,
   impactMarkdown,
@@ -12,8 +13,13 @@ import {
   stringOption,
   type ParsedArguments,
 } from './arguments.js';
+import { captureContextUsage } from './usage.js';
 
 export async function runContext(parsed: ParsedArguments) {
+  const start = performance.now();
+  const record = booleanOption(parsed, 'record');
+  const showStats = booleanOption(parsed, 'stats');
+  let observed: ImpactCacheStats | undefined;
   const get = (name: string) => stringOption(parsed, name);
   const root = get('project') ?? process.cwd();
   const graphMode = booleanOption(parsed, 'graph');
@@ -23,15 +29,16 @@ export async function runContext(parsed: ParsedArguments) {
     ? 'json'
     : (get('format') ?? (graphMode || compact || budgeted ? 'json' : 'text'));
   if (booleanOption(parsed, 'json') && get('format')) throw new Error('Choose --format or --json.');
-  const common = ['project', 'graph', 'format', 'json', 'cache', 'stats'];
+  const common = ['project', 'graph', 'format', 'json', 'cache', 'stats', 'record'];
   const cache = get('cache') ?? 'memory';
   if (!['memory', 'disk', 'off', 'clear'].includes(cache))
     throw new Error('Use --cache memory, disk, off or clear.');
   const options: ImpactCacheOptions = {
     cache: cache as NonNullable<ImpactCacheOptions['cache']>,
-    ...(booleanOption(parsed, 'stats') && {
-      onStats: (stats) => console.error(JSON.stringify(stats)),
-    }),
+    onStats: (stats) => {
+      observed = stats;
+      if (showStats) console.error(JSON.stringify(stats));
+    },
   };
   if (graphMode) {
     assertKnownOptions(parsed, [...common, 'check']);
@@ -45,7 +52,11 @@ export async function runContext(parsed: ParsedArguments) {
       const current = (await fs.readText(check, 32 * 1024 * 1024)).source.replaceAll('\r\n', '\n');
       if (current !== output + '\n')
         throw new Error('Outdated graph. Regenerate ' + check + ' with the same format.');
-    } else console.log(output);
+    } else {
+      if (record)
+        await captureContextUsage(workspace, output, performance.now() - start, observed, 'graph');
+      console.log(output);
+    }
     return 0;
   }
   assertKnownOptions(parsed, [
@@ -67,20 +78,19 @@ export async function runContext(parsed: ParsedArguments) {
   if (rank !== 'relevance' && rank !== 'distance')
     throw new Error('Use --rank relevance or distance.');
   const revision = get('revision');
-  const page = focusView(
-    (await loadProjectImpact(root, undefined, options)).graph,
-    parsed.positionals[0]!,
-    {
-      compact,
-      rank,
-      ...(revision !== undefined ? { revision } : {}),
-      ...Object.fromEntries(
-        ['tokens', 'bytes', 'offset', 'depth', 'limit'].flatMap((k) =>
-          get(k) !== undefined ? [[k, Number(get(k))]] : [],
-        ),
+  const { graph, root: workspace } = await loadProjectImpact(root, undefined, options);
+  const page = focusView(graph, parsed.positionals[0]!, {
+    compact,
+    rank,
+    ...(revision !== undefined ? { revision } : {}),
+    ...Object.fromEntries(
+      ['tokens', 'bytes', 'offset', 'depth', 'limit'].flatMap((k) =>
+        get(k) !== undefined ? [[k, Number(get(k))]] : [],
       ),
-    },
-  );
-  console.log(format === 'json' || 'compact' in page ? JSON.stringify(page) : contextText(page));
+    ),
+  });
+  const output = format === 'json' || 'compact' in page ? JSON.stringify(page) : contextText(page);
+  if (record) await captureContextUsage(workspace, output, performance.now() - start, observed);
+  console.log(output);
   return 0;
 }
