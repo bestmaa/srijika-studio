@@ -1,5 +1,5 @@
 import { readBackendRules } from './rules.js';
-import type { SrijikaProjectFileSystem } from '../project-filesystem.js';
+import { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import type { BackendAnalyzer, BackendSource } from './analyzer.js';
 import { checkGoCycles } from './go-cycles.js';
 import { goOptions } from './go-options.js';
@@ -17,10 +17,25 @@ export async function inspectGoArchitecture(fs: SrijikaProjectFileSystem) {
   return (await analyzeGoProject(fs)).report;
 }
 
-export async function analyzeGoProject(fs: SrijikaProjectFileSystem, observe?: GoManifestObserver) {
+// Scoping is a separate entry point. Impact, generation, the editor and
+// ordinary workspace checks always inspect the full configured build.
+export async function inspectGoPackages(root: string) {
+  const fs = await SrijikaProjectFileSystem.open(root);
+  const options = await goOptions(fs);
+  if (!options.selection)
+    throw new Error('Set checkPackages in srijika.go.json before using --check-packages.');
+  const { report } = await analyzeGoProject(fs, undefined, options);
+  return { ...report, checkPackages: options.selection.patterns };
+}
+
+export async function analyzeGoProject(
+  fs: SrijikaProjectFileSystem,
+  observe?: GoManifestObserver,
+  selected?: Awaited<ReturnType<typeof goOptions>>,
+) {
   const [workspace, options] = await Promise.all([
-    readGoWorkspace(fs, observe),
-    goOptions(fs, observe),
+    readGoWorkspace(fs, observe, selected?.selection),
+    selected ?? goOptions(fs, observe),
   ]);
   const syntax = new Map<string, GoSyntax>();
   const active: BackendSource[] = [];
@@ -30,13 +45,19 @@ export async function analyzeGoProject(fs: SrijikaProjectFileSystem, observe?: G
     syntax.set(source.path, parsed);
     active.push(source);
   }
+  selected?.selection?.assertActive(syntax.keys());
   const diagnostics = [...workspace.diagnostics];
   if (!active.length && !diagnostics.length)
     throw new Error(
       'No active Go sources. Check the module directory, build tags and test selection.',
     );
   const packages = indexPackages(syntax, diagnostics, workspace.root);
-  const { resolve, dependencies, imports } = goResolver(workspace, packages, diagnostics);
+  const { resolve, dependencies, imports } = goResolver(
+    workspace,
+    packages,
+    diagnostics,
+    selected?.selection,
+  );
   for (const [path, tree] of syntax) resolve(path, tree);
   const analyzer: BackendAnalyzer<GoSyntax> = {
     language: 'go',

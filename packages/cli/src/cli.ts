@@ -35,6 +35,7 @@ import {
   bindingReport,
   inspectBackend,
   inspectBackendArchitecture,
+  inspectGoPackages,
   inspectBackendIR,
   serializeBackendIR,
   backendIRSchema,
@@ -138,6 +139,7 @@ Usage:
   srijika backend init [directory] [--database pglite|postgres|sqlite]
   srijika backend promote [directory] [--target typescript|rust|go|python] [--dry-run | --review <reviewId>]
   srijika backend check [directory] [--architecture-only] [--target typescript|rust|go|python] [--json]
+  srijika backend check [directory] --architecture-only --target go --check-packages [--json]
   srijika backend generate [directory] [--generator typescript|rust|rust-postgres|go|go-postgres|python] [--target typescript|rust|go|python] [--dry-run | --apply <planId>] [--json]
   srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]
   srijika backend ir [directory] [--target typescript|rust|go|python] [--locations]
@@ -1574,13 +1576,19 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
         console.log(JSON.stringify(output, null, 2));
         return 0;
       }
-      assertKnownOptions(parsed, ['architecture-only', 'json', 'target']);
+      assertKnownOptions(parsed, ['architecture-only', 'check-packages', 'json', 'target']);
       const [operation, root = process.cwd()] = parsed.positionals;
       if (operation !== 'check' || parsed.positionals.length > 2) {
         throw new Error(
           'Expected backend check [directory] [--architecture-only] [--target typescript|rust|go|python] [--json].',
         );
       }
+      const scoped = booleanOption(parsed, 'check-packages');
+      if (
+        scoped &&
+        (!booleanOption(parsed, 'architecture-only') || stringOption(parsed, 'target') !== 'go')
+      )
+        throw new Error('Use --check-packages with --architecture-only --target go.');
       if (booleanOption(parsed, 'architecture-only')) {
         const target = stringOption(parsed, 'target');
         if (
@@ -1591,9 +1599,12 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
           target !== 'python'
         )
           throw new Error('Choose typescript, rust, go or python for --architecture-only.');
-        const report = await inspectBackendArchitecture(root, target);
+        const partial = scoped ? await inspectGoPackages(root) : undefined;
+        const report = partial ?? (await inspectBackendArchitecture(root, target));
         if (booleanOption(parsed, 'json')) console.log(JSON.stringify(report, null, 2));
         else {
+          if (partial)
+            console.log('Partial Go check · Packages: ' + partial.checkPackages.join(', '));
           console.log(
             `Architecture only · Files checked: ${report.files.length} · Dependencies: ${report.dependencies.length}`,
           );

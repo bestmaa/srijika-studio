@@ -1,5 +1,6 @@
 import type { BackendImport, ImportTarget } from './analyzer.js';
 import { directory, visibility, type GoPackage } from './go-packages.js';
+import type { GoSelection } from './go-selection.js';
 import type { GoSyntax } from './go-syntax.js';
 import type { readGoWorkspace } from './go-workspace.js';
 import type { BackendDiagnostic } from './model.js';
@@ -11,6 +12,7 @@ export function goResolver(
   workspace: Workspace,
   packages: Map<string, GoPackage>,
   diagnostics: BackendDiagnostic[],
+  selection?: GoSelection,
 ) {
   const dependencies: Edge[] = [];
   const imports = new Map<string, Edge[]>();
@@ -97,7 +99,8 @@ export function goResolver(
           'backend/ambiguous',
           'Multiple Go packages can satisfy ' +
             specifier +
-            '. Check module replacements and build tags.',
+            '. Check module replacements and build tags.' +
+            (selection ? ' Include all candidates in checkPackages or run a full check.' : ''),
         );
         edge({ kind: 'ambiguous', candidates });
         continue;
@@ -106,7 +109,12 @@ export function goResolver(
       if (!pkg) {
         report(
           'backend/unresolved',
-          'No active non-test Go source for ' + specifier + '. Check package paths and build tags.',
+          'No active non-test Go source for ' +
+            specifier +
+            '. Check package paths and build tags.' +
+            (selection
+              ? ' Include the local dependency in checkPackages or run a full check.'
+              : ''),
         );
         edge({ kind: 'unresolved', candidates: [] });
         continue;

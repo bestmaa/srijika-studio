@@ -6,6 +6,38 @@ A root `go.work` or `go.mod` selects Go automatically when the root has neither 
 
 To generate typed operations from a resource declaration, see [Generate a Go service](BACKEND_GO_SERVICE.md).
 
+## Adopt one package at a time
+
+Use a CLI build whose help lists `--check-packages`. Version 0.14.0 only has the full check. In an existing Go service, start with one handler and its local dependencies. Keep the router, production database and current Go module paths. No resource declarations or generated files are needed for this check.
+
+Add `checkPackages` to `srijika.go.json` beside the root `go.mod` or `go.work`. Keep any platform and build tag options you already use.
+
+```json
+{
+  "version": 1,
+  "checkPackages": ["cmd/api", "features/orders/...", "shared/money"]
+}
+```
+
+- `cmd/api` selects the files in that directory. Use `.` for files directly at the checked root.
+- `features/orders/...` includes that directory and its descendants. It skips unrelated trees such as `features/orders-archive`.
+- Paths are relative to the checked directory, including the member prefix in a workspace. Use forward slashes and up to 128 distinct entries. Each entry must match active Go sources. Individual files, globs, ignored directories and parent traversal are unsupported.
+
+```sh
+srijika backend check . --architecture-only --target go --check-packages --json
+```
+
+The report lists the requested `checkPackages` and every checked file. Text output labels a partial check. Normal build selection, ownership, import, cycle, syntax and [line policy](BACKEND_ARCHITECTURE_ONLY.md#adjust-the-backend-line-limit) checks apply within the selected packages. Workspace manifests still participate in module resolution. If a local import remains unresolved, add its package directory and repeat. Run the full check to resolve overlapping module candidates. The checker cannot see incoming imports from omitted packages.
+
+Expand the list as you migrate. Keep the full check and your regular Go tests in CI to cover callers outside the selection. Without `--check-packages`, the CLI always checks the full configured build. Editor diagnostics, impact analysis and generation also retain full scope.
+
+```sh
+srijika backend check . --architecture-only --target go
+go test ./...
+```
+
+Run `go test ./...` inside each participating module when using a multi-module workspace.
+
 ## Split a handler into small files
 
 Start in the repository root with the [development tools](DEVELOPMENT.md) and Go installed. The example uses Go 1.22 routing patterns and was tested on Go 1.26.8. Use one shell for the examples. They create a disposable project and keep Go dependency downloads off.
@@ -122,7 +154,7 @@ The JSON report lists each file's `package`, `owner` and `meaningfulLines`. The 
 
 ## Keep ownership clear
 
-- Limit each handwritten file to **28 meaningful lines**. Blank lines and comment-only lines are free. Braces count. For example, a package declaration, a blank line and 27 one-line constants meet the limit. One more declaration triggers `backend/line-limit` on line 30.
+- The [default limit per handwritten file](BACKEND_ARCHITECTURE_ONLY.md#adjust-the-backend-line-limit) is **28 meaningful lines**. Blank lines and comment-only lines are free. Braces count. For example, a package declaration, a blank line and 27 one-line constants meet the limit. One more declaration triggers `backend/line-limit` on line 30.
 - A feature's package at `features/<name>` or `src/features/<name>` is its entry for the application. Keep operations under `operations/<name>`. The parent feature may call its operation package. An unrelated feature or sibling operation cannot import that operation or its private helpers.
 - A package at `shared/<name>` or `src/shared/<name>` exposes reusable functions across features. Keep nested packages private. Packages under `features` and `shared` must also respect Go's `internal` rule. For example, only code inside the `features/orders` tree can import `features/orders/internal/pricing`. The [ownership rules](BACKEND_ANALYZERS.md#keep-code-with-its-owner) may restrict that access further.
 - An import alias changes the local spelling. Dot (`.`) and blank (`_`) imports also count as dependencies. Prefer distinct aliases when two local packages export the same name through dot imports.
