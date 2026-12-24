@@ -1,4 +1,5 @@
 import { showInstallMark } from '../../terminal-mark.js';
+import { backendCheckSummary } from './backend-summary.js';
 import { constants, existsSync, realpathSync, watch } from 'node:fs';
 import { lstat, open } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
@@ -141,7 +142,8 @@ Usage:
   srijika backend serve [directory] [--port 3000]
   srijika backend init [directory] [--database pglite|postgres|sqlite]
   srijika backend promote [directory] [--target typescript|rust|go|python] [--dry-run | --review <reviewId>]
-  srijika backend check [directory] [--architecture-only] [--target typescript|rust|go|python] [--json]
+  srijika backend check [directory] [--json [--summary]]
+  srijika backend check [directory] --architecture-only [--target typescript|rust|go|python] [--json]
   srijika backend check [directory] --architecture-only --target go [--check-packages | --incremental] [--json]
   srijika backend generate [directory] [--generator typescript|rust|rust-postgres|go|go-postgres|python] [--target typescript|rust|go|python] [--dry-run | --apply <planId>] [--json]
   srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]
@@ -1601,15 +1603,19 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
         'architecture-only',
         'check-packages',
         'incremental',
+        'summary',
         'json',
         'target',
       ]);
       const [operation, root = process.cwd()] = parsed.positionals;
       if (operation !== 'check' || parsed.positionals.length > 2) {
         throw new Error(
-          'Expected backend check [directory] [--architecture-only] [--target typescript|rust|go|python] [--json].',
+          'Expected backend check [directory] [--json [--summary]] or backend check [directory] --architecture-only [--target typescript|rust|go|python] [--json].',
         );
       }
+      const summary = booleanOption(parsed, 'summary');
+      if (summary && (!booleanOption(parsed, 'json') || booleanOption(parsed, 'architecture-only')))
+        throw new Error('Use --summary with --json and without --architecture-only.');
       const scoped = booleanOption(parsed, 'check-packages');
       const incremental = booleanOption(parsed, 'incremental');
       if (scoped && incremental)
@@ -1659,6 +1665,11 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
         return report.diagnostics.length ? 1 : 0;
       }
       if (parsed.options.has('target')) throw new Error('Use --target with --architecture-only.');
+      if (summary) {
+        const report = backendCheckSummary(await inspectBackend(root).catch(() => null));
+        console.log(JSON.stringify(report));
+        return report.status === 'passed' ? 0 : 1;
+      }
       const result = await inspectBackend(root);
       if (booleanOption(parsed, 'json')) console.log(JSON.stringify(result, null, 2));
       else if (result.model) console.log('Backend resources: ' + result.model.resources.length);
