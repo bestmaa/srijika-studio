@@ -6,6 +6,12 @@ Use Srijika Studio in VS Code to check UI components, trace backend changes
 and browse the structure of your project. Select the Srijika icon in the
 Activity Bar to open **Structure** and **Migration**.
 
+Pair Srijika Language Support with the matching CLI and MCP server. In a
+version 3 workspace, run `srijika workspace view .` in the integrated terminal.
+Open the printed local URL to trace a field to its tests or check **Activity**.
+See the [upgrade guide](https://srijika.com/docs/workspace-upgrade/) for
+installation, existing manifests and rollback.
+
 VS Code's built-in TypeScript service handles TypeScript, React JSX, HTML
 attributes, navigation and IntelliSense. Srijika adds Studio's stricter
 authoring checks.
@@ -83,7 +89,7 @@ or offering managed operation edits.
 
 ### Check an existing backend
 
-In 0.16.0, **Srijika: Focus Change Context** opens inferred field uses at their reported lines and indicates when uncertain dependencies require the full test suite. Expand the warning summary to see the first five reasons. See [change planning and MCP profiles](https://srijika.com/docs/context/#plan-one-change).
+**Srijika: Focus Change Context** opens inferred field uses at their reported lines and indicates when uncertain dependencies require the full test suite. Expand the warning summary to see the first five reasons. See [change planning and MCP profiles](https://srijika.com/docs/context/#plan-one-change).
 
 The editor reads the [backend line limit](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ARCHITECTURE_ONLY.md#adjust-the-backend-line-limit)
 from `srijika.rules.json` beside the backend manifest. For example, save

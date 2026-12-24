@@ -1,0 +1,67 @@
+---
+title: Upgrade and explore a workspace
+description: Upgrade an existing project, connect separate apps, trace a change and inspect local task progress.
+---
+
+Use this guide to update from 0.16.0 to 0.20.0. The [workspace roadmap](https://github.com/bestmaa/srijika-studio/issues/386) records the original 49 changes. You can keep your existing app directories, framework and database. Start with discovery, then choose the features that fit the project.
+
+## Update your tools
+
+Save a clean revision of your project, including the lockfile and your current workspace and MCP configuration. Keep local credentials out of version control. Record the versions you use today. In a terminal with Node.js 22.23.4 or newer, try the CLI before changing a dependency.
+
+```sh
+npx --yes @srijika/cli@0.20.0 --version
+npx --yes @srijika/cli@0.20.0 workspace discover . --json
+```
+
+- **Existing project.** In the package that owns the CLI, use your package manager to pin `@srijika/cli@0.20.0`. For npm, run `npm install --save-exact @srijika/cli@0.20.0`. Keep a runtime dependency if your service imports it. Run local commands below with `npx srijika` if the binary is not on your path.
+- **New project.** From an empty parent directory, run `npm create srijika@0.20.0 my-app`. For a separate mobile project use the [Native setup](/docs/react-native/).
+- **Editor.** Install or update [Srijika Language Support](https://marketplace.visualstudio.com/items?itemName=srijika.srijika-language-support) to 0.20.0. Reload the editor. Check the version in the Extensions view. The workspace explorer runs from the CLI in a local browser.
+- **Project connection.** Follow the [connection guide](/docs/studio-bridge/#update-a-project-connection). Change the package argument to `@srijika/mcp-server@0.20.0`, keep your existing project path and access choices, then reconnect. [List available operations](/reference/project-queries/) before requesting a tool.
+
+Updating these packages does not migrate a database. If you also plan to change storage, follow the separate [database setup guide](/docs/backend-setup/) and test a backup first.
+
+## Register independent apps
+
+For one project, use its own root. An existing version 1 frontend or version 2 service keeps its manifest. To inspect several independent roots, start at a **parent directory without a manifest** or at an existing version 3 registry.
+
+```sh
+srijika workspace discover . --json
+srijika workspace sync . --json
+```
+
+Check that the preview includes the API and each expected app. Resolve conflicts before continuing. To save a registry, follow the [review and apply steps](/reference/workspace-sync/) with the exact returned revision. Run the preview again and check for an empty `changedFiles` list. See [mixed workspaces](/reference/mixed_workspaces/) for manual registration and nested services.
+
+## Trace an edit
+
+Run these commands at a version 3 registry. Choose a qualified ID from the graph when multiple apps have a field with the same name.
+
+```sh
+srijika workspace graph . --json
+srijika workspace view .
+```
+
+Open the private loopback URL printed in the terminal. Search for a field, select its owner and follow its callers to a test. Press Ctrl+C when finished. The [workspace explorer](/reference/workspace-view/) includes a reproducible example with two APIs. Use [symbol lookups](/reference/workspace-symbols/) for declarations and [compatibility checks](/reference/workspace-compare/) when reviewing a change.
+
+In a service with an orders resource and a note field, try `srijika task orders/field/note --profile auto --tokens 600` at the service root. The [task guide](/reference/tasks/) explains how to page results, save decisions and review their history. [Context receipts](/reference/context/) can reduce repeated output. Apply the [disclosure policy](/reference/disclosure/) before sharing results. [Recorded measurements](/reference/release_task_cost/) distinguish response bytes from actual provider usage.
+
+## Check the change and track progress
+
+1. Preview [affected builds](/reference/workspace-build/) with a real changed path. Check the selection reasons. [Cached outputs](/reference/build-cache/) need matching inputs. Unknown dependencies can expand the selection. Use [affected tests](/reference/affected-tests/) and [failure reports](/reference/check-reports/) to investigate. Keep complete checks before shipping.
+2. Review [permissions](/reference/work_permissions/), create [project goals](/reference/project-goals/) and declare [edit scopes](/reference/edit-claims/). Resolve overlapping claims before starting work in [separate checkouts](/reference/goal-worktrees/). [Schedule independent tasks](/reference/task-scheduler/), [pass on reviewed results](/reference/project-handoffs/) and [verify the integrated changes](/reference/integration-checks/).
+3. Open **Activity** in the explorer or run `srijika goals dashboard --project . --storage --json`. The [dashboard](/reference/task_dashboard_data/) distinguishes [verified progress](/reference/goal-progress/) from stale or blocked work. Missing usage stays unknown. [Work budgets](/reference/work-budget/) and [routing hints](/reference/task-routing/) are optional.
+4. Use `srijika artifacts preview --project .` to inspect [managed storage](/reference/artifacts/). Review the paths and exclusions before approving any cleanup.
+
+## Optional integrations
+
+| Use case              | Guides                                                                                                                                                                                                                                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Existing service      | [API discovery](/reference/workspace-discovery/), [compiler reports](/reference/backend_compiler/) and [graph queries](/reference/workspace-graph/)                                                                                                                                                          |
+| Delivery              | [Review imported issues](/reference/github_issues/) and [link changes to verification](/reference/delivery/)                                                                                                                                                                                                 |
+| Rust and browser code | [Cargo targets](/reference/cargo-targets/), [web bindings](/reference/web-bindings/), [compatibility](/reference/wasm_compatibility/), [build selection](/reference/cargo-builds/) and [measurements](/reference/wasm-benchmark/)                                                                            |
+| Interactive scenes    | [Asset ownership](/reference/scene-profile/), [material checks](/reference/material-validation/), [replay](/reference/simulation_replay/) and [frame measurements](/reference/frame-metrics/)                                                                                                                |
+| Custom tools          | [Extension SDK](/reference/extension-sdk/), [runtime permissions](/reference/extension-runtime/), [language analysis](/reference/language_analyzers/), [providers](/reference/project-providers/), [inspection views](/reference/inspection-views/) and [private registries](/reference/extension-registry/) |
+
+## Roll back
+
+Stop local sessions. Restore the saved manifests, lockfile and connection settings, reinstall from the lockfile and select the previous extension version in VS Code. If you created a parent registry, review its diff before removing it. Keep the child service manifests. Run discovery against the previous configuration and check one known route and its tests. A package rollback does not undo database changes.

@@ -4,6 +4,8 @@ Use the [connection profiles and task guide](https://srijika.com/reference/tasks
 
 # Srijika MCP Server
 
+For a coordinated upgrade, keep the existing project root and permissions. Pin the server to the same release as the CLI, restart your connection and check [available operations](https://srijika.com/reference/project-queries/). The [workspace guide](https://srijika.com/docs/workspace-upgrade/) covers project registration and local activity.
+
 This stdio MCP server lets MCP clients understand, validate, plan,
 and safely scaffold a CLI-first Srijika TSX project without Desktop Studio. It
 also coordinates immutable-source React and Next.js App Router migration into a

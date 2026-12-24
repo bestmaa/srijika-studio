@@ -2,6 +2,12 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## 0.20.0
+
+- Align the extension with the 0.20.0 CLI and project connection. Existing project layouts and editor settings are preserved.
+- Use the shared change planner to recognize supported loopback requests when identifying tests. Unresolved calls still require a full check.
+- Follow the [workspace upgrade guide](https://srijika.com/docs/workspace-upgrade/) to explore dependencies and local task activity from the integrated terminal.
+
 ## 0.16.0
 
 - Open an inferred field match at its reported usage line in Focus Change Context.

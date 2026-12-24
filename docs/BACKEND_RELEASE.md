@@ -1,6 +1,6 @@
 # Release a backend across four targets
 
-Srijika 0.16.0 keeps TypeScript and Hono as the default and supports Go, Rust and Python. [Strict workspace checks](STRICT-WORKSPACES.md) combine ownership checks with the selected compiler or type checker. [Review the resource workflow](RESOURCE-WORKFLOW.md) before writing generated files.
+Srijika 0.20.0 keeps TypeScript and Hono as the default and supports Go, Rust and Python. [Strict workspace checks](STRICT-WORKSPACES.md) combine ownership checks with the selected compiler or type checker. [Review the resource workflow](RESOURCE-WORKFLOW.md) before writing generated files.
 
 For Python, use a direct worker, a standalone WSGI host, ASGI or an optional FastAPI mount. A custom adapter can connect another library to the same dispatcher. Existing TypeScript projects can keep their source, client and database. Rehearse the [upgrade from 0.11.0 or 0.12.0](BACKEND_UPGRADE.md) before changing the server or the schema.
 
@@ -82,7 +82,7 @@ pnpm release:guides
 pnpm release:consumer published
 ```
 
-The guide check compares the homepage release link and 34 live articles with the local build. The consumer requires the exact version under each npm latest tag, verifies the downloaded bytes, installs them into a new directory and repeats the service exercises. A stale mirror or a partial deployment fails the check. Recheck propagation before deciding whether to publish a fix.
+The guide check compares the homepage release link and the [selected guide articles](../tests/e2e/release-guides.ts) with the local build. It checks headings, text and links, including the workspace upgrade guide and the references it uses. The consumer requires the exact version under each npm latest tag, verifies the downloaded bytes, installs them into a new directory and repeats the service exercises. A stale mirror or a partial deployment fails the check. Recheck propagation before deciding whether to publish a fix.
 
 ## Roll back safely
 
