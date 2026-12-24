@@ -2,7 +2,8 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { parseArgs } from 'node:util';
 import * as z from 'zod/v4';
 
-const groups = ['backend', 'code', 'migration', 'studio'] as const;
+const defaults = ['backend', 'code', 'migration', 'studio'] as const;
+const groups = [...defaults, 'queries'] as const;
 const profiles = ['full', 'context', 'discover', ...groups] as const;
 type Group = (typeof groups)[number];
 export interface ProfileOptions {
@@ -15,7 +16,7 @@ function selection(profile: unknown, allowed: unknown) {
   if (!choice.success) throw new Error('Choose --profile ' + profiles.join(', ') + '.');
   if (choice.data !== 'discover') {
     if (allowed !== undefined) throw new Error('--groups requires --profile discover.');
-    return { profile: choice.data, groups: [] };
+    return { profile: choice.data, groups: [] as Group[] };
   }
 
   const list = z.array(z.enum(groups)).min(1).max(groups.length).safeParse(allowed);
@@ -28,7 +29,14 @@ export function serverArguments(args: string[]) {
   const argument = { type: 'string', multiple: true } as const;
   const { values } = parseArgs({
     args,
-    options: { project: argument, profile: argument, groups: argument, stdio: { type: 'boolean' } },
+    options: {
+      'query-decisions': { type: 'boolean' },
+      'query-usage': { type: 'boolean' },
+      project: argument,
+      profile: argument,
+      groups: argument,
+      stdio: { type: 'boolean' },
+    },
   });
   for (const key of ['project', 'profile', 'groups'] as const) {
     const valuesForKey = values[key];
@@ -37,7 +45,15 @@ export function serverArguments(args: string[]) {
   }
   const projectRoot = values.project?.[0] ?? process.env['SRIJIKA_PROJECT_ROOT'];
   const { profile, groups } = selection(values.profile?.[0], values.groups?.[0]?.split(','));
+  if (
+    (values['query-decisions'] || values['query-usage']) &&
+    profile !== 'queries' &&
+    !groups.includes('queries')
+  )
+    throw new Error('Enable the queries profile or discovery group before permitting local state.');
   return {
+    ...(values['query-decisions'] && { queryDecisions: true }),
+    ...(values['query-usage'] && { queryUsage: true }),
     ...(projectRoot ? { projectRoot } : {}),
     profile,
     ...(profile === 'discover' ? { groups } : {}),
@@ -51,7 +67,7 @@ export function registerProfile(
 ) {
   const choice = selection(options.profile, options.groups);
   if (choice.profile === 'full') {
-    for (const group of groups) register[group]();
+    for (const group of defaults) register[group]();
     return;
   }
   if (choice.profile === 'context') return;

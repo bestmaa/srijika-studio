@@ -36,13 +36,20 @@ An unrecognized root has no project tools.
 
 | Profile          | Additional tools                                                                    |
 | ---------------- | ----------------------------------------------------------------------------------- |
-| `full` (default) | All existing groups, with the same project checks as before                         |
+| `full` (default) | The four original groups and the same project checks as before                      |
 | `context`        | None. No loader, file edits, migration commands or desktop controls                 |
 | `backend`        | Inspect a backend and plan or apply reviewed edits, subject to backend availability |
 | `code`           | Inspect and check a code project, scaffold reviewed structures and run owner tests  |
 | `migration`      | Migrate an existing React project, including verification and target writes         |
 | `studio`         | Desktop bridge operations, including document edits and history                     |
+| `queries`        | Read-only capability list and batches with separate opt-ins for local state         |
 | `discover`       | A session loader restricted to explicitly permitted groups                          |
+
+For [independent project queries](../../docs/PROJECT-QUERIES.md), use
+`--profile queries` or `--profile discover --groups queries`.
+After loading the group, call `srijika_capabilities` and pass up to six
+supported requests to `srijika_query`. Local decision notes and usage totals
+require explicit server startup flags.
 
 For a code-first React project, call `srijika_project_checks` with
 `{"profile":"code"}` before loading any groups. Resolve ownership and

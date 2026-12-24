@@ -1,4 +1,5 @@
 import { showInstallMark } from '../../terminal-mark.js';
+import { reportFlags, reportOptions, reactCheckReport } from './check-report.js';
 import { backendCheckSummary } from './backend-summary.js';
 import { constants, existsSync, realpathSync, watch } from 'node:fs';
 import { lstat, open } from 'node:fs/promises';
@@ -9,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 import {
   diagnosticExport,
+  backendCheckReport,
   discloseGraph,
   discloseDiagnostic,
   disclosurePolicy,
@@ -106,9 +108,12 @@ import { runSummary } from './summary.js';
 import { runWorkflow } from './workflow.js';
 import { runFeatures } from './features.js';
 import { runWorkspaceSymbols } from './workspace-symbols.js';
+import { runArtifacts } from './artifacts.js';
+import { runQuery } from './query.js';
 import { runUsage } from './usage.js';
 import { runWorkspaceSync } from './workspace-sync.js';
 import { runWorkspaceGraph } from './workspace-graph.js';
+import { runWorkspaceBuildCommand } from './workspace-build.js';
 import { runWorkspaceCompare } from './workspace-compare.js';
 import { runWorkspaceDiscover } from './workspace-discovery.js';
 import { runTask, runMemory } from './task.js';
@@ -153,7 +158,7 @@ Usage:
   srijika backend init [directory] [--database pglite|postgres|sqlite]
   srijika backend promote [directory] [--target typescript|rust|go|python] [--dry-run | --review <reviewId>]
   srijika disclosure preview [directory] [--json]
-  srijika backend check [directory] [--json [--summary]]
+  srijika backend check [directory] [--json [--summary] | --report]
   srijika backend check [directory] --architecture-only [--target typescript|rust|go|python] [--json]
   srijika backend check [directory] --architecture-only --target go [--check-packages | --incremental] [--json]
   srijika backend generate [directory] [--generator typescript|rust|rust-postgres|go|go-postgres|python] [--target typescript|rust|go|python] [--dry-run | --apply <planId>] [--json]
@@ -173,11 +178,16 @@ Usage:
                  [--mcp-profile discover|context|full] [--react-query] [--no-install] [--no-vscode] [--no-extension] [--no-studio]
   srijika init [directory] [--name package-name] [--display-name "App Name"] [--react-query] [--mcp-profile discover|context|full] [--install]
   srijika add feature <Name> [--hook] [--store] [--logic] [--api] [--types]
-  srijika affected-tests <selectors...> [--project <root>] [--runner node] [--json]
-  srijika affected-tests --all [--project <root>] [--runner node] [--json]
+  srijika affected-tests <selectors...> [--project <root>] [--runner node [--report [--investigate]]] [--json]
+  srijika affected-tests --all [--project <root>] [--runner node [--report [--investigate]]] [--json]
   srijika summary refresh|check [--project <root>] [--watch] [--json]
   srijika features --list [--json]
   srijika features restaurant|<recipe>|<module> [module...] [--project <dir>] [--app api] [--ui <app>] [--dry-run | --plan-id <id>] [--json]
+  srijika artifacts preview [--project <root>] [--max-bytes <n>] [--min-age-days <n>] [--json]
+  srijika artifacts apply <revision> [--project <root>] [--max-bytes <n>] [--min-age-days <n>]
+  srijika artifacts status [--project <root>]
+  srijika artifacts restore|purge <review> [--project <root>]
+  srijika query capabilities|<JSON-array> [--project <root>] [--query-decisions] [--query-usage]
   srijika usage [show|record|clear] [--project <root>] [--format html|json|text] [--task <name>] [--json]
   srijika task <selector> [--project <root>] [--app <name>] [--target <language>] [--profile auto [--limit <n>] [--evidence] [--session <name> [--ack <hash>] [--cache memory|disk|off|clear]]] [--tokens <n>] [--offset <n>] [--revision <hash>] [--memory] [--json]
   srijika memory save <selector> --note <text> [--kind decision|rejected|fix|dependency] [--test <file>] [--supersedes <id>] [--target <language>] [--project <root>] [--json]
@@ -197,7 +207,9 @@ Usage:
   srijika add <hook|store|logic|api|types> --to <owner-folder>
   srijika add behavior-hook <Behavior> --in <owner-folder>
   srijika add store-slice <Concern> --in <owner-folder>
-  srijika check [project] [--code|--visual|--all] [--watch] [--json]
+  srijika check [project] [--code|--visual|--all] [--watch] [--json] [--report]
+    --report   JSON evidence for check, backend check or affected-tests --runner node.
+               [--edited <path[:line]>] [--history save|clear|off]
   srijika check <directory> --code [--check-js] [--json]
     --code     Check architecture and ownership only. Run tsc separately.
     --visual   Check visual TSX v1 compatibility only.
@@ -207,6 +219,7 @@ Usage:
   srijika tests evidence [project] [--framework vite|next] [--json]
   srijika tests verify [project] [--framework vite|next] [--skip-install] [--port 4174] [--json]
   srijika workspace graph [root] [--node <app::id>] [--limit <n>] [--offset <n> --revision <hash>] [--json]
+  srijika workspace build [root] [--changed <path,...> | --full] [--cache off|local [--cache-from <worktree>]] [--apply <planId>] [--json]
   srijika workspace discover [root] [--json]
   srijika workspace sync [root] [--move <id>=<new-root>] [--apply <revision>] [--json]
   srijika workspace compare <before-directory> <after-directory> [--limit n] [--offset n --revision hash] [--json]
@@ -620,9 +633,10 @@ async function runWorkspace(parsed: ParsedArguments): Promise<number> {
   const json = booleanOption(parsed, 'json');
   if (!operation)
     throw new Error(
-      'workspace requires discover, sync, graph, compare, symbols, init, inspect, check, or tests.',
+      'workspace requires discover, sync, graph, compare, symbols, build, init, inspect, check, or tests.',
     );
   if (operation === 'graph') return runWorkspaceGraph(parsed);
+  if (operation === 'build') return runWorkspaceBuildCommand(parsed);
   if (operation === 'compare') return runWorkspaceCompare(parsed);
   if (operation === 'discover') return runWorkspaceDiscover(parsed);
   if (operation === 'sync') return runWorkspaceSync(parsed);
@@ -853,7 +867,7 @@ export function isSrijikaArchitectureWatchPath(
 
 async function runCheck(parsed: ParsedArguments): Promise<number> {
   const modes = ['code', 'visual', 'all'] as const;
-  assertKnownOptions(parsed, ['project', 'json', 'watch', ...modes]);
+  assertKnownOptions(parsed, ['project', 'json', 'watch', ...reportFlags, ...modes]);
   const selected = modes.filter((mode) => booleanOption(parsed, mode));
   if (selected.length > 1) throw new Error('Choose only one of --code, --visual or --all.');
   const mode = selected[0] ?? 'all';
@@ -862,6 +876,8 @@ async function runCheck(parsed: ParsedArguments): Promise<number> {
   const json = booleanOption(parsed, 'json');
   const watching = booleanOption(parsed, 'watch');
 
+  const report = reportOptions(parsed);
+  if (report && watching) throw new Error('Use --report without --watch.');
   const checkProject = async (root: string, index?: SrijikaArchitectureIndex) => {
     const [architecture, ui] = await Promise.all([
       mode === 'visual' ? null : index ? index.check(root) : checkSrijikaArchitecture(root),
@@ -871,7 +887,13 @@ async function runCheck(parsed: ParsedArguments): Promise<number> {
       architecture?.diagnostics.filter((d) => d.severity === 'error').length ?? 0;
     const visualErrors = ui?.diagnostics.length ?? 0;
     const blocked = architecture?.adoption?.status === 'blocked';
-    if (json) {
+    if (report) {
+      console.log(
+        JSON.stringify(
+          await reactCheckReport(architecture?.root ?? ui!.root, architecture, ui, report),
+        ),
+      );
+    } else if (json) {
       console.log(JSON.stringify({ architecture, ui }, null, watching ? undefined : 2));
     } else {
       for (const diagnostic of ui?.diagnostics ?? []) {
@@ -1673,6 +1695,7 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
         'architecture-only',
         'check-packages',
         'incremental',
+        ...reportFlags,
         'summary',
         'json',
         'target',
@@ -1683,7 +1706,10 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
           'Expected backend check [directory] [--json [--summary]] or backend check [directory] --architecture-only [--target typescript|rust|go|python] [--json].',
         );
       }
+      const report = reportOptions(parsed);
       const summary = booleanOption(parsed, 'summary');
+      if (report && (summary || booleanOption(parsed, 'architecture-only')))
+        throw new Error('Use --report without --summary or --architecture-only.');
       if (summary && (!booleanOption(parsed, 'json') || booleanOption(parsed, 'architecture-only')))
         throw new Error('Use --summary with --json and without --architecture-only.');
       const scoped = booleanOption(parsed, 'check-packages');
@@ -1746,6 +1772,11 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
         return report.diagnostics.length ? 1 : 0;
       }
       if (parsed.options.has('target')) throw new Error('Use --target with --architecture-only.');
+      if (report) {
+        const result = await backendCheckReport(root, report);
+        console.log(JSON.stringify(result));
+        return result.status === 'passed' ? 0 : 1;
+      }
       if (summary) {
         const result = await inspectBackend(root).catch(() => null);
         const policy = result && (await disclosurePolicy(root));
@@ -1782,6 +1813,10 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runSummary(parsed);
     case 'features':
       return runFeatures(parsed);
+    case 'artifacts':
+      return runArtifacts(parsed);
+    case 'query':
+      return runQuery(parsed);
     case 'usage':
       return runUsage(parsed);
     case 'task':

@@ -1,3 +1,8 @@
+export { artifactStatus, stageArtifacts, finishArtifacts } from './artifact-cleanup.js';
+export { storagePreflight } from './artifact-preflight.js';
+export { withArtifactBuild, withArtifactRead } from './artifact-io.js';
+export { artifactInventory, type InventoryOptions } from './artifact-inventory.js';
+export * from './check-report.js';
 export * from './disclosure.js';
 export { srijikaMark, srijikaMarkUri } from './brand.js';
 export { checkSrijikaArchitecture, SrijikaArchitectureIndex } from './architecture.js';
@@ -383,5 +388,27 @@ export {
   workspaceGraphPage,
   type WorkspaceGraphQuery,
 } from './workspace-graph.js';
+export {
+  planWorkspaceBuild,
+  type WorkspaceBuildTarget,
+  type WorkspaceBuildPlanOptions,
+} from './workspace-build-plan.js';
+export {
+  runWorkspaceBuild,
+  type WorkspaceBuildHooks,
+  type WorkspaceBuildContext,
+} from './workspace-build.js';
 export { compareWorkspaces } from './workspace-compare.js';
 export type { WorkspaceGraphOptions } from './workspace-graph-inputs.js';
+export { readUsage, saveUsage, taskName, type Sample } from './local/usage-store.js';
+export { usageSummary, type UsageSummary } from './local/usage-summary.js';
+export { categoryOf, gitHead } from './local/decision-history.js';
+export {
+  listDecisions,
+  decisionHistory,
+  saveDecision,
+  forgetDecision,
+  reviewDecision,
+} from './local/project-memory.js';
+export * from './project-queries.js';
+export { reactCheckReport } from './react-check-report.js';

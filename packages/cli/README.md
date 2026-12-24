@@ -20,6 +20,8 @@ Run `npm install --save-exact @srijika/cli@0.16.0` in your project. Check `./nod
 
 See the [inspection walkthrough](https://srijika.com/reference/inspection/) for compact context, workspace checks and feature plans. The [installation guide](https://srijika.com/reference/branding/) explains where the Studio logo appears.
 
+Run `srijika artifacts preview --project .` to [inspect owned build outputs and simulate a storage budget](https://github.com/bestmaa/srijika-studio/blob/main/docs/ARTIFACTS.md).
+
 ## Check an existing backend
 
 Run `srijika backend check [directory] --architecture-only [--json]` to check JavaScript or TypeScript ownership, dependencies and the default 28-line limit offline. Set `maxMeaningfulLines` in a version 1 `srijika.rules.json` at the backend root to change the limit. Keep your own server and libraries. See the [adoption guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ARCHITECTURE_ONLY.md) for package aliases and mixed workspaces.
@@ -205,7 +207,12 @@ srijika check --code ./apps/admin --json
 srijika check ./apps/admin --visual --watch
 ```
 
-A one-time check exits with status 1 when a selected check fails. In JSON,
+For a bounded failure report, run `srijika check --code --report`. Add
+`--edited src/features/home/Home.ui.tsx:12` to prioritize a known edit.
+See [check reports](../../docs/CHECK-REPORTS.md) for comparison history,
+backend checks and optional test investigation.
+
+A one-time check exits with status 1 when a selected check fails. In the usual JSON output,
 `architecture` or `ui` is `null` when skipped. The default keeps both objects.
 With `--watch --json`, each scan writes one JSON object per line and sends
 watch notices to standard error. The process keeps watching after diagnostics.

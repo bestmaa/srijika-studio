@@ -72,6 +72,9 @@ Selecting its internal API path as an independent app is rejected.
   `label` and a six-digit hex `color` such as `#004466`. Discovery excludes
   editor settings. Keep private data out of all registry metadata.
 
+For affected builds and release checks across the registered roots, use the
+[workspace build plan](WORKSPACE-BUILD.md).
+
 ## Roll back
 
 If an expected root is missing, check its markers, ID, kind and path before
