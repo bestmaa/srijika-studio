@@ -1,3 +1,4 @@
+import { storagePreflight } from './artifact-preflight.js';
 import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { join, posix } from 'node:path';
 import { localBuildCache } from './build-cache.js';
@@ -135,6 +136,7 @@ export async function runWorkspaceBuild(
     throw new Error('Build plan changed. Review a fresh build plan.');
   if (plan.withheldTargets)
     throw new Error('Build plan has withheld targets. Verify the complete workspace locally.');
+  await storagePreflight(fs.root);
   const results: {
     id: string;
     status: 'built' | 'restored' | 'checked' | 'failed' | 'manual' | 'blocked';
@@ -184,6 +186,7 @@ export async function runWorkspaceBuild(
             !child.allowsText(compact)
           )
             throw new BuildCheckError('Disclosure rules prevent publishing this artifact.');
+          await storagePreflight(fs.root, Buffer.byteLength(content));
           await publish(fs, output.root, content);
           await assertFresh();
           verifiedOutput = true;

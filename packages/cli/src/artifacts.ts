@@ -1,4 +1,9 @@
-import { artifactInventory } from '@srijika/developer-engine';
+import {
+  artifactInventory,
+  artifactStatus,
+  stageArtifacts,
+  finishArtifacts,
+} from '@srijika/developer-engine';
 import {
   assertKnownOptions,
   booleanOption,
@@ -7,17 +12,49 @@ import {
 } from './arguments.js';
 
 export async function runArtifacts(parsed: ParsedArguments) {
-  assertKnownOptions(parsed, ['project', 'json', 'max-bytes', 'min-age-days']);
-  const [action, ...extra] = parsed.positionals;
-  if (action !== 'preview' || extra.length) throw new Error('Use artifacts preview.');
+  const [action, review, ...extra] = parsed.positionals;
+  const root = stringOption(parsed, 'project') ?? process.cwd();
+  booleanOption(parsed, 'json');
+  assertKnownOptions(parsed, [
+    'project',
+    'json',
+    ...(action === 'preview' || action === 'apply' ? ['max-bytes', 'min-age-days'] : []),
+  ]);
+  if (
+    extra.length ||
+    (action === 'preview' || action === 'status'
+      ? review !== undefined
+      : !review || !/^[a-f0-9]{64}$/.test(review))
+  )
+    throw new Error(
+      'Choose artifacts preview, apply <revision>, status, restore <review> or purge <review>.',
+    );
+  if (action === 'status') {
+    console.log(JSON.stringify(await artifactStatus(root)));
+    return 0;
+  }
+  if ((action === 'restore' || action === 'purge') && review) {
+    console.log(JSON.stringify(await finishArtifacts(root, action, review)));
+    return 0;
+  }
+  if (action !== 'preview' && action !== 'apply') throw new Error('Unknown artifact action.');
   const max = stringOption(parsed, 'max-bytes');
   const age = stringOption(parsed, 'min-age-days');
-  const result = await artifactInventory(stringOption(parsed, 'project') ?? process.cwd(), {
+  if ([max, age].some((v) => v !== undefined && !/^\d+$/.test(v)))
+    throw new Error('Choose nonnegative whole days and bytes.');
+  const options = {
     ...(max !== undefined && { maxBytes: Number(max) }),
     ...(age !== undefined && { minAgeDays: Number(age) }),
-  });
+  };
+  if (action === 'apply' && review) {
+    console.log(JSON.stringify(await stageArtifacts(root, review, options)));
+    return 0;
+  }
+  const result = await artifactInventory(root, options);
   if (booleanOption(parsed, 'json')) console.log(JSON.stringify(result));
   else {
+    if (result.lowSpace)
+      console.log('Low space. Check the build estimate and minimum free storage.');
     console.log('Read-only artifact preview ' + result.revision);
     console.log(
       result.bytes + ' owned bytes, ' + (result.allocatedBytes ?? 'unknown') + ' allocated bytes',

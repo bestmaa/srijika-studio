@@ -1,3 +1,4 @@
+import { availableBytes, storagePolicy } from './artifact-policy.js';
 import { opendir } from 'node:fs/promises';
 import { compareText, digest } from './backend/impact.js';
 import { disclosurePolicy } from './disclosure.js';
@@ -28,6 +29,7 @@ type Owned = Awaited<ReturnType<typeof artifactProof>> & {
   lastUsed: number;
   ageDays: number;
   reproducible: true;
+  excluded: boolean;
 };
 
 async function children(fs: FS, path: string) {
@@ -47,14 +49,26 @@ async function children(fs: FS, path: string) {
 }
 
 export async function artifactInventory(root: string, options: InventoryOptions = {}) {
-  const { maxBytes, minAgeDays = 30 } = options;
+  return scanArtifacts(root, options, new Set());
+}
+
+export async function scanArtifacts(
+  root: string,
+  options: InventoryOptions,
+  leases: ReadonlySet<string>,
+) {
+  const fs = await SrijikaProjectFileSystem.open(root);
+  const settings = await storagePolicy(fs);
+  const maxBytes = options.maxBytes ?? settings.maxBytes;
+  const minAgeDays = options.minAgeDays ?? settings.minAgeDays ?? 30;
+  if (minAgeDays < (settings.minAgeDays ?? 0))
+    throw new Error('Respect the project retention window.');
   if (
     !Number.isSafeInteger(minAgeDays) ||
     minAgeDays < 0 ||
     (maxBytes !== undefined && (!Number.isSafeInteger(maxBytes) || maxBytes < 0))
   )
     throw new Error('Choose nonnegative whole days and bytes.');
-  const fs = await SrijikaProjectFileSystem.open(root);
   const project = await projectIdentity(fs);
   const policy = await disclosurePolicy(root);
   const store = await artifactStore(fs);
@@ -84,7 +98,7 @@ export async function artifactInventory(root: string, options: InventoryOptions 
       }
       try {
         const kind = artifactKind(directory);
-        const busy = () => exists(store, leaseName(directory));
+        const busy = () => !leases.has(directory) && exists(store, leaseName(directory));
         if (await busy()) {
           protect(directory, 'active lease');
           continue;
@@ -110,6 +124,7 @@ export async function artifactInventory(root: string, options: InventoryOptions 
           lastUsed: row.lastUsed,
           ageDays: Math.floor((now - row.lastUsed) / 86400000),
           reproducible: true,
+          excluded: settings.exclude?.includes(directory) ?? false,
           ...current,
         });
       } catch {
@@ -146,6 +161,7 @@ export async function artifactInventory(root: string, options: InventoryOptions 
     reclaimableBytes: number | null = 0;
   for (const artifact of owned) {
     if (
+      artifact.excluded ||
       artifact.ageDays < minAgeDays ||
       (maxBytes !== undefined && bytes - plannedBytes <= maxBytes)
     )
@@ -161,6 +177,7 @@ export async function artifactInventory(root: string, options: InventoryOptions 
     JSON.stringify([
       project,
       policy.revision,
+      settings.revision,
       minAgeDays,
       maxBytes,
       owned,
@@ -168,8 +185,13 @@ export async function artifactInventory(root: string, options: InventoryOptions 
       selected,
     ]),
   );
+  const freeBytes = await availableBytes(fs.root);
+  if ((await storagePolicy(fs)).revision !== settings.revision)
+    throw new Error('Storage policy changed. Repeat the preview.');
   return {
     version: 1,
+    ...(settings.revision && { freeBytes }),
+    lowSpace: freeBytes <= (settings.minFreeBytes ?? 0) + (settings.buildBytes ?? 0),
     revision,
     minAgeDays,
     maxBytes: maxBytes ?? null,

@@ -1,3 +1,5 @@
+export { artifactStatus, stageArtifacts, finishArtifacts } from './artifact-cleanup.js';
+export { storagePreflight } from './artifact-preflight.js';
 export { withArtifactBuild, withArtifactRead } from './artifact-io.js';
 export { artifactInventory, type InventoryOptions } from './artifact-inventory.js';
 export * from './disclosure.js';

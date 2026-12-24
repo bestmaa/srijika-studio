@@ -91,20 +91,26 @@ async function publish(fs: FS, dir: string, key: string, job: Job) {
   const file = job.target.output!.root + '/openapi.json';
   const body = await text(fs, file, maxBytes);
   if (!(await approved(fs, job.target, body))) return;
-  await withArtifactBuild(fs.root, dir, 'cache', async () => {
-    for (const [name, data] of [
-      ['archive.bin', body],
-      ['metadata.json', metadata(key, body)],
-    ] as const) {
-      await fs.inspectDirectory(dir);
-      await writeFile(fs.resolve(dir + '/' + name), data, { flag: 'wx', mode: 0o600 });
-    }
-    if (
-      (await text(fs, dir + '/archive.bin', maxBytes)) !== body ||
-      (await text(fs, file, maxBytes)) !== body
-    )
-      throw new Error('Changing output cannot be cached.');
-  });
+  await withArtifactBuild(
+    fs.root,
+    dir,
+    'cache',
+    async () => {
+      for (const [name, data] of [
+        ['archive.bin', body],
+        ['metadata.json', metadata(key, body)],
+      ] as const) {
+        await fs.inspectDirectory(dir);
+        await writeFile(fs.resolve(dir + '/' + name), data, { flag: 'wx', mode: 0o600 });
+      }
+      if (
+        (await text(fs, dir + '/archive.bin', maxBytes)) !== body ||
+        (await text(fs, file, maxBytes)) !== body
+      )
+        throw new Error('Changing output cannot be cached.');
+    },
+    Buffer.byteLength(body) + Buffer.byteLength(metadata(key, body)),
+  );
 }
 
 /** Called only after strict checks, on a reviewed plan. Never retry a failed build or restore. */

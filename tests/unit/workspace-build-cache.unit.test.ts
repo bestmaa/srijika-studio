@@ -76,4 +76,13 @@ it('restores real OpenAPI output only with reviewed cache settings and unchanged
     false,
   );
   expect(await readFile(invalid.file, 'utf8')).toBe('my draft');
+  await writeFile(
+    join(root, 'srijika.storage.json'),
+    JSON.stringify({ version: 1, maxBytes: 128, buildBytes: 1024 }),
+  );
+  const limited = await planWorkspaceBuild(root, options);
+  await expect(runWorkspaceBuild(root, { ...options, planId: limited.planId })).rejects.toThrow(
+    /quota/,
+  );
+  expect(await readFile(invalid.file, 'utf8')).toBe('my draft');
 }, 30000);

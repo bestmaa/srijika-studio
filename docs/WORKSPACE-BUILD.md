@@ -98,3 +98,7 @@ matched all three clean artifacts. Each row is one successive edit.
 
 The lockfile and unmapped cases kept the full scope. Filesystem and process
 startup costs vary with host load and project size.
+
+## Local storage
+
+See [verified local build reuse](BUILD-CACHE.md) for opt-in OpenAPI caching. Workspace execution checks [storage policy](ARTIFACTS.md) before starting and checks the generated file size again before publishing. Configure a positive `buildBytes` estimate when using a quota or minimum free space. A pending cleanup requires recovery before another build.

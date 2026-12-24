@@ -44,3 +44,64 @@ SRIJIKA_INVENTORY_BENCHMARK=1 pnpm exec vitest run tests/unit/artifact-inventory
 ```
 
 On Linux under WSL with Node 24.19.0, five previews of eight independent 1 MiB files and one hard-linked test result took **106.80 ms median**. Peak resident memory for the test process, including the test runner and fixture, was **209,508 KiB**. Seven equal-content copies were identified. The preview reported **8,388,608 reclaimable bytes**. Removing only the eight disposable fixture files in the test reduced the separately measured allocation by **8,388,608 bytes**. Both names of the shared file retained their original contents. This checks regular-file blocks on the fixture filesystem, without promising an equivalent change in system-wide free space.
+
+## Stage a reviewed selection
+
+Automatic cleanup is off. A preview has no side effects. Review every selected directory, file, size and exclusion before using its revision. Repeat the same flags and project path.
+
+```sh
+srijika artifacts preview --project . --min-age-days 14 --json
+srijika artifacts apply <revision> --project . --min-age-days 14
+srijika artifacts status --project .
+```
+
+Apply acquires the project storage lease and exclusive output leases. It rechecks the preview, file identities and contents before moving whole directories into a unique `.srijika/recovery-<id>` on the same filesystem. A stale preview, changed owner, active reader or competing build blocks the operation. An empty selection has nothing to apply.
+
+**Staging retains all the data.** `stagedBytes` is the retained logical size. `removedBytes` remains zero. Resolve the pending transaction before another cleanup or tracked build. Inspect the current entries and use exactly one of the following commands.
+
+- To return unchanged outputs to their original directories, run `srijika artifacts restore <restoreReview> --project .`. Restore refuses occupied destinations.
+- For **irreversible deletion**, review the entries again and run `srijika artifacts purge <purgeReview> --project .`. Purge verifies each staged file, removes only verified files and removes empty directories. It never recursively deletes unknown contents.
+
+Each operation records a private `audit-<receipt>.json` with the action, project identity, output proofs, sizes and observed free-space change beside the ownership receipts. `removedBytes` measures deleted file lengths. `freeDelta` is a signed observation from the project filesystem during the operation. Other writers, open files, allocation units and journal overhead can change that number.
+
+## Recover an interrupted cleanup
+
+Keep the original checkout, state directory, journal and staged files together. Stop competing writers. After a process crash, verify it has exited before clearing its abandoned lease directories. Keep live leases intact.
+
+1. Run `srijika artifacts status --project .`. It reconciles the private `cleanup.json` journal with the original and staged paths. Missing or altered evidence requires local inspection. Keep both copies if an original destination was recreated.
+2. If staging or restoration stopped partway, use the current `restoreReview`. Verified live entries stay in place and the remaining staged entries return to their original locations. A partly staged selection cannot be purged.
+3. Once final purge begins, restoration is unavailable. After interruption, inspect the surviving entries and use a fresh `purgeReview` to finish. A null approval field means that action is unavailable.
+
+Leases coordinate participating local clients. Keep other programs from modifying the checkout during cleanup. A private journal supports interruption recovery, but does not protect against another process deliberately racing local filesystem operations. Keep independent backups of irreplaceable data.
+
+## Set a project budget or reserve free space
+
+An optional `srijika.storage.json` in the project root sets storage policy. All byte counts and days are nonnegative integers. For example, the following policy budgets 2 GiB for tracked outputs, retains at least 1 GiB of free space, estimates a 256 MiB build and keeps one named output.
+
+```json
+{
+  "version": 1,
+  "maxBytes": 2147483648,
+  "minAgeDays": 7,
+  "minFreeBytes": 1073741824,
+  "buildBytes": 268435456,
+  "exclude": [".srijika/artifacts/web/release"]
+}
+```
+
+- Exclusions are exact output directories, up to 64 entries. They remain in usage totals. The preview cannot reduce the configured retention window.
+- For a low-space check, run `srijika artifacts preview --project . --json`. With a policy, inspect `freeBytes` and `lowSpace`. A tracked build checks the greater of the supplied estimate and `buildBytes`. A quota or reserve requires a positive estimate. The preflight blocks work if the estimate cannot fit or the quota cannot be verified. It never purges automatically.
+- A build estimate is a planning input. Include scratch space and metadata. Recheck if other programs use the same disk. An independent producer can call `storagePreflight(root, estimate)` before launch. The tracked build wrapper accepts its estimate after the build callback.
+- Remove the optional policy to disable configured limits and use the default preview window. No background cleanup is scheduled. A pending journal still requires recovery, and available-space checks still apply to supplied estimates.
+
+## Measure recovery and rebuild cost
+
+With a local Rust toolchain and the repository dependencies installed, run the disposable comparison.
+
+```sh
+SRIJIKA_STORAGE_BENCHMARK=1 pnpm exec vitest run tests/unit/artifact-cleanup.unit.test.ts
+```
+
+The fixture transpiles a web bundle and builds a dependency-free Rust program offline in separate fresh target directories. Each run tracks only the generated web files and a copy of the compiled executable. It checks independent sources, an original asset, a database and a separate target file byte for byte.
+
+On Linux under WSL with Node 24.19.0 and Cargo 1.97.1, staging retained **5,411,097 logical bytes** with zero removed. Available space fell by 12,288 bytes during staging. The explicit purge removed 5,411,097 logical bytes and available space increased by **5,435,392 bytes** between the samples after staging and after purge. File blocks accounted for 5,423,104 bytes. Metadata and other filesystem activity can affect those samples. In that run, rebuilding the web output took **44.36 ms** and rebuilding the Rust output took **285.90 ms**, including publication. These timings are specific to the fixture and machine.

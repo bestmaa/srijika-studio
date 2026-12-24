@@ -97,6 +97,7 @@ export async function artifactProof(
   directory: string,
   policy: DisclosurePolicy,
   kind = artifactKind(directory),
+  partial = false,
 ) {
   if (!policy.allowsPath(directory)) throw new Error('Withheld output.');
   await fs.inspectDirectory(directory);
@@ -106,7 +107,7 @@ export async function artifactProof(
   const entries = (await fs.readDirectory(directory, { maximumEntries: 128 })).sort((a, b) =>
     compareText(a.name, b.name),
   );
-  if (!entries.length || (kind === 'cache' && entries.length !== 2))
+  if (!partial && (!entries.length || (kind === 'cache' && entries.length !== 2)))
     throw new Error('Incomplete artifact.');
   const files = [];
   let bytes = 0;
@@ -127,5 +128,25 @@ export async function artifactProof(
   )
     throw new Error('Artifact directory changed.');
   const proof = digest(JSON.stringify([identity(root), String(root.mtimeNs), kind, files]));
-  return { proof, bytes, files };
+  return { proof, bytes, files, directoryId: digest(identity(root)) };
+}
+
+export async function verifyRemoval(
+  fs: FS,
+  directory: string,
+  directoryId: string,
+  file: { name: string; identity: string; content: string },
+) {
+  await fs.inspectDirectory(directory);
+  const root = await lstat(fs.resolve(directory), { bigint: true });
+  if (!root.isDirectory() || digest(identity(root)) !== directoryId)
+    throw new Error('Staged directory changed.');
+  const current = await fingerprint(
+    fs,
+    directory + '/' + file.name,
+    root.dev,
+    Buffer.allocUnsafe(128 * 1024),
+  );
+  if (current.identity !== file.identity || current.content !== file.content)
+    throw new Error('Staged file changed.');
 }
