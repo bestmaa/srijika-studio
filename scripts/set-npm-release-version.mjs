@@ -140,8 +140,19 @@ if (previous !== version) {
     const updated = source
       .split('\n')
       .map((line) => {
-        if (/^\| CLI \d|^\*\*\d+\.\d+\.\d+\*\*$|^## What changed in /.test(line)) return line;
-        return line.replaceAll(previous, version);
+        const historical =
+          /^\| (?:CLI|Editor and MCP) \d|^\*\*\d+\.\d+\.\d+\*\*$|^## What changed in |^Starting with |^In \d+\.\d+\.\d+\b/;
+        if (
+          historical.test(line) ||
+          line.includes(`[${previous} roadmap]`) ||
+          line.includes(`reported CLI ${previous}`)
+        )
+          return line;
+        return line.replaceAll(previous, (value, offset) => {
+          const prefix = line.slice(0, offset);
+          if (prefix.endsWith('==') || /\d$/.test(prefix)) return value;
+          return version;
+        });
       })
       .join('\n');
     if (updated !== source) await writeFile(file, updated);

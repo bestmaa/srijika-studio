@@ -164,6 +164,18 @@ test('coordinated preview stamping keeps package, CLI and documentation markers 
       await mkdir(dirname(destination), { recursive: true });
       await cp(resolve(repository, file), destination);
     }
+    const { version: previous } = JSON.parse(
+      await readFile(resolve(repository, 'packages/cli/package.json'), 'utf8'),
+    );
+    const sample = resolve(temporary, 'docs/sample.md');
+    const fixed = [
+      `| Editor and MCP ${previous} | earlier release |`,
+      `Starting with ${previous}, discovery is available.`,
+      `The [${previous} roadmap](https://example.org/roadmap)`,
+      `Both builds reported CLI ${previous}.`,
+      `'h11==${previous}'`,
+    ];
+    await writeFile(sample, [...fixed, `Install @srijika/cli@${previous}`].join('\n'));
     const version = nativePreviewVersion('0.7.1', context);
     const stamped = spawnSync(process.execPath, [resolve(temporary, script), version], {
       cwd: temporary,
@@ -171,6 +183,10 @@ test('coordinated preview stamping keeps package, CLI and documentation markers 
       timeout: 30_000,
     });
     assert.equal(stamped.status, 0, stamped.stderr || stamped.stdout);
+    assert.equal(
+      await readFile(sample, 'utf8'),
+      [...fixed, `Install @srijika/cli@${version}`].join('\n'),
+    );
     for (const name of ['native', 'cli', 'mcp-server', 'create-srijika']) {
       const manifest = JSON.parse(
         await readFile(resolve(temporary, `packages/${name}/package.json`), 'utf8'),
