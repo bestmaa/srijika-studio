@@ -147,7 +147,10 @@ it('keeps missing, cyclic and procedural links uncertain with source locations',
 
 it('rejects unbounded, linked, withheld, ambiguous or escaping declarations', async () => {
   await writeFile(join(home, 'outside'), 'outside');
-  await symlink(join(home, 'outside'), join(root, 'alias'));
+  await mkdir(join(home, 'external'));
+  await writeFile(join(home, 'external', 'outside'), 'outside');
+  await symlink(join(home, 'external'), join(root, 'alias'), 'junction');
+  if (process.platform !== 'win32') await symlink(join(home, 'outside'), join(root, 'linked'));
   await link(join(home, 'outside'), join(root, 'hard'));
   for (const path of [
     '../outside',
@@ -156,7 +159,8 @@ it('rejects unbounded, linked, withheld, ambiguous or escaping declarations', as
     'x\\y',
     'C:/outside',
     'https://example.org/demo',
-    'alias',
+    'alias/outside',
+    ...(process.platform !== 'win32' ? ['linked'] : []),
     'hard',
     '.env',
     'private.key',
