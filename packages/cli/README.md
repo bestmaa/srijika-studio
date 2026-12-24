@@ -20,6 +20,8 @@ Run `npm install --save-exact @srijika/cli@0.16.0` in your project. Check `./nod
 
 See the [inspection walkthrough](https://srijika.com/reference/inspection/) for compact context, workspace checks and feature plans. The [installation guide](https://srijika.com/reference/branding/) explains where the Studio logo appears.
 
+Run `srijika artifacts preview --project .` to [inspect owned build outputs and simulate a storage budget](https://github.com/bestmaa/srijika-studio/blob/main/docs/ARTIFACTS.md).
+
 ## Check an existing backend
 
 Run `srijika backend check [directory] --architecture-only [--json]` to check JavaScript or TypeScript ownership, dependencies and the default 28-line limit offline. Set `maxMeaningfulLines` in a version 1 `srijika.rules.json` at the backend root to change the limit. Keep your own server and libraries. See the [adoption guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ARCHITECTURE_ONLY.md) for package aliases and mixed workspaces.

@@ -106,6 +106,7 @@ import { runSummary } from './summary.js';
 import { runWorkflow } from './workflow.js';
 import { runFeatures } from './features.js';
 import { runWorkspaceSymbols } from './workspace-symbols.js';
+import { runArtifacts } from './artifacts.js';
 import { runUsage } from './usage.js';
 import { runWorkspaceSync } from './workspace-sync.js';
 import { runWorkspaceGraph } from './workspace-graph.js';
@@ -179,6 +180,7 @@ Usage:
   srijika summary refresh|check [--project <root>] [--watch] [--json]
   srijika features --list [--json]
   srijika features restaurant|<recipe>|<module> [module...] [--project <dir>] [--app api] [--ui <app>] [--dry-run | --plan-id <id>] [--json]
+  srijika artifacts preview [--project <root>] [--max-bytes <n>] [--min-age-days <n>] [--json]
   srijika usage [show|record|clear] [--project <root>] [--format html|json|text] [--task <name>] [--json]
   srijika task <selector> [--project <root>] [--app <name>] [--target <language>] [--profile auto [--limit <n>] [--evidence] [--session <name> [--ack <hash>] [--cache memory|disk|off|clear]]] [--tokens <n>] [--offset <n>] [--revision <hash>] [--memory] [--json]
   srijika memory save <selector> --note <text> [--kind decision|rejected|fix|dependency] [--test <file>] [--supersedes <id>] [--target <language>] [--project <root>] [--json]
@@ -1785,6 +1787,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runSummary(parsed);
     case 'features':
       return runFeatures(parsed);
+    case 'artifacts':
+      return runArtifacts(parsed);
     case 'usage':
       return runUsage(parsed);
     case 'task':
