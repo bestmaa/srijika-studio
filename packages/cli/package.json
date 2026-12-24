@@ -20,6 +20,10 @@
       "types": "./dist/extension-runtime.d.ts",
       "import": "./dist/extension-runtime.mjs"
     },
+    "./language-analysis": {
+      "types": "./dist/language-analysis.d.ts",
+      "import": "./dist/language-analysis.mjs"
+    },
     "./extension-test": {
       "types": "./dist/extension-test.d.ts",
       "import": "./dist/extension-test.mjs"

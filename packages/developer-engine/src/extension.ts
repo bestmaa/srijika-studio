@@ -289,3 +289,12 @@ export async function serveExtension(provider: Extension): Promise<void> {
   const text = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(parts));
   process.stdout.write(await respondToExtension(provider, text));
 }
+
+export {
+  languageAnalysisVersion,
+  readLanguageSource,
+  type LanguageFacts,
+  type LanguageImport,
+  type LanguageSource,
+  type LanguageSymbol,
+} from './language-contract.js';
