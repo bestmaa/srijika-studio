@@ -369,6 +369,7 @@ export {
 } from './workspace-incremental.js';
 export * from './workspace-symbols.js';
 export * from './backend/task-brief.js';
+export * from './backend/task-context.js';
 export * from './backend/selection.js';
 export {
   loadWorkspaceGraph,

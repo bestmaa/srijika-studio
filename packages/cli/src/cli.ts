@@ -179,7 +179,7 @@ Usage:
   srijika features --list [--json]
   srijika features restaurant|<recipe>|<module> [module...] [--project <dir>] [--app api] [--ui <app>] [--dry-run | --plan-id <id>] [--json]
   srijika usage [show|record|clear] [--project <root>] [--format html|json|text] [--task <name>] [--json]
-  srijika task <selector> [--project <root>] [--app <name>] [--target <language>] [--tokens <n>] [--offset <n>] [--revision <hash>] [--memory] [--json]
+  srijika task <selector> [--project <root>] [--app <name>] [--target <language>] [--profile auto [--limit <n>] [--evidence]] [--tokens <n>] [--offset <n>] [--revision <hash>] [--memory] [--json]
   srijika memory save <selector> --note <text> [--target <language>] [--project <root>] [--json]
   srijika memory list [selector] [--target <language>] [--project <root>] [--json]
   srijika memory forget <id> [--project <root>] [--json]

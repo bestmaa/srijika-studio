@@ -1,12 +1,10 @@
 import {
-  discloseGraph,
-  disclosurePolicy,
   backendTarget,
   inspectGraph,
   SrijikaProjectFileSystem,
   loadProjectImpact,
   resolveContextRoot,
-  taskBrief,
+  readTaskProfile,
   taskMatches,
 } from '@srijika/developer-engine';
 import {
@@ -41,19 +39,32 @@ function rootFor(parsed: ParsedArguments) {
 }
 
 export async function runTask(parsed: ParsedArguments) {
-  assertKnownOptions(parsed, [...shared, 'tokens', 'offset', 'revision', 'memory']);
+  assertKnownOptions(parsed, [
+    ...shared,
+    'profile',
+    'tokens',
+    'limit',
+    'offset',
+    'revision',
+    'evidence',
+    'memory',
+  ]);
   const [selector, ...more] = parsed.positionals;
   if (!selector || more.length) throw new Error('Choose one task selector.');
+  const profile = stringOption(parsed, 'profile');
+  if (profile !== undefined && profile !== 'auto') throw new Error('Use --profile auto.');
+  const tokens = stringOption(parsed, 'tokens');
+  const limit = stringOption(parsed, 'limit');
+  const revision = stringOption(parsed, 'revision');
   const root = await rootFor(parsed);
   const snapshot = await taskGraph(root, parsed);
-  const policy = await disclosurePolicy(root);
-  if (!policy.allowsText(selector)) throw new Error('Task selector withheld.');
-  const { graph, withheld } = discloseGraph(snapshot.graph, policy);
-  const revision = stringOption(parsed, 'revision');
-  const result = taskBrief(graph, selector, {
-    filtered: withheld > 0 || ('filtered' in snapshot && snapshot.filtered),
-    tokens: Number(stringOption(parsed, 'tokens') ?? 1500),
+  const result = await readTaskProfile(root, snapshot.graph, selector, {
+    filtered: 'filtered' in snapshot && snapshot.filtered,
+    ...(profile !== undefined && { profile }),
+    ...(tokens !== undefined && { tokens: Number(tokens) }),
+    ...(limit !== undefined && { limit: Number(limit) }),
     offset: Number(stringOption(parsed, 'offset') ?? 0),
+    evidence: booleanOption(parsed, 'evidence'),
     ...(revision !== undefined && { revision }),
     ...(booleanOption(parsed, 'memory') && { decisions: await listDecisions(root) }),
   });

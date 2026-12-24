@@ -1,10 +1,8 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import {
-  discloseGraph,
-  disclosurePolicy,
   loadProjectImpact,
-  taskBrief,
+  readTaskProfile,
   type SrijikaProjectFileSystem,
 } from '@srijika/developer-engine';
 import * as z from 'zod/v4';
@@ -20,7 +18,7 @@ export function registerTaskTool(server: McpServer, backend: boolean, run: Read)
     'srijika_task',
     {
       description:
-        'Find the owner, contracts, callers, test scope and warnings. Continue with nextOffset and revision.',
+        'Find owners, callers, tests and warnings. Use profile auto for budgeted compact facts. Continue with nextOffset and revision.',
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -30,7 +28,10 @@ export function registerTaskTool(server: McpServer, backend: boolean, run: Read)
       inputSchema: z.strictObject({
         selector: z.string().min(1).max(1024),
         target: backendTargetInput.optional(),
-        tokens: z.number().int().min(256).max(16384).default(1500),
+        profile: z.literal('auto').optional(),
+        tokens: z.number().int().min(256).max(16384).optional(),
+        limit: z.number().int().min(1).max(100).optional(),
+        evidence: z.boolean().optional(),
         offset: z.number().int().nonnegative().default(0),
         revision: z
           .string()
@@ -38,28 +39,29 @@ export function registerTaskTool(server: McpServer, backend: boolean, run: Read)
           .optional(),
       }),
     },
-    ({ selector, target, tokens, offset, revision }) =>
+    ({ selector, target, profile, tokens, limit, evidence, offset, revision }) =>
       run(async ({ fs }) => {
-        const policy = await disclosurePolicy(fs.root);
-        if (!policy.allowsText(selector)) throw new Error('Task selector withheld.');
-        const options = { tokens, offset, ...(revision && { revision }) };
+        const options = {
+          offset,
+          ...(profile !== undefined && { profile }),
+          ...(tokens !== undefined && { tokens }),
+          ...(limit !== undefined && { limit }),
+          ...(evidence !== undefined && { evidence }),
+          ...(revision !== undefined && { revision }),
+        };
         if (!backend) {
           if (target) throw new Error('Choose a backend project to use a target.');
-          const { graph, withheld } = discloseGraph(
-            (await loadProjectImpact(fs.root)).graph,
-            policy,
-          );
-          return taskBrief(graph, selector, { ...options, filtered: withheld > 0 });
+          const { graph } = await loadProjectImpact(fs.root);
+          return readTaskProfile(fs.root, graph, selector, options);
         }
         if (!validSelection(selector))
           throw new Error('Select a graph ID, a project path or a route.');
         const result = await inspectGraph(fs.root, target).catch((error: unknown) => {
           throw new Error(inspectionFailure(error), { cause: error });
         });
-        const { graph, withheld } = discloseGraph(result.graph, policy);
-        return taskBrief(graph, selector, {
+        return readTaskProfile(fs.root, result.graph, selector, {
           ...options,
-          filtered: result.filtered || withheld > 0,
+          filtered: result.filtered,
         });
       }),
   );
