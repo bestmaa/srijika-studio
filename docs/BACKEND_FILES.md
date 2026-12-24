@@ -2,7 +2,7 @@
 
 A file has two identifiers. The **file ID** is what an application saves and passes to the content URL. The **object key** tells the server where to find the bytes. For example, replacing a menu can preserve the file ID while writing a new object key. Moving to another provider can preserve both.
 
-CLI 0.16.0 includes the streaming providers introduced in 0.12.0 for version 2 of the editable TypeScript `file-upload` module. CLI 0.11.0 has the earlier `ObjectStore` interface. Go and Rust offer optional libraries for operations you own. Adding a library alone creates no HTTP routes or tables. Applications without uploads can omit these dependencies.
+CLI 0.20.0 includes the streaming providers introduced in 0.12.0 for version 2 of the editable TypeScript `file-upload` module. CLI 0.11.0 has the earlier `ObjectStore` interface. Go and Rust offer optional libraries for operations you own. Adding a library alone creates no HTTP routes or tables. Applications without uploads can omit these dependencies.
 
 ## Try a private upload
 

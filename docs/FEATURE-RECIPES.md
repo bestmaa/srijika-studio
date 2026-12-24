@@ -1,6 +1,6 @@
 # Compose a reusable feature recipe
 
-In Srijika CLI 0.16.0, a feature recipe is a named selection of editable
+In Srijika CLI 0.20.0, a feature recipe is a named selection of editable
 service modules. Select a recipe, combine several recipes, or add individual
 modules to the same installation plan.
 

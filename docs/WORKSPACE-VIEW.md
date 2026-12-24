@@ -1,8 +1,8 @@
 # Explore workspace relationships
 
 Use a local browser to inspect the [version 3 registry](WORKSPACE-GRAPH.md).
-Run this command with the source build or an installed CLI that lists
-`workspace view` in its help.
+Run `npm install --global @srijika/cli@0.20.0` or use the matching source build.
+For an existing project, start with the [upgrade guide](https://srijika.com/docs/workspace-upgrade/).
 
 ```sh
 srijika workspace view .

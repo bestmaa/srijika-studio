@@ -9,6 +9,10 @@ VS Code can be the complete working surface for a Srijika application. Desktop
 Studio is optional: project creation, source editing, architecture checks, the
 real Vite runtime, and MCP all work without it.
 
+## Explore a mixed project
+
+With the matching CLI, run `srijika workspace view .` in the integrated terminal at a version 3 workspace. Open its private URL to inspect dependencies or local task activity. See [upgrading an existing workspace](/docs/workspace-upgrade/) for registration, checks and rollback.
+
 ## Backend projects
 
 Open the whole service workspace to include dashboards and migrations. Open
@@ -380,7 +384,7 @@ Changing runtime never changes the project's package manager or lockfile.
 
 ## Connect an MCP client
 
-New 0.16.0 projects pin `@srijika/mcp-server@0.16.0` in `.vscode/mcp.json`
+New 0.20.0 projects pin `@srijika/mcp-server@0.20.0` in `.vscode/mcp.json`
 with `${workspaceFolder}` as the project. For an existing workspace,
 [update the server configuration](/docs/studio-bridge/#update-a-project-connection).
 The MCP server can inspect, validate, preview scaffold plans, and atomically

@@ -230631,7 +230631,7 @@ function projectMcpArguments(root2, profile3, groups3 = "code") {
   const choice = projectMcpProfile(profile3);
   return [
     "-y",
-    "@srijika/mcp-server@0.16.0",
+    "@srijika/mcp-server@0.20.0",
     "--project",
     root2,
     "--profile",
@@ -276192,7 +276192,7 @@ var WORKSPACE_VERSION = 1;
 var MAX_WORKSPACE_BYTES = 256 * 1024;
 var MAX_WORKSPACE_PROJECTS = 128;
 var MAX_WORKSPACE_SHARED_PACKAGES = 128;
-var SRIJIKA_PACKAGE_VERSION = "0.16.0";
+var SRIJIKA_PACKAGE_VERSION = "0.20.0";
 var lockfiles = Object.freeze({
   pnpm: "pnpm-lock.yaml",
   npm: "package-lock.json",

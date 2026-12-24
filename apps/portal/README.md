@@ -19,8 +19,10 @@ node --experimental-strip-types tests/e2e/portal-origin.ts 8080
 ```
 
 The origin check covers directory and explicit HTML requests, response headers,
-an immutable image, the workspace schema, health and a missing guide. Stop the
-container after the check.
+a fingerprinted stylesheet, the workspace schema, health and a missing guide.
+The homepage, favicon and schema must revalidate so existing clients see updates.
+Only fingerprinted assets under `/_astro/` should use immutable caching.
+Stop the container after the check.
 
 After deployment, build the matching local pages with
 `pnpm --filter @srijika/portal build` and run `pnpm release:guides` with Chromium

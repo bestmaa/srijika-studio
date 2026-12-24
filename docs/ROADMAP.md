@@ -1,12 +1,14 @@
 # Roadmap and deliberate limits
 
+The [0.20.0 roadmap](https://github.com/bestmaa/srijika-studio/issues/386) delivered 49 changes in one coordinated release. Start with the [upgrade guide](https://srijika.com/docs/workspace-upgrade/). Explore [mixed workspaces](MIXED_WORKSPACES.md), [dependency paths](WORKSPACE-VIEW.md), [verified progress](TASK_DASHBOARD_DATA.md), [Rust browser bindings](WEB-BINDINGS.md) and [extension contracts](EXTENSION-SDK.md). The intermediate milestones organized development. They were not separate package releases.
+
 The [0.16.0 roadmap](https://github.com/bestmaa/srijika-studio/issues/334) covers [project discovery](WORKSPACE-DISCOVERY.md), [field evidence and receipts](CONTEXT.md), [task briefs and local decisions](TASKS.md), [feature recipes](FEATURE-RECIPES.md) and [incremental strict checks](STRICT-WORKSPACES.md).
 
 Follow the [code-first tracker](https://github.com/bestmaa/srijika-studio/issues/77) for the original CLI work and the [backend roadmap](https://github.com/bestmaa/srijika-studio/issues/122) for native servers and adapters.
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
 
-The [0.16.0 release](https://srijika.com/reference/backend_paths/) keeps TypeScript and Hono as the default and supports Go, Rust and Python. For an existing 0.11.0 API, [rehearse the upgrade](https://srijika.com/reference/backend_upgrade/) on a copy first.
+The [0.20.0 release](https://srijika.com/reference/backend_paths/) keeps TypeScript and Hono as the default and supports Go, Rust and Python. For an existing 0.11.0 API, [rehearse the upgrade](https://srijika.com/reference/backend_upgrade/) on a copy first.
 
 The [project creation and inspection roadmap](https://github.com/bestmaa/srijika-studio/issues/285) covers [strict setup and reviewed generation](INSPECTION.md), [project summaries](PROJECT-SUMMARY.md), [affected tests](AFFECTED-TESTS.md) and [local usage reports](USAGE.md).
 
@@ -60,7 +62,7 @@ Restricted UI TSX describes presentation and typed connections. Business logic b
 - schema- and compiler-aware natural-language project edits;
 - reviewable source transactions using expected hashes, compiler diagnostics, and the semantic validator;
 - safe custom hooks/code-reference packaging and capability permissions;
-- plugin SDK and reusable component marketplace boundaries; and
+- desktop component extensions and a public marketplace for reusable components
 - collaboration transport and eventual CRDT support.
 
 Clients will propose typed TSX and Connector source edits. Derived JSON and the preview DOM stay read-only.

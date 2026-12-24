@@ -5,14 +5,14 @@ description: What the Srijika Studio public beta supports, how to install it and
 
 ## Current stage
 
-**Current release · 0.16.0** applies to the CLI, project launcher, MCP server, Native starter and VS Code extension. [Plan one change](/docs/context/#plan-one-change) or [install the CLI](/docs/code-first-plan/#choose-your-version).
+**Current release · 0.20.0** applies to the CLI, project launcher, MCP server, Native starter and VS Code extension. [Plan one change](/docs/context/#plan-one-change) or [install the CLI](/docs/code-first-plan/#choose-your-version).
 
 Srijika Studio is a **code-first React application studio**. The **public beta**
 covers the CLI, project launcher, MCP server and VS Code extension. You can
 create, validate and run projects without Desktop Studio.
 
 For an existing project, pin the package versions, review the
-[release notes](https://github.com/bestmaa/srijika-studio/releases/tag/v0.16.0)
+[release notes](https://github.com/bestmaa/srijika-studio/releases/tag/v0.20.0)
 and run your project's tests before upgrading. Beta workflows may change
 between releases.
 
@@ -48,7 +48,7 @@ and VS Code diagnostics. See [Native setup and limits](/docs/react-native/).
 - Only visual operations with a lossless bounded TSX edit are active.
 - Browser mode uses an in-memory workspace and has no filesystem or process authority.
 - The derived preview does not execute connectors or arbitrary project imports.
-- Custom component packages, signed toolchain sidecars, collaboration, and a public plugin SDK are not shipped.
+- The [extension SDK](/reference/extension-sdk/) supports reviewed providers. Public registry discovery remains disabled. Custom desktop components and signed toolchain sidecars are still in development.
 - Native Windows, macOS, and Linux artifacts still require signed platform-specific release pipelines.
 
 ## Published distribution
@@ -67,16 +67,24 @@ architecture, migration, runtime, and owner-test workflows directly in VS Code.
 
 Releases are verified in GitHub Actions and published through npm Trusted
 Publishing with provenance. See the
-[`v0.16.0` release](https://github.com/bestmaa/srijika-studio/releases/tag/v0.16.0)
+[`v0.20.0` release](https://github.com/bestmaa/srijika-studio/releases/tag/v0.20.0)
 for the matching artifacts.
 
 ## Highlights
 
+[Upgrade from 0.16.0](/docs/workspace-upgrade/) and keep existing applications in their current directories.
+
+- Follow an API field to a frontend and its tests in the [local explorer](/reference/workspace-view/). Check verified progress and blockers in [Activity](/reference/task_dashboard_data/).
+- Preview [affected builds](/reference/workspace-build/) and inspect [managed storage](/reference/artifacts/) before approving changes.
+- Trace [Rust exports to browser code](/reference/web-bindings/), compare [WebAssembly builds](/reference/wasm-benchmark/) and connect [reviewed extensions](/reference/extension-sdk/).
+
+## Earlier releases
+
+**0.16.0**
+
 - Find projects inside a repository and [load tool groups on demand](/docs/context/#plan-one-change).
 - See exact field matches, changes since a saved result and related tests. Review the [task reference](/reference/tasks/) for privacy, limits and paging.
 - Preview [feature recipes](/reference/feature-recipes/) and reuse successful [strict workspace checks](/reference/strict-workspaces/) during development.
-
-## Earlier releases
 
 **0.15.0**
 
@@ -96,7 +104,7 @@ for the matching artifacts.
 
 Rust is already used in the Tauri desktop boundary and core project services. It validates filesystem access, persistence rules, process management, and stable document envelopes.
 
-The [0.16.0 CLI](/reference/backend_paths/) includes TypeScript, Rust, Go and Python backends. Select a starter or keep an existing host. Deploy each server with its own runtime dependencies. The planned visual API workflow and unified deployment are separate roadmap items.
+The [0.20.0 CLI](/reference/backend_paths/) includes TypeScript, Rust, Go and Python backends. Select a starter or keep an existing host. Deploy each server with its own runtime dependencies. The planned visual API workflow and unified deployment are separate roadmap items.
 
 ## Product scope
 

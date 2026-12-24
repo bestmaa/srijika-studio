@@ -2,7 +2,7 @@
 
 Keep **one migration history per API**. All [binding targets](BACKEND_BINDINGS.md#plan-a-different-target) use the same database schema derived from the [backend IR](BACKEND_IR.md). Changing only the HTTP host, handler language or policy implementation requires no database migration. Retain the original numbered files and point the new deployment at the same database.
 
-Use [CLI 0.16.0](BACKEND_PATHS.md#install-from-npm) for target selection, destructive-change review and `migrate verify`. The examples below build it from source. For initial database selection, SQLite, PGlite and local transfers, see [database setup](BACKEND_DATABASE_SETUP.md).
+Use [CLI 0.20.0](BACKEND_PATHS.md#install-from-npm) for target selection, destructive-change review and `migrate verify`. The examples below build it from source. For initial database selection, SQLite, PGlite and local transfers, see [database setup](BACKEND_DATABASE_SETUP.md).
 
 For tables managed by another application, start with [read-only discovery and reviewed mapping](BACKEND_DISCOVERY.md). Their history stays with the original owner.
 
