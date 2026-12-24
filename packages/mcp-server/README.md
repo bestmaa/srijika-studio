@@ -44,6 +44,18 @@ An unrecognized root has no project tools.
 | `studio`         | Desktop bridge operations, including document edits and history                     |
 | `discover`       | A session loader restricted to explicitly permitted groups                          |
 
+For a code-first React project, call `srijika_project_checks` with
+`{"profile":"code"}` before loading any groups. Resolve ownership and
+architecture errors and inspect `blocked` for adoption issues. The
+`visual` profile checks TSX v1 visual compatibility for Studio. Use
+`all` for both checks, and run the project's TypeScript check separately.
+Load the `code` group for project inventory or reviewed structure edits.
+Its existing `srijika_check_code_project` tool returns the combined strict
+architecture and visual report, including `checks.code.passed` (full
+architecture coverage), `checks.code.strictPassed` (managed ownership),
+and `checks.visual.passed` (zero visual diagnostics). The aggregate
+`passed` and `strictPassed` fields continue to represent both layers.
+
 For a client that refreshes its tool list, permit groups at startup and
 load them only when needed.
 
@@ -76,6 +88,13 @@ To compare versions, measure `Buffer.byteLength(JSON.stringify((await
 client.listTools()).tools), 'utf8')` on each connection. This counts tool
 definitions only. Initialization, resources, protocol framing and call
 results are separate. Schema sizes can change between releases.
+
+In a generated React project with a visual-only finding, both `.mcp.json`
+and `.vscode/mcp.json` exposed 4 tools (18,112 bytes of definitions) before
+loading `code` and 9 tools (21,024 bytes) afterward. The focused code
+response remained 383 bytes after loading. The combined report took 763
+bytes. These figures count UTF-8 serialized JSON and vary with findings
+and project paths.
 
 ## Backend inspection and editing
 

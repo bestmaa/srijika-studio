@@ -143,7 +143,7 @@ export function registerContextTools(server: McpServer, root: string) {
     {
       title: 'Check saved project files',
       description:
-        'Check a profile with an optional exact project-relative file filter. Service workspaces require app set to api.',
+        'Check saved sources. For React, use code for ownership, visual for TSX v1 compatibility, or all for both. Optional exact project-relative file filter. For service workspaces, set app to api.',
       annotations,
       inputSchema: checkInput,
       outputSchema: checkOutput,

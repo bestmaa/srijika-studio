@@ -26,12 +26,26 @@ desktop application and bundled plugin unchanged.
 1. Back up your current client configuration. Locate the Srijika entry in
    `.mcp.json`, `.vscode/mcp.json` or the settings of your MCP client.
 2. Set the program to `npx`. Pass `-y`, `@srijika/mcp-server@0.16.0`,
-   `--project` and the absolute project path as separate arguments.
-   If your client launches a bundled server, update the plugin through that
-   client instead. Keep the host's required filenames and keys.
-3. Restart the configured server. In the client, call `srijika_get_code_project`
-   for a Srijika project and confirm the project root. This checks file access.
-   The desktop can stay closed.
+   `--project` and the absolute project path as separate arguments. For a React
+   project, also pass `--profile`, `discover`, `--groups`, `code` to match newly
+   generated projects. If your client launches a bundled server, update the
+   plugin through that client instead. Keep the host's required filenames and keys.
+3. Restart the configured server and list its tools. For a React project,
+   call `srijika_project_checks` with `{"profile":"code"}`. The response reports
+   saved ownership and architecture findings. Resolve errors and inspect
+   `blocked` for unresolved adoption issues. The desktop can stay closed.
+
+Choose `{"profile":"visual"}` when checking TSX v1 compatibility for Studio
+or `{"profile":"all"}` for both layers. A valid code-first React project may
+use expressions outside the visual subset. Run the project's TypeScript
+checks separately.
+
+The generated discovery connection exposes these checks immediately. To
+inspect the project inventory or review structure edits, call
+`srijika_load_tools` with `{"group":"code"}` and refresh the tool list.
+`srijika_get_code_project` then reports the project root. The code group's
+`srijika_check_code_project` performs both strict checks and reports each
+scope's pass status alongside the combined report.
 
 For a source build, [prepare the checkout](/reference/development/) and run
 `pnpm --filter @srijika/mcp-server build`. Set the program to `node` and pass

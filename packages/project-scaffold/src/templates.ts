@@ -326,14 +326,23 @@ adapters; the files in this folder are the source of truth.
   passive Types contracts may cross that boundary only through type-only syntax.
 - UI uses one named \`props\` parameter. Its Props interface may be local or
   imported type-only from that owner's resolved passive Types file.
-- After every write or migration slice: zero Srijika diagnostics → architecture
-  pass → TypeScript pass → production build pass. Stop and fix before continuing.
+- After every write, check ownership and architecture, then TypeScript and the
+  production build. Stop and fix failures before continuing.
+- For Studio visual compatibility or a strict migration slice, also run the
+  visual check and resolve its diagnostics before continuing.
 - Prefer \`npx @srijika/cli add ...\` for structural creation and run
-  \`npx @srijika/cli check\` after edits. Never overwrite generated owner files.
+  \`npx @srijika/cli check --code\` after code-first edits. Use
+  \`npx @srijika/cli check --visual\` for TSX v1 visual compatibility.
+  Never overwrite generated owner files.
 - React Query is absent by default. Enable it only for a new project with the
   explicit \`--react-query\` create/init option.
-- Connect through \`.mcp.json\` and list tools. If available, use
-  \`srijika_load_tools\` with group \`code\` and refresh the list before planning.
+- Connect through \`.mcp.json\` or \`.vscode/mcp.json\` and list tools. Run
+  \`srijika_project_checks\` with \`{"profile":"code"}\` for code-first verification
+  before loading any extra groups. Inspect the findings and resolve ownership
+  errors. Select \`{"profile":"visual"}\` for TSX v1 visual compatibility or
+  \`{"profile":"all"}\` when both checks are required.
+- For project inspection or reviewed structure changes, use
+  \`srijika_load_tools\` with group \`code\` when available and refresh the list.
   For read-only profiles, inspect context and run checks only. With the code
   group, inspect \`srijika_get_code_project\` before planning changes. Plan with
   \`srijika_plan_code_structure\`, review its paths, then pass its one-time

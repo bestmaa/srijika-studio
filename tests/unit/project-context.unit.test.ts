@@ -7,7 +7,11 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServiceWorkspace } from '../../packages/developer-engine/src';
 import { writeSrijikaProject } from '../../packages/project-scaffold/src';
 import { runSrijikaCli } from '../../packages/cli/src/cli';
-import { createSrijikaMcpServer } from '../../packages/mcp-server/src';
+import {
+  createSrijikaMcpServer,
+  type SrijikaMcpServerOptions,
+} from '../../packages/mcp-server/src';
+import { serverArguments } from '../../packages/mcp-server/src/profiles';
 
 let parent: string, root: string;
 const close: (() => Promise<void>)[] = [];
@@ -19,8 +23,8 @@ afterEach(async () => {
   for (const fn of close.splice(0)) await fn();
   await rm(parent, { recursive: true, force: true });
 });
-async function connect(projectRoot = root) {
-  const server = createSrijikaMcpServer({ projectRoot });
+async function connect(projectRoot = root, options: SrijikaMcpServerOptions = {}) {
+  const server = createSrijikaMcpServer({ projectRoot, ...options });
   const client = new Client({ name: 'shop-tests', version: '1' });
   const [caller, host] = InMemoryTransport.createLinkedPair();
   close.push(async () => {
@@ -41,7 +45,7 @@ async function connect(projectRoot = root) {
       throw new Error('Missing structured result');
     return payload.result as Record<string, unknown>;
   }
-  return { tools, call, result };
+  return { tools, call, result, list: async () => (await client.listTools()).tools };
 }
 async function cli(...args: string[]) {
   const output = vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -144,6 +148,86 @@ it('checks the selected React profile and relative source only', async () => {
     (await call(name, { profile: 'visual', file, revision: visual['revision'] })).isError,
   ).toBe(true);
 });
+
+it.each(['.mcp.json', '.vscode/mcp.json'])(
+  'checks code-first React through the generated %s connection before loading extra tools',
+  async (configPath) => {
+    await writeSrijikaProject(root, { projectName: 'shop', displayName: 'Shop' });
+    const config = JSON.parse(await readFile(join(root, configPath), 'utf8')) as {
+      mcpServers?: Record<string, { args: string[] }>;
+      servers?: Record<string, { args: string[] }>;
+    };
+    const args = (config.mcpServers ?? config.servers)!['srijika-project']!.args;
+    const options = serverArguments(
+      args
+        .slice(2)
+        .map((argument) =>
+          argument === '.' || argument === '${workspaceFolder}' ? root : argument,
+        ),
+    );
+    const { tools, call, result, list } = await connect(root, options);
+    const focusedName = 'srijika_project_checks';
+    const combinedName = 'srijika_check_code_project';
+    const codeProfile = { profile: 'code' };
+    const serializedBytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value), 'utf8');
+    expect(tools.some((tool) => tool.name === focusedName)).toBe(true);
+    expect(tools.some((tool) => tool.name === combinedName)).toBe(false);
+    expect(await result(focusedName, codeProfile)).toMatchObject({ total: 0, blocked: false });
+
+    const file = 'src/features/home/Home.ui.tsx';
+    const target = join(root, file);
+    const source = await readFile(target, 'utf8');
+    await writeFile(
+      target,
+      source.replace('{props.sparkLabel}', '{props.sparkLabel.toUpperCase()}'),
+    );
+    const focused = await call(focusedName, codeProfile);
+    expect(focused.structuredContent).toMatchObject({ result: { total: 0, blocked: false } });
+    expect(await result(focusedName, { profile: 'visual' })).toMatchObject({
+      items: [{ group: 'visual', code: 'SRIJIKA2003', file }],
+    });
+    expect((await call('srijika_load_tools', { group: 'code' })).isError).toBeUndefined();
+    const expanded = await list();
+    expect(expanded.length).toBeGreaterThan(tools.length);
+    expect(serializedBytes(expanded)).toBeGreaterThan(serializedBytes(tools));
+    expect(await call(focusedName, codeProfile)).toEqual(focused);
+    const combined = await call(combinedName, {});
+    expect(combined.isError).toBeUndefined();
+    expect(combined.structuredContent).toMatchObject({
+      ok: true,
+      result: {
+        passed: false,
+        strictPassed: false,
+        diagnostics: [],
+        srijikaUi: { diagnostics: [{ code: 'SRIJIKA2003' }] },
+        checks: { code: { passed: true, strictPassed: true }, visual: { passed: false } },
+      },
+    });
+    expect(combined.content[0]).toHaveProperty(
+      'text',
+      expect.stringContaining('Code checks: passed. Visual checks: failed.'),
+    );
+    expect(serializedBytes(focused)).toBeLessThan(serializedBytes(combined));
+
+    // Restore the visual expression and introduce a genuine private UI boundary violation.
+    await writeFile(target, source);
+    const connector = join(root, 'src/features/home/Home.connector.tsx');
+    await writeFile(
+      connector,
+      "import './slots/navigation/Navigation.ui';\n" + (await readFile(connector, 'utf8')),
+    );
+    expect(await result(focusedName, codeProfile)).toMatchObject({
+      items: [{ group: 'code', code: 'SRIJIKA4116', severity: 'error' }],
+    });
+    expect(await result(combinedName, {})).toMatchObject({
+      passed: false,
+      strictPassed: false,
+      diagnostics: [{ code: 'SRIJIKA4116' }],
+      srijikaUi: { diagnostics: [] },
+      checks: { code: { passed: false, strictPassed: false }, visual: { passed: true } },
+    });
+  },
+);
 
 it('keeps empty servers compatible and does not widen a nested service root', async () => {
   expect((await connect()).tools).toHaveLength(33);

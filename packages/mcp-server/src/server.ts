@@ -824,12 +824,22 @@ function registerCodeTools(server: McpServer, projectRoot: string) {
   server.registerTool(
     'srijika_check_code_project',
     {
-      title: 'Check Srijika code project',
-      description: 'Run strict UI and architecture checks.',
+      title: 'Check architecture and visual compatibility',
+      description:
+        'Strict architecture and TSX v1 visual checks. For ownership only, use srijika_project_checks with profile code.',
       inputSchema: {},
       annotations: READ_ONLY,
     },
-    () => callCodeProject(() => codeProject.check(), 'Srijika code project checked.'),
+    async () => {
+      try {
+        const result = await codeProject.check();
+        const code = result.checks.code.passed ? 'passed' : 'failed';
+        const visual = result.checks.visual.passed ? 'passed' : 'failed';
+        return successResult(result, `Code checks: ${code}. Visual checks: ${visual}.`);
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
   );
 
   server.registerTool(

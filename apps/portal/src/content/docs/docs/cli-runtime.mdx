@@ -317,12 +317,14 @@ release. The generated project instructions describe the architecture rules.
 The MCP server can work directly against project code without a running desktop
 application.
 
-Use its project tools to
+Use `srijika_project_checks` with `{"profile":"code"}` to check saved
+ownership and architecture. Select the `visual` profile for TSX v1 visual
+compatibility or `all` for both checks.
 
-- inspect the project and owner hierarchy;
-- validate architecture and return stable diagnostic identifiers;
-- preview exact Feature/Slot/Part and strict shared-owner scaffold plans; and
-- apply validated plans atomically without overwriting existing files.
+Load the `code` group with `srijika_load_tools` and refresh the tool list
+if you need the project inventory, a reviewed structure plan or its apply tool.
+The code group's `srijika_check_code_project` provides a combined strict
+architecture and visual report with per-scope pass status.
 
 For live documents and previews, [connect the Studio bridge](/docs/studio-bridge/).
 File inspection and scaffolding work with the desktop closed.
@@ -331,7 +333,7 @@ To [update a project connection](/docs/studio-bridge/#update-a-project-connectio
 configure the client to run the following command from the project root.
 
 ```bash
-npx -y @srijika/mcp-server@0.16.0 --project .
+npx -y @srijika/mcp-server@0.16.0 --project . --profile discover --groups code
 ```
 
 Usually you do not need to run this yourself—the generated MCP configuration
