@@ -1,3 +1,4 @@
+import type { RequestVariant } from './context-requests.js';
 import type { BackendAnalysisStats } from './analysis-index.js';
 import {
   cacheFile,
@@ -26,6 +27,7 @@ export interface SourceLink {
   kind: 'import' | 'route' | 'request' | 'operation';
   target?: string;
   method?: string;
+  variants?: RequestVariant[];
   at: ImpactLocation;
 }
 export interface SourceSummary {

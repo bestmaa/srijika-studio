@@ -33,7 +33,9 @@ each reachable node once. The shortest path wins.
 
 The scanner resolves relative imports and explicit `compilerOptions.paths`
 entries from workspace and app tsconfig.json or jsconfig.json. It recognizes
-typed client calls, local literal Fetch paths and named HTTP registrations
+typed client calls, local literal Fetch paths,
+[bounded loopback requests](AFFECTED-TESTS.md#check-loopback-requests)
+and named HTTP registrations
 such as `app.get('/summary/:id', handler)`. A router constructed with
 `new Hono()` can use a custom variable name, including when the Hono import
 is aliased. In workspace apps, keep the named `createClient` and `createHooks`

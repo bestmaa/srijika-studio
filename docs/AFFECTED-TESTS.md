@@ -51,17 +51,65 @@ static middleware with an inline `root` option. Custom wildcard handlers,
 other middleware, dynamic prefixes, overlapping route matches and unknown
 request methods still require review.
 
-For example, a test that constructs a loopback URL at runtime may reach an
-API route whose dependency cannot be proved from its saved source. In a
-fallback plan, the warning identifies the exact project-relative path,
-line, column, connection label and graph node ID. Review the URL and its
-method and match them against the current route registrations. Inspect the
-node using `srijika context <graph-node-id>` and, where practical, use a
-literal local path so the graph can infer the edge. A
-[reviewed connection](CONTEXT.md#declare-a-dynamic-edge) can document the
-relationship for graph inspection, while uncertainty still forces fallback
-for test selection. Run the project suite until the dependencies can be
-accounted for.
+## Check loopback requests
+
+A test can listen on a runtime port and still select just the affected
+files. This example assumes a listening server created with a named
+`createServer` import from `node:http` and a local `const server` binding.
+
+```js
+const port = server.address().port;
+const base = `http://127.0.0.1:${port}`;
+const send = (path, method = 'GET') => fetch(base + path, { method });
+await send('/status');
+await send('/items', 'POST');
+```
+
+The scanner checks each call separately. Here it needs one GET handler for
+`/status` and one POST handler for `/items`. Each matching edge points back
+to the Fetch expression. A conditional method such as `write ? 'POST' : 'GET'`
+on a single path requires a unique handler for each method. Editing the helper
+file also selects tests that import it.
+
+The scanner accepts HTTP and HTTPS on `127.0.0.1`, `localhost` or `[::1]`
+with an explicit port. It recognizes ports from 1 through 65535 and direct
+server address reads from `node:http`, `node:https` or `node:net`. It follows
+simple local constants, concatenation and template literals. Helper analysis
+covers up to 16 direct calls in the same module and 16 request variants per
+Fetch expression. The scanner runs no project code.
+
+Unknown suffixes, external destinations, mutable inputs, helpers passed to
+other code, unsupported expressions and overlapping handlers can all force
+`fallback`. Check the warning's path, line and column. Use
+`srijika context <graph-node-id>` to inspect the connection. A
+[reviewed connection](CONTEXT.md#declare-a-dynamic-edge) can document a
+relationship while uncertainty still requires the full suite.
+
+### Compare selected and full runs
+
+From the repository root, repeat the synthetic local service check with
+
+```sh
+SRIJIKA_REQUEST_BENCHMARK=1 pnpm exec vitest run tests/unit/affected-requests.unit.test.ts
+```
+
+One Linux run on Node 24.19.0 produced the following elapsed times. The
+first command included planning and any allowed execution. Each separate
+`--all` run passed all three test files. The times are observations and can
+vary with machine load.
+
+| Change or uncertainty  | Files run | First command | Full suite |
+| ---------------------- | --------: | ------------: | ---------: |
+| Literal status path    |         1 |        105 ms |     231 ms |
+| GET handler            |         1 |        102 ms |     228 ms |
+| POST handler           |         1 |        100 ms |     225 ms |
+| Edited helper          |         1 |         99 ms |     231 ms |
+| Unknown suffix         |         0 |         15 ms |     234 ms |
+| Possible external host |         0 |         17 ms |     237 ms |
+| Overlapping handlers   |         0 |         15 ms |     227 ms |
+
+All four selected runs passed. Three of seven plans fell back, one for each
+uncertain case. Those three timings measure only the blocked plan.
 
 ## Execute a reviewed selection
 

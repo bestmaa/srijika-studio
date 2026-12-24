@@ -6,6 +6,7 @@ import { nativeReader } from './declaration-readers.js';
 import { routeId } from './impact-bindings.js';
 import { posix } from 'node:path';
 import ts from 'typescript';
+import { requestAnalyzer, pathShape, verbs } from './context-requests.js';
 import { collectImportReferences } from '@srijika/architecture-rules';
 import {
   type SrijikaProjectFileSystem,
@@ -26,8 +27,6 @@ import type { PropertySpan } from './impact-cache-storage.js';
 import type { ImpactCache, SourceLink as Link, SourceSummary as Summary } from './impact-cache.js';
 
 const script = /\.[cm]?[jt]sx?$/i;
-const verbs = new Set(['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'HEAD', 'OPTIONS']);
-const pathShape = /^\/(?!\/)[a-zA-Z0-9_./:-]{0,240}$/;
 const staticModule = '@hono/node-server/serve-static';
 const staticPathShape = /^\/(?:[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\/)+\*$/;
 const symbolAt = (n: ts.Node) => {
@@ -41,21 +40,6 @@ export function sourceKind(file: string): ImpactKind {
   if (/\.[jt]sx$/.test(file)) return 'component';
   if (/\.resource\.ts$|(?:^|\/)contracts?\//.test(file)) return 'contract';
   return 'logic';
-}
-
-function requestMethod(options: ts.Expression | undefined) {
-  if (!options) return 'GET';
-  if (!ts.isObjectLiteralExpression(options)) return;
-  let method: string | undefined = 'GET';
-  for (const item of options.properties) {
-    if (ts.isSpreadAssignment(item) || ts.isComputedPropertyName(item.name)) method = undefined;
-    else if (item.name.getText().replace(/^['"]|['"]$/g, '') === 'method')
-      method =
-        ts.isPropertyAssignment(item) && ts.isStringLiteralLike(item.initializer)
-          ? item.initializer.text.toUpperCase()
-          : undefined;
-  }
-  return method && verbs.has(method) ? method : undefined;
 }
 
 function staticHandlers(source: ts.SourceFile, imports: Map<string, ts.Identifier>) {
@@ -138,6 +122,7 @@ function summarize(file: string, text: string, backend: boolean): Summary {
     }
   }
   const staticAssets = staticHandlers(source, staticImports);
+  const analyzeRequest = requestAnalyzer(source);
   const properties = new Map<string, PropertySpan>();
   function visit(n: ts.Node) {
     const property = propertyUse(n);
@@ -190,7 +175,7 @@ function summarize(file: string, text: string, backend: boolean): Summary {
             });
         }
       }
-      const method = name === 'fetch' ? requestMethod(second) : name.toUpperCase();
+      const method = name.toUpperCase();
       const registration =
         backend &&
         ts.isPropertyAccessExpression(expr) &&
@@ -199,11 +184,17 @@ function summarize(file: string, text: string, backend: boolean): Summary {
         !!second &&
         ((ts.isIdentifier(expr.expression) && routers.has(expr.expression.text)) ||
           expr.expression.getText().match(/(?:^|\.)(?:app|api|server|router|routes|hono)$/i));
-      if (registration || name === 'fetch') {
+      if (name === 'fetch') {
+        const variants = analyzeRequest(n);
+        links.push({
+          kind: 'request',
+          at: symbolAt(n),
+          ...(variants?.length === 1 ? variants[0] : variants && { variants }),
+        });
+      } else if (registration) {
         const path =
           first && ts.isStringLiteralLike(first) ? first.text.split(/[?#]/)[0] : undefined;
         const staticRoute =
-          registration &&
           method === 'GET' &&
           !!path &&
           path.length <= 241 &&
@@ -216,7 +207,7 @@ function summarize(file: string, text: string, backend: boolean): Summary {
           staticAssetHandler(second, staticAssets);
         // Never retain headers, query strings, absolute URLs or dynamic expression text.
         links.push({
-          kind: registration ? 'route' : 'request',
+          kind: 'route',
           at: symbolAt(n),
           ...(path && (pathShape.test(path) || staticRoute) && method
             ? { method, target: path }
@@ -340,7 +331,7 @@ export async function sourceImpact(
     const summary: Summary = nativeReader(file)
       ? { links: [] }
       : cache.read(file, key, source, () => summarize(file, source, backend));
-    links += summary.links.length;
+    for (const link of summary.links) links += link.variants?.length ?? 1;
     if (links > 65536) throw new Error('Source graph exceeds 65536 references.');
     files.set(file, summary);
     part.nodes.push({
@@ -466,7 +457,9 @@ export async function sourceImpact(
       const label =
         method && target && (!wildcard || staticAssets)
           ? (staticAssets ? 'Static assets ' : '') + method + ' ' + target
-          : 'Dynamic ' + kind;
+          : link.variants
+            ? link.variants.length + ' local request variants'
+            : 'Dynamic ' + kind;
       part.nodes.push({ id, kind, label, location: at, ...(app && { app: app.id }) });
       if (kind === 'route') {
         edge(id, from, 'Registered in module', at);
@@ -478,21 +471,26 @@ export async function sourceImpact(
       }
     }
   }
-  if (routes.length * requests.length > 4000000)
+  const candidates = requests.reduce((total, { link }) => total + (link.variants?.length ?? 1), 0);
+  if (routes.length * candidates > 4000000)
     throw new Error('Too many possible request and route combinations.');
-  for (const {
-    id,
-    link: { target, method, at },
-  } of requests) {
-    const hits =
-      target && method ? routes.filter((r) => r.method === method && samePath(target, r)) : [];
-    if (hits.length === 1) edge(id, hits[0]!.id, 'Matches local route', at);
-    else {
+  for (const { id, link } of requests) {
+    const { at } = link;
+    const matches = new Set<string>();
+    let uncertain: string | undefined;
+    for (const { target, method } of link.variants ?? [link]) {
+      const hits =
+        target && method ? routes.filter((r) => r.method === method && samePath(target, r)) : [];
+      if (hits.length === 1) matches.add(hits[0]!.id);
+      else uncertain = hits.length ? 'Ambiguous route' : 'Unresolved request';
+    }
+    for (const route of matches) edge(id, route, 'Matches local route', at);
+    if (uncertain) {
       const unresolved = 'uncertain/' + id;
       part.nodes.push({
         id: unresolved,
         kind: 'uncertain',
-        label: hits.length ? 'Ambiguous route' : 'Unresolved request',
+        label: uncertain,
         location: at,
       });
       edge(id, unresolved, 'Declare an explicit connection', at);

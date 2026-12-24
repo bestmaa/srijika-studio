@@ -24,6 +24,8 @@ No application code or tests run when preparing the brief.
 - `verification: "full-suite"` means run all project tests. For example,
   an unresolved request, a filtered path or missing test coverage can
   prevent a complete selection. Review each warning even if tests appear.
+  For a [loopback request](AFFECTED-TESTS.md#check-loopback-requests), check
+  every possible path and method at the reported Fetch location.
 - `depthLimited` means connections extend beyond eight steps. Use an item
   ID as a new selector. The planner follows test callers independently.
 
