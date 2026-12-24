@@ -1,3 +1,4 @@
+import { discloseDiagnostic, disclosurePolicy } from '@srijika/developer-engine';
 import { createHash } from 'node:crypto';
 import { relative } from 'node:path';
 import {
@@ -222,8 +223,10 @@ export async function scopedChecks(scope: Scope, request: z.infer<typeof checkIn
     for (const item of report.items) results.push(item);
   }
   const selection = backend ? { target: backend.target, mode: backend.mode } : {};
+  const policy = await disclosurePolicy(backend?.apiRoot ?? fs.root);
   const matches = results
     .filter((row) => !file || row.file === file)
+    .map((row) => discloseDiagnostic(row, policy))
     .map((row) => ({ ...row, message: row.message.replaceAll(fs.root, '.').slice(0, 1024) }));
   const revision = digest([
     kind,

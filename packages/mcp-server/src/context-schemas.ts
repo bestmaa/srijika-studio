@@ -16,8 +16,16 @@ const backendMode = z.enum(['managed', 'hybrid', 'architecture-only']);
 const selection = { target: backendTargetInput.optional(), mode: backendMode.optional() };
 const profile = z.enum(['all', 'code', 'visual']);
 const kind = z.enum(['module', 'setup']);
+export const sessionInput = {
+  session: z
+    .string()
+    .regex(/^[a-zA-Z0-9_-]{1,64}$/)
+    .optional(),
+  ack: z.string().max(64).optional(),
+};
 export const contextInput = z.strictObject({
   ...page,
+  ...sessionInput,
   target: backendTargetInput.optional(),
   revision,
   compact: z.boolean().default(false),
@@ -79,6 +87,7 @@ const node = z.object({
 const sourceRef = { id: text, kind: text, ...location };
 const relation = z.enum(['caller', 'uses', 'reuse']);
 const evidence = z.object({
+  withheld: z.boolean().optional(),
   confidence: z.literal('inferred'),
   matches: z
     .array(
@@ -94,6 +103,7 @@ const evidence = z.object({
 const refRow = [text.nullable(), text, text, count, count] as const;
 const compactRow = [...refRow, relation, count, z.union([z.literal(0), z.literal(1)])] as const;
 const contextFields = {
+  withheld: count.optional(),
   version: fields.version,
   total: count,
   offset: count,
@@ -128,6 +138,15 @@ const contextFields = {
 };
 export const contextOutput = {
   result: z.union([
+    z.object({ session: z.literal('unchanged'), base: hash }),
+    z.object({
+      session: z.literal('changed'),
+      base: hash,
+      result: hash,
+      order: z.array(count.nullable()),
+      removed: z.array(count),
+      page: z.looseObject({ items: z.array(z.unknown()) }),
+    }),
     z.object({
       ...contextFields,
       version: z.literal(2),

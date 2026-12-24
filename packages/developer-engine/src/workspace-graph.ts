@@ -1,3 +1,4 @@
+import { workspaceDisclosure } from './workspace-disclosure.js';
 import { digest, sourceAt, type ImpactLocation } from './backend/impact.js';
 import { jsonSpans } from './backend/impact-locations.js';
 import { validSelection } from './backend/selection.js';
@@ -7,6 +8,7 @@ import { manifest, workspaceMarkerKind } from './workspace-markers.js';
 import {
   readGraphInput,
   type GraphInput,
+  type ScriptObserver,
   type WorkspaceGraphOptions,
 } from './workspace-graph-inputs.js';
 import { packageLinks, clientLinks, requestLinks } from './workspace-graph-links.js';
@@ -88,6 +90,14 @@ export async function loadWorkspaceGraph(
   start: string,
   options: WorkspaceGraphOptions = {},
 ): Promise<WorkspaceGraph> {
+  return (await indexWorkspace(start, options)).graph;
+}
+
+export async function indexWorkspace(
+  start: string,
+  options: WorkspaceGraphOptions = {},
+  onScript?: ScriptObserver,
+) {
   const fs = await SrijikaProjectFileSystem.open(start);
   if ((await workspaceMarkerKind(fs)) !== 'workspace')
     throw new Error('Select a version 3 workspace root.');
@@ -99,7 +109,7 @@ export async function loadWorkspaceGraph(
   let remaining = 196608;
   for (const app of registry.apps) {
     if (!validSelection(app.root)) throw new Error('Unsafe workspace path.');
-    const input = await readGraphInput(fs, app, options);
+    const input = await readGraphInput(fs, app, options, onScript);
     remaining -= input.graph.nodes.length + input.graph.edges.length + input.links.length;
     if (remaining < 0) throw new Error('Workspace graph exceeds the combined index limit.');
     hashes.push(input.graph.revision, input.pkg?.hash ?? '');
@@ -115,7 +125,10 @@ export async function loadWorkspaceGraph(
   databaseLinks(builder, inputs, at);
   if ((await fs.readText(manifest, 256 * 1024)).source !== source)
     throw new Error('Workspace registry changed during indexing.');
-  return builder.finish(registry.apps, hashes);
+  return {
+    graph: await workspaceDisclosure(fs.root, builder.finish(registry.apps, hashes)),
+    inputs,
+  };
 }
 
 export function traceWorkspaceGraph(graph: WorkspaceGraph, id: string): string[] {
@@ -171,6 +184,7 @@ export function workspaceGraphPage(graph: WorkspaceGraph, query: WorkspaceGraphQ
     version: graph.version,
     revision: graph.revision,
     requiresFullVerification: graph.requiresFullVerification,
+    ...(graph.withheld && { withheld: graph.withheld }),
     nodeCount: nodes.length,
     edgeCount: edges.length,
     offset,

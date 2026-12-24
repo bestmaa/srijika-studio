@@ -209,6 +209,16 @@ it.each(['.mcp.json', '.vscode/mcp.json'])(
     );
     expect(serializedBytes(focused)).toBeLessThan(serializedBytes(combined));
 
+    const policyFile = join(root, 'srijika.disclosure.json');
+    await writeFile(policyFile, JSON.stringify({ version: 1, excludePaths: [file] }));
+    const restricted = await result(combinedName, {});
+    expect(restricted).toMatchObject({
+      passed: false,
+      srijikaUi: { diagnostics: [{ fileName: '[withheld]' }] },
+    });
+    expect(JSON.stringify(restricted)).not.toContain('Home.ui.tsx');
+    await writeFile(policyFile, '{"version":1}');
+
     // Restore the visual expression and introduce a genuine private UI boundary violation.
     await writeFile(target, source);
     const connector = join(root, 'src/features/home/Home.connector.tsx');
@@ -444,6 +454,57 @@ it('presents the same read-only task and continuation through both clients', asy
   expect((await call('srijika_task', { ...request, memory: true })).isError).toBe(true);
   await writeFile(join(root, 'apps/seller/app/Additional.test.ts'), "import './page';");
   expect((await call('srijika_task', more)).isError).toBe(true);
+});
+
+it('packs the same automatic task facts, excerpts and recovery pages through CLI and MCP', async () => {
+  await createServiceWorkspace(root, 'sqlite', []);
+  const orders = 'apps/api/src/features/orders';
+  const target = 'orders/field/note';
+  const tool = 'srijika_task';
+  await writeFile(
+    join(root, orders, 'rows.ts'),
+    "import type source from './orders.resource.js';\nexport type Orders = typeof source;\n" +
+      'export const label = (row: { note: string }) => row.note;\n',
+  );
+  await writeFile(
+    join(root, orders, 'view.js'),
+    "import { label } from './rows.js';\nexport const view = label;\n",
+  );
+  await writeFile(join(root, orders, 'view.test.mjs'), "import './view.js';\n");
+  const { call, result } = await connect();
+  const request = { selector: target, profile: 'auto', tokens: 4096 };
+  const args = ['task', target, '--project', root, '--profile', 'auto', '--tokens', '4096'];
+  const all = await result(tool, request);
+  expect(all).toEqual(await cli(...args));
+  expect(all).toMatchObject({ version: 2, verification: 'selected', nextOffset: null });
+  for (const name of ['rows.ts', 'view.js', 'view.test.mjs'])
+    expect(JSON.stringify(all)).toContain(orders + '/' + name);
+  expect(JSON.stringify(all)).not.toContain('=> row.note;');
+  const automatic = await result(tool, { selector: target, profile: 'auto' });
+  expect(automatic).toEqual(await cli('task', target, '--project', root, '--profile', 'auto'));
+  const excerpts = await result(tool, { ...request, evidence: true });
+  expect(excerpts).toEqual(await cli(...args, '--evidence'));
+  expect(JSON.stringify(excerpts)).toContain('=> row.note;');
+  expect(excerpts['revision']).not.toEqual(all['revision']);
+
+  const first = await result(tool, { ...request, limit: 1 });
+  expect(first).toMatchObject({ revision: all['revision'], nextOffset: 1 });
+  const more = { ...request, offset: 1, revision: first['revision'] };
+  expect(await result(tool, more)).toEqual(
+    await cli(...args, '--offset', '1', '--revision', String(first['revision'])),
+  );
+  expect((await call(tool, { selector: target, limit: 1 })).isError).toBe(true);
+  expect((await call(tool, { ...more, evidence: true })).isError).toBe(true);
+  await writeFile(
+    join(root, 'srijika.disclosure.json'),
+    JSON.stringify({ version: 1, excludePaths: [orders + '/view.js'], excerpts: false }),
+  );
+  expect((await call(tool, more)).isError).toBe(true);
+  const filtered = await result(tool, { ...request, evidence: true });
+  expect(filtered).toEqual(await cli(...args, '--evidence'));
+  expect(filtered).toMatchObject({ verification: 'full-suite' });
+  expect(JSON.stringify(filtered)).not.toContain('view.js');
+  expect(JSON.stringify(filtered)).not.toContain('=> row.note;');
 });
 
 it('keeps a full verification gate when private dependencies are hidden', async () => {

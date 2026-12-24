@@ -1,3 +1,4 @@
+import { clearSessions } from './session-storage.js';
 import type { RequestVariant } from './context-requests.js';
 import type { BackendAnalysisStats } from './analysis-index.js';
 import {
@@ -108,7 +109,10 @@ export async function openImpactCache(root: string, options: ImpactCacheOptions,
     throw new Error('Invalid graph cache mode.');
   let disk: Disk;
   let persistence: ImpactCacheStats['persistence'] = 'disabled';
-  if (mode === 'clear') memory.delete(project);
+  if (mode === 'clear') {
+    memory.delete(project);
+    await clearSessions(project);
+  }
   if (mode === 'disk' || mode === 'clear') {
     try {
       disk = await cacheFile(project, mode === 'clear');

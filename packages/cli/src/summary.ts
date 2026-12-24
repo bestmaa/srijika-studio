@@ -1,5 +1,10 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { loadProjectImpact, refreshProjectSummary } from '@srijika/developer-engine';
+import {
+  loadProjectImpact,
+  refreshProjectSummary,
+  discloseGraph,
+  disclosurePolicy,
+} from '@srijika/developer-engine';
 import {
   assertKnownOptions,
   booleanOption,
@@ -35,7 +40,10 @@ export async function runSummary(parsed: ParsedArguments) {
   try {
     while (!stop.signal.aborted) {
       await sleep(1500, undefined, { signal: stop.signal });
-      if ((await loadProjectImpact(root)).graph.revision !== current.revision)
+      if (
+        discloseGraph((await loadProjectImpact(root)).graph, await disclosurePolicy(root)).graph
+          .revision !== current.revision
+      )
         current = await report();
     }
   } catch (error) {

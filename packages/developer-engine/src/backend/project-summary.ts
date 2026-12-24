@@ -1,3 +1,4 @@
+import { discloseGraph, disclosurePolicy, type DisclosurePolicy } from '../disclosure.js';
 import { Type } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
@@ -16,9 +17,14 @@ const history = Type.Object({
   previous: Type.Union([Type.String(), Type.Null()]),
   before: fingerprints,
   after: fingerprints,
+  policy: Type.Optional(Type.String()),
 });
 
-async function changes(fs: SrijikaProjectFileSystem, graph: BackendImpactGraph) {
+async function changes(
+  fs: SrijikaProjectFileSystem,
+  graph: BackendImpactGraph,
+  policy: DisclosurePolicy,
+) {
   const path = directory + '/changes.json';
   let previous: string | null = null;
   let before = new Map<string, string>();
@@ -26,8 +32,12 @@ async function changes(fs: SrijikaProjectFileSystem, graph: BackendImpactGraph) 
     const parsed: unknown = JSON.parse((await fs.readText(path, 16 * limit)).source);
     if (!Value.Check(history, parsed)) throw new Error('Invalid previous project history.');
     const same = graph.revision === parsed.revision;
-    previous = same ? parsed.previous : parsed.revision;
-    before = new Map(same ? parsed.before : parsed.after);
+    if ((parsed.policy ?? '') === policy.revision) {
+      previous = same ? parsed.previous : parsed.revision;
+      before = new Map(
+        (same ? parsed.before : parsed.after).filter(([id]) => policy.allowsText(id)),
+      );
+    }
   }
   const after = new Map<string, string>();
   const dependencies = new Map<string, string[]>();
@@ -48,6 +58,7 @@ async function changes(fs: SrijikaProjectFileSystem, graph: BackendImpactGraph) 
   }
   return {
     revision: graph.revision,
+    ...(policy.revision && { policy: policy.revision }),
     previous,
     added: [...after.keys()].filter((k) => !before.has(k)),
     changed: [...after.keys()].filter((k) => before.has(k) && before.get(k) !== after.get(k)),
@@ -57,7 +68,11 @@ async function changes(fs: SrijikaProjectFileSystem, graph: BackendImpactGraph) 
   };
 }
 
-async function render(fs: SrijikaProjectFileSystem, graph: BackendImpactGraph) {
+async function render(
+  fs: SrijikaProjectFileSystem,
+  graph: BackendImpactGraph,
+  policy: DisclosurePolicy,
+) {
   const { nodes, edges, revision } = graph;
   const files = new Map<string, string>();
   const json = (name: string, data: unknown) =>
@@ -82,7 +97,7 @@ async function render(fs: SrijikaProjectFileSystem, graph: BackendImpactGraph) {
     if (n.kind === 'test') tests.set(n.id, []);
   }
   for (const e of edges) tests.get(e.from)?.push(e.to);
-  const delta = await changes(fs, graph);
+  const delta = await changes(fs, graph, policy);
   json('changes', delta);
   json('graph', graph);
   json('ownership', { revision, owners: Object.fromEntries(byOwner) });
@@ -115,6 +130,7 @@ async function render(fs: SrijikaProjectFileSystem, graph: BackendImpactGraph) {
     'Read features.json and ownership.json to find an owner. Inspect contracts.json and test-map.json before changing it.',
     'Use srijika context with one ID to follow indirect dependencies. Check ../decisions.md for local decisions.',
     '',
+    ...(graph.withheld ? ['Some entries were withheld. Run the full suite.', ''] : []),
     '## Owners',
     '',
     ...[...byOwner.keys()]
@@ -143,7 +159,9 @@ async function render(fs: SrijikaProjectFileSystem, graph: BackendImpactGraph) {
 }
 
 export async function refreshProjectSummary(start: string, check = false) {
-  const { root, graph } = await loadProjectImpact(start);
+  const { root, graph: raw } = await loadProjectImpact(start);
+  const policy = await disclosurePolicy(root);
+  const { graph } = discloseGraph(raw, policy);
   const fs = await SrijikaProjectFileSystem.open(root);
   const entries = await fs.readDirectory('.srijika', { allowMissing: true, maximumEntries: 4096 });
   for (const suffix of ['pending', 'previous', 'lock']) {
@@ -158,12 +176,15 @@ export async function refreshProjectSummary(start: string, check = false) {
     throw new Error(
       'Project summary conflict. Preserve local edits and move the summary folder before refreshing.',
     );
-  const files = await render(fs, graph);
+  const files = await render(fs, graph, policy);
   const stale =
     files.size !== current.size ||
     [...files].some(([name, text]) => current.get(name) !== hash(text));
   const verify = async () => {
-    if ((await loadProjectImpact(root)).graph.revision !== graph.revision)
+    if (
+      (await loadProjectImpact(root)).graph.revision !== raw.revision ||
+      (await disclosurePolicy(root)).revision !== policy.revision
+    )
       throw new Error('Project changed during refresh. Retry the summary command.');
     const next = await snapshot(fs, directory, 'summary');
     if (next.current.get(manifestName) !== current.get(manifestName))

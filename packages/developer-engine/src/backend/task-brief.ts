@@ -7,9 +7,14 @@ export interface TaskDecision {
   selector: string;
   note: string;
   revision: string;
+  category?: 'decision' | 'rejected' | 'fix' | 'dependency';
+  source?: { file: string; line: number; column: number };
+  test?: string;
+  gitRevision?: string;
+  stale?: boolean | null;
 }
 
-interface BriefOptions {
+export interface TaskBriefOptions {
   filtered?: boolean;
   tokens?: number;
   offset?: number;
@@ -17,7 +22,7 @@ interface BriefOptions {
   decisions?: readonly TaskDecision[];
 }
 
-function reference(node: ImpactNode) {
+export function taskSourceReference(node: ImpactNode) {
   const { file, line, column } = node.location;
   return { id: node.id, kind: node.kind, file, line, column };
 }
@@ -30,7 +35,20 @@ function interleave(groups: readonly unknown[][]) {
   return entries;
 }
 
-export function taskBrief(graph: BackendImpactGraph, selector: string, options: BriefOptions = {}) {
+export function taskVerification(graph: BackendImpactGraph, selector: string, filtered?: boolean) {
+  const plan = planAffectedTests(graph, [selector]);
+  if (filtered) {
+    plan.mode = 'fallback';
+    plan.warnings.unshift('Connections were excluded for privacy. Run the full suite.');
+  }
+  return plan;
+}
+
+export function taskBrief(
+  graph: BackendImpactGraph,
+  selector: string,
+  options: TaskBriefOptions = {},
+) {
   const { tokens = 1500, offset = 0 } = options;
   if (!Number.isSafeInteger(tokens) || tokens < 256 || tokens > 16384)
     throw new Error('Use a task budget between 256 and 16384 tokens.');
@@ -41,11 +59,7 @@ export function taskBrief(graph: BackendImpactGraph, selector: string, options: 
   const revision = digest(JSON.stringify([graph.revision, target.id, decisions]));
   if (options.revision !== undefined && options.revision !== revision)
     throw new Error('Task changed. Repeat the first page.');
-  const plan = planAffectedTests(graph, [target.id]);
-  if (options.filtered) {
-    plan.mode = 'fallback';
-    plan.warnings.unshift('Connections were excluded for privacy. Run the full suite.');
-  }
+  const plan = taskVerification(graph, target.id, options.filtered);
   const contracts: unknown[] = [],
     clients: unknown[] = [],
     related: unknown[] = [];
@@ -59,7 +73,7 @@ export function taskBrief(graph: BackendImpactGraph, selector: string, options: 
         ? clients
         : related;
     group.push({
-      ...reference(node),
+      ...taskSourceReference(node),
       owner: ownerOf(node),
       relation,
       distance: path.length,
@@ -68,11 +82,14 @@ export function taskBrief(graph: BackendImpactGraph, selector: string, options: 
   }
   const entries = interleave([
     plan.warnings.map((message) => ({ kind: 'warning', message })),
-    decisions.map(({ id, note, revision: at }) => ({
+    decisions.map(({ id, note, revision: at, category, source, test, stale }) => ({
       kind: 'decision',
       id,
       note,
-      stale: at !== graph.revision,
+      ...(category && { category }),
+      ...(source && { source }),
+      ...(test && { test }),
+      stale: at !== graph.revision || (stale === undefined ? false : stale),
     })),
     contracts,
     clients,
@@ -84,7 +101,7 @@ export function taskBrief(graph: BackendImpactGraph, selector: string, options: 
   const result = {
     version: 1,
     revision,
-    target: reference(target),
+    target: taskSourceReference(target),
     owner: ownerOf(target),
     verification: plan.mode === 'fallback' ? 'full-suite' : 'selected',
     warnings: plan.warnings.length,

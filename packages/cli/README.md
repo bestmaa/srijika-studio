@@ -6,9 +6,11 @@ The Srijika CLI is the fast, scriptable adapter for the same Feature → Slot �
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
 
-Start with `srijika workspace discover .` to locate projects. Run `srijika task orders/field/note` in a generated service workspace for a list of owners, contracts, callers and tests. See [change planning and local decisions](https://srijika.com/reference/tasks/) and [feature recipes](https://srijika.com/reference/feature-recipes/).
+Start with `srijika workspace discover .` to locate projects. Run `srijika task orders/field/note` in a generated service workspace for a list of owners, contracts, callers and tests. Add `--profile auto` for budgeted compact facts. See [change planning and local decisions](https://srijika.com/reference/tasks/) and [feature recipes](https://srijika.com/reference/feature-recipes/).
 
 Use `srijika workspace sync . --json` to preview a mixed registry or reconcile a version 3 registry. Review the additions, removals and conflicts before using `--apply <revision>`. See [workspace sync and rename recovery](https://github.com/bestmaa/srijika-studio/blob/main/docs/WORKSPACE-SYNC.md).
+
+Run `srijika workspace compare ./baseline ./candidate` to [review public changes and affected callers](https://github.com/bestmaa/srijika-studio/blob/main/docs/WORKSPACE-COMPARE.md) across two local workspace revisions.
 
 For repeated local Go architecture checks, run `srijika backend check . --architecture-only --target go --incremental`. The first run checks the whole build. Later runs recheck edited packages and their direct and indirect importers while preserving other diagnostics. See [Go cache contents and limits](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_GO_ARCHITECTURE.md#recheck-changed-go-packages).
 

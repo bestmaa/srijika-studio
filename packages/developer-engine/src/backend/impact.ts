@@ -53,6 +53,7 @@ export interface ImpactPart {
 }
 export interface BackendImpactGraph extends ImpactPart {
   revision: string;
+  withheld?: number;
 }
 export const digest = (data: string) => createHash('sha256').update(data).digest('hex');
 export const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);

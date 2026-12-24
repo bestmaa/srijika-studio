@@ -4,30 +4,58 @@ import type { ContextEvidence } from './context-evidence.js';
 type Compact = Extract<ContextPage, { compact: true }>;
 type Ref = Compact['target'];
 type Item = Compact['items'][number];
-type RefRow = [id: string | null, kind: Ref['kind'], file: string, line: number, column: number];
-type BaseRow = [...RefRow, relation: Item['relation'], distance: number, inferred: 0 | 1];
-type Row = BaseRow | [...BaseRow, ContextEvidence];
+export type CompactContextRef = [
+  id: string | null,
+  kind: Ref['kind'],
+  file: string,
+  line: number,
+  column: number,
+];
+export type CompactContextFact = [
+  ...CompactContextRef,
+  relation: Item['relation'],
+  distance: number,
+  inferred: 0 | 1,
+];
+type Row = CompactContextFact | [...CompactContextFact, ContextEvidence];
 
-function encodeRef({ id, kind, file, line, column }: Ref): RefRow {
+export function encodeCompactRef({ id, kind, file, line, column }: Ref): CompactContextRef {
   return [id === 'file/' + file ? null : id, kind, file, line, column];
 }
 
-function decodeRef([id, kind, file, line, column]: RefRow): Ref {
+export function decodeCompactRef([id, kind, file, line, column]: CompactContextRef): Ref {
   return { id: id ?? 'file/' + file, kind, file, line, column };
+}
+
+export function encodeCompactFact(item: Item): CompactContextFact {
+  return [...encodeCompactRef(item), item.relation, item.distance, item.inferred ? 1 : 0];
+}
+
+export function decodeCompactFact([
+  id,
+  kind,
+  file,
+  line,
+  column,
+  relation,
+  distance,
+  inferred,
+]: CompactContextFact): Item {
+  return {
+    ...decodeCompactRef([id, kind, file, line, column]),
+    relation,
+    distance,
+    ...(inferred && { inferred: true as const }),
+  };
 }
 
 export function encodeCompactContext(page: Compact) {
   return {
     ...page,
     version: 2 as const,
-    target: encodeRef(page.target),
+    target: encodeCompactRef(page.target),
     items: page.items.map((item): Row => {
-      const row: BaseRow = [
-        ...encodeRef(item),
-        item.relation,
-        item.distance,
-        item.inferred ? 1 : 0,
-      ];
+      const row = encodeCompactFact(item);
       return item.evidence ? [...row, item.evidence] : row;
     }),
   };
@@ -37,13 +65,10 @@ export function decodeCompactContext(page: ReturnType<typeof encodeCompactContex
   return {
     ...page,
     version: 1,
-    target: decodeRef(page.target),
+    target: decodeCompactRef(page.target),
     items: page.items.map(
       ([id, kind, file, line, column, relation, distance, inferred, evidence]) => ({
-        ...decodeRef([id, kind, file, line, column]),
-        relation,
-        distance,
-        ...(inferred && { inferred: true as const }),
+        ...decodeCompactFact([id, kind, file, line, column, relation, distance, inferred]),
         ...(evidence && { evidence }),
       }),
     ),

@@ -1,3 +1,4 @@
+export * from './disclosure.js';
 export { srijikaMark, srijikaMarkUri } from './brand.js';
 export { checkSrijikaArchitecture, SrijikaArchitectureIndex } from './architecture.js';
 export { createSrijikaDoctorReport } from './doctor.js';
@@ -327,6 +328,12 @@ export {
 } from './backend/authoring.js';
 export * from './browser/index.js';
 export * from './backend/context.js';
+export {
+  contextAcknowledgement,
+  restoreContextSession,
+  type ContextSession,
+  type SessionPatch,
+} from './backend/context-session.js';
 export { resourceWorkflow } from './backend/workflow.js';
 export { featureSets, planFeatures, applyFeatures } from './backend/modules/features.js';
 export { featureRecipes, recipeSupport, type FeatureRecipe } from './backend/modules/recipes.js';
@@ -357,8 +364,6 @@ export type { PythonTypeChecker, PythonTypeRequest } from './backend/python-type
 export * from './workspace-discovery.js';
 export * from './mixed-workspace.js';
 export * from './backend/context-compact.js';
-export * from './workspace-graph.js';
-export type { WorkspaceGraphOptions } from './workspace-graph-inputs.js';
 export type {
   WorkspaceGraph,
   WorkspaceGraphNode,
@@ -368,5 +373,15 @@ export {
   incrementalWorkspaceChecks,
   type TypeScriptVerification,
 } from './workspace-incremental.js';
+export * from './workspace-symbols.js';
 export * from './backend/task-brief.js';
+export * from './backend/task-context.js';
 export * from './backend/selection.js';
+export {
+  loadWorkspaceGraph,
+  traceWorkspaceGraph,
+  workspaceGraphPage,
+  type WorkspaceGraphQuery,
+} from './workspace-graph.js';
+export { compareWorkspaces } from './workspace-compare.js';
+export type { WorkspaceGraphOptions } from './workspace-graph-inputs.js';

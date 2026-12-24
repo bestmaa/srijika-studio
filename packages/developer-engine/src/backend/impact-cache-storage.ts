@@ -71,7 +71,7 @@ export async function cacheFile(project: string, clear: boolean) {
 }
 
 export async function privateCacheFile(project: string, clear: boolean) {
-  if (!/^(?:(?:go|delta|strict)-)?[a-f0-9]{64}$/u.test(project))
+  if (!/^(?:(?:go|delta|strict|session)-)?[a-f0-9]{64}$/u.test(project))
     throw new Error('Invalid project cache key.');
   const base = process.env['XDG_CACHE_HOME'] || homedir();
   if (!isAbsolute(base)) throw new Error('Expected an absolute cache root.');

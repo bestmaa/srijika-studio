@@ -25,6 +25,7 @@ export interface WorkspaceGraph {
   nodes: WorkspaceGraphNode[];
   edges: WorkspaceGraphEdge[];
   requiresFullVerification: boolean;
+  withheld?: number;
 }
 
 export const qualified = (app: MixedApp, id: string) => app.id + '::' + id;

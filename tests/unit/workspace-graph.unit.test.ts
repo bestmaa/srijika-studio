@@ -28,6 +28,26 @@ it('keeps one-letter app IDs distinct from drive prefixes', async () => {
   expect(traceWorkspaceGraph(graph, north)).toContain('a::file/src/List.test.ts');
 });
 
+it('filters private package evidence and changes revisions when an app narrows access', async () => {
+  const original = await loadWorkspaceGraph(root);
+  await save(
+    'apps/shop/srijika.disclosure.json',
+    JSON.stringify({ version: 1, excludePaths: ['src/List.ts'] }),
+  );
+  const update = await loadWorkspaceGraph(root);
+  expect(update.revision).not.toEqual(original.revision);
+  expect(update.withheld).toBeGreaterThan(0);
+  expect(update.requiresFullVerification).toBe(true);
+  expect(JSON.stringify(update)).not.toContain('src/List.ts');
+  await save(
+    'srijika.disclosure.json',
+    JSON.stringify({ version: 1, excludePaths: ['apps/shop'] }),
+  );
+  const filtered = await loadWorkspaceGraph(root);
+  expect(JSON.stringify(filtered)).not.toContain('apps/shop');
+  expect(filtered.edges.every((e) => e.revision === filtered.revision)).toBe(true);
+});
+
 const north = 'north::orders/field/note',
   south = 'south::orders/field/note';
 const save = async (file: string, text: string) => {

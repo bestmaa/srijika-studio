@@ -18,6 +18,7 @@ import { SRIJIKA_REACT_MIGRATION_TOOL_NAMES } from './react-migration-contract';
 import { SrijikaReactMigrationService, type SrijikaReactMigrationCaller } from './react-migration';
 import { registerProfile, type ProfileOptions } from './profiles';
 import { toolInputs } from './tool-schemas';
+import { diagnosticExport, disclosurePolicy } from '@srijika/developer-engine';
 
 const READ_ONLY = {
   readOnlyHint: true,
@@ -837,7 +838,10 @@ function registerCodeTools(server: McpServer, projectRoot: string) {
         const result = await codeProject.check();
         const code = result.checks.code.passed ? 'passed' : 'failed';
         const visual = result.checks.visual.passed ? 'passed' : 'failed';
-        return successResult(result, `Code checks: ${code}. Visual checks: ${visual}.`);
+        return successResult(
+          diagnosticExport(result, await disclosurePolicy(projectRoot)),
+          `Code checks: ${code}. Visual checks: ${visual}.`,
+        );
       } catch (error) {
         return errorResult(error);
       }
