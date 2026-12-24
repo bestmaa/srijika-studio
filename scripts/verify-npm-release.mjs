@@ -43,6 +43,8 @@ const releasePackages = [
       'dist/language-contract.d.ts',
       'dist/language-analysis.d.ts',
       'dist/language-analysis.mjs',
+      'dist/extension-providers.d.ts',
+      'dist/extension-providers.mjs',
       'dist/extension-test.d.ts',
       'dist/extension-test.mjs',
       'dist/extension-runtime.d.ts',

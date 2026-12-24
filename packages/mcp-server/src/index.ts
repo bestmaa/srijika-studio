@@ -158,3 +158,8 @@ export {
   type FrameReport,
   type FrameCounter,
 } from '@srijika/developer-engine';
+export {
+  projectProviders,
+  type ProviderGrant,
+  type ProviderSelection,
+} from '@srijika/developer-engine';

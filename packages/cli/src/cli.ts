@@ -120,6 +120,7 @@ import { runWorkspaceBuildCommand } from './workspace-build.js';
 import { runWorkspaceCompare } from './workspace-compare.js';
 import { runWorkspaceDiscover } from './workspace-discovery.js';
 import { runScene } from './scene.js';
+import { runProvider } from './provider.js';
 import { runGoals } from './goals.js';
 import { runTask, runMemory } from './task.js';
 import { runContext } from './context.js';
@@ -209,6 +210,8 @@ Usage:
   srijika scene inspect [--project <root>] [--json]
   srijika scene material-schema [--json]
   srijika scene materials [--project <root>] [--suggestions] [--json]
+  srijika provider list [--project <root>] [--json]
+  srijika provider <id.operation> <subject> [--project <root>] [--apply <planId>] [--json]
   srijika goals status [--project <root>] [--json]
   srijika goals create <id> --title <text> --criteria <a|b> [--depends-on <ids>] [--requires <items>] [--retries <n>] [--project <root>]
   srijika goals start|checkpoint|pause|resume|fail|block|cancel|verify|revalidate <id> --revision <hash> [--step <text>] [--proof <a|b>] [--confirmed <items>] [--missing <item>] [--project <root>]
@@ -1851,6 +1854,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runUsage(parsed);
     case 'scene':
       return runScene(parsed);
+    case 'provider':
+      return runProvider(parsed);
     case 'goals':
       return runGoals(parsed);
     case 'task':

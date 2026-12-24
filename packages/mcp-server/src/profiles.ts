@@ -3,7 +3,7 @@ import { parseArgs } from 'node:util';
 import * as z from 'zod/v4';
 
 const defaults = ['backend', 'code', 'migration', 'studio'] as const;
-const groups = [...defaults, 'queries'] as const;
+const groups = [...defaults, 'queries', 'providers'] as const;
 const profiles = ['full', 'context', 'discover', ...groups] as const;
 type Group = (typeof groups)[number];
 export interface ProfileOptions {
@@ -30,6 +30,8 @@ export function serverArguments(args: string[]) {
   const { values } = parseArgs({
     args,
     options: {
+      'provider-approval': argument,
+      'provider-work': { type: 'boolean' },
       'query-decisions': { type: 'boolean' },
       'query-goals': { type: 'boolean' },
       'query-usage': { type: 'boolean' },
@@ -52,7 +54,18 @@ export function serverArguments(args: string[]) {
     !groups.includes('queries')
   )
     throw new Error('Enable the queries profile or discovery group before permitting local state.');
+  const approvals = values['provider-approval'];
+  if (approvals || values['provider-work']) {
+    if (
+      (profile !== 'providers' && !groups.includes('providers')) ||
+      approvals?.length !== 1 ||
+      !/^[a-f0-9]{64}$/.test(approvals[0]!)
+    )
+      throw new Error('Enable providers and approve one exact local plan.');
+  }
   return {
+    ...(approvals?.[0] && { providerApproval: approvals[0] }),
+    ...(values['provider-work'] && { providerWork: true }),
     ...(values['query-decisions'] && { queryDecisions: true }),
     ...(values['query-goals'] && { queryGoals: true }),
     ...(values['query-usage'] && { queryUsage: true }),
