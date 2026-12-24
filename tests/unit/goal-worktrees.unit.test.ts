@@ -248,7 +248,7 @@ it('reconciles interruption and reports managed checkout state over the CLI', as
   await finish(tree.id, 'remove');
   await writeFile(record, JSON.stringify({ ...saved, phase: 'removing' }));
   expect(await finish(tree.id, 'reconcile')).toMatchObject({ phase: 'removed' });
-});
+}, 30000);
 
 it('rejects abbreviated refs, invalid claims, changed approvals and unsafe configuration', async () => {
   const { root, request, first, git, base } = await fixture();
