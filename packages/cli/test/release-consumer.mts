@@ -12,6 +12,7 @@ import {
   verified,
   type Artifact,
 } from '../../../scripts/release-artifacts.mts';
+import { verifyExtension } from './guide-extension.mts';
 import { verifyAdapter } from './guide-adapter.mts';
 import { installCandidate } from './guide-install.mts';
 import { verifyManaged } from './guide-managed.mts';
@@ -149,6 +150,7 @@ async function run(folder: string) {
   await commands(work, files);
   await verifyManaged(cli, join(work, 'managed'));
   await verifyAdapter(cli, join(work, 'adapter'));
+  await verifyExtension(work);
   await verifyUpgrade(cli, join(work, 'upgrade'));
   await verifyNative(cli, join(work, 'native'));
   const managed = join(work, 'managed-native');

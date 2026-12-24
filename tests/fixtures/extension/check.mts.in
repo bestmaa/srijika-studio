@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import {
+  createExtensionRequest, defaultExtensionLimits, discoverExtensions, encodeExtensionRequest,
+  parseExtensionManifest, parseExtensionRequest, parseExtensionResult, type ExtensionManifest,
+} from '@srijika/cli/extension';
+import { checkExtension } from '@srijika/cli/extension-test';
+
+const mode = process.argv[2];
+const project = { id: 'shop', revision: 'f'.repeat(64) };
+const probe = { id: 'check-1', project, capability: 'inspect' } as const;
+const manifest: ExtensionManifest = {
+  protocol: 1, id: 'sample', version: '1.4.0', capabilities: ['inspect'],
+};
+function exchange(id: string, input: string) {
+  return execFileSync(process.execPath, ['--experimental-strip-types', 'provider.mts', id], {
+    input, encoding: 'utf8', timeout: 5000, maxBuffer: 65536,
+  });
+}
+if (!mode) {
+  const report = await checkExtension(manifest, line => exchange('sample', line), [{
+    ...probe, verify: result => JSON.stringify(result.output) === '{"project":"shop"}',
+  }]);
+  assert.equal(report.ok, true);
+  const request = createExtensionRequest(manifest, probe);
+  const legacy = JSON.stringify({ protocol: 1, extension: 'sample', ...probe });
+  assert.deepEqual(parseExtensionRequest(legacy).limits, defaultExtensionLimits);
+  const result = parseExtensionResult(exchange('sample', legacy + '\n'), request);
+  assert.equal(result.status, 'ok');
+  assert.throws(() => parseExtensionManifest({ ...manifest, protocol: 2 }));
+  assert.throws(() => parseExtensionResult(JSON.stringify({ ...result, revision: '0'.repeat(64) }), request));
+  assert.throws(() => parseExtensionResult(JSON.stringify({ ...result, diagnostics: [{}] }), request));
+  assert.throws(() => parseExtensionResult('not JSON', request));
+  assert.equal((await checkExtension(manifest, () => '{}', [probe])).ok, false);
+} else {
+  const providers = discoverExtensions(Array.from({ length: mode === 'empty' ? 0 : 4 },
+    (_, i) => ({ ...manifest, id: 'sample-' + i })), 'inspect');
+  const results = mode === 'active' ? providers.map(provider => {
+    const request = createExtensionRequest(provider, { ...probe, id: provider.id });
+    return parseExtensionResult(exchange(provider.id, encodeExtensionRequest(request)), request);
+  }) : [];
+  assert.equal(results.filter(result => result.status === 'ok').length, mode === 'active' ? 4 : 0);
+  console.log(JSON.stringify({ providers, results }));
+}

@@ -97,6 +97,8 @@ CLI 0.16.0 exposes adapter v1 via `@srijika/cli/adapter` for declared resource o
 
 Use [`@srijika/cli/adapter-test`](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ADAPTER_TESTS.md) to test a custom host locally or in CI and produce a versioned JSON report.
 
+For optional inspection and verification, builds advertising `extension-v1` expose `@srijika/cli/extension` and `@srijika/cli/extension-test`. See the [extension SDK quickstart](https://github.com/bestmaa/srijika-studio/blob/main/docs/EXTENSION-SDK.md) for capability discovery, process messages and conformance checks. Ordinary CLI commands require no providers.
+
 ## Create a frontend
 
 ```bash

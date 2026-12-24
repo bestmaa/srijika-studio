@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { installCandidate } from './guide-install.mts';
 import { verifyManaged } from './guide-managed.mts';
 
+import { verifyExtension } from './guide-extension.mts';
 import { verifyAdapter } from './guide-adapter.mts';
 import { verifyNative } from './guide-native.mts';
 import { verifyPython } from './guide-python.mts';
@@ -15,6 +16,7 @@ try {
   const cli = await installCandidate(work);
   await verifyManaged(cli, join(work, 'managed'));
   await verifyAdapter(cli, join(work, 'adapter'));
+  await verifyExtension(work);
   await verifyUpgrade(cli, join(work, 'upgrade'));
   await verifyPython(cli, join(work, 'python'));
   if (process.env['SRIJIKA_TEST_PYTHON_GUIDES'] === '1')

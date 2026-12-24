@@ -1,0 +1,15 @@
+import { defineExtension, serveExtension } from '@srijika/cli/extension';
+
+const provider = defineExtension(
+  {
+    protocol: 1,
+    id: process.argv[2] ?? 'sample',
+    version: '1.4.0',
+    capabilities: ['inspect'],
+  },
+  (request) => ({
+    status: 'ok',
+    output: { project: request.project.id },
+  }),
+);
+await serveExtension(provider);

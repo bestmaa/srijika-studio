@@ -4,13 +4,22 @@
   "srijikaCapabilities": [
     "context-v1",
     "module-plan-v1",
-    "check-profiles-v1"
+    "check-profiles-v1",
+    "extension-v1"
   ],
   "description": "Fast, ownership-aware Srijika project CLI with Vite HMR and optional Bun turbo mode.",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
     ".": "./dist/cli.mjs",
+    "./extension": {
+      "types": "./dist/extension.d.ts",
+      "import": "./dist/extension.mjs"
+    },
+    "./extension-test": {
+      "types": "./dist/extension-test.d.ts",
+      "import": "./dist/extension-test.mjs"
+    },
     "./adapter-test": {
       "types": "./dist/adapter-test.d.ts",
       "import": "./dist/adapter-test.mjs"
