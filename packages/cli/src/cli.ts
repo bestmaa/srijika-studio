@@ -1,4 +1,5 @@
 import { showInstallMark } from '../../terminal-mark.js';
+import { reportFlags, reportOptions, reactCheckReport } from './check-report.js';
 import { backendCheckSummary } from './backend-summary.js';
 import { constants, existsSync, realpathSync, watch } from 'node:fs';
 import { lstat, open } from 'node:fs/promises';
@@ -9,6 +10,7 @@ import { pathToFileURL } from 'node:url';
 
 import {
   diagnosticExport,
+  backendCheckReport,
   discloseGraph,
   discloseDiagnostic,
   disclosurePolicy,
@@ -155,7 +157,7 @@ Usage:
   srijika backend init [directory] [--database pglite|postgres|sqlite]
   srijika backend promote [directory] [--target typescript|rust|go|python] [--dry-run | --review <reviewId>]
   srijika disclosure preview [directory] [--json]
-  srijika backend check [directory] [--json [--summary]]
+  srijika backend check [directory] [--json [--summary] | --report]
   srijika backend check [directory] --architecture-only [--target typescript|rust|go|python] [--json]
   srijika backend check [directory] --architecture-only --target go [--check-packages | --incremental] [--json]
   srijika backend generate [directory] [--generator typescript|rust|rust-postgres|go|go-postgres|python] [--target typescript|rust|go|python] [--dry-run | --apply <planId>] [--json]
@@ -175,8 +177,8 @@ Usage:
                  [--mcp-profile discover|context|full] [--react-query] [--no-install] [--no-vscode] [--no-extension] [--no-studio]
   srijika init [directory] [--name package-name] [--display-name "App Name"] [--react-query] [--mcp-profile discover|context|full] [--install]
   srijika add feature <Name> [--hook] [--store] [--logic] [--api] [--types]
-  srijika affected-tests <selectors...> [--project <root>] [--runner node] [--json]
-  srijika affected-tests --all [--project <root>] [--runner node] [--json]
+  srijika affected-tests <selectors...> [--project <root>] [--runner node [--report [--investigate]]] [--json]
+  srijika affected-tests --all [--project <root>] [--runner node [--report [--investigate]]] [--json]
   srijika summary refresh|check [--project <root>] [--watch] [--json]
   srijika features --list [--json]
   srijika features restaurant|<recipe>|<module> [module...] [--project <dir>] [--app api] [--ui <app>] [--dry-run | --plan-id <id>] [--json]
@@ -203,7 +205,9 @@ Usage:
   srijika add <hook|store|logic|api|types> --to <owner-folder>
   srijika add behavior-hook <Behavior> --in <owner-folder>
   srijika add store-slice <Concern> --in <owner-folder>
-  srijika check [project] [--code|--visual|--all] [--watch] [--json]
+  srijika check [project] [--code|--visual|--all] [--watch] [--json] [--report]
+    --report   JSON evidence for check, backend check or affected-tests --runner node.
+               [--edited <path[:line]>] [--history save|clear|off]
   srijika check <directory> --code [--check-js] [--json]
     --code     Check architecture and ownership only. Run tsc separately.
     --visual   Check visual TSX v1 compatibility only.
@@ -861,7 +865,7 @@ export function isSrijikaArchitectureWatchPath(
 
 async function runCheck(parsed: ParsedArguments): Promise<number> {
   const modes = ['code', 'visual', 'all'] as const;
-  assertKnownOptions(parsed, ['project', 'json', 'watch', ...modes]);
+  assertKnownOptions(parsed, ['project', 'json', 'watch', ...reportFlags, ...modes]);
   const selected = modes.filter((mode) => booleanOption(parsed, mode));
   if (selected.length > 1) throw new Error('Choose only one of --code, --visual or --all.');
   const mode = selected[0] ?? 'all';
@@ -870,6 +874,8 @@ async function runCheck(parsed: ParsedArguments): Promise<number> {
   const json = booleanOption(parsed, 'json');
   const watching = booleanOption(parsed, 'watch');
 
+  const report = reportOptions(parsed);
+  if (report && watching) throw new Error('Use --report without --watch.');
   const checkProject = async (root: string, index?: SrijikaArchitectureIndex) => {
     const [architecture, ui] = await Promise.all([
       mode === 'visual' ? null : index ? index.check(root) : checkSrijikaArchitecture(root),
@@ -879,7 +885,13 @@ async function runCheck(parsed: ParsedArguments): Promise<number> {
       architecture?.diagnostics.filter((d) => d.severity === 'error').length ?? 0;
     const visualErrors = ui?.diagnostics.length ?? 0;
     const blocked = architecture?.adoption?.status === 'blocked';
-    if (json) {
+    if (report) {
+      console.log(
+        JSON.stringify(
+          await reactCheckReport(architecture?.root ?? ui!.root, architecture, ui, report),
+        ),
+      );
+    } else if (json) {
       console.log(JSON.stringify({ architecture, ui }, null, watching ? undefined : 2));
     } else {
       for (const diagnostic of ui?.diagnostics ?? []) {
@@ -1681,6 +1693,7 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
         'architecture-only',
         'check-packages',
         'incremental',
+        ...reportFlags,
         'summary',
         'json',
         'target',
@@ -1691,7 +1704,10 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
           'Expected backend check [directory] [--json [--summary]] or backend check [directory] --architecture-only [--target typescript|rust|go|python] [--json].',
         );
       }
+      const report = reportOptions(parsed);
       const summary = booleanOption(parsed, 'summary');
+      if (report && (summary || booleanOption(parsed, 'architecture-only')))
+        throw new Error('Use --report without --summary or --architecture-only.');
       if (summary && (!booleanOption(parsed, 'json') || booleanOption(parsed, 'architecture-only')))
         throw new Error('Use --summary with --json and without --architecture-only.');
       const scoped = booleanOption(parsed, 'check-packages');
@@ -1754,6 +1770,11 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
         return report.diagnostics.length ? 1 : 0;
       }
       if (parsed.options.has('target')) throw new Error('Use --target with --architecture-only.');
+      if (report) {
+        const result = await backendCheckReport(root, report);
+        console.log(JSON.stringify(result));
+        return result.status === 'passed' ? 0 : 1;
+      }
       if (summary) {
         const result = await inspectBackend(root).catch(() => null);
         const policy = result && (await disclosurePolicy(root));

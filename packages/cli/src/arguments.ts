@@ -40,6 +40,8 @@ const BOOLEAN_OPTIONS = new Set([
   'locations',
   'architecture-only',
   'summary',
+  'report',
+  'investigate',
   'check-packages',
   'incremental',
   'full',

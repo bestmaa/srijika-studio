@@ -207,7 +207,12 @@ srijika check --code ./apps/admin --json
 srijika check ./apps/admin --visual --watch
 ```
 
-A one-time check exits with status 1 when a selected check fails. In JSON,
+For a bounded failure report, run `srijika check --code --report`. Add
+`--edited src/features/home/Home.ui.tsx:12` to prioritize a known edit.
+See [check reports](../../docs/CHECK-REPORTS.md) for comparison history,
+backend checks and optional test investigation.
+
+A one-time check exits with status 1 when a selected check fails. In the usual JSON output,
 `architecture` or `ui` is `null` when skipped. The default keeps both objects.
 With `--watch --json`, each scan writes one JSON object per line and sends
 watch notices to standard error. The process keeps watching after diagnostics.

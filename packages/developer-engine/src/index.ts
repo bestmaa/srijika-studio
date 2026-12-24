@@ -2,6 +2,7 @@ export { artifactStatus, stageArtifacts, finishArtifacts } from './artifact-clea
 export { storagePreflight } from './artifact-preflight.js';
 export { withArtifactBuild, withArtifactRead } from './artifact-io.js';
 export { artifactInventory, type InventoryOptions } from './artifact-inventory.js';
+export * from './check-report.js';
 export * from './disclosure.js';
 export { srijikaMark, srijikaMarkUri } from './brand.js';
 export { checkSrijikaArchitecture, SrijikaArchitectureIndex } from './architecture.js';
