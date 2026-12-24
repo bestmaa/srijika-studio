@@ -383,5 +383,15 @@ export {
   workspaceGraphPage,
   type WorkspaceGraphQuery,
 } from './workspace-graph.js';
+export {
+  planWorkspaceBuild,
+  type WorkspaceBuildTarget,
+  type WorkspaceBuildPlanOptions,
+} from './workspace-build-plan.js';
+export {
+  runWorkspaceBuild,
+  type WorkspaceBuildHooks,
+  type WorkspaceBuildContext,
+} from './workspace-build.js';
 export { compareWorkspaces } from './workspace-compare.js';
 export type { WorkspaceGraphOptions } from './workspace-graph-inputs.js';

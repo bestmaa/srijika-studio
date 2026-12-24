@@ -42,6 +42,7 @@ const BOOLEAN_OPTIONS = new Set([
   'summary',
   'check-packages',
   'incremental',
+  'full',
   'check-js',
   'bundle',
   'code',

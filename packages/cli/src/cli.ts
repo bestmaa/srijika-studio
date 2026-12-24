@@ -109,6 +109,7 @@ import { runWorkspaceSymbols } from './workspace-symbols.js';
 import { runUsage } from './usage.js';
 import { runWorkspaceSync } from './workspace-sync.js';
 import { runWorkspaceGraph } from './workspace-graph.js';
+import { runWorkspaceBuildCommand } from './workspace-build.js';
 import { runWorkspaceCompare } from './workspace-compare.js';
 import { runWorkspaceDiscover } from './workspace-discovery.js';
 import { runTask, runMemory } from './task.js';
@@ -207,6 +208,7 @@ Usage:
   srijika tests evidence [project] [--framework vite|next] [--json]
   srijika tests verify [project] [--framework vite|next] [--skip-install] [--port 4174] [--json]
   srijika workspace graph [root] [--node <app::id>] [--limit <n>] [--offset <n> --revision <hash>] [--json]
+  srijika workspace build [root] [--changed <path,...> | --full] [--apply <planId>] [--json]
   srijika workspace discover [root] [--json]
   srijika workspace sync [root] [--move <id>=<new-root>] [--apply <revision>] [--json]
   srijika workspace compare <before-directory> <after-directory> [--limit n] [--offset n --revision hash] [--json]
@@ -620,9 +622,10 @@ async function runWorkspace(parsed: ParsedArguments): Promise<number> {
   const json = booleanOption(parsed, 'json');
   if (!operation)
     throw new Error(
-      'workspace requires discover, sync, graph, compare, symbols, init, inspect, check, or tests.',
+      'workspace requires discover, sync, graph, compare, symbols, build, init, inspect, check, or tests.',
     );
   if (operation === 'graph') return runWorkspaceGraph(parsed);
+  if (operation === 'build') return runWorkspaceBuildCommand(parsed);
   if (operation === 'compare') return runWorkspaceCompare(parsed);
   if (operation === 'discover') return runWorkspaceDiscover(parsed);
   if (operation === 'sync') return runWorkspaceSync(parsed);

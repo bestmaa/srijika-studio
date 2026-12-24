@@ -180,6 +180,22 @@ export class SrijikaProjectFileSystem {
     relativeOrAbsolutePath: string,
     maximumBytes: number,
   ): Promise<SrijikaSafeTextFile> {
+    const { data, size, modified } = await this.readBytes(relativeOrAbsolutePath, maximumBytes);
+    let source: string;
+    try {
+      source = new TextDecoder('utf-8', { fatal: true }).decode(data);
+    } catch (error) {
+      const file = normalizedRelativePath(
+        this.root,
+        this.resolve(relativeOrAbsolutePath),
+        relativeOrAbsolutePath,
+      );
+      throw new Error(`${file} must contain valid UTF-8 text.`, { cause: error });
+    }
+    return { source, size, modified };
+  }
+
+  async readBytes(relativeOrAbsolutePath: string, maximumBytes: number) {
     if (!Number.isSafeInteger(maximumBytes) || maximumBytes < 1) {
       throw new TypeError('maximumBytes must be a positive safe integer.');
     }
@@ -224,14 +240,8 @@ export class SrijikaProjectFileSystem {
       if (!sameFileIdentity(opened, after)) {
         throw new Error(`${relativePath} changed while Srijika was reading it.`);
       }
-      let source: string;
-      try {
-        source = new TextDecoder('utf-8', { fatal: true }).decode(buffer.subarray(0, offset));
-      } catch (error) {
-        throw new Error(`${relativePath} must contain valid UTF-8 text.`, { cause: error });
-      }
       return {
-        source,
+        data: buffer.subarray(0, offset),
         size: offset,
         modified: opened.mtimeMs,
       };
