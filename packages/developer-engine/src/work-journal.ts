@@ -6,7 +6,7 @@ import { projectIdentity, prepareDirectory, missing } from './artifact-store.js'
 import { SrijikaProjectFileSystem as FS } from './project-filesystem.js';
 import { digest } from './backend/impact.js';
 
-const folder = '.srijika-work-v1';
+type JournalNamespace = 'goals' | 'claims';
 const pattern = /^([0-9]{8})\.json$/u;
 const maxSize = 128 * 1024;
 
@@ -15,7 +15,8 @@ function checkPrivate(s: { uid: number; mode: number }) {
     throw new Error('Use private local task state.');
 }
 
-async function directory(fs: FS, create: boolean) {
+async function directory(fs: FS, create: boolean, namespace: JournalNamespace) {
+  const folder = namespace === 'claims' ? '.srijika-claims-v1' : '.srijika-work-v1';
   const root = process.env['XDG_STATE_HOME'] || homedir();
   if (!isAbsolute(root)) throw new Error('Choose an absolute private state directory.');
   const parent = await FS.open(root);
@@ -40,8 +41,8 @@ function parts(value: unknown) {
 }
 
 // Sequence numbers act as compare-and-swap slots. A crashed writer can only leave a private temporary file.
-export async function readJournal(fs: FS) {
-  const dir = await directory(fs, false);
+export async function readJournal(fs: FS, namespace: JournalNamespace = 'goals') {
+  const dir = await directory(fs, false, namespace);
   const changes: unknown[] = [];
   let sequence = 0,
     checksum = '',
@@ -83,6 +84,7 @@ export async function recordCheckpoint(
   fs: FS,
   base: Awaited<ReturnType<typeof readJournal>>,
   changes: unknown[],
+  namespace: JournalNamespace = 'goals',
 ) {
   const sequence = base.sequence + 1;
   const previous = base.checksum;
@@ -94,7 +96,7 @@ export async function recordCheckpoint(
     base.bytes + Buffer.byteLength(body) > 16 * 1024 * 1024
   )
     throw new Error('Checkpoint exceeds the local journal limit.');
-  const store = await directory(fs, true);
+  const store = await directory(fs, true, namespace);
   if (!store) throw new Error('Missing local journal.');
   const temp = store.resolve(randomUUID() + '.tmp');
   const file = store.resolve(String(sequence).padStart(8, '0') + '.json');

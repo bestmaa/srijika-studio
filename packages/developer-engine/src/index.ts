@@ -4,6 +4,13 @@ export { withArtifactBuild, withArtifactRead } from './artifact-io.js';
 export { artifactInventory, type InventoryOptions } from './artifact-inventory.js';
 export * from './check-report.js';
 export * from './project-goals.js';
+export {
+  acquireClaim,
+  listClaims,
+  releaseClaim,
+  handoffClaim,
+  type ClaimRequest,
+} from './project-claims.js';
 export * from './disclosure.js';
 export { srijikaMark, srijikaMarkUri } from './brand.js';
 export { checkSrijikaArchitecture, SrijikaArchitectureIndex } from './architecture.js';

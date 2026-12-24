@@ -110,6 +110,7 @@ import { runFeatures } from './features.js';
 import { runWorkspaceSymbols } from './workspace-symbols.js';
 import { runArtifacts } from './artifacts.js';
 import { runQuery } from './query.js';
+import { runClaims } from './claims.js';
 import { runUsage } from './usage.js';
 import { runWorkspaceSync } from './workspace-sync.js';
 import { runWorkspaceGraph } from './workspace-graph.js';
@@ -189,6 +190,10 @@ Usage:
   srijika artifacts status [--project <root>]
   srijika artifacts restore|purge <review> [--project <root>]
   srijika query capabilities|<JSON-array> [--project <root>] [--query-decisions] [--query-usage]
+  srijika claims acquire <goal> --owner <name> --base <revision> (--path <file> [--symbol <name>] | --output <path>) [--mode read|write] [--ttl <seconds>] [--project <root>]
+  srijika claims list [--project <root>]
+  srijika claims handoff <id> --owner <name> --to <new-owner> --goal <goal> --base <revision> [--approve <review>] [--project <root>]
+  srijika claims release <id> --owner <name> [--project <root>]
   srijika usage [show|record|clear] [--project <root>] [--format html|json|text] [--task <name>] [--json]
   srijika goals status [--project <root>] [--json]
   srijika goals create <id> --title <text> --criteria <a|b> [--depends-on <ids>] [--requires <items>] [--retries <n>] [--project <root>]
@@ -1821,6 +1826,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runArtifacts(parsed);
     case 'query':
       return runQuery(parsed);
+    case 'claims':
+      return runClaims(parsed);
     case 'usage':
       return runUsage(parsed);
     case 'goals':
