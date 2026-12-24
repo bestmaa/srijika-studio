@@ -100,6 +100,7 @@ import { runAffectedTests } from './affected-tests.js';
 import { runSummary } from './summary.js';
 import { runWorkflow } from './workflow.js';
 import { runFeatures } from './features.js';
+import { runWorkspaceSymbols } from './workspace-symbols.js';
 import { runUsage } from './usage.js';
 import { runWorkspaceSync } from './workspace-sync.js';
 import { runWorkspaceGraph } from './workspace-graph.js';
@@ -202,6 +203,7 @@ Usage:
   srijika workspace sync [root] [--move <id>=<new-root>] [--apply <revision>] [--json]
   srijika workspace compare <before-directory> <after-directory> [--limit n] [--offset n --revision hash] [--json]
   srijika workspace init [root] [--mcp-profile discover|context|full] [--dry-run] [--json]
+  srijika workspace symbols [root] --node <app::file/path[#name]> [--evidence] [--bytes <n>] [--json]
   srijika workspace inspect [root] [--json]
   srijika workspace check [root] [--project-id <id>] [--strict [--incremental] [--checker <absolute Python checker>]] [--json]
   srijika workspace tests sync [root] [--project-id <id>] [--dry-run] [--json]
@@ -610,12 +612,13 @@ async function runWorkspace(parsed: ParsedArguments): Promise<number> {
   const json = booleanOption(parsed, 'json');
   if (!operation)
     throw new Error(
-      'workspace requires discover, sync, graph, compare, init, inspect, check, or tests.',
+      'workspace requires discover, sync, graph, compare, symbols, init, inspect, check, or tests.',
     );
   if (operation === 'graph') return runWorkspaceGraph(parsed);
   if (operation === 'compare') return runWorkspaceCompare(parsed);
   if (operation === 'discover') return runWorkspaceDiscover(parsed);
   if (operation === 'sync') return runWorkspaceSync(parsed);
+  if (operation === 'symbols') return runWorkspaceSymbols(parsed);
   if (operation === 'init') {
     assertKnownOptions(parsed, ['dry-run', 'json', 'mcp-profile']);
     if (positionalRoot || extra.length > 0) {

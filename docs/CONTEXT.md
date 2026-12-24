@@ -54,6 +54,10 @@ manual links. Only unambiguous local matches create an automatic route edge.
 Absolute URLs, headers, query values and expression text are excluded from the
 Fetch graph. Treat route paths and manifest labels as published metadata.
 
+For named functions, methods, types and re-exports in a mixed workspace,
+[look up a declaration and its callers](WORKSPACE-SYMBOLS.md). Symbol
+pages include source positions and can include short excerpts on request.
+
 ## Declare a dynamic edge
 
 For a nonliteral call in `apps/seller/app/useOrders.ts`, inspect the graph
