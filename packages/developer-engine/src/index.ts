@@ -44,6 +44,7 @@ export {
   checkSrijikaWorkspace,
   findSrijikaWorkspaceRoot,
   initializeSrijikaWorkspace,
+  WorkspaceInitBlocked,
   inspectSrijikaWorkspace,
   parseSrijikaWorkspaceManifest,
   synchronizeSrijikaWorkspaceTests,

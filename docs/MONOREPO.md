@@ -80,7 +80,23 @@ If `.mcp.json` or `srijika.code-workspace` already exists, Srijika preserves it
 and reports that fact. Merge the generated content shown by
 `workspace init --dry-run --json`; Srijika never silently replaces existing
 editor or MCP configuration. An existing `srijika.workspace.json` also fails
-closed instead of being regenerated.
+closed instead of being regenerated. Initialization uses hard links to publish
+new files without replacing concurrent edits. On a filesystem without hard link
+support, use the dry run to review the proposed files.
+
+### Mixed repositories
+
+Run `srijika workspace discover .` before initialization. A version 1 registry
+cannot include an independent API, a browser project or a nested workspace.
+If the preview reports `omittedRoots`, leave this directory unmarked and use
+`--app` to select a discovered project. Initialization stops before writing
+the manifest or either editor file.
+
+If a version 1 manifest already lists only the frontends, keep it and select
+the standalone API by its own directory. For example, run
+`srijika context orders/field/note --compact --project apps/api`. For a
+declared version 2 API, select its service root instead. See
+[workspace discovery](WORKSPACE-DISCOVERY.md#keep-an-independent-api-reachable).
 
 ## Workspace contract
 
@@ -297,7 +313,7 @@ application's generated setup.
 
 1. Keep a single root package manager and lockfile.
 2. Make each UI application an independent Srijika project.
-3. Run `workspace init --dry-run` and review discovered framework/ports.
+3. Run `workspace init --dry-run --json` and review omitted roots, frameworks and ports.
 4. Initialize the workspace and merge preserved editor/MCP files if reported.
 5. Declare intentional shared packages.
 6. Run workspace inspect and architecture checks.

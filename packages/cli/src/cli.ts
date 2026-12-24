@@ -54,6 +54,7 @@ import {
   inspectSrijikaProject,
   inspectSrijikaWorkspace,
   initializeSrijikaWorkspace,
+  WorkspaceInitBlocked,
   planSrijikaProjectCommand,
   runSrijikaCommand,
   startReactMigration,
@@ -609,11 +610,28 @@ async function runWorkspace(parsed: ParsedArguments): Promise<number> {
       throw new Error('workspace init accepts at most one workspace root.');
     }
     const root = subOperation ?? process.cwd();
+    const dryRun = booleanOption(parsed, 'dry-run');
     const result = await initializeSrijikaWorkspace({
       mcpProfile: projectMcpProfile(stringOption(parsed, 'mcp-profile')),
       workspace: root,
-      dryRun: booleanOption(parsed, 'dry-run'),
+      dryRun,
+    }).catch((error: unknown) => {
+      if (!json || !(error instanceof WorkspaceInitBlocked)) throw error;
+      console.log(
+        JSON.stringify(
+          {
+            dryRun,
+            blocked: true,
+            omittedRoots: error.omittedRoots,
+            guidance: error.message,
+            created: [],
+          },
+          null,
+          2,
+        ),
+      );
     });
+    if (!result) return 1;
     if (json) console.log(JSON.stringify(result, null, 2));
     else {
       console.log(

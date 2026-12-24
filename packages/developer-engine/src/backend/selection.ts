@@ -1,5 +1,5 @@
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
-import { findSrijikaWorkspaceRoot } from '../workspace.js';
+import { backendRootConflict } from '../workspace-discovery.js';
 import { serviceWorkspaceAt } from './workspace.js';
 import {
   choiceFile,
@@ -103,12 +103,10 @@ async function selection(fs: SrijikaProjectFileSystem, requested?: BackendTarget
 
 export async function backendScope(root: string, requested?: BackendTarget): Promise<BackendScope> {
   const fs = await SrijikaProjectFileSystem.open(root);
-  const parent = await findSrijikaWorkspaceRoot(fs.root).catch((error: unknown) => {
-    if (error instanceof Error && error.message.startsWith('No srijika.workspace.json was found'))
-      return;
+  const conflict = await backendRootConflict(fs.root).catch(() => {
     throw new ScopeError('Cannot verify the service workspace boundary.');
   });
-  if (parent && parent !== fs.root) throw new ScopeError('Select the service workspace root.');
+  if (conflict) throw new ScopeError(conflict);
   const workspace = await fs.isRegularFile('srijika.workspace.json');
   const entry = workspace
     ? await serviceWorkspaceAt(fs.root).catch(() => {
