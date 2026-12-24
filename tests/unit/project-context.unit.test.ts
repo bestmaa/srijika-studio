@@ -203,8 +203,8 @@ it.each(['.mcp.json', '.vscode/mcp.json'])(
         checks: { code: { passed: true, strictPassed: true }, visual: { passed: false } },
       },
     });
-    expect(combined.content[0]).toHaveProperty(
-      'text',
+    expect(combined.content).toHaveProperty(
+      [0, 'text'],
       expect.stringContaining('Code checks: passed. Visual checks: failed.'),
     );
     expect(serializedBytes(focused)).toBeLessThan(serializedBytes(combined));
