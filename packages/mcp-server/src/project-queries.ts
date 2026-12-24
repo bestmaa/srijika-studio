@@ -3,6 +3,11 @@ import { existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
+  goalProgress,
+  authorizeWorkQuery,
+  type GoalProgressHost,
+  type GoalProgressQuery,
+  type WorkSession,
   projectCapabilities,
   projectQueries,
   workspaceMarkers,
@@ -28,7 +33,38 @@ function response(result: object) {
   };
 }
 
-export function registerProjectQueries(server: McpServer, start: string, host: ProjectQueryHost) {
+export interface GoalQueryOptions {
+  queryGoals?: boolean;
+  goalProgressHost?: GoalProgressHost;
+}
+type QueryOptions = ProjectQueryHost & GoalQueryOptions & { workSession?: WorkSession };
+
+async function progress(root: string, query: GoalProgressQuery, options: QueryOptions) {
+  const session = options.workSession;
+  const scope = await session?.scope();
+  const authorize =
+    session && scope
+      ? authorizeWorkQuery({ boundary: session.boundary, scope: () => scope })
+      : options.authorizeQuery;
+  const host = options.goalProgressHost;
+  const read = () =>
+    goalProgress(
+      root,
+      query,
+      scope
+        ? {
+            ...host,
+            permitted: async (target, mode) =>
+              target.task === scope.task &&
+              target.revision === scope.revision &&
+              ((await host?.permitted?.(target, mode)) ?? true),
+          }
+        : host,
+    );
+  return authorize ? authorize({ root, capability: 'goals.progress' }, read) : read();
+}
+
+export function registerProjectQueries(server: McpServer, start: string, host: QueryOptions) {
   const root = resolve(start);
   const marker = host.authorizeQuery
     ? undefined
@@ -55,5 +91,53 @@ export function registerProjectQueries(server: McpServer, start: string, host: P
     },
     async ({ queries }) => response(await projectQueries(root, queries, options)),
   );
+  if (host.queryGoals === true)
+    server.registerTool(
+      'srijika_goal_progress',
+      {
+        description:
+          'Summarize local goal evidence and blockers. Use nextOffset and pageRevision for more.',
+        annotations,
+        inputSchema: z.strictObject({
+          ids: z
+            .array(z.string().regex(/^[a-z][a-z0-9_-]{0,63}$/))
+            .min(1)
+            .max(32)
+            .optional(),
+          limit: z.number().int().min(1).max(32).optional(),
+          offset: z.number().int().min(0).max(256).optional(),
+          pageRevision: z
+            .string()
+            .regex(/^[a-f0-9]{64}$/)
+            .optional(),
+        }),
+      },
+      async ({ ids, limit, offset, pageRevision }) => {
+        try {
+          return response(
+            await progress(
+              root,
+              {
+                ...(ids && { ids }),
+                ...(limit && { limit }),
+                ...(offset && { offset }),
+                ...(pageRevision && { pageRevision }),
+              },
+              host,
+            ),
+          );
+        } catch {
+          return {
+            isError: true,
+            content: [
+              {
+                type: 'text' as const,
+                text: 'Progress unavailable. Check read access and restart from the first page.',
+              },
+            ],
+          };
+        }
+      },
+    );
   return true;
 }

@@ -2,6 +2,11 @@ import { SrijikaProjectFileSystem as FS } from './project-filesystem.js';
 import { projectIdentity } from './artifact-store.js';
 import { buildInputs } from './workspace-build-plan.js';
 import { disclosurePolicy } from './disclosure.js';
+import {
+  buildGoalProgress,
+  type GoalProgressHost,
+  type GoalProgressQuery,
+} from './goal-progress.js';
 import { readJournal, recordCheckpoint } from './work-journal.js';
 import {
   graphFor,
@@ -16,6 +21,7 @@ import {
   type GoalBlocker,
 } from './goal-model.js';
 export type * from './goal-model.js';
+export type { GoalProgressHost, GoalProgressQuery } from './goal-progress.js';
 
 async function open(root: string) {
   const fs = await FS.open(root);
@@ -68,13 +74,18 @@ async function commit(store: Store, changes: ProjectGoal[], host: GoalHost) {
   await persist(0);
 }
 
-export async function goalSnapshot(root: string, host: GoalHost = {}) {
-  const store = await open(root);
+async function visibleGoals(store: Store, host: GoalHost) {
   const goals: ProjectGoal[] = [];
   for (const row of store.goals.values()) {
     if (allowedGoal(row, store.policy) && (await permitted(store, row.id, host, 'read')))
       goals.push(row);
   }
+  return goals;
+}
+
+export async function goalSnapshot(root: string, host: GoalHost = {}) {
+  const store = await open(root);
+  const goals = await visibleGoals(store, host);
   return {
     version: 1 as const,
     revision: store.revision,
@@ -82,6 +93,23 @@ export async function goalSnapshot(root: string, host: GoalHost = {}) {
     goals,
     withheld: store.goals.size - goals.length,
   };
+}
+
+export async function goalProgress(
+  root: string,
+  query: GoalProgressQuery = {},
+  host: GoalProgressHost = {},
+) {
+  const store = await open(root);
+  const goals = await visibleGoals(store, host);
+  const visible = new Set(goals.map((g) => g.id));
+  const verified = new Map<string, string>();
+  // graphFor has already validated each journal record. Keep only accessible revision pointers.
+  for (const row of store.base.changes as ProjectGoal[]) {
+    if (row.state === 'verified' && visible.has(row.id) && allowedGoal(row, store.policy))
+      verified.set(row.id, row.revision);
+  }
+  return buildGoalProgress(store.fs.root, store.revision, goals, verified, query, host);
 }
 
 export async function createGoals(

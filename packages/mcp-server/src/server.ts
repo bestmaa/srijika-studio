@@ -18,7 +18,7 @@ import { SRIJIKA_REACT_MIGRATION_TOOL_NAMES } from './react-migration-contract';
 import { SrijikaReactMigrationService, type SrijikaReactMigrationCaller } from './react-migration';
 import { registerProfile, type ProfileOptions } from './profiles';
 import { toolInputs } from './tool-schemas';
-import { registerProjectQueries } from './project-queries.js';
+import { registerProjectQueries, type GoalQueryOptions } from './project-queries.js';
 import {
   authorizeWorkQuery,
   type WorkSession,
@@ -50,7 +50,8 @@ const DESTRUCTIVE = {
 
 type JsonObject = Record<string, unknown>;
 
-export interface SrijikaMcpServerOptions extends ProfileOptions, ProjectQueryHost {
+export interface SrijikaMcpServerOptions
+  extends ProfileOptions, ProjectQueryHost, GoalQueryOptions {
   workSession?: WorkSession;
   bridgeClient?: SrijikaBridgeCaller;
   projectRoot?: string;
@@ -219,6 +220,9 @@ export function createSrijikaMcpServer(options: SrijikaMcpServerOptions = {}): M
   if (options.workSession) {
     registerProjectQueries(server, root, {
       queriesOnly: true,
+      workSession: options.workSession,
+      ...(options.queryGoals === true && { queryGoals: true }),
+      ...(options.goalProgressHost && { goalProgressHost: options.goalProgressHost }),
       authorizeQuery: authorizeWorkQuery(options.workSession),
       ...(options.queryDecisions !== undefined && { queryDecisions: options.queryDecisions }),
       ...(options.queryUsage !== undefined && { queryUsage: options.queryUsage }),

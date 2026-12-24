@@ -1,5 +1,6 @@
 import {
   goalSnapshot,
+  goalProgress,
   createGoals,
   checkpointGoal,
   type GoalAction,
@@ -25,6 +26,17 @@ export async function runGoals(parsed: ParsedArguments) {
     if (!value) throw new Error('Supply --' + key + '.');
     return value;
   };
+  if (action === 'progress') {
+    assertKnownOptions(parsed, [...shared, 'limit', 'offset', 'page-revision']);
+    const report = await goalProgress(root, {
+      ...(id !== undefined && { ids: [id, ...extra] }),
+      limit: Number(option('limit') ?? 10),
+      offset: Number(option('offset') ?? 0),
+      ...(parsed.options.has('page-revision') && { pageRevision: required('page-revision') }),
+    });
+    console.log(JSON.stringify(report));
+    return 0;
+  }
   if (extra.length || (action === 'status' ? id !== undefined : !id))
     throw new Error('Choose goals status or one action and a goal ID.');
   if (action === 'status') {

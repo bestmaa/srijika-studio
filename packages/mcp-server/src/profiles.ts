@@ -31,6 +31,7 @@ export function serverArguments(args: string[]) {
     args,
     options: {
       'query-decisions': { type: 'boolean' },
+      'query-goals': { type: 'boolean' },
       'query-usage': { type: 'boolean' },
       project: argument,
       profile: argument,
@@ -46,13 +47,14 @@ export function serverArguments(args: string[]) {
   const projectRoot = values.project?.[0] ?? process.env['SRIJIKA_PROJECT_ROOT'];
   const { profile, groups } = selection(values.profile?.[0], values.groups?.[0]?.split(','));
   if (
-    (values['query-decisions'] || values['query-usage']) &&
+    (values['query-goals'] || values['query-decisions'] || values['query-usage']) &&
     profile !== 'queries' &&
     !groups.includes('queries')
   )
     throw new Error('Enable the queries profile or discovery group before permitting local state.');
   return {
     ...(values['query-decisions'] && { queryDecisions: true }),
+    ...(values['query-goals'] && { queryGoals: true }),
     ...(values['query-usage'] && { queryUsage: true }),
     ...(projectRoot ? { projectRoot } : {}),
     profile,

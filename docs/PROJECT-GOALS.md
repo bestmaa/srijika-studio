@@ -2,6 +2,8 @@
 
 A goal records one expected result for a checkout. The local CLI records the operator's decisions. It never runs a project command, signs in, starts a background process or publishes a change. A verified entry records supplied evidence. Independent checks still have to run.
 
+See [goal progress](GOAL-PROGRESS.md) for a read-only report of evidence, blockers and remaining work.
+
 ## First goal
 
 Run these commands in the target directory, or add `--project <root>` to each one. Use the current `revision` from status wherever the example uses `<revision>`. The checkout must already exist.
