@@ -232,10 +232,14 @@ changes a CLI-created project.
 ## MCP without Desktop Studio
 
 Generated React projects include architecture guidance and `.mcp.json` and `.vscode/mcp.json` files pointing to the pinned Srijika MCP server.
-The server is bounded to that project and exposes:
+The server is bounded to that project. Run `srijika_project_checks` with
+`{"profile":"code"}` for routine ownership and architecture checks before
+loading tools. Choose `visual` for TSX v1 compatibility or `all` for both
+checks. For inspection or reviewed structure edits, load the `code` group
+with `srijika_load_tools` and refresh the tool list. It exposes:
 
 - `srijika_get_code_project` — metadata and bounded canonical file inventory;
-- `srijika_check_code_project` — shared strict diagnostics;
+- `srijika_check_code_project` — combined strict architecture and visual diagnostics with per-scope pass status;
 - `srijika_plan_code_structure` — exact no-write file and rewire plan;
 - `srijika_owner_tests` — framework-detected safe sync, full verification, or bounded owner evidence and a bounded repair scope.
 - `srijika_apply_code_structure` — atomic no-overwrite Feature/Slot/Part/Shared creation.

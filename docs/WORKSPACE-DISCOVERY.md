@@ -63,6 +63,33 @@ allows 12 levels below the starting directory, 8,192 directories, 65,536
 entries and 128 apps. Crossing a limit fails the scan without returning a
 partial list.
 
+## Keep an independent API reachable
+
+Before adopting a registry, compare discovery with the initialization preview.
+
+```sh
+srijika workspace discover . --json
+srijika workspace init . --dry-run --json
+```
+
+Version 1 can register only Vite and Next.js applications. If it would hide a
+standalone API, browser project or nested workspace, the preview exits 1 with
+`blocked: true`, `omittedRoots` and `guidance`. Initialization writes none of
+the three setup files. Leave the parent unmarked to keep selecting all three
+apps in the example above. For an API with an `orders` resource and a `note`
+field, these commands return the same page.
+
+```sh
+srijika context orders/field/note --compact --project . --app api
+srijika context orders/field/note --compact --project apps/api
+```
+
+If an older initialization already created a valid version 1 manifest, keep it.
+The parent still lists only its registered projects. Use the second command
+and reconnect MCP at `apps/api` to inspect that independent sibling directly.
+A version 2 service member must use its service root, even if a nested directory
+contains another marker. Fix an invalid parent manifest before retrying.
+
 ## Connect over MCP
 
 At an unmarked parent, the `context` and `discover` profiles offer the

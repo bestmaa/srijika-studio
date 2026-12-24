@@ -7,13 +7,14 @@ import { windowsDeviceName } from './generation-model.js';
 import { resource, text, relation } from './modules/definition.js';
 import { planModules, applyModules } from './modules/index.js';
 import { dashboardFiles } from './dashboard-files.js';
-import { basename, dirname, isAbsolute, relative, join, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, relative, join, resolve, sep } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import {
   SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
   SrijikaProjectFileSystem,
 } from '../project-filesystem.js';
-import { SRIJIKA_PACKAGE_VERSION, findSrijikaWorkspaceRoot } from '../workspace.js';
+import { SRIJIKA_PACKAGE_VERSION, findSrijikaWorkspaceRoot, pathsOverlap } from '../workspace.js';
+import { workspaceMarkerKind } from '../workspace-markers.js';
 import { inspectBackend } from './compiler.js';
 import { initializeBackend, type DatabaseDriver } from './database.js';
 import { exportBackend } from './export.js';
@@ -242,6 +243,13 @@ async function inspectServiceWorkspace(start: string, adding?: string) {
   ) as ServiceWorkspace;
   if (workspace.version !== 2) return null;
   validateServiceWorkspace(workspace);
+  const path = relative(root, start).split(sep).join('/');
+  if (
+    path &&
+    !workspace.apps.some((app) => pathsOverlap(app.root, path)) &&
+    (await workspaceMarkerKind(await SrijikaProjectFileSystem.open(start))) === 'api'
+  )
+    return null;
   for (const app of workspace.apps) {
     await fs.inspectDirectory(app.root);
     await fs.inspectRegularFile(app.root + '/package.json');

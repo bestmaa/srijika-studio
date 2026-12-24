@@ -1,25 +1,19 @@
-import { basename, posix } from 'node:path';
+import { basename, dirname, posix, relative, sep } from 'node:path';
 import { validateServiceWorkspace, type ServiceWorkspace } from './backend/workspace.js';
 import {
   SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
   SrijikaProjectFileSystem,
 } from './project-filesystem.js';
-import { findSrijikaWorkspaceRoot, parseSrijikaWorkspaceManifest } from './workspace.js';
+import { parseSrijikaWorkspaceManifest, pathsOverlap } from './workspace.js';
+import {
+  checkPath,
+  manifest,
+  markerKind,
+  workspaceMarkerKind,
+  type MarkerKind,
+} from './workspace-markers.js';
+export { workspaceMarkers, workspaceMarkerKind } from './workspace-markers.js';
 
-const manifest = 'srijika.workspace.json';
-export const workspaceMarkers = [
-  ['workspace', manifest],
-  ['browser', 'srijika.browser.json'],
-  ['react', 'srijika.config.json'],
-  ['api', 'srijika.database.json'],
-  ['api', 'srijika.backend.json'],
-  ['api', 'srijika.bindings.json'],
-  ['api', 'srijika.rust.json'],
-  ['api', 'srijika.go.json'],
-  ['api', 'srijika.python.json'],
-] as const;
-
-type MarkerKind = (typeof workspaceMarkers)[number][0];
 export interface DiscoveredApp {
   id: string;
   root: string;
@@ -43,11 +37,6 @@ async function openRoot(start: string) {
       });
     throw error;
   }
-}
-
-function checkPath(path: string) {
-  if (path.length > 512 || /[\p{Cc}\\:]/u.test(path))
-    throw new Error('Workspace discovery requires portable project-relative paths.');
 }
 
 async function declaredApps(fs: SrijikaProjectFileSystem): Promise<WorkspaceDiscovery> {
@@ -75,24 +64,6 @@ async function declaredApps(fs: SrijikaProjectFileSystem): Promise<WorkspaceDisc
     source: 'workspace',
     apps: projects.map(({ id, root, framework }) => ({ id, root, kind: framework })),
   };
-}
-
-function markerKind(files: Set<string>): MarkerKind | undefined {
-  const kinds = new Set(
-    workspaceMarkers.filter(([, file]) => files.has(file)).map(([kind]) => kind),
-  );
-  // Service workspaces also save the backend selection alongside the manifest.
-  if (kinds.has('workspace')) kinds.delete('api');
-  if (kinds.size > 1)
-    throw new Error('Ambiguous project markers. Select a project root with one application kind.');
-  return [...kinds][0];
-}
-
-export async function workspaceMarkerKind(fs: SrijikaProjectFileSystem, path = '') {
-  const files = new Set<string>();
-  for (const [, file] of workspaceMarkers)
-    if (await fs.isRegularFile(posix.join(path, file))) files.add(file);
-  return markerKind(files);
 }
 
 async function discover(fs: SrijikaProjectFileSystem): Promise<WorkspaceDiscovery> {
@@ -149,10 +120,35 @@ export function discoveryGuidance(result: WorkspaceDiscovery) {
   return 'Choose one app with context --app <id> or --app ./<relative-root>. Use --project for a nested workspace.';
 }
 
+// Check every enclosing registry so a nearer manifest cannot mask a service member.
+export async function backendRootConflict(root: string) {
+  let directory = root;
+  while (dirname(directory) !== directory) {
+    directory = dirname(directory);
+    const parent = await SrijikaProjectFileSystem.open(directory);
+    if (!(await parent.isRegularFile(manifest))) continue;
+    const path = relative(parent.root, root).split(sep).join('/');
+    checkPath(path);
+    if ((await workspaceMarkerKind(parent)) !== 'workspace')
+      throw new Error('Workspace marker changed. Repeat workspace discover.');
+    const report = await declaredApps(parent);
+    if (report.apps.some((app) => pathsOverlap(app.root, path)))
+      return report.source === 'service'
+        ? 'Select the service workspace root with --project to inspect the complete graph.'
+        : 'The selected backend overlaps a declared workspace project. Select an independent root.';
+  }
+}
+
+async function checkedBackendRoot(root: string) {
+  const conflict = await backendRootConflict(root);
+  if (conflict) throw new Error(conflict);
+  return root;
+}
+
 export async function resolveContextRoot(start: string, app?: string) {
   const fs = await openRoot(start);
   const report = await discover(fs);
-  if (!app && report.source === 'service') return fs.root;
+  if (!app && report.source === 'service') return checkedBackendRoot(fs.root);
   const matches =
     !app && report.source === 'project'
       ? report.apps
@@ -167,20 +163,7 @@ export async function resolveContextRoot(start: string, app?: string) {
       if (kind !== (report.source === 'workspace' ? 'react' : selected.kind))
         throw new Error('Project marker changed. Repeat workspace discover.');
     }
-    if (selected.kind === 'api') {
-      const workspace = await findSrijikaWorkspaceRoot(path).catch((error: unknown) => {
-        if (
-          error instanceof Error &&
-          error.message.startsWith('No srijika.workspace.json was found')
-        )
-          return;
-        throw error;
-      });
-      if (workspace)
-        throw new Error(
-          'Select the service workspace root with --project to inspect the complete graph.',
-        );
-    }
+    if (selected.kind === 'api') return checkedBackendRoot(path);
     return path;
   }
   const list = report.apps

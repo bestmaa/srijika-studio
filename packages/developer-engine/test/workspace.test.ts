@@ -1,10 +1,11 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { writeSrijikaProject } from '@srijika/project-scaffold';
+import { SrijikaProjectFileSystem } from '../src/project-filesystem.js';
 
 import {
   checkSrijikaWorkspace,
@@ -140,6 +141,57 @@ describe('Srijika workspace contract', () => {
       dryRun: true,
       projects: [{ id: 'admin', framework: 'vite', created: [] }],
     });
+  });
+
+  it('refuses browser and nested workspace roots without creating any setup files', async () => {
+    const root = await monorepo();
+    await mkdir(join(root, 'games'));
+    await writeFile(join(root, 'games/srijika.browser.json'), '{}');
+    await mkdir(join(root, 'shop'));
+    await writeFile(join(root, 'shop/srijika.workspace.json'), '{}');
+    await writeFile(join(root, 'shop/srijika.backend.json'), '{}');
+    for (const dryRun of [true, false]) {
+      await expect(initializeSrijikaWorkspace({ workspace: root, dryRun })).rejects.toMatchObject({
+        omittedRoots: [
+          { root: 'games', kind: 'browser' },
+          { root: 'shop', kind: 'workspace' },
+        ],
+      });
+    }
+    for (const name of ['srijika.workspace.json', 'srijika.code-workspace', '.mcp.json'])
+      await expect(readFile(join(root, name))).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
+  it('checks every setup destination before publishing the manifest', async () => {
+    const root = await monorepo();
+    await mkdir(join(root, '.mcp.json'));
+    await expect(initializeSrijikaWorkspace({ workspace: root })).rejects.toThrow(/regular file/);
+    for (const name of ['srijika.workspace.json', 'srijika.code-workspace'])
+      await expect(readFile(join(root, name))).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
+  it('rolls back new setup files if a manifest appears after preflight', async () => {
+    const root = await monorepo();
+    const before = await readdir(root);
+    const manifest = 'srijika.workspace.json';
+    const fs = await SrijikaProjectFileSystem.open(root);
+    const check = vi.spyOn(SrijikaProjectFileSystem, 'open').mockResolvedValueOnce(fs);
+    const original = fs.isRegularFile.bind(fs);
+    vi.spyOn(fs, 'isRegularFile').mockImplementation(async (path) => {
+      const result = await original(path);
+      if (path === '.mcp.json')
+        await writeFile(join(root, manifest), 'concurrent registry', { flag: 'wx' });
+      return result;
+    });
+    try {
+      await expect(initializeSrijikaWorkspace({ workspace: root })).rejects.toMatchObject({
+        code: 'EEXIST',
+      });
+      expect(await readFile(join(root, manifest), 'utf8')).toBe('concurrent registry');
+      expect((await readdir(root)).sort()).toEqual([...before, manifest].sort());
+    } finally {
+      check.mockRestore();
+    }
   });
 
   it('reports partial brownfield adoption without claiming workspace success', async () => {

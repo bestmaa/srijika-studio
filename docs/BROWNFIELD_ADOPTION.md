@@ -34,6 +34,22 @@ Srijika can govern an existing React or Next.js repository one owner at a time. 
 
 Every path is normalized, project-relative, at most 32 segments, and checked through the same no-symlink filesystem boundary as ordinary architecture source. Path arrays contain at most 128 entries, directory lists contain at most eight distinct single-segment names, adopted owners cannot overlap, and unknown versions or profiles fail closed.
 
+## Adopt one app in a mixed repository
+
+Start with [workspace discovery](WORKSPACE-DISCOVERY.md#keep-an-independent-api-reachable).
+When `srijika workspace init . --dry-run --json` lists an API in `omittedRoots`,
+leave the parent unmarked. Once `apps/admin` declares `adoption.ownership`,
+plan adoption there and inspect the independent API separately.
+
+```sh
+srijika adoption plan apps/admin --json
+srijika context orders/field/note --compact --project apps/api
+```
+
+The second command also works if an older version 1 manifest registered only
+the UI applications. Keep that manifest and connect MCP directly to the
+independent API. For a version 2 service, use its workspace root.
+
 ## Coverage and planning
 
 The resolved plan assigns every included source one status:

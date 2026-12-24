@@ -500,6 +500,12 @@ it('pins one launch profile for the editor, terminal and Next.js', () => {
       expect(args.slice(4)).toEqual(expected);
       expect(files['.vscode/mcp.json']).toContain(args[1]!);
       expect(files['package.json']).toContain('npx ' + args.join(' '));
+      const instructions = files['AGENTS.md']!;
+      expect(instructions).toContain('`srijika_project_checks` with `{"profile":"code"}`');
+      expect(instructions).toContain('`{"profile":"visual"}`');
+      expect(instructions.indexOf('srijika_project_checks')).toBeLessThan(
+        instructions.indexOf('srijika_load_tools'),
+      );
     }
   }
 });

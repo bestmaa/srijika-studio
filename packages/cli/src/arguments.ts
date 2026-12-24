@@ -39,6 +39,7 @@ const BOOLEAN_OPTIONS = new Set([
   'schema',
   'locations',
   'architecture-only',
+  'summary',
   'check-packages',
   'incremental',
   'check-js',

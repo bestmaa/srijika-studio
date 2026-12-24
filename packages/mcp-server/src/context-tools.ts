@@ -2,7 +2,6 @@ import { existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
-  findSrijikaWorkspaceRoot,
   readContextPage,
   workspaceMarkerKind,
   workspaceMarkers,
@@ -42,15 +41,6 @@ export function registerContextTools(server: McpServer, root: string) {
       const fs = await SrijikaProjectFileSystem.open(project);
       if (!(await fs.isRegularFile(file)) || (await workspaceMarkerKind(fs)) !== kind)
         throw new Error('Project marker changed. Reconnect to the project root.');
-      if (backend) {
-        const parent = await findSrijikaWorkspaceRoot(fs.root).catch((e: unknown) => {
-          if (e instanceof Error && e.message.startsWith('No srijika.workspace.json was found'))
-            return;
-          throw e;
-        });
-        if (parent && parent !== fs.root)
-          throw new Error('Select the service workspace root for this MCP server.');
-      }
       const result = await work({ fs, kind });
       if (Buffer.byteLength(JSON.stringify(result)) > 96 * 1024)
         throw new Error('Page too large. Reduce the limit.');
@@ -143,7 +133,7 @@ export function registerContextTools(server: McpServer, root: string) {
     {
       title: 'Check saved project files',
       description:
-        'Check a profile with an optional exact project-relative file filter. Service workspaces require app set to api.',
+        'Check saved sources. For React, use code for ownership, visual for TSX v1 compatibility, or all for both. Optional exact project-relative file filter. For service workspaces, set app to api.',
       annotations,
       inputSchema: checkInput,
       outputSchema: checkOutput,

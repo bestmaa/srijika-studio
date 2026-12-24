@@ -10,6 +10,48 @@ For a generator that needs portable JSON, see the [backend intermediate represen
 
 Use [backend generation](BACKEND_GENERATION.md) to preview server files, inspect their source references and apply a reviewed plan.
 
+## Verify a change with a small report
+
+Run these commands from your API root. The first prints a single JSON object. The second gives full detail if you need the model or the remaining findings.
+
+```sh
+srijika backend check --json --summary
+srijika backend check --json
+```
+
+A successful check of one resource returns this version 1 report.
+
+```json
+{
+  "version": 1,
+  "status": "passed",
+  "resourceCount": 1,
+  "diagnosticCount": 0,
+  "diagnostics": [],
+  "truncated": false,
+  "detail": "srijika backend check --json"
+}
+```
+
+- Only `passed` exits 0. A `failed` report exits 1 and counts **all** diagnostics. A check that cannot finish, for example when the source root cannot be read, reports `incomplete` and exits 1. Missing counts are `null`. Treat a missing report or a nonzero exit as a failed verification.
+- The first eight findings retain their source positions. Code, file and message are capped at 80, 240 and 320 UTF-16 units respectively. `truncated` covers both omitted findings and shortened text. Use the detail command from the same API root. If you passed a directory, repeat it when removing `--summary`.
+- This option runs the full declaration check. Architecture-only and partial package checks keep their own reports. Plain text and full JSON stay unchanged.
+
+### Reproduce the comparison
+
+From the repository root run `pnpm cli:build` and `node --experimental-strip-types packages/cli/test/backend-summary-bench.mts`. The fixture writes 64 public example resources and then breaks one field in each. Each invocation starts a new process. The first sample per mode is separate from the median of five more runs with alternating order. File system caches are left alone.
+
+| Fixture | Report  | UTF-8 bytes | Estimated tokens | First ms | Repeat median ms |
+| ------- | ------- | ----------: | ---------------: | -------: | ---------------: |
+| Clean   | Full    |      72,548 |           24,183 |      539 |              584 |
+| Clean   | Summary |         145 |               49 |      532 |              533 |
+| Broken  | Full    |      14,038 |            4,680 |      531 |              533 |
+| Broken  | Summary |       1,366 |              456 |      530 |              539 |
+
+One Linux run with Node.js 22.23.4. Bytes exclude the final newline. Estimates round bytes divided by three up to the next integer. Actual model usage was unavailable. The consistent gain was a smaller response. Timings include startup and checking and varied in both directions.
+
+## Declare a resource
+
 Save this example at `src/features/orders/orders.resource.ts`.
 
 ```ts

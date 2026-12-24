@@ -70,6 +70,8 @@ Compare `srijika backend migrate plan [directory] --target rust --dry-run` with 
 
 ### Inspect the backend model for generators
 
+Run `srijika backend check [directory] --json --summary` for status, counts and up to eight findings. Only `passed` exits 0. Remove `--summary` to get the full report. See [backend verification](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_COMPILER.md#verify-a-change-with-a-small-report) for limits and a reproducible comparison.
+
 Use `srijika backend ir [directory]` for the portable server model, `srijika backend ir --schema` for its JSON Schema and `srijika backend ir [directory] --locations` for the separate source map. Keep the model private. Use `backend export` for frontend clients. Existing `backend check --json` consumers can keep their reader. See the [backend IR guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_IR.md) for a generator example.
 
 Run `srijika backend export [directory] [--target typescript|rust|go|python] [--previous contract.json] [--react] [--json]` for OpenAPI, a typed Fetch client and optional hooks. Supply the approved contract with `--previous` to [check compatibility before rollout](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PUBLIC_API.md). Breaking changes produce a report and exit status 1.

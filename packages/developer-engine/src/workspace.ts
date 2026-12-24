@@ -1,11 +1,12 @@
 import { projectMcpArguments, type ProjectMcpProfile } from '@srijika/project-scaffold';
 import { randomUUID } from 'node:crypto';
-import { rename, rm, writeFile } from 'node:fs/promises';
+import { link, open, rm } from 'node:fs/promises';
 import { dirname, posix, resolve } from 'node:path';
 
 import { checkSrijikaArchitecture } from './architecture.js';
 import { inspectSrijikaProject } from './project.js';
 import {
+  sameFileIdentity,
   SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
   SrijikaProjectFileSystem,
 } from './project-filesystem.js';
@@ -16,8 +17,13 @@ import {
 } from './testing.js';
 import type { SrijikaPackageManager, SrijikaProjectMetadata } from './types.js';
 import { checkSrijikaUiDiagnostics } from './ui-diagnostics.js';
+import {
+  checkPath,
+  manifest as WORKSPACE_FILE,
+  markerKind,
+  workspaceMarkers,
+} from './workspace-markers.js';
 
-const WORKSPACE_FILE = 'srijika.workspace.json';
 const WORKSPACE_VERSION = 1 as const;
 const MAX_WORKSPACE_BYTES = 256 * 1024;
 const MAX_WORKSPACE_PROJECTS = 128;
@@ -183,7 +189,7 @@ function validatedRelativePath(value: unknown, label: string): string {
   return segments.join('/');
 }
 
-function pathsOverlap(left: string, right: string): boolean {
+export function pathsOverlap(left: string, right: string): boolean {
   const leftKey = left.toLowerCase();
   const rightKey = right.toLowerCase();
   return (
@@ -339,27 +345,54 @@ async function packageManagerAtWorkspaceRoot(
   return { packageManager: selected[0], lockfile: selected[1] };
 }
 
-async function discoverProjects(root: string): Promise<SrijikaWorkspaceProject[]> {
-  const fileSystem = await SrijikaProjectFileSystem.open(root);
-  const configs = await fileSystem.walkFiles([''], {
+export class WorkspaceInitBlocked extends Error {
+  constructor(readonly omittedRoots: readonly { root: string; kind: string }[]) {
+    super(
+      'A version 1 workspace would hide ' +
+        omittedRoots.map(({ root, kind }) => root + ' (' + kind + ')').join(', ') +
+        '. Leave this root unmarked and run workspace discover, or select each root with --project.',
+    );
+  }
+}
+
+async function discoverProjects(
+  fileSystem: SrijikaProjectFileSystem,
+): Promise<SrijikaWorkspaceProject[]> {
+  const names = new Set<string>(workspaceMarkers.map(([, file]) => file));
+  const markers = await fileSystem.walkFiles([''], {
     maximumFiles: WORKSPACE_SCAN_FILES,
     maximumEntries: WORKSPACE_SCAN_ENTRIES,
     maximumDirectories: WORKSPACE_SCAN_DIRECTORIES,
     maximumDepth: WORKSPACE_SCAN_DEPTH,
     ignoredDirectoryNames: SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
     allowIgnoredDirectorySymlinks: true,
-    acceptFile: (fileName) => fileName === 'srijika.config.json',
+    acceptFile: (fileName) => names.has(fileName),
   });
+  const byRoot = new Map<string, Set<string>>();
+  for (const { relativePath } of markers) {
+    const path = posix.dirname(relativePath);
+    checkPath(path);
+    const files = byRoot.get(path) ?? new Set<string>();
+    files.add(posix.basename(relativePath));
+    byRoot.set(path, files);
+  }
+  if (byRoot.size > MAX_WORKSPACE_PROJECTS) {
+    throw new Error(`Workspace discovery exceeds the ${MAX_WORKSPACE_PROJECTS}-project limit.`);
+  }
+  const configs: string[] = [];
+  const omitted = [];
+  for (const [path, files] of byRoot) {
+    const kind = markerKind(files);
+    if (kind === 'react') configs.push(path);
+    else if (kind) omitted.push({ root: path, kind });
+  }
+  if (omitted.length) throw new WorkspaceInitBlocked(omitted);
   if (configs.length === 0) {
     throw new Error('No Srijika projects were discovered below the workspace root.');
   }
-  if (configs.length > MAX_WORKSPACE_PROJECTS) {
-    throw new Error(`Workspace discovery exceeds the ${MAX_WORKSPACE_PROJECTS}-project limit.`);
-  }
   const discovered: SrijikaWorkspaceProject[] = [];
   const ids = new Set<string>();
-  for (const [index, config] of configs.entries()) {
-    const relativeRoot = posix.dirname(config.relativePath);
+  for (const [index, relativeRoot] of configs.entries()) {
     if (relativeRoot === '.') {
       throw new Error('A monorepo Srijika project must live below the workspace root.');
     }
@@ -438,32 +471,55 @@ function workspaceArtifacts(
 }
 
 async function writeNewWorkspaceFiles(
-  root: string,
+  fileSystem: SrijikaProjectFileSystem,
   files: Readonly<Record<string, string>>,
 ): Promise<{ created: string[]; preserved: string[] }> {
-  const fileSystem = await SrijikaProjectFileSystem.open(root);
-  if (await fileSystem.isRegularFile(WORKSPACE_FILE)) {
-    throw new Error(`${WORKSPACE_FILE} already exists; inspect it instead of overwriting it.`);
-  }
-  const created: string[] = [];
   const preserved: string[] = [];
-  for (const [relativePath, source] of Object.entries(files)) {
-    if (await fileSystem.isRegularFile(relativePath)) {
-      preserved.push(relativePath);
-      continue;
-    }
-    const target = fileSystem.resolve(relativePath);
-    const temporary = `${target}.srijika-${randomUUID()}.tmp`;
-    try {
-      await writeFile(temporary, source, { encoding: 'utf8', flag: 'wx' });
-      await rename(temporary, target);
-      created.push(relativePath);
-    } catch (error) {
-      await rm(temporary, { force: true });
-      throw error;
-    }
+  const pending: string[] = [];
+  for (const path of Object.keys(files)) {
+    if (path === WORKSPACE_FILE) continue;
+    if (await fileSystem.isRegularFile(path)) preserved.push(path);
+    else pending.push(path);
   }
-  return { created, preserved };
+  // Publish the registry last. A hard link never replaces a concurrent writer's file.
+  pending.push(WORKSPACE_FILE);
+  const staged = new Map<string, string>();
+  const created: string[] = [];
+  try {
+    for (const path of pending) {
+      const temporary = fileSystem.resolve(path) + '.srijika-' + randomUUID() + '.tmp';
+      const handle = await open(temporary, 'wx');
+      staged.set(path, temporary);
+      try {
+        await handle.writeFile(files[path]!);
+      } finally {
+        await handle.close();
+      }
+    }
+    for (const [path, temporary] of staged) {
+      await link(temporary, fileSystem.resolve(path));
+      created.push(path);
+    }
+  } catch (error) {
+    // Roll back only unchanged files that still point at our staged copies.
+    await Promise.allSettled(
+      created.map(async (path) => {
+        const expected = files[path]!;
+        const original = await fileSystem.inspectRegularFile(staged.get(path)!);
+        if (!original.dev || !original.ino) return;
+        const { source } = await fileSystem.readText(path, Buffer.byteLength(expected));
+        if (
+          source === expected &&
+          sameFileIdentity(original, await fileSystem.inspectRegularFile(path))
+        )
+          await rm(fileSystem.resolve(path));
+      }),
+    );
+    throw error;
+  } finally {
+    await Promise.all([...staged.values()].map((path) => rm(path, { force: true })));
+  }
+  return { created: Object.keys(files).filter((path) => staged.has(path)), preserved };
 }
 
 export async function initializeSrijikaWorkspace(
@@ -471,8 +527,11 @@ export async function initializeSrijikaWorkspace(
 ): Promise<InitializeSrijikaWorkspaceResult> {
   const root = resolve(request.workspace ?? process.cwd());
   const fileSystem = await SrijikaProjectFileSystem.open(root);
+  if (await fileSystem.isRegularFile(WORKSPACE_FILE)) {
+    throw new Error(`${WORKSPACE_FILE} already exists; inspect it instead of overwriting it.`);
+  }
   const toolchain = await packageManagerAtWorkspaceRoot(fileSystem);
-  const projects = await discoverProjects(root);
+  const projects = await discoverProjects(fileSystem);
   const manifest: SrijikaWorkspaceManifest = Object.freeze({
     version: WORKSPACE_VERSION,
     packageManager: toolchain.packageManager,
@@ -484,10 +543,11 @@ export async function initializeSrijikaWorkspace(
     sharedPackages: Object.freeze([]),
   });
   const files = workspaceArtifacts(manifest, request.mcpProfile);
+  parseSrijikaWorkspaceManifest(files[WORKSPACE_FILE]!);
   if (request.dryRun) {
     return { root, manifest, files, created: [], preserved: [], dryRun: true };
   }
-  const write = await writeNewWorkspaceFiles(root, files);
+  const write = await writeNewWorkspaceFiles(fileSystem, files);
   return { root, manifest, files, ...write, dryRun: false };
 }
 

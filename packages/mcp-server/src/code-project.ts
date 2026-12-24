@@ -87,23 +87,28 @@ export class SrijikaCodeProjectService {
     };
   }
 
-  async check(requested?: string): Promise<Record<string, unknown>> {
+  async check(requested?: string) {
     const root = await this.root(requested);
     const [architecture, srijikaUi] = await Promise.all([
       checkSrijikaArchitecture(root),
       checkSrijikaUiDiagnostics(root),
     ]);
-    const strictPassed =
-      srijikaUi.diagnostics.length === 0 &&
+    const codeStrictPassed =
       !architecture.diagnostics.some((diagnostic) => diagnostic.severity === 'error') &&
       architecture.adoption?.status !== 'blocked';
+    const codePassed =
+      codeStrictPassed &&
+      (!architecture.adoption || architecture.adoption.summary.fullProjectSuccess);
+    const visualPassed = srijikaUi.diagnostics.length === 0;
     return {
       ...architecture,
       srijikaUi,
-      strictPassed,
-      passed:
-        strictPassed &&
-        (!architecture.adoption || architecture.adoption.summary.fullProjectSuccess),
+      strictPassed: codeStrictPassed && visualPassed,
+      passed: codePassed && visualPassed,
+      checks: {
+        code: { passed: codePassed, strictPassed: codeStrictPassed },
+        visual: { passed: visualPassed },
+      },
     };
   }
 

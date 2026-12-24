@@ -82,7 +82,7 @@ removing the flat gateway; it never commits a partial migration.
 
 1. In a compatible host, add the repository directory as a local plugin marketplace. Select `srijika-studio@srijika-studio-local`.
 2. Reload the plugin, then start a session with the Srijika Studio skill enabled. To use the standalone server, follow the [MCP setup guide](https://srijika.com/docs/studio-bridge/).
-3. Open a generated Srijika folder. The MCP client can call `srijika_get_code_project`, `srijika_check_code_project` and the reviewed plan and apply tools without opening Studio.
+3. Open a generated Srijika folder. For code-first React checks, call `srijika_project_checks` with `{"profile":"code"}` before loading other groups. The combined `srijika_check_code_project` also checks TSX v1 visual compatibility. Use `srijika_get_code_project` for inventory and review the proposed plan before applying changes.
 4. To convert an existing React app, create a migration from an
    absolute source path to a separate new target path. Review the scan and fixed
    ownership plan, read one byte-bounded immutable slice context, submit that

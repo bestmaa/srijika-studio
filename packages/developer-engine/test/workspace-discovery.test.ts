@@ -108,3 +108,38 @@ it('rejects a linked directory without exposing apps from its target', async () 
   await symlink(join(root, 'apps'), join(root, 'linked'), 'junction');
   await expect(discoverWorkspaceApps(root)).rejects.toThrow(/symbolic link/);
 });
+
+it('keeps an unrelated API independent without allowing a nested service member to change roots', async () => {
+  const { root, mark } = await fixture();
+  const service = {
+    version: 2,
+    packageManager: 'pnpm',
+    apps: [{ id: 'api', root: 'apps/api', kind: 'api', host: 'localhost', mount: '/api' }],
+  };
+  await mark('services/shop', 'srijika.workspace.json', service);
+  await mark('services/shop/apps/api', 'package.json');
+  await mark('services/shop/apps/api', 'srijika.database.json');
+  await mark('services/shop/apps/api-copy', 'srijika.database.json');
+  await mark('services/shop/apps/api/nested', 'srijika.database.json');
+  await mark('apps/web');
+  await mark('apps/web', 'package.json');
+  const project = { id: 'web', root: 'apps/web', framework: 'vite', testPort: 4174 };
+  const declare = (projects: unknown[]) =>
+    mark('', 'srijika.workspace.json', { version: 1, packageManager: 'pnpm', projects });
+  await declare([project]);
+  const serviceRoot = join(root, 'services/shop');
+  const sibling = join(serviceRoot, 'apps/api-copy');
+  expect(await resolveContextRoot(serviceRoot)).toBe(serviceRoot);
+  expect(await resolveContextRoot(sibling)).toBe(sibling);
+  for (const path of ['apps/api', 'apps/api/nested'])
+    await expect(resolveContextRoot(join(serviceRoot, path))).rejects.toThrow(
+      /service workspace root/,
+    );
+  await mark('services/shop/apps/api/nested', 'srijika.workspace.json', service);
+  await mark('services/shop/apps/api/nested/apps/api', 'package.json');
+  await expect(resolveContextRoot(join(serviceRoot, 'apps/api/nested'))).rejects.toThrow(
+    /service workspace root/,
+  );
+  await declare([project, { ...project, root: 'apps/other', testPort: 4175 }]);
+  await expect(resolveContextRoot(sibling)).rejects.toThrow(/Duplicate.*project id/);
+});
