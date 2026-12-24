@@ -1,5 +1,5 @@
 import { storagePreflight } from './artifact-preflight.js';
-import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
+import { link, mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { join, posix } from 'node:path';
 import { localBuildCache } from './build-cache.js';
 import { checkSrijikaArchitecture } from './architecture.js';
@@ -119,6 +119,13 @@ async function publish(fs: SrijikaProjectFileSystem, root: string, content: stri
     try {
       await rename(temporary, fs.resolve(root));
     } catch (error) {
+      if (await alreadyPublished()) return;
+      // Windows cannot replace an existing empty directory by renaming a directory.
+      // Publish the staged file exclusively without deleting the directory or replacing a draft.
+      if (process.platform !== 'win32') throw error;
+      await fs.inspectDirectory(root);
+      await link(staged, fs.resolve(file));
+      await rm(staged);
       if (!(await alreadyPublished())) throw error;
     }
   } finally {

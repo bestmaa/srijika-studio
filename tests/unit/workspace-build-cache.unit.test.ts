@@ -53,6 +53,7 @@ it('restores real OpenAPI output only with reviewed cache settings and unchanged
   await rm(first.file);
   const warm = await run('restored');
   expect(await readFile(warm.file, 'utf8')).toBe(bytes);
+  expect((await stat(warm.file)).nlink).toBe(1);
   await writeFile(join(root, 'package-lock.json'), '{}');
   const invalid = await run('built');
   expect(invalid.file).not.toEqual(first.file);

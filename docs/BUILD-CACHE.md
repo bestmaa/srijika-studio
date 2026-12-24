@@ -7,7 +7,13 @@ srijika workspace build . --changed apps/api/src/features/orders/orders.resource
 srijika workspace build . --changed apps/api/src/features/orders/orders.resource.ts --cache local --apply <planId> --json
 ```
 
-A `restored` result still runs strict checks and checks the reviewed inputs before publishing. Only the built-in deterministic TypeScript OpenAPI job qualifies. Other scripts and unsupported outputs never use this cache. Select `--full --cache off` for a fresh release plan and repeat those options with its new ID. This always runs the generator and compares existing immutable files. Review a conflicting output locally before moving it aside. Changing cache settings requires a fresh plan.
+A `restored` result still runs strict checks and checks the reviewed inputs before publishing. Only the built-in deterministic TypeScript OpenAPI job qualifies. Other scripts and unsupported outputs never use this cache.
+
+If only `openapi.json` was removed, the output directory can remain empty.
+On Windows the restore uses an exclusive file link when directory replacement
+is unavailable. The temporary link is removed before verifying the result.
+A filesystem that refuses safe publication returns a failed build. Keep any
+existing hand edits and choose a clean output before retrying. Select `--full --cache off` for a fresh release plan and repeat those options with its new ID. This always runs the generator and compares existing immutable files. Review a conflicting output locally before moving it aside. Changing cache settings requires a fresh plan.
 
 ## Inputs and trust
 
