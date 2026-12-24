@@ -28,6 +28,14 @@
       "types": "./dist/extension-providers.d.ts",
       "import": "./dist/extension-providers.mjs"
     },
+    "./extension-view": {
+      "types": "./dist/extension-view.d.ts",
+      "import": "./dist/extension-view.mjs"
+    },
+    "./extension-view-host": {
+      "types": "./dist/extension-view-host.d.ts",
+      "import": "./dist/extension-view-host.mjs"
+    },
     "./extension-test": {
       "types": "./dist/extension-test.d.ts",
       "import": "./dist/extension-test.mjs"

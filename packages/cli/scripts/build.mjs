@@ -78,6 +78,8 @@ await Promise.all([
   buildEntry('language-contract', true, ''),
   buildEntry('language-analysis', false, ''),
   buildEntry('extension-providers', false, ''),
+  buildEntry('extension-view', false, ''),
+  buildEntry('extension-view-host', false, ''),
   buildEntry('extension-test', false, ''),
   buildEntry('extension-runtime', false, ''),
   buildEntry('adapter'),
