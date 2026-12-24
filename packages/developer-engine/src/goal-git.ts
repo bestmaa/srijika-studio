@@ -77,6 +77,11 @@ export async function commitTree(fs: FS, commit: string) {
     (await git(fs, 'rev-parse', '--verify', commit + '^{commit}')).trim() !== commit
   )
     throw new Error('Supply the full local base commit ID.');
+  return treeContents(fs, commit);
+}
+
+export async function treeContents(fs: FS, commit: string) {
+  if (!oid(commit)) throw new Error('Expected a full tree identifier.');
   const tree = await git(fs, 'ls-tree', '-r', '-l', '-z', commit);
   const files = new Map<string, string>();
   const folded = new Set<string>();
