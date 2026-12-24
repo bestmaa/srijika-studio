@@ -46,7 +46,7 @@ beforeEach(async () => {
   await writeFile(join(root, 'data/items.txt'), 'Apple\nKiwi\n');
   await writeFile(
     join(root, 'inventory.mjs'),
-    await readFile(new URL('../fixtures/providers/inventory.mjs', import.meta.url)),
+    await readFile(new URL('../fixtures/providers/inventory.mjs.in', import.meta.url)),
   );
   await writeFile(join(root, file), JSON.stringify(config));
 });

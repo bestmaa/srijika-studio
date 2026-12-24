@@ -4,7 +4,7 @@ A provider runs a reviewed operation on an explicit input snapshot. It cannot re
 
 ## Try the inventory fixture
 
-Create an empty project directory. Copy [inventory.mjs](../tests/fixtures/providers/inventory.mjs) into it, review the source and add `data/items.txt` with one item per line. Save this local registration as `srijika.providers.json`.
+Create an empty project directory. Copy the [inventory fixture](../tests/fixtures/providers/inventory.mjs.in) into it as `inventory.mjs`, review the source and add `data/items.txt` with one item per line. Save this local registration as `srijika.providers.json`.
 
 ```json
 {
