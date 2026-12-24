@@ -302023,6 +302023,9 @@ var maximumResponse = 2 * 1024 * 1024;
 // packages/developer-engine/src/github-issues.ts
 init_project_filesystem();
 
+// packages/developer-engine/src/delivery-host.ts
+init_project_filesystem();
+
 // packages/mcp-server/src/backend-inspection.ts
 var InspectionError = class extends Error {
 };

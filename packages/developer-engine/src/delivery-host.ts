@@ -1,3 +1,5 @@
+import { SrijikaProjectFileSystem } from './project-filesystem.js';
+import { readJournal, recordCheckpoint } from './work-journal.js';
 import { digest } from './backend/impact.js';
 import { githubOperation, type GitHubHost, type GitHubRequest } from './github-host.js';
 import {
@@ -177,6 +179,13 @@ export async function runDelivery(
       objectOf(fresh['base'])['sha'] !== r.baseCommit
     )
       throw new Error('Pull request changed before retry.');
+    // A second approved request may still see the first attempt after a lost response.
+    const key = digest(JSON.stringify(['workflow-retry', draft.repository, r.head, intent.run, 1]));
+    const fs = await SrijikaProjectFileSystem.open(host.scope.root);
+    const journal = await readJournal(fs, 'github');
+    if (journal.changes.includes(key))
+      throw new Error('Retry already attempted. Review the workflow.');
+    await recordCheckpoint(fs, journal, [key], 'github');
     await post({ path: workflow + '/rerun-failed-jobs' });
     return { result: 'retry-requested' as const, head: r.head, reads, retries: 1 };
   });

@@ -1,4 +1,16 @@
-import { it, expect } from 'vitest';
+import { it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { mkdtemp, realpath, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+let state: string;
+beforeEach(async () => {
+  state = await realpath(await mkdtemp(join(tmpdir(), 'delivery-state-')));
+  vi.stubEnv('XDG_STATE_HOME', state);
+});
+afterEach(async () => {
+  vi.unstubAllEnvs();
+  await rm(state, { recursive: true, force: true });
+});
 import { draftDelivery, type DeliveryRequest } from '../../packages/developer-engine/src/delivery';
 import { planDelivery, runDelivery } from '../../packages/developer-engine/src/delivery-host';
 import { createWorkPermissions } from '../../packages/developer-engine/src/work-permissions';
@@ -203,4 +215,24 @@ it('rejects a changed head between retry inspection and the proposed write', asy
   expect(calls).toHaveLength(7);
   expect(calls.at(-1)?.path).toBe('/repos/example/catalog/pulls/23');
   expect(calls.some((c) => c.method === 'POST')).toBe(false);
+});
+
+it('records one retry per checkout even with concurrent approvals and an ambiguous response', async () => {
+  const { host, pr, checks, calls, approve } = setup();
+  pr.merged = false;
+  pr.state = 'open';
+  checks[0]!.conclusion = 'cancelled';
+  const transport = host.transport;
+  host.transport = async (q, key) => {
+    const response = await transport(q, key);
+    if (q.method === 'POST') throw new Error('Response lost.');
+    return response;
+  };
+  async function run() {
+    return runDelivery(host, request, retry, await approve(retry));
+  }
+  const results = await Promise.allSettled([run(), run()]);
+  expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected']);
+  await expect(run()).rejects.toThrow();
+  expect(calls.filter((q) => q.method === 'POST')).toHaveLength(1);
 });

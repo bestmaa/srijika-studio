@@ -37,3 +37,5 @@ The application provides `confirmOperation`. Keep credentials in the host. Chang
 Run `pnpm exec vitest run tests/unit/delivery.unit.test.ts`. Twelve status scenarios matched twelve expected decisions with 60 reads and zero writes. One was ready for review. The draft path used four reads and one simulated write. A successful interrupted-run request used seven reads and one simulated write. Changed-head, repeat, failed and ambiguous checks produced no additional writes. This fixture uses an injected transport and never contacts a live repository.
 
 The supported subset uses fewer than 100 check runs and reviews, at most 299 changed files, 32 criteria and 50 required names. Fail closed on truncation. For larger changes inspect complete paginated evidence manually.
+
+Before sending a workflow retry the host reserves the repository, head and run in the private per-checkout journal. Concurrent approvals and a lost response cannot trigger a second attempt through that journal. Other machines have separate state. Reconcile the remote run before any manual recovery.
