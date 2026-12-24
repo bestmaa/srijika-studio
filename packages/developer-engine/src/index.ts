@@ -11,6 +11,16 @@ export { artifactInventory, type InventoryOptions } from './artifact-inventory.j
 export * from './check-report.js';
 export * from './project-goals.js';
 export {
+  loadScene,
+  sceneSchema,
+  type SceneProfile,
+  type SceneAsset,
+  type SceneEntity,
+  type SceneRef,
+  type SceneAssetKind,
+  type SceneIssue,
+} from './scene.js';
+export {
   acquireClaim,
   listClaims,
   releaseClaim,
@@ -442,3 +452,6 @@ export { readWebBindings, type WebBinding } from './web-bindings.js';
 export * from './wasm-compatibility.js';
 export { applyWasmClient, planWasmClient } from './wasm-client.js';
 export * from './cargo-build.js';
+export * from './materials.js';
+export * from './simulation-replay.js';
+export * from './frame-metrics.js';

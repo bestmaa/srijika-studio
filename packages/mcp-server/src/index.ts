@@ -122,3 +122,39 @@ export {
   type CargoBuildStep,
   type CargoBuildTarget,
 } from '@srijika/developer-engine';
+export {
+  materialSchema,
+  validateMaterials,
+  verifiedAssetCopy,
+  type MaterialSettings,
+  type MaterialOptions,
+  type MaterialDiagnostic,
+  type ShaderValidator,
+  type MaterialSuggestion,
+} from '@srijika/developer-engine';
+export {
+  replayFixtureSchema,
+  runSimulationReplay,
+  type ReplayDifference,
+  type ReplayFixture,
+  type ReplayFrame,
+  type ReplayInput,
+  type ReplayMessage,
+  type ReplayScalar,
+  type ReplaySceneRef,
+  type ReplayState,
+  type ReplayUnsupported,
+  type SimulationAdapter,
+  type SimulationReplayOptions,
+  type SimulationReplayResult,
+} from '@srijika/developer-engine';
+export {
+  collectFrameMetrics,
+  compareFrameMetrics,
+  type FrameSample,
+  type FrameAdapter,
+  type FrameLimits,
+  type FrameProfile,
+  type FrameReport,
+  type FrameCounter,
+} from '@srijika/developer-engine';
