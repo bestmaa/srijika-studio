@@ -49,6 +49,8 @@ const releasePackages = [
       'dist/extension-view.mjs',
       'dist/extension-view-host.d.ts',
       'dist/extension-view-host.mjs',
+      'dist/extension-registry.d.ts',
+      'dist/extension-registry.mjs',
       'dist/extension-test.d.ts',
       'dist/extension-test.mjs',
       'dist/extension-runtime.d.ts',

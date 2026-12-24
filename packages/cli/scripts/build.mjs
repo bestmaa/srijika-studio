@@ -80,6 +80,7 @@ await Promise.all([
   buildEntry('extension-providers', false, ''),
   buildEntry('extension-view', false, ''),
   buildEntry('extension-view-host', false, ''),
+  buildEntry('extension-registry', false, ''),
   buildEntry('extension-test', false, ''),
   buildEntry('extension-runtime', false, ''),
   buildEntry('adapter'),
