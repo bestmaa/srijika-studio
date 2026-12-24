@@ -12,18 +12,26 @@ const baseline = await collectFrameMetrics(
     scene: { id: scene.id, revision: scene.revision },
     workload: replay.fixtureRevision,
     device: {
-      class: 'desktop', mode: 'physical', model: 'lab-class-b',
-      runtime: 'runtime-1.4', renderer: 'renderer-2.1', refreshHz: 60,
-      width: 1280, height: 720,
+      class: 'desktop',
+      mode: 'physical',
+      model: 'lab-class-b',
+      runtime: 'runtime-1.4',
+      renderer: 'renderer-2.1',
+      refreshHz: 60,
+      width: 1280,
+      height: 720,
     },
     counters: ['cpuMs', 'drawCalls', 'memoryBytes'],
-    cycles: 3, warmup: 20, frames: 240,
+    cycles: 3,
+    warmup: 20,
+    frames: 240,
   },
   adapter,
   { allowHardware: consent, requirePhysical: true, required: ['cpuMs'] },
 );
 const comparison = compareFrameMetrics(baseline, candidate, {
-  p95IncreaseMs: 2, retainedIncreaseBytes: 1048576,
+  p95IncreaseMs: 2,
+  retainedIncreaseBytes: 1048576,
 });
 ```
 
@@ -37,11 +45,11 @@ The host supplies `consent`, the second capture and the adapter. Record raw obse
 
 ## Reproduce
 
-| Environment | Setup | Observed coverage |
-| --- | --- | --- |
+| Environment      | Setup                                                                                                                                                                                                           | Observed coverage                                                           |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Headless browser | Run `node --experimental-strip-types scripts/frame-capture/run.mts` with the workspace browser installed. Two load cycles, four warm-ups and 60 samples each, eight Canvas 2D fill calls per frame, 640 by 360. | Chromium 151.0.7922.34 on Linux. GPU, memory and drop counters unavailable. |
-| Desktop | Use the hardware example with a trusted renderer callback and a fixed refresh rate, power profile and window size. | No physical device measured. A missing adapter returns a blocked result. |
-| Mobile | Run the same fixed scene on an approved device, record thermal state separately and repeat after cooldown. For constrained synthetic coverage run the unit fixture at 360 by 640. | Emulation only. A required physical run cannot pass through emulation. |
+| Desktop          | Use the hardware example with a trusted renderer callback and a fixed refresh rate, power profile and window size.                                                                                              | No physical device measured. A missing adapter returns a blocked result.    |
+| Mobile           | Run the same fixed scene on an approved device, record thermal state separately and repeat after cooldown. For constrained synthetic coverage run the unit fixture at 360 by 640.                               | Emulation only. A required physical run cannot pass through emulation.      |
 
 The two headless captures measured a median interval of 16.7 ms with p95 of 16.8 and 16.7 ms. Collector medians were 6.52 and 9.02 microseconds per sample. These results include browser scheduling noise, callback timing and timer precision. The browser counts eight submitted Canvas calls and cannot measure native GPU submissions. The comparison was partial.
 
