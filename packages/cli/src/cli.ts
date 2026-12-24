@@ -237,6 +237,7 @@ Usage:
   srijika tests evidence [project] [--framework vite|next] [--json]
   srijika tests verify [project] [--framework vite|next] [--skip-install] [--port 4174] [--json]
   srijika workspace graph [root] [--node <app::id>] [--limit <n>] [--offset <n> --revision <hash>] [--json]
+  srijika workspace build [root] --cargo [--platform native|web] [--changed <path,...> | --full] [--cache off|local] [--json]
   srijika workspace build [root] [--changed <path,...> | --full] [--cache off|local [--cache-from <worktree>]] [--apply <planId>] [--json]
   srijika workspace discover [root] [--cargo] [--json]
   srijika workspace sync [root] [--move <id>=<new-root>] [--apply <revision>] [--json]
