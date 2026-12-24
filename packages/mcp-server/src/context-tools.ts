@@ -3,6 +3,7 @@ import { resolve, join } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
   readContextPage,
+  resolveContextSelection,
   workspaceMarkerKind,
   workspaceMarkers,
   loadProjectImpact,
@@ -10,6 +11,7 @@ import {
 } from '@srijika/developer-engine';
 import {
   contextInput,
+  workspaceContextInput,
   contextOutput,
   checkInput,
   checkOutput,
@@ -69,26 +71,35 @@ export function registerContextTools(server: McpServer, root: string) {
       description:
         'Rank dependencies, affected callers and tests for a graph ID, file, resource or route. Use the first revision for later pages. Evidence includes local source excerpts. Set delta to new to save a page or pass its receipt.',
       annotations,
-      inputSchema: contextInput,
+      inputSchema: kind === 'workspace' ? workspaceContextInput : contextInput,
       outputSchema: contextOutput,
     },
-    ({
-      selector,
-      compact,
-      compactV2,
-      evidence,
-      delta,
-      budget,
-      tokens,
-      rank,
-      limit,
-      offset,
-      depth,
-      bytes,
-      revision,
-      target,
-    }) =>
+    (request) =>
       run(async ({ fs }) => {
+        const {
+          selector,
+          compact,
+          compactV2,
+          evidence,
+          delta,
+          budget,
+          tokens,
+          rank,
+          limit,
+          offset,
+          depth,
+          bytes,
+          revision,
+          target,
+        } = request;
+        const app = 'app' in request && typeof request.app === 'string' ? request.app : undefined;
+        const selected = app ? await resolveContextSelection(fs.root, app) : undefined;
+        if (selected && (selected.source !== 'mixed' || !validSelection(app!)))
+          throw new Error('Use app only with a registered mixed workspace ID.');
+        const root = selected?.root ?? fs.root;
+        const inspectBackend = selected
+          ? selected.kind === 'api' || selected.kind === 'service'
+          : backend;
         const options = {
           compact,
           compactV2,
@@ -103,11 +114,15 @@ export function registerContextTools(server: McpServer, root: string) {
           bytes,
           ...(revision ? { revision } : {}),
         };
-        if (!backend) {
+        if (!inspectBackend) {
           if (target) throw new Error('Select a backend project to use a backend target.');
           return readContextPage(
-            fs.root,
-            (await loadProjectImpact(fs.root)).graph,
+            root,
+            (
+              await loadProjectImpact(root, undefined, {
+                sourcePackage: selected?.kind === 'package',
+              })
+            ).graph,
             selector,
             options,
           );
@@ -115,8 +130,8 @@ export function registerContextTools(server: McpServer, root: string) {
         if (!validSelection(selector))
           throw new Error('Select a graph ID, a project path or a route.');
         try {
-          const result = await inspectGraph(fs.root, target);
-          return await readContextPage(fs.root, result.graph, selector, {
+          const result = await inspectGraph(root, target);
+          return await readContextPage(root, result.graph, selector, {
             ...options,
             ...(result.details && { backend: result.backend }),
           });

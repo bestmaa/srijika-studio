@@ -12,6 +12,7 @@ import { digest, type ImpactLocation } from './impact.js';
 export interface ImpactCacheOptions {
   cache?: 'memory' | 'disk' | 'off' | 'clear';
   onStats?: (stats: ImpactCacheStats) => void;
+  onSource?: (file: string, text: string, links: readonly SourceLink[]) => void;
 }
 
 export interface ImpactCacheStats {
@@ -146,6 +147,7 @@ export async function openImpactCache(root: string, options: ImpactCacheOptions,
           if (units <= maxUnits) next.set(key, record);
         }
       }
+      options.onSource?.(file, text, summary.links);
       return summary;
     },
     async finish(analysis?: BackendAnalysisStats) {

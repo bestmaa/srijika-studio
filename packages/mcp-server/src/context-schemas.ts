@@ -31,6 +31,9 @@ export const contextInput = z.strictObject({
   depth: z.number().int().min(1).max(16).default(8),
   bytes: z.number().int().min(1024).max(98304).default(16384),
 });
+export const workspaceContextInput = contextInput.extend({
+  app: z.string().min(1).max(514).optional().describe('Version 3 registry ID or ./relative-root'),
+});
 export const checkInput = z.strictObject({
   ...page,
   target: backendTargetInput.optional(),

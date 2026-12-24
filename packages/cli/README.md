@@ -8,6 +8,8 @@ The Srijika CLI is the fast, scriptable adapter for the same Feature â†’ Slot â†
 
 Start with `srijika workspace discover .` to locate projects. Run `srijika task orders/field/note` in a generated service workspace for a list of owners, contracts, callers and tests. See [change planning and local decisions](https://srijika.com/reference/tasks/) and [feature recipes](https://srijika.com/reference/feature-recipes/).
 
+Use `srijika workspace sync . --json` to preview a mixed registry or reconcile a version 3 registry. Review the additions, removals and conflicts before using `--apply <revision>`. See [workspace sync and rename recovery](https://github.com/bestmaa/srijika-studio/blob/main/docs/WORKSPACE-SYNC.md).
+
 For repeated local Go architecture checks, run `srijika backend check . --architecture-only --target go --incremental`. The first run checks the whole build. Later runs recheck edited packages and their direct and indirect importers while preserving other diagnostics. See [Go cache contents and limits](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_GO_ARCHITECTURE.md#recheck-changed-go-packages).
 
 The [0.16.0 backend quickstarts](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PATHS.md) cover architecture checks, managed resources, hybrid actions and a custom adapter. Use the matching VS Code extension and MCP server for native projects. [Rehearse the upgrade from 0.11.0](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_UPGRADE.md) on a staging copy.

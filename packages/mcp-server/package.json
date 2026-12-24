@@ -30,6 +30,7 @@
   "scripts": {
     "build": "node ./scripts/build.mjs",
     "typecheck": "tsc -p tsconfig.json",
+    "test": "node --experimental-strip-types --test benchmarks/task-cost/report.test.ts",
     "prepack": "pnpm run build"
   },
   "dependencies": {

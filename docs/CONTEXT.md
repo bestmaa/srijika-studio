@@ -21,6 +21,10 @@ Use `srijika context <selector> --project . --app <id-or-relative-path>` to choo
 a marked app. For service workspaces use the workspace root and a workspace-relative
 selector. See [workspace discovery](WORKSPACE-DISCOVERY.md).
 
+For a version 3 registry, [trace across workspace roots](WORKSPACE-GRAPH.md)
+to include public package consumers, mounted endpoints, generated clients
+and database references.
+
 Each edge runs from a consumer to its dependency. A test imports a component,
 the component imports a hook, the hook makes a Fetch request, and the matched
 route depends on a resource. Follow `caller` paths to find code affected by a

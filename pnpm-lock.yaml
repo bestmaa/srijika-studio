@@ -459,6 +459,9 @@ importers:
       hono:
         specifier: 4.13.27
         version: 4.13.27
+      js-yaml:
+        specifier: 4.3.2
+        version: 4.3.2
       pg:
         specifier: 8.20.0
         version: 8.20.0
@@ -472,6 +475,9 @@ importers:
         specifier: 6.0.3
         version: 6.0.3
     devDependencies:
+      '@types/js-yaml':
+        specifier: 4.0.9
+        version: 4.0.9
       '@types/node':
         specifier: 26.1.2
         version: 26.1.2

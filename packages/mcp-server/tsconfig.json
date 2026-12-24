@@ -3,6 +3,7 @@
   "compilerOptions": {
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"],
+    "allowImportingTsExtensions": true,
     "paths": {
       "@srijika/architecture-rules": ["../architecture-rules/src/index.ts"],
       "@srijika/automation-protocol": ["../automation-protocol/src/index.ts"],
@@ -10,5 +11,5 @@
       "@srijika/project-scaffold": ["../project-scaffold/src/index.ts"]
     }
   },
-  "include": ["src"]
+  "include": ["src", "benchmarks/task-cost"]
 }

@@ -355,7 +355,15 @@ export { inspectPythonTypes } from './backend/python-types.js';
 export type { PythonTypeChecker, PythonTypeRequest } from './backend/python-type-adapter.js';
 
 export * from './workspace-discovery.js';
+export * from './mixed-workspace.js';
 export * from './backend/context-compact.js';
+export * from './workspace-graph.js';
+export type { WorkspaceGraphOptions } from './workspace-graph-inputs.js';
+export type {
+  WorkspaceGraph,
+  WorkspaceGraphNode,
+  WorkspaceGraphEdge,
+} from './workspace-graph-model.js';
 export {
   incrementalWorkspaceChecks,
   type TypeScriptVerification,

@@ -18,6 +18,10 @@ api · api · apps/api
 operations · react · apps/operations
 ```
 
+For independent APIs, repeated app names, shared packages and nested
+services, see [mixed workspaces](MIXED_WORKSPACES.md). A version 3 registry
+lets CLI and MCP select the same app by its stable ID.
+
 ## Select a project
 
 Choose one result before asking for [context](CONTEXT.md). These two commands

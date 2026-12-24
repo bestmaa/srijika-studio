@@ -99,7 +99,10 @@ export function parseSrijikaArguments(args: readonly string[]): ParsedArguments 
       options.set(long, true);
     }
   }
-  if (duplicate && positionals[0] === 'workspace' && positionals[1] === 'create')
+  if (
+    duplicate &&
+    ((positionals[0] === 'workspace' && positionals[1] === 'create') || positionals[0] === 'sync')
+  )
     throw new Error('Duplicate option: --' + duplicate);
   return Object.freeze({ positionals: Object.freeze(positionals), options });
 }

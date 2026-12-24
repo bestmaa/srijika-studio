@@ -263,7 +263,7 @@ interface Route {
   path: string;
   staticAssets?: boolean;
 }
-function samePath(path: string, route: Route) {
+export function samePath(path: string, route: Route) {
   if (route.staticAssets)
     return (
       path.startsWith(route.path.slice(0, -1)) &&

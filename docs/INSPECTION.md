@@ -61,6 +61,9 @@ srijika usage show --project shop --format html > usage.html
 - [Local usage reporting](USAGE.md) is opt-in. Only the recorded read appears
   in this example. The HTML file is local. Unavailable prices remain blank.
 
+For a release-to-release comparison on deterministic small and large fixtures,
+see [task cost and correctness](RELEASE_TASK_COST.md).
+
 ## Reproduce the comparison
 
 Run `pnpm test:inspection` from the repository root. It measures the engine

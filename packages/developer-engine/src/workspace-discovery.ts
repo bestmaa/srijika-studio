@@ -1,4 +1,5 @@
 import { basename, dirname, posix, relative, sep } from 'node:path';
+import { parseMixedWorkspace, validateMixedWorkspace } from './mixed-workspace.js';
 import { validateServiceWorkspace, type ServiceWorkspace } from './backend/workspace.js';
 import {
   SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
@@ -17,10 +18,13 @@ export { workspaceMarkers, workspaceMarkerKind } from './workspace-markers.js';
 export interface DiscoveredApp {
   id: string;
   root: string;
-  kind: MarkerKind | 'next' | 'vite' | 'admin';
+  kind: MarkerKind | 'next' | 'vite' | 'admin' | 'service' | 'package';
+  databaseRef?: string;
+  mount?: string;
+  members?: { id: string; kind: string; root: string }[];
 }
 export interface WorkspaceDiscovery {
-  source: 'scan' | 'project' | 'workspace' | 'service';
+  source: 'scan' | 'project' | 'workspace' | 'service' | 'mixed';
   apps: DiscoveredApp[];
 }
 
@@ -46,6 +50,21 @@ async function declaredApps(fs: SrijikaProjectFileSystem): Promise<WorkspaceDisc
     data = JSON.parse(source);
   } catch (error) {
     throw new Error('Invalid JSON in ' + manifest + '.', { cause: error });
+  }
+  if (data && typeof data === 'object' && 'version' in data && data.version === 3) {
+    const registry = parseMixedWorkspace(source);
+    const services = await validateMixedWorkspace(fs, registry);
+    const apps: DiscoveredApp[] = [];
+    for (const { id, root, kind, mount, databaseRef } of registry.apps)
+      apps.push({
+        id,
+        root,
+        kind,
+        ...(mount && { mount }),
+        ...(databaseRef && { databaseRef }),
+        ...(kind === 'service' && { members: services.get(id)! }),
+      });
+    return { source: 'mixed', apps };
   }
   if (data && typeof data === 'object' && 'version' in data && data.version === 2) {
     const workspace = data as ServiceWorkspace;
@@ -114,6 +133,8 @@ export async function discoverWorkspaceApps(start: string) {
 
 export function discoveryGuidance(result: WorkspaceDiscovery) {
   if (!result.apps.length) return missing;
+  if (result.source === 'mixed')
+    return 'Select one registered root with context --app <id>. Use the service ID for its complete graph.';
   if (result.source === 'service')
     return 'Use the service workspace root with --project and workspace-relative file selectors.';
   if (result.source === 'project') return 'Use this project root with --project.';
@@ -132,6 +153,11 @@ export async function backendRootConflict(root: string) {
     if ((await workspaceMarkerKind(parent)) !== 'workspace')
       throw new Error('Workspace marker changed. Repeat workspace discover.');
     const report = await declaredApps(parent);
+    if (
+      report.source === 'mixed' &&
+      report.apps.some((app) => app.root === path && (app.kind === 'api' || app.kind === 'service'))
+    )
+      continue;
     if (report.apps.some((app) => pathsOverlap(app.root, path)))
       return report.source === 'service'
         ? 'Select the service workspace root with --project to inspect the complete graph.'
@@ -146,25 +172,38 @@ async function checkedBackendRoot(root: string) {
 }
 
 export async function resolveContextRoot(start: string, app?: string) {
+  return (await resolveContextSelection(start, app)).root;
+}
+
+export async function resolveContextSelection(start: string, app?: string) {
   const fs = await openRoot(start);
   const report = await discover(fs);
-  if (!app && report.source === 'service') return checkedBackendRoot(fs.root);
+  if (!app && report.source === 'service')
+    return {
+      root: await checkedBackendRoot(fs.root),
+      kind: 'service' as const,
+      source: report.source,
+    };
   const matches =
     !app && report.source === 'project'
       ? report.apps
-      : report.apps.filter(({ root, id }) => app === id || app === root || app === './' + root);
+      : report.apps.filter(
+          ({ root, id }) =>
+            app === id || (report.source !== 'mixed' && app === root) || app === './' + root,
+        );
   if (matches.length === 1 && report.source !== 'service') {
     const selected = matches[0]!;
     if (selected.kind === 'workspace')
       throw new Error('Select the nested workspace using --project ' + selected.root + '.');
     const path = fs.resolve(selected.root);
-    if (report.source !== 'project') {
+    if (report.source !== 'project' && report.source !== 'mixed') {
       const kind = await workspaceMarkerKind(fs, selected.root);
       if (kind !== (report.source === 'workspace' ? 'react' : selected.kind))
         throw new Error('Project marker changed. Repeat workspace discover.');
     }
-    if (selected.kind === 'api') return checkedBackendRoot(path);
-    return path;
+    const kind = selected.kind;
+    const root = kind === 'api' || kind === 'service' ? await checkedBackendRoot(path) : path;
+    return { root, kind, source: report.source };
   }
   const list = report.apps
     .slice(0, 12)
