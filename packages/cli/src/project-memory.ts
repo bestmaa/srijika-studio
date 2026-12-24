@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import type { Stats } from 'node:fs';
 import { mkdir, open, rename, unlink } from 'node:fs/promises';
 import { homedir } from 'node:os';
@@ -7,15 +7,22 @@ import {
   disclosurePolicy,
   SrijikaProjectFileSystem,
   type TaskDecision,
+  type DisclosurePolicy,
 } from '@srijika/developer-engine';
 import { withWriter } from './usage-store.js';
+import {
+  applyEvent,
+  decision,
+  decodeHistory,
+  emptyHistory,
+  encodeHistory,
+  gitHead,
+  hash,
+  sha,
+  type History,
+} from './decision-history.js';
 
 const dir = '.srijika-memory-v1';
-const sha = (s: string) => createHash('sha256').update(s).digest('hex');
-const hash = /^[a-f0-9]{64}$/;
-const secret =
-  /\p{Cc}|(?:password|passphrase|api[-_ ]?key|authorization|cookie|token|secret|credential)\s*["']?\s*[:=]|\b(?:bearer|basic)\s+\S+|(?:sk-|gh[pousr]_|github_pat_|npm_|AKIA)[a-z0-9_-]{12,}|-----BEGIN .*KEY|:\/\/[^/\s]+@/iu;
-
 function ensurePrivate(s: Stats) {
   if (process.platform !== 'win32' && (s.uid !== process.getuid?.() || s.mode & 0o077))
     throw new Error('Use a private decision directory and file.');
@@ -60,114 +67,270 @@ async function storage(root: string, create = false) {
   return SrijikaProjectFileSystem.open(fs.resolve(projectDir));
 }
 
-function validate(value: unknown): TaskDecision {
-  if (value && typeof value === 'object' && !Array.isArray(value)) {
-    const { id, selector, revision, note } = value as Partial<TaskDecision>;
-    if (
-      typeof revision === 'string' &&
-      hash.test(revision) &&
-      typeof selector === 'string' &&
-      selector.length &&
-      selector.length <= 1024 &&
-      typeof note === 'string' &&
-      note.trim() &&
-      note.length <= 500 &&
-      !secret.test(note) &&
-      !secret.test(selector) &&
-      id === sha(JSON.stringify([selector, revision, note]))
-    )
-      return { id, selector, revision, note };
+const file = 'history-v2.dat';
+type Store = {
+  fs: SrijikaProjectFileSystem;
+  history: History;
+  packed: boolean;
+  deleted: Set<string>;
+  records: TaskDecision[];
+  active: Set<string>;
+  policy: DisclosurePolicy;
+};
+
+async function load(fs: SrijikaProjectFileSystem, policy: DisclosurePolicy): Promise<Store> {
+  const read = async (name: string, limit: number) => {
+    ensurePrivate(await fs.inspectRegularFile(name));
+    return (await fs.readText(name, limit)).source;
+  };
+  const { history, packed, deleted } = (await fs.isRegularFile(file))
+    ? decodeHistory(await read(file, 6 * 1024 * 1024))
+    : { history: emptyHistory(), packed: false, deleted: new Set<string>() };
+  const records = [...history.records];
+  const legacy = (await fs.readDirectory('.', { maximumEntries: 256 }))
+    .map((e) => e.name)
+    .filter((name) => /^[a-f0-9]{64}\.json$/.test(name))
+    .sort();
+  for (const name of legacy) {
+    if (deleted.has(name.slice(0, 64))) continue;
+    const body = await read(name, 12288);
+    try {
+      const value = JSON.parse(body) as TaskDecision;
+      const row = decision(value);
+      if (row.id !== value.id || row.id + '.json' !== name || records.some((r) => r.id === row.id))
+        throw new Error();
+      records.push(row);
+    } catch {
+      throw new Error('Mismatched project decision.');
+    }
   }
-  throw new Error(
-    'Use one decision of at most 500 characters without credentials or control characters.',
+  const active = new Set(records.map((row) => row.id));
+  for (const event of history.events) {
+    for (const old of event.archived) active.delete(old);
+    if (event.type === 'rollback' && records.some((row) => row.id === event.id))
+      active.add(event.id);
+  }
+  return { fs, history, records, packed, active, policy, deleted };
+}
+
+async function transaction<T>(root: string, create: boolean, fn: (store: Store) => Promise<T>) {
+  const policy = await disclosurePolicy(root);
+  const fs = await storage(root, create);
+  if (!fs) return;
+  return withWriter(
+    fs.resolve('decisions'),
+    async () => fn(await load(fs, policy)),
+    'Decision storage',
   );
 }
 
-async function ids(fs: SrijikaProjectFileSystem) {
-  return (await fs.readDirectory('.', { maximumEntries: 256 }))
-    .map(({ name }) => name)
-    .filter((n) => /^[a-f0-9]{64}\.json$/.test(n))
-    .sort();
+async function publish(store: Store) {
+  const { fs, history, packed } = store;
+  const body = encodeHistory(history, packed);
+  const temp = fs.resolve(randomUUID() + '.tmp');
+  const handle = await open(temp, 'wx', 0o600);
+  try {
+    try {
+      await handle.writeFile(body);
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
+    await fs.inspectDirectory('.');
+    if (await fs.isRegularFile(file)) ensurePrivate(await fs.inspectRegularFile(file));
+    await rename(temp, fs.resolve(file));
+  } catch (error) {
+    await unlink(temp).catch(() => undefined);
+    throw error;
+  }
+}
+
+function allowed(policy: DisclosurePolicy, row: TaskDecision) {
+  return (
+    policy.allowsText(row.selector) &&
+    policy.allowsText(row.note) &&
+    (!row.source || policy.allowsPath(row.source.file)) &&
+    (!row.test || policy.allowsPath(row.test)) &&
+    (!row.gitRevision || policy.allowsText(row.gitRevision))
+  );
+}
+
+function visible(store: Store, row: TaskDecision): TaskDecision {
+  return allowed(store.policy, row)
+    ? row
+    : { id: row.id, selector: '[withheld]', note: '[withheld]', revision: row.revision };
+}
+
+function checkId(id: string) {
+  if (!hash.test(id)) throw new Error('Use the full decision ID from memory list.');
+}
+
+function current(store: Store, id: string) {
+  checkId(id);
+  const row = store.records.find((r) => r.id === id);
+  if (!row || !allowed(store.policy, row)) throw new Error('Unknown or withheld project decision.');
+  return row;
+}
+
+export function freshness(
+  row: TaskDecision,
+  revision: string | undefined,
+  head: string | undefined,
+) {
+  if (!revision) return null;
+  if (row.revision !== revision) return true;
+  if (!row.gitRevision) return false;
+  return head ? row.gitRevision !== head : null;
 }
 
 export async function listDecisions(root: string) {
-  const policy = await disclosurePolicy(root);
-  const fs = await storage(root);
-  if (!fs) return [];
-  return withWriter(
-    fs.resolve('decisions'),
-    async () => {
-      const rows: TaskDecision[] = [];
-      for (const name of await ids(fs)) {
-        ensurePrivate(await fs.inspectRegularFile(name));
-        const row = validate(JSON.parse((await fs.readText(name, 12288)).source));
-        if (row.id + '.json' !== name) throw new Error('Mismatched project decision.');
-        rows.push(
-          policy.allowsText(row.selector) && policy.allowsText(row.note)
-            ? row
-            : { ...row, selector: '[withheld]', note: '[withheld]' },
-        );
-      }
-      return rows;
-    },
-    'Decision storage',
+  return (
+    (await transaction(root, false, async (store) => {
+      const head = await gitHead(root);
+      return store.records
+        .filter((r) => store.active.has(r.id))
+        .map((r) => {
+          const row = visible(store, r);
+          return row.gitRevision ? { ...row, stale: freshness(row, row.revision, head) } : row;
+        });
+    })) ?? []
   );
 }
 
-export async function saveDecision(root: string, row: Omit<TaskDecision, 'id'>) {
-  const policy = await disclosurePolicy(root);
-  if (!policy.allowsText(row.selector) || !policy.allowsText(row.note))
-    throw new Error(
-      'Decision withheld. Avoid excluded paths, credentials and embedded instructions.',
+export async function saveDecision(
+  root: string,
+  value: Omit<TaskDecision, 'id'>,
+  supersedes?: string,
+) {
+  const row = decision(value);
+  const id = await transaction(root, true, async (store) => {
+    if (!allowed(store.policy, row))
+      throw new Error(
+        'Decision withheld. Avoid excluded paths, credentials and embedded instructions.',
+      );
+    if (store.deleted.has(row.id))
+      throw new Error('This decision was forgotten. Save a distinct decision.');
+    const present = store.records.some((r) => r.id === row.id);
+    if (present && !supersedes && store.active.has(row.id)) return row.id;
+    if (present) throw new Error('Decision already exists. Check memory history.');
+    if (supersedes !== undefined) {
+      if (current(store, supersedes).selector !== row.selector || !store.active.has(supersedes))
+        throw new Error('Supersede an active decision on the same selector.');
+    } else if (store.active.size >= 32)
+      throw new Error('Forget or compact an older decision before adding more.');
+    store.history.records.push(row);
+    applyEvent(
+      store.history,
+      supersedes ? 'supersede' : 'save',
+      row.id,
+      supersedes ? [supersedes] : [],
     );
-  const id = sha(JSON.stringify([row.selector, row.revision, row.note]));
-  const body = JSON.stringify(validate({ ...row, id }));
-  const fs = await storage(root, true);
-  if (!fs) throw new Error('Decision storage unavailable.');
-  const name = id + '.json';
-  await withWriter(
-    fs.resolve('decisions'),
-    async () => {
-      const names = await ids(fs);
-      if (names.includes(name)) {
-        ensurePrivate(await fs.inspectRegularFile(name));
-        if ((await fs.readText(name, 12288)).source !== body)
-          throw new Error('Mismatched project decision.');
-        return;
-      }
-      if (names.length >= 32) throw new Error('Forget an older decision before adding more.');
-      const temp = fs.resolve(randomUUID() + '.tmp');
-      const handle = await open(temp, 'wx', 0o600);
-      try {
-        try {
-          await handle.writeFile(body);
-        } finally {
-          await handle.close();
-        }
-        await fs.inspectDirectory('.');
-        await rename(temp, fs.resolve(name));
-      } catch (error) {
-        await unlink(temp).catch(() => undefined);
-        throw error;
-      }
-    },
-    'Decision storage',
-  );
+    await publish(store);
+    return row.id;
+  });
+  if (!id) throw new Error('Decision storage unavailable.');
   return id;
 }
 
 export async function forgetDecision(root: string, id: string) {
-  if (!hash.test(id)) throw new Error('Use the full decision ID from memory list.');
-  const fs = await storage(root);
-  const name = id + '.json';
-  if (!fs) throw new Error('Unknown project decision.');
-  await withWriter(
-    fs.resolve('decisions'),
-    async () => {
-      if (!(await fs.isRegularFile(name))) throw new Error('Unknown project decision.');
-      ensurePrivate(await fs.inspectRegularFile(name));
-      await unlink(fs.resolve(name));
-    },
-    'Decision storage',
+  checkId(id);
+  const done = await transaction(root, false, async (store) => {
+    const { fs, history } = store;
+    const legacy = id + '.json';
+    if (!store.deleted.has(id)) {
+      if (!store.records.some((r) => r.id === id)) throw new Error('Unknown project decision.');
+      history.records = history.records.filter((r) => r.id !== id);
+      applyEvent(history, 'forget', id);
+      await publish(store);
+    }
+    // A committed tombstone also masks a legacy file if cleanup was interrupted.
+    if (await fs.isRegularFile(legacy)) {
+      ensurePrivate(await fs.inspectRegularFile(legacy));
+      await unlink(fs.resolve(legacy));
+    }
+    return true;
+  });
+  if (!done) throw new Error('Unknown project decision.');
+}
+
+export async function decisionHistory(root: string, revision?: string) {
+  return (
+    (await transaction(root, false, async (store) => {
+      const head = await gitHead(root);
+      return {
+        version: 2,
+        records: store.records.map((row) => ({
+          ...visible(store, row),
+          active: store.active.has(row.id),
+          stale: freshness(row, revision, head),
+        })),
+        events: store.history.events,
+      };
+    })) ?? emptyHistory()
   );
+}
+
+export async function reviewDecision(
+  root: string,
+  action: 'compact' | 'rollback' | 'export',
+  id: string,
+  revision: string | undefined,
+  approval?: string,
+) {
+  checkId(id);
+  const result = await transaction(root, false, async (store) => {
+    const { active, history } = store;
+    const row = current(store, id);
+    if (action === 'rollback' ? active.has(id) : !active.has(id))
+      throw new Error('Check active records in memory history.');
+    const head = await gitHead(root);
+    const stale = freshness(row, revision, head);
+    const archived: string[] = [];
+    if (action === 'compact') {
+      for (const other of store.records)
+        if (other.selector === row.selector && other.id !== id && active.has(other.id)) {
+          current(store, other.id);
+          archived.push(other.id);
+        }
+    }
+    if (action === 'rollback') {
+      let winner = id;
+      for (const event of history.events) {
+        if (event.archived.includes(winner) && event.type !== 'compact') winner = event.id;
+      }
+      if (winner !== id && active.has(winner) && current(store, winner).selector === row.selector)
+        archived.push(winner);
+      if (!archived.length && active.size >= 32)
+        throw new Error('Compact or forget a decision before restoring this one.');
+    }
+    const payload = { version: 1, record: row };
+    const bytes = Buffer.byteLength(JSON.stringify(payload));
+    if (action === 'export' && (stale !== false || bytes > 8192))
+      throw new Error(
+        'Export requires a current decision under 8192 bytes. Review its evidence first.',
+      );
+    const review = sha(
+      JSON.stringify([
+        action,
+        id,
+        sha(store.fs.root),
+        history,
+        archived,
+        revision,
+        head,
+        store.policy.revision,
+      ]),
+    );
+    if (approval === undefined)
+      return { action, id, review, stale, ...(action === 'export' ? { bytes } : { archived }) };
+    if (approval !== review)
+      throw new Error('Review changed. Repeat the preview before approving.');
+    if (action === 'export') return payload;
+    applyEvent(history, action, id, archived);
+    if (action === 'compact') store.packed = true;
+    await publish(store);
+    return { action, id, archived, stale, applied: true };
+  });
+  if (!result) throw new Error('Unknown project decision.');
+  return result;
 }

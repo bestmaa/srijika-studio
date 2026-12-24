@@ -7,6 +7,11 @@ export interface TaskDecision {
   selector: string;
   note: string;
   revision: string;
+  category?: 'decision' | 'rejected' | 'fix' | 'dependency';
+  source?: { file: string; line: number; column: number };
+  test?: string;
+  gitRevision?: string;
+  stale?: boolean | null;
 }
 
 export interface TaskBriefOptions {
@@ -77,11 +82,14 @@ export function taskBrief(
   }
   const entries = interleave([
     plan.warnings.map((message) => ({ kind: 'warning', message })),
-    decisions.map(({ id, note, revision: at }) => ({
+    decisions.map(({ id, note, revision: at, category, source, test, stale }) => ({
       kind: 'decision',
       id,
       note,
-      stale: at !== graph.revision,
+      ...(category && { category }),
+      ...(source && { source }),
+      ...(test && { test }),
+      stale: at !== graph.revision || (stale === undefined ? false : stale),
     })),
     contracts,
     clients,

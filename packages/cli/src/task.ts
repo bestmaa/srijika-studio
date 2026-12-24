@@ -1,4 +1,6 @@
 import {
+  discloseGraph,
+  disclosurePolicy,
   backendTarget,
   inspectGraph,
   SrijikaProjectFileSystem,
@@ -13,7 +15,14 @@ import {
   stringOption,
   type ParsedArguments,
 } from './arguments.js';
-import { listDecisions, saveDecision, forgetDecision } from './project-memory.js';
+import { categoryOf, gitHead } from './decision-history.js';
+import {
+  listDecisions,
+  saveDecision,
+  forgetDecision,
+  decisionHistory,
+  reviewDecision,
+} from './project-memory.js';
 
 const shared = ['project', 'app', 'json', 'target'];
 
@@ -97,28 +106,74 @@ export async function runTask(parsed: ParsedArguments) {
 
 export async function runMemory(parsed: ParsedArguments) {
   const [action, value, ...extra] = parsed.positionals;
-  assertKnownOptions(parsed, action === 'save' ? [...shared, 'note'] : shared);
-  if (extra.length || !(action === 'list' || (value && (action === 'save' || action === 'forget'))))
-    throw new Error('Use memory save <selector> --note <text>, list [selector] or forget <id>.');
+  const reviewing = action === 'compact' || action === 'rollback' || action === 'export';
+  assertKnownOptions(parsed, [
+    ...shared,
+    ...(action === 'save' ? ['note', 'kind', 'test', 'supersedes'] : reviewing ? ['approve'] : []),
+  ]);
+  if (
+    extra.length ||
+    !(
+      action === 'list' ||
+      (action === 'history' && !value) ||
+      (value && (action === 'save' || action === 'forget' || reviewing))
+    )
+  )
+    throw new Error('Use memory save, list, history, compact, rollback, export or forget.');
   const root = await rootFor(parsed);
   if (action === 'forget' && value) {
     await forgetDecision(root, value);
     console.log(JSON.stringify({ forgotten: value }));
     return 0;
   }
-  if (action === 'save' && value) {
-    const { graph } = await taskGraph(root, parsed);
-    const selector = taskMatches(graph, value).target.id;
+  const target = stringOption(parsed, 'target');
+  if (target !== undefined) backendTarget(target);
+  const policy = await disclosurePolicy(root);
+  const snapshot = await taskGraph(root, parsed).catch((error: unknown) => {
+    if (action === 'save') throw error;
+  });
+  const graph = snapshot ? discloseGraph(snapshot.graph, policy).graph : undefined;
+  if (reviewing && value) {
+    console.log(
+      JSON.stringify(
+        await reviewDecision(root, action, value, graph?.revision, stringOption(parsed, 'approve')),
+      ),
+    );
+  } else if (action === 'history') {
+    console.log(JSON.stringify(await decisionHistory(root, graph?.revision)));
+  } else if (action === 'save' && value && graph) {
+    if (!policy.allowsText(value)) throw new Error('Decision withheld.');
+    const {
+      id: selector,
+      location: { file, line, column },
+    } = taskMatches(graph, value).target;
     const note = stringOption(parsed, 'note')?.trim();
     if (!note) throw new Error('Provide a public-safe decision using --note.');
-    const id = await saveDecision(root, { selector, revision: graph.revision, note });
+    const category = categoryOf(stringOption(parsed, 'kind') ?? 'decision');
+    const test = stringOption(parsed, 'test');
+    if (
+      test !== undefined &&
+      !graph.nodes.some((n) => n.kind === 'test' && n.location.file === test)
+    )
+      throw new Error('Choose an indexed test file for --test.');
+    const gitRevision = await gitHead(root);
+    const id = await saveDecision(
+      root,
+      {
+        selector,
+        revision: graph.revision,
+        note,
+        category,
+        source: { file, line, column },
+        ...(test && { test }),
+        ...(gitRevision && { gitRevision }),
+      },
+      stringOption(parsed, 'supersedes'),
+    );
     console.log(JSON.stringify({ id, selector }));
   } else {
-    const target = stringOption(parsed, 'target');
-    if (target !== undefined) backendTarget(target);
     const rows = await listDecisions(root);
-    const snapshot = await taskGraph(root, parsed).catch(() => undefined);
-    const graph = snapshot?.graph;
+    if (value && !policy.allowsText(value)) throw new Error('Decision withheld.');
     let selector = value;
     if (value && !rows.some((row) => row.selector === value)) {
       if (!graph)
@@ -132,7 +187,9 @@ export async function runMemory(parsed: ParsedArguments) {
       JSON.stringify(
         decisions.map(({ revision, ...row }) => ({
           ...row,
-          stale: graph ? revision !== graph.revision : null,
+          stale: graph
+            ? revision !== graph.revision || (row.stale === undefined ? false : row.stale)
+            : null,
         })),
       ),
     );
