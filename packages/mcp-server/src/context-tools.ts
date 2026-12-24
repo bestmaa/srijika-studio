@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -62,14 +63,15 @@ export function registerContextTools(server: McpServer, root: string) {
     }
   }
 
-  registerTaskTool(server, backend, run);
+  const connection = randomUUID();
+  registerTaskTool(server, backend, run, connection);
 
   server.registerTool(
     'srijika_context',
     {
       title: 'Trace a change',
       description:
-        'Rank dependencies, affected callers and tests for a graph ID, file, resource or route. Use the first revision for later pages. Evidence includes local source excerpts. Set delta to new to save a page or pass its receipt.',
+        'Rank dependencies, affected callers and tests for a graph ID, file, resource or route. Use the first revision for later pages. Evidence includes local source excerpts. Set delta to new to save a page or pass its receipt. For sessions supply ack only for a retained full page.',
       annotations,
       inputSchema: kind === 'workspace' ? workspaceContextInput : contextInput,
       outputSchema: contextOutput,
@@ -100,6 +102,11 @@ export function registerContextTools(server: McpServer, root: string) {
         const inspectBackend = selected
           ? selected.kind === 'api' || selected.kind === 'service'
           : backend;
+        const session = {
+          session: request.session,
+          ack: request.ack,
+          scope: ['mcp', connection, app, target, selected?.kind ?? kind],
+        };
         const options = {
           compact,
           compactV2,
@@ -125,16 +132,23 @@ export function registerContextTools(server: McpServer, root: string) {
             ).graph,
             selector,
             options,
+            session,
           );
         }
         if (!validSelection(selector))
           throw new Error('Select a graph ID, a project path or a route.');
         try {
           const result = await inspectGraph(root, target);
-          return await readContextPage(root, result.graph, selector, {
-            ...options,
-            ...(result.details && { backend: result.backend }),
-          });
+          return await readContextPage(
+            root,
+            result.graph,
+            selector,
+            {
+              ...options,
+              ...(result.details && { backend: result.backend }),
+            },
+            session,
+          );
         } catch (error) {
           if (error instanceof Error && error.message === 'Use --evidence with a field ID.')
             throw new Error('Use evidence with a field ID.', { cause: error });

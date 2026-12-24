@@ -48,6 +48,9 @@ export async function runTask(parsed: ParsedArguments) {
     'revision',
     'evidence',
     'memory',
+    'session',
+    'ack',
+    'cache',
   ]);
   const [selector, ...more] = parsed.positionals;
   if (!selector || more.length) throw new Error('Choose one task selector.');
@@ -57,17 +60,37 @@ export async function runTask(parsed: ParsedArguments) {
   const limit = stringOption(parsed, 'limit');
   const revision = stringOption(parsed, 'revision');
   const root = await rootFor(parsed);
+  const session = stringOption(parsed, 'session');
+  const cache = stringOption(parsed, 'cache');
+  if (cache !== undefined && (!session || !['disk', 'memory', 'off', 'clear'].includes(cache)))
+    throw new Error('Use --cache memory, disk, off or clear with --session.');
   const snapshot = await taskGraph(root, parsed);
-  const result = await readTaskProfile(root, snapshot.graph, selector, {
-    filtered: 'filtered' in snapshot && snapshot.filtered,
-    ...(profile !== undefined && { profile }),
-    ...(tokens !== undefined && { tokens: Number(tokens) }),
-    ...(limit !== undefined && { limit: Number(limit) }),
-    offset: Number(stringOption(parsed, 'offset') ?? 0),
-    evidence: booleanOption(parsed, 'evidence'),
-    ...(revision !== undefined && { revision }),
-    ...(booleanOption(parsed, 'memory') && { decisions: await listDecisions(root) }),
-  });
+  const result = await readTaskProfile(
+    root,
+    snapshot.graph,
+    selector,
+    {
+      filtered: 'filtered' in snapshot && snapshot.filtered,
+      ...(profile !== undefined && { profile }),
+      ...(tokens !== undefined && { tokens: Number(tokens) }),
+      ...(limit !== undefined && { limit: Number(limit) }),
+      offset: Number(stringOption(parsed, 'offset') ?? 0),
+      evidence: booleanOption(parsed, 'evidence'),
+      ...(revision !== undefined && { revision }),
+      ...(booleanOption(parsed, 'memory') && { decisions: await listDecisions(root) }),
+    },
+    {
+      session,
+      ack: stringOption(parsed, 'ack'),
+      cache: (cache ?? 'disk') as 'disk' | 'memory' | 'off' | 'clear',
+      scope: [
+        'cli',
+        stringOption(parsed, 'app'),
+        stringOption(parsed, 'target'),
+        ...('backend' in snapshot ? [snapshot.backend.target, snapshot.backend.mode] : []),
+      ],
+    },
+  );
   console.log(JSON.stringify(result));
   return 0;
 }

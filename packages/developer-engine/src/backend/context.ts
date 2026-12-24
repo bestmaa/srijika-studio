@@ -1,3 +1,9 @@
+import {
+  sessionPage,
+  validateSession,
+  type ContextSession,
+  type SessionPatch,
+} from './context-session.js';
 import { disclosurePolicy, discloseGraph } from '../disclosure.js';
 import { compareContext, type ContextDelta } from './context-delta.js';
 import { encodeCompactContext } from './context-compact.js';
@@ -409,12 +415,27 @@ function changedRows<T extends EncodedPage>(page: T, delta: ContextDelta): T {
   };
 }
 
+export function readContextPage(
+  root: string,
+  graph: BackendImpactGraph,
+  selector: string,
+  options: ContextRequest,
+  session: ContextSession,
+): Promise<EncodedPage | SessionPatch<EncodedPage>>;
+export function readContextPage(
+  root: string,
+  graph: BackendImpactGraph,
+  selector: string,
+  options?: ContextRequest,
+): Promise<EncodedPage>;
 export async function readContextPage(
   root: string,
   graph: BackendImpactGraph,
   selector: string,
   options: ContextRequest = {},
+  session: ContextSession = {},
 ) {
+  validateSession(session);
   const policy = await disclosurePolicy(root);
   if (!policy.allowsText(selector)) throw new Error('This context selector is withheld.');
   graph = discloseGraph(graph, policy).graph;
@@ -429,7 +450,9 @@ export async function readContextPage(
     await fieldEvidence(root, state.target, state.candidates.slice(0, page.items.length), policy);
     page = render();
   }
-  if (options.delta === undefined) return page;
+  if (session.session !== undefined && options.delta !== undefined)
+    throw new Error('Choose a session or an explicit delta receipt.');
+  if (options.delta === undefined && session.session === undefined) return page;
   const request = [
     selector,
     state.target.id,
@@ -445,6 +468,7 @@ export async function readContextPage(
     ...(policy.revision ? [policy.revision] : []),
     'compact' in page ? page.version : 0,
   ];
+  if (options.delta === undefined) return sessionPage(root, session, ['context', ...request], page);
   const metadata = [
     page.target,
     sourceProperties(state.target)?.hash,

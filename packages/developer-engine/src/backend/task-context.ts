@@ -1,3 +1,9 @@
+import {
+  sessionPage,
+  validateSession,
+  type ContextSession,
+  type SessionPatch,
+} from './context-session.js';
 import { discloseGraph, disclosurePolicy } from '../disclosure.js';
 import {
   decodeCompactFact,
@@ -216,12 +222,33 @@ export async function packTaskContext(
 }
 
 /** Use the same disclosure and scope rules for both task transports. */
+export function readTaskProfile(
+  root: string,
+  graph: BackendImpactGraph,
+  selector: string,
+  options: TaskProfileOptions,
+  session: ContextSession,
+): Promise<
+  | Awaited<ReturnType<typeof packTaskContext>>
+  | ReturnType<typeof taskBrief>
+  | SessionPatch<Awaited<ReturnType<typeof packTaskContext>>>
+>;
+export function readTaskProfile(
+  root: string,
+  graph: BackendImpactGraph,
+  selector: string,
+  options?: TaskProfileOptions,
+): Promise<Awaited<ReturnType<typeof packTaskContext>> | ReturnType<typeof taskBrief>>;
 export async function readTaskProfile(
   root: string,
   rawGraph: BackendImpactGraph,
   selector: string,
   options: TaskProfileOptions = {},
+  session: ContextSession = {},
 ) {
+  validateSession(session);
+  if (!options.profile && session.session !== undefined)
+    throw new Error('Use the auto task profile for sessions.');
   if (!options.profile && (options.limit !== undefined || options.evidence))
     throw new Error('Use the auto task profile for a row limit or source excerpts.');
   const policy = await disclosurePolicy(root);
@@ -237,7 +264,29 @@ export async function readTaskProfile(
     }),
   };
   if (options.profile !== 'auto') return taskBrief(graph, selector, shared);
-  return packTaskContext(graph, selector, { ...shared, scope: root, withheld }, (target, items) =>
-    fieldEvidence(root, target, items, policy),
+  const page = await packTaskContext(
+    graph,
+    selector,
+    { ...shared, scope: root, withheld },
+    (target, items) => fieldEvidence(root, target, items, policy),
+  );
+  if (session.session === undefined) return page;
+  return sessionPage(
+    root,
+    session,
+    [
+      'task',
+      options.profile,
+      selector,
+      page.target.slice(0, 3),
+      policy.revision,
+      shared.filtered,
+      !!options.decisions,
+      !!options.evidence,
+      options.tokens,
+      options.limit,
+      page.offset,
+    ],
+    page,
   );
 }

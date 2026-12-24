@@ -400,3 +400,85 @@ as hashes, without selectors, paths or source. Only `--delta` requests save
 these snapshots. A null receipt means storage was unavailable. Use
 `srijika context orders --cache clear` to clear the project's graph cache and
 receipts.
+
+### Reuse retained pages in a session
+
+Sessions are optional for JSON context (including both compact encodings)
+and the auto task profile. Each read still checks the current project, disclosure
+policy and page budget. Omit both `session` and `ack` for ordinary full reads.
+Existing `--delta` receipts work independently. Choose one protocol per request.
+
+```sh
+srijika context orders --compact-v2 --session review
+srijika context orders --compact-v2 --session review --ack PAGE_HASH
+srijika task orders --profile auto --session review
+```
+
+Use a session name of 1–64 ASCII letters, digits, underscores or hyphens.
+In MCP, pass `session` and optionally `ack` to `srijika_context` or
+`srijika_task` with `profile: "auto"` for tasks. Read `structuredContent.result`.
+In the developer engine, pass a fifth argument such as `{session: 'review', ack}`
+to `readContextPage` or `readTaskProfile`. Use `scope` to distinguish application
+or permission boundaries beyond the project policy.
+
+Keep the complete last page for each request. Only send `ack` when you have that
+exact base. Compute it with `contextAcknowledgement(base)`, the lowercase hex
+SHA-256 of UTF-8 `JSON.stringify(base)` with original key order, excluding the
+CLI newline and any transport wrapper. A graph revision can be shared by many
+pages and cannot acknowledge one. A stale explicit `revision` still fails.
+Use the first page's current revision when paging through tasks.
+
+- A normal page replaces your base. Expect one on first read, missing or
+  mismatched acknowledgement, cache miss, expiry, or when a patch costs more.
+- `session: "unchanged"` reuses the whole retained page after checking `base`
+  against its digest.
+- `session: "changed"` supplies current metadata in `page`. Walk `order` in
+  sequence. Each number copies that zero-based base row once. Each null consumes
+  one successive `page.items` row. Unused base indices in ascending order must
+  match `removed`. An edit removes the old row and supplies its replacement.
+  Replace `page.items` with the assembled rows and verify the digest against `result`.
+  Budget metadata describes the reconstructed full page.
+
+Use `restoreContextSession(response, base)` for these checks. On a dropped base
+or failed check, discard the patch and retry without `ack`. Retain only the
+successfully reconstructed page. Apply your source handling rules to retained
+pages, including excerpts and decisions.
+
+#### Retention and controls
+
+Keys bind the canonical project and checkout identity, transport scope, session,
+selector, resolved target, disclosure settings, requested evidence or decisions,
+page options and encoding. Storage contains only digests and expiry times.
+Each project retains up to 32 page records per store, each valid for 15 minutes
+from insertion. Repeated acknowledgements do not extend that window. Expired
+records are pruned on the next session access or explicit clear. Memory retains
+up to eight projects per process.
+
+- The CLI uses disk for session records by default. Its private files live under
+  `.srijika-graph-cache/session-*.json` in an absolute `XDG_CACHE_HOME` or the
+  home directory. Restarting with the same cache and base can reuse disk records.
+  Concurrent processes replace files atomically. Lost updates cause full reads.
+- The developer engine defaults to memory. MCP uses memory scoped to the server
+  connection. A restart or reconnect requires a full page.
+- CLI `--cache memory` keeps session records in the current process. `--cache off`
+  skips session storage. `--cache clear` clears project sessions on disk and in
+  this process and returns a full page. For tasks this option controls session
+  storage. For context it also controls the graph cache and clear removes
+  explicit receipts. Other running processes keep their own memory.
+
+#### Transfer measurement
+
+Run `SRIJIKA_SESSION_BENCHMARK=1 pnpm exec vitest run --project unit tests/unit/context-session.unit.test.ts`.
+The fixture has 24 callers of one shared file and uses auto tasks at 1,500 tokens.
+Each loop includes the initial full request and nine follow-ups. Every read
+loads the current graph. The test checks exact reconstructed JSON on every
+iteration. Counts cover minified response bytes, excluding transport framing.
+
+| Ten reads                      | Fresh bytes | Memory session bytes | Fresh ms | Session ms |
+| ------------------------------ | ----------: | -------------------: | -------: | ---------: |
+| Unchanged                      |      17,720 |                2,645 |      226 |        239 |
+| One file renamed per follow-up |      17,702 |                8,639 |      225 |        233 |
+
+These local timings include acknowledgement and reconstruction for sessions.
+They vary by machine. Both loops transferred fewer bytes and spent slightly
+more local time checking pages.

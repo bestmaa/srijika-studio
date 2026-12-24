@@ -7,13 +7,18 @@ import {
 } from '@srijika/developer-engine';
 import * as z from 'zod/v4';
 import { inspectGraph, inspectionFailure, validSelection } from './backend-inspection.js';
-import { backendTargetInput } from './context-schemas.js';
+import { backendTargetInput, sessionInput } from './context-schemas.js';
 
 type Read = (
   work: (scope: { fs: SrijikaProjectFileSystem }) => Promise<unknown>,
 ) => Promise<CallToolResult>;
 
-export function registerTaskTool(server: McpServer, backend: boolean, run: Read) {
+export function registerTaskTool(
+  server: McpServer,
+  backend: boolean,
+  run: Read,
+  connection: string,
+) {
   server.registerTool(
     'srijika_task',
     {
@@ -26,6 +31,7 @@ export function registerTaskTool(server: McpServer, backend: boolean, run: Read)
         openWorldHint: false,
       },
       inputSchema: z.strictObject({
+        ...sessionInput,
         selector: z.string().min(1).max(1024),
         target: backendTargetInput.optional(),
         profile: z.literal('auto').optional(),
@@ -39,8 +45,9 @@ export function registerTaskTool(server: McpServer, backend: boolean, run: Read)
           .optional(),
       }),
     },
-    ({ selector, target, profile, tokens, limit, evidence, offset, revision }) =>
+    ({ selector, target, session, ack, profile, tokens, limit, evidence, offset, revision }) =>
       run(async ({ fs }) => {
+        const reuse = { session, ack, scope: ['mcp', connection, target] };
         const options = {
           offset,
           ...(profile !== undefined && { profile }),
@@ -52,17 +59,23 @@ export function registerTaskTool(server: McpServer, backend: boolean, run: Read)
         if (!backend) {
           if (target) throw new Error('Choose a backend project to use a target.');
           const { graph } = await loadProjectImpact(fs.root);
-          return readTaskProfile(fs.root, graph, selector, options);
+          return readTaskProfile(fs.root, graph, selector, options, reuse);
         }
         if (!validSelection(selector))
           throw new Error('Select a graph ID, a project path or a route.');
         const result = await inspectGraph(fs.root, target).catch((error: unknown) => {
           throw new Error(inspectionFailure(error), { cause: error });
         });
-        return readTaskProfile(fs.root, result.graph, selector, {
-          ...options,
-          filtered: result.filtered,
-        });
+        return readTaskProfile(
+          fs.root,
+          result.graph,
+          selector,
+          {
+            ...options,
+            filtered: result.filtered,
+          },
+          { ...reuse, scope: [...reuse.scope, result.backend.target, result.backend.mode] },
+        );
       }),
   );
 }

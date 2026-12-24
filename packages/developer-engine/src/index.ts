@@ -328,6 +328,12 @@ export {
 } from './backend/authoring.js';
 export * from './browser/index.js';
 export * from './backend/context.js';
+export {
+  contextAcknowledgement,
+  restoreContextSession,
+  type ContextSession,
+  type SessionPatch,
+} from './backend/context-session.js';
 export { resourceWorkflow } from './backend/workflow.js';
 export { featureSets, planFeatures, applyFeatures } from './backend/modules/features.js';
 export { featureRecipes, recipeSupport, type FeatureRecipe } from './backend/modules/recipes.js';
