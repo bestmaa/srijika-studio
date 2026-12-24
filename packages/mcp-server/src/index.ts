@@ -132,3 +132,19 @@ export {
   type ShaderValidator,
   type MaterialSuggestion,
 } from '@srijika/developer-engine';
+export {
+  replayFixtureSchema,
+  runSimulationReplay,
+  type ReplayDifference,
+  type ReplayFixture,
+  type ReplayFrame,
+  type ReplayInput,
+  type ReplayMessage,
+  type ReplayScalar,
+  type ReplaySceneRef,
+  type ReplayState,
+  type ReplayUnsupported,
+  type SimulationAdapter,
+  type SimulationReplayOptions,
+  type SimulationReplayResult,
+} from '@srijika/developer-engine';

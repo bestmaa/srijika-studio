@@ -453,3 +453,4 @@ export * from './wasm-compatibility.js';
 export { applyWasmClient, planWasmClient } from './wasm-client.js';
 export * from './cargo-build.js';
 export * from './materials.js';
+export * from './simulation-replay.js';
