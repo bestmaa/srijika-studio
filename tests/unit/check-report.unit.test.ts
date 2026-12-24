@@ -154,7 +154,9 @@ it.each([false, true])(
         "import {existsSync,writeFileSync} from 'node:fs';",
         "import {cost} from './price.mjs';",
         "test('private test name',()=>{",
-        "  const prior=existsSync('ran');",
+        '  assert.equal(process.cwd(), ' +
+          JSON.stringify(root) +
+          "); const prior=existsSync('ran');",
         "  writeFileSync('ran','1');",
         '  assert.equal(cost, ' + (intermittent ? 'prior?5:6' : '6') + ",'private failure');",
         '});',

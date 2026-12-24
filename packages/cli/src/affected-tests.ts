@@ -40,7 +40,15 @@ async function runNode(
   let success = false,
     passed = 0,
     failed = 0;
-  const stream = run({ files: [...files.keys()], cwd: root, isolation: 'process' });
+  // Node 22 ignores the runner cwd option. Set it only inside each isolated test process.
+  const execArgv = [];
+  if (process.cwd() !== fs.root && Number(process.versions.node.split('.')[0]) < 24) {
+    const changeDirectory = 'process.chdir(' + JSON.stringify(fs.root) + ');';
+    execArgv.push(
+      '--import=data:text/javascript;base64,' + Buffer.from(changeDirectory).toString('base64'),
+    );
+  }
+  const stream = run({ files: [...files.keys()], cwd: fs.root, isolation: 'process', execArgv });
   if (failures)
     stream.on('test:fail', ({ file, details, line, column, skip, todo }) => {
       const path = file && files.get(file);
