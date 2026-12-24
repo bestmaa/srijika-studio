@@ -1,4 +1,5 @@
 import {
+  link,
   mkdtemp,
   mkdir,
   readdir,
@@ -166,11 +167,12 @@ it('revalidates after review and resolves a moved owner from the refreshed graph
   expect(open.mock.calls[0]?.[0]).toMatchObject({ file: 'app/' + moved, line: 1 });
 });
 
-it('fails closed when a source is replaced by a symlink or hidden during review', async () => {
+it('fails closed when a source is replaced by a link or hidden during review', async () => {
   const graph = await loadInspectionGraph(root);
   const query = { id: 'viewer::file/' + owner, revision: graph.revision };
   const open = vi.fn();
-  for (const action of ['exclude', 'symlink']) {
+  for (const action of ['exclude', 'link']) {
+    let changed = false;
     const approve = async () => {
       if (action === 'exclude')
         await writeFile(
@@ -179,11 +181,14 @@ it('fails closed when a source is replaced by a symlink or hidden during review'
         );
       else {
         await rm(join(local, owner));
-        await symlink(join(root, 'srijika.workspace.json'), join(local, owner));
+        const replace = process.platform === 'win32' ? link : symlink;
+        await replace(join(root, 'srijika.workspace.json'), join(local, owner));
       }
+      changed = true;
       return true;
     };
     expect(await openInspectionSource(root, query, { approve, open })).not.toBe('opened');
+    expect(changed).toBe(true);
     if (action === 'exclude') await rm(join(local, 'srijika.disclosure.json'));
   }
   expect(open).not.toHaveBeenCalled();
