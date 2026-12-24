@@ -19,3 +19,14 @@ export {
   type WorkScope,
   type WorkSession,
 } from '@srijika/developer-engine';
+export {
+  acknowledgeProjectHandoff,
+  inspectProjectHandoff,
+  parseProjectHandoff,
+  previewProjectHandoff,
+  refreshProjectHandoff,
+  sendProjectHandoff,
+  type HandoffParty,
+  type ProjectHandoff,
+  type ProjectHandoffRequest,
+} from '@srijika/developer-engine';

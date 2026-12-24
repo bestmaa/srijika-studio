@@ -6,7 +6,7 @@ import { projectIdentity, prepareDirectory, missing } from './artifact-store.js'
 import { SrijikaProjectFileSystem as FS } from './project-filesystem.js';
 import { digest } from './backend/impact.js';
 
-type JournalNamespace = 'goals' | 'claims';
+type JournalNamespace = 'goals' | 'claims' | 'handoffs';
 const pattern = /^([0-9]{8})\.json$/u;
 const maxSize = 128 * 1024;
 
@@ -16,7 +16,12 @@ function checkPrivate(s: { uid: number; mode: number }) {
 }
 
 async function directory(fs: FS, create: boolean, namespace: JournalNamespace) {
-  const folder = namespace === 'claims' ? '.srijika-claims-v1' : '.srijika-work-v1';
+  const folder =
+    namespace === 'claims'
+      ? '.srijika-claims-v1'
+      : namespace === 'handoffs'
+        ? '.srijika-handoffs-v1'
+        : '.srijika-work-v1';
   const root = process.env['XDG_STATE_HOME'] || homedir();
   if (!isAbsolute(root)) throw new Error('Choose an absolute private state directory.');
   const parent = await FS.open(root);
