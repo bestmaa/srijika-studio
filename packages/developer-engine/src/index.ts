@@ -411,4 +411,5 @@ export {
   reviewDecision,
 } from './local/project-memory.js';
 export * from './project-queries.js';
+export * from './work-permissions.js';
 export { reactCheckReport } from './react-check-report.js';

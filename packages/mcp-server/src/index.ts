@@ -5,3 +5,17 @@ export * from './react-migration-contract';
 export * from './react-migration';
 export * from './server';
 export * from './tool-schemas';
+export {
+  createWorkPermissions,
+  WorkPermissionError,
+  type WorkAuditEntry,
+  type WorkCapability,
+  type WorkGrant,
+  type WorkOperation,
+  type WorkPermissionDecision,
+  type WorkPermissionOptions,
+  type WorkPermissionReason,
+  type WorkPermissions,
+  type WorkScope,
+  type WorkSession,
+} from '@srijika/developer-engine';

@@ -20,6 +20,8 @@ import { registerProfile, type ProfileOptions } from './profiles';
 import { toolInputs } from './tool-schemas';
 import { registerProjectQueries } from './project-queries.js';
 import {
+  authorizeWorkQuery,
+  type WorkSession,
   diagnosticExport,
   disclosurePolicy,
   type ProjectQueryHost,
@@ -49,6 +51,7 @@ const DESTRUCTIVE = {
 type JsonObject = Record<string, unknown>;
 
 export interface SrijikaMcpServerOptions extends ProfileOptions, ProjectQueryHost {
+  workSession?: WorkSession;
   bridgeClient?: SrijikaBridgeCaller;
   projectRoot?: string;
   reactMigrationService?: SrijikaReactMigrationCaller;
@@ -203,15 +206,25 @@ export function createSrijikaMcpServer(options: SrijikaMcpServerOptions = {}): M
   const server = new McpServer(
     { name: 'srijika-studio', version: TOOL_VERSION },
     {
-      instructions:
-        options.profile === 'context' ||
-        options.profile === 'discover' ||
-        options.profile === 'queries'
+      instructions: options.workSession
+        ? 'Use srijika_capabilities and srijika_query for the scoped project. The host authorizes each read.'
+        : options.profile === 'context' ||
+            options.profile === 'discover' ||
+            options.profile === 'queries'
           ? 'Start with tools/list. Inspect the project context and checks. Only load explicitly permitted groups when needed. Review plans before applying changes.'
           : 'For CLI-first TSX projects, inspect and validate the code project before planning or applying canonical Feature, Slot, Part, strict Shared, and capability files; no Studio required. For an existing React project, create a migration only to a distinct new target or a recognizable clean generated Srijika starter; source is immutable. Follow the paged deterministic ownership plan, implement one semantic slice, review its native owner/role mappings, apply only the bound review token, then verify. The engine executes target gates and snapshot-signs receipts; never submit a caller-authored command status or receipt. For route and visual parity the engine prepares an isolated temporary source copy plus the target runtime, chooses distinct loopback ports, derives routes, captures fixed-viewport DOM and PNG evidence, applies fixed thresholds, and persists a snapshot-bound manifest. Never accept caller URLs, routes, viewports, screenshots, evidence paths, details, or pass claims. Compatibility and adapter findings are planning hints only and cannot be reviewed or applied; runtime ignores, bookkeeping targets, copied legacy code, wrappers, fallbacks, open target graphs, and unowned target modules block completion. Never claim arbitrary rewrites or zero context loss. Shared kinds are exactly shared-ui, shared-widget, and shared-capability. Only a matching Connector renders owner UI (except pure Shared UI Primitive composition); UI never owns Hooks, browser APIs, or external runtime behavior. Types remain passive import type/export type contracts. Logic remains framework-free and deterministic: React/query/router/state lifecycle belongs in Hook, Connector, or Store, while request transport belongs in API. Honor validated bounded custom roots/directories/suffixes. An absent architecture block uses defaults; an explicit block requires exact feature-slot-part-v1 and otherwise fails closed. Treat generated validation, configured-root watch, and exact-file/safe-move previews as resolved canonical-planner behavior, never hardcoded paths. Never bypass direct-child-UI, passive-Types, Logic-runtime-concern, path-containment, canonical-name, freehand-Shared, Shared-cycle, PROMOTE, or SPLIT diagnostics. Use bridge tools only for a running Studio document, include expectedRevision on every document write, and validate before preview.',
     },
   );
   registerSrijikaDocumentation(server);
+  if (options.workSession) {
+    registerProjectQueries(server, root, {
+      queriesOnly: true,
+      authorizeQuery: authorizeWorkQuery(options.workSession),
+      ...(options.queryDecisions !== undefined && { queryDecisions: options.queryDecisions }),
+      ...(options.queryUsage !== undefined && { queryUsage: options.queryUsage }),
+    });
+    return server;
+  }
 
   registerContextTools(server, root);
   registerWorkspaceGraph(server, root);
