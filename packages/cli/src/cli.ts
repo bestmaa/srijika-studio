@@ -116,6 +116,7 @@ import { runWorkspaceGraph } from './workspace-graph.js';
 import { runWorkspaceBuildCommand } from './workspace-build.js';
 import { runWorkspaceCompare } from './workspace-compare.js';
 import { runWorkspaceDiscover } from './workspace-discovery.js';
+import { runGoals } from './goals.js';
 import { runTask, runMemory } from './task.js';
 import { runContext } from './context.js';
 import { isModule, runModules } from './modules/index.js';
@@ -189,6 +190,9 @@ Usage:
   srijika artifacts restore|purge <review> [--project <root>]
   srijika query capabilities|<JSON-array> [--project <root>] [--query-decisions] [--query-usage]
   srijika usage [show|record|clear] [--project <root>] [--format html|json|text] [--task <name>] [--json]
+  srijika goals status [--project <root>] [--json]
+  srijika goals create <id> --title <text> --criteria <a|b> [--depends-on <ids>] [--requires <items>] [--retries <n>] [--project <root>]
+  srijika goals start|checkpoint|pause|resume|fail|block|cancel|verify|revalidate <id> --revision <hash> [--step <text>] [--proof <a|b>] [--confirmed <items>] [--missing <item>] [--project <root>]
   srijika task <selector> [--project <root>] [--app <name>] [--target <language>] [--profile auto [--limit <n>] [--evidence] [--session <name> [--ack <hash>] [--cache memory|disk|off|clear]]] [--tokens <n>] [--offset <n>] [--revision <hash>] [--memory] [--json]
   srijika memory save <selector> --note <text> [--kind decision|rejected|fix|dependency] [--test <file>] [--supersedes <id>] [--target <language>] [--project <root>] [--json]
   srijika memory list [selector] [--target <language>] [--project <root>] [--json]
@@ -1819,6 +1823,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runQuery(parsed);
     case 'usage':
       return runUsage(parsed);
+    case 'goals':
+      return runGoals(parsed);
     case 'task':
       return runTask(parsed);
     case 'memory':
