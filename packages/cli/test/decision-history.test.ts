@@ -227,3 +227,14 @@ it('ignores an interrupted temporary file and refuses corrupt, linked or public 
   await link(file, join(dir, 'second.dat'));
   await expect(listDecisions(project)).rejects.toThrow(/private/);
 });
+
+it('rejects duplicate approval and project selection before touching private state', async () => {
+  const { cli, save, history } = await setup();
+  const id = await save('Keep the receipt reference.');
+  const before = await history();
+  await expect(cli('memory', 'export', id, '--approve', 'a', '--approve=b')).rejects.toThrow(
+    /Duplicate option/,
+  );
+  await expect(cli('memory', 'list', '-p', 'elsewhere')).rejects.toThrow(/Duplicate option/);
+  expect(await history()).toEqual(before);
+});

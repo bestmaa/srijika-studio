@@ -54,7 +54,7 @@ const BOOLEAN_OPTIONS = new Set([
   'no-extension',
 ]);
 
-export function parseSrijikaArguments(args: readonly string[]): ParsedArguments {
+export function parseSrijikaArguments(args: readonly string[], command?: string): ParsedArguments {
   const positionals: string[] = [];
   const options = new Map<string, string | true>();
   let duplicate: string | undefined;
@@ -103,7 +103,9 @@ export function parseSrijikaArguments(args: readonly string[]): ParsedArguments 
     duplicate &&
     ((positionals[0] === 'workspace' && positionals[1] === 'create') ||
       positionals[0] === 'sync' ||
-      positionals[0] === 'memory')
+      command === 'memory' ||
+      command === 'artifacts' ||
+      (command === 'workspace' && positionals[0] === 'build'))
   )
     throw new Error('Duplicate option: --' + duplicate);
   return Object.freeze({ positionals: Object.freeze(positionals), options });

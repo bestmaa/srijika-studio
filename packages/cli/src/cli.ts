@@ -1510,7 +1510,7 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
     console.log(SRIJIKA_CLI_VERSION);
     return 0;
   }
-  const parsed = parseSrijikaArguments(remaining);
+  const parsed = parseSrijikaArguments(remaining, command);
   if (booleanOption(parsed, 'help')) {
     console.log(HELP);
     return 0;
