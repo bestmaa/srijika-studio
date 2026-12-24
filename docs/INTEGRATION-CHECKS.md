@@ -51,3 +51,5 @@ The fixture builds a local repository with two independent changes and two execu
 | Edited expectation                    | Full suite     |  288 ms |      291 ms | Passed after explicit review |
 
 The planned check detected the one combined failure with zero false passes across the three fixtures. Planning overhead outweighed the saved test work here. Separate tests cover a text conflict, an edited contract, stale review, missing grants, stale replies and mutation by the verifier.
+
+The preview checks parent directories for disclosure rules in the live checkout, base and combined tree. A withheld change blocks the preview. A withheld selected test requires a full run without disclosing test names.

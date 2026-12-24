@@ -159,3 +159,14 @@ it('marks an exported contract change for full review', async () => {
     reasons: ['contract-review'],
   });
 });
+
+it('honors nested path exclusions for changed files and selected tests', async () => {
+  const { root, input } = await repo('clean');
+  const policy = join(root, 'src', 'srijika.disclosure.json');
+  await writeFile(policy, JSON.stringify({ version: 1, excludePaths: ['price.test.mjs'] }));
+  const preview = await previewIntegration(root, input);
+  expect(preview.mode).toBe('full');
+  expect(JSON.stringify(preview)).not.toContain('price.test.mjs');
+  await writeFile(policy, JSON.stringify({ version: 1, excludePaths: ['price.mjs'] }));
+  await expect(previewIntegration(root, input)).rejects.toThrow(/withheld/);
+});

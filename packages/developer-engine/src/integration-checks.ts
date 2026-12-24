@@ -33,6 +33,39 @@ const expectations =
   /(?:^|\/)(?:tests?|__tests__|fixtures|__snapshots__|\.github)(?:\/|$)|(?:\.test\.|\.spec\.|_test\.|\.snap$|(?:vitest|jest|playwright)\.config\.|package\.json$)/iu;
 const contract =
   /(?:\.resource\.|\.bindings\.|\.(?:graphql|proto|sql)$|(?:^|\/)(?:public|routes?|openapi|contracts?)(?:[./]|$))/iu;
+function pathPolicies(trees: SrijikaProjectFileSystem[]) {
+  const seen = new Map<string, Awaited<ReturnType<typeof disclosurePolicy>>[]>();
+  async function permits(file: string) {
+    const parts = file.split('/');
+    let prefix = '';
+    for (let i = 0; i < parts.length; i++) {
+      let policies = seen.get(prefix);
+      if (!policies) {
+        if (seen.size > 4096) throw new Error('Too many integration directories.');
+        policies = [];
+        for (const tree of trees) {
+          if (!prefix || (await tree.isRegularFile(prefix + 'srijika.disclosure.json')))
+            policies.push(await disclosurePolicy(tree.resolve(prefix)));
+        }
+        seen.set(prefix, policies);
+      }
+      if (policies.some((policy) => !policy.allowsPath(file.slice(prefix.length)))) return false;
+      prefix += parts[i] + '/';
+    }
+    return true;
+  }
+  async function allowed(paths: readonly string[]) {
+    for (const file of paths) if (!(await permits(file))) return false;
+    return true;
+  }
+  const revision = () =>
+    digest(
+      JSON.stringify(
+        [...seen].map(([prefix, entries]) => [prefix, entries.map((p) => p.revision)]),
+      ),
+    );
+  return { allowed, revision };
+}
 async function examine(
   root: string,
   request: IntegrationInput,
@@ -40,14 +73,11 @@ async function examine(
   host?: IntegrationHost,
 ) {
   const input = { ...request };
-  const localPolicy = await disclosurePolicy(root);
-  const identity = await projectIdentity(await SrijikaProjectFileSystem.open(root));
+  const local = await SrijikaProjectFileSystem.open(root);
+  const identity = await projectIdentity(local);
   return combine(root, input, async ({ before, after, head, target, changed }) => {
-    const first = await disclosurePolicy(before.root);
-    const last = await disclosurePolicy(after.root);
-    const allowed = (file: string) =>
-      [first, last, localPolicy].every((policy) => policy.allowsPath(file));
-    if (changed.some((file) => !allowed(file)))
+    const policies = pathPolicies([local, before, after]);
+    if (!(await policies.allowed(changed)))
       throw new Error('Changed scope withheld by disclosure policy. Verify locally.');
     const reasons = new Set<string>();
     const testsChanged = changed.filter((path) => expectations.test(path));
@@ -78,7 +108,7 @@ async function examine(
         if (
           plan.mode !== 'selected' ||
           !plan.tests.length ||
-          plan.tests.some((row) => !allowed(row.file))
+          !(await policies.allowed(plan.tests.map((row) => row.file)))
         )
           reasons.add('incomplete');
         else tests.push(...plan.tests.map((row) => row.file));
@@ -99,7 +129,7 @@ async function examine(
         current,
         mode,
         tests,
-        localPolicy.revision,
+        policies.revision(),
       ]),
     );
     const summary = {
