@@ -1,3 +1,4 @@
+export { withArtifactBuild, withArtifactRead } from './artifact-io.js';
 export * from './disclosure.js';
 export { srijikaMark, srijikaMarkUri } from './brand.js';
 export { checkSrijikaArchitecture, SrijikaArchitectureIndex } from './architecture.js';

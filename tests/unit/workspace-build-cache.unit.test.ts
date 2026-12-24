@@ -1,0 +1,79 @@
+import { mkdir, mkdtemp, realpath, writeFile, readFile, rm, readdir, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { it, expect, onTestFinished, vi } from 'vitest';
+import {
+  planWorkspaceBuild,
+  runWorkspaceBuild,
+  initializeBackend,
+} from '../../packages/developer-engine/src';
+
+it('restores real OpenAPI output only with reviewed cache settings and unchanged inputs', async () => {
+  const base = await realpath(await mkdtemp(join(tmpdir(), 'real-build-')));
+  const root = join(base, 'shop');
+  vi.stubEnv('XDG_STATE_HOME', base);
+  onTestFinished(async () => {
+    vi.unstubAllEnvs();
+    await rm(base, { recursive: true, force: true });
+  });
+  await mkdir(join(root, 'api'), { recursive: true });
+  await initializeBackend(join(root, 'api'), 'sqlite');
+  const orders = join(root, 'api/src/features/orders');
+  await mkdir(orders);
+  await writeFile(
+    join(orders, 'orders.resource.ts'),
+    "export default { id:'orders', fields:{id:{type:'uuid',primary:true},note:{type:'text'}},operations:{list:{policy:'reader'}}} as const;\n",
+  );
+  await writeFile(
+    join(root, 'srijika.workspace.json'),
+    JSON.stringify({ version: 3, apps: [{ id: 'api', root: 'api', kind: 'api' }] }),
+  );
+  const options = { cache: 'local' as const, full: true };
+  const run = async (status: string) => {
+    const start = performance.now();
+    const plan = await planWorkspaceBuild(root, options);
+    const action = await runWorkspaceBuild(root, { ...options, planId: plan.planId });
+    expect(action, JSON.stringify(action)).toMatchObject({
+      passed: true,
+      results: [{ id: 'api', status }],
+    });
+    return {
+      file: join(root, plan.targets[0]!.output!.root, 'openapi.json'),
+      ms: performance.now() - start,
+    };
+  };
+  const clean = await planWorkspaceBuild(root, { full: true });
+  await expect(runWorkspaceBuild(root, { ...options, planId: clean.planId })).rejects.toThrow(
+    /plan changed/,
+  );
+  const first = await run('built');
+  const bytes = await readFile(first.file, 'utf8');
+  await rm(first.file);
+  const warm = await run('restored');
+  expect(await readFile(warm.file, 'utf8')).toBe(bytes);
+  await writeFile(join(root, 'package-lock.json'), '{}');
+  const invalid = await run('built');
+  expect(invalid.file).not.toEqual(first.file);
+  expect(await readFile(invalid.file, 'utf8')).toBe(bytes);
+  const cache = join(root, '.srijika/artifacts/cache');
+  const entries = await readdir(cache);
+  expect(entries).toHaveLength(2);
+  let peak = 0;
+  for (const id of entries)
+    for (const name of await readdir(join(cache, id)))
+      peak += (await stat(join(cache, id, name))).size;
+  if (process.env['SRIJIKA_BUILD_BENCHMARK'] === '1')
+    console.log({
+      cold: first.ms,
+      restored: warm.ms,
+      invalidated: invalid.ms,
+      peak,
+      size: Buffer.byteLength(bytes),
+    });
+  await writeFile(invalid.file, 'my draft');
+  const reviewed = await planWorkspaceBuild(root, options);
+  expect((await runWorkspaceBuild(root, { ...options, planId: reviewed.planId })).passed).toBe(
+    false,
+  );
+  expect(await readFile(invalid.file, 'utf8')).toBe('my draft');
+}, 30000);

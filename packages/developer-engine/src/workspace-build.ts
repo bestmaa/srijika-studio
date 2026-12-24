@@ -1,5 +1,6 @@
 import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { join, posix } from 'node:path';
+import { localBuildCache } from './build-cache.js';
 import { checkSrijikaArchitecture } from './architecture.js';
 import { inspectBackendArchitecture } from './backend/architecture-only.js';
 import { inspectBackendIR } from './backend/ir.js';
@@ -193,11 +194,11 @@ export async function runWorkspaceBuild(
           if (!ir) throw new BuildCheckError('Backend declaration verification failed.');
           await restore(JSON.stringify(openApi(publicContract(ir)), null, 2) + '\n');
         };
-        const status = hooks.build
-          ? await hooks.build(
-              { workspaceRoot: fs.root, appRoot, target, toolchain, restore },
-              build,
-            )
+        const hook =
+          hooks.build ??
+          (options.cache === 'local' ? localBuildCache(options.cacheFrom) : undefined);
+        const status = hook
+          ? await hook({ workspaceRoot: fs.root, appRoot, target, toolchain, restore }, build)
           : await build().then(() => 'built' as const);
         if (!verifiedOutput) throw new BuildCheckError('Build output was not verified.');
         await fs.inspectRegularFile(output.root + '/openapi.json');

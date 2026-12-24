@@ -208,7 +208,7 @@ Usage:
   srijika tests evidence [project] [--framework vite|next] [--json]
   srijika tests verify [project] [--framework vite|next] [--skip-install] [--port 4174] [--json]
   srijika workspace graph [root] [--node <app::id>] [--limit <n>] [--offset <n> --revision <hash>] [--json]
-  srijika workspace build [root] [--changed <path,...> | --full] [--apply <planId>] [--json]
+  srijika workspace build [root] [--changed <path,...> | --full] [--cache off|local [--cache-from <worktree>]] [--apply <planId>] [--json]
   srijika workspace discover [root] [--json]
   srijika workspace sync [root] [--move <id>=<new-root>] [--apply <revision>] [--json]
   srijika workspace compare <before-directory> <after-directory> [--limit n] [--offset n --revision hash] [--json]

@@ -1,3 +1,4 @@
+import { authorizedWorktree } from './build-worktree.js';
 import { createHash } from 'node:crypto';
 import { basename, join } from 'node:path';
 import ts from 'typescript';
@@ -28,6 +29,8 @@ const configInput =
   /^(?:package\.json|(?:tsconfig|jsconfig)(?:\..+)?\.json|.*\.lockb?|.*-lock\.(?:json|ya?ml)|pnpm-workspace\.yaml|\.npmrc|\.yarnrc(?:\.yml)?|.*\.config\.[cm]?[jt]s|srijika[.-].*\.json|Cargo\.toml|go\.(?:mod|sum|work)|pyproject\.toml)$/iu;
 
 export interface WorkspaceBuildPlanOptions {
+  cache?: 'local' | 'off';
+  cacheFrom?: string;
   changed?: readonly string[];
   full?: boolean;
 }
@@ -122,6 +125,12 @@ function script(
 export async function prepareWorkspaceBuild(root: string, options: WorkspaceBuildPlanOptions = {}) {
   const changed = validatedPaths(options);
   const fs = await SrijikaProjectFileSystem.open(root);
+  if (options.cache !== undefined && !['local', 'off'].includes(options.cache))
+    throw new Error('Choose cache local or off.');
+  if (options.cacheFrom !== undefined && (!options.cacheFrom || options.cache !== 'local'))
+    throw new Error('Use --cache local with --cache-from and a trusted worktree path.');
+  const sourceCache =
+    options.cacheFrom && (await authorizedWorktree(fs.root, options.cacheFrom)).root;
   const registryFile = await fs.readText(manifest, 256 * 1024);
   const registry = parseMixedWorkspace(registryFile.source);
   await validateMixedWorkspace(fs, registry);
@@ -333,6 +342,8 @@ export async function prepareWorkspaceBuild(root: string, options: WorkspaceBuil
         toolchain,
         source.revision,
         executionEnvironment,
+        options.cache ?? 'off',
+        sourceCache,
         graph?.revision,
         policyRevisions,
         changed,
@@ -340,6 +351,8 @@ export async function prepareWorkspaceBuild(root: string, options: WorkspaceBuil
         targets,
       ]),
     ),
+    cache: options.cache ?? 'off',
+    ...(sourceCache && { cacheSource: digest(sourceCache) }),
     mode: full ? ('full' as const) : ('affected' as const),
     fallback,
     complete:
