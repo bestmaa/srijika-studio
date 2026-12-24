@@ -456,3 +456,9 @@ export * from './materials.js';
 export * from './simulation-replay.js';
 export * from './frame-metrics.js';
 export * from './project-providers.js';
+export { openInspectionSource, type InspectionHost } from './extension-view-host.js';
+export {
+  selectInspection,
+  type InspectionLocation,
+  type InspectionNode,
+} from './extension-view.js';

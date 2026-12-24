@@ -115,6 +115,7 @@ import { runClaims } from './claims.js';
 import { runWorktrees } from './worktrees.js';
 import { runUsage } from './usage.js';
 import { runWorkspaceSync } from './workspace-sync.js';
+import { runExplorer } from './explorer/command.js';
 import { runWorkspaceGraph } from './workspace-graph.js';
 import { runWorkspaceBuildCommand } from './workspace-build.js';
 import { runWorkspaceCompare } from './workspace-compare.js';
@@ -244,6 +245,7 @@ Usage:
   srijika tests sync [project] [--framework vite|next] [--dry-run] [--port 4174] [--json]
   srijika tests evidence [project] [--framework vite|next] [--json]
   srijika tests verify [project] [--framework vite|next] [--skip-install] [--port 4174] [--json]
+  srijika workspace view [root] [--port <number>] [--json]
   srijika workspace graph [root] [--node <app::id>] [--limit <n>] [--offset <n> --revision <hash>] [--json]
   srijika workspace build [root] --cargo [--platform native|web] [--changed <path,...> | --full] [--cache off|local] [--json]
   srijika workspace build [root] [--changed <path,...> | --full] [--cache off|local [--cache-from <worktree>]] [--apply <planId>] [--json]
@@ -660,8 +662,9 @@ async function runWorkspace(parsed: ParsedArguments): Promise<number> {
   const json = booleanOption(parsed, 'json');
   if (!operation)
     throw new Error(
-      'workspace requires discover, sync, graph, compare, symbols, build, init, inspect, check, or tests.',
+      'workspace requires discover, sync, graph, view, compare, symbols, build, init, inspect, check, or tests.',
     );
+  if (operation === 'view') return runExplorer(parsed);
   if (operation === 'graph') return runWorkspaceGraph(parsed);
   if (operation === 'build') return runWorkspaceBuildCommand(parsed);
   if (operation === 'compare') return runWorkspaceCompare(parsed);
