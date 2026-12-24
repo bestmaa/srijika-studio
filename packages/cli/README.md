@@ -10,6 +10,8 @@ Start with `srijika workspace discover .` to locate projects. Run `srijika task 
 
 Use `srijika workspace sync . --json` to preview a mixed registry or reconcile a version 3 registry. Review the additions, removals and conflicts before using `--apply <revision>`. See [workspace sync and rename recovery](https://github.com/bestmaa/srijika-studio/blob/main/docs/WORKSPACE-SYNC.md).
 
+Run `srijika workspace compare ./baseline ./candidate` to [review public changes and affected callers](https://github.com/bestmaa/srijika-studio/blob/main/docs/WORKSPACE-COMPARE.md) across two local workspace revisions.
+
 For repeated local Go architecture checks, run `srijika backend check . --architecture-only --target go --incremental`. The first run checks the whole build. Later runs recheck edited packages and their direct and indirect importers while preserving other diagnostics. See [Go cache contents and limits](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_GO_ARCHITECTURE.md#recheck-changed-go-packages).
 
 The [0.16.0 backend quickstarts](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PATHS.md) cover architecture checks, managed resources, hybrid actions and a custom adapter. Use the matching VS Code extension and MCP server for native projects. [Rehearse the upgrade from 0.11.0](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_UPGRADE.md) on a staging copy.

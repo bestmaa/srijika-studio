@@ -103,6 +103,7 @@ import { runFeatures } from './features.js';
 import { runUsage } from './usage.js';
 import { runWorkspaceSync } from './workspace-sync.js';
 import { runWorkspaceGraph } from './workspace-graph.js';
+import { runWorkspaceCompare } from './workspace-compare.js';
 import { runWorkspaceDiscover } from './workspace-discovery.js';
 import { runTask, runMemory } from './task.js';
 import { runContext } from './context.js';
@@ -199,6 +200,7 @@ Usage:
   srijika workspace graph [root] [--node <app::id>] [--limit <n>] [--offset <n> --revision <hash>] [--json]
   srijika workspace discover [root] [--json]
   srijika workspace sync [root] [--move <id>=<new-root>] [--apply <revision>] [--json]
+  srijika workspace compare <before-directory> <after-directory> [--limit n] [--offset n --revision hash] [--json]
   srijika workspace init [root] [--mcp-profile discover|context|full] [--dry-run] [--json]
   srijika workspace inspect [root] [--json]
   srijika workspace check [root] [--project-id <id>] [--strict [--incremental] [--checker <absolute Python checker>]] [--json]
@@ -607,8 +609,11 @@ async function runWorkspace(parsed: ParsedArguments): Promise<number> {
   const [operation, subOperation, positionalRoot, ...extra] = parsed.positionals;
   const json = booleanOption(parsed, 'json');
   if (!operation)
-    throw new Error('workspace requires discover, sync, graph, init, inspect, check, or tests.');
+    throw new Error(
+      'workspace requires discover, sync, graph, compare, init, inspect, check, or tests.',
+    );
   if (operation === 'graph') return runWorkspaceGraph(parsed);
+  if (operation === 'compare') return runWorkspaceCompare(parsed);
   if (operation === 'discover') return runWorkspaceDiscover(parsed);
   if (operation === 'sync') return runWorkspaceSync(parsed);
   if (operation === 'init') {

@@ -357,8 +357,6 @@ export type { PythonTypeChecker, PythonTypeRequest } from './backend/python-type
 export * from './workspace-discovery.js';
 export * from './mixed-workspace.js';
 export * from './backend/context-compact.js';
-export * from './workspace-graph.js';
-export type { WorkspaceGraphOptions } from './workspace-graph-inputs.js';
 export type {
   WorkspaceGraph,
   WorkspaceGraphNode,
@@ -370,3 +368,11 @@ export {
 } from './workspace-incremental.js';
 export * from './backend/task-brief.js';
 export * from './backend/selection.js';
+export {
+  loadWorkspaceGraph,
+  traceWorkspaceGraph,
+  workspaceGraphPage,
+  type WorkspaceGraphQuery,
+} from './workspace-graph.js';
+export { compareWorkspaces } from './workspace-compare.js';
+export type { WorkspaceGraphOptions } from './workspace-graph-inputs.js';

@@ -70,15 +70,25 @@ async function packageInfo(
   return {
     name: typeof data['name'] === 'string' ? data['name'] : undefined,
     hash: digest(source),
+    incomplete:
+      !entries.size ||
+      entries.size !== exports.length ||
+      ['bin', 'module', 'browser', 'types', 'typesVersions', 'typings'].some((key) =>
+        Object.hasOwn(data, key),
+      ) ||
+      ('exports' in data && 'main' in data),
     entries,
     local,
   };
 }
 
+export type ScriptObserver = (app: Readonly<MixedApp>, file: string, text: string) => void;
+
 export async function readGraphInput(
   root: SrijikaProjectFileSystem,
   app: MixedApp,
   options: WorkspaceGraphOptions,
+  onScript?: ScriptObserver,
 ) {
   const fs = await SrijikaProjectFileSystem.open(root.resolve(app.root));
   const links: SourceLink[] = [];
@@ -89,6 +99,7 @@ export async function readGraphInput(
     cache: options.cache ?? 'memory',
     ...(options.onStats && { onStats: options.onStats }),
     onSource(file, text, references) {
+      onScript?.(app, file, text);
       files.add(file);
       for (const link of references)
         if (link.kind === 'import' || link.kind === 'request' || link.kind === 'operation')
