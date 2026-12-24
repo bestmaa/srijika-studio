@@ -15,6 +15,7 @@ const BOOLEAN_OPTIONS = new Set([
   'interactive',
   'list',
   'json',
+  'suggestions',
   'dry-run',
   'hook',
   'store',

@@ -207,6 +207,8 @@ Usage:
   srijika goals progress [ids...] [--limit <n>] [--offset <n> --page-revision <hash>] [--project <root>] [--json]
   srijika scene schema [--json]
   srijika scene inspect [--project <root>] [--json]
+  srijika scene material-schema [--json]
+  srijika scene materials [--project <root>] [--suggestions] [--json]
   srijika goals status [--project <root>] [--json]
   srijika goals create <id> --title <text> --criteria <a|b> [--depends-on <ids>] [--requires <items>] [--retries <n>] [--project <root>]
   srijika goals start|checkpoint|pause|resume|fail|block|cancel|verify|revalidate <id> --revision <hash> [--step <text>] [--proof <a|b>] [--confirmed <items>] [--missing <item>] [--project <root>]

@@ -122,3 +122,13 @@ export {
   type CargoBuildStep,
   type CargoBuildTarget,
 } from '@srijika/developer-engine';
+export {
+  materialSchema,
+  validateMaterials,
+  verifiedAssetCopy,
+  type MaterialSettings,
+  type MaterialOptions,
+  type MaterialDiagnostic,
+  type ShaderValidator,
+  type MaterialSuggestion,
+} from '@srijika/developer-engine';
