@@ -1,4 +1,3 @@
-import { diagnosticExport, disclosurePolicy } from '@srijika/developer-engine';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { randomUUID } from 'node:crypto';
 import {
@@ -19,6 +18,7 @@ import { SRIJIKA_REACT_MIGRATION_TOOL_NAMES } from './react-migration-contract';
 import { SrijikaReactMigrationService, type SrijikaReactMigrationCaller } from './react-migration';
 import { registerProfile, type ProfileOptions } from './profiles';
 import { toolInputs } from './tool-schemas';
+import { diagnosticExport, disclosurePolicy } from '@srijika/developer-engine';
 
 const READ_ONLY = {
   readOnlyHint: true,
