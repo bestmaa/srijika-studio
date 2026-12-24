@@ -455,3 +455,4 @@ export * from './cargo-build.js';
 export * from './materials.js';
 export * from './simulation-replay.js';
 export * from './frame-metrics.js';
+export * from './project-providers.js';

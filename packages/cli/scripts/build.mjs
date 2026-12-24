@@ -44,9 +44,9 @@ await build({
 });
 await chmod(outputFile, 0o755);
 
-async function buildEntry(name, typesOnly = false) {
+async function buildEntry(name, typesOnly = false, folder = 'backend/') {
   const adapter = fileURLToPath(
-    new URL(`../../developer-engine/src/backend/${name}.ts`, import.meta.url),
+    new URL(`../../developer-engine/src/${folder}${name}.ts`, import.meta.url),
   );
   const declaration = ts.transpileDeclaration(await readFile(adapter, 'utf8'), {
     fileName: adapter,
@@ -74,6 +74,15 @@ async function buildEntry(name, typesOnly = false) {
   });
 }
 await Promise.all([
+  buildEntry('extension', false, ''),
+  buildEntry('language-contract', true, ''),
+  buildEntry('language-analysis', false, ''),
+  buildEntry('extension-providers', false, ''),
+  buildEntry('extension-view', false, ''),
+  buildEntry('extension-view-host', false, ''),
+  buildEntry('extension-registry', false, ''),
+  buildEntry('extension-test', false, ''),
+  buildEntry('extension-runtime', false, ''),
   buildEntry('adapter'),
   buildEntry('cache'),
   buildEntry('queue'),
