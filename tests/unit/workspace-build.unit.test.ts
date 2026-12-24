@@ -95,7 +95,7 @@ it('rejects stale plans, applies the CLI preview only on request and keeps JSON 
   }
 });
 
-it('checks effective policy, changing inputs and conflicting files before publishing a restored result', async () => {
+it('preserves hand edits and rejects changing inputs before publishing a restored result', async () => {
   const selected = { changed: [changes.server] };
   const plan = await planWorkspaceBuild(root, selected);
   const request = { ...selected, planId: plan.planId };
@@ -136,7 +136,9 @@ it('checks effective policy, changing inputs and conflicting files before publis
     ),
   ).toMatchObject({ passed: false, results: [{ id: 'api', status: 'failed' }] });
   expect(await readFile(join(root, output.root, 'openapi.json'), 'utf8')).toBe('hand-edited\n');
+}, 20_000);
 
+it('respects project and nested disclosure policies in build previews and execution', async () => {
   await writeBuildFile(
     root,
     'apps/web/srijika.disclosure.json',
