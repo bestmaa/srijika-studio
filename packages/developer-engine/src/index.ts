@@ -438,3 +438,4 @@ export * from './github-issues.js';
 export { draftDelivery, type DeliveryRequest, type AcceptanceProof } from './delivery.js';
 export { planDelivery, runDelivery } from './delivery-host.js';
 export * from './cargo-targets.js';
+export { readWebBindings, type WebBinding } from './web-bindings.js';

@@ -107,3 +107,4 @@ export {
   budgetedScheduleHost,
 } from '@srijika/developer-engine';
 export {discoverWorkspaceApps, discoverCargoTargets, type CargoReport, type CargoOptions} from '@srijika/developer-engine';
+export {readWebBindings,type WebBinding} from '@srijika/developer-engine';
