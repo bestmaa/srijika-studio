@@ -10,6 +10,7 @@ import * as z from 'zod/v4';
 import { SrijikaBridgeClient, SrijikaBridgeError } from './bridge-client';
 import { registerBackendTools } from './backend-tools';
 import { registerWorkspaceDiscovery } from './workspace-discovery.js';
+import { registerWorkspaceGraph } from './workspace-graph.js';
 import { registerContextTools } from './context-tools';
 import { SrijikaCodeProjectService } from './code-project';
 import { registerSrijikaDocumentation } from './documentation';
@@ -205,6 +206,7 @@ export function createSrijikaMcpServer(options: SrijikaMcpServerOptions = {}): M
   registerSrijikaDocumentation(server);
 
   registerContextTools(server, root);
+  registerWorkspaceGraph(server, root);
   if (options.profile === 'context' || options.profile === 'discover')
     registerWorkspaceDiscovery(server, root);
   registerProfile(server, options, {

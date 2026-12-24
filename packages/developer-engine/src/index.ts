@@ -358,6 +358,13 @@ export * from './workspace-discovery.js';
 export * from './mixed-workspace.js';
 export { syncMixedWorkspace } from './workspace-sync.js';
 export * from './backend/context-compact.js';
+export * from './workspace-graph.js';
+export type { WorkspaceGraphOptions } from './workspace-graph-inputs.js';
+export type {
+  WorkspaceGraph,
+  WorkspaceGraphNode,
+  WorkspaceGraphEdge,
+} from './workspace-graph-model.js';
 export {
   incrementalWorkspaceChecks,
   type TypeScriptVerification,

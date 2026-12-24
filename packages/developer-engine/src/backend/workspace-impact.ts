@@ -168,6 +168,7 @@ export async function loadBackendImpact(
   target?: BackendTarget,
   options: ImpactCacheOptions & {
     standalone?: boolean;
+    onModel?: (model: BackendModel) => void;
     proposed?: ReadonlyMap<string, string>;
   } = {},
 ) {
@@ -189,6 +190,7 @@ export async function loadBackendImpact(
     throw new Error(
       compiled.diagnostics.map((d) => d.file + ':' + d.line + ' ' + d.message).join('\n'),
     );
+  options.onModel?.(compiled.model);
   const model = compiled.model,
     part: ImpactPart = { nodes: [], edges: [] },
     hashes: string[] = [];
