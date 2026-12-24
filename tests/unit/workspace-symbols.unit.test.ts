@@ -256,3 +256,13 @@ it('compares exact symbol recall and returned bytes with a file trace', async ()
       symbols: { ...symbolHits, bytes: size(symbols), ms: Math.round(finished - indexed) },
     });
 });
+
+it('honors app excerpt restrictions and workspace terms on symbol reads', async () => {
+  await save('lib/catalog/srijika.disclosure.json', '{"version":1,"excerpts":false}');
+  const page = await readWorkspaceSymbols(root, selector, { evidence: true });
+  const match = page.items.find((item) => item.fileId === fileId);
+  expect(match?.withheld).toBe('policy');
+  expect(match?.excerpt).toBeUndefined();
+  await save('srijika.disclosure.json', '{"version":1,"excludeText":["#cost"]}');
+  await expect(readWorkspaceSymbols(root, selector)).rejects.toThrow(/disclosure policy/);
+});

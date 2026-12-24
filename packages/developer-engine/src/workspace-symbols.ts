@@ -1,3 +1,5 @@
+import { workspaceEvidencePolicy } from './workspace-disclosure.js';
+import { SrijikaProjectFileSystem } from './project-filesystem.js';
 import { symbolItems, type SymbolItem } from './workspace-symbol-index.js';
 import { symbolProgram } from './workspace-symbol-program.js';
 export type { SymbolItem } from './workspace-symbol-index.js';
@@ -44,7 +46,11 @@ export async function readWorkspaceSymbols(
     throw new Error('Use a nonnegative offset, 1–100 matches and 1024–65536 bytes.');
   if (offset && !revision) throw new Error('Repeat the first page for a symbol revision.');
   const snapshot = await symbolProgram(root, revision);
+  const policy = await workspaceEvidencePolicy(root, snapshot.graph);
+  if (!policy.allowsText(selector)) throw new Error('Symbol withheld by the disclosure policy.');
   const matches = symbolItems(snapshot, selector);
+  if (matches.some((item) => !policy.allowsText(JSON.stringify(item))))
+    throw new Error('Symbol evidence withheld by the disclosure policy.');
   if (matches.some((m) => m.certainty === 'inferred'))
     snapshot.warnings.add('javascript-inference');
   if (offset > matches.length) throw new Error('Offset exceeds symbol matches.');
@@ -76,11 +82,18 @@ export async function readWorkspaceSymbols(
   if (!fits() || (!page.items.length && offset < matches.length))
     throw new Error('Increase --bytes to fit the next symbol location.');
   if (evidence) {
+    const fs = await SrijikaProjectFileSystem.open(root);
     const allowed = new Map<string, boolean>();
     for (const item of page.items) {
       const { file, start, end } = item.location;
-      const source = snapshot.files.get('/' + file)!.text;
-      if (!allowed.has(file)) allowed.set(file, allowsExcerpt(file, source));
+      const { node, text: source } = snapshot.files.get('/' + file)!;
+      if (!allowed.has(file))
+        allowed.set(
+          file,
+          allowsExcerpt(file, source) &&
+            (await fs.inspectRegularFile(file)).nlink === 1 &&
+            policy.allowsExcerpt(node.app, file, source),
+        );
       if (!allowed.get(file)) {
         item.withheld = 'policy';
         continue;

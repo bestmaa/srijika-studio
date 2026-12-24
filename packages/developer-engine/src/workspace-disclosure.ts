@@ -48,3 +48,25 @@ export async function workspaceDisclosure(root: string, graph: WorkspaceGraph) {
     requiresFullVerification: graph.requiresFullVerification || withheld > 0,
   };
 }
+
+// Cross-file evidence can mention exports that never appeared as graph nodes.
+export async function workspaceEvidencePolicy(root: string, graph: WorkspaceGraph) {
+  const parent = await disclosurePolicy(root);
+  const owners = new Map<string, DisclosurePolicy>();
+  for (const app of graph.apps) owners.set(app.id, await disclosurePolicy(join(root, app.root)));
+  const active = [parent, ...Array.from(owners.values()).filter((rule) => rule.revision)];
+  return {
+    allowsText(text: string) {
+      return active.every((rule) => rule.allowsText(text));
+    },
+    allowsExcerpt(owner: string, file: string, source: string) {
+      const app = graph.apps.find((entry) => entry.id === owner);
+      const child = owners.get(owner);
+      if (!app || !child || !file.startsWith(app.root + '/')) return false;
+      const local = file.slice(app.root.length + 1);
+      return source
+        .split(/\r?\n/)
+        .every((line) => parent.allowsExcerpt(file, line) && child.allowsExcerpt(local, line));
+    },
+  };
+}

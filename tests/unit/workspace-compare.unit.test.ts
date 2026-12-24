@@ -256,3 +256,19 @@ it('binds comparison pages to both revisions and rejects unsafe trees', async ()
   await symlink(join(after, 'apps/view/src'), join(after, 'packages/kit/linked'), 'junction');
   await expect(compareWorkspaces(before, after)).rejects.toThrow(/symbolic link/);
 });
+
+it('honors a restricted file or a newly private export across both revisions', async () => {
+  const { before, after, save } = await fixture();
+  await save(
+    after,
+    'packages/kit/srijika.disclosure.json',
+    '{"version":1,"excludeText":["request"]}',
+  );
+  await expect(compareWorkspaces(before, after)).rejects.toThrow(/disclosure policy/);
+  await save(
+    after,
+    'packages/kit/srijika.disclosure.json',
+    '{"version":1,"excludePaths":["src/core.ts"]}',
+  );
+  await expect(compareWorkspaces(before, after)).rejects.toThrow(/disclosure policy/);
+});

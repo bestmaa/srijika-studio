@@ -81,3 +81,9 @@ All four safe text examples survived unchanged and all five restricted
 examples were withheld. The timing excludes loading the policy, graph
 construction and disk access. The examples exercise specific patterns,
 so the zero false positives here do not predict accuracy on other projects.
+
+## Mixed workspace evidence
+
+`workspace compare` stops if either input graph has omissions. Both sets of rules apply to reported findings, including names removed from the current tree. Run full verification locally when comparison is withheld.
+
+`workspace symbols` checks selectors and locations before returning any page. Source is opt-in and additionally requires a single-link file and permission from both the workspace and the owning app. An excerpt restriction leaves permitted locations available.

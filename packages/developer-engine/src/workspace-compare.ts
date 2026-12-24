@@ -1,3 +1,4 @@
+import { workspaceEvidencePolicy } from './workspace-disclosure.js';
 import { breakingChanges } from './backend/public-contract.js';
 import { digest } from './backend/impact.js';
 import { validSelection } from './backend/selection.js';
@@ -17,6 +18,9 @@ interface Finding {
 async function snapshot(root: string) {
   const { sources, onScript } = scriptIndex();
   const { graph, inputs } = await indexWorkspace(root, { cache: 'off' }, onScript);
+  if (graph.withheld)
+    throw new Error('Comparison unavailable under the disclosure policy. Run full verification.');
+  const policy = await workspaceEvidencePolicy(root, graph);
   const surface = packageSurface(graph, inputs, sources);
   const nodes = new Map(graph.nodes.map((n) => [n.id, n]));
   const apps = new Map(inputs.map((input) => [input.app.id, input]));
@@ -40,7 +44,7 @@ async function snapshot(root: string) {
     }
     routes.set(key, node.id);
   }
-  return { graph, nodes, apps, routes, uncertainRoutes, ...surface };
+  return { graph, policy, nodes, apps, routes, uncertainRoutes, ...surface };
 }
 type Snapshot = Awaited<ReturnType<typeof snapshot>>;
 
@@ -307,6 +311,9 @@ export async function compareWorkspaces(
       callers: callers.slice(0, 10),
       callersTruncated: truncated || callers.length > 10,
     };
+    const text = JSON.stringify(item);
+    if (!before.policy.allowsText(text) || !after.policy.allowsText(text))
+      throw new Error('Comparison withheld by the disclosure policy. Run full verification.');
     bytes += Buffer.byteLength(JSON.stringify(item)) + 1;
     if (bytes > 80 * 1024) break;
     items.push(item);
