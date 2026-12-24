@@ -1,4 +1,6 @@
 import {
+  discloseGraph,
+  disclosurePolicy,
   backendTarget,
   inspectGraph,
   SrijikaProjectFileSystem,
@@ -44,10 +46,12 @@ export async function runTask(parsed: ParsedArguments) {
   if (!selector || more.length) throw new Error('Choose one task selector.');
   const root = await rootFor(parsed);
   const snapshot = await taskGraph(root, parsed);
-  const { graph } = snapshot;
+  const policy = await disclosurePolicy(root);
+  if (!policy.allowsText(selector)) throw new Error('Task selector withheld.');
+  const { graph, withheld } = discloseGraph(snapshot.graph, policy);
   const revision = stringOption(parsed, 'revision');
   const result = taskBrief(graph, selector, {
-    filtered: 'filtered' in snapshot && snapshot.filtered,
+    filtered: withheld > 0 || ('filtered' in snapshot && snapshot.filtered),
     tokens: Number(stringOption(parsed, 'tokens') ?? 1500),
     offset: Number(stringOption(parsed, 'offset') ?? 0),
     ...(revision !== undefined && { revision }),

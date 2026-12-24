@@ -1,3 +1,4 @@
+import { workspaceDisclosure } from './workspace-disclosure.js';
 import { digest, sourceAt, type ImpactLocation } from './backend/impact.js';
 import { jsonSpans } from './backend/impact-locations.js';
 import { validSelection } from './backend/selection.js';
@@ -124,7 +125,10 @@ export async function indexWorkspace(
   databaseLinks(builder, inputs, at);
   if ((await fs.readText(manifest, 256 * 1024)).source !== source)
     throw new Error('Workspace registry changed during indexing.');
-  return { graph: builder.finish(registry.apps, hashes), inputs };
+  return {
+    graph: await workspaceDisclosure(fs.root, builder.finish(registry.apps, hashes)),
+    inputs,
+  };
 }
 
 export function traceWorkspaceGraph(graph: WorkspaceGraph, id: string): string[] {
@@ -180,6 +184,7 @@ export function workspaceGraphPage(graph: WorkspaceGraph, query: WorkspaceGraphQ
     version: graph.version,
     revision: graph.revision,
     requiresFullVerification: graph.requiresFullVerification,
+    ...(graph.withheld && { withheld: graph.withheld }),
     nodeCount: nodes.length,
     edgeCount: edges.length,
     offset,

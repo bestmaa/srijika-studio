@@ -3,7 +3,11 @@ import type { Stats } from 'node:fs';
 import { mkdir, open, rename, unlink } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { isAbsolute, relative, sep } from 'node:path';
-import { SrijikaProjectFileSystem, type TaskDecision } from '@srijika/developer-engine';
+import {
+  disclosurePolicy,
+  SrijikaProjectFileSystem,
+  type TaskDecision,
+} from '@srijika/developer-engine';
 import { withWriter } from './usage-store.js';
 
 const dir = '.srijika-memory-v1';
@@ -87,6 +91,7 @@ async function ids(fs: SrijikaProjectFileSystem) {
 }
 
 export async function listDecisions(root: string) {
+  const policy = await disclosurePolicy(root);
   const fs = await storage(root);
   if (!fs) return [];
   return withWriter(
@@ -97,7 +102,11 @@ export async function listDecisions(root: string) {
         ensurePrivate(await fs.inspectRegularFile(name));
         const row = validate(JSON.parse((await fs.readText(name, 12288)).source));
         if (row.id + '.json' !== name) throw new Error('Mismatched project decision.');
-        rows.push(row);
+        rows.push(
+          policy.allowsText(row.selector) && policy.allowsText(row.note)
+            ? row
+            : { ...row, selector: '[withheld]', note: '[withheld]' },
+        );
       }
       return rows;
     },
@@ -106,6 +115,11 @@ export async function listDecisions(root: string) {
 }
 
 export async function saveDecision(root: string, row: Omit<TaskDecision, 'id'>) {
+  const policy = await disclosurePolicy(root);
+  if (!policy.allowsText(row.selector) || !policy.allowsText(row.note))
+    throw new Error(
+      'Decision withheld. Avoid excluded paths, credentials and embedded instructions.',
+    );
   const id = sha(JSON.stringify([row.selector, row.revision, row.note]));
   const body = JSON.stringify(validate({ ...row, id }));
   const fs = await storage(root, true);

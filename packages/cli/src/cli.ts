@@ -8,6 +8,10 @@ import { stdin, stdout } from 'node:process';
 import { pathToFileURL } from 'node:url';
 
 import {
+  discloseGraph,
+  discloseDiagnostic,
+  disclosurePolicy,
+  loadProjectImpact,
   checkSrijikaArchitecture,
   checkSrijikaUiDiagnostics,
   collectSrijikaTestEvidence,
@@ -147,6 +151,7 @@ Usage:
   srijika backend serve [directory] [--port 3000]
   srijika backend init [directory] [--database pglite|postgres|sqlite]
   srijika backend promote [directory] [--target typescript|rust|go|python] [--dry-run | --review <reviewId>]
+  srijika disclosure preview [directory] [--json]
   srijika backend check [directory] [--json [--summary]]
   srijika backend check [directory] --architecture-only [--target typescript|rust|go|python] [--json]
   srijika backend check [directory] --architecture-only --target go [--check-packages | --incremental] [--json]
@@ -1510,6 +1515,35 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
   if (['create', 'init', 'install'].includes(command) && !parsed.options.has('json'))
     showInstallMark();
   switch (command) {
+    case 'disclosure': {
+      assertKnownOptions(parsed, ['json']);
+      const [operation, root = process.cwd(), ...extra] = parsed.positionals;
+      if (operation !== 'preview' || extra.length)
+        throw new Error('Use disclosure preview [directory] [--json].');
+      const policy = await disclosurePolicy(root);
+      const raw = await loadProjectImpact(root, undefined, { cache: 'off' }).catch(() => {
+        throw new Error('Preview unavailable. Check this project locally.');
+      });
+      const { graph, withheld } = discloseGraph(raw.graph, policy);
+      const report = {
+        version: 1,
+        visibleNodes: graph.nodes.length,
+        visibleEdges: graph.edges.length,
+        withheld,
+        customRules: !!policy.revision,
+      };
+      console.log(
+        booleanOption(parsed, 'json')
+          ? JSON.stringify(report)
+          : 'Visible nodes ' +
+              report.visibleNodes +
+              ' · Visible edges ' +
+              report.visibleEdges +
+              ' · Withheld ' +
+              withheld,
+      );
+      return 0;
+    }
     case 'backend': {
       if (parsed.positionals[0] === 'workflow') return runWorkflow(parsed);
       if (parsed.positionals[0] === 'types') return runPythonTypes(parsed);
@@ -1699,11 +1733,24 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       }
       if (parsed.options.has('target')) throw new Error('Use --target with --architecture-only.');
       if (summary) {
-        const report = backendCheckSummary(await inspectBackend(root).catch(() => null));
+        const result = await inspectBackend(root).catch(() => null);
+        const policy = result && (await disclosurePolicy(root));
+        const report = backendCheckSummary(
+          result && policy
+            ? {
+                ...result,
+                diagnostics: result.diagnostics.map((d) => discloseDiagnostic(d, policy)),
+              }
+            : null,
+        );
         console.log(JSON.stringify(report));
         return report.status === 'passed' ? 0 : 1;
       }
       const result = await inspectBackend(root);
+      if (result.diagnostics.length) {
+        const policy = await disclosurePolicy(root);
+        result.diagnostics = result.diagnostics.map((d) => discloseDiagnostic(d, policy));
+      }
       if (booleanOption(parsed, 'json')) console.log(JSON.stringify(result, null, 2));
       else if (result.model) console.log('Backend resources: ' + result.model.resources.length);
       else reportBackendDiagnostics(result.diagnostics);

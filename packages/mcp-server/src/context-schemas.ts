@@ -79,6 +79,7 @@ const node = z.object({
 const sourceRef = { id: text, kind: text, ...location };
 const relation = z.enum(['caller', 'uses', 'reuse']);
 const evidence = z.object({
+  withheld: z.boolean().optional(),
   confidence: z.literal('inferred'),
   matches: z
     .array(
@@ -94,6 +95,7 @@ const evidence = z.object({
 const refRow = [text.nullable(), text, text, count, count] as const;
 const compactRow = [...refRow, relation, count, z.union([z.literal(0), z.literal(1)])] as const;
 const contextFields = {
+  withheld: count.optional(),
   version: fields.version,
   total: count,
   offset: count,

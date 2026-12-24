@@ -103,6 +103,7 @@ export function registerWorkspaceGraph(server: McpServer, start: string) {
         version: z.literal(1),
         revision: z.string(),
         requiresFullVerification: z.boolean(),
+        withheld: z.number().int().nonnegative().optional(),
         nodeCount: z.number(),
         edgeCount: z.number(),
         offset: z.number(),

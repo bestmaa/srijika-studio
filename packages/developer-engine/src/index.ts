@@ -1,3 +1,4 @@
+export * from './disclosure.js';
 export { srijikaMark, srijikaMarkUri } from './brand.js';
 export { checkSrijikaArchitecture, SrijikaArchitectureIndex } from './architecture.js';
 export { createSrijikaDoctorReport } from './doctor.js';

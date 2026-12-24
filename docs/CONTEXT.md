@@ -1,5 +1,7 @@
 # Source graph and focused context
 
+[Preview disclosure settings](DISCLOSURE.md) before sharing context, diagnostics or local summaries.
+
 Use [CLI 0.16.0](https://srijika.com/reference/backend_paths/#install-from-npm)
 to trace changes across TypeScript, Go and Rust. The 0.11.0 baseline already
 supports `srijika context` for TypeScript. The command reads local files without

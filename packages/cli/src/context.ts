@@ -1,6 +1,8 @@
 import { join } from 'node:path';
 import {
   SrijikaProjectFileSystem,
+  discloseGraph,
+  disclosurePolicy,
   loadProjectImpact,
   type ImpactCacheOptions,
   type ImpactCacheStats,
@@ -86,7 +88,8 @@ export async function runContext(parsed: ParsedArguments) {
     assertKnownOptions(parsed, [...common, 'check']);
     if (parsed.positionals.length || !['json', 'markdown'].includes(format))
       throw new Error('Use context --graph --format json or markdown without a selector.');
-    const { graph, root: workspace } = await loadContextGraph(root, options);
+    const { graph: raw, root: workspace } = await loadContextGraph(root, options);
+    const { graph } = discloseGraph(raw, await disclosurePolicy(workspace));
     const output = format === 'markdown' ? impactMarkdown(graph) : JSON.stringify(graph, null, 2);
     const check = get('check');
     if (check) {

@@ -1,6 +1,8 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import {
+  discloseGraph,
+  disclosurePolicy,
   loadProjectImpact,
   taskBrief,
   type SrijikaProjectFileSystem,
@@ -38,17 +40,27 @@ export function registerTaskTool(server: McpServer, backend: boolean, run: Read)
     },
     ({ selector, target, tokens, offset, revision }) =>
       run(async ({ fs }) => {
+        const policy = await disclosurePolicy(fs.root);
+        if (!policy.allowsText(selector)) throw new Error('Task selector withheld.');
         const options = { tokens, offset, ...(revision && { revision }) };
         if (!backend) {
           if (target) throw new Error('Choose a backend project to use a target.');
-          return taskBrief((await loadProjectImpact(fs.root)).graph, selector, options);
+          const { graph, withheld } = discloseGraph(
+            (await loadProjectImpact(fs.root)).graph,
+            policy,
+          );
+          return taskBrief(graph, selector, { ...options, filtered: withheld > 0 });
         }
         if (!validSelection(selector))
           throw new Error('Select a graph ID, a project path or a route.');
         const result = await inspectGraph(fs.root, target).catch((error: unknown) => {
           throw new Error(inspectionFailure(error), { cause: error });
         });
-        return taskBrief(result.graph, selector, { ...options, filtered: result.filtered });
+        const { graph, withheld } = discloseGraph(result.graph, policy);
+        return taskBrief(graph, selector, {
+          ...options,
+          filtered: result.filtered || withheld > 0,
+        });
       }),
   );
 }

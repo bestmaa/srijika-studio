@@ -1,3 +1,4 @@
+import { disclosurePolicy, discloseGraph } from '../disclosure.js';
 import { compareContext, type ContextDelta } from './context-delta.js';
 import { encodeCompactContext } from './context-compact.js';
 import { fieldEvidence, type ContextEvidence } from './context-evidence.js';
@@ -285,6 +286,7 @@ function prepareContext(graph: BackendImpactGraph, selector: string, options: Co
       : budget;
   return {
     revision: graph.revision,
+    withheld: graph.withheld,
     depth,
     bytes,
     offset,
@@ -309,6 +311,7 @@ function contextResult(state: Prepared, options: ContextRequest, items: Hit[]) {
   const common = {
     version: 1 as const,
     revision,
+    ...(state.withheld && { withheld: state.withheld }),
     ...(delta && { delta }),
     ...(options.backend && { backend: options.backend }),
     owner: ownerOf(target),
@@ -412,6 +415,9 @@ export async function readContextPage(
   selector: string,
   options: ContextRequest = {},
 ) {
+  const policy = await disclosurePolicy(root);
+  if (!policy.allowsText(selector)) throw new Error('This context selector is withheld.');
+  graph = discloseGraph(graph, policy).graph;
   const state = prepareContext(graph, selector, options);
   const render = () =>
     renderContext(state, options, (result) =>
@@ -420,7 +426,7 @@ export async function readContextPage(
   let page = render();
   if (options.evidence) {
     // Excerpts can only reduce the number of rows that fit.
-    await fieldEvidence(root, state.target, state.candidates.slice(0, page.items.length));
+    await fieldEvidence(root, state.target, state.candidates.slice(0, page.items.length), policy);
     page = render();
   }
   if (options.delta === undefined) return page;
@@ -436,6 +442,7 @@ export async function readContextPage(
     options.tokens,
     options.budget,
     !!options.evidence,
+    ...(policy.revision ? [policy.revision] : []),
     'compact' in page ? page.version : 0,
   ];
   const metadata = [
@@ -462,7 +469,11 @@ export async function readContextPage(
 }
 
 export async function projectContext(root: string, selector: string, options: ContextOptions = {}) {
-  return focusImpact((await loadProjectImpact(root)).graph, selector, options);
+  const { graph } = discloseGraph(
+    (await loadProjectImpact(root)).graph,
+    await disclosurePolicy(root),
+  );
+  return focusImpact(graph, selector, options);
 }
 
 function escapeLabel(text: string) {
@@ -475,6 +486,7 @@ export function impactMarkdown(graph: BackendImpactGraph) {
     '# Project dependencies',
     '',
     'Revision ' + graph.revision,
+    ...(graph.withheld ? ['Withheld entries ' + graph.withheld + '. Run full verification.'] : []),
     '',
     'Each arrow points to a dependency.',
     '',
