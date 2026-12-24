@@ -1,8 +1,22 @@
+export {
+  createGoalWorktree,
+  goalWorktreeStatus,
+  reviewGoalWorktree,
+  type GoalWorktreeRequest,
+} from './goal-worktrees.js';
 export { artifactStatus, stageArtifacts, finishArtifacts } from './artifact-cleanup.js';
 export { storagePreflight } from './artifact-preflight.js';
 export { withArtifactBuild, withArtifactRead } from './artifact-io.js';
 export { artifactInventory, type InventoryOptions } from './artifact-inventory.js';
 export * from './check-report.js';
+export * from './project-goals.js';
+export {
+  acquireClaim,
+  listClaims,
+  releaseClaim,
+  handoffClaim,
+  type ClaimRequest,
+} from './project-claims.js';
 export * from './disclosure.js';
 export { srijikaMark, srijikaMarkUri } from './brand.js';
 export { checkSrijikaArchitecture, SrijikaArchitectureIndex } from './architecture.js';
@@ -411,4 +425,15 @@ export {
   reviewDecision,
 } from './local/project-memory.js';
 export * from './project-queries.js';
+export * from './work-permissions.js';
 export { reactCheckReport } from './react-check-report.js';
+export * from './task-scheduler.js';
+export * from './project-handoffs.js';
+export * from './integration-checks.js';
+export * from './work-budget.js';
+export * from './budgeted-schedule.js';
+export * from './task-routing.js';
+export * from './github-host.js';
+export * from './github-issues.js';
+export { draftDelivery, type DeliveryRequest, type AcceptanceProof } from './delivery.js';
+export { planDelivery, runDelivery } from './delivery-host.js';
