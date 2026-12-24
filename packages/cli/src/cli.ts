@@ -101,6 +101,7 @@ import { runSummary } from './summary.js';
 import { runWorkflow } from './workflow.js';
 import { runFeatures } from './features.js';
 import { runUsage } from './usage.js';
+import { runWorkspaceSync } from './workspace-sync.js';
 import { runWorkspaceDiscover } from './workspace-discovery.js';
 import { runTask, runMemory } from './task.js';
 import { runContext } from './context.js';
@@ -195,6 +196,7 @@ Usage:
   srijika tests evidence [project] [--framework vite|next] [--json]
   srijika tests verify [project] [--framework vite|next] [--skip-install] [--port 4174] [--json]
   srijika workspace discover [root] [--json]
+  srijika workspace sync [root] [--move <id>=<new-root>] [--apply <revision>] [--json]
   srijika workspace init [root] [--mcp-profile discover|context|full] [--dry-run] [--json]
   srijika workspace inspect [root] [--json]
   srijika workspace check [root] [--project-id <id>] [--strict [--incremental] [--checker <absolute Python checker>]] [--json]
@@ -602,8 +604,10 @@ async function selectDatabase(parsed: ParsedArguments) {
 async function runWorkspace(parsed: ParsedArguments): Promise<number> {
   const [operation, subOperation, positionalRoot, ...extra] = parsed.positionals;
   const json = booleanOption(parsed, 'json');
-  if (!operation) throw new Error('workspace requires discover, init, inspect, check, or tests.');
+  if (!operation)
+    throw new Error('workspace requires discover, sync, init, inspect, check, or tests.');
   if (operation === 'discover') return runWorkspaceDiscover(parsed);
+  if (operation === 'sync') return runWorkspaceSync(parsed);
   if (operation === 'init') {
     assertKnownOptions(parsed, ['dry-run', 'json', 'mcp-profile']);
     if (positionalRoot || extra.length > 0) {
