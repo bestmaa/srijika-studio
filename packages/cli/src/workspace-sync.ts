@@ -1,4 +1,4 @@
-import { syncMixedWorkspace } from '@srijika/developer-engine';
+import { syncMixedWorkspace } from '@srijika/developer-engine/workspace-sync';
 import {
   assertKnownOptions,
   booleanOption,

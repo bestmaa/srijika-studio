@@ -22,6 +22,12 @@ const apps = [
   { id: 'shared', root: 'lib/shared', kind: 'package' },
   { id: 'shop', root: 'apps/shop', kind: 'react' },
 ];
+it('keeps one-letter app IDs distinct from drive prefixes', async () => {
+  await registry(apps.map((app) => (app.id === 'shop' ? { ...app, id: 'a' } : app)));
+  const graph = await loadWorkspaceGraph(root);
+  expect(traceWorkspaceGraph(graph, north)).toContain('a::file/src/List.test.ts');
+});
+
 const north = 'north::orders/field/note',
   south = 'south::orders/field/note';
 const save = async (file: string, text: string) => {

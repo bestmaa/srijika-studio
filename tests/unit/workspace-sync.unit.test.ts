@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { expect, it, onTestFinished, vi } from 'vitest';
 import { runSrijikaCli } from '../../packages/cli/src/cli';
-import { syncMixedWorkspace } from '../../packages/developer-engine/src';
+import { syncMixedWorkspace } from '../../packages/developer-engine/src/workspace-sync';
 
 const registry = 'srijika.workspace.json';
 async function fixture() {

@@ -356,7 +356,6 @@ export type { PythonTypeChecker, PythonTypeRequest } from './backend/python-type
 
 export * from './workspace-discovery.js';
 export * from './mixed-workspace.js';
-export { syncMixedWorkspace } from './workspace-sync.js';
 export * from './backend/context-compact.js';
 export * from './workspace-graph.js';
 export type { WorkspaceGraphOptions } from './workspace-graph-inputs.js';

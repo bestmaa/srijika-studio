@@ -49,7 +49,7 @@ export class GraphBuilder {
     if (
       id.length > 2048 ||
       location.file.length > 1536 ||
-      ![id, label, location.file].every(validSelection)
+      ![app.id, local, label, location.file].every(validSelection)
     ) {
       this.incomplete = true;
       return;
