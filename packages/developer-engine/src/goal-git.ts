@@ -1,10 +1,11 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { devNull } from 'node:os';
 import { promisify } from 'node:util';
 import { common } from './build-worktree.js';
 import { exists, type FS } from './artifact-store.js';
 
+// Git for Windows accepts /dev/null here but rejects the Windows device namespace.
+const gitNull = '/dev/null';
 export const oid = (value: unknown): value is string =>
   typeof value === 'string' && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(value);
 export async function git(fs: FS, ...args: string[]) {
@@ -12,7 +13,7 @@ export async function git(fs: FS, ...args: string[]) {
     Object.entries(process.env).filter(([name]) => !/^GIT_/i.test(name)),
   );
   Object.assign(env, {
-    GIT_CONFIG_GLOBAL: devNull,
+    GIT_CONFIG_GLOBAL: gitNull,
     GIT_CONFIG_NOSYSTEM: '1',
     GIT_TERMINAL_PROMPT: '0',
     GIT_OPTIONAL_LOCKS: '0',
@@ -25,9 +26,11 @@ export async function git(fs: FS, ...args: string[]) {
       'git',
       [
         '-c',
-        'core.hooksPath=' + devNull,
+        'core.hooksPath=' + gitNull,
         '-c',
         'core.fsmonitor=false',
+        '-c',
+        'core.longpaths=true',
         '-c',
         'gc.auto=0',
         '-c',

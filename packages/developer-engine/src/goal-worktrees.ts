@@ -32,12 +32,15 @@ type Session = {
   commit: string;
   revision: string;
   checkout: string;
+  compact?: boolean;
   scope: string;
   phase: 'creating' | 'ready' | 'removing' | 'removed' | 'detached';
 };
 const guard = 'active-worktree.json';
 const receipt = (id: string) => 'worktree-' + id + '.json';
-const directory = (id: string) => 'tree-' + id;
+// Git for Windows limits the administrative path even with long path handling.
+// Only shorten the directory name. Creation is exclusive and the session retains the full ID.
+const directory = (id: string, compact = false) => 'tree-' + (compact ? id.slice(0, 32) : id);
 const scratch = (id: string) => 'scratch-' + id;
 const invalid = 'Invalid or unowned worktree. Preserve the checkout and review local state.';
 
@@ -57,6 +60,7 @@ async function read(fs: FS, store: FS, id: string) {
   const row = JSON.parse((await store.readText(file, 4096)).source) as Session;
   if (
     row.version !== 1 ||
+    (row.compact !== undefined && typeof row.compact !== 'boolean') ||
     row.id !== id ||
     row.project !== (await projectIdentity(fs)) ||
     !oid(row.commit) ||
@@ -124,7 +128,7 @@ async function attach(fs: FS, id: string) {
 }
 
 async function openTree(fs: FS, store: FS, row: Session) {
-  const tree = await authorizedWorktree(fs.root, store.resolve(directory(row.id)));
+  const tree = await authorizedWorktree(fs.root, store.resolve(directory(row.id, row.compact)));
   if ((await projectIdentity(tree)) !== row.checkout) throw new Error(invalid);
   return tree;
 }
@@ -165,7 +169,8 @@ export async function createGoalWorktree(
       plan.estimate + ((await storagePolicy(fs)).minFreeBytes ?? 0)
     )
       throw new Error('Insufficient free space for the checkout.');
-    const cwd = store.resolve(directory(id));
+    const compact = process.platform === 'win32';
+    const cwd = store.resolve(directory(id, compact));
     await mkdir(store.resolve(scratch(id)), { mode: 0o700 });
     await mkdir(cwd, { mode: 0o700 });
     const checkout = await projectIdentity(await SrijikaProjectFileSystem.open(cwd));
@@ -178,6 +183,7 @@ export async function createGoalWorktree(
       commit,
       revision,
       checkout,
+      compact,
       scope: current.scope,
       phase: 'creating',
     };
@@ -194,11 +200,11 @@ export async function createGoalWorktree(
 
 async function inspect(fs: FS, store: FS, row: Session) {
   const { id, phase, commit } = row;
-  const cwd = store.resolve(directory(id));
+  const cwd = store.resolve(directory(id, row.compact));
   const active = (await listClaims(fs.root)).claims.some(
     (c) => c.id === id || (c.local && scopeKey(c) === row.scope),
   );
-  const missing = !(await exists(store, directory(id)));
+  const missing = !(await exists(store, directory(id, row.compact)));
   const registered = (await git(fs, 'worktree', 'list', '--porcelain', '-z'))
     .split('\0')
     .some((line) => line.replaceAll('\\', '/') === 'worktree ' + cwd.replaceAll('\\', '/'));

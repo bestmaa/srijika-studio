@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { devNull, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import {
   mkdir,
   mkdtemp,
@@ -40,7 +40,7 @@ async function fixture(dirty = false) {
   );
   Object.assign(env, {
     GIT_CONFIG_NOSYSTEM: '1',
-    GIT_CONFIG_GLOBAL: devNull,
+    GIT_CONFIG_GLOBAL: '/dev/null',
     GIT_OPTIONAL_LOCKS: '0',
     GIT_TERMINAL_PROMPT: '0',
     GIT_ALLOW_PROTOCOL: '',
@@ -51,7 +51,9 @@ async function fixture(dirty = false) {
         'git',
         [
           '-c',
-          'core.hooksPath=' + devNull,
+          'core.hooksPath=/dev/null',
+          '-c',
+          'core.longpaths=true',
           '-c',
           'user.name=Fixture',
           '-c',
@@ -228,6 +230,8 @@ it('reconciles interruption and reports managed checkout state over the CLI', as
   )!;
   const record = join(base, file);
   const saved = JSON.parse(await readFile(record, 'utf8')) as Record<string, unknown>;
+  expect(saved['compact']).toBe(process.platform === 'win32');
+  if (process.platform !== 'win32') delete saved['compact'];
   await writeFile(record, JSON.stringify({ ...saved, phase: 'creating' }));
   expect(await goalWorktreeStatus(root, tree.id)).toMatchObject({ phase: 'creating', clean: true });
   expect(await finish(tree.id, 'reconcile')).toMatchObject({ phase: 'ready' });

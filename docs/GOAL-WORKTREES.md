@@ -39,7 +39,7 @@ To retain a dirty checkout, release the claim and preview `srijika worktrees det
 
 ## Recovery and storage
 
-Local state lives outside the checkout in `.srijika-artifacts-v1/<project-hash>` beneath an existing absolute `XDG_STATE_HOME` or your home directory. Each session has a private receipt, a `tree-<id>` directory and a separate `scratch-<id>` directory. Managed checkout outputs are excluded from [artifact cleanup previews](ARTIFACTS.md). Scratch contents remain available for manual review after removal. Avoid placing irreplaceable inputs there.
+Local state lives outside the checkout in `.srijika-artifacts-v1/<project-hash>` beneath an existing absolute `XDG_STATE_HOME` or your home directory. Each session has a private receipt, a `tree-<id>` directory and a separate `scratch-<id>` directory. New Windows sessions keep the first 32 hexadecimal characters in the tree directory name to fit Git administration paths. The receipt keeps the full claim ID and records the path format. Earlier receipts still use the full directory name. Use the returned path and full ID for all operations. If the local state path is unusually long, choose a shorter private directory before creating sessions. Managed checkout outputs are excluded from [artifact cleanup previews](ARTIFACTS.md). Scratch contents remain available for manual review after removal. Avoid placing irreplaceable inputs there.
 
 If creation or removal is interrupted, stop all workers and run `srijika worktrees status "$ID"`. After a crash, confirm no process holds a session lease before clearing a leftover lease directory. Inspect the Git worktree list separately if a path is missing.
 
