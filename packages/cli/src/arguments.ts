@@ -111,6 +111,7 @@ export function parseSrijikaArguments(args: readonly string[], command?: string)
       command === 'memory' ||
       command === 'goals' ||
       command === 'claims' ||
+      command === 'worktrees' ||
       command === 'artifacts' ||
       (command === 'workspace' && positionals[0] === 'build'))
   )

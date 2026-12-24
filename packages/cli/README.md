@@ -23,6 +23,8 @@ See the [inspection walkthrough](https://srijika.com/reference/inspection/) for 
 Run `srijika artifacts preview --project .` to [inspect owned build outputs and simulate a storage budget](https://github.com/bestmaa/srijika-studio/blob/main/docs/ARTIFACTS.md).
 Use `srijika claims list` to [coordinate parallel edits to files, symbols and generated outputs](https://github.com/bestmaa/srijika-studio/blob/main/docs/EDIT-CLAIMS.md).
 
+Use `srijika worktrees create` to [review an isolated checkout for an active goal](https://github.com/bestmaa/srijika-studio/blob/main/docs/GOAL-WORKTREES.md).
+
 ## Check an existing backend
 
 Run `srijika backend check [directory] --architecture-only [--json]` to check JavaScript or TypeScript ownership, dependencies and the default 28-line limit offline. Set `maxMeaningfulLines` in a version 1 `srijika.rules.json` at the backend root to change the limit. Keep your own server and libraries. See the [adoption guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ARCHITECTURE_ONLY.md) for package aliases and mixed workspaces.

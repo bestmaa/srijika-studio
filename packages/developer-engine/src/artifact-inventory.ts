@@ -72,6 +72,7 @@ export async function scanArtifacts(
   const project = await projectIdentity(fs);
   const policy = await disclosurePolicy(root);
   const store = await artifactStore(fs);
+  const managed = !!store && (await exists(store, 'active-worktree.json'));
   const owned: Owned[] = [];
   const protectedPaths: { path: string; reason: string }[] = [];
   const now = Date.now();
@@ -124,7 +125,7 @@ export async function scanArtifacts(
           lastUsed: row.lastUsed,
           ageDays: Math.floor((now - row.lastUsed) / 86400000),
           reproducible: true,
-          excluded: settings.exclude?.includes(directory) ?? false,
+          excluded: managed || (settings.exclude?.includes(directory) ?? false),
           ...current,
         });
       } catch {

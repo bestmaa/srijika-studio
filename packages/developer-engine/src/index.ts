@@ -1,3 +1,9 @@
+export {
+  createGoalWorktree,
+  goalWorktreeStatus,
+  reviewGoalWorktree,
+  type GoalWorktreeRequest,
+} from './goal-worktrees.js';
 export { artifactStatus, stageArtifacts, finishArtifacts } from './artifact-cleanup.js';
 export { storagePreflight } from './artifact-preflight.js';
 export { withArtifactBuild, withArtifactRead } from './artifact-io.js';
