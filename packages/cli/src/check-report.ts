@@ -1,10 +1,6 @@
 import { pathToFileURL } from 'node:url';
-import {
-  checkReport,
-  type CheckReportOptions,
-  type SrijikaArchitectureCheckResult,
-  type SrijikaUiDiagnosticCheckResult,
-} from '@srijika/developer-engine';
+import type { CheckReportOptions } from '@srijika/developer-engine';
+export { reactCheckReport } from '@srijika/developer-engine';
 import { booleanOption, stringOption, type ParsedArguments } from './arguments.js';
 
 export const reportFlags = ['report', 'history', 'edited'];
@@ -34,45 +30,6 @@ export function reportOptions(parsed: ParsedArguments): CheckReportOptions | und
     options.edited = { file, ...(line && { line: Number(line) }) };
   }
   return options;
-}
-
-export async function reactCheckReport(
-  root: string,
-  architecture: SrijikaArchitectureCheckResult | null,
-  ui: SrijikaUiDiagnosticCheckResult | null,
-  options: CheckReportOptions,
-) {
-  const code = architecture?.diagnostics.filter((row) => row.severity === 'error') ?? [];
-  const visual = ui?.diagnostics ?? [];
-  const blocked = architecture?.adoption?.status === 'blocked';
-  return checkReport(
-    root,
-    {
-      profile: architecture ? (ui ? 'all' : 'code') : 'visual',
-      status: code.length || visual.length || blocked ? 'failed' : 'passed',
-      checked: (architecture?.checkedFiles ?? 0) + (ui?.checkedFiles ?? 0),
-      counts: { code: code.length, visual: visual.length, blocked: Number(blocked) },
-      observations: [
-        ...code.map((row) => ({
-          layer: 'code' as const,
-          code: row.ruleId ?? row.code,
-          file: row.fileName,
-          ...row.span,
-          ...(row.targetFileName && { related: row.targetFileName }),
-        })),
-        ...visual.map(({ code, fileName, span }) => ({
-          layer: 'visual' as const,
-          code,
-          file: span.fileName ?? fileName,
-          line: span.line,
-          column: span.column,
-          start: span.start,
-          end: span.end,
-        })),
-      ],
-    },
-    options,
-  );
 }
 
 // Accept only a frame from the exact selected test file. Never copy test names, errors or stacks.

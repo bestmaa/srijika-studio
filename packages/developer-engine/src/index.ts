@@ -400,3 +400,15 @@ export {
 } from './workspace-build.js';
 export { compareWorkspaces } from './workspace-compare.js';
 export type { WorkspaceGraphOptions } from './workspace-graph-inputs.js';
+export { readUsage, saveUsage, taskName, type Sample } from './local/usage-store.js';
+export { usageSummary, type UsageSummary } from './local/usage-summary.js';
+export { categoryOf, gitHead } from './local/decision-history.js';
+export {
+  listDecisions,
+  decisionHistory,
+  saveDecision,
+  forgetDecision,
+  reviewDecision,
+} from './local/project-memory.js';
+export * from './project-queries.js';
+export { reactCheckReport } from './react-check-report.js';

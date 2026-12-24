@@ -33,6 +33,8 @@ const BOOLEAN_OPTIONS = new Set([
   'compact-v2',
   'evidence',
   'memory',
+  'query-decisions',
+  'query-usage',
   'stats',
   'strict',
   'headless',
