@@ -11,6 +11,16 @@ export { artifactInventory, type InventoryOptions } from './artifact-inventory.j
 export * from './check-report.js';
 export * from './project-goals.js';
 export {
+  loadScene,
+  sceneSchema,
+  type SceneProfile,
+  type SceneAsset,
+  type SceneEntity,
+  type SceneRef,
+  type SceneAssetKind,
+  type SceneIssue,
+} from './scene.js';
+export {
   acquireClaim,
   listClaims,
   releaseClaim,

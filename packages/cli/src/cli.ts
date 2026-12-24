@@ -119,6 +119,7 @@ import { runWorkspaceGraph } from './workspace-graph.js';
 import { runWorkspaceBuildCommand } from './workspace-build.js';
 import { runWorkspaceCompare } from './workspace-compare.js';
 import { runWorkspaceDiscover } from './workspace-discovery.js';
+import { runScene } from './scene.js';
 import { runGoals } from './goals.js';
 import { runTask, runMemory } from './task.js';
 import { runContext } from './context.js';
@@ -204,6 +205,8 @@ Usage:
   srijika worktrees remove|detach|reconcile <id> [--approve <review>] [--project <root>]
   srijika usage [show|record|clear] [--project <root>] [--format html|json|text] [--task <name>] [--json]
   srijika goals progress [ids...] [--limit <n>] [--offset <n> --page-revision <hash>] [--project <root>] [--json]
+  srijika scene schema [--json]
+  srijika scene inspect [--project <root>] [--json]
   srijika goals status [--project <root>] [--json]
   srijika goals create <id> --title <text> --criteria <a|b> [--depends-on <ids>] [--requires <items>] [--retries <n>] [--project <root>]
   srijika goals start|checkpoint|pause|resume|fail|block|cancel|verify|revalidate <id> --revision <hash> [--step <text>] [--proof <a|b>] [--confirmed <items>] [--missing <item>] [--project <root>]
@@ -1844,6 +1847,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runWorktrees(parsed);
     case 'usage':
       return runUsage(parsed);
+    case 'scene':
+      return runScene(parsed);
     case 'goals':
       return runGoals(parsed);
     case 'task':

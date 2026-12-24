@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "courtyard",
+  "entities": [
+    { "id": "hall" },
+    { "id": "gate", "parent": "hall", "refs": [{ "kind": "mesh", "id": "panel" }] },
+    { "id": "arch", "parent": "hall", "refs": [{ "kind": "mesh", "id": "panel" }] }
+  ],
+  "assets": [
+    { "kind": "texture", "id": "tint", "file": "tint.png" },
+    { "kind": "material", "id": "clay", "refs": [{ "kind": "texture", "id": "tint" }] },
+    { "kind": "mesh", "id": "panel", "refs": [{ "kind": "material", "id": "clay" }] }
+  ]
+}

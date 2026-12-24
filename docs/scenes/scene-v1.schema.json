@@ -1,0 +1,190 @@
+{
+  "additionalProperties": false,
+  "title": "Srijika local scene version 1",
+  "type": "object",
+  "required": ["version", "id", "entities", "assets"],
+  "properties": {
+    "version": {
+      "const": 1,
+      "type": "number"
+    },
+    "id": {
+      "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+      "type": "string"
+    },
+    "entities": {
+      "maxItems": 1024,
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+            "type": "string"
+          },
+          "owner": {
+            "maxLength": 512,
+            "pattern": "^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*(/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*)*$",
+            "type": "string"
+          },
+          "runtime": {
+            "type": "boolean"
+          },
+          "refs": {
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": ["kind", "id"],
+              "properties": {
+                "kind": {
+                  "anyOf": [
+                    {
+                      "const": "component",
+                      "type": "string"
+                    },
+                    {
+                      "const": "level",
+                      "type": "string"
+                    },
+                    {
+                      "const": "mesh",
+                      "type": "string"
+                    },
+                    {
+                      "const": "material",
+                      "type": "string"
+                    },
+                    {
+                      "const": "shader",
+                      "type": "string"
+                    },
+                    {
+                      "const": "texture",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "id": {
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "parent": {
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "assets": {
+      "maxItems": 1024,
+      "type": "array",
+      "items": {
+        "additionalProperties": false,
+        "type": "object",
+        "required": ["id", "kind"],
+        "properties": {
+          "id": {
+            "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+            "type": "string"
+          },
+          "owner": {
+            "maxLength": 512,
+            "pattern": "^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*(/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*)*$",
+            "type": "string"
+          },
+          "runtime": {
+            "type": "boolean"
+          },
+          "refs": {
+            "maxItems": 64,
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": ["kind", "id"],
+              "properties": {
+                "kind": {
+                  "anyOf": [
+                    {
+                      "const": "component",
+                      "type": "string"
+                    },
+                    {
+                      "const": "level",
+                      "type": "string"
+                    },
+                    {
+                      "const": "mesh",
+                      "type": "string"
+                    },
+                    {
+                      "const": "material",
+                      "type": "string"
+                    },
+                    {
+                      "const": "shader",
+                      "type": "string"
+                    },
+                    {
+                      "const": "texture",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "id": {
+                  "pattern": "^[a-z][a-z0-9_-]{0,63}$",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "const": "component",
+                "type": "string"
+              },
+              {
+                "const": "level",
+                "type": "string"
+              },
+              {
+                "const": "mesh",
+                "type": "string"
+              },
+              {
+                "const": "material",
+                "type": "string"
+              },
+              {
+                "const": "shader",
+                "type": "string"
+              },
+              {
+                "const": "texture",
+                "type": "string"
+              }
+            ]
+          },
+          "file": {
+            "maxLength": 512,
+            "pattern": "^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*(/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*)*$",
+            "type": "string"
+          }
+        }
+      }
+    },
+    "gltf": {
+      "maxLength": 512,
+      "pattern": "^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*(/[a-zA-Z0-9_-][a-zA-Z0-9_.-]*)*$",
+      "type": "string"
+    }
+  }
+}

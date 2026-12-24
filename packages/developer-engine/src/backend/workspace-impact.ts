@@ -1,3 +1,4 @@
+import { sceneImpact } from '../scene-impact.js';
 import { webImpact } from '../web-impact.js';
 import type { SrijikaSafeTextFile } from '../project-filesystem.js';
 import { projectAnalysis } from './analysis-index.js';
@@ -77,6 +78,7 @@ export async function declaredImpact(
   reviewed = false,
 ) {
   await webImpact(fs, part, hashes);
+  await sceneImpact(fs, part, hashes);
   const file = 'srijika.connections.json';
   if (!(await fs.isRegularFile(file))) return;
   const body = (await fs.readText(file, 256 * 1024)).source;
