@@ -15,11 +15,22 @@ export function registerWorkspaceDiscovery(server: McpServer, root: string) {
     {
       title: 'Find project roots',
       description:
-        'List marked apps below the connected root. Reconnect with --project to inspect one.',
+        'List marked apps below the connected root. On a mixed registry select one ID in srijika_context. Otherwise reconnect with --project.',
       inputSchema: z.strictObject({}),
       outputSchema: z.object({
-        source: z.enum(['scan', 'workspace', 'service']),
-        apps: z.array(z.object({ id: z.string(), root: z.string(), kind: z.string() })),
+        source: z.enum(['scan', 'workspace', 'service', 'mixed']),
+        apps: z.array(
+          z.object({
+            id: z.string(),
+            root: z.string(),
+            kind: z.string(),
+            databaseRef: z.string().optional(),
+            mount: z.string().optional(),
+            members: z
+              .array(z.object({ id: z.string(), root: z.string(), kind: z.string() }))
+              .optional(),
+          }),
+        ),
         guidance: z.string(),
       }),
       annotations: {
@@ -34,16 +45,25 @@ export function registerWorkspaceDiscovery(server: McpServer, root: string) {
         const { source, apps } = await discoverWorkspaceApps(project);
         if (
           source === 'project' ||
-          apps.some(({ id, root }) => !validSelection(id) || !validSelection(root)) ||
+          apps.some(
+            ({ id, root, members, databaseRef, mount }) =>
+              !validSelection(id) ||
+              !validSelection(root) ||
+              (databaseRef && !validSelection(databaseRef)) ||
+              (mount && !validSelection(mount)) ||
+              members?.some((m) => !validSelection(m.id) || !validSelection(m.root)),
+          ) ||
           Buffer.byteLength(JSON.stringify(apps)) > 92 * 1024
         )
           throw new Error('Reconnect to the project root.');
         const guidance =
-          source === 'service'
-            ? 'Use the service workspace root and workspace-relative file selectors.'
-            : apps.length
-              ? 'Choose one app. Reconnect with --project set to its root relative to this directory.'
-              : 'No marked Srijika apps found. Check --project and reconnect to a marked project root.';
+          source === 'mixed'
+            ? 'Set app to one registered ID in srijika_context. Choose the service ID for its full graph.'
+            : source === 'service'
+              ? 'Use the service workspace root and workspace-relative file selectors.'
+              : apps.length
+                ? 'Choose one app. Reconnect with --project set to its root relative to this directory.'
+                : 'No marked Srijika apps found. Check --project and reconnect to a marked project root.';
         return {
           content: [{ type: 'text', text: guidance }],
           structuredContent: { source, apps, guidance },

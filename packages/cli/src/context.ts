@@ -5,7 +5,7 @@ import {
   type ImpactCacheOptions,
   type ImpactCacheStats,
   readContextPage,
-  resolveContextRoot,
+  resolveContextSelection,
   contextText,
   impactMarkdown,
 } from '@srijika/developer-engine';
@@ -42,7 +42,7 @@ export async function runContext(parsed: ParsedArguments) {
   const showStats = booleanOption(parsed, 'stats');
   let observed: ImpactCacheStats | undefined;
   const get = (name: string) => stringOption(parsed, name);
-  const root = await resolveContextRoot(get('project') ?? process.cwd(), get('app'));
+  const { root, kind } = await resolveContextSelection(get('project') ?? process.cwd(), get('app'));
   const graphMode = booleanOption(parsed, 'graph');
   const compact = booleanOption(parsed, 'compact');
   const compactV2 = booleanOption(parsed, 'compact-v2');
@@ -74,7 +74,8 @@ export async function runContext(parsed: ParsedArguments) {
     throw new Error('Use --cache memory, disk, off or clear.');
   if (delta !== undefined && (cache === 'off' || cache === 'clear'))
     throw new Error('Remove --delta when using --cache off or --cache clear.');
-  const options: ImpactCacheOptions = {
+  const options: ImpactCacheOptions & { sourcePackage?: boolean } = {
+    ...(kind === 'package' && { sourcePackage: true }),
     cache: cache as NonNullable<ImpactCacheOptions['cache']>,
     onStats: (stats) => {
       observed = stats;

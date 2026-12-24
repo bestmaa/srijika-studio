@@ -68,13 +68,15 @@ async function browserImpact(root: string, part: ImpactPart, hashes: string[]) {
 export async function loadProjectImpact(
   start: string,
   index = new BackendImpactIndex(),
-  options: ImpactCacheOptions = {},
+  options: ImpactCacheOptions & { sourcePackage?: boolean } = {},
 ) {
   const started = performance.now();
   const fs = await SrijikaProjectFileSystem.open(start);
   const browser = await fs.isRegularFile('srijika.browser.json');
   const react = await fs.isRegularFile('srijika.config.json');
-  if (!browser && !react) {
+  if (options.sourcePackage && (browser || react || !(await fs.isRegularFile('package.json'))))
+    throw new Error('File context for a shared package requires a JavaScript package root.');
+  if (!browser && !react && !options.sourcePackage) {
     const { root, graph } = await loadBackendImpact(start, index, undefined, options);
     return { root, graph };
   }
@@ -84,7 +86,10 @@ export async function loadProjectImpact(
   const hashes: string[] = [];
   if (browser) await browserImpact(fs.root, part, hashes);
   else {
-    hashes.push(digest((await fs.readText('srijika.config.json', 65536)).source));
+    const config = options.sourcePackage ? 'package.json' : 'srijika.config.json';
+    hashes.push(
+      digest((await fs.readText(config, options.sourcePackage ? 256 * 1024 : 65536)).source),
+    );
     await sourceImpact(fs, cache, model, [], part, hashes, true);
   }
   await declaredImpact(fs, part, hashes);
