@@ -67,7 +67,17 @@ function resources(scope: WorkScope, snapshot?: WorkBudgetSnapshot) {
   };
 }
 
-function nextStep(goal: ProjectGoal, blockers: Set<GoalBlocker>) {
+export type GoalProgressNext =
+  | 'none'
+  | 'revalidate'
+  | 'review-retries'
+  | 'resolve-dependencies'
+  | 'resolve-requirements'
+  | 'start'
+  | 'collect-evidence'
+  | 'resume';
+
+function nextStep(goal: ProjectGoal, blockers: Set<GoalBlocker>): GoalProgressNext {
   if (goal.state === 'cancelled') return 'none';
   if (blockers.has('revision')) return 'revalidate';
   if (blockers.has('retries')) return 'review-retries';

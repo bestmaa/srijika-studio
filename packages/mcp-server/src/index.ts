@@ -163,3 +163,15 @@ export {
   type ProviderGrant,
   type ProviderSelection,
 } from '@srijika/developer-engine';
+export {
+  goalDashboard,
+  type DashboardAmounts,
+  type DashboardCheckKind,
+  type DashboardCheckState,
+  type DashboardIssueReceipt,
+  type DashboardReceipt,
+  type GoalDashboard,
+  type GoalDashboardHost,
+  type GoalDashboardOptions,
+  type GoalDashboardRow,
+} from '@srijika/developer-engine';

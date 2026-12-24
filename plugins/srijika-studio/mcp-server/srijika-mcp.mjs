@@ -304376,6 +304376,13 @@ function projectProviders(root2, permission) {
   };
 }
 
+// packages/developer-engine/src/extension-view-host.ts
+init_project_filesystem();
+
+// packages/developer-engine/src/goal-dashboard.ts
+init_src3();
+init_project_filesystem();
+
 // packages/mcp-server/src/backend-inspection.ts
 var InspectionError = class extends Error {
 };

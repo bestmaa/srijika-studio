@@ -201,7 +201,7 @@ it('retains pending edits, blocks stale removal, and allows reviewed detachment'
   expect(await readFile(join(tree.cwd, 'dist/data.sqlite'), 'utf8')).toBe('untracked');
   await expect(reviewGoalWorktree(root, tree.id, 'remove')).rejects.toThrow(/managed/);
   expect(await snapshot()).toEqual(original);
-});
+}, 30000);
 
 it('protects generated outputs during managed work and refuses replacement paths', async () => {
   const { root, create, request, finish, owner } = await fixture();

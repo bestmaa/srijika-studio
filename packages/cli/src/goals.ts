@@ -1,12 +1,18 @@
 import {
   goalSnapshot,
   goalProgress,
+  goalDashboard,
   createGoals,
   checkpointGoal,
   type GoalAction,
   type GoalRequirement,
 } from '@srijika/developer-engine';
-import { assertKnownOptions, stringOption, type ParsedArguments } from './arguments.js';
+import {
+  assertKnownOptions,
+  booleanOption,
+  stringOption,
+  type ParsedArguments,
+} from './arguments.js';
 
 function requirements(raw: string | undefined): GoalRequirement[] {
   if (raw === undefined) return [];
@@ -26,6 +32,18 @@ export async function runGoals(parsed: ParsedArguments) {
     if (!value) throw new Error('Supply --' + key + '.');
     return value;
   };
+  if (action === 'dashboard') {
+    assertKnownOptions(parsed, [...shared, 'limit', 'offset', 'page-revision', 'storage']);
+    const report = await goalDashboard(root, {
+      ...(id !== undefined && { ids: [id, ...extra] }),
+      limit: Number(option('limit') ?? 10),
+      offset: Number(option('offset') ?? 0),
+      ...(parsed.options.has('page-revision') && { pageRevision: required('page-revision') }),
+      includeStorage: booleanOption(parsed, 'storage'),
+    });
+    console.log(JSON.stringify(report));
+    return 0;
+  }
   if (action === 'progress') {
     assertKnownOptions(parsed, [...shared, 'limit', 'offset', 'page-revision']);
     const report = await goalProgress(root, {
