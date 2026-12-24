@@ -31,6 +31,7 @@ const BOOLEAN_OPTIONS = new Set([
   'record',
   'compact',
   'compact-v2',
+  'cargo',
   'evidence',
   'memory',
   'query-decisions',

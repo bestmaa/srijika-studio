@@ -1,3 +1,4 @@
+import { discoverCargoTargets, type CargoReport } from './cargo-targets.js';
 import { basename, dirname, posix, relative, sep } from 'node:path';
 import { parseMixedWorkspace, validateMixedWorkspace } from './mixed-workspace.js';
 import { validateServiceWorkspace, type ServiceWorkspace } from './backend/workspace.js';
@@ -26,6 +27,7 @@ export interface DiscoveredApp {
 export interface WorkspaceDiscovery {
   source: 'scan' | 'project' | 'workspace' | 'service' | 'mixed';
   apps: DiscoveredApp[];
+  cargo?: CargoReport;
 }
 
 const missing =
@@ -127,8 +129,10 @@ async function discover(fs: SrijikaProjectFileSystem): Promise<WorkspaceDiscover
   return { source: 'scan', apps };
 }
 
-export async function discoverWorkspaceApps(start: string) {
-  return discover(await openRoot(start));
+export async function discoverWorkspaceApps(start: string, options: { cargo?: boolean } = {}) {
+  const result = await discover(await openRoot(start));
+  if (options.cargo) result.cargo = await discoverCargoTargets(start);
+  return result;
 }
 
 export function discoveryGuidance(result: WorkspaceDiscovery) {
