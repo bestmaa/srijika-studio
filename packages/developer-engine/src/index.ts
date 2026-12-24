@@ -437,3 +437,8 @@ export * from './github-host.js';
 export * from './github-issues.js';
 export { draftDelivery, type DeliveryRequest, type AcceptanceProof } from './delivery.js';
 export { planDelivery, runDelivery } from './delivery-host.js';
+export * from './cargo-targets.js';
+export { readWebBindings, type WebBinding } from './web-bindings.js';
+export * from './wasm-compatibility.js';
+export { applyWasmClient, planWasmClient } from './wasm-client.js';
+export * from './cargo-build.js';

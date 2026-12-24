@@ -1,5 +1,6 @@
 import {
   planWorkspaceBuild,
+  planCargoBuild,
   runWorkspaceBuild,
   type WorkspaceBuildHooks,
 } from '@srijika/developer-engine';
@@ -14,7 +15,13 @@ export async function runWorkspaceBuildCommand(
   parsed: ParsedArguments,
   hooks?: WorkspaceBuildHooks,
 ) {
-  assertKnownOptions(parsed, ['changed', 'full', 'apply', 'json', 'cache', 'cache-from']);
+  const cargo = booleanOption(parsed, 'cargo');
+  assertKnownOptions(
+    parsed,
+    cargo
+      ? ['changed', 'full', 'json', 'cache', 'cargo', 'platform']
+      : ['changed', 'full', 'apply', 'json', 'cache', 'cache-from'],
+  );
   const [, root = process.cwd(), ...extra] = parsed.positionals;
   if (extra.length) throw new Error('workspace build accepts at most one workspace root.');
   const changed = stringOption(parsed, 'changed')?.split(',');
@@ -29,6 +36,23 @@ export async function runWorkspaceBuildCommand(
   };
   const reviewed = stringOption(parsed, 'apply');
   const json = booleanOption(parsed, 'json');
+  if (cargo) {
+    const platform = stringOption(parsed, 'platform');
+    if (platform !== undefined && platform !== 'native' && platform !== 'web')
+      throw new Error('Choose native or web.');
+    const result = await planCargoBuild(root, { ...options, ...(platform && { platform }) });
+    if (json) console.log(JSON.stringify(result));
+    else {
+      console.log(result.mode + ' Cargo build plan · ' + result.planId);
+      if (result.fallback) console.log('Unresolved inputs require full verification.');
+      for (const step of result.steps)
+        console.log(
+          [step.id, step.target.triple, step.target.profile, step.inputRevision].join(' · '),
+        );
+      console.log('Use the reviewed build host to apply this plan.');
+    }
+    return 0;
+  }
   if (reviewed !== undefined) {
     const result = await runWorkspaceBuild(root, { ...options, planId: reviewed }, hooks);
     if (json) console.log(JSON.stringify(result));

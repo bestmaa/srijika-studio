@@ -109,12 +109,20 @@ export async function artifactProof(
   );
   if (!partial && (!entries.length || (kind === 'cache' && entries.length !== 2)))
     throw new Error('Incomplete artifact.');
+  const clientNames = /^client\.(?:mjs|d\.mts)$/u;
+  const wasmClient =
+    kind === 'web' &&
+    /^wasm-[a-f0-9]{64}$/u.test(directory.split('/').at(-1) ?? '') &&
+    entries.some((entry) => clientNames.test(entry.name));
+  const allowedNames = wasmClient ? clientNames : names[kind];
+  if (!partial && wasmClient && entries.length !== 2)
+    throw new Error('Incomplete WebAssembly client.');
   const files = [];
   let bytes = 0;
   const buffer = Buffer.allocUnsafe(128 * 1024);
   for (const entry of entries) {
     const path = directory + '/' + entry.name;
-    if (!entry.isFile() || !names[kind].test(entry.name) || !policy.allowsPath(path))
+    if (!entry.isFile() || !allowedNames.test(entry.name) || !policy.allowsPath(path))
       throw new Error('Protected content in artifact output.');
     const details = await fingerprint(fs, path, root.dev, buffer);
     files.push({ name: entry.name, ...details });

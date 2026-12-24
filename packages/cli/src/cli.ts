@@ -108,6 +108,7 @@ import { runSummary } from './summary.js';
 import { runWorkflow } from './workflow.js';
 import { runFeatures } from './features.js';
 import { runWorkspaceSymbols } from './workspace-symbols.js';
+import { runWasm } from './wasm.js';
 import { runArtifacts } from './artifacts.js';
 import { runQuery } from './query.js';
 import { runClaims } from './claims.js';
@@ -186,6 +187,9 @@ Usage:
   srijika summary refresh|check [--project <root>] [--watch] [--json]
   srijika features --list [--json]
   srijika features restaurant|<recipe>|<module> [module...] [--project <dir>] [--app api] [--ui <app>] [--dry-run | --plan-id <id>] [--json]
+  srijika wasm snapshot [directory] [--json]
+  srijika wasm check [directory] --baseline <path> [--json]
+  srijika wasm client [directory] --module <path> [--apply <plan-id>] [--json]
   srijika artifacts preview [--project <root>] [--max-bytes <n>] [--min-age-days <n>] [--json]
   srijika artifacts apply <revision> [--project <root>] [--max-bytes <n>] [--min-age-days <n>]
   srijika artifacts status [--project <root>]
@@ -233,8 +237,9 @@ Usage:
   srijika tests evidence [project] [--framework vite|next] [--json]
   srijika tests verify [project] [--framework vite|next] [--skip-install] [--port 4174] [--json]
   srijika workspace graph [root] [--node <app::id>] [--limit <n>] [--offset <n> --revision <hash>] [--json]
+  srijika workspace build [root] --cargo [--platform native|web] [--changed <path,...> | --full] [--cache off|local] [--json]
   srijika workspace build [root] [--changed <path,...> | --full] [--cache off|local [--cache-from <worktree>]] [--apply <planId>] [--json]
-  srijika workspace discover [root] [--json]
+  srijika workspace discover [root] [--cargo] [--json]
   srijika workspace sync [root] [--move <id>=<new-root>] [--apply <revision>] [--json]
   srijika workspace compare <before-directory> <after-directory> [--limit n] [--offset n --revision hash] [--json]
   srijika workspace init [root] [--mcp-profile discover|context|full] [--dry-run] [--json]
@@ -1827,6 +1832,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runSummary(parsed);
     case 'features':
       return runFeatures(parsed);
+    case 'wasm':
+      return runWasm(parsed);
     case 'artifacts':
       return runArtifacts(parsed);
     case 'query':

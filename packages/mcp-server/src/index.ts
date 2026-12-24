@@ -106,3 +106,19 @@ export {
   type TaskMeter,
   budgetedScheduleHost,
 } from '@srijika/developer-engine';
+export {
+  discoverWorkspaceApps,
+  discoverCargoTargets,
+  type CargoReport,
+  type CargoOptions,
+} from '@srijika/developer-engine';
+export { readWebBindings, type WebBinding } from '@srijika/developer-engine';
+export {
+  planCargoBuild,
+  runCargoBuild,
+  type CargoBuildHost,
+  type CargoBuildMatrix,
+  type CargoBuildOptions,
+  type CargoBuildStep,
+  type CargoBuildTarget,
+} from '@srijika/developer-engine';

@@ -55,7 +55,7 @@ export interface WorkspaceBuildTarget {
   output?: { root: string; files: readonly string[] };
 }
 
-function validatedPaths(options: WorkspaceBuildPlanOptions) {
+export function validatedPaths(options: WorkspaceBuildPlanOptions) {
   const paths = [...new Set(options.changed ?? [])].sort();
   if (paths.length > 64 || (options.full && paths.length))
     throw new Error('Supply up to 64 changed paths or select full verification.');
