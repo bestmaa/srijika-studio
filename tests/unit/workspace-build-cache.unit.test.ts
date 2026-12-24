@@ -1,3 +1,5 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { mkdir, mkdtemp, realpath, writeFile, readFile, rm, readdir, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -85,4 +87,61 @@ it('restores real OpenAPI output only with reviewed cache settings and unchanged
     /quota/,
   );
   expect(await readFile(invalid.file, 'utf8')).toBe('my draft');
+}, 30000);
+
+it('binds a cross-checkout restore to reciprocal Git metadata and matching content', async () => {
+  const base = await realpath(await mkdtemp(join(tmpdir(), 'cache checkout ')));
+  const root = join(base, 'main');
+  const other = join(base, 'linked');
+  vi.stubEnv('XDG_STATE_HOME', base);
+  onTestFinished(async () => {
+    vi.unstubAllEnvs();
+    await rm(base, { recursive: true, force: true });
+  });
+  const api = join(root, 'api');
+  await mkdir(api, { recursive: true });
+  await initializeBackend(api, 'sqlite');
+  const dir = join(api, 'src/features/orders');
+  await mkdir(dir);
+  await writeFile(
+    join(dir, 'orders.resource.ts'),
+    "export default { id:'orders',fields:{id:{type:'uuid',primary:true}},operations:{list:{policy:'reader'}}} as const;\n",
+  );
+  await writeFile(
+    join(root, 'srijika.workspace.json'),
+    JSON.stringify({ version: 3, apps: [{ id: 'api', root: 'api', kind: 'api' }] }),
+  );
+  const config = join(base, 'empty.config');
+  await writeFile(config, '');
+  const git = (...args: string[]) =>
+    promisify(execFile)(
+      'git',
+      [
+        '-c',
+        'core.autocrlf=false',
+        '-c',
+        'user.name=Fixture',
+        '-c',
+        'user.email=fixture@example.invalid',
+        ...args,
+      ],
+      { cwd: root, env: { ...process.env, GIT_CONFIG_GLOBAL: config, GIT_CONFIG_NOSYSTEM: '1' } },
+    );
+  await git('init', '-q');
+  await git('add', '.');
+  await git('commit', '-qm', 'Record fixture');
+  await git('worktree', 'add', '--detach', other, 'HEAD');
+  const options = { cache: 'local' as const, full: true };
+  const first = await planWorkspaceBuild(root, options);
+  const built = await runWorkspaceBuild(root, { ...options, planId: first.planId });
+  expect(built).toMatchObject({ passed: true, results: [{ status: 'built' }] });
+  const shared = { ...options, cacheFrom: root };
+  const next = await planWorkspaceBuild(other, shared);
+  expect(next.targets[0]!.inputRevision).toBe(first.targets[0]!.inputRevision);
+  const restored = await runWorkspaceBuild(other, { ...shared, planId: next.planId });
+  expect(restored).toMatchObject({ passed: true, results: [{ status: 'restored' }] });
+  const output = first.targets[0]!.output!.root + '/openapi.json';
+  expect(await readFile(join(other, output), 'utf8')).toEqual(
+    await readFile(join(root, output), 'utf8'),
+  );
 }, 30000);

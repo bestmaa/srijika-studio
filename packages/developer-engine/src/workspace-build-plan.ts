@@ -82,7 +82,11 @@ export async function buildInputs(fs: SrijikaProjectFileSystem) {
   const hashes = new Map<string, string>();
   let bytes = 0;
   for await (const { file, data, size } of readBatches(
-    files.map(({ relativePath }) => relativePath).sort(),
+    // A linked checkout uses a root pointer file where the primary checkout uses a directory.
+    files
+      .map(({ relativePath }) => relativePath)
+      .filter((file) => file !== '.git')
+      .sort(),
     async (file) => ({ file, ...(await fs.readBytes(file, 8 * 1024 * 1024)) }),
   )) {
     bytes += size;
