@@ -39,3 +39,22 @@ export {
   type TaskRoutingHost,
   type TaskRecommendation,
 } from '@srijika/developer-engine';
+export {
+  applyGitHubGoal,
+  applyGitHubIssueChange,
+  githubDestination,
+  githubHttpsTransport,
+  githubIssueReadOperation,
+  githubIssueWriteOperation,
+  intakeGitHubIssues,
+  previewGitHubGoal,
+  previewGitHubIssueChange,
+  reviewGitHubDuplicates,
+  type GitHubHost,
+  type GitHubIssue,
+  type GitHubIssueQuery,
+  type GitHubIssueReference,
+  type GitHubRepository,
+  type GitHubRequest,
+  type GitHubResponse,
+} from '@srijika/developer-engine';

@@ -12,6 +12,7 @@ import {
   type GoalChange,
   type GoalHost,
   type GoalDefinition,
+  type GoalIssue,
   type GoalBlocker,
 } from './goal-model.js';
 export type * from './goal-model.js';
@@ -98,6 +99,34 @@ export async function createGoals(
   graphFor([...store.goals.values()]);
   await commit(store, records, host);
   return records;
+}
+
+export async function linkGoalIssue(
+  root: string,
+  id: string,
+  issue: GoalIssue,
+  revision: string,
+  host: GoalHost,
+) {
+  const store = await open(root);
+  const goal = store.goals.get(id);
+  if (
+    store.revision !== revision ||
+    !goal ||
+    !allowedGoal(goal, store.policy) ||
+    !(await permitted(store, id, host, 'read')) ||
+    !(await permitted(store, id, host, 'write'))
+  )
+    throw new Error('Goal changed or is unavailable.');
+  if (goal.issue) {
+    if (goal.issue.id === issue.id && goal.issue.repository === issue.repository) return goal;
+    throw new Error('Goal already linked to another issue.');
+  }
+  const next = parseGoal({ ...goal, issue });
+  store.goals.set(id, next);
+  graphFor([...store.goals.values()]);
+  await commit(store, [next], host);
+  return next;
 }
 
 async function blockers(store: Store, goal: ProjectGoal, host: GoalHost) {

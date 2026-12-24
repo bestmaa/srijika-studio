@@ -15,6 +15,11 @@ type State = (typeof statuses)[number];
 export type GoalRequirement = (typeof resources)[number];
 export type GoalBlocker = GoalRequirement | 'dependency' | 'revision' | 'retries' | 'permission';
 const blockers = ['dependency', 'revision', 'retries', 'permission', ...resources];
+export interface GoalIssue {
+  repository: string;
+  id: number;
+}
+
 export interface GoalDefinition {
   id: string;
   title: string;
@@ -22,6 +27,7 @@ export interface GoalDefinition {
   dependsOn?: readonly string[];
   requires?: readonly GoalRequirement[];
   retries?: number;
+  issue?: GoalIssue;
 }
 export interface ProjectGoal {
   id: string;
@@ -36,6 +42,7 @@ export interface ProjectGoal {
   steps: string[];
   evidence: string[];
   blockedBy: GoalBlocker[];
+  issue?: GoalIssue;
 }
 export type GoalAction =
   | 'start'
@@ -76,6 +83,20 @@ function list(value: unknown, limit: number, valid: (item: string) => boolean) {
 }
 const integer = (v: number, max: number) => Number.isSafeInteger(v) && v >= 0 && v <= max;
 
+export function validGoalIssue(value: unknown): value is GoalIssue {
+  const issue = value as GoalIssue;
+  return (
+    !!issue &&
+    typeof issue === 'object' &&
+    Object.keys(issue).length === 2 &&
+    typeof issue.repository === 'string' &&
+    /^[a-z0-9][a-z0-9-]{0,38}\/[a-z0-9_.-]{1,100}$/u.test(issue.repository) &&
+    !/\/(?:\.|\.\.)$/u.test(issue.repository) &&
+    Number.isSafeInteger(issue.id) &&
+    issue.id > 0
+  );
+}
+
 export function parseGoal(value: unknown) {
   const v = value as ProjectGoal;
   if (
@@ -89,6 +110,7 @@ export function parseGoal(value: unknown) {
     !statuses.includes(v.state) ||
     !integer(v.retries, 10) ||
     !integer(v.failures, v.retries + 1) ||
+    (v.issue !== undefined && !validGoalIssue(v.issue)) ||
     !list(v.criteria, 16, () => true) ||
     !v.criteria.length ||
     !list(v.dependsOn, 32, (id) => idPattern.test(id)) ||
@@ -113,6 +135,7 @@ export function parseGoal(value: unknown) {
           'steps',
           'evidence',
           'blockedBy',
+          'issue',
         ].includes(key),
     )
   )
@@ -120,9 +143,15 @@ export function parseGoal(value: unknown) {
   return structuredClone(v);
 }
 export function allowedGoal(g: ProjectGoal, policy: DisclosurePolicy) {
-  return [g.id, g.title, ...g.criteria, ...g.dependsOn, ...g.steps, ...g.evidence].every(
-    policy.allowsText,
-  );
+  return [
+    g.id,
+    g.title,
+    ...(g.issue ? [g.issue.repository] : []),
+    ...g.criteria,
+    ...g.dependsOn,
+    ...g.steps,
+    ...g.evidence,
+  ].every(policy.allowsText);
 }
 
 export function graphFor(values: unknown[]) {
@@ -132,6 +161,13 @@ export function graphFor(values: unknown[]) {
     goals.set(goal.id, goal);
   }
   if (goals.size > 256) throw new Error('At most 256 goals per checkout.');
+  const links = new Set<string>();
+  for (const { issue } of goals.values()) {
+    if (!issue) continue;
+    const key = issue.repository + ':' + issue.id;
+    if (links.has(key)) throw new Error('GitHub issue already linked to a goal.');
+    links.add(key);
+  }
   const visited = new Set<string>(),
     visiting = new Set<string>();
   function walk(id: string) {
@@ -158,6 +194,7 @@ export function newGoal(input: GoalDefinition, revision: string): ProjectGoal {
     retries: input.retries ?? 2,
     failures: 0,
     revision,
+    ...(input.issue && { issue: input.issue }),
     state: 'queued',
     blockedBy: [],
     steps: [],

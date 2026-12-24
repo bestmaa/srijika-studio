@@ -433,3 +433,5 @@ export * from './integration-checks.js';
 export * from './work-budget.js';
 export * from './budgeted-schedule.js';
 export * from './task-routing.js';
+export * from './github-host.js';
+export * from './github-issues.js';
