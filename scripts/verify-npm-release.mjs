@@ -42,6 +42,8 @@ const releasePackages = [
       'dist/extension.mjs',
       'dist/extension-test.d.ts',
       'dist/extension-test.mjs',
+      'dist/extension-runtime.d.ts',
+      'dist/extension-runtime.mjs',
       'dist/adapter.d.ts',
       'dist/adapter.mjs',
       'dist/adapter-test.d.ts',

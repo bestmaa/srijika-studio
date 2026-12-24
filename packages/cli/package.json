@@ -16,6 +16,10 @@
       "types": "./dist/extension.d.ts",
       "import": "./dist/extension.mjs"
     },
+    "./extension-runtime": {
+      "types": "./dist/extension-runtime.d.ts",
+      "import": "./dist/extension-runtime.mjs"
+    },
     "./extension-test": {
       "types": "./dist/extension-test.d.ts",
       "import": "./dist/extension-test.mjs"
