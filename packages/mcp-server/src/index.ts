@@ -148,3 +148,13 @@ export {
   type SimulationReplayOptions,
   type SimulationReplayResult,
 } from '@srijika/developer-engine';
+export {
+  collectFrameMetrics,
+  compareFrameMetrics,
+  type FrameSample,
+  type FrameAdapter,
+  type FrameLimits,
+  type FrameProfile,
+  type FrameReport,
+  type FrameCounter,
+} from '@srijika/developer-engine';
