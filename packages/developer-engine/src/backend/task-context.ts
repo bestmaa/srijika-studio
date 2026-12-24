@@ -115,11 +115,11 @@ export async function packTaskContext(
   const entries: TaskContextItem[] = [
     ...plan.warnings.map((message): TaskContextItem => ['warning', message]),
     ...plan.tests.map(({ file }): TaskContextItem => ['test', file]),
-    ...decisions.map(({ id, note, revision: at }): TaskContextItem => [
+    ...decisions.map(({ id, note, revision: at, stale }): TaskContextItem => [
       'decision',
       id,
       note,
-      at === graph.revision ? 0 : 1,
+      at === graph.revision && (stale === undefined || stale === false) ? 0 : 1,
     ]),
   ];
   for (const { node, relation, path, reason } of found) {
@@ -258,8 +258,11 @@ export async function readTaskProfile(
     ...options,
     filtered: !!options.filtered || withheld > 0,
     ...(options.decisions && {
-      decisions: options.decisions.filter(({ id, selector, note }) =>
-        [id, selector, note].every(policy.allowsText),
+      decisions: options.decisions.filter(
+        ({ id, selector, note, source, test, gitRevision }) =>
+          [id, selector, note, gitRevision ?? ''].every(policy.allowsText) &&
+          (!source || policy.allowsPath(source.file)) &&
+          (!test || policy.allowsPath(test)),
       ),
     }),
   };

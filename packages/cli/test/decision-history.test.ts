@@ -95,6 +95,8 @@ it('checks a branch switch without graph edits, missing refs and stale evidence 
   await writeFile(join(git, 'refs', 'heads', 'next'), 'b'.repeat(40) + '\n');
   const note = 'Use a stable key.';
   const id = await save(note, '--kind', 'dependency', '--test', test);
+  const brief = async () => (await cli('task', 'orders', '--memory', '--profile', 'auto'))['items'];
+  expect(await brief()).toContainEqual(['decision', id, note, 0]);
   const before = await history();
   expect(before.records).toMatchObject([
     {
@@ -119,6 +121,7 @@ it('checks a branch switch without graph edits, missing refs and stale evidence 
   expect(JSON.stringify(result)).not.toContain(project);
   await writeFile(head, 'ref: refs/heads/next\n');
   expect(await cli('memory', 'list')).toMatchObject([{ id, stale: true }]);
+  expect(await brief()).toContainEqual(['decision', id, note, 1]);
   const task = await cli('task', 'orders', '--memory');
   expect(task['items']).toContainEqual(
     expect.objectContaining({ id, stale: true, category: 'dependency', test }),
@@ -128,6 +131,7 @@ it('checks a branch switch without graph edits, missing refs and stale evidence 
   );
   await rm(head);
   expect(await cli('memory', 'list')).toMatchObject([{ stale: null }]);
+  expect(await brief()).toContainEqual(['decision', id, note, 1]);
   await writeFile(head, 'a'.repeat(40));
   await writeFile(join(project, test), '// revised\n');
   expect((await history()).records).toMatchObject([{ stale: true }]);

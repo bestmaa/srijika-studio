@@ -298,3 +298,5 @@ discover profile, then reconnect to the selected root. On a project call
 `srijika_task` with `{"selector":"orders/field/note","tokens":600}` and
 read `structuredContent.result`. For later pages pass `offset` and
 `revision` with the same selector and optional language `target`.
+
+For a decision in the auto profile, the last value is `0` only when its graph and recorded Git evidence are current. A `1` includes missing Git evidence for a previously recorded revision. Use `memory history` to distinguish stale and unverifiable decisions.
