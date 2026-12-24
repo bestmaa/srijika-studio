@@ -26,8 +26,24 @@ for (const path of ['/docs/backend/', '/reference/backend_paths/']) {
 for (const path of ['/', '/healthz', '/schemas/srijika-workspace-v1.schema.json', '/favicon.png']) {
   const cache = (await headers(path)).get('cache-control') ?? '';
   assert.doesNotMatch(cache, directive, path);
-  if (path === '/favicon.png') assert.match(cache, /\bimmutable\b/u);
+  if (path !== '/healthz') {
+    assert.match(cache, /\bno-cache\b/iu, path);
+    assert.doesNotMatch(cache, /\bimmutable\b/iu, path);
+  }
 }
+
+const docs = await fetch('http://127.0.0.1:' + port + '/docs/', {
+  redirect: 'error',
+  signal: AbortSignal.timeout(5000),
+});
+assert.equal(docs.status, 200);
+const stylesheet = /href="(\/_astro\/[\w.-]+\.[\w-]+\.css)"/u.exec(await docs.text())?.[1];
+assert(stylesheet, 'Expected a fingerprinted stylesheet on the documentation page');
+const css = await headers(stylesheet);
+assert.match(css.get('content-type') ?? '', /^text\/css\b/iu);
+const policy = css.get('cache-control') ?? '';
+assert.match(policy, /\bimmutable\b/iu);
+assert.doesNotMatch(policy, /\bno-cache\b/iu);
 
 await headers('/docs/missing-guide/', 404);
 console.log('Verified guide headers, static assets, health and missing pages.');
