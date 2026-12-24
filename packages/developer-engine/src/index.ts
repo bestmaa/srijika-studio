@@ -439,3 +439,5 @@ export { draftDelivery, type DeliveryRequest, type AcceptanceProof } from './del
 export { planDelivery, runDelivery } from './delivery-host.js';
 export * from './cargo-targets.js';
 export { readWebBindings, type WebBinding } from './web-bindings.js';
+export * from './wasm-compatibility.js';
+export { applyWasmClient, planWasmClient } from './wasm-client.js';

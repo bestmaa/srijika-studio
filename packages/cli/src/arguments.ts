@@ -114,6 +114,7 @@ export function parseSrijikaArguments(args: readonly string[], command?: string)
       command === 'claims' ||
       command === 'worktrees' ||
       command === 'artifacts' ||
+      command === 'wasm' ||
       (command === 'workspace' && positionals[0] === 'build'))
   )
     throw new Error('Duplicate option: --' + duplicate);
