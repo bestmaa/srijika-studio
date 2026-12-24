@@ -30,3 +30,12 @@ export {
   type ProjectHandoff,
   type ProjectHandoffRequest,
 } from '@srijika/developer-engine';
+export {
+  taskRequirements,
+  recommendTaskRoute,
+  taskRouteOperation,
+  type TaskRequirements,
+  type TaskRoute,
+  type TaskRoutingHost,
+  type TaskRecommendation,
+} from '@srijika/developer-engine';

@@ -432,3 +432,4 @@ export * from './project-handoffs.js';
 export * from './integration-checks.js';
 export * from './work-budget.js';
 export * from './budgeted-schedule.js';
+export * from './task-routing.js';
