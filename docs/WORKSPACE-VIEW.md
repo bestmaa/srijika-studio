@@ -51,6 +51,11 @@ node packages/cli/dist/cli.mjs workspace view "<example-directory>"
 
 ![The selected field reaches the store test via the client](images/workspace-tests.png)
 
+## Check work in this checkout
+
+Open [Activity](TASK_DASHBOARD_DATA.md) to check evidence, blockers and local
+storage. Run `srijika workspace view . --no-activity` for the graph alone.
+
 ## Refresh and source navigation
 
 Click **Refresh** after editing. Returning to a background tab marks the

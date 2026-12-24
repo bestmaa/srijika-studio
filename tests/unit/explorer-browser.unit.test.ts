@@ -1,10 +1,17 @@
-import { spawn } from 'node:child_process';
+import { spawn, execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import type { GoalDashboard } from '../../packages/developer-engine/src/goal-dashboard';
+import {
+  createGoals,
+  checkpointGoal,
+  goalSnapshot,
+} from '../../packages/developer-engine/src/project-goals';
 import { once } from 'node:events';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { createExplorerFixture } from '../fixtures/explorer';
 import type { ExplorerGraph } from '../../packages/cli/src/explorer/server';
 
@@ -150,4 +157,111 @@ it.runIf(process.env['SRIJIKA_EXPLORER_BENCHMARK'] === '1')(
     }
   },
   90000,
+);
+
+it.runIf(process.env['SRIJIKA_EXPLORER_BENCHMARK'] === '1')(
+  'reconciles the offline activity tab with both pages of the packaged CLI',
+  async () => {
+    const { chromium } = await import('@playwright/test');
+    const browser = await chromium.launch({ headless: true });
+    const home = await mkdtemp(join(tmpdir(), 'activity-sample-'));
+    const root = join(home, 'checkout');
+    await mkdir(root);
+    vi.stubEnv('XDG_STATE_HOME', home);
+    const binary = join(process.cwd(), 'packages/cli/dist/cli.mjs');
+    const child = spawn(process.execPath, [binary, 'workspace', 'view', root, '--json'], {
+      stdio: ['ignore', 'pipe', 'inherit'],
+    });
+    try {
+      const lines = createInterface({ input: child.stdout });
+      const [line] = (await once(lines, 'line', { signal: AbortSignal.timeout(15000) })) as [
+        string,
+      ];
+      const { url } = JSON.parse(line) as { url: string };
+      lines.close();
+      const { revision } = await goalSnapshot(root);
+      await createGoals(
+        root,
+        Array.from({ length: 11 }, (_, i) => ({
+          id: 'sample-' + i,
+          title: 'Private task label',
+          criteria: ['Private criteria'],
+          requires: i ? [] : ['device' as const],
+        })),
+      );
+      await checkpointGoal(root, 'sample-0', { action: 'start', revision });
+      const cli = async (...args: string[]) =>
+        JSON.parse(
+          (
+            await promisify(execFile)(process.execPath, [
+              binary,
+              'goals',
+              'dashboard',
+              '--project',
+              root,
+              '--storage',
+              '--json',
+              ...args,
+            ])
+          ).stdout,
+        ) as GoalDashboard;
+      const first = await cli();
+      const second = await cli(
+        '--offset',
+        String(first.nextOffset),
+        '--page-revision',
+        first.pageRevision,
+      );
+      const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      page.setDefaultTimeout(12000);
+      const problems: string[] = [];
+      page.on('pageerror', (e) => problems.push(e.message));
+      await page.route('**/*', (route) => {
+        if (route.request().url().startsWith(url)) return route.continue();
+        problems.push('External request');
+        return route.abort();
+      });
+      const next = () => page.waitForResponse((r) => r.url().startsWith(url + 'dashboard?'));
+      const response = next();
+      await page.goto(url + '?tab=activity');
+      expect(await (await response).json()).toEqual(first);
+      await page.locator('summary').first().press('Enter');
+      expect(await page.locator('details[open]').textContent()).toContain('DeviceBlocked');
+      expect(await page.locator('details[open]').textContent()).toContain('Usage unavailable');
+      expect(await page.locator('#dashboard').textContent()).not.toMatch(
+        /Private task|Private criteria|sample-0/,
+      );
+      expect(await page.locator('[data-total=goals]').textContent()).toBe('11');
+      expect(await page.locator('[data-total=verified]').textContent()).toBe('0');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
+      const result = next();
+      const advance = page.getByRole('button', { name: 'Next', exact: true });
+      await advance.press('Enter');
+      expect(await (await result).json()).toEqual(second);
+      await page.locator('summary').first().waitFor();
+      expect(await page.locator('.task-name strong').textContent()).toBe('Task 11');
+      await page.getByRole('button', { name: 'Previous', exact: true }).click();
+      await advance.waitFor();
+      await checkpointGoal(root, 'sample-1', { action: 'start', revision });
+      await advance.click();
+      await page.getByText('Activity unavailable').waitFor();
+      expect(await page.locator('summary').count()).toBe(0);
+      await page.locator('#reload').click();
+      await page.locator('summary').first().waitFor();
+      expect(await page.locator('summary').count()).toBe(10);
+      await page.locator('#architecture').click();
+      await page.getByText('Graph unavailable.', { exact: false }).waitFor();
+      await page.locator('#tasks').click();
+      await page.locator('summary').first().waitFor();
+      expect(problems).toEqual([]);
+    } finally {
+      child.kill();
+      vi.unstubAllEnvs();
+      await browser.close();
+      await rm(home, { force: true, recursive: true });
+    }
+  },
+  60000,
 );

@@ -462,3 +462,4 @@ export {
   type InspectionLocation,
   type InspectionNode,
 } from './extension-view.js';
+export * from './goal-dashboard.js';

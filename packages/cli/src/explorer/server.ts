@@ -10,7 +10,7 @@ export type { ExplorerGraph, ExplorerLink, ExplorerRow } from './server-model.js
 export interface ExplorerOptions {
   port?: number;
   editor?: InspectionHost;
-  dashboard?: (offset: number) => Promise<unknown>;
+  dashboard?: (offset: number, pageRevision?: string) => Promise<unknown>;
 }
 export interface ExplorerServer {
   url: string;
@@ -58,7 +58,7 @@ export async function startExplorer(
   root = resolve(root);
   const scope = '/' + randomBytes(24).toString('hex') + '/';
   const graph = explorerGraph(root, { editor: !!editor, dashboard: !!dashboard });
-  const panels = new Map<number, Promise<string>>();
+  const panels = new Map<string, Promise<string>>();
   let closed = false;
   let opening = false;
 
@@ -110,7 +110,11 @@ export async function startExplorer(
     const route = req.url.slice(scope.length);
     if (req.method === 'GET') {
       if (route === '' || route === '?tab=activity' || /^\?node=[^&#]{1,8192}$/.test(route))
-        return send(200, explorerPage, 'text/html');
+        return send(
+          200,
+          dashboard ? explorerPage.replace('id="tasks" hidden', 'id="tasks"') : explorerPage,
+          'text/html',
+        );
       if (route === 'app.js') return send(200, explorerScript, 'text/javascript');
       if (route === 'app.css') return send(200, explorerStyles, 'text/css');
     }
@@ -119,23 +123,26 @@ export async function startExplorer(
       if (req.method === 'GET') {
         const query = /^graph(?:\?base=([a-f0-9]{64})?)?$/.exec(route);
         if (query) return send(200, await graph(query[1] ?? ''));
-        const panel = /^dashboard(?:\?offset=(0|[1-9]\d{0,5}))?$/.exec(route);
+        const panel = /^dashboard(?:\?offset=(0|[1-9]\d{0,5})(?:&page=([a-f0-9]{64}))?)?$/.exec(
+          route,
+        );
         if (panel) {
           if (!dashboard) return reject(503, 'Dashboard unavailable.');
           const offset = Number(panel[1] ?? 0);
-          if (!panels.has(offset)) {
+          const key = offset + ':' + (panel[2] ?? '');
+          if (!panels.has(key)) {
             if (panels.size >= 8) return reject(429, 'Dashboard busy.');
-            const work = dashboard(offset)
+            const work = dashboard(offset, panel[2])
               .then((value) => {
                 const text = JSON.stringify(value);
                 if (!text || Buffer.byteLength(text) > 256 * 1024)
                   throw new Error('Dashboard too large.');
                 return text;
               })
-              .finally(() => panels.delete(offset));
-            panels.set(offset, work);
+              .finally(() => panels.delete(key));
+            panels.set(key, work);
           }
-          return send(200, await panels.get(offset)!);
+          return send(200, await panels.get(key)!);
         }
       }
       if (req.method === 'POST' && route === 'open') {

@@ -1,9 +1,11 @@
+import { renderActivity, activityStyles } from './activity.js';
 import { srijikaMarkUri } from '@srijika/developer-engine';
 import { mountExplorer } from './client.js';
 import { styles } from './styles.js';
 
-export const explorerStyles = styles;
-export const explorerScript = '(' + mountExplorer.toString() + ')();';
+export const explorerStyles = styles + activityStyles;
+export const explorerScript =
+  '(' + mountExplorer.toString() + ')(' + renderActivity.toString() + ');';
 export const explorerPage = `<!doctype html>
 <html lang="en">
 <head>
@@ -32,6 +34,7 @@ export const explorerPage = `<!doctype html>
 <div class="brand"><img width="32" height="32" alt="" src="${srijikaMarkUri}">Srijika Studio</div>
 <nav aria-label="Workspace">
 <button type="button" id="architecture" aria-current="page"><svg><use href="#map"/></svg>Architecture</button>
+<button type="button" id="tasks" hidden><svg><use href="#activity"/></svg>Activity</button>
 </nav>
 <div class="actions"><span class="read"><svg><use href="#lock"/></svg>Read only</span><button id="reload" title="Refresh workspace" aria-label="Refresh workspace"><svg><use href="#refresh"/></svg><span>Refresh</span></button></div>
 </header>
@@ -54,4 +57,5 @@ export const explorerPage = `<!doctype html>
 <div id="paths"></div></section>
 </main>
 </div>
+<main id="dashboard" hidden tabindex="-1"></main>
 </body></html>`;

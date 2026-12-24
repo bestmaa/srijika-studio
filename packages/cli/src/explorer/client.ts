@@ -1,6 +1,8 @@
+import type { renderActivity } from './activity.js';
+import type { GoalDashboard } from '@srijika/developer-engine';
 import type { ExplorerGraph, ExplorerRow, ExplorerLink } from './server-model.js';
 
-export function mountExplorer() {
+export function mountExplorer(render: typeof renderActivity) {
   const by = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const ui = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', label = '') => {
     const el = document.createElement(tag);
@@ -479,7 +481,7 @@ export function mountExplorer() {
       };
   }
   document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (by('explore').hidden || e.ctrlKey || e.altKey || e.metaKey) return;
     if (e.key === '/' && e.target !== search) {
       e.preventDefault();
       search.focus();
@@ -616,13 +618,95 @@ export function mountExplorer() {
       reload.disabled = false;
     }
   }
-  by('reload').onclick = () => void refresh();
+  const tab = by<HTMLButtonElement>('tasks'),
+    graph = by<HTMLButtonElement>('architecture'),
+    panel = by('dashboard'),
+    reload = by<HTMLButtonElement>('reload');
+  let showingActivity = false,
+    offsets = [0],
+    stamp = '';
+  async function activity(pages = [0]) {
+    if (reload.disabled || tab.hidden) return;
+    reload.disabled = graph.disabled = true;
+    panel.setAttribute('aria-busy', 'true');
+    panel.replaceChildren(ui('p', 'empty', 'Reading local activity…'));
+    note('');
+    try {
+      const offset = pages.at(-1) ?? 0;
+      const reply = await request<GoalDashboard>(
+        'dashboard?offset=' + offset + (offset ? '&page=' + stamp : ''),
+      );
+      if (reply.offset !== offset || (offset && stamp !== reply.pageRevision)) throw new Error();
+      offsets = pages;
+      stamp = reply.pageRevision;
+      render(
+        panel,
+        reply,
+        () => void activity(offsets.slice(0, -1)),
+        () => {
+          if (reply.nextOffset !== null) void activity([...offsets, reply.nextOffset]);
+        },
+      );
+      if (pages.length > 1 || document.activeElement === document.body)
+        panel.focus({ preventScroll: true });
+      panel.scrollTop = 0;
+    } catch {
+      offsets = [0];
+      stamp = '';
+      panel.replaceChildren(
+        ui('h1', '', 'Activity unavailable'),
+        ui(
+          'p',
+          'hint',
+          pages.length > 1
+            ? 'The report changed or expired. Refresh to start again.'
+            : 'Check local project access and refresh.',
+        ),
+      );
+    } finally {
+      panel.removeAttribute('aria-busy');
+      reload.disabled = graph.disabled = false;
+    }
+  }
+  function navigate(tasks: boolean) {
+    if (reload.disabled || (tasks && tab.hidden)) return;
+    const returning = showingActivity && !tasks;
+    showingActivity = tasks;
+    note('');
+    (tasks ? tab : graph).setAttribute('aria-current', 'page');
+    (tasks ? graph : tab).removeAttribute('aria-current');
+    document.title = (tasks ? 'Activity' : 'Architecture') + ' · Srijika Studio';
+    by('explore').hidden = tasks || returning;
+    panel.hidden = !tasks;
+    if (tasks) {
+      window.history.replaceState(null, '', location.pathname + '?tab=activity');
+      void activity();
+    } else {
+      if (location.search === '?tab=activity')
+        window.history.replaceState(null, '', location.pathname);
+      panel.replaceChildren();
+      tab.disabled = true;
+      void refresh().finally(() => {
+        by('explore').hidden = false;
+        tab.disabled = false;
+        wire();
+      });
+    }
+  }
+  tab.onclick = () => navigate(true);
+  graph.onclick = () => navigate(false);
+  reload.onclick = () => navigate(showingActivity);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden || !revision) return;
+    if (document.hidden) return;
+    if (showingActivity) {
+      note('Activity may be out of date. Refresh to check the latest evidence.');
+      return;
+    }
+    if (!revision) return;
     stale = true;
     note('View may be out of date. Refresh before using source locations.');
     details();
   });
   window.addEventListener('resize', wire);
-  void refresh();
+  navigate(!tab.hidden && location.search === '?tab=activity');
 }

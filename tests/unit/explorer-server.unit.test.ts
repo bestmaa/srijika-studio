@@ -129,6 +129,7 @@ it('scopes assets and API calls to one random loopback address', async () => {
   ])
     expect((await api(path)).status).toBe(400);
   expect((await api('dashboard')).status).toBe(503);
+  expect(await (await fetch(address('?tab=activity'))).text()).toContain('id="tasks" hidden');
   expect(await (await open({ id: first, revision: '0'.repeat(64) })).json()).toEqual({
     status: 'unavailable',
   });
@@ -240,6 +241,11 @@ it('shares in-flight dashboard requests independently of workspace discovery and
   const pages = await Promise.all([api('dashboard?offset=0'), api('dashboard')]);
   for (const page of pages) expect(await page.json()).toEqual({ offset: 0 });
   expect(dashboard).toHaveBeenCalledTimes(1);
+  const revision = 'c'.repeat(64);
+  expect((await api('dashboard?offset=3&page=' + revision)).status).toBe(200);
+  expect(dashboard).toHaveBeenLastCalledWith(3, revision);
+  expect((await api('dashboard?offset=3&page=invalid')).status).toBe(400);
+  expect(await (await fetch(address('?tab=activity'))).text()).not.toContain('id="tasks" hidden');
   for (const offset of [1, 2]) {
     const failed = await api('dashboard?offset=' + offset);
     expect(failed.status).toBe(503);
