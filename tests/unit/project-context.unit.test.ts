@@ -209,6 +209,16 @@ it.each(['.mcp.json', '.vscode/mcp.json'])(
     );
     expect(serializedBytes(focused)).toBeLessThan(serializedBytes(combined));
 
+    const policyFile = join(root, 'srijika.disclosure.json');
+    await writeFile(policyFile, JSON.stringify({ version: 1, excludePaths: [file] }));
+    const restricted = await result(combinedName, {});
+    expect(restricted).toMatchObject({
+      passed: false,
+      srijikaUi: { diagnostics: [{ fileName: '[withheld]' }] },
+    });
+    expect(JSON.stringify(restricted)).not.toContain('Home.ui.tsx');
+    await writeFile(policyFile, '{"version":1}');
+
     // Restore the visual expression and introduce a genuine private UI boundary violation.
     await writeFile(target, source);
     const connector = join(root, 'src/features/home/Home.connector.tsx');

@@ -149,3 +149,14 @@ export function discloseDiagnostic<T extends { file: string; message: string }>(
   if (policy.allowsPath(row.file) && policy.allowsText(row.message)) return row;
   return { ...row, file: '[withheld]', message: 'Details withheld. Inspect the finding locally.' };
 }
+
+// Use only at the transport boundary. Preserve check status and result counts.
+export function diagnosticExport(report: unknown, policy: DisclosurePolicy): unknown {
+  return JSON.parse(
+    JSON.stringify(report, (_key, value: unknown) =>
+      typeof value === 'string' && !policy.allowsText(value.replaceAll('\\', '/'))
+        ? '[withheld]'
+        : value,
+    ),
+  ) as unknown;
+}

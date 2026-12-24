@@ -1,3 +1,4 @@
+import { diagnosticExport, disclosurePolicy } from '@srijika/developer-engine';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { randomUUID } from 'node:crypto';
 import {
@@ -837,7 +838,10 @@ function registerCodeTools(server: McpServer, projectRoot: string) {
         const result = await codeProject.check();
         const code = result.checks.code.passed ? 'passed' : 'failed';
         const visual = result.checks.visual.passed ? 'passed' : 'failed';
-        return successResult(result, `Code checks: ${code}. Visual checks: ${visual}.`);
+        return successResult(
+          diagnosticExport(result, await disclosurePolicy(projectRoot)),
+          `Code checks: ${code}. Visual checks: ${visual}.`,
+        );
       } catch (error) {
         return errorResult(error);
       }

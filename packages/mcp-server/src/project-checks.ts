@@ -223,7 +223,7 @@ export async function scopedChecks(scope: Scope, request: z.infer<typeof checkIn
     for (const item of report.items) results.push(item);
   }
   const selection = backend ? { target: backend.target, mode: backend.mode } : {};
-  const policy = await disclosurePolicy(fs.root);
+  const policy = await disclosurePolicy(backend?.apiRoot ?? fs.root);
   const matches = results
     .filter((row) => !file || row.file === file)
     .map((row) => discloseDiagnostic(row, policy))

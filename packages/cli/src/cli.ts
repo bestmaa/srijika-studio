@@ -8,6 +8,7 @@ import { stdin, stdout } from 'node:process';
 import { pathToFileURL } from 'node:url';
 
 import {
+  diagnosticExport,
   discloseGraph,
   discloseDiagnostic,
   disclosurePolicy,
@@ -1708,8 +1709,14 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
           throw new Error('Choose typescript, rust, go or python for --architecture-only.');
         const partial = scoped ? await inspectGoPackages(root) : undefined;
         const cached = incremental ? await inspectGoIncremental(root) : undefined;
-        const report = partial ?? cached ?? (await inspectBackendArchitecture(root, target));
-        if (booleanOption(parsed, 'json')) console.log(JSON.stringify(report, null, 2));
+        const rawReport = partial ?? cached ?? (await inspectBackendArchitecture(root, target));
+        const policy = await disclosurePolicy(root);
+        const report = {
+          ...rawReport,
+          diagnostics: rawReport.diagnostics.map((d) => discloseDiagnostic(d, policy)),
+        };
+        if (booleanOption(parsed, 'json'))
+          console.log(JSON.stringify(diagnosticExport(report, policy), null, 2));
         else {
           if (cached) {
             const { checkedPackages, reusedPackages, persistence } = cached.incremental;
@@ -1723,7 +1730,12 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
             );
           }
           if (partial)
-            console.log('Partial Go check · Packages: ' + partial.checkPackages.join(', '));
+            console.log(
+              'Partial Go check · Packages: ' +
+                partial.checkPackages
+                  .map((name) => (policy.allowsText(name) ? name : '[withheld]'))
+                  .join(', '),
+            );
           console.log(
             `Architecture only · Files checked: ${report.files.length} · Dependencies: ${report.dependencies.length}`,
           );

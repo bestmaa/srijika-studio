@@ -174,3 +174,18 @@ it('measures a repeatable public set including safe text and opt-out', async () 
   await save(policyFile, JSON.stringify({ version: 1, excerpts: false }));
   expect((await disclosurePolicy(root)).allowsExcerpt('src/rows.ts', safe[0]!)).toBe(false);
 });
+
+it('keeps restricted file names out of architecture reports', async () => {
+  const { root, cli, save, custom, hidden } = await fixture();
+  await save(policyFile, custom);
+  const report = await cli(
+    'backend',
+    'check',
+    join(root, 'apps/api'),
+    '--architecture-only',
+    '--target',
+    'typescript',
+  );
+  expect(JSON.stringify(report)).not.toContain(hidden.split('/').pop()!);
+  expect(JSON.stringify(report)).toContain('[withheld]');
+});
