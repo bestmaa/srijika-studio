@@ -48,6 +48,12 @@ function references(source: ts.SourceFile) {
     if (ts.isWithStatement(node) || (ts.isIdentifier(node) && node.text === 'eval')) unsafe = true;
     if (ts.isIdentifier(node)) {
       const parent = node.parent;
+      // A global object can escape, or the test may install its own Fetch implementation.
+      if (
+        ['globalThis', 'global', 'window', 'self'].includes(node.text) &&
+        (!ts.isPropertyAccessExpression(parent) || parent.name.text === 'fetch')
+      )
+        unsafe = true;
       if (
         (ts.isPropertyAccessExpression(parent) || ts.isPropertyAssignment(parent)) &&
         parent.name === node
@@ -94,6 +100,20 @@ function constant(id: ts.Identifier, refs: References) {
     return decl.initializer;
 }
 
+function ignoresServerResult(call: ts.CallExpression, refs: References) {
+  const fn = call.parent;
+  if (ts.isExpressionStatement(fn)) return true;
+  if (!ts.isArrowFunction(fn) || fn.body !== call) return false;
+  const enclosing = fn.parent;
+  if (!ts.isNewExpression(enclosing) || enclosing.arguments?.[0] !== fn) return false;
+  const ctor = enclosing.expression;
+  if (!ts.isIdentifier(ctor) || ctor.text !== 'Promise') return false;
+  const uses = refs(ctor);
+  return (
+    uses.length > 0 && uses.every((n) => ts.isNewExpression(n.parent) && n.parent.expression === n)
+  );
+}
+
 function serverPort(expr: ts.PropertyAccessExpression, refs: References) {
   if (expr.name.text !== 'port' || expr.questionDotToken) return false;
   const receiver = ts.isNonNullExpression(expr.expression)
@@ -135,9 +155,7 @@ function serverPort(expr: ts.PropertyAccessExpression, refs: References) {
           ['listen', 'close', 'address'].includes(access.name.text) &&
           ts.isCallExpression(access.parent) &&
           access.parent.expression === access &&
-          (access.name.text === 'address' ||
-            ts.isExpressionStatement(access.parent.parent) ||
-            ts.isArrowFunction(access.parent.parent)))
+          (access.name.text === 'address' || ignoresServerResult(access.parent, refs)))
       );
     })
   )

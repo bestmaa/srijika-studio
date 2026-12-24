@@ -84,6 +84,12 @@ it('requires full verification for any unproven value, escape or exceeded bound'
     "fetch('http://localhost:4000@other.example/items');",
     "fetch('http://localhost:3000/../items');",
     "fetch('http://localhost:3000/items' + suffix);",
+    "globalThis.fetch = proxy; fetch('http://localhost:3000/items');",
+    "globalThis['fetch'] = proxy; fetch('http://localhost:3000/items');",
+    server +
+      "const start = () => server.listen(0); start().address = custom; fetch('http://localhost:' + server.address().port + '/items');",
+    server +
+      "const stop = () => server.close(); stop().address = custom; fetch('http://localhost:' + server.address().port + '/items');",
     "const fetch = wrap; fetch('http://localhost:3000/items');",
     "client.fetch('http://localhost:3000/items');",
     "const port = 3000; fetch('http://localhost:' + port + '/' + port);",
