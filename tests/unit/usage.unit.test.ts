@@ -1,4 +1,6 @@
+import { Socket } from 'node:net';
 import {
+  chmod,
   mkdtemp,
   mkdir,
   readFile,
@@ -198,4 +200,109 @@ it('does not follow symbolic or hard links into other files', async () => {
   await link(outside, file);
   await expect(invoke(...args)).rejects.toThrow();
   expect(await readFile(outside, 'utf8')).toBe('unchanged');
+});
+
+it('requires local opt-in, supports per-call overrides and keeps history independent', async () => {
+  const status = async () =>
+    JSON.parse(await invoke('usage', 'status', '--json')) as { enabled: boolean };
+  expect((await status()).enabled).toBe(false);
+  expect(await readdir(base)).toEqual(['private-project']);
+  await invoke('usage', 'enable');
+  expect(await status()).toMatchObject({ enabled: true, localOnly: true });
+  const page = await invoke('context', 'private.ui.tsx', '--json');
+  expect(await invoke('context', 'private.ui.tsx', '--json', '--no-record')).toBe(page);
+  await invoke('context', '--graph', '--record');
+  expect((await report()).totals.count).toBe(2);
+  await expect(invoke('context', 'private.ui.tsx', '--record', '--no-record')).rejects.toThrow(
+    /either/,
+  );
+  expect((await report()).totals.count).toBe(2);
+  await invoke('usage', 'clear');
+  expect((await status()).enabled).toBe(true);
+  await invoke('context', '--graph');
+  await invoke('usage', 'disable');
+  await invoke('context', '--graph');
+  expect((await report()).totals.count).toBe(1);
+  expect((await status()).enabled).toBe(false);
+  await invoke('context', '--graph', '--record');
+  expect((await report()).totals.count).toBe(2);
+});
+
+it('scopes simultaneous preferences to one checkout and refuses storage inside it', async () => {
+  const { usagePreference } = await import('../../packages/developer-engine/src/local/usage-store');
+  const nested = join(root, 'nested');
+  await mkdir(nested);
+  await Promise.all(Array.from({ length: 4 }, () => usagePreference(root, true)));
+  expect(await usagePreference(root)).toBe(true);
+  expect(await usagePreference(nested)).toBe(false);
+  const names = await readdir(state);
+  expect(names).toHaveLength(1);
+  const saved = await readFile(join(state, names[0]!), 'utf8');
+  expect(saved).toMatch(/^\{"version":1,"identity":"[a-f0-9]{64}"\}\n$/);
+  expect(saved).not.toContain(root);
+  await rm(root, { recursive: true });
+  await mkdir(root);
+  expect(await usagePreference(root)).toBe(false);
+  vi.stubEnv('XDG_STATE_HOME', root);
+  await expect(usagePreference(root, true)).rejects.toThrow(/outside/);
+  expect(await readdir(root)).toEqual([]);
+});
+
+it('does not collect implicitly when local state cannot be opened', async () => {
+  const blocked = join(base, 'not-a-directory');
+  await writeFile(blocked, 'unavailable');
+  vi.stubEnv('XDG_STATE_HOME', blocked);
+  await invoke('context', '--graph');
+  await expect(invoke('usage', 'enable')).rejects.toThrow();
+  expect(await readFile(blocked, 'utf8')).toBe('unavailable');
+});
+it('records a local context without opening a network connection', async () => {
+  const sockets = vi.spyOn(Socket.prototype, 'connect');
+  const requests = vi.spyOn(globalThis, 'fetch');
+  try {
+    await invoke('usage', 'enable');
+    await invoke('context', 'private.ui.tsx', '--compact-v2');
+    expect((await report()).totals.count).toBe(1);
+    await invoke('usage', 'disable');
+    expect(requests).not.toHaveBeenCalled();
+    expect(sockets).not.toHaveBeenCalled();
+  } finally {
+    requests.mockRestore();
+    sockets.mockRestore();
+  }
+});
+
+it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
+  'keeps context available when the state directory becomes read-only',
+  async () => {
+    await invoke('usage', 'enable');
+    await chmod(state, 0o500);
+    const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      await invoke('context', '--graph');
+      expect(warning).toHaveBeenCalledWith(expect.stringContaining('recording unavailable'));
+      expect((await report()).totals.count).toBe(0);
+      await expect(invoke('context', '--graph', '--record')).rejects.toThrow();
+    } finally {
+      await chmod(state, 0o700);
+      warning.mockRestore();
+    }
+  },
+);
+it.each(['.git', 'srijika.workspace.json'])(
+  'keeps a nested app preference outside %s',
+  async (marker) => {
+    await writeFile(join(base, marker), '{}');
+    await expect(invoke('usage', 'enable')).rejects.toThrow(/outside/);
+    expect(await readdir(base)).not.toContain('.srijika-usage-v1');
+  },
+);
+
+it('rechecks local permission when a delayed automatic event arrives after disable', async () => {
+  const { captureContextUsage } = await import('../../packages/cli/src/usage');
+  await invoke('usage', 'enable');
+  await invoke('usage', 'disable');
+  await captureContextUsage(root, 'pending', 30, undefined, 'context', 'auto');
+  expect((await report()).totals.count).toBe(0);
+  expect(await readdir(state)).toEqual([]);
 });
