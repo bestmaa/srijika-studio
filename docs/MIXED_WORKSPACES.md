@@ -50,6 +50,51 @@ with `{}`, then `srijika_context` with
 the entire nested service. Use service-relative file paths inside it.
 Selecting its internal API path as an independent app is rejected.
 
+## Inspect and check the registry
+
+For an existing Rust application and a separate React site, keep this file
+at `apps/srijika.workspace.json`. Each path is relative to that file.
+
+```json
+{
+  "version": 3,
+  "apps": [
+    { "root": "api", "kind": "api", "id": "api" },
+    { "root": "web", "kind": "react", "id": "web" }
+  ]
+}
+```
+
+Keep `srijika.rust.json` in the standalone Rust root for architecture-only
+analysis and `srijika.config.json` in the React root. From the parent of
+`apps`, run these commands.
+
+```sh
+srijika workspace inspect apps --json
+srijika workspace check apps --json
+srijika workspace check apps --project-id web
+```
+
+Inspection verifies the registry and lists IDs, roots, kinds, declared
+mounts and service members. Use `--project-id` on either command to select a
+registered ID. All paths and markers are validated before selection. A
+bad ID or invalid registry exits with status 1. JSON reports put registry
+errors in `diagnostics` and per-app findings in `apps[].diagnostics`.
+
+The ordinary check runs no project scripts or native compilers. Its
+`apps[].checks` records the precise scope for each root.
+
+| Kind      | Checks                                                                             |
+| --------- | ---------------------------------------------------------------------------------- |
+| `api`     | Architecture for the selected language and declarations for managed or hybrid APIs |
+| `react`   | Ownership, adoption coverage and visual compatibility                              |
+| `browser` | Browser architecture and the configured JavaScript checks                          |
+| `service` | Service boundaries and the service API check                                       |
+| `package` | Registered boundary and package marker only                                        |
+
+The check returns a nonzero exit status if any selected root fails.
+Use the [build plan](WORKSPACE-BUILD.md) for reviewed build scripts.
+
 ## Ownership and limits
 
 - Each stable ID starts with a lowercase letter and uses lowercase letters,
