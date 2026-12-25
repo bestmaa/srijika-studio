@@ -336,3 +336,29 @@ it('keeps only disk acknowledgements across an engine restart', async () => {
     base: ack,
   });
 });
+it('reuses receipts across source edits but resets them after a child rule changes', async () => {
+  const file = join(root, 'src/srijika.disclosure.json');
+  const policy = (term: string) =>
+    writeFile(file, JSON.stringify({ version: 1, excludeText: [term] }));
+  await policy('internal-only');
+  const initial = await graph();
+  const options = { compactV2: true };
+  const page = await readContextPage(root, initial, selector, options);
+  await readContextPage(root, initial, selector, options, disk);
+  const first = await readContextPage(root, initial, selector, { ...options, delta: 'new' });
+  const receipt = first.delta?.receipt;
+  if (!receipt) throw new Error('Missing receipt');
+  await rm(join(root, 'src/consumer5.ts'));
+  const now = await graph();
+  const patch = await readContextPage(root, now, selector, options, {
+    ...disk,
+    ack: contextAcknowledgement(page),
+  });
+  expect(patch).toMatchObject({ session: 'changed' });
+  const changed = await readContextPage(root, now, selector, { ...options, delta: receipt });
+  expect(changed.delta?.status).toBe('changed');
+  await policy('exclude-after-change');
+  const reset = await readContextPage(root, now, selector, { ...options, delta: receipt });
+  expect(reset.delta?.status).toBe('fresh');
+  expect(reset.revision).not.toBe(changed.revision);
+});
