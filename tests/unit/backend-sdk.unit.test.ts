@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { it, expect, onTestFinished, vi } from 'vitest';
 import { generateSdk, initializeBackend } from '../../packages/developer-engine/src';
@@ -14,10 +15,16 @@ async function setup() {
   await initializeBackend(root, 'sqlite');
   await writeBuildFile(
     root,
+    'src/features/orders/operations/cancel/cancel.action.ts',
+    'export const actionName = "cancel";\n',
+  );
+  await writeBuildFile(
+    root,
     'src/features/orders/orders.resource.ts',
     `export default {id:'orders',
- fields:{id:{type:'uuid',primary:true},memo:{type:'text',writable:true,filter:true},staff_code:{type:'text',private:true}},
- operations:{list:{policy:'reader'},read:{policy:'reader'},create:{policy:'editor'},update:{policy:'editor'},delete:{policy:'editor'}}};`,
+ fields:{id:{type:'uuid',primary:true},memo:{type:'text',writable:true,filter:true},
+    code:{type:'text',required:true},count:{type:'integer'},seen:{type:'timestamp'},staff_code:{type:'text',private:true}},
+ operations:{list:{policy:'reader'},read:{policy:'reader'},create:{policy:'editor'},update:{policy:'editor'},delete:{policy:'editor'},cancel:{policy:'editor'}}};`,
   );
   return root;
 }
@@ -75,11 +82,14 @@ it.runIf(!!process.env['SRIJIKA_TEST_PYTHON'])(
     const out = await generateSdk(root, { language: 'python' });
     const script = `from srijika_client import Client, ApiError
 import json
+import sys
+from types import MappingProxyType
 calls = []
 def transport(method,url,headers,body):
     calls.append((method,url,body))
     if method=="DELETE": return 204,b""
     if method=="PATCH": return 409,b'{"error":"conflict"}'
+    if method=="POST" and url.endswith("/cancel"): return 200,b'{"data":{}}'
     if method=="POST": return 201,b'{"data":{"memo":"posted"}}'
     if "?" in url: return 200,b'{"data":[],"page":{"limit":1,"offset":0,"hasMore":false}}'
     return 200,b'{"data":{"memo":"ok"}}'
@@ -92,16 +102,32 @@ except ValueError:
     assert not calls
 assert api.orders_read(record)["data"]["memo"]=="ok"
 assert calls[-1][1]=="https://shop.invalid/stock/api/orders/"+record
-bad=Client("https://shop.invalid",transport=lambda *args:(200,b'{"data":{"staff_code":"hidden"}}'))
-try:
-    bad.orders_read(record)
-    raise AssertionError()
-except ValueError:
-    pass
+for suffix in ("?", "#", "?option=value", "#section"):
+    try:
+        Client("https://shop.invalid/stock"+suffix, transport=transport)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted base URL ending in " + suffix)
+with open(sys.argv[1], encoding="utf-8") as fixture:
+    for case in json.load(fixture):
+        body=case["body"].encode()
+        checked=Client("https://shop.invalid",transport=lambda *args:(200,body))
+        try:
+            if case["operation"]=="list":
+                checked.orders_list()
+            else:
+                checked.orders_read(record)
+        except ValueError:
+            assert not case.get("valid"), case["name"]
+        else:
+            assert case.get("valid"), case["name"]
 assert api.orders_list({"filter.memo":"demo note","limit":1})["data"]==[]
 assert "filter.memo=demo+note" in calls[-1][1]
 assert api.orders_create({"memo":"posted"})["data"]["memo"]=="posted"
 assert json.loads(calls[-1][-1])=={"memo":"posted"}
+assert api.orders_cancel(record, MappingProxyType({"memo":"cancelled"}))["data"]=={}
+assert json.loads(calls[-1][-1])=={"memo":"cancelled"}
 assert api.orders_delete(record) is None
 try:
     api.orders_update(record,{"memo":"taken"})
@@ -109,7 +135,10 @@ try:
 except ApiError as err:
     assert err.status==409
 `;
-    await promisify(execFile)(process.env['SRIJIKA_TEST_PYTHON']!, ['-B', '-c', script], {
+    const fixture = fileURLToPath(
+      new URL('../fixtures/backend/sdk-consumer/responses.json', import.meta.url),
+    );
+    await promisify(execFile)(process.env['SRIJIKA_TEST_PYTHON']!, ['-B', '-c', script, fixture], {
       cwd: join(root, out.directory),
     });
   },

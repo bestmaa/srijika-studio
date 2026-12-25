@@ -7,6 +7,10 @@ Python module. The client does not require a running CLI. To consume the
 same API from TypeScript or React, see [public export](BACKEND_PUBLIC_API.md).
 For adding project tooling, see the separate [extension SDK](EXTENSION-SDK.md).
 
+The native clients validate successful responses against the public contract.
+Read policies can omit row fields. Present fields must match their declared types,
+including the expected UUID, timestamp and integer formats.
+
 ## Choose the input
 
 From a project with a single managed or hybrid service in `shop`, run any
@@ -57,6 +61,7 @@ except ApiError as error:
 ```
 
 Use HTTPS for deployed services. A base URL may include a path prefix.
+Leave query strings and fragments out of the base URL, including empty ones.
 For another HTTP library, pass a synchronous `transport` callback taking
 the method, complete URL, headers and optional JSON bytes. Return the
 integer status and raw response bytes. The default transport has a 30-second

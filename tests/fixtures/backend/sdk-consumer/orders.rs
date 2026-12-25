@@ -77,3 +77,31 @@ fn orders() -> Result<(), Error> {
     assert!(client.orders_read("..").is_err());
     Ok(())
 }
+
+#[test]
+fn successful_response_validation() {
+    #[derive(serde::Deserialize)]
+    struct Case {
+        name: String,
+        operation: String,
+        body: String,
+        #[serde(default)]
+        valid: bool,
+    }
+
+    let cases: Vec<Case> = serde_json::from_str(include_str!("../responses.json")).unwrap();
+    for test in cases {
+        let client = Client::new(|_: Request| {
+            Ok(Response {
+                status: 200,
+                body: test.body.as_bytes().to_vec(),
+            })
+        });
+        let result = if test.operation == "list" {
+            client.orders_list(&OrdersListQuery::default()).map(|_| ())
+        } else {
+            client.orders_read(ID).map(|_| ())
+        };
+        assert_eq!(result.is_ok(), test.valid, "{}: {result:?}", test.name);
+    }
+}

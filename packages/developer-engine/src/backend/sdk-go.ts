@@ -54,12 +54,27 @@ export function goSdk(contract: PublicContract): Record<string, string> {
   for (const { tag, resource } of sdkResources(contract)) {
     const names = distinctSymbols();
     const row = types(tag + 'Row');
+    const schema = 'wire' + row;
     out += 'type ' + row + ' struct {\n';
     for (const [key, f] of Object.entries(resource.fields)) {
       names(pascal(key));
       out += field(key, '*' + goType(f.type), false);
     }
     out += '}\n\n';
+    if (Object.keys(resource.operations).some((name) => name !== 'delete')) {
+      out += 'var ' + schema + ' = map[string]responseField{\n';
+      for (const [key, f] of Object.entries(resource.fields)) {
+        out +=
+          '\t' +
+          JSON.stringify(key) +
+          ': {nullable: ' +
+          f.nullable +
+          ', kind: ' +
+          JSON.stringify(f.type) +
+          '},\n';
+      }
+      out += '}\n\n';
+    }
     for (const [name, op] of Object.entries(resource.operations)) {
       const method = methods(tag + pascal(name));
       const id = op.path.includes('/:id');
@@ -116,9 +131,11 @@ export function goSdk(contract: PublicContract): Record<string, string> {
           row +
           '](c, ctx, ' +
           path +
-          '+query)\n';
+          '+query, ' +
+          schema +
+          ')\n';
       else if (name === 'delete') out += '\treturn c.send(' + request + ', nil)\n';
-      else out += '\treturn oneRow[' + row + '](c, ' + request + ')\n';
+      else out += '\treturn oneRow[' + row + '](c, ' + request + ', ' + schema + ')\n';
       out += '}\n\n';
     }
   }
@@ -141,6 +158,7 @@ import (
   "net/url"
   "regexp"
   "strings"
+  "time"
 )
 
 type Transport interface { Do(*http.Request) (*http.Response, error) }
@@ -182,7 +200,7 @@ func pagination(v url.Values, limit, offset *int64) (string, error) {
   return "?" + v.Encode(), nil
 }
 
-func (c *Client) send(ctx context.Context, method, path, id string, input any, status int, out any) error {
+func (c *Client) send(ctx context.Context, method, path, id string, input any, status int, out *json.RawMessage) error {
   if strings.Contains(path, "/:id") {
     if !uuid.MatchString(id) { return errors.New("expected a UUID") }
     path = strings.Replace(path, "/:id", "/"+url.PathEscape(id), 1)
@@ -214,33 +232,87 @@ func (c *Client) send(ctx context.Context, method, path, id string, input any, s
     if len(raw)!=0 { return malformed }
     return nil
   }
-  decoder := json.NewDecoder(bytes.NewReader(raw))
-  decoder.DisallowUnknownFields()
-  if decoder.Decode(out) != nil || decoder.Decode(new(any)) != io.EOF { return malformed }
+  if json.Unmarshal(raw, out) != nil { return malformed }
   return nil
 }
 
-func oneRow[T any](c *Client, ctx context.Context, method, path, id string, input any, status int) (T,error) {
-  var result struct { Data *T }
-  var zero T
-  if err := c.send(ctx,method,path,id,input,status,&result); err != nil { return zero,err }
-  if result.Data == nil { return zero,malformed }
-  return *result.Data,nil
+type responseField struct { nullable bool; kind string }
+
+func responseObject(raw json.RawMessage) (map[string]json.RawMessage, error) {
+  decoder := json.NewDecoder(bytes.NewReader(raw))
+  if token, err := decoder.Token(); err != nil || token != json.Delim('{') { return nil, malformed }
+  fields := make(map[string]json.RawMessage)
+  for decoder.More() {
+    token, err := decoder.Token()
+    key, ok := token.(string)
+    if err != nil || !ok || fields[key] != nil { return nil, malformed }
+    var value json.RawMessage
+    if decoder.Decode(&value) != nil { return nil, malformed }
+    fields[key] = value
+  }
+  return fields, nil
 }
 
-func listRows[T any](c *Client, ctx context.Context, path string) (Page[T],error) {
-  var result struct {
-    Data []T
-    Page struct { Limit, Offset *int64; HasMore *bool }
+func readRow[T any](raw json.RawMessage, schema map[string]responseField) (T, error) {
+  var zero T
+  fields, err := responseObject(raw)
+  if err != nil { return zero, err }
+  for key, value := range fields {
+    field, ok := schema[key]
+    if !ok { return zero, malformed }
+    if bytes.Equal(value, []byte("null")) {
+      if !field.nullable { return zero, malformed }
+      continue
+    }
+    if field.kind == "uuid" || field.kind == "timestamp" {
+      var text string
+      if json.Unmarshal(value, &text) != nil { return zero, malformed }
+      if field.kind == "uuid" && !uuid.MatchString(text) { return zero, malformed }
+      if field.kind == "timestamp" {
+        const layout = "2006-01-02T15:04:05.000Z"
+        parsed, err := time.Parse(layout, text)
+        if err != nil || parsed.Format(layout) != text { return zero, malformed }
+      }
+    }
   }
-  if err := c.send(ctx,"GET",path,"",nil,200,&result); err != nil { return Page[T]{},err }
-  p := result.Page
-  if result.Data == nil || p.Limit == nil || p.Offset == nil || p.HasMore == nil ||
+  var row T
+  if json.Unmarshal(raw, &row) != nil { return zero, malformed }
+  return row, nil
+}
+
+func oneRow[T any](c *Client, ctx context.Context, method, path, id string, input any, status int, schema map[string]responseField) (T, error) {
+  var raw json.RawMessage
+  var zero T
+  if err := c.send(ctx, method, path, id, input, status, &raw); err != nil { return zero, err }
+  fields, err := responseObject(raw)
+  if err != nil || len(fields) != 1 || fields["data"] == nil { return zero, malformed }
+  return readRow[T](fields["data"], schema)
+}
+
+func listRows[T any](c *Client, ctx context.Context, path string, schema map[string]responseField) (Page[T], error) {
+  var raw json.RawMessage
+  if err := c.send(ctx, "GET", path, "", nil, 200, &raw); err != nil { return Page[T]{}, err }
+  fields, err := responseObject(raw)
+  if err != nil || len(fields) != 2 { return Page[T]{}, malformed }
+  page, err := responseObject(fields["page"])
+  if err != nil || len(page) != 3 || page["limit"] == nil || page["offset"] == nil || page["hasMore"] == nil {
+    return Page[T]{}, malformed
+  }
+  var p struct { Limit, Offset *int64; HasMore *bool }
+  var records []json.RawMessage
+  if json.Unmarshal(fields["page"], &p) != nil || json.Unmarshal(fields["data"], &records) != nil ||
+     records == nil || p.Limit == nil || p.Offset == nil || p.HasMore == nil ||
      *p.Limit < 1 || *p.Limit > 100 || *p.Offset < 0 || *p.Offset >= 1<<53 ||
-     int64(len(result.Data)) > *p.Limit || *p.HasMore && int64(len(result.Data)) != *p.Limit {
-    return Page[T]{},malformed
+     int64(len(records)) > *p.Limit || *p.HasMore && int64(len(records)) != *p.Limit {
+    return Page[T]{}, malformed
   }
-  return Page[T]{result.Data, PageInfo{*p.Limit, *p.Offset, *p.HasMore}},nil
+  data := make([]T, len(records))
+  for i, record := range records {
+    row, err := readRow[T](record, schema)
+    if err != nil { return Page[T]{}, err }
+    data[i] = row
+  }
+  return Page[T]{data, PageInfo{*p.Limit, *p.Offset, *p.HasMore}}, nil
 }
 
 `;

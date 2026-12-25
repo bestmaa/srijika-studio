@@ -2,12 +2,15 @@ package client_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
-	sdk "example.org/srijika/client"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"testing"
+
+	sdk "example.org/srijika/client"
 )
 
 const record = "11111111-2222-3333-4444-555555555555"
@@ -90,5 +93,39 @@ func TestOrders(t *testing.T) {
 	}
 	if _, err = client.OrdersRead(ctx, "../"); err == nil {
 		t.Error("invalid identifier")
+	}
+}
+
+func TestSuccessfulResponseValidation(t *testing.T) {
+	fixture, err := os.ReadFile("responses.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases []struct {
+		Name, Operation, Body string
+		Valid                 bool
+	}
+	if err := json.Unmarshal(fixture, &cases); err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range cases {
+		t.Run(test.Name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				io.WriteString(w, test.Body)
+			}))
+			defer server.Close()
+			client, err := sdk.New(server.URL, server.Client())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if test.Operation == "list" {
+				_, err = client.OrdersList(context.Background(), sdk.OrdersListQuery{})
+			} else {
+				_, err = client.OrdersRead(context.Background(), record)
+			}
+			if (err == nil) != test.Valid {
+				t.Fatalf("valid = %v, received %v", test.Valid, err)
+			}
+		})
 	}
 }

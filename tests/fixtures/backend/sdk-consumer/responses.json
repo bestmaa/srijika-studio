@@ -1,0 +1,63 @@
+[
+  { "name": "redacted fields", "operation": "read", "valid": true, "body": "{\"data\":{}}" },
+  {
+    "name": "canonical scalar values",
+    "operation": "read",
+    "valid": true,
+    "body": "{\"data\":{\"id\":\"2A19CAC8-FB9A-42ED-B7AA-58C34E983F44\",\"count\":-2147483648,\"seen\":\"0000-02-29T23:59:59.123Z\"}}"
+  },
+  {
+    "name": "nullable fields",
+    "operation": "list",
+    "valid": true,
+    "body": "{\"data\":[{\"count\":null,\"seen\":null}],\"page\":{\"limit\":1,\"offset\":0,\"hasMore\":false}}"
+  },
+  { "name": "wrong envelope casing", "operation": "read", "body": "{\"DATA\":{}}" },
+  { "name": "wrong row casing", "operation": "read", "body": "{\"data\":{\"CODE\":\"ok\"}}" },
+  { "name": "duplicate envelope key", "operation": "read", "body": "{\"data\":{},\"data\":{}}" },
+  {
+    "name": "duplicate row key",
+    "operation": "read",
+    "body": "{\"data\":{\"count\":0,\"count\":1}}"
+  },
+  {
+    "name": "unexpected row key",
+    "operation": "read",
+    "body": "{\"data\":{\"internal\":\"hidden\"}}"
+  },
+  { "name": "array as envelope", "operation": "read", "body": "[{}]" },
+  {
+    "name": "array as row",
+    "operation": "read",
+    "body": "{\"data\":[\"2a19cac8-fb9a-42ed-b7aa-58c34e983f44\",\"note\",1,\"code\",\"2026-01-02T03:04:05.123Z\",false]}"
+  },
+  { "name": "invalid UUID", "operation": "read", "body": "{\"data\":{\"id\":\"bad-id\"}}" },
+  { "name": "null UUID", "operation": "read", "body": "{\"data\":{\"id\":null}}" },
+  { "name": "null required text", "operation": "read", "body": "{\"data\":{\"code\":null}}" },
+  { "name": "integer overflow", "operation": "read", "body": "{\"data\":{\"count\":2147483648}}" },
+  {
+    "name": "timestamp without milliseconds",
+    "operation": "read",
+    "body": "{\"data\":{\"seen\":\"2026-01-02T03:04:05Z\"}}"
+  },
+  {
+    "name": "impossible timestamp",
+    "operation": "read",
+    "body": "{\"data\":{\"seen\":\"2026-02-29T03:04:05.123Z\"}}"
+  },
+  {
+    "name": "null list row",
+    "operation": "list",
+    "body": "{\"data\":[null],\"page\":{\"limit\":1,\"offset\":0,\"hasMore\":false}}"
+  },
+  {
+    "name": "wrong page casing",
+    "operation": "list",
+    "body": "{\"data\":[],\"page\":{\"limit\":1,\"offset\":0,\"HasMore\":false}}"
+  },
+  {
+    "name": "array as page metadata",
+    "operation": "list",
+    "body": "{\"data\":[],\"page\":[1,0,false]}"
+  }
+]

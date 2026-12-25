@@ -48,7 +48,16 @@ function queryType(type: string, resource: PublicResource) {
   );
 }
 
-function member(key: string, type: FieldType, mode: 'row' | 'required' | 'optional' | 'nullable') {
+function formatted(type: FieldType) {
+  return type === 'uuid' || type === 'timestamp';
+}
+
+function member(
+  key: string,
+  type: FieldType,
+  mode: 'row' | 'required' | 'optional' | 'nullable',
+  nullableRow = false,
+) {
   const scalar = rustType(type);
   const typed =
     mode === 'required'
@@ -58,11 +67,24 @@ function member(key: string, type: FieldType, mode: 'row' | 'required' | 'option
         : 'Option<' + scalar + '>';
   const skip =
     mode === 'nullable' || mode === 'optional' ? ', skip_serializing_if = "Option::is_none"' : '';
+  const read =
+    mode !== 'row'
+      ? ''
+      : formatted(type)
+        ? ', default, deserialize_with = "read_formatted::<_, ' +
+          nullableRow +
+          ', ' +
+          (type === 'uuid') +
+          '>"'
+        : nullableRow
+          ? ''
+          : ', default, deserialize_with = "read_present"';
   return (
     '    #[serde(rename = "' +
     key +
     '"' +
     skip +
+    read +
     ')]\n    pub ' +
     rustName(key) +
     ': ' +
@@ -77,7 +99,9 @@ export function rustSdk(contract: PublicContract): Record<string, string> {
   let structures = '',
     code = '';
   let list = false,
-    usesId = false;
+    usesId = false,
+    formattedFields = false,
+    requiredFields = false;
   for (const { id, tag, resource } of sdkResources(contract)) {
     const row = types(tag + 'Row'),
       names = distinctSymbols();
@@ -87,7 +111,9 @@ export function rustSdk(contract: PublicContract): Record<string, string> {
       ' {\n';
     for (const [key, f] of Object.entries(resource.fields)) {
       names(rustName(key));
-      structures += member(key, f.type, 'row');
+      structures += member(key, f.type, 'row', f.nullable);
+      formattedFields ||= formatted(f.type);
+      requiredFields ||= !formatted(f.type) && !f.nullable;
     }
     structures += '}\n\n';
     for (const [name, op] of Object.entries(resource.operations)) {
@@ -154,6 +180,9 @@ export function rustSdk(contract: PublicContract): Record<string, string> {
   }
   const source =
     runtime +
+    (requiredFields ? readPresent : '') +
+    (formattedFields ? readFormatted : '') +
+    (formattedFields || usesId ? uuid : '') +
     (usesId ? segment : '') +
     (list ? pagination : '') +
     structures +
@@ -226,9 +255,38 @@ impl<F> Transport for F where F: Fn(Request) -> Result<Response, String> {
 }
 
 #[derive(Debug, serde::Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(deny_unknown_fields, bound(deserialize = "T: serde::Deserialize<'de>"))]
 pub struct Item<T> {
+    #[serde(deserialize_with = "read_object")]
     pub data: T,
+}
+
+struct Object<T>(T);
+
+impl<'de, T: serde::Deserialize<'de>> serde::Deserialize<'de> for Object<T> {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct ObjectVisitor<T>(std::marker::PhantomData<T>);
+
+        impl<'de, T: serde::Deserialize<'de>> serde::de::Visitor<'de> for ObjectVisitor<T> {
+            type Value = Object<T>;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("an object")
+            }
+
+            fn visit_map<A: serde::de::MapAccess<'de>>(self, map: A) -> Result<Self::Value, A::Error> {
+                T::deserialize(serde::de::value::MapAccessDeserializer::new(map)).map(Object)
+            }
+        }
+
+        deserializer.deserialize_map(ObjectVisitor(std::marker::PhantomData))
+    }
+}
+
+fn read_object<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+where D: serde::Deserializer<'de>, T: serde::Deserialize<'de> {
+    let Object(value) = serde::Deserialize::deserialize(deserializer)?;
+    Ok(value)
 }
 
 pub struct Client<T> { transport: T }
@@ -250,7 +308,11 @@ impl<T: Transport> Client<T> {
                 .map(|v| v.error).unwrap_or_else(|_| "unexpected response".into());
             return Err(Error::Api { status: reply.status, message });
         }
-        if expected == 204 && !reply.body.is_empty() { return Err(Error::InvalidResponse); }
+        if expected == 204 {
+            if !reply.body.is_empty() { return Err(Error::InvalidResponse); }
+        } else if reply.body.iter().find(|byte| !byte.is_ascii_whitespace()) != Some(&b'{') {
+            return Err(Error::InvalidResponse);
+        }
         let data = if expected == 204 { b"null".as_slice() } else { &reply.body };
         serde_json::from_slice(data).map_err(Error::Json)
     }
@@ -258,12 +320,66 @@ impl<T: Transport> Client<T> {
 
 `;
 
-const segment = String.raw`fn segment(id: &str) -> Result<String, Error> {
-    if id.len() != 36 || !id.bytes().enumerate().all(|(index, byte)| {
-        if matches!(index, 8 | 13 | 18 | 23) { byte == b'-' } else { byte.is_ascii_hexdigit() }
-    }) {
-        return Err(Error::Input("expected a UUID"));
+const readPresent = String.raw`fn read_present<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where D: serde::Deserializer<'de>, T: serde::Deserialize<'de> {
+    T::deserialize(deserializer).map(Some)
+}
+
+`;
+
+const readFormatted = String.raw`fn read_formatted<'de, D, const NULLABLE: bool, const UUID: bool>(
+    deserializer: D,
+) -> Result<Option<String>, D::Error>
+where D: serde::Deserializer<'de> {
+    let value: Option<String> = if NULLABLE {
+        serde::Deserialize::deserialize(deserializer)?
+    } else {
+        Some(serde::Deserialize::deserialize(deserializer)?)
+    };
+    if let Some(text) = &value {
+        let valid = if UUID { is_uuid(text) } else { is_timestamp(text) };
+        if !valid { return Err(serde::de::Error::custom("invalid record field value")); }
     }
+    Ok(value)
+}
+
+fn is_timestamp(value: &str) -> bool {
+    let bytes = value.as_bytes();
+    if bytes.len() != 24 || !bytes.iter().enumerate().all(|(index, byte)| match index {
+        4 | 7 => *byte == b'-',
+        10 => *byte == b'T',
+        13 | 16 => *byte == b':',
+        19 => *byte == b'.',
+        23 => *byte == b'Z',
+        _ => byte.is_ascii_digit(),
+    }) {
+        return false;
+    }
+    let number = |start, end| bytes[start..end].iter().fold(0u16, |n, b| n * 10 + u16::from(b - b'0'));
+    let year = number(0, 4);
+    let max_day = match number(5, 7) {
+        4 | 6 | 9 | 11 => 30,
+        2 if year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) => 29,
+        2 => 28,
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        _ => return false,
+    };
+    (1..=max_day).contains(&number(8, 10)) && number(11, 13) < 24 &&
+        number(14, 16) < 60 && number(17, 19) < 60
+}
+
+`;
+
+const uuid = String.raw`fn is_uuid(value: &str) -> bool {
+    value.len() == 36 && value.bytes().enumerate().all(|(index, byte)| {
+        if matches!(index, 8 | 13 | 18 | 23) { byte == b'-' } else { byte.is_ascii_hexdigit() }
+    })
+}
+
+`;
+
+const segment = String.raw`fn segment(id: &str) -> Result<String, Error> {
+    if !is_uuid(id) { return Err(Error::Input("expected a UUID")); }
     Ok(format!("/{id}"))
 }
 
@@ -278,10 +394,18 @@ pub struct PageInfo {
 }
 
 #[derive(Debug, serde::Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(deny_unknown_fields, bound(deserialize = "T: serde::Deserialize<'de>"))]
 pub struct Page<T> {
+    #[serde(deserialize_with = "read_rows")]
     pub data: Vec<T>,
+    #[serde(deserialize_with = "read_object")]
     pub page: PageInfo,
+}
+
+fn read_rows<'de, D, T>(deserializer: D) -> Result<Vec<T>, D::Error>
+where D: serde::Deserializer<'de>, T: serde::Deserialize<'de> {
+    let rows: Vec<Object<T>> = serde::Deserialize::deserialize(deserializer)?;
+    Ok(rows.into_iter().map(|Object(row)| row).collect())
 }
 
 impl<T> Page<T> {

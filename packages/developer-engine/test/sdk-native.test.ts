@@ -17,6 +17,8 @@ const contract = publicContract({
         id: { type: 'uuid', primary: true },
         note: { type: 'text', writable: true, required: true, filter: true, sort: true },
         count: { type: 'integer', writable: true },
+        code: { type: 'text', required: true },
+        seen: { type: 'timestamp' },
         type: { type: 'boolean' },
         secret: { type: 'text', private: true },
       },
@@ -63,6 +65,7 @@ async function project(files: Record<string, string>) {
   const root = await realpath(await mkdtemp(join(tmpdir(), 'sdk-consumer-')));
   onTestFinished(() => rm(root, { force: true, recursive: true }));
   for (const [name, source] of Object.entries(files)) await writeFile(join(root, name), source);
+  await copyFile(new URL('responses.json', fixtures), join(root, 'responses.json'));
   return root;
 }
 it.runIf(process.env['SRIJIKA_TEST_GO'] === '1')(
