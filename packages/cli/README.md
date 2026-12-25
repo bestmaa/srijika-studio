@@ -12,6 +12,8 @@ Start with `srijika workspace discover .` to locate projects. Run `srijika task 
 
 Use `srijika workspace sync . --json` to preview a mixed registry or reconcile a version 3 registry. Review the additions, removals and conflicts before using `--apply <revision>`. See [workspace sync and rename recovery](https://github.com/bestmaa/srijika-studio/blob/main/docs/WORKSPACE-SYNC.md).
 
+Run `srijika workspace inspect . --json` or `srijika workspace check . --json` on a version 3 registry for a read-only inventory or source checks. In a trusted checkout, run `srijika workspace check . --strict` for [compiler checks and architecture coverage](https://github.com/bestmaa/srijika-studio/blob/main/docs/STRICT-WORKSPACES.md#check-a-mixed-registry-in-one-command). Add `--project-id web` to select one app and its declared dependencies.
+
 Run `srijika workspace compare ./baseline ./candidate` to [review public changes and affected callers](https://github.com/bestmaa/srijika-studio/blob/main/docs/WORKSPACE-COMPARE.md) across two local workspace revisions.
 
 For repeated local Go architecture checks, run `srijika backend check . --architecture-only --target go --incremental`. The first run checks the whole build. Later runs recheck edited packages and their direct and indirect importers while preserving other diagnostics. See [Go cache contents and limits](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_GO_ARCHITECTURE.md#recheck-changed-go-packages).

@@ -5,7 +5,12 @@ import { isAbsolute, join, relative } from 'node:path';
 import { promisify } from 'node:util';
 import ts from 'typescript';
 import {
+  meaningfulSourceLines,
+  resolveSrijikaArchitectureConfig,
+} from '@srijika/architecture-rules';
+import {
   inspectPythonTypes,
+  inspectSrijikaProject,
   SrijikaProjectFileSystem,
   SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
   type BackendDiagnostic,
@@ -34,7 +39,12 @@ const strictOptions = [
   'strictBuiltinIteratorReturn',
 ] as const;
 
-async function typescript(root: string, service: boolean, verification?: TypeScriptVerification) {
+async function typescript(
+  root: string,
+  service: boolean,
+  verification?: TypeScriptVerification,
+  uiMaxLines?: number,
+) {
   const fs = await SrijikaProjectFileSystem.open(root);
   if (!(await fs.isRegularFile('tsconfig.json')))
     throw new MissingPrerequisite('Missing tsconfig.json. Add a strict TypeScript configuration.');
@@ -76,20 +86,36 @@ async function typescript(root: string, service: boolean, verification?: TypeScr
       if (/^\.\.\/[a-z][a-z0-9-]*\//u.test(fromApp))
         errors.push(fromApp.slice(3) + ' belongs to another app. Use a workspace package.');
     }
-    const sources = await fs.walkFiles(['.'], {
-      maximumFiles: 4096,
-      ignoredDirectoryNames: SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
-      allowIgnoredDirectorySymlinks: true,
-      acceptFile: (name) => /\.[cm]?[jt]sx?$/u.test(name),
-    });
-    for (const { relativePath, absolutePath } of sources) {
-      // Use the parser's effective directive so comments in strings and superseded directives are ignored.
-      const source: (ts.SourceFile & { checkJsDirective?: ts.CheckJsDirective }) | undefined =
-        program.getSourceFile(absolutePath);
-      if (/\.[cm]?jsx?$/u.test(relativePath)) errors.push('Untyped source: ' + relativePath);
-      else if (!source) errors.push('Outside tsconfig.json: ' + relativePath);
-      else if (source.checkJsDirective?.enabled === false)
-        errors.push('Remove @ts-nocheck: ' + relativePath);
+  }
+  const suffix =
+    uiMaxLines && !service && (await fs.isRegularFile('srijika.config.json'))
+      ? resolveSrijikaArchitectureConfig((await inspectSrijikaProject(root)).architecture).uiSuffix
+      : undefined;
+  const sources = await fs.walkFiles(['.'], {
+    maximumFiles: 4096,
+    ignoredDirectoryNames: SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
+    allowIgnoredDirectorySymlinks: true,
+    acceptFile: (name) => (service ? /\.[cm]?[jt]sx?$/u : /\.[cm]?tsx?$/u).test(name),
+  });
+  for (const { relativePath, absolutePath } of sources) {
+    // Use the parser's effective directive so comments in strings and superseded directives are ignored.
+    const source: (ts.SourceFile & { checkJsDirective?: ts.CheckJsDirective }) | undefined =
+      program.getSourceFile(absolutePath);
+    if (/\.[cm]?jsx?$/u.test(relativePath)) errors.push('Untyped source: ' + relativePath);
+    else if (!source) errors.push('Outside tsconfig.json: ' + relativePath);
+    else if (source.checkJsDirective?.enabled === false)
+      errors.push('Remove @ts-nocheck: ' + relativePath);
+    if (source && suffix && uiMaxLines && relativePath.endsWith(suffix)) {
+      const lines = meaningfulSourceLines(source, source);
+      if (lines.length > uiMaxLines)
+        errors.push(
+          relativePath +
+            ':' +
+            (lines[uiMaxLines]! + 1) +
+            ' exceeds the UI limit of ' +
+            uiMaxLines +
+            ' meaningful lines.',
+        );
     }
   }
   const diagnostics =
@@ -126,8 +152,9 @@ export async function languageDiagnostics(
   checker?: string,
   service = true,
   verification?: TypeScriptVerification,
+  uiMaxLines?: number,
 ) {
-  if (target === 'typescript') return typescript(root, service, verification);
+  if (target === 'typescript') return typescript(root, service, verification, uiMaxLines);
   if (target === 'go' || target === 'rust') return native(root, target);
   if (!checker || !isAbsolute(checker))
     throw new MissingPrerequisite(
