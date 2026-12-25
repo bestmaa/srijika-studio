@@ -31,6 +31,8 @@ export const contextInput = z.strictObject({
   compact: z.boolean().default(false),
   compactV2: z.boolean().default(false),
   evidence: z.boolean().default(false),
+  quality: z.boolean().default(false),
+  expand: z.string().min(1).max(1024).optional(),
   budget: z.enum(['small', 'medium', 'large', 'auto']).optional(),
   delta: z.union([z.literal('new'), hash]).optional(),
   tokens: z.number().int().min(1).max(98304).optional(),
@@ -86,23 +88,39 @@ const node = z.object({
 });
 const sourceRef = { id: text, kind: text, ...location };
 const relation = z.enum(['caller', 'uses', 'reuse']);
-const evidence = z.object({
-  withheld: z.boolean().optional(),
-  confidence: z.literal('inferred'),
-  matches: z
-    .array(
-      z.object({
-        line: count,
-        column: count,
-        excerpt: z.array(z.object({ line: count, column: count, text: text.max(160) })).max(3),
-      }),
-    )
-    .max(3),
-  truncated: z.boolean(),
-});
+const evidence = z
+  .object({
+    withheld: z.boolean().optional(),
+    confidence: z.literal('inferred'),
+    matches: z
+      .array(
+        z.object({
+          line: count,
+          column: count,
+          excerpt: z.array(z.object({ line: count, column: count, text: text.max(160) })).max(3),
+        }),
+      )
+      .max(3),
+    truncated: z.boolean(),
+  })
+  .meta({ id: 'SrijikaContextEvidence' });
 const refRow = [text.nullable(), text, text, count, count] as const;
 const compactRow = [...refRow, relation, count, z.union([z.literal(0), z.literal(1)])] as const;
+const quality = z
+  .object({
+    analysis: z.enum(['complete', 'incomplete', 'empty']),
+    coverage: z.object({ included: count, reachable: count }),
+    omitted: z.object({ before: count, after: count, budget: count }),
+    unresolvedImports: count,
+    missingDependencies: count,
+    restricted: z.literal(true).optional(),
+    receipt: z.enum(['stale', 'current', 'unverifiable']).optional(),
+    evidence: z.enum(['current', 'unverifiable', 'truncated', 'none']).optional(),
+    next: z.array(text).max(3),
+  })
+  .meta({ id: 'SrijikaContextQuality' });
 const contextFields = {
+  quality: quality.optional(),
   withheld: count.optional(),
   version: fields.version,
   total: count,
@@ -138,6 +156,28 @@ const contextFields = {
 };
 export const contextOutput = {
   result: z.union([
+    z.object({
+      version: fields.version,
+      revision: hash,
+      backend: contextFields.backend,
+      budget: contextFields.budget,
+      origin: text,
+      target: text,
+      relation,
+      hops: z
+        .array(
+          z.object({
+            id: text,
+            relation,
+            reason: text,
+            status: z.enum(['observed', 'declared', 'inferred']),
+            location: node.shape.location,
+            evidence: evidence.optional(),
+          }),
+        )
+        .min(1)
+        .max(16),
+    }),
     z.object({ session: z.literal('unchanged'), base: hash }),
     z.object({
       session: z.literal('changed'),

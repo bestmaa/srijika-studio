@@ -1,3 +1,4 @@
+import { workspaceBudgetError } from './backend/context-budget.js';
 import { traceWorkspaceGraph, type WorkspaceGraphQuery } from './workspace-graph.js';
 import type { WorkspaceGraph } from './workspace-graph-model.js';
 
@@ -63,14 +64,12 @@ export function focusedWorkspaceContext(
   for (const item of entries.slice(offset, offset + limit)) {
     items.push(item);
     if (Buffer.byteLength(JSON.stringify(result())) + 1 > tokens * 3) {
+      if (items.length === 1) throw workspaceBudgetError(result());
       items.pop();
       break;
     }
   }
-  if (
-    (!items.length && offset < entries.length) ||
-    Buffer.byteLength(JSON.stringify(result())) + 1 > tokens * 3
-  )
-    throw new Error('Increase --tokens to fit the current context item.');
+  if (Buffer.byteLength(JSON.stringify(result())) + 1 > tokens * 3)
+    throw workspaceBudgetError(result());
   return result();
 }

@@ -316,8 +316,8 @@ srijika context orders/field/note --tokens 2000 --json
 
 Use `compact: true` and `tokens: 500` in `srijika_context` for the same
 page. Compact rows keep IDs, source positions, relation, distance and any
-inference flag. Inspect an ID without compact mode to see its full path and
-reason. Continue with the same options and the returned `nextOffset` and
+inference flag. To see paths in a detailed page, repeat the original selector
+without compact mode. Continue with the same options and the returned `nextOffset` and
 `revision` as `--offset` and `--revision`. A null offset ends this search.
 Check `depthLimited` before assuming it covered the whole graph.
 
@@ -327,6 +327,32 @@ up. It excludes trailing newlines, transport wrappers, tool definitions and
 other conversation content. Actual tokenization varies by model and language.
 The independent byte cap still applies. If one row cannot fit, increase the
 limiting budget. Existing calls without these options keep the detailed format.
+
+### Retry a row that does not fit
+
+Use a source build whose `context --help` lists `--expand` and `--quality`
+for these follow-ups. They were added after CLI 0.21.0.
+
+The CLI and `srijika_context` name the binding caps, give the minimum estimated
+tokens and UTF-8 bytes for the next complete result and suggest retry limits.
+The estimate includes the selected encoding, offset, budget metadata, requested
+evidence and quality section. It accounts for extra digits in the new token cap.
+Keep the selector, format and other options fixed. A byte-only request has no
+token metadata, so change only `--bytes` on that retry.
+`workspace graph --compact` uses a token cap of 256 to 24,000 and includes
+its final newline. Use `srijika_workspace_graph` with a qualified `node`,
+`compact: true` and `tokens` for the same page and diagnostic in MCP.
+No request raises a cap automatically. When no supported
+page fits, try a compact format, omit optional evidence or select a closer node.
+
+For example, the branching fixture below needs 151 estimated tokens and
+451 UTF-8 bytes for its first Compact V2 row with token metadata. At 150
+tokens the request fails and recommends `--tokens 200`. Exactly 151 works.
+
+```sh
+srijika context file:entry.ts --compact-v2 --limit 2 --tokens 150
+srijika context file:entry.ts --compact-v2 --limit 2 --tokens 151
+```
 
 ### Pick a task budget
 
@@ -369,6 +395,74 @@ result without optional budget metadata.
 | -----: | ------------: | ---------------: | -------: | ----------: |
 |      0 |         1,027 |              343 |      731 |         244 |
 |      4 |         1,046 |              349 |      791 |         264 |
+
+### Expand one Compact V2 item
+
+Keep the original selector, rank, depth, project and backend selection. Supply
+the item's decoded ID and the original page revision. A later page works too.
+The following example uses the branching fixture in
+`tests/unit/project-context.unit.test.ts`. In the orders feature, `entry.ts`
+imports `right.ts` and `left.ts`, which both import `leaf.ts`. Replace `REVISION`
+with the digest from the first response.
+
+```sh
+srijika context file:entry.ts --compact-v2 --limit 2
+srijika context file:entry.ts --compact-v2 --limit 2 --offset 2 --revision REVISION
+srijika context file:entry.ts --expand file/apps/api/src/features/orders/leaf.ts --revision REVISION
+```
+
+In `srijika_context` send `selector`, `expand` and `revision`. The developer
+engine exposes `readContextPath(root, graph, selector, expand, options)`.
+The same shortest path and tie order as the detailed query select `left.ts`.
+Each hop has its ID, relation, reason, source location and status. `declared`
+identifies a reviewed connection, `observed` a source edge and `inferred` a
+match such as a field-name hint. Add `--evidence` or `evidence: true` for
+allowed field excerpts. A changed source or disclosure policy requires a
+new first page. Request a path separately from sessions, deltas and quality.
+
+| Request                                | UTF-8 bytes |
+| -------------------------------------- | ----------: |
+| First Compact V2 page                  |         457 |
+| Second Compact V2 page                 |         391 |
+| One path to `leaf.ts`                  |         653 |
+| Detailed query with all three matches  |       1,578 |
+| First Compact V2 page with `--quality` |         669 |
+
+Measurements use minified JSON without the transport envelope or newline.
+The fixture checks the same responses through the CLI and MCP.
+
+### Check the scope of an answer
+
+```sh
+srijika context file:entry.ts --compact-v2 --limit 2 --quality
+```
+
+Set `quality: true` in `srijika_context` for the same report on a detailed,
+compact or Compact V2 page. This example returns `analysis: "complete"`,
+`coverage: {"included":2,"reachable":3}` and `omitted: {"before":0,"after":1,"budget":0}`.
+`next` points to the file for `leaf.ts`. Up to three visible paths suggest
+where to check gaps, continue a depth-limited trace or read the next match.
+
+- `reachable` counts visible ranked matches at this depth, excluding the
+  selector. `included` counts rows in the full page before any delta or
+  session compression. `budget` is the part of `after` dropped by byte or
+  token limits within the requested page size.
+- `analysis` describes that scope independently of pagination. `empty`
+  means zero matches with no known gaps. `incomplete` flags uncertain
+  dependencies, a depth limit or restricted visibility. `restricted: true`
+  gives no hidden names or counts. Run full verification in that case.
+- `unresolvedImports` counts uncertain import sites for the selector and
+  reachable matches. `missingDependencies` counts unresolved references
+  and external handlers. A missing local import can count in both.
+- With `--evidence`, `evidence` reports `current`, `none`, `truncated` or
+  `unverifiable` for the page. With a prior `--delta` receipt, `receipt`
+  reports `current`, `stale` after a revision change or `unverifiable` for a
+  missing or mismatched base. Keep `--quality` on each delta request.
+  An explicit stale `--revision` still fails.
+
+The report shares the page's caps. Omit `--quality` to keep the original
+response shape. To track local sizes across reads,
+[enable recording for one checkout](USAGE.md#enable-recording-for-one-checkout).
 
 ### Check a saved page for changes
 

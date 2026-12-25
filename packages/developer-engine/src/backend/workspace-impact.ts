@@ -19,6 +19,7 @@ import {
   BackendImpactIndex,
   digest,
   sourceAt,
+  type ImpactEdge,
   type ImpactPart,
   type ImpactKind,
 } from './impact.js';
@@ -70,6 +71,12 @@ interface DeclaredEdge {
   line: number;
   reason: string;
 }
+// Retain authorship for path inspection without changing graph exports or revisions.
+const declaredEdges = new WeakSet<ImpactEdge>();
+export function declaredConnection(edge: ImpactEdge) {
+  return edge.provenance === 'reviewed' || declaredEdges.has(edge);
+}
+
 const allowedKinds = new Set<ImpactKind>(['test', 'screen', 'gateway', 'external']);
 export async function declaredImpact(
   fs: SrijikaProjectFileSystem,
@@ -156,13 +163,15 @@ export async function declaredImpact(
   for (const e of conf.edges) {
     if (typeof e.reason !== 'string' || !e.reason || e.reason.length > 180)
       throw new Error('Invalid connection reason.');
-    part.edges.push({
+    const edge: ImpactEdge = {
       from: aliases.get(e.from) ?? e.from,
       to: aliases.get(e.to) ?? e.to,
       reason: e.reason,
       ...(reviewed && { provenance: 'reviewed' as const }),
       location: await where(e.file, e.line),
-    });
+    };
+    declaredEdges.add(edge);
+    part.edges.push(edge);
   }
 }
 
@@ -300,6 +309,6 @@ export async function loadBackendImpact(
       language === 'python',
     ),
   };
-  await cache.finish(analysis);
+  cache.finish(analysis);
   return result;
 }

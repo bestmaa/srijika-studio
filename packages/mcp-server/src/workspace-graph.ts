@@ -9,7 +9,12 @@ import {
 } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { loadWorkspaceGraph, workspaceGraphPage } from '@srijika/developer-engine';
+import {
+  ContextRequestError,
+  focusedWorkspaceContext,
+  loadWorkspaceGraph,
+  workspaceGraphPage,
+} from '@srijika/developer-engine';
 import * as z from 'zod/v4';
 
 // Tool registration is synchronous. This bounded probe controls visibility
@@ -65,6 +70,14 @@ const node = z.object({
   label: z.string(),
   location,
 });
+const compactItem = z.object({
+  id: z.string(),
+  owner: z.string(),
+  kind: z.string(),
+  file: z.string(),
+  line: z.number(),
+  via: z.string().optional(),
+});
 const edge = z.object({
   from: z.string(),
   to: z.string(),
@@ -83,7 +96,7 @@ export function registerWorkspaceGraph(server: McpServer, start: string) {
     {
       title: 'Trace workspace dependencies',
       description:
-        'List a mixed workspace graph or trace a qualified node to callers and tests. Repeat the node and revision on subsequent pages.',
+        'List a mixed workspace graph or trace a qualified node to callers and tests. Use compact with a token limit for a focused trace or traceStorage for request-to-adapter paths. Repeat the node, direction and revision on subsequent pages.',
       annotations: {
         readOnlyHint: true,
         destructiveHint: false,
@@ -92,6 +105,9 @@ export function registerWorkspaceGraph(server: McpServer, start: string) {
       },
       inputSchema: z.strictObject({
         node: z.string().min(1).max(2048).optional(),
+        compact: z.boolean().optional(),
+        tokens: z.number().int().min(256).max(24000).optional(),
+        traceStorage: z.enum(['forward', 'reverse']).optional(),
         revision: z
           .string()
           .regex(/^[a-f0-9]{64}$/)
@@ -103,17 +119,32 @@ export function registerWorkspaceGraph(server: McpServer, start: string) {
         version: z.literal(1),
         revision: z.string(),
         requiresFullVerification: z.boolean(),
+        traceStorage: z.enum(['forward', 'reverse']).optional(),
+        unresolved: z.boolean().optional(),
         withheld: z.number().int().nonnegative().optional(),
-        nodeCount: z.number(),
-        edgeCount: z.number(),
+        nodeCount: z.number().optional(),
+        edgeCount: z.number().optional(),
+        node: z.string().optional(),
+        total: z.number().optional(),
+        tests: z.number().optional(),
+        truncated: z.boolean().optional(),
         offset: z.number(),
         nextOffset: z.number().nullable(),
-        items: z.array(z.union([node, edge])),
+        items: z.array(z.union([node, edge, compactItem])),
       }),
     },
     async (query) => {
       try {
-        const page = workspaceGraphPage(await loadWorkspaceGraph(root), query);
+        if (query.compact && query.traceStorage)
+          throw new ContextRequestError(
+            'Use traceStorage without compact to include hop evidence.',
+          );
+        if (!query.compact && query.tokens !== undefined)
+          throw new ContextRequestError('Use tokens with compact.');
+        const graph = await loadWorkspaceGraph(root);
+        const page = query.compact
+          ? focusedWorkspaceContext(graph, { ...query, tokens: query.tokens ?? 1500 })
+          : workspaceGraphPage(graph, query);
         return {
           structuredContent: page,
           content: [
@@ -125,13 +156,16 @@ export function registerWorkspaceGraph(server: McpServer, start: string) {
             },
           ],
         };
-      } catch {
+      } catch (error) {
         return {
           isError: true,
           content: [
             {
               type: 'text' as const,
-              text: 'Check the mixed workspace, qualified node and page. Repeat the first page after edits.',
+              text:
+                error instanceof ContextRequestError
+                  ? error.message
+                  : 'Check the mixed workspace, qualified node and page. Repeat the first page after edits.',
             },
           ],
         };

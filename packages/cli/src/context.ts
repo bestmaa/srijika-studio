@@ -7,6 +7,9 @@ import {
   type ImpactCacheOptions,
   type ImpactCacheStats,
   readContextPage,
+  readContextPath,
+  type ContextRequest,
+  type ContextSession,
   resolveContextSelection,
   contextText,
   impactMarkdown,
@@ -18,6 +21,7 @@ import {
   type ParsedArguments,
 } from './arguments.js';
 import { captureContextUsage } from './usage.js';
+import { shouldRecordUsage } from './usage-preference.js';
 
 async function loadContextGraph(root: string, options: ImpactCacheOptions) {
   try {
@@ -40,15 +44,17 @@ async function loadContextGraph(root: string, options: ImpactCacheOptions) {
 
 export async function runContext(parsed: ParsedArguments) {
   const start = performance.now();
-  const record = booleanOption(parsed, 'record');
   const showStats = booleanOption(parsed, 'stats');
   let observed: ImpactCacheStats | undefined;
   const get = (name: string) => stringOption(parsed, name);
   const { root, kind } = await resolveContextSelection(get('project') ?? process.cwd(), get('app'));
+  const record = await shouldRecordUsage(parsed, root);
   const graphMode = booleanOption(parsed, 'graph');
   const compact = booleanOption(parsed, 'compact');
   const compactV2 = booleanOption(parsed, 'compact-v2');
   const evidence = booleanOption(parsed, 'evidence');
+  const quality = booleanOption(parsed, 'quality');
+  const expand = get('expand');
   const delta = get('delta');
   const session = get('session');
   const ack = get('ack');
@@ -67,13 +73,25 @@ export async function runContext(parsed: ParsedArguments) {
     compact ||
     compactV2 ||
     evidence ||
+    quality ||
+    expand !== undefined ||
     delta !== undefined ||
     session !== undefined;
   const format = booleanOption(parsed, 'json')
     ? 'json'
     : (get('format') ?? (graphMode || jsonOnly ? 'json' : 'text'));
   if (booleanOption(parsed, 'json') && get('format')) throw new Error('Choose --format or --json.');
-  const common = ['project', 'app', 'graph', 'format', 'json', 'cache', 'stats', 'record'];
+  const common = [
+    'project',
+    'app',
+    'graph',
+    'format',
+    'json',
+    'cache',
+    'stats',
+    'record',
+    'no-record',
+  ];
   const cache = get('cache') ?? 'memory';
   if (!['memory', 'disk', 'off', 'clear'].includes(cache))
     throw new Error('Use --cache memory, disk, off or clear.');
@@ -102,7 +120,14 @@ export async function runContext(parsed: ParsedArguments) {
         throw new Error('Outdated graph. Regenerate ' + check + ' with the same format.');
     } else {
       if (record)
-        await captureContextUsage(workspace, output, performance.now() - start, observed, 'graph');
+        await captureContextUsage(
+          workspace,
+          output,
+          performance.now() - start,
+          observed,
+          'graph',
+          record,
+        );
       console.log(output);
     }
     return 0;
@@ -117,6 +142,8 @@ export async function runContext(parsed: ParsedArguments) {
     'session',
     'ack',
     'evidence',
+    'quality',
+    'expand',
     'rank',
     'bytes',
     'depth',
@@ -128,43 +155,52 @@ export async function runContext(parsed: ParsedArguments) {
     throw new Error('Use context <selector> [--json] or context --graph.');
   if (jsonOnly && format !== 'json')
     throw new Error(
-      'Use JSON for --session, --tokens, --budget, --compact, --compact-v2, --delta or --evidence.',
+      'Use JSON for --session, --tokens, --budget, --compact, --compact-v2, --delta, --quality, --expand or --evidence.',
     );
   const rank = get('rank') ?? 'relevance';
   if (rank !== 'relevance' && rank !== 'distance')
     throw new Error('Use --rank relevance or distance.');
   const revision = get('revision');
   const { graph, root: workspace } = await loadContextGraph(root, options);
-  const page = await readContextPage(
-    workspace,
-    graph,
-    parsed.positionals[0]!,
-    {
-      compact,
-      compactV2,
-      evidence,
-      ...(delta !== undefined && { delta }),
-      ...(budget !== undefined && { budget }),
-      rank,
-      ...(revision !== undefined ? { revision } : {}),
-      ...Object.fromEntries(
-        ['tokens', 'bytes', 'offset', 'depth', 'limit'].flatMap((k) =>
-          get(k) !== undefined ? [[k, Number(get(k))]] : [],
-        ),
+  const request: ContextRequest = {
+    quality,
+    compact,
+    compactV2,
+    evidence,
+    ...(delta !== undefined && { delta }),
+    ...(budget !== undefined && { budget }),
+    rank,
+    ...(revision !== undefined ? { revision } : {}),
+    ...Object.fromEntries(
+      ['tokens', 'bytes', 'offset', 'depth', 'limit'].flatMap((k) =>
+        get(k) !== undefined ? [[k, Number(get(k))]] : [],
       ),
-    },
-    {
-      session,
-      ack,
-      cache: get('cache') === undefined ? 'disk' : options.cache,
-      scope: ['cli', get('app'), kind],
-    },
-  );
+    ),
+  };
+  const storage: ContextSession = {
+    session,
+    ack,
+    cache: get('cache') === undefined ? 'disk' : options.cache,
+    scope: ['cli', get('app'), kind],
+  };
+  const selector = parsed.positionals[0]!;
+  const page =
+    expand !== undefined
+      ? await readContextPath(workspace, graph, selector, expand, request, storage)
+      : await readContextPage(workspace, graph, selector, request, storage);
   const output =
-    format === 'json' || 'session' in page || 'compact' in page
+    format === 'json' || 'session' in page || 'compact' in page || 'hops' in page
       ? JSON.stringify(page)
       : contextText(page);
-  if (record) await captureContextUsage(workspace, output, performance.now() - start, observed);
+  if (record)
+    await captureContextUsage(
+      workspace,
+      output,
+      performance.now() - start,
+      observed,
+      'context',
+      record,
+    );
   console.log(output);
   return 0;
 }

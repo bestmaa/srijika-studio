@@ -66,6 +66,27 @@ function difference(previous: Snapshot, current: Snapshot, receipt: string): Con
   return { status: 'changed', receipt, added, edited, removed, order };
 }
 
+export async function receiptStatus(
+  root: string,
+  prior: string,
+  request: unknown,
+  revision: string,
+) {
+  if (!isHash(prior)) throw new Error('Use --delta new or a previous receipt.');
+  const project = digest(root);
+  const key = hash([project, request]);
+  try {
+    const file = await privateCacheFile('delta-' + project, false);
+    const previous =
+      file &&
+      snapshots(file.original).find((page) => page.request === key && receiptOf(page) === prior);
+    if (previous) return previous.revision === revision ? ('current' as const) : ('stale' as const);
+  } catch {
+    // Report an unavailable base without exposing private storage details.
+  }
+  return 'unverifiable' as const;
+}
+
 export async function compareContext(
   root: string,
   prior: string,
