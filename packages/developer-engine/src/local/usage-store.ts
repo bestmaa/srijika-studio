@@ -9,7 +9,25 @@ import { SrijikaProjectFileSystem, sameFileIdentity } from '../project-filesyste
 export const tasks = ['context', 'graph', 'implementation', 'review', 'tests', 'build'] as const;
 export type Task = (typeof tasks)[number];
 const counts = ['bytes', 'elapsedMs', 'parsed', 'reused', 'input', 'cached', 'output'] as const;
-export type Sample = { at: number; task: Task } & Record<(typeof counts)[number], number | null>;
+const tags = ['provider', 'model', 'feature'] as const;
+const extra = ['requestHash', 'reasoning', 'totalInput', 'reportedUSD', ...tags];
+export type Sample = { at: number; task: Task } & Record<(typeof counts)[number], number | null> &
+  Partial<Record<(typeof tags)[number], string>> & {
+    requestHash?: string;
+    reasoning?: number;
+    totalInput?: number;
+    reportedUSD?: number;
+  };
+export function usageTag(value: unknown): string {
+  if (typeof value !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/.test(value))
+    throw new Error('Use a short provider, model or feature label without spaces or paths.');
+  return value;
+}
+export function validCount(value: unknown): value is number {
+  return (
+    typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 && value <= 100000000000
+  );
+}
 const directory = '.srijika-usage-v1';
 const maxBytes = 2 * 1024 * 1024;
 
@@ -23,20 +41,33 @@ function valid(value: unknown): value is Sample {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const row = value as Record<string, unknown>;
   const at = row['at'];
+  const cost = row['reportedUSD'];
+  const hash = row['requestHash'];
+  const total = row['totalInput'];
+  const reasoning = row['reasoning'];
+  const output = row['output'];
+  const input = row['input'];
+  const cached = row['cached'];
+  const allowed = new Set(['at', 'task', ...counts, ...extra]);
   return (
-    Object.keys(row).length === counts.length + 2 &&
+    Object.keys(row).every((key) => allowed.has(key)) &&
     tasks.some((task) => task === row['task']) &&
     typeof at === 'number' &&
     Number.isSafeInteger(at) &&
     at >= 0 &&
     at <= 8640000000000000 &&
-    counts.every((key) => {
-      const n = row[key];
-      return (
-        n === null ||
-        (typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 && n <= 100000000000)
-      );
-    })
+    counts.every((key) => row[key] === null || validCount(row[key])) &&
+    tags.every((key) => !(key in row) || usageTag(row[key]) === row[key]) &&
+    (hash === undefined ||
+      (typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash) && !!row['provider'])) &&
+    (cost === undefined ||
+      (typeof cost === 'number' && Number.isFinite(cost) && cost >= 0 && cost <= 1000000)) &&
+    (reasoning === undefined ||
+      (validCount(reasoning) && validCount(output) && reasoning <= output)) &&
+    (total === undefined ||
+      (validCount(total) &&
+        ((input === null && cached === null) ||
+          (validCount(input) && validCount(cached) && total === input + cached))))
   );
 }
 
@@ -106,13 +137,13 @@ export async function saveUsage(root: string, row: Sample) {
   if (!store) throw new Error('Usage storage unavailable.');
   const { fs, file } = store;
   const path = fs.resolve(file);
-  await withWriter(path, () => appendUsage(path, row));
+  return withWriter(path, () => appendUsage(path, row));
 }
 
 async function appendUsage(path: string, row: Sample) {
   const handle = await open(
     path,
-    constants.O_WRONLY |
+    constants.O_RDWR |
       constants.O_APPEND |
       constants.O_CREAT |
       (constants.O_NOFOLLOW ?? 0) |
@@ -122,10 +153,21 @@ async function appendUsage(path: string, row: Sample) {
   try {
     const stats = await handle.stat();
     privateAccess(stats);
+    if (stats.size > maxBytes) throw new Error('Usage history exceeds its size limit.');
+    if (row.requestHash && stats.size) {
+      const previous = parseHistory(await handle.readFile('utf8')).find(
+        (item) => item.requestHash === row.requestHash,
+      );
+      if (previous) {
+        assertSameMeasurement(previous, row);
+        return false;
+      }
+    }
     const body = JSON.stringify(row) + '\n';
     if (stats.size + Buffer.byteLength(body) > maxBytes)
       throw new Error('Usage history is full. Export it and run usage clear.');
     await handle.writeFile(body);
+    return true;
   } finally {
     await handle.close();
   }
@@ -158,6 +200,24 @@ export async function readUsage(root: string, clear = false): Promise<Sample[]> 
   await assertIdle(fs, file);
   privateAccess(await fs.inspectDirectory(directory));
   if (!sameFileIdentity(before, after)) throw new Error('Usage history changed. Retry.');
+  return parseHistory(source);
+}
+
+export function assertSameMeasurement(first: Sample, second: Sample) {
+  for (const key of [
+    'input',
+    'cached',
+    'totalInput',
+    'output',
+    'reasoning',
+    'reportedUSD',
+  ] as const) {
+    if (first[key] !== second[key])
+      throw new Error('Conflicting usage counters for a recorded response.');
+  }
+}
+
+function parseHistory(source: string) {
   try {
     return source
       .trim()

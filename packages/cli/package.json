@@ -5,6 +5,7 @@
     "context-v1",
     "module-plan-v1",
     "check-profiles-v1",
+    "usage-v1",
     "extension-v1"
   ],
   "description": "Fast, ownership-aware Srijika project CLI with Vite HMR and optional Bun turbo mode.",
@@ -12,6 +13,10 @@
   "type": "module",
   "exports": {
     ".": "./dist/cli.mjs",
+    "./usage": {
+      "types": "./dist/usage.d.ts",
+      "import": "./dist/usage.mjs"
+    },
     "./extension": {
       "types": "./dist/extension.d.ts",
       "import": "./dist/extension.mjs"

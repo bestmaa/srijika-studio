@@ -38,6 +38,8 @@ const releasePackages = [
       'dist/cache.mjs',
       'dist/queue.d.ts',
       'dist/queue.mjs',
+      'dist/usage.d.ts',
+      'dist/usage.mjs',
       'dist/extension.d.ts',
       'dist/extension.mjs',
       'dist/language-contract.d.ts',
