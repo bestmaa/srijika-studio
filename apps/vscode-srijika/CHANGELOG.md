@@ -2,6 +2,12 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## 0.21.0
+
+- Pair the extension with the 0.21.0 CLI and MCP server. Keep your existing project roots and editor settings.
+- From the integrated terminal, [check a Rust API and React site](https://srijika.com/docs/workspace-upgrade/#check-a-rust-api-and-react-site) with `srijika workspace check apps --json`. Inspect each application's diagnostics before running strict checks in a trusted checkout.
+- [Trace callers and tests](https://srijika.com/docs/context/#trace-a-field-across-apps) with a compact workspace query. Use the returned file and line to open the relevant source in the editor.
+
 ## 0.20.0
 
 - Align the extension with the 0.20.0 CLI and project connection. Existing project layouts and editor settings are preserved.

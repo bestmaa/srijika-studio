@@ -107,6 +107,25 @@ revision as `--revision`. Keep the selector and other options unchanged. Restart
 snapshot changed. When `depthLimited` is true, select a node at the edge of
 the result to continue. Small byte budgets can require additional pages.
 
+## Trace a field across apps
+
+In the [two-API example](/reference/workspace-graph/#example-with-two-apis), both APIs declare `orders/field/note`. Start in the registry directory and choose the `north` API by its registered ID.
+
+```sh
+srijika workspace graph . --node north::orders/field/note --compact --tokens 600 --json
+```
+
+Use each item's `owner`, `file` and `line` to open the source. Follow `via` to see how a caller connects to the field. If `truncated` is true, repeat the query with `--offset` set to `nextOffset` and `--revision` set to the returned revision. Restart at the first page if the graph changes. Run the full checks when `requiresFullVerification` is true.
+
+The token budget estimates response size. Reusing source summaries on disk and reusing model input are separate measurements. To report actual input, cached and output counters, [record supported provider responses](/reference/usage/#record-usage-from-a-provider-response) in your application's request path. The CLI cannot see traffic from unrelated programs.
+
+```sh
+srijika usage show --project . --scope workspace --app north --json
+srijika usage show --project . --scope workspace --format html > usage.html
+```
+
+Keep reports private. The [workspace usage guide](/reference/usage/#report-a-mixed-workspace) explains filtering and duplicate responses.
+
 ## Check diagrams in CI
 
 ```sh

@@ -72,13 +72,20 @@ for the matching artifacts.
 
 ## Highlights
 
-[Upgrade from 0.16.0](/docs/workspace-upgrade/) and keep existing applications in their current directories.
+- [Check a Rust API and React site together](/docs/workspace-upgrade/#check-a-rust-api-and-react-site). Review [coverage by app and language](/reference/strict-workspaces/#read-architecture-coverage), then [preview a local server plan](/reference/workspace-dev/).
+- [Switch service clients and accounts](/reference/backend_public_api/) without reusing stale query results. Set a new non-secret `sessionKey` when a shared client changes account or permission scope.
+- [Declare service consumers](/reference/workspace-services/) and compare a public contract with an approved snapshot. Generate [Go, Rust or Python clients](/reference/backend_sdk/) independently of the server.
+- [Trace callers and tests](/docs/context/#trace-a-field-across-apps) within a budget and [review measured usage](/reference/usage/#report-a-mixed-workspace) across registered apps.
+
+## Earlier releases
+
+**0.20.0**
+
+The [0.20.0 roadmap](https://github.com/bestmaa/srijika-studio/issues/386) introduced mixed registries that keep applications in their current directories.
 
 - Follow an API field to a frontend and its tests in the [local explorer](/reference/workspace-view/). Check verified progress and blockers in [Activity](/reference/task_dashboard_data/).
 - Preview [affected builds](/reference/workspace-build/) and inspect [managed storage](/reference/artifacts/) before approving changes.
 - Trace [Rust exports to browser code](/reference/web-bindings/), compare [WebAssembly builds](/reference/wasm-benchmark/) and connect [reviewed extensions](/reference/extension-sdk/).
-
-## Earlier releases
 
 **0.16.0**
 

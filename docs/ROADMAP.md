@@ -1,5 +1,19 @@
 # Roadmap and deliberate limits
 
+## What changed in 0.21.0
+
+The [release tracker](https://github.com/bestmaa/srijika-studio/issues/423) groups 24 issues. Choose a starting point for your project.
+
+- **#399–401** · [Inspect and check a version 3 registry](MIXED_WORKSPACES.md#inspect-and-check-the-registry), then run strict checks across independent roots. Keep existing version 1 and 2 manifests.
+- **#402–405** · [Set client URL prefixes](BACKEND_PUBLIC_API.md) and refresh mounted queries when switching accounts or services. Generate only the React helpers used by the selected operations. Check [gateway response validation](BACKEND_GATEWAYS.md) across runtimes.
+- **#406–409** · Read [architecture coverage and strict diagnostics](STRICT-WORKSPACES.md#read-architecture-coverage) before relying on a compiler result. Choose a UI line budget when needed.
+- **#410–413** · [Declare service owners and dependencies](WORKSPACE-SERVICES.md), trace mounted consumers and review [affected builds](WORKSPACE-BUILD.md).
+- **#414–417** · Generate [Go](BACKEND_SDK_GO.md), [Rust](BACKEND_SDK_RUST.md) or [Python](BACKEND_SDK.md) clients from a public contract. Check compatibility against an approved snapshot.
+- **#418–420** · [Record provider counters](USAGE.md#record-usage-from-a-provider-response) and compare usage across registered roots. Keep response estimates separate.
+- **#421–422** · [Preview local development commands](WORKSPACE-DEV.md) and [trace one field](https://srijika.com/docs/context/#trace-a-field-across-apps) within an estimated token budget.
+
+## Earlier milestones
+
 The [0.20.0 roadmap](https://github.com/bestmaa/srijika-studio/issues/386) delivered 49 changes in one coordinated release. Start with the [upgrade guide](https://srijika.com/docs/workspace-upgrade/). Explore [mixed workspaces](MIXED_WORKSPACES.md), [dependency paths](WORKSPACE-VIEW.md), [verified progress](TASK_DASHBOARD_DATA.md), [Rust browser bindings](WEB-BINDINGS.md) and [extension contracts](EXTENSION-SDK.md). The intermediate milestones organized development. They were not separate package releases.
 
 The [0.16.0 roadmap](https://github.com/bestmaa/srijika-studio/issues/334) covers [project discovery](WORKSPACE-DISCOVERY.md), [field evidence and receipts](CONTEXT.md), [task briefs and local decisions](TASKS.md), [feature recipes](FEATURE-RECIPES.md) and [incremental strict checks](STRICT-WORKSPACES.md).

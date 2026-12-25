@@ -5,7 +5,15 @@ description: The staged evolution from the current code-first UI foundation to i
 
 See the [code-first plan](/docs/code-first-plan/) for CLI validation, backend modules and [browser game development](/docs/browser-games/).
 
-## Workspace release
+## What changed in 0.21.0
+
+The [release roadmap](https://github.com/bestmaa/srijika-studio/issues/423) starts with a Rust API and React frontend that share one registry.
+
+1. [Check both roots](/docs/workspace-upgrade/#check-a-rust-api-and-react-site) and review [compiler and architecture coverage](/reference/strict-workspaces/#read-architecture-coverage).
+2. [Connect a consumer to a service](/docs/workspace-upgrade/#connect-a-consumer-to-a-service). Compare a proposed contract with the approved version, then generate a [Go](/reference/backend_sdk_go/), [Rust](/reference/backend_sdk_rust/) or [Python](/reference/backend_sdk/) client.
+3. [Preview local servers](/reference/workspace-dev/), [trace a field across apps](/docs/context/#trace-a-field-across-apps) and [compare measured usage](/reference/usage/#report-a-mixed-workspace).
+
+## Earlier workspace release
 
 The [completed roadmap](https://github.com/bestmaa/srijika-studio/issues/386) combines five milestones into one release. [Upgrade a workspace](/docs/workspace-upgrade/) to inspect [dependencies](/reference/workspace-view/), review [task progress](/reference/task_dashboard_data/), plan [affected builds](/reference/workspace-build/) and connect [private providers](/reference/extension-sdk/).
 
