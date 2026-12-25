@@ -102,6 +102,7 @@ import { browserConfig, checkBrowser, createBrowser, addLevel } from './browser/
 import { runSetup } from './setup.js';
 import { runOwner } from './owner.js';
 import { runBackendTools } from './backend-tools.js';
+import { runMixedWorkspace } from './workspace-mixed.js';
 import { runStrictWorkspace } from './workspace-strict.js';
 import { runAffectedTests } from './affected-tests.js';
 import { runSummary } from './summary.js';
@@ -255,7 +256,7 @@ Usage:
   srijika workspace compare <before-directory> <after-directory> [--limit n] [--offset n --revision hash] [--json]
   srijika workspace init [root] [--mcp-profile discover|context|full] [--dry-run] [--json]
   srijika workspace symbols [root] --node <app::file/path[#name]> [--evidence] [--bytes <n>] [--json]
-  srijika workspace inspect [root] [--json]
+  srijika workspace inspect [root] [--project-id <id>] [--json]
   srijika workspace check [root] [--project-id <id>] [--strict [--incremental] [--checker <absolute Python checker>]] [--json]
   srijika workspace tests sync [root] [--project-id <id>] [--dry-run] [--json]
   srijika workspace tests verify [root] [--project-id <id>] [--skip-install] [--json]
@@ -723,6 +724,8 @@ async function runWorkspace(parsed: ParsedArguments): Promise<number> {
     }
     const root = subOperation ?? process.cwd();
     const projectId = stringOption(parsed, 'project-id');
+    const mixed = await runMixedWorkspace(root, operation, projectId, json);
+    if (mixed !== undefined) return mixed;
     const service = await serviceWorkspaceAt(root);
     if (service) {
       const selected = service.workspace.apps.filter((app) => !projectId || app.id === projectId);
