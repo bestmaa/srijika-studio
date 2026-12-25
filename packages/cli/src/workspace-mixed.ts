@@ -12,6 +12,7 @@ import {
   parseMixedWorkspace,
   SrijikaProjectFileSystem,
   validateMixedWorkspace,
+  visibleMixedApps,
   type MixedApp,
 } from '@srijika/developer-engine';
 import { messages } from './workspace-language.js';
@@ -113,11 +114,7 @@ export async function runMixedWorkspace(
     if (!mixed) return;
     const { fs, members } = mixed;
     const policy = await disclosurePolicy(fs.root);
-    const visibleIDs = new Set(
-      mixed.registry.apps
-        .filter((app) => policy.allowsPath(app.root) && policy.allowsText(app.id))
-        .map((app) => app.id),
-    );
+    const visibleIDs = await visibleMixedApps(fs, mixed.registry.apps);
     const rows: Array<MixedApp & Partial<RootCheck> & { status?: string }> = [];
     let passed = true;
     for (const {
@@ -130,7 +127,7 @@ export async function runMixedWorkspace(
       contractVersion,
       dependsOn,
     } of mixed.apps) {
-      const child = await disclosurePolicy(fs.resolve(root));
+      const child = visibleIDs.get(id) ?? policy;
       const visible = (text: string) => child.allowsText(text) && policy.allowsText(text);
       const base = {
         id,

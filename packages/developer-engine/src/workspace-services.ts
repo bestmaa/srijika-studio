@@ -19,15 +19,17 @@ async function registry(root: string, id: string) {
   const policy = await disclosurePolicy(fs.root);
   const assertVisible = async (app: MixedApp) => {
     const child = await disclosurePolicy(fs.resolve(app.root));
-    if (!policy.allowsPath(app.root) || !policy.allowsText(app.id) || !child.allowsText(app.id))
+    const values = [app.id, app.root, app.owner, app.contractVersion, app.mount];
+    if (!policy.allowsPath(app.root) || values.some((value) => value && !child.allowsText(value)))
       throw new Error('A selected application is withheld by disclosure policy.');
+    return child;
   };
   await assertVisible(current);
   const fresh = async () => {
     if ((await fs.readText(manifest, 256 * 1024)).source !== source)
       throw new Error('Registry changed during service resolution.');
   };
-  return { fs, current, apps: data.apps, assertVisible, fresh };
+  return { fs, current, apps: data.apps, assertVisible, fresh, policy };
 }
 
 async function contractFor(fs: SrijikaProjectFileSystem, app: MixedApp) {
@@ -54,10 +56,22 @@ export async function generateServiceBindings(root: string, id: string) {
     entries: string[] = [];
   const services = [];
   for (const [i, app] of providers.entries()) {
-    await assertVisible(app);
+    const provider = await assertVisible(app);
+    const consumer = await assertVisible(current);
+    if (
+      [app.id, app.owner, app.contractVersion, app.mount].some(
+        (value) => value && !consumer.allowsText(value),
+      )
+    )
+      throw new Error('A service binding is withheld by disclosure policy.');
     const contract = await contractFor(fs, app);
     const folder = 'services/' + app.id;
     const serialized = JSON.stringify(contract, null, 2) + '\n';
+    const snapshot = { version: 1, service: app.id, mount: app.mount ?? '/', contract };
+    const view = JSON.stringify(snapshot);
+    if (!provider.allowsText(view) || !consumer.allowsText(view))
+      throw new Error('A service contract is withheld by disclosure policy.');
+    files[folder + '/binding.json'] = JSON.stringify(snapshot, null, 2) + '\n';
     files[folder + '/contract.json'] = serialized;
     for (const [name, body] of Object.entries(clientArtifacts(contract)))
       files[folder + '/' + name] = body;
@@ -106,17 +120,44 @@ export async function generateServiceBindings(root: string, id: string) {
 }
 
 export async function verifyWorkspaceContract(root: string, id: string, previous: string) {
-  const { fs, current, apps, assertVisible, fresh } = await registry(root, id);
+  const { fs, current, apps, assertVisible, fresh, policy } = await registry(root, id);
   checkPath(previous);
+  if (!policy.allowsPath(previous)) throw new Error('Baseline withheld by disclosure policy.');
   if (previous.split('/').some((s) => !s || s === '..' || s === '.'))
     throw new Error('Select a workspace-relative public baseline.');
-  const before: unknown = JSON.parse((await fs.readText(previous, 2 * 1024 * 1024)).source);
+  let before: unknown;
+  try {
+    before = JSON.parse((await fs.readText(previous, 2 * 1024 * 1024)).source);
+  } catch {
+    throw new Error('Unable to read an approved public baseline.');
+  }
+  let mountChanged = false;
+  if (before && typeof before === 'object' && 'contract' in before) {
+    const snapshot = before as Record<string, unknown>;
+    if (
+      snapshot['version'] !== 1 ||
+      snapshot['service'] !== id ||
+      typeof snapshot['mount'] !== 'string' ||
+      Object.keys(snapshot).length !== 4
+    )
+      throw new Error('Expected a version 1 binding for the selected service.');
+    mountChanged = snapshot['mount'] !== (current.mount ?? '/');
+    before = snapshot['contract'];
+  }
   const contract = await contractFor(fs, current);
   const changes = breakingChanges(before, contract);
+  if (mountChanged) changes.push({ resource: id, operations: [], reason: 'Service mount changed' });
+  const rule = await assertVisible(current);
+  if (!rule.allowsText(JSON.stringify(changes)))
+    throw new Error('Changes withheld by disclosure policy.');
   const affected = new Set([id]);
   for (const dependency of affected)
     for (const app of apps) if (app.dependsOn?.includes(dependency)) affected.add(app.id);
-  for (const app of apps) if (affected.has(app.id)) await assertVisible(app);
+  for (const app of apps)
+    if (affected.has(app.id)) {
+      await assertVisible(app);
+      if (!rule.allowsText(app.id)) throw new Error('A consumer is withheld by disclosure policy.');
+    }
   await fresh();
   return {
     service: id,

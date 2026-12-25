@@ -86,13 +86,20 @@ A registered package can be a graph dependency without exposing HTTP routes.
 
 ## Block a breaking update
 
-Copy the last approved `services/stock/contract.json` from a released
+Copy the last approved `services/stock/binding.json` from a released
 binding into `approved/stock.json` under the registry. Keep this baseline
 fixed in review. Run this check before refreshing the client.
 
 ```sh
 srijika workspace contracts . --app stock --previous approved/stock.json --json
 ```
+
+The binding snapshot fixes both the provider ID and its mount. A changed
+mount can break every resolved URL even if the public schema is unchanged.
+An older `contract.json` is still accepted for declaration-only comparisons.
+Keep the approved copy under a path allowed by your disclosure policy.
+If a provider or consumer withholds binding metadata, generation stops
+before writing a new binding. Discovery omits hidden fields and roots.
 
 Exit status 1 indicates a failure. Inspect `breakingChanges` for removed
 methods, field changes, incompatible inputs or changed policies. The

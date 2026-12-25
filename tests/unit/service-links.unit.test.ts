@@ -6,6 +6,7 @@ import { expect, it, onTestFinished, vi } from 'vitest';
 import ts from 'typescript';
 import { runSrijikaCli } from '../../packages/cli/src/cli';
 import {
+  discoverWorkspaceApps,
   parseMixedWorkspace,
   loadWorkspaceGraph,
   focusedWorkspaceContext,
@@ -104,7 +105,7 @@ it('binds equal contracts to distinct mounts and catches breaking changes before
       "export default {id:'orders',fields:{id:{type:'uuid',primary:true},hidden:{type:'text',private:true},note:{type:'text'}},operations:{list:{policy:'read'}}};",
     );
   }
-  await registry([
+  const apps = [
     ...providers.map((id) => ({
       kind: 'api',
       id,
@@ -114,7 +115,8 @@ it('binds equal contracts to distinct mounts and catches breaking changes before
       contractVersion: '1.0.0',
     })),
     { kind: 'react', id: 'shop', root: 'web', dependsOn: providers },
-  ]);
+  ];
+  await registry(apps);
   const { directory, files } = await generateServiceBindings(root, 'shop');
   expect((await generateServiceBindings(root, 'shop')).directory).toBe(directory);
   const get = (name: string) => readFile(join(root, directory, name), 'utf8');
@@ -154,6 +156,16 @@ it('binds equal contracts to distinct mounts and catches breaking changes before
   const trace = traceWorkspaceGraph(graph, 'east::orders/field/note');
   expect(trace).toContain('shop::file/src/services/east/client.ts');
   expect(trace).not.toContain('shop::file/src/services/west/client.ts');
+  await save('binding.json', await get('services/east/binding.json'));
+  expect((await verifyWorkspaceContract(root, 'east', 'binding.json')).passed).toBe(true);
+  await registry(apps.map((a) => (a.id === 'east' ? { ...a, mount: '/elsewhere' } : a)));
+  expect(
+    (await verifyWorkspaceContract(root, 'east', 'binding.json')).breakingChanges,
+  ).toContainEqual(expect.objectContaining({ reason: 'Service mount changed' }));
+  await expect(verifyWorkspaceContract(root, 'west', 'binding.json')).rejects.toThrow(
+    /selected service/,
+  );
+  await registry(apps);
   await save('approved.json', await get('services/east/contract.json'));
   expect((await verifyWorkspaceContract(root, 'east', 'approved.json')).passed).toBe(true);
   await save(
@@ -169,6 +181,13 @@ it('binds equal contracts to distinct mounts and catches breaking changes before
   expect(traceWorkspaceGraph(stale, 'west::orders/field/note')).not.toContain(
     'shop::file/src/services/east/client.ts',
   );
+  await registry(apps.map(({ kind, id, root }) => ({ kind, id, root })));
+  const undeclared = await loadWorkspaceGraph(root);
+  expect(undeclared.requiresFullVerification).toBe(true);
+  expect(traceWorkspaceGraph(undeclared, 'west::orders/field/note')).not.toContain(
+    'shop::file/src/services/east/client.ts',
+  );
+  await registry(apps);
   const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
   onTestFinished(() => log.mockRestore());
   expect(
@@ -197,3 +216,36 @@ it('binds equal contracts to distinct mounts and catches breaking changes before
     ]),
   ).toBe(0);
 }, 30000);
+it('applies provider and parent disclosure rules to metadata and dependency IDs', async () => {
+  const { root, save, registry } = await fixture();
+  await save('provider/package.json', '{}');
+  await initializeBackend(join(root, 'provider'), 'sqlite');
+  await registry([
+    { kind: 'api', id: 'hidden-id', root: 'provider', owner: 'internal-team' },
+    { kind: 'react', id: 'shop', root: 'web', dependsOn: ['hidden-id'] },
+  ]);
+  await save(
+    'srijika.disclosure.json',
+    JSON.stringify({ version: 1, excludeText: ['internal-team', 'private-baseline'] }),
+  );
+  expect(JSON.stringify(await discoverWorkspaceApps(root))).not.toContain('internal-team');
+  await expect(generateServiceBindings(root, 'shop')).rejects.toThrow(/withheld/);
+  await save(
+    'srijika.disclosure.json',
+    JSON.stringify({ version: 1, excludePaths: ['private-baseline'] }),
+  );
+  await expect(
+    verifyWorkspaceContract(root, 'hidden-id', 'private-baseline/sample.json'),
+  ).rejects.toThrow(/withheld/);
+  await save(
+    'provider/srijika.disclosure.json',
+    JSON.stringify({ version: 1, excludeText: ['hidden-id'] }),
+  );
+  expect(JSON.stringify(await discoverWorkspaceApps(root))).not.toContain('hidden-id');
+  expect(JSON.stringify(await loadWorkspaceGraph(root))).not.toContain('hidden-id');
+  const output = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+  onTestFinished(() => output.mockRestore());
+  await runSrijikaCli(['workspace', 'inspect', root, '--project-id', 'shop', '--json']);
+  expect(output.mock.calls.flat().join('')).toContain('[withheld]');
+  expect(output.mock.calls.flat().join('')).not.toContain('hidden-id');
+});

@@ -87,7 +87,7 @@ export function clientLinks(builder: GraphBuilder, inputs: GraphInput[]) {
       const local = app.kind === 'service' && file.startsWith('packages/api-client/');
       const targets = local
         ? candidates.filter(({ app: provider }) => provider.id === app.id)
-        : scoped && app.dependsOn
+        : scoped
           ? candidates.filter(
               ({ app: provider }) => provider.id === scoped && app.dependsOn?.includes(scoped),
             )

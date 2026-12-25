@@ -1,6 +1,10 @@
 import { discoverCargoTargets, type CargoReport } from './cargo-targets.js';
 import { basename, dirname, posix, relative, sep } from 'node:path';
-import { parseMixedWorkspace, validateMixedWorkspace } from './mixed-workspace.js';
+import {
+  parseMixedWorkspace,
+  validateMixedWorkspace,
+  visibleMixedApps,
+} from './mixed-workspace.js';
 import { validateServiceWorkspace, type ServiceWorkspace } from './backend/workspace.js';
 import {
   SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
@@ -145,7 +149,26 @@ async function discover(fs: SrijikaProjectFileSystem): Promise<WorkspaceDiscover
 }
 
 export async function discoverWorkspaceApps(start: string, options: { cargo?: boolean } = {}) {
-  const result = await discover(await openRoot(start));
+  const fs = await openRoot(start);
+  const result = await discover(fs);
+  if (result.source === 'mixed') {
+    const visible = await visibleMixedApps(fs, result.apps);
+    result.apps = result.apps.filter((app) => {
+      const policy = visible.get(app.id);
+      if (!policy) return false;
+      for (const key of ['mount', 'databaseRef', 'owner', 'contractVersion'] as const) {
+        const value = app[key];
+        if (value && !policy.allowsText(value)) delete app[key];
+      }
+      if (app.dependsOn)
+        app.dependsOn = app.dependsOn.filter((id) => visible.has(id) && policy.allowsText(id));
+      if (app.members)
+        app.members = app.members.filter(
+          (m) => policy.allowsPath(m.root) && policy.allowsText(m.id),
+        );
+      return true;
+    });
+  }
   if (options.cargo) result.cargo = await discoverCargoTargets(start);
   return result;
 }

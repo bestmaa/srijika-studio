@@ -7,7 +7,13 @@ export async function workspaceDisclosure(root: string, graph: WorkspaceGraph) {
   const parent = await disclosurePolicy(root);
   const children = new Map<string, DisclosurePolicy>();
   for (const app of graph.apps) children.set(app.id, await disclosurePolicy(join(root, app.root)));
-  const apps = graph.apps.filter((app) => parent.allowsPath(app.root) && parent.allowsText(app.id));
+  const apps = graph.apps.filter(
+    (app) =>
+      parent.allowsPath(app.root) &&
+      parent.allowsText(app.id) &&
+      children.get(app.id)!.allowsText(app.id) &&
+      children.get(app.id)!.allowsText(app.root),
+  );
   const roots = new Map(apps.map((a) => [a.id, a.root + '/']));
   const allowed = (app: string, file: string, text: string) => {
     const prefix = roots.get(app);

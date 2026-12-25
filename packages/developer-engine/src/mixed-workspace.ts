@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { disclosurePolicy, type DisclosurePolicy } from './disclosure.js';
 import { posix } from 'node:path';
 import { validateServiceWorkspace, type ServiceWorkspace } from './backend/workspace.js';
 import {
@@ -28,6 +29,20 @@ export interface MixedWorkspace {
 
 function identifier(id: unknown) {
   return typeof id === 'string' && id.length <= 64 && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id);
+}
+
+export async function visibleMixedApps(
+  fs: SrijikaProjectFileSystem,
+  apps: readonly Pick<MixedApp, 'root' | 'id'>[],
+) {
+  const parent = await disclosurePolicy(fs.root);
+  const visible = new Map<string, DisclosurePolicy>();
+  for (const { id, root } of apps) {
+    if (!parent.allowsPath(root) || !parent.allowsText(id)) continue;
+    const child = await disclosurePolicy(fs.resolve(root));
+    if (child.allowsText(id) && child.allowsText(root)) visible.set(id, child);
+  }
+  return visible;
 }
 
 export function mixedId(root: string) {
