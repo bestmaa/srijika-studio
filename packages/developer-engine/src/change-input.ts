@@ -172,6 +172,7 @@ async function workingTree(fs: FS, untracked: string[], destination?: FS) {
 
 interface Comparison {
   before?: FS;
+  head?: FS;
   after: FS;
   base: string | null;
   commit: string;
@@ -225,7 +226,9 @@ export async function readChanges<T>(
       ],
     };
   }
-  return withTemporaryRepository(repository, commit, 256 * 1024 * 1024, async (db) => {
+  const separateHead = options.workingTree && base !== commit;
+  const estimate = (separateHead ? 3 : 2) * 128 * 1024 * 1024;
+  return withTemporaryRepository(repository, commit, estimate, async (db) => {
     const before = base ? await committedTree(db, base, prefix, 'before') : undefined;
     if (!options.workingTree)
       return review({
@@ -237,7 +240,14 @@ export async function readChanges<T>(
         after: await committedTree(db, commit, prefix, 'after'),
       });
     const local = await localChanges();
-    const { target } = await snapshotLocation(db, commit, prefix, 'after');
+    const { target, tree } = await snapshotLocation(db, commit, prefix, 'after');
+    // The committed range ends at HEAD. Live edits can remove or relax its root and child rules.
+    let head: FS | undefined;
+    if (separateHead && tree) {
+      const { files } = await treeContents(db, tree);
+      if ([...files.keys()].some((file) => /(?:^|\/)srijika\.disclosure\.json$/iu.test(file)))
+        head = await materialize(db, 'head', tree, files);
+    }
     await mkdir(db.resolve(target));
     const after = await FS.open(db.resolve(target));
     const workingRevision = await workingTree(fs, local.untracked, after);
@@ -247,6 +257,7 @@ export async function readChanges<T>(
       shallow,
       changes: [...changes, ...local.entries],
       ...(before && { before }),
+      ...(head && { head }),
       after,
       workingRevision,
     });

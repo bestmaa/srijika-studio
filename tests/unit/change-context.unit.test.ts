@@ -353,3 +353,28 @@ it('rejects ambiguous ancestor policy spelling on every filesystem', async () =>
   });
   expect(JSON.stringify(result)).not.toContain('hidden.ts');
 }, 30000);
+
+it.each([
+  ['srijika.disclosure.json', 'web/src/internal-helper.ts'],
+  ['web/srijika.disclosure.json', 'src/internal-helper.ts'],
+])(
+  'keeps the committed HEAD policy in %s when a working tree deletes it after an older base',
+  async (policy, excluded) => {
+    const { project, first, save, commit } = await fixture();
+    await save(policy, JSON.stringify({ version: 1, excludePaths: [excluded] }));
+    await save('web/src/internal-helper.ts', 'export const helper = true;');
+    const head = await commit();
+    await rm(join(project, policy));
+    const report = await changeContext(project, { workingTree: true, base: first });
+    expect(report).toMatchObject({
+      status: 'incomplete',
+      base: first,
+      commit: head,
+      requiresFullVerification: true,
+      changes: [],
+    });
+    expect(report.plan.fullCiTriggers[0]?.reason).toMatch(/withheld/);
+    expect(JSON.stringify(report)).not.toContain('internal-helper.ts');
+  },
+  30000,
+);

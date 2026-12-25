@@ -26,7 +26,11 @@ committed differences from an explicit base, staged changes since `HEAD`,
 unstaged changes since the index and optional non-ignored untracked files.
 One path can have several entries. Renames carry `previous` and `file`.
 The graphs describe the baseline and final selected files. They do not
-describe an intermediate staged version.
+describe an intermediate staged version. When the working tree is compared
+with an older base, disclosure rules from the base, checked-out `HEAD`
+and current files all apply. Removing a rule locally cannot expose a file
+excluded by the committed policy. Ancestor workspace rules still apply
+when the comparison starts in a nested project.
 
 Read `before` for previous owners, consumers and tests, especially after
 a deletion. Inspect `plan.changedOwners`, `components`, `publicRoutes` and

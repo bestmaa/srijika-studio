@@ -48,7 +48,7 @@ export async function changeContext(root: string, options: ChangeOptions): Promi
     return await readChanges(
       root,
       options,
-      async ({ before, after, base, commit, changes, shallow, workingRevision }) => {
+      async ({ before, head, after, base, commit, changes, shallow, workingRevision }) => {
         const summary = {
           ...report,
           base,
@@ -57,7 +57,12 @@ export async function changeContext(root: string, options: ChangeOptions): Promi
           ...(workingRevision && { workingRevision }),
         };
         const local = await FS.open(root);
-        const policies = pathPolicies(before ? [local, before, after] : [local, after]);
+        const policies = pathPolicies([
+          local,
+          ...(before ? [before] : []),
+          ...(head ? [head] : []),
+          after,
+        ]);
         const paths = [
           ...new Set(changes.flatMap((c) => (c.previous ? [c.previous, c.file] : [c.file]))),
         ].sort();
