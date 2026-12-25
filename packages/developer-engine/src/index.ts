@@ -369,7 +369,13 @@ export { featureSets, planFeatures, applyFeatures } from './backend/modules/feat
 export { featureRecipes, recipeSupport, type FeatureRecipe } from './backend/modules/recipes.js';
 export { BackendAnalysisIndex, type BackendAnalysisStats } from './backend/analysis-index.js';
 export { refreshProjectSummary } from './backend/project-summary.js';
-export { planAffectedTests, type AffectedTestPlan } from './backend/affected-tests.js';
+export { changeContext } from './change-context.js';
+export { verificationPlan } from './verification-plan.js';
+export {
+  supportsNodeTestFile,
+  planAffectedTests,
+  type AffectedTestPlan,
+} from './backend/affected-tests.js';
 export type { ImpactCacheOptions, ImpactCacheStats } from './backend/impact-cache.js';
 export {
   moduleSupport,
@@ -428,7 +434,13 @@ export {
 } from './workspace-build.js';
 export { compareWorkspaces } from './workspace-compare.js';
 export type { WorkspaceGraphOptions } from './workspace-graph-inputs.js';
-export { readUsage, saveUsage, taskName, type Sample } from './local/usage-store.js';
+export {
+  usagePreference,
+  readUsage,
+  saveUsage,
+  taskName,
+  type Sample,
+} from './local/usage-store.js';
 export { usageSummary, type UsageSummary } from './local/usage-summary.js';
 export { categoryOf, gitHead } from './local/decision-history.js';
 export {

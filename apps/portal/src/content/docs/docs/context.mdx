@@ -62,6 +62,27 @@ Call `srijika_task` directly for a read-only brief. For backend inspection,
 load the permitted `backend` group using `srijika_load_tools` and refresh
 the tool list first. Use `--mcp-profile full` for clients with a fixed list.
 
+## Share local analysis in a development build
+
+With a source build after 0.21.0, try this in the Orders workspace.
+
+```sh
+srijika usage status --json
+srijika usage enable
+srijika context orders/field/note --cache disk --stats --compact-v2
+srijika context orders/field/note --cache disk --stats --compact-v2 --no-record
+srijika usage show --json
+srijika usage disable
+```
+
+The second request can reuse [saved summaries](/reference/graph-reuse/#concurrent-local-readers)
+even if it runs in another terminal. Compare `parsed`, `reused` and
+`sharing.waitMs` in the statistics. Both requests get their own response.
+Only the first adds [local usage counters](/reference/usage/#enable-recording-for-one-checkout).
+Disabling recording keeps history. Use `srijika usage clear` to remove the
+history and `srijika context orders/field/note --cache clear` to clear
+the graph cache.
+
 ## Start with a smaller result
 
 For the same Orders workspace, request the most relevant matches first.
@@ -75,9 +96,9 @@ queries prioritize likely implementations and tests. An inferred match can
 refer to a different object with the same field name. Check the source
 before editing. Use `--rank distance` to see the nearest matches first.
 
-The token budget is an estimate based on the JSON size. If a row cannot fit,
-increase the budget. To see a full path and reason, look up its ID without
-`--compact`. In MCP, try `srijika_context` with
+The token budget is an estimate based on the JSON size. To see full paths
+and reasons, repeat the same selector without `--compact`.
+In MCP, try `srijika_context` with
 `{"selector":"orders/field/note","compact":true,"tokens":500}`.
 
 To compare the size of a focused page with a full graph, record both
@@ -93,7 +114,43 @@ srijika usage --format html > usage.html
 
 Open `usage.html` and compare the two entries under **Recent activity**.
 Usage history is opt-in. Other prompts, responses and the provider's
-tokenization can change the actual cost.
+tokenization can change the actual cost. You can also
+[enable recording for one checkout](/reference/usage/#enable-recording-for-one-checkout).
+
+## Inspect one result and its limits
+
+Use a source build whose help lists `--expand` and `--quality`. These options
+follow CLI 0.21.0. In the [branching fixture](/reference/context/#expand-one-compact-v2-item),
+two files imported by `entry.ts` both depend on `leaf.ts`. Use the revision
+from the first page for both later requests.
+
+```sh
+srijika context file:entry.ts --compact-v2 --limit 2
+srijika context file:entry.ts --compact-v2 --limit 2 --offset 2 --revision REVISION
+srijika context file:entry.ts --expand file/apps/api/src/features/orders/leaf.ts --revision REVISION
+srijika context file:entry.ts --compact-v2 --limit 2 --quality
+```
+
+The first two results measured 457 and 391 UTF-8 bytes. The single path
+measured 653 bytes and followed `left.ts`, matching the detailed query.
+In `srijika_context` pass the original `selector`, the decoded item ID as
+`expand` and the saved `revision`. Each hop shows a reason, source location
+and declared, observed or inferred status. Restart after edits or disclosure
+changes. Field excerpts require a separate `evidence: true` opt-in.
+
+The first page with `quality: true` measured 669 bytes. It included two of
+three visible matches at this depth. One remained due to the page size.
+Check `quality.omitted.budget` for rows lost to caps, `quality.analysis` for
+incomplete or empty results and `quality.next` for files worth opening.
+The report includes unresolved imports, missing dependencies and the status
+of requested evidence or a prior receipt. Restricted results omit hidden counts.
+
+If a row cannot fit, the error names the limiting caps, the minimum estimated
+tokens and bytes, and a recommended retry. In this fixture, adding
+`--tokens 150` to the first command fails. The first row with budget metadata
+fits at 151 estimated tokens and 451 bytes. The recommendation is `--tokens 200`.
+For the same token-only workspace limit, use `workspace graph --compact`
+or call `srijika_workspace_graph` with `node`, `compact: true` and `tokens`. When no supported page fits, try a closer selector or omit excerpts.
 
 ## Read paths and page through results
 

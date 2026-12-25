@@ -30,6 +30,10 @@ const BOOLEAN_OPTIONS = new Set([
   'watch',
   'graph',
   'record',
+  'no-record',
+  'working-tree',
+  'untracked',
+  'quality',
   'compact',
   'compact-v2',
   'cargo',
@@ -112,6 +116,10 @@ export function parseSrijikaArguments(args: readonly string[], command?: string)
     duplicate &&
     ((positionals[0] === 'workspace' && positionals[1] === 'create') ||
       positionals[0] === 'sync' ||
+      command === 'context' ||
+      command === 'usage' ||
+      command === 'change-context' ||
+      command === 'verification-plan' ||
       command === 'memory' ||
       command === 'goals' ||
       command === 'claims' ||
