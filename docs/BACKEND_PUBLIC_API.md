@@ -50,6 +50,27 @@ When upgrading declarations, use `Input<'orders', 'list'>` and `Result<'orders',
 
 For React, keep `client.ts` beside `hooks.ts` and compile both in the consuming app. Import `createHooks` from `./contracts/hooks.js` using TypeScript module resolution. Create `const hooks = createHooks(client)` once per client. In the component, use `hooks.orders.useList({ query: { limit: 20 } })` and `const create = hooks.orders.useCreate()`. An event handler can call `await create.run({ input: { note: 'Lunch' } })` for a user with write access. Success refreshes mounted Orders queries.
 
+### Switch services and account scopes
+
+Use one stable client per service. On a shared origin, set `mount` explicitly. The same generated client can reach two deployments with identical resources.
+
+```ts
+import { createClient } from './contracts/client.mjs';
+import { createHooks } from './contracts/hooks.js';
+
+const baseUrl = 'https://example.org';
+const stock = createClient({ baseUrl, mount: '/stock' });
+const pricing = createClient({ baseUrl, mount: '/pricing' });
+const stockHooks = createHooks(stock);
+const pricingHooks = createHooks(pricing);
+```
+
+Listing orders through these clients calls `/stock/api/orders` and `/pricing/api/orders`. Configure the reverse proxy or server to accept the same prefixes. A path in `baseUrl` alone is ignored. Omit `mount` or use `/` for canonical paths. Use a leading slash and up to 256 characters, with letters, digits, underscores or hyphens in each segment. A trailing slash is optional. The client rejects external URLs, traversal, encoded segments, queries and fragments in the mount.
+
+A mounted data view can switch between the two hook sets. Reads clear the previous data immediately, cancel outstanding requests and discard late results. If a client uses dynamic credentials and stays the same across sign-ins, create a new hook set with `createHooks(stock, { sessionKey: accountRevision })` whenever the account or permission scope changes. Use a non-secret string that changes at each transition. Never pass tokens as session keys. Keep the returned hooks stable between transitions. Cancellation cannot undo writes already processed by the server.
+
+The generator includes only the helpers required by enabled operations. Read-only, mutation-only and mixed APIs can use TypeScript's `noUnusedLocals` and `noUnusedParameters` checks.
+
 ## Preserve the HTTP contract
 
 | Operation       | What a replacement server must preserve                                                                                                                                                                                                       |
