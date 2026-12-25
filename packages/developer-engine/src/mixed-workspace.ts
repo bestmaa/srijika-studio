@@ -14,6 +14,9 @@ export interface MixedApp {
   root: string;
   kind: (typeof kinds)[number];
   databaseRef?: string;
+  owner?: string;
+  contractVersion?: string;
+  dependsOn?: string[];
   mount?: string;
   editor?: { label?: string; color?: string };
 }
@@ -51,7 +54,17 @@ function keys(entry: unknown, allowed: string[]) {
 }
 
 function verifyEntry(app: MixedApp) {
-  keys(app, ['id', 'kind', 'root', 'databaseRef', 'mount', 'editor']);
+  keys(app, [
+    'id',
+    'kind',
+    'root',
+    'databaseRef',
+    'mount',
+    'editor',
+    'owner',
+    'contractVersion',
+    'dependsOn',
+  ]);
   if (!identifier(app.id) || !kinds.includes(app.kind))
     throw new Error('Invalid mixed workspace ID or kind.');
   if (typeof app.root !== 'string') throw new Error('Invalid mixed workspace root.');
@@ -84,6 +97,23 @@ function verifyEntry(app: MixedApp) {
       app.mount.startsWith('//'))
   )
     throw new Error('Use a local URL path for mount.');
+  if (app.owner !== undefined && !identifier(app.owner))
+    throw new Error('Use a short team ID for the application owner.');
+  if (
+    app.contractVersion !== undefined &&
+    (!['api', 'service'].includes(app.kind) ||
+      typeof app.contractVersion !== 'string' ||
+      !/^(?:0|[1-9]\d{0,8})(?:\.(?:0|[1-9]\d{0,8})){2}$/.test(app.contractVersion))
+  )
+    throw new Error('Use a major.minor.patch contract version on an API or service.');
+  if (
+    app.dependsOn !== undefined &&
+    (!Array.isArray(app.dependsOn) ||
+      app.dependsOn.length > 127 ||
+      !app.dependsOn.every(identifier) ||
+      new Set(app.dependsOn).size !== app.dependsOn.length)
+  )
+    throw new Error('Declare a unique list of workspace dependency IDs.');
   if (app.editor !== undefined) {
     keys(app.editor, ['label', 'color']);
     const { label, color } = app.editor;
@@ -120,6 +150,11 @@ export function parseMixedWorkspace(source: string): MixedWorkspace {
       throw new Error('Mixed workspace IDs must be unique and roots must be disjoint.');
     ids.add(app.id);
     roots.push(app.root);
+  }
+  for (const app of data.apps) {
+    for (const id of app.dependsOn ?? [])
+      if (id === app.id || !ids.has(id))
+        throw new Error('Unknown or self dependency on ' + app.id + '.');
   }
   return data;
 }

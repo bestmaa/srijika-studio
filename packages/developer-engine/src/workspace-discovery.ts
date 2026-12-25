@@ -21,6 +21,9 @@ export interface DiscoveredApp {
   root: string;
   kind: MarkerKind | 'next' | 'vite' | 'admin' | 'service' | 'package';
   databaseRef?: string;
+  owner?: string;
+  contractVersion?: string;
+  dependsOn?: string[];
   mount?: string;
   members?: { id: string; kind: string; root: string }[];
 }
@@ -57,13 +60,25 @@ async function declaredApps(fs: SrijikaProjectFileSystem): Promise<WorkspaceDisc
     const registry = parseMixedWorkspace(source);
     const services = await validateMixedWorkspace(fs, registry);
     const apps: DiscoveredApp[] = [];
-    for (const { id, root, kind, mount, databaseRef } of registry.apps)
+    for (const {
+      id,
+      root,
+      kind,
+      mount,
+      databaseRef,
+      owner,
+      contractVersion,
+      dependsOn,
+    } of registry.apps)
       apps.push({
         id,
         root,
         kind,
         ...(mount && { mount }),
         ...(databaseRef && { databaseRef }),
+        ...(owner && { owner }),
+        ...(contractVersion && { contractVersion }),
+        ...(dependsOn && { dependsOn }),
         ...(kind === 'service' && { members: services.get(id)! }),
       });
     return { source: 'mixed', apps };
