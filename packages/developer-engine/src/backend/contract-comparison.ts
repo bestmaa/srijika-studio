@@ -67,6 +67,11 @@ function* incompatibleInputs(previous: BackendOperation, current: BackendOperati
       yield 'Required input added: ' + key;
 }
 
+export function readPublicContract(value: unknown): PublicContract {
+  if (!Value.Check(contract, value)) throw new Error('Expected a version 1 public contract.');
+  return value;
+}
+
 export function breakingChanges(before: unknown, after: PublicContract) {
   if (!Value.Check(contract, before)) throw new Error('Expected a version 1 public contract.');
   const changes: { resource: string; operations: string[]; reason: string }[] = [];
