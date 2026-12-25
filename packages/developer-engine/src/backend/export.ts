@@ -49,7 +49,7 @@ export async function exportBackend(
   };
 }
 
-async function publish(
+export async function publish(
   fs: SrijikaProjectFileSystem,
   kind: string,
   revision: string,
@@ -67,8 +67,13 @@ async function publish(
   const dir = parent + '/' + revision;
   const staging = await mkdtemp(join(fs.resolve(parent), '.pending-'));
   try {
-    for (const [name, body] of Object.entries(files))
+    for (const [name, body] of Object.entries(files)) {
+      if (!/^[a-zA-Z0-9_-][a-zA-Z0-9._-]*(?:\/[a-zA-Z0-9_-][a-zA-Z0-9._-]*)*$/.test(name))
+        throw new Error('Invalid generated filename.');
+      const parents = name.split('/').slice(0, -1);
+      if (parents.length) await mkdir(join(staging, ...parents), { recursive: true });
       await writeFile(join(staging, name), body, { flag: 'wx' });
+    }
     try {
       await rename(staging, fs.resolve(dir));
     } catch (error) {

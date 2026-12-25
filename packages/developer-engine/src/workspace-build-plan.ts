@@ -215,6 +215,9 @@ export async function prepareWorkspaceBuild(root: string, options: WorkspaceBuil
       }
       select(app.id, 'Changed file ' + path);
       const reached = new Set(seeds);
+      // Declared links describe entire roots, including edits outside a public operation.
+      if (registry.apps.some((other) => other.dependsOn?.includes(app.id)))
+        reached.add(app.id + '::mixed/root');
       for (const id of reached) {
         const node = nodes.get(id)!;
         if (node.app !== app.id) select(node.app, 'Depends on changed file ' + path);

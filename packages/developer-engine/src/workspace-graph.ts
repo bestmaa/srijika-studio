@@ -19,11 +19,13 @@ function localLinks(
   input: GraphInput,
   resolved: Set<string>,
   at: ImpactLocation,
+  declared: boolean,
 ) {
   const { app, graph, hidden, limited } = input;
   const root = qualified(app, 'mixed/root');
   builder.node(app, 'mixed/root', 'root', app.id, at);
-  if (limited) builder.unknown(app, root, 'Limited cross-root language coverage', at);
+  if (limited && !(declared && (app.kind === 'api' || app.kind === 'service')))
+    builder.unknown(app, root, 'Limited cross-root language coverage', at);
   const unknown = new Set<string>();
   for (const node of graph.nodes) {
     if (node.label === 'Unresolved request' && resolved.has(qualified(app, node.id)))
@@ -44,6 +46,31 @@ function localLinks(
       evidence(app, edge.location),
       uncertain ? 'unknown' : edge.provenance === 'reviewed' ? 'inferred' : 'observed',
     );
+  }
+}
+
+function serviceLinks(
+  builder: GraphBuilder,
+  inputs: GraphInput[],
+  at: ReturnType<typeof jsonSpans>,
+) {
+  const providers = new Set(inputs.flatMap(({ app }) => app.dependsOn ?? []));
+  for (const [index, { app, graph, hidden }] of inputs.entries()) {
+    const root = qualified(app, 'mixed/root');
+    for (const [i, id] of (app.dependsOn ?? []).entries()) {
+      const where = at(['apps', index, 'dependsOn', i]) ?? sourceAt(manifest);
+      builder.edge(root, id + '::mixed/root', 'service', 'Declares a workspace dependency', where);
+    }
+    if (!providers.has(app.id) && !app.dependsOn?.length) continue;
+    for (const node of graph.nodes) {
+      if (hidden.has(node.id) || node.kind === 'uncertain') continue;
+      const id = qualified(app, node.id),
+        location = evidence(app, node.location);
+      if (providers.has(app.id))
+        builder.edge(root, id, 'service', 'Owned by registered dependency', location, 'inferred');
+      if (app.dependsOn?.length && node.kind === 'test')
+        builder.edge(id, root, 'service', 'Checks declared dependencies', location, 'inferred');
+    }
   }
 }
 
@@ -118,10 +145,19 @@ export async function indexWorkspace(
   const builder = new GraphBuilder();
   const at = jsonSpans(manifest, source);
   const resolved = requestLinks(builder, inputs);
+  // Every root must explicitly opt in, including standalone leaves.
+  const declared = registry.apps.every((app) => app.dependsOn !== undefined);
   for (const [index, input] of inputs.entries())
-    localLinks(builder, input, resolved, at(['apps', index, 'root']) ?? sourceAt(manifest));
+    localLinks(
+      builder,
+      input,
+      resolved,
+      at(['apps', index, 'root']) ?? sourceAt(manifest),
+      declared,
+    );
   packageLinks(builder, inputs);
   clientLinks(builder, inputs);
+  serviceLinks(builder, inputs, at);
   databaseLinks(builder, inputs, at);
   if ((await fs.readText(manifest, 256 * 1024)).source !== source)
     throw new Error('Workspace registry changed during indexing.');
