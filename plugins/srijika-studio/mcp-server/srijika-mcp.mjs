@@ -269281,7 +269281,9 @@ async function workspaceDisclosure(root2, graph) {
   const parent2 = await disclosurePolicy(root2);
   const children3 = /* @__PURE__ */ new Map();
   for (const app2 of graph.apps) children3.set(app2.id, await disclosurePolicy(join(root2, app2.root)));
-  const apps = graph.apps.filter((app2) => parent2.allowsPath(app2.root) && parent2.allowsText(app2.id));
+  const apps = graph.apps.filter(
+    (app2) => parent2.allowsPath(app2.root) && parent2.allowsText(app2.id) && children3.get(app2.id).allowsText(app2.id) && children3.get(app2.id).allowsText(app2.root)
+  );
   const roots = new Map(apps.map((a) => [a.id, a.root + "/"]));
   const allowed4 = (app2, file5, text7) => {
     const prefix = roots.get(app2);
@@ -295017,6 +295019,16 @@ var kinds2 = ["api", "react", "browser", "service", "package"];
 function identifier9(id6) {
   return typeof id6 === "string" && id6.length <= 64 && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id6);
 }
+async function visibleMixedApps(fs, apps) {
+  const parent2 = await disclosurePolicy(fs.root);
+  const visible3 = /* @__PURE__ */ new Map();
+  for (const { id: id6, root: root2 } of apps) {
+    if (!parent2.allowsPath(root2) || !parent2.allowsText(id6)) continue;
+    const child = await disclosurePolicy(fs.resolve(root2));
+    if (child.allowsText(id6) && child.allowsText(root2)) visible3.set(id6, child);
+  }
+  return visible3;
+}
 function keys3(entry4, allowed4) {
   if (!entry4 || typeof entry4 !== "object" || Array.isArray(entry4) || Object.keys(entry4).some((k) => !allowed4.includes(k)))
     throw new Error(
@@ -295249,7 +295261,26 @@ async function discover2(fs) {
   return { source: "scan", apps };
 }
 async function discoverWorkspaceApps(start, options = {}) {
-  const result = await discover2(await openRoot(start));
+  const fs = await openRoot(start);
+  const result = await discover2(fs);
+  if (result.source === "mixed") {
+    const visible3 = await visibleMixedApps(fs, result.apps);
+    result.apps = result.apps.filter((app2) => {
+      const policy = visible3.get(app2.id);
+      if (!policy) return false;
+      for (const key2 of ["mount", "databaseRef", "owner", "contractVersion"]) {
+        const value = app2[key2];
+        if (value && !policy.allowsText(value)) delete app2[key2];
+      }
+      if (app2.dependsOn)
+        app2.dependsOn = app2.dependsOn.filter((id6) => visible3.has(id6) && policy.allowsText(id6));
+      if (app2.members)
+        app2.members = app2.members.filter(
+          (m) => policy.allowsPath(m.root) && policy.allowsText(m.id)
+        );
+      return true;
+    });
+  }
   if (options.cargo) result.cargo = await discoverCargoTargets(start);
   return result;
 }
@@ -298587,7 +298618,7 @@ function embedded(file5) {
   );
   return declarations3[file5];
 }
-function checkJavaScript(files3, imports2, library, issues) {
+function checkJavaScript(files3, imports2, library, issues, rejectNoCheck = false) {
   const options = {
     allowJs: true,
     checkJs: true,
@@ -298623,6 +298654,19 @@ function checkJavaScript(files3, imports2, library, issues) {
     return target && imports2.has(target) ? { resolvedFileName: resolve12(target) } : void 0;
   });
   const program = import_typescript30.default.createProgram([...content2.keys()], options, host);
+  if (rejectNoCheck) {
+    for (const source of program.getSourceFiles()) {
+      const file5 = content2.get(canonical(source.fileName));
+      const directive2 = source.checkJsDirective;
+      if (file5 && directive2?.enabled === false) {
+        issues.push({
+          file: file5,
+          line: source.getLineAndCharacterOfPosition(directive2.pos).line + 1,
+          message: "Remove @ts-nocheck to verify this module."
+        });
+      }
+    }
+  }
   for (const diagnostic2 of program.getSemanticDiagnostics()) {
     if (!diagnostic2.file) continue;
     const file5 = content2.get(canonical(diagnostic2.file.fileName));
@@ -298941,9 +298985,10 @@ function allowed(from, to) {
   if (from === entry3) return owner6.split("/").length === 4;
   return posix30.dirname(from) === owner6 || owner6.startsWith(posix30.dirname(from) + "/") && owner6.split("/").length === posix30.dirname(from).split("/").length + 2;
 }
-function validate3(files3, config7) {
+function validate3(files3, config7, options = {}) {
   const revision4 = createHash11("sha256");
   revision4.update(JSON.stringify([config7.checkJs, config7.bundled, config7.grid, ...config7.vendor]));
+  if (options.rejectNoCheck) revision4.update("reject-no-check");
   for (const file5 of [...files3.keys()].sort())
     revision4.update(JSON.stringify([file5, files3.get(file5)]));
   const diagnostics = [];
@@ -299042,7 +299087,8 @@ function validate3(files3, config7) {
     active.delete(file5);
   }
   for (const file5 of dependencies2.keys()) visit(file5);
-  if (config7.checkJs) checkJavaScript(files3, dependencies2, resolve23, diagnostics);
+  if (config7.checkJs)
+    checkJavaScript(files3, dependencies2, resolve23, diagnostics, options.rejectNoCheck);
   return {
     profile: "browser",
     revision: revision4.digest("hex"),
@@ -299052,7 +299098,7 @@ function validate3(files3, config7) {
     imports: Object.fromEntries(dependencies2)
   };
 }
-async function inspectBrowser(fs, config7) {
+async function inspectBrowser(fs, config7, options) {
   const acceptFile = (file5) => script3.test(file5) || /\.(html?|css)$/i.test(file5) || file5 === "levels.json";
   const entries = await fs.readDirectory("", { maximumEntries: 2500 });
   const roots = entries.filter(
@@ -299082,7 +299128,7 @@ async function inspectBrowser(fs, config7) {
     remaining -= data.size;
     files3.set(path7, data.source);
   }
-  return validate3(files3, config7);
+  return validate3(files3, config7, options);
 }
 async function inspectBrowserProject(root2) {
   const fs = await SrijikaProjectFileSystem.open(root2);
@@ -299646,7 +299692,7 @@ function clientLinks(builder, inputs) {
       const candidates = providers.get(hash11) ?? [];
       const scoped = /(?:^|\/)services\/([^/]+)\/client\.(?:ts|mjs)$/u.exec(file5)?.[1];
       const local = app2.kind === "service" && file5.startsWith("packages/api-client/");
-      const targets4 = local ? candidates.filter(({ app: provider }) => provider.id === app2.id) : scoped && app2.dependsOn ? candidates.filter(
+      const targets4 = local ? candidates.filter(({ app: provider }) => provider.id === app2.id) : scoped ? candidates.filter(
         ({ app: provider }) => provider.id === scoped && app2.dependsOn?.includes(scoped)
       ) : candidates;
       if (targets4.length !== 1)
@@ -301961,14 +302007,17 @@ init_project_filesystem();
 // packages/developer-engine/src/backend/sdk-python.ts
 var pythonRuntime = String.raw`"""Generated public client for Python 3.11 or newer."""
 from collections.abc import Callable, Mapping
+from datetime import datetime
 from http.client import HTTPConnection, HTTPSConnection
 import json
+import re
 from typing import NotRequired, TypedDict, cast
-from uuid import UUID
 from urllib.parse import quote, urlencode, urlsplit
 
 Transport = Callable[[str, str, Mapping[str, str], bytes | None], tuple[int, bytes]]
 Page = TypedDict("Page", {"limit": int, "offset": int, "hasMore": bool})
+_UUID = re.compile(r"[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}")
+_TIMESTAMP = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z")
 
 
 class ApiError(Exception):
@@ -301994,7 +302043,7 @@ def send(method: str, url: str, headers: Mapping[str, str], body: bytes | None) 
 
 
 def _id(value: str) -> str:
-    if not isinstance(value,str) or str(UUID(value)) != value.lower():
+    if not isinstance(value, str) or not _UUID.fullmatch(value):
         raise ValueError("Expected a UUID")
     return quote(value, safe="")
 
@@ -302008,17 +302057,41 @@ def _query(values: object) -> str:
 
 `;
 var client = String.raw`
-def _validate(row: object, fields: Mapping[str, tuple[type, bool]]) -> None:
+def _object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate response field")
+        result[key] = value
+    return result
+
+
+def _timestamp(value: str) -> bool:
+    if not _TIMESTAMP.fullmatch(value):
+        return False
+    # datetime has no year zero. Year 400 has the same Gregorian calendar.
+    try:
+        datetime.fromisoformat("0400" + value[4:] if value.startswith("0000") else value)
+    except ValueError:
+        return False
+    return True
+
+
+def _validate(row: object, fields: Mapping[str, tuple[type, str, bool]]) -> None:
     if not isinstance(row, dict):
         raise ValueError("Expected a public record")
     for key, value in row.items():
         if key not in fields:
             raise ValueError("Unexpected record field")
-        expected, nullable = fields[key]
+        expected, kind, nullable = fields[key]
         if value is None and nullable:
             continue
         if type(value) is not expected:
             raise ValueError("Unexpected record field type")
+        if ((kind == "integer" and not -(1 << 31) <= value < (1 << 31)) or
+                (kind == "uuid" and not _UUID.fullmatch(value)) or
+                (kind == "timestamp" and not _timestamp(value))):
+            raise ValueError("Invalid record field value")
 
 
 class Client:
@@ -302026,18 +302099,19 @@ class Client:
                  transport: Transport = send):
         parts = urlsplit(base_url)
         if (parts.scheme not in ("http", "https") or not parts.hostname or
-                parts.username is not None or parts.query or parts.fragment):
+                parts.username is not None or "?" in base_url or "#" in base_url):
             raise ValueError("Use a service origin with an optional path prefix")
         self.base_url = base_url.rstrip("/")
         self.headers = dict(headers or {})
         self.transport = transport
 
     def _call(self, method: str, path: str, expected: int,
-              fields: Mapping[str, tuple[type, bool]], listing: bool, body: object = None) -> object:
+              fields: Mapping[str, tuple[type, str, bool]], listing: bool,
+              body: Mapping[str, object] | None = None) -> object:
         headers = dict(self.headers)
         data = None
         if body is not None:
-            data = json.dumps(body, allow_nan=False).encode()
+            data = json.dumps(dict(body), allow_nan=False).encode()
             headers["Content-Type"] = "application/json"
         status, raw = self.transport(method, self.base_url + path, headers, data)
         if status != expected:
@@ -302053,7 +302127,7 @@ class Client:
             if raw:
                 raise ValueError("Expected an empty response")
             return None
-        result = json.loads(raw)
+        result = json.loads(raw, object_pairs_hook=_object)
         keys = {"data","page"} if listing else {"data"}
         if not isinstance(result, dict) or set(result) != keys:
             raise ValueError("Invalid service response")
@@ -302087,6 +302161,7 @@ import (
   "net/url"
   "regexp"
   "strings"
+  "time"
 )
 
 type Transport interface { Do(*http.Request) (*http.Response, error) }
@@ -302128,7 +302203,7 @@ func pagination(v url.Values, limit, offset *int64) (string, error) {
   return "?" + v.Encode(), nil
 }
 
-func (c *Client) send(ctx context.Context, method, path, id string, input any, status int, out any) error {
+func (c *Client) send(ctx context.Context, method, path, id string, input any, status int, out *json.RawMessage) error {
   if strings.Contains(path, "/:id") {
     if !uuid.MatchString(id) { return errors.New("expected a UUID") }
     path = strings.Replace(path, "/:id", "/"+url.PathEscape(id), 1)
@@ -302160,33 +302235,87 @@ func (c *Client) send(ctx context.Context, method, path, id string, input any, s
     if len(raw)!=0 { return malformed }
     return nil
   }
-  decoder := json.NewDecoder(bytes.NewReader(raw))
-  decoder.DisallowUnknownFields()
-  if decoder.Decode(out) != nil || decoder.Decode(new(any)) != io.EOF { return malformed }
+  if json.Unmarshal(raw, out) != nil { return malformed }
   return nil
 }
 
-func oneRow[T any](c *Client, ctx context.Context, method, path, id string, input any, status int) (T,error) {
-  var result struct { Data *T }
-  var zero T
-  if err := c.send(ctx,method,path,id,input,status,&result); err != nil { return zero,err }
-  if result.Data == nil { return zero,malformed }
-  return *result.Data,nil
+type responseField struct { nullable bool; kind string }
+
+func responseObject(raw json.RawMessage) (map[string]json.RawMessage, error) {
+  decoder := json.NewDecoder(bytes.NewReader(raw))
+  if token, err := decoder.Token(); err != nil || token != json.Delim('{') { return nil, malformed }
+  fields := make(map[string]json.RawMessage)
+  for decoder.More() {
+    token, err := decoder.Token()
+    key, ok := token.(string)
+    if err != nil || !ok || fields[key] != nil { return nil, malformed }
+    var value json.RawMessage
+    if decoder.Decode(&value) != nil { return nil, malformed }
+    fields[key] = value
+  }
+  return fields, nil
 }
 
-func listRows[T any](c *Client, ctx context.Context, path string) (Page[T],error) {
-  var result struct {
-    Data []T
-    Page struct { Limit, Offset *int64; HasMore *bool }
+func readRow[T any](raw json.RawMessage, schema map[string]responseField) (T, error) {
+  var zero T
+  fields, err := responseObject(raw)
+  if err != nil { return zero, err }
+  for key, value := range fields {
+    field, ok := schema[key]
+    if !ok { return zero, malformed }
+    if bytes.Equal(value, []byte("null")) {
+      if !field.nullable { return zero, malformed }
+      continue
+    }
+    if field.kind == "uuid" || field.kind == "timestamp" {
+      var text string
+      if json.Unmarshal(value, &text) != nil { return zero, malformed }
+      if field.kind == "uuid" && !uuid.MatchString(text) { return zero, malformed }
+      if field.kind == "timestamp" {
+        const layout = "2006-01-02T15:04:05.000Z"
+        parsed, err := time.Parse(layout, text)
+        if err != nil || parsed.Format(layout) != text { return zero, malformed }
+      }
+    }
   }
-  if err := c.send(ctx,"GET",path,"",nil,200,&result); err != nil { return Page[T]{},err }
-  p := result.Page
-  if result.Data == nil || p.Limit == nil || p.Offset == nil || p.HasMore == nil ||
+  var row T
+  if json.Unmarshal(raw, &row) != nil { return zero, malformed }
+  return row, nil
+}
+
+func oneRow[T any](c *Client, ctx context.Context, method, path, id string, input any, status int, schema map[string]responseField) (T, error) {
+  var raw json.RawMessage
+  var zero T
+  if err := c.send(ctx, method, path, id, input, status, &raw); err != nil { return zero, err }
+  fields, err := responseObject(raw)
+  if err != nil || len(fields) != 1 || fields["data"] == nil { return zero, malformed }
+  return readRow[T](fields["data"], schema)
+}
+
+func listRows[T any](c *Client, ctx context.Context, path string, schema map[string]responseField) (Page[T], error) {
+  var raw json.RawMessage
+  if err := c.send(ctx, "GET", path, "", nil, 200, &raw); err != nil { return Page[T]{}, err }
+  fields, err := responseObject(raw)
+  if err != nil || len(fields) != 2 { return Page[T]{}, malformed }
+  page, err := responseObject(fields["page"])
+  if err != nil || len(page) != 3 || page["limit"] == nil || page["offset"] == nil || page["hasMore"] == nil {
+    return Page[T]{}, malformed
+  }
+  var p struct { Limit, Offset *int64; HasMore *bool }
+  var records []json.RawMessage
+  if json.Unmarshal(fields["page"], &p) != nil || json.Unmarshal(fields["data"], &records) != nil ||
+     records == nil || p.Limit == nil || p.Offset == nil || p.HasMore == nil ||
      *p.Limit < 1 || *p.Limit > 100 || *p.Offset < 0 || *p.Offset >= 1<<53 ||
-     int64(len(result.Data)) > *p.Limit || *p.HasMore && int64(len(result.Data)) != *p.Limit {
-    return Page[T]{},malformed
+     int64(len(records)) > *p.Limit || *p.HasMore && int64(len(records)) != *p.Limit {
+    return Page[T]{}, malformed
   }
-  return Page[T]{result.Data, PageInfo{*p.Limit, *p.Offset, *p.HasMore}},nil
+  data := make([]T, len(records))
+  for i, record := range records {
+    row, err := readRow[T](record, schema)
+    if err != nil { return Page[T]{}, err }
+    data[i] = row
+  }
+  return Page[T]{data, PageInfo{*p.Limit, *p.Offset, *p.HasMore}}, nil
 }
 
 `;
@@ -302244,9 +302373,38 @@ impl<F> Transport for F where F: Fn(Request) -> Result<Response, String> {
 }
 
 #[derive(Debug, serde::Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(deny_unknown_fields, bound(deserialize = "T: serde::Deserialize<'de>"))]
 pub struct Item<T> {
+    #[serde(deserialize_with = "read_object")]
     pub data: T,
+}
+
+struct Object<T>(T);
+
+impl<'de, T: serde::Deserialize<'de>> serde::Deserialize<'de> for Object<T> {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct ObjectVisitor<T>(std::marker::PhantomData<T>);
+
+        impl<'de, T: serde::Deserialize<'de>> serde::de::Visitor<'de> for ObjectVisitor<T> {
+            type Value = Object<T>;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("an object")
+            }
+
+            fn visit_map<A: serde::de::MapAccess<'de>>(self, map: A) -> Result<Self::Value, A::Error> {
+                T::deserialize(serde::de::value::MapAccessDeserializer::new(map)).map(Object)
+            }
+        }
+
+        deserializer.deserialize_map(ObjectVisitor(std::marker::PhantomData))
+    }
+}
+
+fn read_object<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+where D: serde::Deserializer<'de>, T: serde::Deserialize<'de> {
+    let Object(value) = serde::Deserialize::deserialize(deserializer)?;
+    Ok(value)
 }
 
 pub struct Client<T> { transport: T }
@@ -302268,19 +302426,74 @@ impl<T: Transport> Client<T> {
                 .map(|v| v.error).unwrap_or_else(|_| "unexpected response".into());
             return Err(Error::Api { status: reply.status, message });
         }
-        if expected == 204 && !reply.body.is_empty() { return Err(Error::InvalidResponse); }
+        if expected == 204 {
+            if !reply.body.is_empty() { return Err(Error::InvalidResponse); }
+        } else if reply.body.iter().find(|byte| !byte.is_ascii_whitespace()) != Some(&b'{') {
+            return Err(Error::InvalidResponse);
+        }
         let data = if expected == 204 { b"null".as_slice() } else { &reply.body };
         serde_json::from_slice(data).map_err(Error::Json)
     }
 }
 
 `;
-var segment = String.raw`fn segment(id: &str) -> Result<String, Error> {
-    if id.len() != 36 || !id.bytes().enumerate().all(|(index, byte)| {
-        if matches!(index, 8 | 13 | 18 | 23) { byte == b'-' } else { byte.is_ascii_hexdigit() }
-    }) {
-        return Err(Error::Input("expected a UUID"));
+var readPresent = String.raw`fn read_present<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>
+where D: serde::Deserializer<'de>, T: serde::Deserialize<'de> {
+    T::deserialize(deserializer).map(Some)
+}
+
+`;
+var readFormatted = String.raw`fn read_formatted<'de, D, const NULLABLE: bool, const UUID: bool>(
+    deserializer: D,
+) -> Result<Option<String>, D::Error>
+where D: serde::Deserializer<'de> {
+    let value: Option<String> = if NULLABLE {
+        serde::Deserialize::deserialize(deserializer)?
+    } else {
+        Some(serde::Deserialize::deserialize(deserializer)?)
+    };
+    if let Some(text) = &value {
+        let valid = if UUID { is_uuid(text) } else { is_timestamp(text) };
+        if !valid { return Err(serde::de::Error::custom("invalid record field value")); }
     }
+    Ok(value)
+}
+
+fn is_timestamp(value: &str) -> bool {
+    let bytes = value.as_bytes();
+    if bytes.len() != 24 || !bytes.iter().enumerate().all(|(index, byte)| match index {
+        4 | 7 => *byte == b'-',
+        10 => *byte == b'T',
+        13 | 16 => *byte == b':',
+        19 => *byte == b'.',
+        23 => *byte == b'Z',
+        _ => byte.is_ascii_digit(),
+    }) {
+        return false;
+    }
+    let number = |start, end| bytes[start..end].iter().fold(0u16, |n, b| n * 10 + u16::from(b - b'0'));
+    let year = number(0, 4);
+    let max_day = match number(5, 7) {
+        4 | 6 | 9 | 11 => 30,
+        2 if year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) => 29,
+        2 => 28,
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        _ => return false,
+    };
+    (1..=max_day).contains(&number(8, 10)) && number(11, 13) < 24 &&
+        number(14, 16) < 60 && number(17, 19) < 60
+}
+
+`;
+var uuid2 = String.raw`fn is_uuid(value: &str) -> bool {
+    value.len() == 36 && value.bytes().enumerate().all(|(index, byte)| {
+        if matches!(index, 8 | 13 | 18 | 23) { byte == b'-' } else { byte.is_ascii_hexdigit() }
+    })
+}
+
+`;
+var segment = String.raw`fn segment(id: &str) -> Result<String, Error> {
+    if !is_uuid(id) { return Err(Error::Input("expected a UUID")); }
     Ok(format!("/{id}"))
 }
 
@@ -302294,10 +302507,18 @@ pub struct PageInfo {
 }
 
 #[derive(Debug, serde::Deserialize)]
-#[serde(deny_unknown_fields)]
+#[serde(deny_unknown_fields, bound(deserialize = "T: serde::Deserialize<'de>"))]
 pub struct Page<T> {
+    #[serde(deserialize_with = "read_rows")]
     pub data: Vec<T>,
+    #[serde(deserialize_with = "read_object")]
     pub page: PageInfo,
+}
+
+fn read_rows<'de, D, T>(deserializer: D) -> Result<Vec<T>, D::Error>
+where D: serde::Deserializer<'de>, T: serde::Deserialize<'de> {
+    let rows: Vec<Object<T>> = serde::Deserialize::deserialize(deserializer)?;
+    Ok(rows.into_iter().map(|Object(row)| row).collect())
 }
 
 impl<T> Page<T> {
