@@ -2,7 +2,7 @@
 
 [Preview disclosure settings](DISCLOSURE.md) before sharing context, diagnostics or local summaries.
 
-Use [CLI 0.20.0](https://srijika.com/reference/backend_paths/#install-from-npm)
+Use [CLI 0.21.0](https://srijika.com/reference/backend_paths/#install-from-npm)
 to trace changes across TypeScript, Go and Rust. The 0.11.0 baseline already
 supports `srijika context` for TypeScript. The command reads local files without
 starting the project or opening a database.
@@ -129,7 +129,7 @@ omits later results. Measurements vary with source, configuration and version.
 
 ## Trace an order through MCP
 
-Use the 0.20.0 MCP server for the `target` and `view` options on
+Use the 0.21.0 MCP server for the `target` and `view` options on
 `srijika_backend_inspect`. To reproduce the example from a source
 checkout, build the server and give an MCP client the following stdio command
 from the repository root. The server waits for protocol messages.
@@ -305,7 +305,7 @@ identify every secret. Graphs, default pages and cache entries omit excerpts.
 
 ## Limit the first read
 
-CLI 0.20.0 selects JSON output for `--compact`, `--compact-v2`, `--tokens`,
+CLI 0.21.0 selects JSON output for `--compact`, `--compact-v2`, `--tokens`,
 `--budget`, `--evidence` and `--delta`.
 
 ```sh

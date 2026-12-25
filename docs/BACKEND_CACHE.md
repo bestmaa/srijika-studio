@@ -2,7 +2,7 @@
 
 An owner can see an order's note. A second account can see only the order ID. Opening the same URL twice must preserve both views, and revoking access must take effect on the next request.
 
-Caching starts **off**. A TypeScript service using [CLI 0.20.0](BACKEND_PATHS.md#install-from-npm) can reuse a successful single-record result after checking the current request. Lists, queries, input-bearing requests, errors and permission decisions stay outside the cache. Go and Rust expose optional readers for service code. CLI 0.11.0 predates `@srijika/cli/cache`.
+Caching starts **off**. A TypeScript service using [CLI 0.21.0](BACKEND_PATHS.md#install-from-npm) can reuse a successful single-record result after checking the current request. Lists, queries, input-bearing requests, errors and permission decisions stay outside the cache. Go and Rust expose optional readers for service code. CLI 0.11.0 predates `@srijika/cli/cache`.
 
 ## Choose what to cache
 

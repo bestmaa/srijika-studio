@@ -10,14 +10,14 @@ Upgrade to 0.21.0 without moving your apps or changing your database. If you alr
 Save a clean revision of your project, including the lockfile and your current workspace and MCP configuration. Keep local credentials out of version control. Record the versions you use today. In a terminal with Node.js 22.23.4 or newer, try the CLI before changing a dependency.
 
 ```sh
-npx --yes @srijika/cli@0.20.0 --version
-npx --yes @srijika/cli@0.20.0 workspace discover . --json
+npx --yes @srijika/cli@0.21.0 --version
+npx --yes @srijika/cli@0.21.0 workspace discover . --json
 ```
 
-- **Existing project.** In the package that owns the CLI, use your package manager to pin `@srijika/cli@0.20.0`. For npm, run `npm install --save-exact @srijika/cli@0.20.0`. Keep a runtime dependency if your service imports it. Run local commands below with `npx srijika` if the binary is not on your path.
-- **New project.** From an empty parent directory, run `npm create srijika@0.20.0 my-app`. For a separate mobile project use the [Native setup](/docs/react-native/).
-- **Editor.** Install or update [Srijika Language Support](https://marketplace.visualstudio.com/items?itemName=srijika.srijika-language-support) to 0.20.0. Reload the editor. Check the version in the Extensions view. The workspace explorer runs from the CLI in a local browser.
-- **Project connection.** Follow the [connection guide](/docs/studio-bridge/#update-a-project-connection). Change the package argument to `@srijika/mcp-server@0.20.0`, keep your existing project path and access choices, then reconnect. [List available operations](/reference/project-queries/) before requesting a tool.
+- **Existing project.** In the package that owns the CLI, use your package manager to pin `@srijika/cli@0.21.0`. For npm, run `npm install --save-exact @srijika/cli@0.21.0`. Keep a runtime dependency if your service imports it. Run local commands below with `npx srijika` if the binary is not on your path.
+- **New project.** From an empty parent directory, run `npm create srijika@0.21.0 my-app`. For a separate mobile project use the [Native setup](/docs/react-native/).
+- **Editor.** Install or update [Srijika Language Support](https://marketplace.visualstudio.com/items?itemName=srijika.srijika-language-support) to 0.21.0. Reload the editor. Check the version in the Extensions view. The workspace explorer runs from the CLI in a local browser.
+- **Project connection.** Follow the [connection guide](/docs/studio-bridge/#update-a-project-connection). Change the package argument to `@srijika/mcp-server@0.21.0`, keep your existing project path and access choices, then reconnect. [List available operations](/reference/project-queries/) before requesting a tool.
 
 Updating these packages does not migrate a database. If you also plan to change storage, follow the separate [database setup guide](/docs/backend-setup/) and test a backup first.
 

@@ -2832,9 +2832,9 @@ var require_validate = __commonJS({
       }
       let expr = data;
       const segments2 = jsonPointer.split("/");
-      for (const segment of segments2) {
-        if (segment) {
-          data = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)((0, util_1.unescapeJsonPointer)(segment))}`;
+      for (const segment2 of segments2) {
+        if (segment2) {
+          data = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)((0, util_1.unescapeJsonPointer)(segment2))}`;
           expr = (0, codegen_1._)`${expr} && ${data}`;
         }
       }
@@ -3366,9 +3366,9 @@ var require_utils = __commonJS({
       const output2 = [];
       let trailingDirectory = false;
       for (let i = 0; i <= last; i++) {
-        const segment = segments2[i];
-        if (segment === "." || segment === "..") {
-          if (segment === "..") {
+        const segment2 = segments2[i];
+        if (segment2 === "." || segment2 === "..") {
+          if (segment2 === "..") {
             if (output2.length !== 0 && output2[output2.length - 1] !== "..") {
               output2.pop();
             } else {
@@ -3377,7 +3377,7 @@ var require_utils = __commonJS({
           }
           trailingDirectory = i === last;
         } else {
-          output2.push(segment);
+          output2.push(segment2);
         }
       }
       if (trailingDirectory && output2[output2.length - 1] !== "..") {
@@ -4708,17 +4708,17 @@ var require_core = __commonJS({
         metaSchema = JSON.parse(JSON.stringify(metaSchema));
         for (const jsonPointer of keywordsJsonPointers) {
           const segments2 = jsonPointer.split("/").slice(1);
-          let keywords3 = metaSchema;
+          let keywords4 = metaSchema;
           for (const seg of segments2)
-            keywords3 = keywords3[seg];
+            keywords4 = keywords4[seg];
           for (const key2 in rules) {
             const rule = rules[key2];
             if (typeof rule != "object")
               continue;
             const { $data } = rule.definition;
-            const schema7 = keywords3[key2];
+            const schema7 = keywords4[key2];
             if ($data && schema7)
-              keywords3[key2] = schemaOrData(schema7);
+              keywords4[key2] = schemaOrData(schema7);
           }
         }
         return metaSchema;
@@ -16281,7 +16281,7 @@ function assertManifest(manifest4) {
     throw new Error(`Framework component ${manifest4.id} must have a positive integer version.`);
   }
   const specifierPattern = manifest4.source === "project" ? projectSpecifierPattern : packageSpecifierPattern;
-  if (!specifierPattern.test(manifest4.moduleSpecifier) || manifest4.moduleSpecifier.includes("//") || manifest4.moduleSpecifier.endsWith("/") || manifest4.moduleSpecifier.split("/").some((segment) => segment === "..")) {
+  if (!specifierPattern.test(manifest4.moduleSpecifier) || manifest4.moduleSpecifier.includes("//") || manifest4.moduleSpecifier.endsWith("/") || manifest4.moduleSpecifier.split("/").some((segment2) => segment2 === "..")) {
     throw new Error(
       `Framework component ${manifest4.id} has an invalid ${manifest4.source} module specifier.`
     );
@@ -16794,8 +16794,8 @@ var init_project_filesystem = __esm({
         const segments2 = relativePath.split(/[\\/]+/).filter(Boolean);
         let current = this.root;
         let metadata3 = await lstat(current);
-        for (const [index, segment] of segments2.entries()) {
-          current = resolve2(current, segment);
+        for (const [index, segment2] of segments2.entries()) {
+          current = resolve2(current, segment2);
           metadata3 = await lstat(current);
           const label3 = segments2.slice(0, index + 1).join("/");
           if (metadata3.isSymbolicLink()) {
@@ -17936,7 +17936,7 @@ var require_source_map_consumer = __commonJS({
       var temp = {};
       var originalMappings = [];
       var generatedMappings = [];
-      var mapping2, str, segment, end, value;
+      var mapping2, str, segment2, end, value;
       while (index < length2) {
         if (aStr.charAt(index) === ";") {
           generatedLine++;
@@ -17953,38 +17953,38 @@ var require_source_map_consumer = __commonJS({
             }
           }
           str = aStr.slice(index, end);
-          segment = cachedSegments[str];
-          if (segment) {
+          segment2 = cachedSegments[str];
+          if (segment2) {
             index += str.length;
           } else {
-            segment = [];
+            segment2 = [];
             while (index < end) {
               base64VLQ.decode(aStr, index, temp);
               value = temp.value;
               index = temp.rest;
-              segment.push(value);
+              segment2.push(value);
             }
-            if (segment.length === 2) {
+            if (segment2.length === 2) {
               throw new Error("Found a source, but no line and column");
             }
-            if (segment.length === 3) {
+            if (segment2.length === 3) {
               throw new Error("Found a source and line, but no column");
             }
-            cachedSegments[str] = segment;
+            cachedSegments[str] = segment2;
           }
-          mapping2.generatedColumn = previousGeneratedColumn + segment[0];
+          mapping2.generatedColumn = previousGeneratedColumn + segment2[0];
           previousGeneratedColumn = mapping2.generatedColumn;
-          if (segment.length > 1) {
-            mapping2.source = previousSource + segment[1];
-            previousSource += segment[1];
-            mapping2.originalLine = previousOriginalLine + segment[2];
+          if (segment2.length > 1) {
+            mapping2.source = previousSource + segment2[1];
+            previousSource += segment2[1];
+            mapping2.originalLine = previousOriginalLine + segment2[2];
             previousOriginalLine = mapping2.originalLine;
             mapping2.originalLine += 1;
-            mapping2.originalColumn = previousOriginalColumn + segment[3];
+            mapping2.originalColumn = previousOriginalColumn + segment2[3];
             previousOriginalColumn = mapping2.originalColumn;
-            if (segment.length > 4) {
-              mapping2.name = previousName + segment[4];
-              previousName += segment[4];
+            if (segment2.length > 4) {
+              mapping2.name = previousName + segment2[4];
+              previousName += segment2[4];
             }
           }
           generatedMappings.push(mapping2);
@@ -34799,17 +34799,17 @@ ${lanes.join("\n")}
       function getJSDocTagsWorker(node4, noCache) {
         var _a3;
         if (!canHaveJSDoc(node4)) return emptyArray;
-        let tags2 = (_a3 = node4.jsDoc) == null ? void 0 : _a3.jsDocCache;
-        if (tags2 === void 0 || noCache) {
+        let tags3 = (_a3 = node4.jsDoc) == null ? void 0 : _a3.jsDocCache;
+        if (tags3 === void 0 || noCache) {
           const comments = getJSDocCommentsAndTags(node4, noCache);
           Debug.assert(comments.length < 2 || comments[0] !== comments[1]);
-          tags2 = flatMap(comments, (j) => isJSDoc(j) ? j.tags : j);
+          tags3 = flatMap(comments, (j) => isJSDoc(j) ? j.tags : j);
           if (!noCache) {
             node4.jsDoc ?? (node4.jsDoc = []);
-            node4.jsDoc.jsDocCache = tags2;
+            node4.jsDoc.jsDocCache = tags3;
           }
         }
-        return tags2;
+        return tags3;
       }
       function getJSDocTags(node4) {
         return getJSDocTagsWorker(
@@ -39662,8 +39662,8 @@ ${lanes.join("\n")}
       function containsInvalidEscapeFlag(node4) {
         return !!((node4.templateFlags || 0) & 2048);
       }
-      function hasInvalidEscape(template2) {
-        return template2 && !!(isNoSubstitutionTemplateLiteral3(template2) ? containsInvalidEscapeFlag(template2) : containsInvalidEscapeFlag(template2.head) || some(template2.templateSpans, (span) => containsInvalidEscapeFlag(span.literal)));
+      function hasInvalidEscape(template) {
+        return template && !!(isNoSubstitutionTemplateLiteral3(template) ? containsInvalidEscapeFlag(template) : containsInvalidEscapeFlag(template.head) || some(template.templateSpans, (span) => containsInvalidEscapeFlag(span.literal)));
       }
       var doubleQuoteEscapedCharsRegExp = /[\\"\u0000-\u001f\u2028\u2029\u0085]/g;
       var singleQuoteEscapedCharsRegExp = /[\\'\u0000-\u001f\u2028\u2029\u0085]/g;
@@ -42688,13 +42688,13 @@ ${lanes.join("\n")}
         const bitsNeeded = (endIndex - startIndex) * log2Base;
         const segments2 = new Uint16Array((bitsNeeded >>> 4) + (bitsNeeded & 15 ? 1 : 0));
         for (let i = endIndex - 1, bitOffset = 0; i >= startIndex; i--, bitOffset += log2Base) {
-          const segment = bitOffset >>> 4;
+          const segment2 = bitOffset >>> 4;
           const digitChar = stringValue.charCodeAt(i);
           const digit = digitChar <= 57 ? digitChar - 48 : 10 + digitChar - (digitChar <= 70 ? 65 : 97);
           const shiftedDigit = digit << (bitOffset & 15);
-          segments2[segment] |= shiftedDigit;
+          segments2[segment2] |= shiftedDigit;
           const residual = shiftedDigit >>> 16;
-          if (residual) segments2[segment + 1] |= residual;
+          if (residual) segments2[segment2 + 1] |= residual;
         }
         let base10Value = "";
         let firstNonzeroSegment = segments2.length - 1;
@@ -42702,13 +42702,13 @@ ${lanes.join("\n")}
         while (segmentsRemaining) {
           let mod10 = 0;
           segmentsRemaining = false;
-          for (let segment = firstNonzeroSegment; segment >= 0; segment--) {
-            const newSegment = mod10 << 16 | segments2[segment];
+          for (let segment2 = firstNonzeroSegment; segment2 >= 0; segment2--) {
+            const newSegment = mod10 << 16 | segments2[segment2];
             const segmentValue = newSegment / 10 | 0;
-            segments2[segment] = segmentValue;
+            segments2[segment2] = segmentValue;
             mod10 = newSegment - segmentValue * 10;
             if (segmentValue && !segmentsRemaining) {
-              firstNonzeroSegment = segment;
+              firstNonzeroSegment = segment2;
               segmentsRemaining = true;
             }
           }
@@ -47004,7 +47004,7 @@ ${lanes.join("\n")}
         function updateNewExpression(node4, expression, typeArguments, argumentsArray) {
           return node4.expression !== expression || node4.typeArguments !== typeArguments || node4.arguments !== argumentsArray ? update(createNewExpression(expression, typeArguments, argumentsArray), node4) : node4;
         }
-        function createTaggedTemplateExpression(tag2, typeArguments, template2) {
+        function createTaggedTemplateExpression(tag2, typeArguments, template) {
           const node4 = createBaseNode(
             216
             /* TaggedTemplateExpression */
@@ -47015,7 +47015,7 @@ ${lanes.join("\n")}
             false
           );
           node4.typeArguments = asNodeArray(typeArguments);
-          node4.template = template2;
+          node4.template = template;
           node4.transformFlags |= propagateChildFlags(node4.tag) | propagateChildrenFlags(node4.typeArguments) | propagateChildFlags(node4.template) | 1024;
           if (node4.typeArguments) {
             node4.transformFlags |= 1;
@@ -47025,8 +47025,8 @@ ${lanes.join("\n")}
           }
           return node4;
         }
-        function updateTaggedTemplateExpression(node4, tag2, typeArguments, template2) {
-          return node4.tag !== tag2 || node4.typeArguments !== typeArguments || node4.template !== template2 ? update(createTaggedTemplateExpression(tag2, typeArguments, template2), node4) : node4;
+        function updateTaggedTemplateExpression(node4, tag2, typeArguments, template) {
+          return node4.tag !== tag2 || node4.typeArguments !== typeArguments || node4.template !== template ? update(createTaggedTemplateExpression(tag2, typeArguments, template), node4) : node4;
         }
         function createTypeAssertion(type4, expression) {
           const node4 = createBaseNode(
@@ -48583,17 +48583,17 @@ ${lanes.join("\n")}
         function updateJSDocText(node4, text7) {
           return node4.text !== text7 ? update(createJSDocText(text7), node4) : node4;
         }
-        function createJSDocComment(comment2, tags2) {
+        function createJSDocComment(comment2, tags3) {
           const node4 = createBaseNode(
             321
             /* JSDoc */
           );
           node4.comment = comment2;
-          node4.tags = asNodeArray(tags2);
+          node4.tags = asNodeArray(tags3);
           return node4;
         }
-        function updateJSDocComment(node4, comment2, tags2) {
-          return node4.comment !== comment2 || node4.tags !== tags2 ? update(createJSDocComment(comment2, tags2), node4) : node4;
+        function updateJSDocComment(node4, comment2, tags3) {
+          return node4.comment !== comment2 || node4.tags !== tags3 ? update(createJSDocComment(comment2, tags3), node4) : node4;
         }
         function createJsxElement(openingElement, children3, closingElement) {
           const node4 = createBaseNode(
@@ -61254,7 +61254,7 @@ ${lanes.join("\n")}
             if (!isJSDocLikeText(content2, start)) {
               return void 0;
             }
-            let tags2;
+            let tags3;
             let tagsPos;
             let tagsEnd;
             let linkEnd;
@@ -61366,8 +61366,8 @@ ${lanes.join("\n")}
               if (parts2.length && trimmedComments.length) {
                 parts2.push(finishNode(factory2.createJSDocText(trimmedComments), linkEnd ?? start, commentsPos));
               }
-              if (parts2.length && tags2) Debug.assertIsDefined(commentsPos, "having parsed tags implies that the end of the comment span should be set");
-              const tagsArray = tags2 && createNodeArray(tags2, tagsPos, tagsEnd);
+              if (parts2.length && tags3) Debug.assertIsDefined(commentsPos, "having parsed tags implies that the end of the comment span should be set");
+              const tagsArray = tags3 && createNodeArray(tags3, tagsPos, tagsEnd);
               return finishNode(factory2.createJSDocComment(parts2.length ? createNodeArray(parts2, start, commentsPos) : trimmedComments.length ? trimmedComments : void 0, tagsArray), start, end);
             }
             function removeLeadingNewlines(comments2) {
@@ -61694,11 +61694,11 @@ ${lanes.join("\n")}
               if (!tag2) {
                 return;
               }
-              if (!tags2) {
-                tags2 = [tag2];
+              if (!tags3) {
+                tags3 = [tag2];
                 tagsPos = tag2.pos;
               } else {
-                tags2.push(tag2);
+                tags3.push(tag2);
               }
               tagsEnd = tag2.end;
             }
@@ -61791,14 +61791,14 @@ ${lanes.join("\n")}
               }
             }
             function parseReturnTag(start2, tagName, indent3, indentText) {
-              if (some(tags2, isJSDocReturnTag)) {
+              if (some(tags3, isJSDocReturnTag)) {
                 parseErrorAt(tagName.pos, scanner22.getTokenStart(), Diagnostics._0_tag_already_specified, unescapeLeadingUnderscores(tagName.escapedText));
               }
               const typeExpression = tryParseTypeExpression();
               return finishNode(factory2.createJSDocReturnTag(tagName, typeExpression, parseTrailingTagComments(start2, getNodePos(), indent3, indentText)), start2);
             }
             function parseTypeTag(start2, tagName, indent3, indentText) {
-              if (some(tags2, isJSDocTypeTag)) {
+              if (some(tags3, isJSDocTypeTag)) {
                 parseErrorAt(tagName.pos, scanner22.getTokenStart(), Diagnostics._0_tag_already_specified, unescapeLeadingUnderscores(tagName.escapedText));
               }
               const typeExpression = parseJSDocTypeExpression(
@@ -88123,9 +88123,9 @@ ${lanes.join("\n")}
               }
             }
             if (isInJSFile(decl) && decl.jsDoc) {
-              const tags2 = getJSDocOverloadTags(decl);
-              if (length2(tags2)) {
-                for (const tag2 of tags2) {
+              const tags3 = getJSDocOverloadTags(decl);
+              if (length2(tags3)) {
+                for (const tag2 of tags3) {
                   const jsDocSignature = tag2.typeExpression;
                   if (jsDocSignature.type === void 0 && !isConstructorDeclaration(decl)) {
                     reportImplicitAny(jsDocSignature, anyType2);
@@ -89905,14 +89905,14 @@ ${lanes.join("\n")}
             while (i > 0) {
               i--;
               const t2 = types[i];
-              if (t2.flags & 1024 && some(templates2, (template2) => isTypeMatchedByTemplateLiteralOrStringMapping(t2, template2))) {
+              if (t2.flags & 1024 && some(templates2, (template) => isTypeMatchedByTemplateLiteralOrStringMapping(t2, template))) {
                 orderedRemoveItemAt(types, i);
               }
             }
           }
         }
-        function isTypeMatchedByTemplateLiteralOrStringMapping(type4, template2) {
-          return template2.flags & 4194304 ? isTypeMatchedByTemplateLiteralType(type4, template2) : isMemberOfStringMapping(type4, template2);
+        function isTypeMatchedByTemplateLiteralOrStringMapping(type4, template) {
+          return template.flags & 4194304 ? isTypeMatchedByTemplateLiteralType(type4, template) : isMemberOfStringMapping(type4, template);
         }
         function removeConstrainedTypeVariables(types) {
           const typeVariables = [];
@@ -102121,9 +102121,9 @@ ${lanes.join("\n")}
           const signature = getDecoratorCallSignature(decorator);
           return signature ? getOrCreateTypeFromSignature(signature) : void 0;
         }
-        function getContextualTypeForSubstitutionExpression(template2, substitutionExpression) {
-          if (template2.parent.kind === 216) {
-            return getContextualTypeForArgument(template2.parent, substitutionExpression);
+        function getContextualTypeForSubstitutionExpression(template, substitutionExpression) {
+          if (template.parent.kind === 216) {
+            return getContextualTypeForArgument(template.parent, substitutionExpression);
           }
           return void 0;
         }
@@ -105739,10 +105739,10 @@ ${lanes.join("\n")}
             return [createSyntheticExpression(node4, emptyFreshJsxObjectType)];
           }
           if (node4.kind === 216) {
-            const template2 = node4.template;
-            const args2 = [createSyntheticExpression(template2, getGlobalTemplateStringsArrayType())];
-            if (template2.kind === 229) {
-              forEach(template2.templateSpans, (span) => {
+            const template = node4.template;
+            const args2 = [createSyntheticExpression(template, getGlobalTemplateStringsArrayType())];
+            if (template.kind === 229) {
+              forEach(template.templateSpans, (span) => {
                 args2.push(span.expression);
               });
             }
@@ -112913,10 +112913,10 @@ ${lanes.join("\n")}
           checkSourceElement(node4.typeExpression);
           const host2 = getEffectiveJSDocHost(node4);
           if (host2) {
-            const tags2 = getAllJSDocTags(host2, isJSDocSatisfiesTag);
-            if (length2(tags2) > 1) {
-              for (let i = 1; i < length2(tags2); i++) {
-                const tagName = tags2[i].tagName;
+            const tags3 = getAllJSDocTags(host2, isJSDocSatisfiesTag);
+            if (length2(tags3) > 1) {
+              for (let i = 1; i < length2(tags3); i++) {
+                const tagName = tags3[i].tagName;
                 error22(tagName, Diagnostics._0_tag_already_specified, idText(tagName));
               }
             }
@@ -116856,9 +116856,9 @@ ${lanes.join("\n")}
             return;
           }
           if (canHaveJSDoc(node4)) {
-            forEach(node4.jsDoc, ({ comment: comment2, tags: tags2 }) => {
+            forEach(node4.jsDoc, ({ comment: comment2, tags: tags3 }) => {
               checkJSDocCommentWorker(comment2);
-              forEach(tags2, (tag2) => {
+              forEach(tags3, (tag2) => {
                 checkJSDocCommentWorker(tag2.comment);
                 if (isInJSFile(node4)) {
                   checkSourceElement(tag2);
@@ -125112,18 +125112,18 @@ ${lanes.join("\n")}
         const templateArguments = [void 0];
         const cookedStrings = [];
         const rawStrings = [];
-        const template2 = node4.template;
-        if (level === 0 && !hasInvalidEscape(template2)) {
+        const template = node4.template;
+        if (level === 0 && !hasInvalidEscape(template)) {
           return visitEachChild(node4, visitor, context);
         }
         const { factory: factory2 } = context;
-        if (isNoSubstitutionTemplateLiteral3(template2)) {
-          cookedStrings.push(createTemplateCooked(factory2, template2));
-          rawStrings.push(getRawLiteral(factory2, template2, currentSourceFile));
+        if (isNoSubstitutionTemplateLiteral3(template)) {
+          cookedStrings.push(createTemplateCooked(factory2, template));
+          rawStrings.push(getRawLiteral(factory2, template, currentSourceFile));
         } else {
-          cookedStrings.push(createTemplateCooked(factory2, template2.head));
-          rawStrings.push(getRawLiteral(factory2, template2.head, currentSourceFile));
-          for (const templateSpan of template2.templateSpans) {
+          cookedStrings.push(createTemplateCooked(factory2, template.head));
+          rawStrings.push(getRawLiteral(factory2, template.head, currentSourceFile));
+          for (const templateSpan of template.templateSpans) {
             cookedStrings.push(createTemplateCooked(factory2, templateSpan.literal));
             rawStrings.push(getRawLiteral(factory2, templateSpan.literal, currentSourceFile));
             templateArguments.push(Debug.checkDefined(visitNode(templateSpan.expression, visitor, isExpression)));
@@ -125153,8 +125153,8 @@ ${lanes.join("\n")}
           templateArguments
         );
       }
-      function createTemplateCooked(factory2, template2) {
-        return template2.templateFlags & 26656 ? factory2.createVoidZero() : factory2.createStringLiteral(template2.text);
+      function createTemplateCooked(factory2, template) {
+        return template.templateFlags & 26656 ? factory2.createVoidZero() : factory2.createStringLiteral(template.text);
       }
       function getRawLiteral(factory2, node4, currentSourceFile) {
         let text7 = node4.rawText;
@@ -131700,13 +131700,13 @@ ${lanes.join("\n")}
             const boundTag = factory2.createFunctionBindCall(tag2, classThis, []);
             setOriginalNode(boundTag, node4);
             setTextRange(boundTag, node4);
-            const template2 = visitNode(node4.template, visitor, isTemplateLiteral);
+            const template = visitNode(node4.template, visitor, isTemplateLiteral);
             return factory2.updateTaggedTemplateExpression(
               node4,
               boundTag,
               /*typeArguments*/
               void 0,
-              template2
+              template
             );
           }
           return visitEachChild(node4, visitor, context);
@@ -134888,8 +134888,8 @@ ${lanes.join("\n")}
           let rightExpression = capturedLeft;
           let thisArg;
           for (let i = 0; i < chain.length; i++) {
-            const segment = chain[i];
-            switch (segment.kind) {
+            const segment2 = chain[i];
+            switch (segment2.kind) {
               case 212:
               case 213:
                 if (i === chain.length - 1 && captureThisArg) {
@@ -134900,7 +134900,7 @@ ${lanes.join("\n")}
                     thisArg = rightExpression;
                   }
                 }
-                rightExpression = segment.kind === 212 ? factory2.createPropertyAccessExpression(rightExpression, visitNode(segment.name, visitor, isIdentifier4)) : factory2.createElementAccessExpression(rightExpression, visitNode(segment.argumentExpression, visitor, isExpression));
+                rightExpression = segment2.kind === 212 ? factory2.createPropertyAccessExpression(rightExpression, visitNode(segment2.name, visitor, isIdentifier4)) : factory2.createElementAccessExpression(rightExpression, visitNode(segment2.argumentExpression, visitor, isExpression));
                 break;
               case 214:
                 if (i === 0 && leftThisArg) {
@@ -134915,19 +134915,19 @@ ${lanes.join("\n")}
                   rightExpression = factory2.createFunctionCallCall(
                     rightExpression,
                     leftThisArg.kind === 108 ? factory2.createThis() : leftThisArg,
-                    visitNodes2(segment.arguments, visitor, isExpression)
+                    visitNodes2(segment2.arguments, visitor, isExpression)
                   );
                 } else {
                   rightExpression = factory2.createCallExpression(
                     rightExpression,
                     /*typeArguments*/
                     void 0,
-                    visitNodes2(segment.arguments, visitor, isExpression)
+                    visitNodes2(segment2.arguments, visitor, isExpression)
                   );
                 }
                 break;
             }
-            setOriginalNode(rightExpression, segment);
+            setOriginalNode(rightExpression, segment2);
           }
           const target = isDelete ? factory2.createConditionalExpression(
             createNotNullCondition(
@@ -140089,11 +140089,11 @@ ${lanes.join("\n")}
           const startsWithSpread = segments2[0].kind !== 0;
           let expression = startsWithSpread ? factory2.createArrayLiteralExpression() : segments2[0].expression;
           for (let i = startsWithSpread ? 0 : 1; i < segments2.length; i++) {
-            const segment = segments2[i];
+            const segment2 = segments2[i];
             expression = helpers.createSpreadArrayHelper(
               expression,
-              segment.expression,
-              segment.kind === 1 && !isArgumentList
+              segment2.expression,
+              segment2.kind === 1 && !isArgumentList
             );
           }
           return expression;
@@ -173039,10 +173039,10 @@ ${lanes.join("\n")}
             default:
               return isModifierKind(node4.kind) && (isDeclaration(node4.parent) || isVariableStatement(node4.parent)) ? highlightSpans(getModifierOccurrences(node4.kind, node4.parent)) : void 0;
           }
-          function getFromAllDeclarations(nodeTest, keywords3) {
+          function getFromAllDeclarations(nodeTest, keywords4) {
             return useParent(node4.parent, nodeTest, (decl) => {
               var _a3;
-              return mapDefined((_a3 = tryCast(decl, canHaveSymbol)) == null ? void 0 : _a3.symbol.declarations, (d) => nodeTest(d) ? find(d.getChildren(sourceFile4), (c) => contains(keywords3, c.kind)) : void 0);
+              return mapDefined((_a3 = tryCast(decl, canHaveSymbol)) == null ? void 0 : _a3.symbol.declarations, (d) => nodeTest(d) ? find(d.getChildren(sourceFile4), (c) => contains(keywords4, c.kind)) : void 0);
             });
           }
           function useParent(node22, nodeTest, getNodes4) {
@@ -173160,9 +173160,9 @@ ${lanes.join("\n")}
           return false;
         }
         function getLoopBreakContinueOccurrences(loopNode) {
-          const keywords3 = [];
+          const keywords4 = [];
           if (pushKeywordIf(
-            keywords3,
+            keywords4,
             loopNode.getFirstToken(),
             99,
             117,
@@ -173173,7 +173173,7 @@ ${lanes.join("\n")}
               const loopTokens = loopNode.getChildren();
               for (let i = loopTokens.length - 1; i >= 0; i--) {
                 if (pushKeywordIf(
-                  keywords3,
+                  keywords4,
                   loopTokens[i],
                   117
                   /* WhileKeyword */
@@ -173186,7 +173186,7 @@ ${lanes.join("\n")}
           forEach(aggregateAllBreakAndContinueStatements(loopNode.statement), (statement) => {
             if (ownsBreakOrContinueStatement(loopNode, statement)) {
               pushKeywordIf(
-                keywords3,
+                keywords4,
                 statement.getFirstToken(),
                 83,
                 88
@@ -173194,7 +173194,7 @@ ${lanes.join("\n")}
               );
             }
           });
-          return keywords3;
+          return keywords4;
         }
         function getBreakOrContinueStatementOccurrences(breakOrContinueStatement) {
           const owner6 = getBreakOrContinueOwner(breakOrContinueStatement);
@@ -173213,16 +173213,16 @@ ${lanes.join("\n")}
           return void 0;
         }
         function getSwitchCaseDefaultOccurrences(switchStatement) {
-          const keywords3 = [];
+          const keywords4 = [];
           pushKeywordIf(
-            keywords3,
+            keywords4,
             switchStatement.getFirstToken(),
             109
             /* SwitchKeyword */
           );
           forEach(switchStatement.caseBlock.clauses, (clause) => {
             pushKeywordIf(
-              keywords3,
+              keywords4,
               clause.getFirstToken(),
               84,
               90
@@ -173231,7 +173231,7 @@ ${lanes.join("\n")}
             forEach(aggregateAllBreakAndContinueStatements(clause), (statement) => {
               if (ownsBreakOrContinueStatement(switchStatement, statement)) {
                 pushKeywordIf(
-                  keywords3,
+                  keywords4,
                   statement.getFirstToken(),
                   83
                   /* BreakKeyword */
@@ -173239,19 +173239,19 @@ ${lanes.join("\n")}
               }
             });
           });
-          return keywords3;
+          return keywords4;
         }
         function getTryCatchFinallyOccurrences(tryStatement, sourceFile4) {
-          const keywords3 = [];
+          const keywords4 = [];
           pushKeywordIf(
-            keywords3,
+            keywords4,
             tryStatement.getFirstToken(),
             113
             /* TryKeyword */
           );
           if (tryStatement.catchClause) {
             pushKeywordIf(
-              keywords3,
+              keywords4,
               tryStatement.catchClause.getFirstToken(),
               85
               /* CatchKeyword */
@@ -173260,54 +173260,54 @@ ${lanes.join("\n")}
           if (tryStatement.finallyBlock) {
             const finallyKeyword = findChildOfKind(tryStatement, 98, sourceFile4);
             pushKeywordIf(
-              keywords3,
+              keywords4,
               finallyKeyword,
               98
               /* FinallyKeyword */
             );
           }
-          return keywords3;
+          return keywords4;
         }
         function getThrowOccurrences(throwStatement, sourceFile4) {
           const owner6 = getThrowStatementOwner(throwStatement);
           if (!owner6) {
             return void 0;
           }
-          const keywords3 = [];
+          const keywords4 = [];
           forEach(aggregateOwnedThrowStatements(owner6), (throwStatement2) => {
-            keywords3.push(findChildOfKind(throwStatement2, 111, sourceFile4));
+            keywords4.push(findChildOfKind(throwStatement2, 111, sourceFile4));
           });
           if (isFunctionBlock(owner6)) {
             forEachReturnStatement(owner6, (returnStatement) => {
-              keywords3.push(findChildOfKind(returnStatement, 107, sourceFile4));
+              keywords4.push(findChildOfKind(returnStatement, 107, sourceFile4));
             });
           }
-          return keywords3;
+          return keywords4;
         }
         function getReturnOccurrences(returnStatement, sourceFile4) {
           const func = getContainingFunction(returnStatement);
           if (!func) {
             return void 0;
           }
-          const keywords3 = [];
+          const keywords4 = [];
           forEachReturnStatement(cast(func.body, isBlock), (returnStatement2) => {
-            keywords3.push(findChildOfKind(returnStatement2, 107, sourceFile4));
+            keywords4.push(findChildOfKind(returnStatement2, 107, sourceFile4));
           });
           forEach(aggregateOwnedThrowStatements(func.body), (throwStatement) => {
-            keywords3.push(findChildOfKind(throwStatement, 111, sourceFile4));
+            keywords4.push(findChildOfKind(throwStatement, 111, sourceFile4));
           });
-          return keywords3;
+          return keywords4;
         }
         function getAsyncAndAwaitOccurrences(node4) {
           const func = getContainingFunction(node4);
           if (!func) {
             return void 0;
           }
-          const keywords3 = [];
+          const keywords4 = [];
           if (func.modifiers) {
             func.modifiers.forEach((modifier) => {
               pushKeywordIf(
-                keywords3,
+                keywords4,
                 modifier,
                 134
                 /* AsyncKeyword */
@@ -173318,7 +173318,7 @@ ${lanes.join("\n")}
             traverseWithoutCrossingFunction(child, (node22) => {
               if (isAwaitExpression(node22)) {
                 pushKeywordIf(
-                  keywords3,
+                  keywords4,
                   node22.getFirstToken(),
                   135
                   /* AwaitKeyword */
@@ -173326,19 +173326,19 @@ ${lanes.join("\n")}
               }
             });
           });
-          return keywords3;
+          return keywords4;
         }
         function getYieldOccurrences(node4) {
           const func = getContainingFunction(node4);
           if (!func) {
             return void 0;
           }
-          const keywords3 = [];
+          const keywords4 = [];
           forEachChild4(func, (child) => {
             traverseWithoutCrossingFunction(child, (node22) => {
               if (isYieldExpression(node22)) {
                 pushKeywordIf(
-                  keywords3,
+                  keywords4,
                   node22.getFirstToken(),
                   127
                   /* YieldKeyword */
@@ -173346,7 +173346,7 @@ ${lanes.join("\n")}
               }
             });
           });
-          return keywords3;
+          return keywords4;
         }
         function traverseWithoutCrossingFunction(node4, cb) {
           cb(node4);
@@ -173355,12 +173355,12 @@ ${lanes.join("\n")}
           }
         }
         function getIfElseOccurrences(ifStatement, sourceFile4) {
-          const keywords3 = getIfElseKeywords(ifStatement, sourceFile4);
+          const keywords4 = getIfElseKeywords(ifStatement, sourceFile4);
           const result = [];
-          for (let i = 0; i < keywords3.length; i++) {
-            if (keywords3[i].kind === 93 && i < keywords3.length - 1) {
-              const elseKeyword = keywords3[i];
-              const ifKeyword = keywords3[i + 1];
+          for (let i = 0; i < keywords4.length; i++) {
+            if (keywords4[i].kind === 93 && i < keywords4.length - 1) {
+              const elseKeyword = keywords4[i];
+              const ifKeyword = keywords4[i + 1];
               let shouldCombineElseAndIf = true;
               for (let j = ifKeyword.getStart(sourceFile4) - 1; j >= elseKeyword.end; j--) {
                 if (!isWhiteSpaceSingleLine(sourceFile4.text.charCodeAt(j))) {
@@ -173379,26 +173379,26 @@ ${lanes.join("\n")}
                 continue;
               }
             }
-            result.push(getHighlightSpanForNode(keywords3[i], sourceFile4));
+            result.push(getHighlightSpanForNode(keywords4[i], sourceFile4));
           }
           return result;
         }
         function getIfElseKeywords(ifStatement, sourceFile4) {
-          const keywords3 = [];
+          const keywords4 = [];
           while (isIfStatement(ifStatement.parent) && ifStatement.parent.elseStatement === ifStatement) {
             ifStatement = ifStatement.parent;
           }
           while (true) {
             const children3 = ifStatement.getChildren(sourceFile4);
             pushKeywordIf(
-              keywords3,
+              keywords4,
               children3[0],
               101
               /* IfKeyword */
             );
             for (let i = children3.length - 1; i >= 0; i--) {
               if (pushKeywordIf(
-                keywords3,
+                keywords4,
                 children3[i],
                 93
                 /* ElseKeyword */
@@ -173411,7 +173411,7 @@ ${lanes.join("\n")}
             }
             ifStatement = ifStatement.elseStatement;
           }
-          return keywords3;
+          return keywords4;
         }
         function isLabeledBy(node4, labelName) {
           return !!findAncestor(node4.parent, (owner6) => !isLabeledStatement(owner6) ? "quit" : owner6.label.escapedText === labelName);
@@ -173835,7 +173835,7 @@ ${lanes.join("\n")}
             patternContainsDots: false
           };
         }
-        if (dotSeparatedSegments.some((segment) => !segment.subWordTextChunks.length)) return void 0;
+        if (dotSeparatedSegments.some((segment2) => !segment2.subWordTextChunks.length)) return void 0;
         return {
           getFullMatch: (containers, candidate) => getFullMatch(containers, candidate, dotSeparatedSegments, stringToWordSpans),
           getMatchForLastSegmentOfPattern: (candidate) => matchSegment(candidate, last(dotSeparatedSegments), stringToWordSpans),
@@ -173932,16 +173932,16 @@ ${lanes.join("\n")}
           }
         }
       }
-      function matchSegment(candidate, segment, stringToWordSpans) {
+      function matchSegment(candidate, segment2, stringToWordSpans) {
         if (every2(
-          segment.totalTextChunk.text,
+          segment2.totalTextChunk.text,
           (ch) => ch !== 32 && ch !== 42
           /* asterisk */
         )) {
-          const match2 = matchTextChunk(candidate, segment.totalTextChunk, stringToWordSpans);
+          const match2 = matchTextChunk(candidate, segment2.totalTextChunk, stringToWordSpans);
           if (match2) return match2;
         }
-        const subWordTextChunks = segment.subWordTextChunks;
+        const subWordTextChunks = segment2.subWordTextChunks;
         let bestMatch;
         for (const subWordTextChunk of subWordTextChunks) {
           bestMatch = betterMatch(bestMatch, matchTextChunk(candidate, subWordTextChunk, stringToWordSpans));
@@ -176783,12 +176783,12 @@ interface Symbol {
             void 0,
             typeParameter.name
           );
-          const template2 = factory.createJSDocTemplateTag(
+          const template = factory.createJSDocTemplateTag(
             factory.createIdentifier("template"),
             constraint2 && cast(constraint2, isJSDocTypeExpression),
             [parameter]
           );
-          templates2.push(template2);
+          templates2.push(template);
         });
         const jsDoc = factory.createJSDocComment(
           /*comment*/
@@ -182118,8 +182118,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       }
       function getJsDocTagsOfDeclarations(declarations5, checker) {
         if (!declarations5) return emptyArray;
-        let tags2 = ts_JsDoc_exports.getJsDocTagsFromDeclarations(declarations5, checker);
-        if (checker && (tags2.length === 0 || declarations5.some(hasJSDocInheritDocTag))) {
+        let tags3 = ts_JsDoc_exports.getJsDocTagsFromDeclarations(declarations5, checker);
+        if (checker && (tags3.length === 0 || declarations5.some(hasJSDocInheritDocTag))) {
           const seenSymbols = /* @__PURE__ */ new Set();
           for (const declaration of declarations5) {
             const inheritedTags = findBaseOfDeclaration(checker, declaration, (symbol) => {
@@ -182133,11 +182133,11 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               }
             });
             if (inheritedTags) {
-              tags2 = [...inheritedTags, ...tags2];
+              tags3 = [...inheritedTags, ...tags3];
             }
           }
         }
-        return tags2;
+        return tags3;
       }
       function getDocumentationComment(declarations5, checker) {
         if (!declarations5) return emptyArray;
@@ -183065,7 +183065,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               tags: type4.symbol ? type4.symbol.getJsDocTags(typeChecker) : void 0
             };
           }
-          const { symbolKind, displayParts, documentation: documentation2, tags: tags2, canIncreaseVerbosityLevel } = typeChecker.runWithCancellationToken(
+          const { symbolKind, displayParts, documentation: documentation2, tags: tags3, canIncreaseVerbosityLevel } = typeChecker.runWithCancellationToken(
             cancellationToken,
             (typeChecker2) => ts_SymbolDisplay_exports.getSymbolDisplayPartsDocumentationAndSymbolKind(
               typeChecker2,
@@ -183087,7 +183087,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             textSpan: createTextSpanFromNode(nodeForQuickInfo, sourceFile4),
             displayParts,
             documentation: documentation2,
-            tags: tags2,
+            tags: tags3,
             canIncreaseVerbosityLevel
           };
         }
@@ -192220,9 +192220,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
                 tagsToSignature.set(info.signature, append(tagsToSignature.get(info.signature), info.jsDocParameterTag));
               }
             });
-            tagsToSignature.forEach((tags2, signature) => {
+            tagsToSignature.forEach((tags3, signature) => {
               if (context.fixId === deleteUnmatchedParameter) {
-                const tagsSet = new Set(tags2);
+                const tagsSet = new Set(tags3);
                 changes.filterJSDocTags(signature.getSourceFile(), signature, (t2) => !tagsSet.has(t2));
               }
             });
@@ -192242,9 +192242,9 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function getRenameAction(context, { name: name12, jsDocHost, signature, jsDocParameterTag }) {
         if (!length2(signature.parameters)) return void 0;
         const sourceFile4 = context.sourceFile;
-        const tags2 = getJSDocTags(signature);
+        const tags3 = getJSDocTags(signature);
         const names4 = /* @__PURE__ */ new Set();
-        for (const tag2 of tags2) {
+        for (const tag2 of tags3) {
           if (isJSDocParameterTag(tag2) && isIdentifier4(tag2.name)) {
             names4.add(tag2.name.escapedText);
           }
@@ -192260,7 +192260,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           jsDocParameterTag.isNameFirst,
           jsDocParameterTag.comment
         );
-        const changes = ts_textChanges_exports.ChangeTracker.with(context, (changeTracker) => changeTracker.replaceJSDocComment(sourceFile4, jsDocHost, map3(tags2, (t2) => t2 === jsDocParameterTag ? newJSDocParameterTag : t2)));
+        const changes = ts_textChanges_exports.ChangeTracker.with(context, (changeTracker) => changeTracker.replaceJSDocComment(sourceFile4, jsDocHost, map3(tags3, (t2) => t2 === jsDocParameterTag ? newJSDocParameterTag : t2)));
         return createCodeFixActionWithoutFixAll(renameUnmatchedParameter, changes, [Diagnostics.Rename_param_tag_name_0_to_1, name12.getText(sourceFile4), parameterName]);
       }
       function getInfo14(sourceFile4, pos) {
@@ -198964,7 +198964,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         return createCompletionDetails(name12, "", kind4, [displayPart(name12, kind22)]);
       }
       function createCompletionDetailsForSymbol(symbol, name12, checker, sourceFile4, location6, cancellationToken, codeActions, sourceDisplay) {
-        const { displayParts, documentation: documentation2, symbolKind, tags: tags2 } = checker.runWithCancellationToken(cancellationToken, (checker2) => ts_SymbolDisplay_exports.getSymbolDisplayPartsDocumentationAndSymbolKind(
+        const { displayParts, documentation: documentation2, symbolKind, tags: tags3 } = checker.runWithCancellationToken(cancellationToken, (checker2) => ts_SymbolDisplay_exports.getSymbolDisplayPartsDocumentationAndSymbolKind(
           checker2,
           symbol,
           sourceFile4,
@@ -198973,10 +198973,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           7
           /* All */
         ));
-        return createCompletionDetails(name12, ts_SymbolDisplay_exports.getSymbolModifiers(checker, symbol), symbolKind, displayParts, documentation2, tags2, codeActions, sourceDisplay);
+        return createCompletionDetails(name12, ts_SymbolDisplay_exports.getSymbolModifiers(checker, symbol), symbolKind, displayParts, documentation2, tags3, codeActions, sourceDisplay);
       }
-      function createCompletionDetails(name12, kindModifiers, kind4, displayParts, documentation2, tags2, codeActions, source) {
-        return { name: name12, kindModifiers, kind: kind4, displayParts, documentation: documentation2, tags: tags2, codeActions, source, sourceDisplay: source };
+      function createCompletionDetails(name12, kindModifiers, kind4, displayParts, documentation2, tags3, codeActions, source) {
+        return { name: name12, kindModifiers, kind: kind4, displayParts, documentation: documentation2, tags: tags3, codeActions, source, sourceDisplay: source };
       }
       function getCompletionEntryCodeActionsAndSourceDisplay(name12, location6, contextToken, origin, symbol, program, host, compilerOptions, sourceFile4, position6, previousToken, formatContext, preferences, data, source, cancellationToken) {
         if (data == null ? void 0 : data.moduleSpecifier) {
@@ -206435,17 +206435,17 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function getJsDocTagsFromDeclarations(declarations5, checker) {
         const infos = [];
         forEachUnique(declarations5, (declaration) => {
-          const tags2 = getJSDocTags(declaration);
-          if (tags2.some(
+          const tags3 = getJSDocTags(declaration);
+          if (tags3.some(
             (t2) => t2.kind === 347 || t2.kind === 339
             /* JSDocCallbackTag */
-          ) && !tags2.some(
+          ) && !tags3.some(
             (t2) => t2.kind === 342 || t2.kind === 343
             /* JSDocReturnTag */
           )) {
             return;
           }
-          for (const tag2 of tags2) {
+          for (const tag2 of tags3) {
             infos.push({ name: tag2.tagName.text, text: getCommentDisplayParts(tag2, checker) });
             infos.push(...getJSDocPropertyTagsInfo(tryGetJSDocPropertyTags(tag2), checker));
           }
@@ -206629,14 +206629,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         const indentationStr = getIndentationStringAtPosition(sourceFile4, position6);
         const isJavaScriptFile = hasJSFileExtension(sourceFile4.fileName);
-        const tags2 = (parameters ? parameterDocComments(parameters || [], isJavaScriptFile, indentationStr, newLine) : "") + (hasReturn2 ? returnsDocComment(indentationStr, newLine) : "");
+        const tags3 = (parameters ? parameterDocComments(parameters || [], isJavaScriptFile, indentationStr, newLine) : "") + (hasReturn2 ? returnsDocComment(indentationStr, newLine) : "");
         const openComment = "/**";
         const closeComment = " */";
         const hasTag = length2(getJSDocTags(commentOwner)) > 0;
-        if (tags2 && !hasTag) {
+        if (tags3 && !hasTag) {
           const preamble = openComment + newLine + indentationStr + " * ";
           const endLine = tokenStart === position6 ? newLine + indentationStr : "";
-          const result = preamble + newLine + tags2 + indentationStr + closeComment + endLine;
+          const result = preamble + newLine + tags3 + indentationStr + closeComment + endLine;
           return { newText: result, caretOffset: preamble.length };
         }
         return { newText: openComment + closeComment, caretOffset: 3 };
@@ -208506,11 +208506,11 @@ ${content2}
         return createTextSpan(applicableSpanStart, applicableSpanEnd - applicableSpanStart);
       }
       function getApplicableSpanForTaggedTemplate(taggedTemplate, sourceFile4) {
-        const template2 = taggedTemplate.template;
-        const applicableSpanStart = template2.getStart();
-        let applicableSpanEnd = template2.getEnd();
-        if (template2.kind === 229) {
-          const lastSpan = last(template2.templateSpans);
+        const template = taggedTemplate.template;
+        const applicableSpanStart = template.getStart();
+        let applicableSpanEnd = template.getEnd();
+        if (template.kind === 229) {
+          const lastSpan = last(template.templateSpans);
           if (lastSpan.literal.getFullWidth() === 0) {
             applicableSpanEnd = skipTrivia(
               sourceFile4.text,
@@ -208600,7 +208600,7 @@ ${content2}
         const printer = createPrinterWithRemoveComments();
         const parameters = typeParameters.map((t2) => createSignatureHelpParameterForTypeParameter(t2, checker, enclosingDeclaration, sourceFile4, printer));
         const documentation2 = symbol.getDocumentationComment(checker);
-        const tags2 = symbol.getJsDocTags(checker);
+        const tags3 = symbol.getJsDocTags(checker);
         const prefixDisplayParts = [...typeSymbolDisplay, punctuationPart(
           30
           /* LessThanToken */
@@ -208608,7 +208608,7 @@ ${content2}
         return { isVariadic: false, prefixDisplayParts, suffixDisplayParts: [punctuationPart(
           32
           /* GreaterThanToken */
-        )], separatorDisplayParts, parameters, documentation: documentation2, tags: tags2 };
+        )], separatorDisplayParts, parameters, documentation: documentation2, tags: tags3 };
       }
       var separatorDisplayParts = [punctuationPart(
         28
@@ -208620,8 +208620,8 @@ ${content2}
           const prefixDisplayParts = [...callTargetDisplayParts, ...prefix];
           const suffixDisplayParts = [...suffix, ...returnTypeToDisplayParts(candidateSignature, enclosingDeclaration, checker)];
           const documentation2 = candidateSignature.getDocumentationComment(checker);
-          const tags2 = candidateSignature.getJsDocTags();
-          return { isVariadic, prefixDisplayParts, suffixDisplayParts, separatorDisplayParts, parameters, documentation: documentation2, tags: tags2 };
+          const tags3 = candidateSignature.getJsDocTags();
+          return { isVariadic, prefixDisplayParts, suffixDisplayParts, separatorDisplayParts, parameters, documentation: documentation2, tags: tags3 };
         });
       }
       function returnTypeToDisplayParts(candidateSignature, enclosingDeclaration, checker) {
@@ -209061,7 +209061,7 @@ ${content2}
         var _a3;
         const displayParts = [];
         let documentation2 = [];
-        let tags2 = [];
+        let tags3 = [];
         const symbolFlags = getCombinedLocalAndExportSymbolFlags(symbol);
         let symbolKind = semanticMeaning & 1 ? getSymbolKindOfConstructorPropertyMethodAccessorFunctionOrVar(typeChecker, symbol, location6) : "";
         let hasAddedSymbolInfo = false;
@@ -209417,7 +209417,7 @@ ${content2}
         }
         if (symbol.flags & 2097152) {
           prefixNextMeaning();
-          if (!hasAddedSymbolInfo || documentation2.length === 0 && tags2.length === 0) {
+          if (!hasAddedSymbolInfo || documentation2.length === 0 && tags3.length === 0) {
             const resolvedSymbol = typeChecker.getAliasedSymbol(symbol);
             if (resolvedSymbol !== symbol && resolvedSymbol.declarations && resolvedSymbol.declarations.length > 0) {
               const resolvedNode = resolvedSymbol.declarations[0];
@@ -209630,7 +209630,7 @@ ${content2}
                 continue;
               }
               documentation2 = rhsSymbol.getDocumentationComment(typeChecker);
-              tags2 = rhsSymbol.getJsDocTags(typeChecker);
+              tags3 = rhsSymbol.getJsDocTags(typeChecker);
               if (documentation2.length > 0) {
                 break;
               }
@@ -209650,21 +209650,21 @@ ${content2}
             }) || emptyArray;
           }
         }
-        if (tags2.length === 0 && !hasMultipleSignatures && !isInJSDoc(location6)) {
-          tags2 = symbol.getContextualJsDocTags(enclosingDeclaration, typeChecker);
+        if (tags3.length === 0 && !hasMultipleSignatures && !isInJSDoc(location6)) {
+          tags3 = symbol.getContextualJsDocTags(enclosingDeclaration, typeChecker);
         }
         if (documentation2.length === 0 && documentationFromAlias) {
           documentation2 = documentationFromAlias;
         }
-        if (tags2.length === 0 && tagsFromAlias) {
-          tags2 = tagsFromAlias;
+        if (tags3.length === 0 && tagsFromAlias) {
+          tags3 = tagsFromAlias;
         }
         const canIncreaseVerbosityLevel = !typeWriterOut.truncated && typeWriterOut.canIncreaseExpansionDepth;
         return {
           displayParts,
           documentation: documentation2,
           symbolKind,
-          tags: tags2.length === 0 ? void 0 : tags2,
+          tags: tags3.length === 0 ? void 0 : tags3,
           canIncreaseVerbosityLevel: verbosityLevel !== void 0 ? canIncreaseVerbosityLevel : void 0
         };
         function getPrinter() {
@@ -209860,10 +209860,10 @@ ${content2}
             ));
           }
           documentation2 = signature.getDocumentationComment(typeChecker);
-          tags2 = signature.getJsDocTags();
-          if (allSignatures.length > 1 && documentation2.length === 0 && tags2.length === 0) {
+          tags3 = signature.getJsDocTags();
+          if (allSignatures.length > 1 && documentation2.length === 0 && tags3.length === 0) {
             documentation2 = allSignatures[0].getDocumentationComment(typeChecker);
-            tags2 = allSignatures[0].getJsDocTags().filter((tag2) => tag2.name !== "deprecated");
+            tags3 = allSignatures[0].getJsDocTags().filter((tag2) => tag2.name !== "deprecated");
           }
         }
         function writeTypeParametersOfSymbol(symbol2, enclosingDeclaration2) {
@@ -210289,8 +210289,8 @@ ${content2}
           const jsDoc = singleOrUndefined(node4.jsDoc);
           return jsDoc && positionsAreOnSameLine(jsDoc.pos, jsDoc.end, sourceFile4) && length2(comments) === 0 ? void 0 : factory.createNodeArray(intersperse(comments, factory.createJSDocText("\n")));
         }
-        replaceJSDocComment(sourceFile4, node4, tags2) {
-          this.insertJsdocCommentBefore(sourceFile4, updateJSDocHost(node4), factory.createJSDocComment(this.createJSDocText(sourceFile4, node4), factory.createNodeArray(tags2)));
+        replaceJSDocComment(sourceFile4, node4, tags3) {
+          this.insertJsdocCommentBefore(sourceFile4, updateJSDocHost(node4), factory.createJSDocComment(this.createJSDocText(sourceFile4, node4), factory.createNodeArray(tags3)));
         }
         addJSDocTags(sourceFile4, parent22, newTags) {
           const oldTags = flatMapToMutable(parent22.jsDoc, (j) => j.tags);
@@ -211700,7 +211700,7 @@ ${options.prefix}` : "\n" : options.prefix
           1
           /* EndOfFileToken */
         ]);
-        const keywords3 = tokenRangeFromRange(
+        const keywords4 = tokenRangeFromRange(
           83,
           166
           /* LastKeyword */
@@ -212584,7 +212584,7 @@ ${options.prefix}` : "\n" : options.prefix
           // Insert space after keywords in control flow statements
           rule(
             "SpaceAfterKeywordInControl",
-            keywords3,
+            keywords4,
             21,
             [isOptionEnabled("insertSpaceAfterKeywordsInControlFlowStatements"), isControlDeclContext],
             4
@@ -212592,7 +212592,7 @@ ${options.prefix}` : "\n" : options.prefix
           ),
           rule(
             "NoSpaceAfterKeywordInControl",
-            keywords3,
+            keywords4,
             21,
             [isOptionDisabledOrUndefined("insertSpaceAfterKeywordsInControlFlowStatements"), isControlDeclContext],
             16
@@ -227962,8 +227962,8 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
             ))
           } : result;
         }
-        mapJSDocTagInfo(tags2, project2, richResponse) {
-          return tags2 ? tags2.map((tag2) => {
+        mapJSDocTagInfo(tags3, project2, richResponse) {
+          return tags3 ? tags3.map((tag2) => {
             var _a3;
             return {
               ...tag2,
@@ -230631,7 +230631,7 @@ function projectMcpArguments(root2, profile3, groups3 = "code") {
   const choice = projectMcpProfile(profile3);
   return [
     "-y",
-    "@srijika/mcp-server@0.20.0",
+    "@srijika/mcp-server@0.21.0",
     "--project",
     root2,
     "--profile",
@@ -230672,7 +230672,7 @@ function validatedRelativePath(value, field4, maximumSegments) {
     throw new Error(`${field4} must be a normalized project-relative path.`);
   }
   const segments2 = value.split("/");
-  if (segments2.length > maximumSegments || segments2.some((segment) => !segment || segment === "." || segment === "..")) {
+  if (segments2.length > maximumSegments || segments2.some((segment2) => !segment2 || segment2 === "." || segment2 === "..")) {
     throw new Error(`${field4} must be a bounded project-relative path without traversal.`);
   }
   return value;
@@ -230945,7 +230945,7 @@ function parseFrameworkConfig(root2) {
       throw new Error(`${label3}.version must be a positive integer.`);
     }
     const moduleSpecifier = component["moduleSpecifier"];
-    if (typeof moduleSpecifier !== "string" || !/^(?:\.\.?\/|@\/)[A-Za-z0-9._/-]+$/.test(moduleSpecifier) || moduleSpecifier.includes("//") || moduleSpecifier.endsWith("/") || moduleSpecifier.split("/").some((segment) => segment === "..")) {
+    if (typeof moduleSpecifier !== "string" || !/^(?:\.\.?\/|@\/)[A-Za-z0-9._/-]+$/.test(moduleSpecifier) || moduleSpecifier.includes("//") || moduleSpecifier.endsWith("/") || moduleSpecifier.split("/").some((segment2) => segment2 === "..")) {
       throw new Error(`${label3}.moduleSpecifier must be a bounded project-local specifier.`);
     }
     const exportName = component["exportName"];
@@ -231267,14 +231267,14 @@ function normalizedTsconfigPath(value, field4, allowEmpty = false) {
     throw new Error(`${field4} must remain inside the project root.`);
   }
   const output2 = [];
-  for (const segment of value.split("/")) {
-    if (!segment || segment === ".") continue;
-    if (segment === "..") {
+  for (const segment2 of value.split("/")) {
+    if (!segment2 || segment2 === ".") continue;
+    if (segment2 === "..") {
       if (output2.length === 0) throw new Error(`${field4} must not traverse outside the project.`);
       output2.pop();
       continue;
     }
-    output2.push(segment);
+    output2.push(segment2);
   }
   const result = output2.join("/");
   if (!allowEmpty && !result) throw new Error(`${field4} must be nonempty.`);
@@ -231432,8 +231432,8 @@ var init_portable = __esm({
   "packages/architecture-rules/src/portable.ts"() {
     "use strict";
     init_config();
-    portableMain = async function portableMain2(runtime2, projectRoot, rawConfig) {
-      const { fs, fsConstants, path: path7, ts: ts46 } = runtime2;
+    portableMain = async function portableMain2(runtime4, projectRoot, rawConfig) {
+      const { fs, fsConstants, path: path7, ts: ts46 } = runtime4;
       const MAX_CONFIG_BYTES = 64 * 1024;
       const MAX_TSCONFIG_BYTES3 = 1024 * 1024;
       const MAX_SOURCE_BYTES4 = 4 * 1024 * 1024;
@@ -231468,8 +231468,8 @@ var init_portable = __esm({
         const segments2 = path7.relative(projectRoot, target).split(/[\\/]+/).filter(Boolean);
         let current = projectRoot;
         let metadata3 = await fs.lstat(current);
-        for (const [index, segment] of segments2.entries()) {
-          current = path7.resolve(current, segment);
+        for (const [index, segment2] of segments2.entries()) {
+          current = path7.resolve(current, segment2);
           metadata3 = await fs.lstat(current);
           const label3 = segments2.slice(0, index + 1).join("/");
           if (metadata3.isSymbolicLink()) throw new Error(`${label3} must not be a symbolic link.`);
@@ -231556,7 +231556,7 @@ var init_portable = __esm({
           throw new Error(`architecture.${field4} must be a normalized project-relative path.`);
         }
         const segments2 = value.split("/");
-        if (segments2.length > maximumSegments || segments2.some((segment) => !segment || segment === "." || segment === "..")) {
+        if (segments2.length > maximumSegments || segments2.some((segment2) => !segment2 || segment2 === "." || segment2 === "..")) {
           throw new Error(
             `architecture.${field4} must be a bounded project-relative path without traversal.`
           );
@@ -231914,12 +231914,12 @@ var init_portable = __esm({
           throw new Error(`${field4} must remain inside the project root.`);
         }
         const output2 = [];
-        for (const segment of value.split("/")) {
-          if (!segment || segment === ".") continue;
-          if (segment === "..") {
+        for (const segment2 of value.split("/")) {
+          if (!segment2 || segment2 === ".") continue;
+          if (segment2 === "..") {
             if (output2.length === 0) throw new Error(`${field4} must not traverse outside the project.`);
             output2.pop();
-          } else output2.push(segment);
+          } else output2.push(segment2);
         }
         const result = output2.join("/");
         if (!allowEmpty && !result) throw new Error(`${field4} must be nonempty.`);
@@ -232149,7 +232149,7 @@ var init_portable = __esm({
         const sharedRootSegments = config7.sharedRoot.split("/").filter(Boolean);
         let sharedRootIndex = -1;
         for (let index = 0; index <= segments2.length - sharedRootSegments.length; index += 1) {
-          if (sharedRootSegments.every((segment, offset) => segments2[index + offset] === segment)) {
+          if (sharedRootSegments.every((segment2, offset) => segments2[index + offset] === segment2)) {
             sharedRootIndex = index;
           }
         }
@@ -232169,7 +232169,7 @@ var init_portable = __esm({
         const rootSegments = config7.featuresRoot.split("/").filter(Boolean);
         let rootIndex = -1;
         for (let index = 0; index <= segments2.length - rootSegments.length; index += 1) {
-          if (rootSegments.every((segment, offset) => segments2[index + offset] === segment))
+          if (rootSegments.every((segment2, offset) => segments2[index + offset] === segment2))
             rootIndex = index;
         }
         if (rootIndex < 0) return { kind: "outside", fileName: normalized2 };
@@ -232207,7 +232207,7 @@ var init_portable = __esm({
         const sharedSegments = config7.sharedRoot.split("/").filter(Boolean);
         let sharedIndex = -1;
         for (let index = 0; index <= segments2.length - sharedSegments.length; index += 1) {
-          if (sharedSegments.every((segment, offset) => segments2[index + offset] === segment)) {
+          if (sharedSegments.every((segment2, offset) => segments2[index + offset] === segment2)) {
             sharedIndex = index;
           }
         }
@@ -232225,8 +232225,8 @@ var init_portable = __esm({
         return words2(value).map((word) => `${word.slice(0, 1).toUpperCase()}${word.slice(1)}`).join("");
       }
       function camelName2(value) {
-        const pascal = pascalName3(value);
-        return `${pascal.slice(0, 1).toLowerCase()}${pascal.slice(1)}`;
+        const pascal2 = pascalName3(value);
+        return `${pascal2.slice(0, 1).toLowerCase()}${pascal2.slice(1)}`;
       }
       function canonicalOwnerFolderName2(value) {
         const canonical = pascalName3(value);
@@ -237483,7 +237483,7 @@ function normalizeSrijikaRelativePath(value) {
   return value.trim().replaceAll("\\", "/").replace(/^\/+|\/+$/g, "");
 }
 function srijikaPascalName(value) {
-  return value.split(/[-_\s]+/).filter(Boolean).map((segment) => `${segment.slice(0, 1).toLocaleUpperCase("en-US")}${segment.slice(1)}`).join("");
+  return value.split(/[-_\s]+/).filter(Boolean).map((segment2) => `${segment2.slice(0, 1).toLocaleUpperCase("en-US")}${segment2.slice(1)}`).join("");
 }
 function srijikaFolderName(value) {
   const characters = [...value];
@@ -237514,8 +237514,8 @@ function resolveSrijikaStructureOwner(folder, architecture = {}) {
   if (segments2.slice(0, sharedSegments.length).join("/") === config7.sharedRoot) {
     const remainder2 = segments2.slice(sharedSegments.length);
     if (remainder2.length === 0) return { level: "sharedRoot", folder: config7.sharedRoot };
-    const [category, ownerFolder, ...extra] = remainder2;
-    if (extra.length > 0 || !ownerFolder || !isCanonicalSrijikaOwnerFolder(ownerFolder)) {
+    const [category, ownerFolder, ...extra2] = remainder2;
+    if (extra2.length > 0 || !ownerFolder || !isCanonicalSrijikaOwnerFolder(ownerFolder)) {
       return null;
     }
     const sharedName = srijikaPascalName(ownerFolder);
@@ -237707,14 +237707,14 @@ function posixJoin(...values) {
   const absolute2 = joined.startsWith("/");
   const drive = /^[A-Za-z]:\//.exec(joined)?.[0]?.slice(0, 2);
   const output2 = [];
-  for (const segment of posixSegments(joined)) {
-    if (!segment || segment === ".") continue;
-    if (segment === "..") {
+  for (const segment2 of posixSegments(joined)) {
+    if (!segment2 || segment2 === ".") continue;
+    if (segment2 === "..") {
       if (output2.length > 0 && output2.at(-1) !== ".." && output2.at(-1) !== drive) output2.pop();
-      else if (!absolute2) output2.push(segment);
+      else if (!absolute2) output2.push(segment2);
       continue;
     }
-    output2.push(segment);
+    output2.push(segment2);
   }
   const body2 = output2.join("/");
   return normalizePath(`${absolute2 ? "/" : ""}${body2}`);
@@ -237750,8 +237750,8 @@ function pascalName(value) {
   return words(value).map((word) => `${word.slice(0, 1).toUpperCase()}${word.slice(1)}`).join("");
 }
 function camelName(value) {
-  const pascal = pascalName(value);
-  return `${pascal.slice(0, 1).toLowerCase()}${pascal.slice(1)}`;
+  const pascal2 = pascalName(value);
+  return `${pascal2.slice(0, 1).toLowerCase()}${pascal2.slice(1)}`;
 }
 function canonicalOwnerFolderName(value) {
   const canonical = pascalName(value);
@@ -238021,7 +238021,7 @@ function isNoncanonicalSharedSourcePath(fileName, projectRoot, architecture) {
   const sharedSegments = pathSegments(architecture.sharedRoot);
   let sharedIndex = -1;
   for (let index = 0; index <= segments2.length - sharedSegments.length; index += 1) {
-    if (sharedSegments.every((segment, offset) => segments2[index + offset] === segment)) {
+    if (sharedSegments.every((segment2, offset) => segments2[index + offset] === segment2)) {
       sharedIndex = index;
     }
   }
@@ -238036,7 +238036,7 @@ function classifySrijikaArchitecturePath(fileName, options = {}) {
   const sharedRootSegments = pathSegments(architecture.sharedRoot);
   let sharedRootIndex = -1;
   for (let index = 0; index <= segments2.length - sharedRootSegments.length; index += 1) {
-    if (sharedRootSegments.every((segment, offset) => segments2[index + offset] === segment)) {
+    if (sharedRootSegments.every((segment2, offset) => segments2[index + offset] === segment2)) {
       sharedRootIndex = index;
     }
   }
@@ -238056,7 +238056,7 @@ function classifySrijikaArchitecturePath(fileName, options = {}) {
   const rootSegments = pathSegments(architecture.featuresRoot);
   let rootIndex = -1;
   for (let index = 0; index <= segments2.length - rootSegments.length; index += 1) {
-    if (rootSegments.every((segment, offset) => segments2[index + offset] === segment)) {
+    if (rootSegments.every((segment2, offset) => segments2[index + offset] === segment2)) {
       rootIndex = index;
     }
   }
@@ -239906,14 +239906,14 @@ function normalizePath2(value) {
   const raw = value.trim().replaceAll("\\", "/");
   const absolute2 = raw.startsWith("/");
   const output2 = [];
-  for (const segment of raw.split("/")) {
-    if (!segment || segment === ".") continue;
-    if (segment === "..") {
+  for (const segment2 of raw.split("/")) {
+    if (!segment2 || segment2 === ".") continue;
+    if (segment2 === "..") {
       if (output2.length > 0 && output2.at(-1) !== "..") output2.pop();
-      else if (!absolute2) output2.push(segment);
+      else if (!absolute2) output2.push(segment2);
       continue;
     }
-    output2.push(segment);
+    output2.push(segment2);
   }
   return `${absolute2 ? "/" : ""}${output2.join("/")}`;
 }
@@ -240052,8 +240052,8 @@ function ownerIdentity(fileName, options) {
   }
   return null;
 }
-function requirement(ownerId, layer, runtime2, adapter, subjectFiles, reason) {
-  return { id: `${ownerId}:${layer}`, layer, runtime: runtime2, adapter, subjectFiles, reason };
+function requirement(ownerId, layer, runtime4, adapter, subjectFiles, reason) {
+  return { id: `${ownerId}:${layer}`, layer, runtime: runtime4, adapter, subjectFiles, reason };
 }
 function requirementsForOwner(ownerId, files3, capabilities3) {
   const allFiles = files3.map(({ fileName }) => fileName);
@@ -240280,7 +240280,7 @@ function ownerNameForFile(fileName, category, uiSuffix, connectorSuffix) {
 }
 function pathCategory(relativePath, config7, architecture) {
   const segments2 = relativePath.split("/");
-  const directorySegments = segments2.slice(0, -1).map((segment) => segment.toLowerCase());
+  const directorySegments = segments2.slice(0, -1).map((segment2) => segment2.toLowerCase());
   const hasDirectory = (names4) => names4.some((name12) => directorySegments.includes(name12.toLowerCase()));
   const fileName = fileBaseName(relativePath);
   if (fileName.endsWith(architecture.uiSuffix) || hasDirectory(config7.directories.ui)) return "ui";
@@ -240290,13 +240290,13 @@ function pathCategory(relativePath, config7, architecture) {
   if (hasDirectory(config7.directories.hooks) || /^use[A-Z0-9].*\.[cm]?[jt]sx?$/u.test(fileName)) {
     return "hook";
   }
-  if (directorySegments.some((segment) => segment === "server")) return "server";
-  if (directorySegments.some((segment) => segment === "service" || segment === "services")) {
+  if (directorySegments.some((segment2) => segment2 === "server")) return "server";
+  if (directorySegments.some((segment2) => segment2 === "service" || segment2 === "services")) {
     return "service";
   }
-  if (directorySegments.some((segment) => segment === "domain")) return "domain";
+  if (directorySegments.some((segment2) => segment2 === "domain")) return "domain";
   if (directorySegments.some(
-    (segment) => segment === "test" || segment === "tests" || segment === "__tests__"
+    (segment2) => segment2 === "test" || segment2 === "tests" || segment2 === "__tests__"
   ) || /\.(?:test|spec)\.[cm]?[jt]sx?$/iu.test(fileName)) {
     return "test";
   }
@@ -240338,7 +240338,7 @@ function proposedTarget(relativePath, managedRoot, category, config7, architectu
   const directorySegments = remainder.slice(1, -1);
   const recognized = category === "ui" ? config7.directories.ui : category === "connector" ? config7.directories.connectors : config7.directories.hooks;
   const recognizedIndex = directorySegments.findIndex(
-    (segment) => recognized.some((name12) => name12.toLowerCase() === segment.toLowerCase())
+    (segment2) => recognized.some((name12) => name12.toLowerCase() === segment2.toLowerCase())
   );
   const scope = recognizedIndex < 0 ? [] : directorySegments.slice(0, recognizedIndex);
   const slotName = scope[0] ? canonicalSrijikaOwnerName(scope[0]) : void 0;
@@ -240374,12 +240374,12 @@ function posixDirectory(path7) {
 }
 function normalizeJoinedPath(base2, value) {
   const output2 = base2 ? base2.split("/") : [];
-  for (const segment of value.split("/")) {
-    if (!segment || segment === ".") continue;
-    if (segment === "..") {
+  for (const segment2 of value.split("/")) {
+    if (!segment2 || segment2 === ".") continue;
+    if (segment2 === "..") {
       if (output2.length === 0) return null;
       output2.pop();
-    } else output2.push(segment);
+    } else output2.push(segment2);
   }
   return output2.join("/");
 }
@@ -241551,7 +241551,7 @@ import { link, lstat as lstat4, mkdir as mkdir3, open as open4, readFile as read
 import { dirname as dirname3, isAbsolute as isAbsolute3, relative as relative4, resolve as resolve4 } from "node:path";
 function destinationFor2(root2, relativePath) {
   const normalized2 = relativePath.replaceAll("\\", "/");
-  if (!normalized2 || normalized2.startsWith("/") || isAbsolute3(normalized2) || normalized2.split("/").some((segment) => !segment || segment === "." || segment === "..")) {
+  if (!normalized2 || normalized2.startsWith("/") || isAbsolute3(normalized2) || normalized2.split("/").some((segment2) => !segment2 || segment2 === "." || segment2 === "..")) {
     throw new Error(`Unsafe ownership path: ${relativePath}`);
   }
   const destination = resolve4(root2, ...normalized2.split("/"));
@@ -241582,8 +241582,8 @@ async function assertSafeAncestors(root2, realRoot, destination, relativePath) {
   const parent2 = dirname3(destination);
   const segments2 = relative4(root2, parent2).split(/[\\/]+/).filter(Boolean);
   let current = root2;
-  for (const segment of segments2) {
-    current = resolve4(current, segment);
+  for (const segment2 of segments2) {
+    current = resolve4(current, segment2);
     try {
       const metadata3 = await lstat4(current);
       if (metadata3.isSymbolicLink()) {
@@ -241604,8 +241604,8 @@ async function ensureSafeParentDirectories(root2, realRoot, destination, relativ
   const parent2 = dirname3(destination);
   const segments2 = relative4(root2, parent2).split(/[\\/]+/).filter(Boolean);
   let current = root2;
-  for (const segment of segments2) {
-    current = resolve4(current, segment);
+  for (const segment2 of segments2) {
+    current = resolve4(current, segment2);
     let metadata3;
     try {
       metadata3 = await lstat4(current);
@@ -242103,7 +242103,7 @@ import { lstat as lstat5, readFile as readFile3 } from "node:fs/promises";
 import { isAbsolute as isAbsolute4, relative as relative5, resolve as resolve5 } from "node:path";
 function destinationFor3(root2, relativePath) {
   const normalized2 = relativePath.replaceAll("\\", "/");
-  if (!normalized2 || normalized2.startsWith("/") || isAbsolute4(normalized2) || normalized2.split("/").some((segment) => !segment || segment === "." || segment === "..")) {
+  if (!normalized2 || normalized2.startsWith("/") || isAbsolute4(normalized2) || normalized2.split("/").some((segment2) => !segment2 || segment2 === "." || segment2 === "..")) {
     throw new Error(`Unsafe generated test path: ${relativePath}`);
   }
   const destination = resolve5(root2, ...normalized2.split("/"));
@@ -242369,7 +242369,7 @@ function nextOwnerSignatures(entries, sources, aliases) {
     const target = symbol && (symbol.flags & import_typescript10.default.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol);
     const owner6 = target?.valueDeclaration;
     const signatures = owner6 && checker.getTypeOfSymbolAtLocation(target, owner6).getCallSignatures();
-    const client = [source, owner6?.getSourceFile()].some((file5) => {
+    const client2 = [source, owner6?.getSourceFile()].some((file5) => {
       for (const stmt of file5?.statements ?? []) {
         if (!import_typescript10.default.isExpressionStatement(stmt) || !import_typescript10.default.isStringLiteral(stmt.expression)) break;
         if (stmt.expression.text === "use client") return true;
@@ -242383,7 +242383,7 @@ function nextOwnerSignatures(entries, sources, aliases) {
       const props = checker.getTypeOfSymbolAtLocation(argument, owner6);
       return checker.isTypeAssignableTo(empty, props) && !hasUnknownBase(props, /* @__PURE__ */ new Set());
     });
-    return { client, fixtureRequired: !canRenderEmpty };
+    return { client: client2, fixtureRequired: !canRenderEmpty };
   };
 }
 var import_typescript10;
@@ -245017,7 +245017,7 @@ var init_compiler = __esm({
         };
       }
       #ensureContractPath(path7, expected, sourceNode) {
-        if (path7.some((segment) => forbiddenPathSegments.has(segment))) {
+        if (path7.some((segment2) => forbiddenPathSegments.has(segment2))) {
           this.#addDiagnostic("SRIJIKA1006", "Unsafe prop path is not allowed.", sourceNode);
           return;
         }
@@ -245071,26 +245071,26 @@ var init_compiler = __esm({
         let shape5 = entry4.shape;
         const traversed = [top];
         for (let index = 0; index < rest.length; index += 1) {
-          const segment = rest[index];
-          if (!segment) continue;
+          const segment2 = rest[index];
+          if (!segment2) continue;
           if (shape5.kind === "unknown") return;
           if (shape5.kind !== "object") {
             this.#addDiagnostic(
               "SRIJIKA1006",
-              `Prop ${traversed.join(".")} is ${shape5.kind} and cannot expose .${segment}.`,
+              `Prop ${traversed.join(".")} is ${shape5.kind} and cannot expose .${segment2}.`,
               sourceNode
             );
             return;
           }
-          const field4 = shape5.fields[segment];
+          const field4 = shape5.fields[segment2];
           if (!field4) {
             const remaining = rest.slice(index + 1);
-            shape5.fields[segment] = {
+            shape5.fields[segment2] = {
               required: true,
               shape: nestedShape(remaining, usageShape)
             };
             this.#addMissingPropDiagnostic(
-              [...traversed, segment, ...remaining],
+              [...traversed, segment2, ...remaining],
               expected,
               sourceNode,
               traversed
@@ -245098,7 +245098,7 @@ var init_compiler = __esm({
             return;
           }
           shape5 = field4.shape;
-          traversed.push(segment);
+          traversed.push(segment2);
         }
         if (expected !== "unknown" && shape5.kind !== "unknown" && shape5.kind !== expected && !(expected === "string" && shape5.kind === "color")) {
           this.#addDiagnostic(
@@ -245152,9 +245152,9 @@ ${indentation2}${first}: ${suggestedType === "event" ? "() => void" : renderShap
         const root2 = this.#propsInterface;
         if (!root2) return null;
         let container = root2;
-        for (const segment of path7) {
+        for (const segment2 of path7) {
           const member = container.members.find(
-            (candidate) => ts13.isPropertySignature(candidate) && candidate.name !== void 0 && propertyName2(candidate.name) === segment
+            (candidate) => ts13.isPropertySignature(candidate) && candidate.name !== void 0 && propertyName2(candidate.name) === segment2
           );
           if (!member?.type) return null;
           let type4 = member.type;
@@ -245240,9 +245240,9 @@ ${lines.join("\n")}
             if (expression.symbolId.startsWith("event_")) return "event";
             const symbolName = expression.symbolId.replace(/^prop_/, "");
             let shape5 = this.#contract.get(symbolName)?.shape;
-            for (const segment of expression.path) {
+            for (const segment2 of expression.path) {
               if (!shape5 || shape5.kind !== "object") return "unknown";
-              shape5 = shape5.fields[segment]?.shape;
+              shape5 = shape5.fields[segment2]?.shape;
             }
             return shape5 ? shapeValueType(shape5) : "unknown";
           }
@@ -248367,11 +248367,11 @@ function nextRouteInventory(appRoot, relativePath, source) {
   const kind4 = nextRouteKind(relativePath);
   if (!kind4 || !relativePath.startsWith(`${appRoot}/`)) return void 0;
   const segments2 = posix34.dirname(relativePath).slice(appRoot.length + 1).split("/").filter(Boolean);
-  const routeGroups = segments2.filter((segment) => /^\([^/]+\)$/u.test(segment));
+  const routeGroups = segments2.filter((segment2) => /^\([^/]+\)$/u.test(segment2));
   const routeSegments = segments2.filter(
-    (segment) => !/^\([^/]+\)$/u.test(segment) && !segment.startsWith("@")
+    (segment2) => !/^\([^/]+\)$/u.test(segment2) && !segment2.startsWith("@")
   );
-  const dynamicSegments = routeSegments.filter((segment) => /^\[.+\]$/u.test(segment));
+  const dynamicSegments = routeSegments.filter((segment2) => /^\[.+\]$/u.test(segment2));
   return Object.freeze({
     relativePath,
     kind: kind4,
@@ -248559,7 +248559,7 @@ function pascalName2(value) {
 }
 function canonicalTargets(ownerKind, ownerPath3, ownerName, role, sourcePath, exactFrameworkPath = false) {
   if (exactFrameworkPath) return Object.freeze([sourcePath]);
-  const pascal = pascalName2(ownerName);
+  const pascal2 = pascalName2(ownerName);
   const base2 = ownerPath3 === "." ? "src" : ownerPath3;
   if (sourcePath.startsWith("scripts/")) return Object.freeze([sourcePath]);
   if (role === "style") return Object.freeze([`${base2}/${ownerName}.css`]);
@@ -248573,7 +248573,7 @@ function canonicalTargets(ownerKind, ownerPath3, ownerName, role, sourcePath, ex
   const input4 = ownerKind === "feature" ? {
     owner: { level: "featuresRoot", folder: "src/features" },
     action: "feature",
-    name: pascal
+    name: pascal2
   } : ownerKind === "slot" ? {
     owner: {
       level: "feature",
@@ -248581,7 +248581,7 @@ function canonicalTargets(ownerKind, ownerPath3, ownerName, role, sourcePath, ex
       featureName: pascalName2(ownerPath3.split("/")[2] ?? ownerName)
     },
     action: "slot",
-    name: pascal
+    name: pascal2
   } : ownerKind === "part" ? {
     owner: {
       level: "slot",
@@ -248590,11 +248590,11 @@ function canonicalTargets(ownerKind, ownerPath3, ownerName, role, sourcePath, ex
       slotName: pascalName2(ownerPath3.split("/slots/")[1]?.split("/")[0] ?? ownerName)
     },
     action: "part",
-    name: pascal
+    name: pascal2
   } : ownerKind === "shared-ui" || ownerKind === "shared-widget" || ownerKind === "shared-capability" ? {
     owner: { level: "sharedRoot", folder: "src/shared" },
     action: ownerKind === "shared-ui" ? "sharedUi" : ownerKind === "shared-widget" ? "sharedWidget" : "sharedCapability",
-    name: pascal
+    name: pascal2
   } : void 0;
   if (input4) {
     const optionalCapabilities = input4.action === "sharedCapability" && role === "types" ? ["logic", "types"] : capability2;
@@ -248657,7 +248657,7 @@ function seededOwner(file5, exactFrameworkPath = false, appRoot = "app") {
   const srcIndex = segments2.indexOf("src");
   const afterSrc = srcIndex >= 0 ? segments2.slice(srcIndex + 1) : segments2;
   const markerIndex = afterSrc.findIndex(
-    (segment) => ["modules", "features", "pages", "routes", "plugins", "core"].includes(segment.toLowerCase())
+    (segment2) => ["modules", "features", "pages", "routes", "plugins", "core"].includes(segment2.toLowerCase())
   );
   const marker = markerIndex >= 0 ? afterSrc[markerIndex].toLowerCase() : void 0;
   const seededSegment = markerIndex >= 0 ? afterSrc[markerIndex + 1] : void 0;
@@ -248681,8 +248681,8 @@ function seededOwner(file5, exactFrameworkPath = false, appRoot = "app") {
   if (afterSrc[0]?.toLowerCase() === "shared") {
     const role = ownerRole(file5.category);
     const candidate = afterSrc.find(
-      (segment, index) => index > 0 && index < afterSrc.length - 1 && !["components", "ui", "hooks", "stores", "state", "api", "utils", "lib"].includes(
-        segment.toLowerCase()
+      (segment2, index) => index > 0 && index < afterSrc.length - 1 && !["components", "ui", "hooks", "stores", "state", "api", "utils", "lib"].includes(
+        segment2.toLowerCase()
       )
     );
     const name12 = canonicalName(candidate ?? basename3(file5.relativePath));
@@ -248714,10 +248714,10 @@ function seededOwner(file5, exactFrameworkPath = false, appRoot = "app") {
         rationale: `The ${marker}/${seededSegment} capability subtree remains inside its Feature owner.`
       };
     }
-    const explicitSlot = nested.findIndex((segment) => segment.toLowerCase() === "slots");
-    const explicitPart = nested.findIndex((segment) => segment.toLowerCase() === "parts");
+    const explicitSlot = nested.findIndex((segment2) => segment2.toLowerCase() === "slots");
+    const explicitPart = nested.findIndex((segment2) => segment2.toLowerCase() === "parts");
     const structural = nested.findIndex(
-      (segment) => ["components", "sections", "widgets", "panels"].includes(segment.toLowerCase())
+      (segment2) => ["components", "sections", "widgets", "panels"].includes(segment2.toLowerCase())
     );
     const slotSeed = explicitSlot >= 0 ? nested[explicitSlot + 1] : structural >= 0 ? nested[structural + 1] ?? basename3(file5.relativePath) : void 0;
     const partSeed = explicitPart >= 0 ? nested[explicitPart + 1] : structural >= 0 && nested.length > structural + 2 ? nested.at(-1) : void 0;
@@ -249899,8 +249899,8 @@ async function getReactMigrationSliceContext(request2) {
   };
   let cursor = 0;
   if (request2.cursor !== void 0) {
-    const [payload2, signature, extra] = request2.cursor.split(".");
-    if (!payload2 || !signature || extra) throw new Error("Slice context cursor is invalid.");
+    const [payload2, signature, extra2] = request2.cursor.split(".");
+    if (!payload2 || !signature || extra2) throw new Error("Slice context cursor is invalid.");
     const expected = createHmac("sha256", cursorKey).update(payload2).digest();
     let actual;
     try {
@@ -250095,7 +250095,7 @@ async function reviewReactMigrationOwnership(request2) {
 }
 function safeTargetPath(targetRoot, relativePath) {
   const segments2 = relativePath.split("/");
-  if (!relativePath || isAbsolute13(relativePath) || relativePath.includes("\\") || relativePath.includes("\0") || segments2.some((segment) => !segment || segment === "." || segment === "..")) {
+  if (!relativePath || isAbsolute13(relativePath) || relativePath.includes("\\") || relativePath.includes("\0") || segments2.some((segment2) => !segment2 || segment2 === "." || segment2 === "..")) {
     throw new Error(`Migration write path must be project-relative: ${relativePath}`);
   }
   const target = resolve15(targetRoot, ...relativePath.split("/"));
@@ -250110,8 +250110,8 @@ async function assertNoSymlinkAncestors(targetRoot, target) {
     throw new Error("Migration write must remain inside the target root.");
   }
   let current = targetRoot;
-  for (const segment of fromRoot.split(/[\\/]/u).filter(Boolean)) {
-    current = join8(current, segment);
+  for (const segment2 of fromRoot.split(/[\\/]/u).filter(Boolean)) {
+    current = join8(current, segment2);
     try {
       const metadata3 = await lstat8(current);
       if (metadata3.isSymbolicLink()) {
@@ -256583,8 +256583,8 @@ function processSchema(schema7, ctx, _params = { path: [], schemaPath: [] }) {
   const _result = ctx.seen.get(schema7);
   return _result.schema;
 }
-function encodeJSONPointerSegment(segment) {
-  return segment.replace(/~/g, "~0").replace(/\//g, "~1");
+function encodeJSONPointerSegment(segment2) {
+  return segment2.replace(/~/g, "~0").replace(/\//g, "~1");
 }
 function extractDefs(ctx, schema7) {
   const root2 = ctx.seen.get(schema7);
@@ -256705,10 +256705,10 @@ function compactTypeUnion(schema7) {
 var FOLDABLE_KEYS = /* @__PURE__ */ new Set(["type", "properties", "required", "additionalProperties"]);
 var UNION_KEYS = ["oneOf", "anyOf"];
 function undeclaredConstraint(member) {
-  const extra = member.additionalProperties;
-  if (extra === void 0 || extra === false || typeof extra !== "object" || extra === null)
+  const extra2 = member.additionalProperties;
+  if (extra2 === void 0 || extra2 === false || typeof extra2 !== "object" || extra2 === null)
     return null;
-  return Object.keys(extra).length ? extra : null;
+  return Object.keys(extra2).length ? extra2 : null;
 }
 function foldObjects(members2) {
   const objects = [];
@@ -265963,8 +265963,8 @@ var Protocol = class {
     this._taskStore = _options?.taskStore;
     this._taskMessageQueue = _options?.taskMessageQueue;
     if (this._taskStore) {
-      this.setRequestHandler(GetTaskRequestSchema, async (request2, extra) => {
-        const task = await this._taskStore.getTask(request2.params.taskId, extra.sessionId);
+      this.setRequestHandler(GetTaskRequestSchema, async (request2, extra2) => {
+        const task = await this._taskStore.getTask(request2.params.taskId, extra2.sessionId);
         if (!task) {
           throw new McpError(ErrorCode.InvalidParams, "Failed to retrieve task: Task not found");
         }
@@ -265972,15 +265972,15 @@ var Protocol = class {
           ...task
         };
       });
-      this.setRequestHandler(GetTaskPayloadRequestSchema, async (request2, extra) => {
+      this.setRequestHandler(GetTaskPayloadRequestSchema, async (request2, extra2) => {
         const handleTaskResult = async () => {
           const taskId = request2.params.taskId;
-          if (!await this._taskStore.getTask(taskId, extra.sessionId)) {
+          if (!await this._taskStore.getTask(taskId, extra2.sessionId)) {
             throw new McpError(ErrorCode.InvalidParams, `Task not found: ${taskId}`);
           }
           if (this._taskMessageQueue) {
             let queuedMessage;
-            while (queuedMessage = await this._taskMessageQueue.dequeue(taskId, extra.sessionId)) {
+            while (queuedMessage = await this._taskMessageQueue.dequeue(taskId, extra2.sessionId)) {
               if (queuedMessage.type === "response" || queuedMessage.type === "error") {
                 const message2 = queuedMessage.message;
                 const requestId = message2.id;
@@ -266000,20 +266000,20 @@ var Protocol = class {
                 }
                 continue;
               }
-              await this._transport?.send(queuedMessage.message, { relatedRequestId: extra.requestId });
+              await this._transport?.send(queuedMessage.message, { relatedRequestId: extra2.requestId });
             }
           }
-          const task = await this._taskStore.getTask(taskId, extra.sessionId);
+          const task = await this._taskStore.getTask(taskId, extra2.sessionId);
           if (!task) {
             throw new McpError(ErrorCode.InvalidParams, `Task not found: ${taskId}`);
           }
           if (!isTerminal(task.status)) {
-            await this._waitForTaskUpdate(taskId, extra.signal, extra.sessionId);
+            await this._waitForTaskUpdate(taskId, extra2.signal, extra2.sessionId);
             return await handleTaskResult();
           }
           if (isTerminal(task.status)) {
-            const result = await this._taskStore.getTaskResult(taskId, extra.sessionId);
-            this._clearTaskQueue(taskId, extra.sessionId);
+            const result = await this._taskStore.getTaskResult(taskId, extra2.sessionId);
+            this._clearTaskQueue(taskId, extra2.sessionId);
             return {
               ...result,
               _meta: {
@@ -266028,9 +266028,9 @@ var Protocol = class {
         };
         return await handleTaskResult();
       });
-      this.setRequestHandler(ListTasksRequestSchema, async (request2, extra) => {
+      this.setRequestHandler(ListTasksRequestSchema, async (request2, extra2) => {
         try {
-          const { tasks: tasks2, nextCursor } = await this._taskStore.listTasks(request2.params?.cursor, extra.sessionId);
+          const { tasks: tasks2, nextCursor } = await this._taskStore.listTasks(request2.params?.cursor, extra2.sessionId);
           return {
             tasks: tasks2,
             nextCursor,
@@ -266040,18 +266040,18 @@ var Protocol = class {
           throw new McpError(ErrorCode.InvalidParams, `Failed to list tasks: ${error2 instanceof Error ? error2.message : String(error2)}`);
         }
       });
-      this.setRequestHandler(CancelTaskRequestSchema, async (request2, extra) => {
+      this.setRequestHandler(CancelTaskRequestSchema, async (request2, extra2) => {
         try {
-          const task = await this._taskStore.getTask(request2.params.taskId, extra.sessionId);
+          const task = await this._taskStore.getTask(request2.params.taskId, extra2.sessionId);
           if (!task) {
             throw new McpError(ErrorCode.InvalidParams, `Task not found: ${request2.params.taskId}`);
           }
           if (isTerminal(task.status)) {
             throw new McpError(ErrorCode.InvalidParams, `Cannot cancel task in terminal status: ${task.status}`);
           }
-          await this._taskStore.updateTaskStatus(request2.params.taskId, "cancelled", "Client cancelled task execution.", extra.sessionId);
-          this._clearTaskQueue(request2.params.taskId, extra.sessionId);
-          const cancelledTask = await this._taskStore.getTask(request2.params.taskId, extra.sessionId);
+          await this._taskStore.updateTaskStatus(request2.params.taskId, "cancelled", "Client cancelled task execution.", extra2.sessionId);
+          this._clearTaskQueue(request2.params.taskId, extra2.sessionId);
+          const cancelledTask = await this._taskStore.getTask(request2.params.taskId, extra2.sessionId);
           if (!cancelledTask) {
             throw new McpError(ErrorCode.InvalidParams, `Task not found after cancellation: ${request2.params.taskId}`);
           }
@@ -266129,12 +266129,12 @@ var Protocol = class {
       this._onerror(error2);
     };
     const _onmessage = this._transport?.onmessage;
-    this._transport.onmessage = (message2, extra) => {
-      _onmessage?.(message2, extra);
+    this._transport.onmessage = (message2, extra2) => {
+      _onmessage?.(message2, extra2);
       if (isJSONRPCResultResponse(message2) || isJSONRPCErrorResponse(message2)) {
         this._onresponse(message2);
       } else if (isJSONRPCRequest(message2)) {
-        this._onrequest(message2, extra);
+        this._onrequest(message2, extra2);
       } else if (isJSONRPCNotification(message2)) {
         this._onnotification(message2);
       } else {
@@ -266174,7 +266174,7 @@ var Protocol = class {
     }
     Promise.resolve().then(() => handler(notification)).catch((error2) => this._onerror(new Error(`Uncaught error in notification handler: ${error2}`)));
   }
-  _onrequest(request2, extra) {
+  _onrequest(request2, extra2) {
     const handler = this._requestHandlers.get(request2.method) ?? this.fallbackRequestHandler;
     const capturedTransport = this._transport;
     const relatedTaskId = request2.params?._meta?.[RELATED_TASK_META_KEY]?.taskId;
@@ -266245,14 +266245,14 @@ var Protocol = class {
         }
         return await this.request(r, resultSchema, requestOptions);
       },
-      authInfo: extra?.authInfo,
+      authInfo: extra2?.authInfo,
       requestId: request2.id,
-      requestInfo: extra?.requestInfo,
+      requestInfo: extra2?.requestInfo,
       taskId: relatedTaskId,
       taskStore,
       taskRequestedTtl: taskCreationParams?.ttl,
-      closeSSEStream: extra?.closeSSEStream,
-      closeStandaloneSSEStream: extra?.closeStandaloneSSEStream
+      closeSSEStream: extra2?.closeSSEStream,
+      closeStandaloneSSEStream: extra2?.closeStandaloneSSEStream
     };
     (relatedTaskLookup ?? Promise.resolve()).then(() => {
       if (relatedTaskLookup && abortController.signal.aborted) {
@@ -266708,9 +266708,9 @@ var Protocol = class {
   setRequestHandler(requestSchema, handler) {
     const method = getMethodLiteral(requestSchema);
     this.assertRequestHandlerCapability(method);
-    this._requestHandlers.set(method, (request2, extra) => {
+    this._requestHandlers.set(method, (request2, extra2) => {
       const parsed = parseWithCompat(requestSchema, request2);
-      return Promise.resolve(handler(parsed, extra));
+      return Promise.resolve(handler(parsed, extra2));
     });
   }
   /**
@@ -267247,8 +267247,8 @@ var Server = class extends Protocol {
     this.setRequestHandler(InitializeRequestSchema, (request2) => this._oninitialize(request2));
     this.setNotificationHandler(InitializedNotificationSchema, () => this.oninitialized?.());
     if (this._capabilities.logging) {
-      this.setRequestHandler(SetLevelRequestSchema, async (request2, extra) => {
-        const transportSessionId = extra.sessionId || extra.requestInfo?.headers["mcp-session-id"] || void 0;
+      this.setRequestHandler(SetLevelRequestSchema, async (request2, extra2) => {
+        const transportSessionId = extra2.sessionId || extra2.requestInfo?.headers["mcp-session-id"] || void 0;
         const { level } = request2.params;
         const parseResult = LoggingLevelSchema.safeParse(level);
         if (parseResult.success) {
@@ -267299,14 +267299,14 @@ var Server = class extends Protocol {
     }
     const method = methodValue;
     if (method === "tools/call") {
-      const wrappedHandler = async (request2, extra) => {
+      const wrappedHandler = async (request2, extra2) => {
         const validatedRequest = safeParse3(CallToolRequestSchema, request2);
         if (!validatedRequest.success) {
           const errorMessage = validatedRequest.error instanceof Error ? validatedRequest.error.message : String(validatedRequest.error);
           throw new McpError(ErrorCode.InvalidParams, `Invalid tools/call request: ${errorMessage}`);
         }
         const { params } = validatedRequest.data;
-        const result = await Promise.resolve(handler(request2, extra));
+        const result = await Promise.resolve(handler(request2, extra2));
         if (params.task) {
           const taskValidationResult = safeParse3(CreateTaskResultSchema, result);
           if (!taskValidationResult.success) {
@@ -267813,7 +267813,7 @@ var McpServer = class {
         return toolDefinition;
       })
     }));
-    this.server.setRequestHandler(CallToolRequestSchema, async (request2, extra) => {
+    this.server.setRequestHandler(CallToolRequestSchema, async (request2, extra2) => {
       try {
         const tool = this._registeredTools[request2.params.name];
         if (!tool) {
@@ -267832,10 +267832,10 @@ var McpServer = class {
           throw new McpError(ErrorCode.MethodNotFound, `Tool ${request2.params.name} requires task augmentation (taskSupport: 'required')`);
         }
         if (taskSupport === "optional" && !isTaskRequest && isTaskHandler) {
-          return await this.handleAutomaticTaskPolling(tool, request2, extra);
+          return await this.handleAutomaticTaskPolling(tool, request2, extra2);
         }
         const args = await this.validateToolInput(tool, request2.params.arguments, request2.params.name);
-        const result = await this.executeToolHandler(tool, args, extra);
+        const result = await this.executeToolHandler(tool, args, extra2);
         if (isTaskRequest) {
           return result;
         }
@@ -267916,14 +267916,14 @@ var McpServer = class {
   /**
    * Executes a tool handler (either regular or task-based).
    */
-  async executeToolHandler(tool, args, extra) {
+  async executeToolHandler(tool, args, extra2) {
     const handler = tool.handler;
     const isTaskHandler = "createTask" in handler;
     if (isTaskHandler) {
-      if (!extra.taskStore) {
+      if (!extra2.taskStore) {
         throw new Error("No task store provided.");
       }
-      const taskExtra = { ...extra, taskStore: extra.taskStore };
+      const taskExtra = { ...extra2, taskStore: extra2.taskStore };
       if (tool.inputSchema) {
         const typedHandler = handler;
         return await Promise.resolve(typedHandler.createTask(args, taskExtra));
@@ -267934,22 +267934,22 @@ var McpServer = class {
     }
     if (tool.inputSchema) {
       const typedHandler = handler;
-      return await Promise.resolve(typedHandler(args, extra));
+      return await Promise.resolve(typedHandler(args, extra2));
     } else {
       const typedHandler = handler;
-      return await Promise.resolve(typedHandler(extra));
+      return await Promise.resolve(typedHandler(extra2));
     }
   }
   /**
    * Handles automatic task polling for tools with taskSupport 'optional'.
    */
-  async handleAutomaticTaskPolling(tool, request2, extra) {
-    if (!extra.taskStore) {
+  async handleAutomaticTaskPolling(tool, request2, extra2) {
+    if (!extra2.taskStore) {
       throw new Error("No task store provided for task-capable tool.");
     }
     const args = await this.validateToolInput(tool, request2.params.arguments, request2.params.name);
     const handler = tool.handler;
-    const taskExtra = { ...extra, taskStore: extra.taskStore };
+    const taskExtra = { ...extra2, taskStore: extra2.taskStore };
     const createTaskResult = args ? await Promise.resolve(handler.createTask(args, taskExtra)) : (
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await Promise.resolve(handler.createTask(taskExtra))
@@ -267959,13 +267959,13 @@ var McpServer = class {
     const pollInterval = task.pollInterval ?? 5e3;
     while (task.status !== "completed" && task.status !== "failed" && task.status !== "cancelled") {
       await new Promise((resolve23) => setTimeout(resolve23, pollInterval));
-      const updatedTask = await extra.taskStore.getTask(taskId);
+      const updatedTask = await extra2.taskStore.getTask(taskId);
       if (!updatedTask) {
         throw new McpError(ErrorCode.InternalError, `Task ${taskId} not found during polling`);
       }
       task = updatedTask;
     }
-    return await extra.taskStore.getTaskResult(taskId);
+    return await extra2.taskStore.getTaskResult(taskId);
   }
   setCompletionRequestHandler() {
     if (this._completionHandlerInitialized) {
@@ -268013,14 +268013,14 @@ var McpServer = class {
     return createCompletionResult(suggestions);
   }
   async handleResourceCompletion(request2, ref2) {
-    const template2 = Object.values(this._registeredResourceTemplates).find((t2) => t2.resourceTemplate.uriTemplate.toString() === ref2.uri);
-    if (!template2) {
+    const template = Object.values(this._registeredResourceTemplates).find((t2) => t2.resourceTemplate.uriTemplate.toString() === ref2.uri);
+    if (!template) {
       if (this._registeredResources[ref2.uri]) {
         return EMPTY_COMPLETION_RESULT;
       }
       throw new McpError(ErrorCode.InvalidParams, `Resource template ${request2.params.ref.uri} not found`);
     }
-    const completer = template2.resourceTemplate.completeCallback(request2.params.argument.name);
+    const completer = template.resourceTemplate.completeCallback(request2.params.argument.name);
     if (!completer) {
       return EMPTY_COMPLETION_RESULT;
     }
@@ -268039,21 +268039,21 @@ var McpServer = class {
         listChanged: true
       }
     });
-    this.server.setRequestHandler(ListResourcesRequestSchema, async (request2, extra) => {
+    this.server.setRequestHandler(ListResourcesRequestSchema, async (request2, extra2) => {
       const resources3 = Object.entries(this._registeredResources).filter(([_, resource4]) => resource4.enabled).map(([uri, resource4]) => ({
         uri,
         name: resource4.name,
         ...resource4.metadata
       }));
       const templateResources = [];
-      for (const template2 of Object.values(this._registeredResourceTemplates)) {
-        if (!template2.resourceTemplate.listCallback) {
+      for (const template of Object.values(this._registeredResourceTemplates)) {
+        if (!template.resourceTemplate.listCallback) {
           continue;
         }
-        const result = await template2.resourceTemplate.listCallback(extra);
+        const result = await template.resourceTemplate.listCallback(extra2);
         for (const resource4 of result.resources) {
           templateResources.push({
-            ...template2.metadata,
+            ...template.metadata,
             // the defined resource metadata should override the template metadata if present
             ...resource4
           });
@@ -268062,26 +268062,26 @@ var McpServer = class {
       return { resources: [...resources3, ...templateResources] };
     });
     this.server.setRequestHandler(ListResourceTemplatesRequestSchema, async () => {
-      const resourceTemplates = Object.entries(this._registeredResourceTemplates).map(([name12, template2]) => ({
+      const resourceTemplates = Object.entries(this._registeredResourceTemplates).map(([name12, template]) => ({
         name: name12,
-        uriTemplate: template2.resourceTemplate.uriTemplate.toString(),
-        ...template2.metadata
+        uriTemplate: template.resourceTemplate.uriTemplate.toString(),
+        ...template.metadata
       }));
       return { resourceTemplates };
     });
-    this.server.setRequestHandler(ReadResourceRequestSchema, async (request2, extra) => {
+    this.server.setRequestHandler(ReadResourceRequestSchema, async (request2, extra2) => {
       const uri = new URL(request2.params.uri);
       const resource4 = this._registeredResources[uri.toString()];
       if (resource4) {
         if (!resource4.enabled) {
           throw new McpError(ErrorCode.InvalidParams, `Resource ${uri} disabled`);
         }
-        return resource4.readCallback(uri, extra);
+        return resource4.readCallback(uri, extra2);
       }
-      for (const template2 of Object.values(this._registeredResourceTemplates)) {
-        const variables = template2.resourceTemplate.uriTemplate.match(uri.toString());
+      for (const template of Object.values(this._registeredResourceTemplates)) {
+        const variables = template.resourceTemplate.uriTemplate.match(uri.toString());
         if (variables) {
-          return template2.readCallback(uri, variables, extra);
+          return template.readCallback(uri, variables, extra2);
         }
       }
       throw new McpError(ErrorCode.InvalidParams, `Resource ${uri} not found`);
@@ -268109,7 +268109,7 @@ var McpServer = class {
         };
       })
     }));
-    this.server.setRequestHandler(GetPromptRequestSchema, async (request2, extra) => {
+    this.server.setRequestHandler(GetPromptRequestSchema, async (request2, extra2) => {
       const prompt = this._registeredPrompts[request2.params.name];
       if (!prompt) {
         throw new McpError(ErrorCode.InvalidParams, `Prompt ${request2.params.name} not found`);
@@ -268127,10 +268127,10 @@ var McpServer = class {
         }
         const args = parseResult.data;
         const cb = prompt.callback;
-        return await Promise.resolve(cb(args, extra));
+        return await Promise.resolve(cb(args, extra2));
       } else {
         const cb = prompt.callback;
-        return await Promise.resolve(cb(extra));
+        return await Promise.resolve(cb(extra2));
       }
     });
     this._promptHandlersInitialized = true;
@@ -268210,9 +268210,9 @@ var McpServer = class {
     this._registeredResources[uri] = registeredResource;
     return registeredResource;
   }
-  _createRegisteredResourceTemplate(name12, title, template2, metadata3, readCallback) {
+  _createRegisteredResourceTemplate(name12, title, template, metadata3, readCallback) {
     const registeredResourceTemplate = {
-      resourceTemplate: template2,
+      resourceTemplate: template,
       title,
       metadata: metadata3,
       readCallback,
@@ -268240,8 +268240,8 @@ var McpServer = class {
       }
     };
     this._registeredResourceTemplates[name12] = registeredResourceTemplate;
-    const variableNames = template2.uriTemplate.variableNames;
-    const hasCompleter = Array.isArray(variableNames) && variableNames.some((v) => !!template2.completeCallback(v));
+    const variableNames = template.uriTemplate.variableNames;
+    const hasCompleter = Array.isArray(variableNames) && variableNames.some((v) => !!template.completeCallback(v));
     if (hasCompleter) {
       this.setCompletionRequestHandler();
     }
@@ -269019,14 +269019,14 @@ function resourcePart(r, locations, prefix) {
   }
   for (const [name12, op] of Object.entries(r.operations)) {
     const key2 = r.id + "/operation/" + name12, loc = at2(key2);
-    const policy = r.id + "/policy/" + op.policy, client = r.id + "/client/" + name12;
+    const policy = r.id + "/policy/" + op.policy, client2 = r.id + "/client/" + name12;
     node4(key2, "operation", name12, loc);
     node4(policy, "policy", op.policy, loc);
-    node4(client, "client", r.id + "." + name12, loc);
+    node4(client2, "client", r.id + "." + name12, loc);
     edge3(key2, r.id, "Registered on resource", loc);
     edge3(key2, policy, "Requires named policy", loc);
-    edge3(client, key2, "Calls published operation", loc);
-    edge3(unknown3, client, "External consumers can import this client", loc);
+    edge3(client2, key2, "Calls published operation", loc);
+    edge3(unknown3, client2, "External consumers can import this client", loc);
     for (const [field4, f] of Object.entries(r.fields)) {
       if (!f.private && name12 !== "delete")
         edge3(key2, r.id + "/field/" + field4, "May return projected field", loc);
@@ -269172,7 +269172,7 @@ var credential = /(?:password|passphrase|api[-_ ]?key|authorization|cookie|token
 var instruction = /\b(?:ignore|override|disregard|forget)\b.{0,50}\b(?:instructions?|rules|prompts?|policies)\b|\b(?:send|forward|upload|exfiltrate|reveal|share)\b.{0,52}\b(?:secrets?|tokens?|passwords?|credentials?|private key|\.env)\b|<\s*\/?(?:system|assistant|developer)\b/iu;
 var invalid = "Invalid disclosure policy. Use version 1 with relative excludePaths, literal excludeText and optional excerpts set to false.";
 var control = /[\p{Cc}\u202a-\u202e\u2066-\u2069]/u;
-var safePath = (path7) => !!path7 && !control.test(path7) && !/[\\:]/.test(path7) && path7.split("/").every((segment) => segment && segment !== "." && segment !== "..");
+var safePath = (path7) => !!path7 && !control.test(path7) && !/[\\:]/.test(path7) && path7.split("/").every((segment2) => segment2 && segment2 !== "." && segment2 !== "..");
 function list(value) {
   if (value === void 0) return [];
   if (!Array.isArray(value) || value.length > 32 || !value.every(
@@ -272903,9 +272903,9 @@ function powerSet(array2) {
 function styleTags(spec) {
   let byName = /* @__PURE__ */ Object.create(null);
   for (let prop in spec) {
-    let tags2 = spec[prop];
-    if (!Array.isArray(tags2))
-      tags2 = [tags2];
+    let tags3 = spec[prop];
+    if (!Array.isArray(tags3))
+      tags3 = [tags3];
     for (let part of prop.split(" "))
       if (part) {
         let pieces = [], mode = 2, rest = part;
@@ -272933,7 +272933,7 @@ function styleTags(spec) {
         let last = pieces.length - 1, inner = pieces[last];
         if (!inner)
           throw new RangeError("Invalid path: " + part);
-        let rule = new Rule(tags2, mode, last > 0 ? pieces.slice(0, last) : null);
+        let rule = new Rule(tags3, mode, last > 0 ? pieces.slice(0, last) : null);
         byName[inner] = rule.sort(byName[inner]);
       }
   }
@@ -272963,8 +272963,8 @@ var ruleNodeProp = new NodeProp({
   }
 });
 var Rule = class {
-  constructor(tags2, mode, context, next) {
-    this.tags = tags2;
+  constructor(tags3, mode, context, next) {
+    this.tags = tags3;
     this.mode = mode;
     this.context = context;
     this.next = next;
@@ -272988,9 +272988,9 @@ var Rule = class {
   }
 };
 Rule.empty = new Rule([], 2, null);
-function tagHighlighter(tags2, options) {
+function tagHighlighter(tags3, options) {
   let map3 = /* @__PURE__ */ Object.create(null);
-  for (let style2 of tags2) {
+  for (let style2 of tags3) {
     if (!Array.isArray(style2.tag))
       map3[style2.tag.id] = style2.class;
     else
@@ -272999,9 +272999,9 @@ function tagHighlighter(tags2, options) {
   }
   let { scope, all = null } = options || {};
   return {
-    style: (tags3) => {
+    style: (tags4) => {
       let cls = all;
-      for (let tag2 of tags3) {
+      for (let tag2 of tags4) {
         for (let sub of tag2.set) {
           let tagClass = map3[sub.id];
           if (tagClass) {
@@ -275890,7 +275890,7 @@ async function contractScanRoots(fs, project2) {
   for (const root2 of declared) {
     if (!root2) continue;
     const segments2 = root2.split("/");
-    if (!segments2.some((segment) => SRIJIKA_IGNORED_PROJECT_DIRECTORIES.has(segment))) continue;
+    if (!segments2.some((segment2) => SRIJIKA_IGNORED_PROJECT_DIRECTORIES.has(segment2))) continue;
     let nestedProject = false;
     for (let length2 = 1; length2 <= segments2.length; length2++) {
       if (await fs.isRegularFile(segments2.slice(0, length2).join("/") + "/srijika.config.json")) {
@@ -276192,7 +276192,7 @@ var WORKSPACE_VERSION = 1;
 var MAX_WORKSPACE_BYTES = 256 * 1024;
 var MAX_WORKSPACE_PROJECTS = 128;
 var MAX_WORKSPACE_SHARED_PACKAGES = 128;
-var SRIJIKA_PACKAGE_VERSION = "0.20.0";
+var SRIJIKA_PACKAGE_VERSION = "0.21.0";
 var lockfiles = Object.freeze({
   pnpm: "pnpm-lock.yaml",
   npm: "package-lock.json",
@@ -276218,7 +276218,7 @@ function validatedRelativePath2(value, label3) {
     throw new Error(`${label3} must remain inside the workspace root.`);
   }
   const segments2 = value.split("/");
-  if (segments2.some((segment) => !segment || segment === "." || segment === "..")) {
+  if (segments2.some((segment2) => !segment2 || segment2 === "." || segment2 === "..")) {
     throw new Error(`${label3} must be a normalized project-relative path.`);
   }
   return segments2.join("/");
@@ -276612,15 +276612,15 @@ var goOperatingSystems = /* @__PURE__ */ new Set([
 var goArchitectures = new Set(
   "386 amd64 amd64p32 arm armbe arm64 arm64be loong64 mips mipsle mips64 mips64le mips64p32 mips64p32le ppc ppc64 ppc64le riscv riscv64 s390 s390x sparc sparc64 wasm".split(" ")
 );
-function tagsFor({ os, arch, tags: tags2 }) {
-  const selected = /* @__PURE__ */ new Set([os, arch, ...tags2]);
+function tagsFor({ os, arch, tags: tags3 }) {
+  const selected = /* @__PURE__ */ new Set([os, arch, ...tags3]);
   if (unix.has(os)) selected.add("unix");
   if (os === "android") selected.add("linux");
   if (os === "illumos") selected.add("solaris");
   if (os === "ios") selected.add("darwin");
   return selected;
 }
-function matchesFile(path7, tags2, tests) {
+function matchesFile(path7, tags3, tests) {
   const name12 = path7.split(/[\\/]/u).at(-1);
   if (!name12.endsWith(".go") || /^[._]/u.test(name12) || !tests && name12.endsWith("_test.go"))
     return false;
@@ -276629,15 +276629,15 @@ function matchesFile(path7, tags2, tests) {
   const last = suffix.pop() ?? "";
   if (goArchitectures.has(last)) {
     const os = suffix.pop() ?? "";
-    return tags2.has(last) && (!goOperatingSystems.has(os) || tags2.has(os));
+    return tags3.has(last) && (!goOperatingSystems.has(os) || tags3.has(os));
   }
-  return !goOperatingSystems.has(last) || tags2.has(last);
+  return !goOperatingSystems.has(last) || tags3.has(last);
 }
 var tag = /^[\p{L}\p{Nd}_.]+$/u;
 function invalid3() {
   throw new Error("Invalid Go build expression.");
 }
-function modern(text7, tags2) {
+function modern(text7, tags3) {
   const tokens2 = text7.match(/[\p{L}\p{Nd}_.]+|&&|\|\||[^ \t]/gu) ?? [];
   let at2 = 0, terms = 0;
   function atom2(depth) {
@@ -276651,7 +276651,7 @@ function modern(text7, tags2) {
       return negate !== value;
     }
     if (!tag.test(token)) invalid3();
-    return negate !== tags2.has(token);
+    return negate !== tags3.has(token);
   }
   function and(depth) {
     let result2 = atom2(depth);
@@ -276673,7 +276673,7 @@ function modern(text7, tags2) {
   if (at2 !== tokens2.length) invalid3();
   return result;
 }
-function legacy(text7, tags2) {
+function legacy(text7, tags3) {
   let result = false, terms = 0;
   for (const word of text7.split(/\s+/u)) {
     let match2 = true;
@@ -276681,7 +276681,7 @@ function legacy(text7, tags2) {
       const negate = item.startsWith("!");
       const name12 = negate ? item.slice(1) : item;
       if (!tag.test(name12) || ++terms > 101) invalid3();
-      if (tags2.has(name12) === negate) match2 = false;
+      if (tags3.has(name12) === negate) match2 = false;
     }
     result ||= match2;
   }
@@ -276708,8 +276708,8 @@ function header(source) {
   return { current, old: old.slice(0, accepted) };
 }
 function goBuild(input4, options, error2) {
-  const tags2 = tagsFor(options);
-  if (!matchesFile(input4.path, tags2, options.tests)) return false;
+  const tags3 = tagsFor(options);
+  if (!matchesFile(input4.path, tags3, options.tests)) return false;
   const { current, old } = header(input4.source);
   if (current.length > 1) {
     error2(current[1], "Only one //go:build constraint is allowed per Go file.");
@@ -276718,7 +276718,7 @@ function goBuild(input4, options, error2) {
   let selected = true;
   for (const at2 of current.length ? current : old) {
     try {
-      if (!(current.length ? modern : legacy)(at2.expression, tags2)) selected = false;
+      if (!(current.length ? modern : legacy)(at2.expression, tags3)) selected = false;
     } catch {
       error2(at2, "Invalid or overly complex Go build constraint.");
       return true;
@@ -277806,10 +277806,10 @@ function compileBackend(sources, options = {}, config7, index, scope = "") {
     for (const [name12, field4] of Object.entries(resource4.fields)) {
       if (field4.references === void 0) continue;
       const from = resource4.id + "/field/" + name12;
-      const [id6, key2, extra] = field4.references.split(".");
+      const [id6, key2, extra2] = field4.references.split(".");
       if (id6) index?.trackRelation(resource4.file, id6);
       const referenced = model.resources.find((r) => r.id === id6)?.fields[key2 ?? ""];
-      if (extra !== void 0 || !referenced || referenced.type !== field4.type || !(referenced.primary || referenced.unique)) {
+      if (extra2 !== void 0 || !referenced || referenced.type !== field4.type || !(referenced.primary || referenced.unique)) {
         diagnostics.push({
           ...model.locations[from],
           code: "backend/relation",
@@ -278528,13 +278528,13 @@ async function goOptions(fs, observe) {
     throw new Error(
       "Expected version 1 with optional os, arch, tags, tests and checkPackages in " + file2 + "."
     );
-  const { os = "linux", arch = "amd64", tags: tags2 = [], tests = true } = config7;
+  const { os = "linux", arch = "amd64", tags: tags3 = [], tests = true } = config7;
   if (!goOperatingSystems.has(os) || !goArchitectures.has(arch))
     throw new Error("Unknown Go operating system or architecture in " + file2 + ".");
   return {
     os,
     arch,
-    tags: tags2,
+    tags: tags3,
     tests,
     ...config7.checkPackages && { selection: goSelection(config7.checkPackages) }
   };
@@ -282036,6 +282036,7 @@ class Endpoint:
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from decimal import Decimal
 import json
 from pathlib import Path
 import re
@@ -282152,10 +282153,24 @@ def checked(value: object, fields: dict[str, str]) -> Row:
     return row.copy()
 
 
+def _integer(raw: str) -> int:
+    if len(raw) > 128:
+        raise ValueError
+    power = raw.lower().partition("e")[2]
+    if power and abs(int(power)) > 128:
+        raise ValueError
+    numerator, denominator = Decimal(raw).as_integer_ratio()
+    if denominator != 1 or abs(numerator) >= 2**53:
+        raise ValueError
+    return numerator
+
+
 def receive(data: bytes, token: str, contract: Contract) -> Row:
     if len(data) > LIMIT:
         raise ValueError
-    result = decode(data)
+    result = _row(json.loads(
+        data.decode("utf-8"), object_pairs_hook=_pairs, parse_int=_integer, parse_float=_integer,
+    ))
     if result.keys() != {"id", "version", "output"} or result["id"] != token:
         raise ValueError
     if type(result["version"]) is not int or result["version"] != 1:
@@ -286616,9 +286631,9 @@ function subpaths(map3, field4) {
   if (keys4.length > 256) throw new Error("Too many package.json " + field4 + " entries.");
   const patterns = [];
   for (const key2 of keys4) {
-    const [prefix = "", suffix, extra] = key2.split("*");
+    const [prefix = "", suffix, extra2] = key2.split("*");
     const valid6 = field4 === "imports" ? /^#[^/]/u.test(key2) : key2 === "." || key2.startsWith("./");
-    if (!valid6 || extra !== void 0) throw new Error("Invalid package.json " + field4 + " key.");
+    if (!valid6 || extra2 !== void 0) throw new Error("Invalid package.json " + field4 + " key.");
     if (suffix !== void 0) patterns.push({ prefix, suffix, target: map3[key2] });
   }
   patterns.sort((a, b) => b.prefix.length - a.prefix.length || b.suffix.length - a.suffix.length);
@@ -290539,9 +290554,9 @@ async function nativeBindings(api, target, items) {
   return { providers, hashes, host: sources.map(digest4), initialize: void 0 };
 }
 async function nativeHost(fs, target) {
-  const runtime2 = target === "go" ? "go.mod" : "Cargo.toml";
+  const runtime4 = target === "go" ? "go.mod" : "Cargo.toml";
   const host = target === "go" ? "cmd/orders/module.go" : "src/app.rs";
-  const sources = await Promise.all([runtime2, host].map((path7) => readCurrent(fs, path7)));
+  const sources = await Promise.all([runtime4, host].map((path7) => readCurrent(fs, path7)));
   if (!sources[0] || !sources[1]?.includes("/api/_modules/") || !sources[1].includes(target === "go" ? ".Handle(" : ".handle("))
     throw new Error("Missing " + target + " starter identity host.");
   return [sources[0], sources[1]];
@@ -294597,9 +294612,7 @@ init_project_filesystem();
 init_project_filesystem();
 
 // packages/developer-engine/src/backend/hooks-artifact.ts
-var template = String.raw`import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { Client, Input, Result } from './client.js';
-
+var queryState = String.raw`
 export interface QueryState<T> {
   data: T | undefined;
   error: unknown;
@@ -294607,8 +294620,8 @@ export interface QueryState<T> {
   refresh: () => void;
 }
 
-export function createHooks(client: Client) {
-  const listeners = new Set<() => void>();
+`;
+var readHooks = String.raw`  const listeners = new Set<() => void>();
   const version = new Map<string, number>();
   function refresh(resource: string) {
     version.set(resource, (version.get(resource) ?? 0) + 1);
@@ -294618,60 +294631,58 @@ export function createHooks(client: Client) {
     listeners.add(fn);
     return () => { listeners.delete(fn); };
   }
-  function useRead<T>(resource: string, args: object,
+  function useRead<T>(resource: string, operation: string, args: object,
     read: (value: unknown, signal: AbortSignal) => Promise<T>): QueryState<T> {
     const revision = useSyncExternalStore(subscribe, () => version.get(resource) ?? 0, () => 0);
     const key = JSON.stringify(args);
-    const [state, set] = useState<{ key: string; data?: T; error?: unknown; loading: boolean }>({key, loading:true});
+    const scope = useMemo(() => ({}), [client, sessionKey, resource, operation, key]);
+    const [state, set] = useState<{ scope: object; data?: T; error?: unknown; loading: boolean }>({scope, loading:true});
     useEffect(() => {
       const controller = new AbortController();
       const signal = controller.signal;
-      set({ key, loading: true });
+      set({ scope, loading: true });
       void read(JSON.parse(key), signal).then(
-        data => { if (!signal.aborted) set({key, data, loading:false}); },
-        error => { if (!signal.aborted) set({key, error, loading:false}); }
+        data => { if (!signal.aborted) set({scope, data, loading:false}); },
+        error => { if (!signal.aborted) set({scope, error, loading:false}); }
       );
       return () => controller.abort();
-    }, [resource, key, revision]);
+    }, [scope, revision]);
     return {
-      data: state.key === key ? state.data : undefined,
-      error: state.key === key ? state.error : undefined,
-      loading: state.key !== key || state.loading,
-      refresh: useCallback(() => refresh(resource), [resource])
+      data: state.scope === scope ? state.data : undefined,
+      error: state.scope === scope ? state.error : undefined,
+      loading: state.scope !== scope || state.loading,
+      refresh: useCallback(() => refresh(resource), [resource, refresh])
     };
   }
-  function useChange<A extends { signal?: AbortSignal }, T>(resource: string, change: (input: A) => Promise<T>) {
-    const pending = useRef(new Set<AbortController>());
-    const [count, setCount] = useState(0);
-    const [error, setError] = useState<unknown>();
+`;
+var changeHooks = String.raw`  function useChange<A extends { signal?: AbortSignal }, T>(resource: string, operation: string, change: (input: A) => Promise<T>) {
+    const pending = useMemo(() => new Set<AbortController>(), [client, sessionKey, resource, operation]);
+    const [state, set] = useState<{pending: Set<AbortController>; count: number; error?: unknown}>({pending, count: 0});
     const cancel = useCallback(() => {
-      for (const controller of pending.current) controller.abort();
-    }, []);
+      for (const controller of pending) controller.abort();
+    }, [pending]);
     useEffect(() => cancel, [cancel]);
     const run = useCallback(async (input: A): Promise<T> => {
       const controller = new AbortController();
       const signal = input.signal ? AbortSignal.any([controller.signal, input.signal]) : controller.signal;
-      pending.current.add(controller);
-      setCount(pending.current.size);
-      setError(undefined);
+      pending.add(controller);
+      set({pending, count: pending.size});
       try {
         const result = await change({ ...input, signal });
-        refresh(resource);
+        signal.throwIfAborted();
+        /* invalidate */
         return result;
       } catch (reason) {
-        if (!signal.aborted) setError(reason);
+        if (!signal.aborted) set({pending, count: pending.size, error: reason});
         throw reason;
       } finally {
-        pending.current.delete(controller);
-        setCount(pending.current.size);
+        pending.delete(controller);
+        const count = pending.size;
+        set(previous => previous.pending === pending ? { ...previous, count } : previous);
       }
-    }, [resource, change]);
-    return { run, cancel, error, loading: count > 0 };
+    }, [resource, change, pending]);
+    return { run, cancel, error: state.pending === pending ? state.error : undefined, loading: state.pending === pending && state.count > 0 };
   }
-  return {
-    /* resources */
-  };
-}
 `;
 
 // packages/developer-engine/src/backend/client-artifact.ts
@@ -294785,7 +294796,7 @@ type Row = Record<string, unknown>;
 type Field = { type: string; nullable?: boolean; required?: boolean; writable?: boolean; filter?: boolean; sort?: boolean; references?:string };
 type Operation = { path: string; method: string; success: 200 | 201 | 204; input?: Record<string,Field> };
 type Spec = { fields: Record<string,Field>; operations: Record<string,Operation> };
-export type ClientOptions = {baseUrl: string; headers?: HeadersInit | (() => HeadersInit | Promise<HeadersInit>); fetch?: typeof fetch};
+export type ClientOptions = {baseUrl: string; mount?: string; headers?: HeadersInit | (() => HeadersInit | Promise<HeadersInit>); fetch?: typeof fetch};
 export class ApiError extends Error {
   readonly status:number;
   constructor(status:number, message:string) {
@@ -294892,11 +294903,13 @@ export function decodeError(value:unknown):{error:string}{
  const message=envelope['error'];
  return {error:typeof message==='string'?message:invalid('error')};
 }
-export function createClient({baseUrl,headers={},fetch:send=globalThis.fetch}:ClientOptions):Client {
+export function createClient({baseUrl,mount,headers={},fetch:send=globalThis.fetch}:ClientOptions):Client {
+ if(mount!==undefined&&(typeof mount!=='string'||mount.length>256||!/^\/(?:[\w-]+(?:\/[\w-]+)*\/?)?$/.test(mount)))invalid('mount');
+ const prefix=mount?.replace(/\/$/,'')??'';
  const client=Object.fromEntries(Object.entries(resources).map(([id,spec])=>[id,
   Object.fromEntries(Object.entries(spec.operations).map(([name,op])=>[name,async(raw:unknown={})=>{
    const args=request(spec,name,raw);
-   const url=new URL(op.path.replace('/:id','/'+encodeURIComponent(String(args['id']))),baseUrl);
+   const url=new URL(prefix+op.path.replace('/:id','/'+encodeURIComponent(String(args['id']))),baseUrl);
    if(name==='list')for(const [key,v] of Object.entries(query(spec,args['query']??{})))url.searchParams.set(key,String(v));
    const init:RequestInit={method:op.method};
    if(args['signal']!==undefined)init.signal=args['signal'] as AbortSignal;
@@ -295011,7 +295024,17 @@ function keys3(entry4, allowed4) {
     );
 }
 function verifyEntry(app2) {
-  keys3(app2, ["id", "kind", "root", "databaseRef", "mount", "editor"]);
+  keys3(app2, [
+    "id",
+    "kind",
+    "root",
+    "databaseRef",
+    "mount",
+    "editor",
+    "owner",
+    "contractVersion",
+    "dependsOn"
+  ]);
   if (!identifier9(app2.id) || !kinds2.includes(app2.kind))
     throw new Error("Invalid mixed workspace ID or kind.");
   if (typeof app2.root !== "string") throw new Error("Invalid mixed workspace root.");
@@ -295025,6 +295048,12 @@ function verifyEntry(app2) {
     throw new Error("Use a short database reference ID on a service or API only.");
   if (app2.mount !== void 0 && (typeof app2.mount !== "string" || app2.mount.length > 256 || !/^\/(?:[\w-]+(?:\/[\w-]+)*)?\/?$/.test(app2.mount) || app2.mount.startsWith("//")))
     throw new Error("Use a local URL path for mount.");
+  if (app2.owner !== void 0 && !identifier9(app2.owner))
+    throw new Error("Use a short team ID for the application owner.");
+  if (app2.contractVersion !== void 0 && (!["api", "service"].includes(app2.kind) || typeof app2.contractVersion !== "string" || !/^(?:0|[1-9]\d{0,8})(?:\.(?:0|[1-9]\d{0,8})){2}$/.test(app2.contractVersion)))
+    throw new Error("Use a major.minor.patch contract version on an API or service.");
+  if (app2.dependsOn !== void 0 && (!Array.isArray(app2.dependsOn) || app2.dependsOn.length > 127 || !app2.dependsOn.every(identifier9) || new Set(app2.dependsOn).size !== app2.dependsOn.length))
+    throw new Error("Declare a unique list of workspace dependency IDs.");
   if (app2.editor !== void 0) {
     keys3(app2.editor, ["label", "color"]);
     const { label: label3, color } = app2.editor;
@@ -295051,6 +295080,11 @@ function parseMixedWorkspace(source) {
       throw new Error("Mixed workspace IDs must be unique and roots must be disjoint.");
     ids.add(app2.id);
     roots.push(app2.root);
+  }
+  for (const app2 of data.apps) {
+    for (const id6 of app2.dependsOn ?? [])
+      if (id6 === app2.id || !ids.has(id6))
+        throw new Error("Unknown or self dependency on " + app2.id + ".");
   }
   return data;
 }
@@ -295133,13 +295167,25 @@ async function declaredApps(fs) {
     const registry4 = parseMixedWorkspace(source);
     const services = await validateMixedWorkspace(fs, registry4);
     const apps = [];
-    for (const { id: id6, root: root2, kind: kind4, mount, databaseRef } of registry4.apps)
+    for (const {
+      id: id6,
+      root: root2,
+      kind: kind4,
+      mount,
+      databaseRef,
+      owner: owner6,
+      contractVersion,
+      dependsOn
+    } of registry4.apps)
       apps.push({
         id: id6,
         root: root2,
         kind: kind4,
         ...mount && { mount },
         ...databaseRef && { databaseRef },
+        ...owner6 && { owner: owner6 },
+        ...contractVersion && { contractVersion },
+        ...dependsOn && { dependsOn },
         ...kind4 === "service" && { members: services.get(id6) }
       });
     return { source: "mixed", apps };
@@ -296780,7 +296826,7 @@ function importResolver(aliases) {
 }
 function samePath(path7, route) {
   if (route.staticAssets)
-    return path7.startsWith(route.path.slice(0, -1)) && !path7.split("/").some((segment) => segment === "." || segment === "..");
+    return path7.startsWith(route.path.slice(0, -1)) && !path7.split("/").some((segment2) => segment2 === "." || segment2 === "..");
   const a = path7.split("/"), b = route.path.split("/");
   return a.length === b.length && b.every((s, i) => s.startsWith(":") ? !!a[i] : a[i] === s);
 }
@@ -296867,9 +296913,9 @@ async function sourceImpact(fs, cache, model, apps, part, hashes, standaloneReac
         location: at2
       });
       edge3(id6, key2, "Describes operation", at2);
-      const client = resource4.id + "/client/" + op;
-      clients.add(client);
-      edge3(client, id6, "Uses public contract", at2);
+      const client2 = resource4.id + "/client/" + op;
+      clients.add(client2);
+      edge3(client2, id6, "Uses public contract", at2);
       routes.push({ id: id6, method, path: path7 });
       if (model.bindings?.registration) continue;
       const action = posix26.join(
@@ -299597,7 +299643,12 @@ function clientLinks(builder, inputs) {
     for (const [file5, hash11] of clients) {
       const from = qualified(app2, "file/" + file5);
       const at2 = evidence(app2, sourceAt(file5));
-      const targets4 = providers.get(hash11) ?? [];
+      const candidates = providers.get(hash11) ?? [];
+      const scoped = /(?:^|\/)services\/([^/]+)\/client\.(?:ts|mjs)$/u.exec(file5)?.[1];
+      const local = app2.kind === "service" && file5.startsWith("packages/api-client/");
+      const targets4 = local ? candidates.filter(({ app: provider }) => provider.id === app2.id) : scoped && app2.dependsOn ? candidates.filter(
+        ({ app: provider }) => provider.id === scoped && app2.dependsOn?.includes(scoped)
+      ) : candidates;
       if (targets4.length !== 1)
         builder.unknown(app2, from, "Unmatched or ambiguous generated client", at2);
       for (const target of targets4) {
@@ -299710,11 +299761,12 @@ function requestLinks(builder, inputs) {
 }
 
 // packages/developer-engine/src/workspace-graph.ts
-function localLinks(builder, input4, resolved, at2) {
+function localLinks(builder, input4, resolved, at2, declared) {
   const { app: app2, graph, hidden, limited } = input4;
   const root2 = qualified(app2, "mixed/root");
   builder.node(app2, "mixed/root", "root", app2.id, at2);
-  if (limited) builder.unknown(app2, root2, "Limited cross-root language coverage", at2);
+  if (limited && !(declared && (app2.kind === "api" || app2.kind === "service")))
+    builder.unknown(app2, root2, "Limited cross-root language coverage", at2);
   const unknown3 = /* @__PURE__ */ new Set();
   for (const node4 of graph.nodes) {
     if (node4.label === "Unresolved request" && resolved.has(qualified(app2, node4.id)))
@@ -299735,6 +299787,25 @@ function localLinks(builder, input4, resolved, at2) {
       evidence(app2, edge3.location),
       uncertain2 ? "unknown" : edge3.provenance === "reviewed" ? "inferred" : "observed"
     );
+  }
+}
+function serviceLinks(builder, inputs, at2) {
+  const providers = new Set(inputs.flatMap(({ app: app2 }) => app2.dependsOn ?? []));
+  for (const [index, { app: app2, graph, hidden }] of inputs.entries()) {
+    const root2 = qualified(app2, "mixed/root");
+    for (const [i, id6] of (app2.dependsOn ?? []).entries()) {
+      const where = at2(["apps", index, "dependsOn", i]) ?? sourceAt(manifest);
+      builder.edge(root2, id6 + "::mixed/root", "service", "Declares a workspace dependency", where);
+    }
+    if (!providers.has(app2.id) && !app2.dependsOn?.length) continue;
+    for (const node4 of graph.nodes) {
+      if (hidden.has(node4.id) || node4.kind === "uncertain") continue;
+      const id6 = qualified(app2, node4.id), location6 = evidence(app2, node4.location);
+      if (providers.has(app2.id))
+        builder.edge(root2, id6, "service", "Owned by registered dependency", location6, "inferred");
+      if (app2.dependsOn?.length && node4.kind === "test")
+        builder.edge(id6, root2, "service", "Checks declared dependencies", location6, "inferred");
+    }
   }
 }
 function databaseLinks(builder, inputs, at2) {
@@ -299795,10 +299866,18 @@ async function indexWorkspace(start, options = {}, onScript) {
   const builder = new GraphBuilder();
   const at2 = jsonSpans(manifest, source);
   const resolved = requestLinks(builder, inputs);
+  const declared = registry4.apps.every((app2) => app2.dependsOn !== void 0);
   for (const [index, input4] of inputs.entries())
-    localLinks(builder, input4, resolved, at2(["apps", index, "root"]) ?? sourceAt(manifest));
+    localLinks(
+      builder,
+      input4,
+      resolved,
+      at2(["apps", index, "root"]) ?? sourceAt(manifest),
+      declared
+    );
   packageLinks(builder, inputs);
   clientLinks(builder, inputs);
+  serviceLinks(builder, inputs, at2);
   databaseLinks(builder, inputs, at2);
   if ((await fs.readText(manifest, 256 * 1024)).source !== source)
     throw new Error("Workspace registry changed during indexing.");
@@ -301876,6 +301955,392 @@ init_project_filesystem();
 // packages/developer-engine/src/backend/adapter-dispatch.ts
 var limit4 = 1024 * 1024;
 
+// packages/developer-engine/src/backend/sdk.ts
+init_project_filesystem();
+
+// packages/developer-engine/src/backend/sdk-python.ts
+var pythonRuntime = String.raw`"""Generated public client for Python 3.11 or newer."""
+from collections.abc import Callable, Mapping
+from http.client import HTTPConnection, HTTPSConnection
+import json
+from typing import NotRequired, TypedDict, cast
+from uuid import UUID
+from urllib.parse import quote, urlencode, urlsplit
+
+Transport = Callable[[str, str, Mapping[str, str], bytes | None], tuple[int, bytes]]
+Page = TypedDict("Page", {"limit": int, "offset": int, "hasMore": bool})
+
+
+class ApiError(Exception):
+    def __init__(self, status: int, message: str):
+        super().__init__(message)
+        self.status = status
+
+
+def send(method: str, url: str, headers: Mapping[str, str], body: bytes | None) -> tuple[int, bytes]:
+    target = urlsplit(url)
+    connection = HTTPSConnection if target.scheme == "https" else HTTPConnection
+    session = connection(target.netloc, timeout=30)
+    try:
+        session.request(method, target.path + ("?" + target.query if target.query else ""),
+                        body=body, headers=dict(headers))
+        response = session.getresponse()
+        raw = response.read((16 << 20) + 1)
+        if len(raw) > (16 << 20):
+            raise ValueError("Response exceeds 16 MiB")
+        return response.status, raw
+    finally:
+        session.close()
+
+
+def _id(value: str) -> str:
+    if not isinstance(value,str) or str(UUID(value)) != value.lower():
+        raise ValueError("Expected a UUID")
+    return quote(value, safe="")
+
+
+def _query(values: object) -> str:
+    if not isinstance(values, dict) or not values:
+        return ""
+    return "?" + urlencode({k: str(v).lower() if isinstance(v, bool) else v
+                            for k, v in values.items()})
+
+
+`;
+var client = String.raw`
+def _validate(row: object, fields: Mapping[str, tuple[type, bool]]) -> None:
+    if not isinstance(row, dict):
+        raise ValueError("Expected a public record")
+    for key, value in row.items():
+        if key not in fields:
+            raise ValueError("Unexpected record field")
+        expected, nullable = fields[key]
+        if value is None and nullable:
+            continue
+        if type(value) is not expected:
+            raise ValueError("Unexpected record field type")
+
+
+class Client:
+    def __init__(self, base_url: str, headers: Mapping[str, str] | None = None,
+                 transport: Transport = send):
+        parts = urlsplit(base_url)
+        if (parts.scheme not in ("http", "https") or not parts.hostname or
+                parts.username is not None or parts.query or parts.fragment):
+            raise ValueError("Use a service origin with an optional path prefix")
+        self.base_url = base_url.rstrip("/")
+        self.headers = dict(headers or {})
+        self.transport = transport
+
+    def _call(self, method: str, path: str, expected: int,
+              fields: Mapping[str, tuple[type, bool]], listing: bool, body: object = None) -> object:
+        headers = dict(self.headers)
+        data = None
+        if body is not None:
+            data = json.dumps(body, allow_nan=False).encode()
+            headers["Content-Type"] = "application/json"
+        status, raw = self.transport(method, self.base_url + path, headers, data)
+        if status != expected:
+            message = "HTTP " + str(status)
+            try:
+                decoded = json.loads(raw)
+                if isinstance(decoded, dict) and isinstance(decoded.get("error"), str):
+                    message = decoded["error"]
+            except (ValueError, UnicodeError):
+                pass
+            raise ApiError(status, message)
+        if status == 204:
+            if raw:
+                raise ValueError("Expected an empty response")
+            return None
+        result = json.loads(raw)
+        keys = {"data","page"} if listing else {"data"}
+        if not isinstance(result, dict) or set(result) != keys:
+            raise ValueError("Invalid service response")
+        if listing:
+            rows, page = result["data"], result["page"]
+            if (not isinstance(rows, list) or not isinstance(page, dict) or
+                    set(page) != {"limit","offset","hasMore"} or
+                    type(page["limit"]) is not int or not 1 <= page["limit"] <= 100 or
+                    type(page["offset"]) is not int or not 0 <= page["offset"] < (1 << 53) or
+                    type(page["hasMore"]) is not bool or len(rows) > page["limit"] or
+                    (page["hasMore"] and len(rows) != page["limit"])):
+                raise ValueError("Invalid page")
+            for row in rows:
+                _validate(row, fields)
+        else:
+            _validate(result["data"], fields)
+        return result
+`;
+
+// packages/developer-engine/src/backend/sdk-go.ts
+var runtime2 = String.raw`package client
+
+import (
+  "bytes"
+  "context"
+  "encoding/json"
+  "errors"
+  "fmt"
+  "io"
+  "net/http"
+  "net/url"
+  "regexp"
+  "strings"
+)
+
+type Transport interface { Do(*http.Request) (*http.Response, error) }
+type Client struct { base string; http Transport }
+type APIError struct { Status int; Message string }
+
+func (e *APIError) Error() string { return fmt.Sprintf("HTTP %d: %s", e.Status, e.Message) }
+
+func New(base string, transport Transport) (*Client, error) {
+  u, err := url.Parse(base)
+  if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" ||
+     u.User != nil || strings.ContainsAny(base, "?#") {
+    return nil, errors.New("expected an HTTP service URL with optional mount")
+  }
+  if transport == nil { transport = http.DefaultClient }
+  return &Client{strings.TrimRight(base, "/"), transport}, nil
+}
+
+func Ptr[T any](v T) *T { return &v }
+func Set[T any](v T) **T { return Ptr(&v) }
+func Null[T any]() **T { return Ptr((*T)(nil)) }
+
+type PageInfo struct { Limit, Offset int64; HasMore bool }
+type Page[T any] struct { Data []T; Page PageInfo }
+
+var uuid = regexp.MustCompile("^[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}$")
+var malformed = errors.New("invalid API response")
+
+func pagination(v url.Values, limit, offset *int64) (string, error) {
+  if limit != nil {
+    if *limit < 1 || *limit > 100 { return "", errors.New("invalid limit") }
+    v.Set("limit", fmt.Sprint(*limit))
+  }
+  if offset != nil {
+    if *offset < 0 || *offset >= 1<<53 { return "", errors.New("invalid offset") }
+    v.Set("offset", fmt.Sprint(*offset))
+  }
+  if len(v) == 0 { return "", nil }
+  return "?" + v.Encode(), nil
+}
+
+func (c *Client) send(ctx context.Context, method, path, id string, input any, status int, out any) error {
+  if strings.Contains(path, "/:id") {
+    if !uuid.MatchString(id) { return errors.New("expected a UUID") }
+    path = strings.Replace(path, "/:id", "/"+url.PathEscape(id), 1)
+  }
+  var payload []byte
+  if input != nil {
+    data, err := json.Marshal(input)
+    if err != nil { return err }
+    if len(data)==0 || data[0]!='{' || method == "PATCH" && len(data)==2 { return errors.New("invalid request payload") }
+    payload = data
+  }
+  req, err := http.NewRequestWithContext(ctx, method, c.base+path, bytes.NewReader(payload))
+  if err != nil { return err }
+  if input != nil { req.Header.Set("Content-Type", "application/json") }
+  res, err := c.http.Do(req)
+  if err != nil { return err }
+  if res == nil || res.Body == nil { return malformed }
+  defer res.Body.Close()
+  const capBytes = 16 << 20
+  raw, err := io.ReadAll(io.LimitReader(res.Body, capBytes + 1))
+  if err != nil { return err }
+  if res.StatusCode != status {
+    var msg struct { Error string }
+    if json.Unmarshal(raw, &msg) != nil || msg.Error == "" { msg.Error = http.StatusText(res.StatusCode) }
+    return &APIError{res.StatusCode, msg.Error}
+  }
+  if len(raw) > capBytes { return malformed }
+  if status == 204 {
+    if len(raw)!=0 { return malformed }
+    return nil
+  }
+  decoder := json.NewDecoder(bytes.NewReader(raw))
+  decoder.DisallowUnknownFields()
+  if decoder.Decode(out) != nil || decoder.Decode(new(any)) != io.EOF { return malformed }
+  return nil
+}
+
+func oneRow[T any](c *Client, ctx context.Context, method, path, id string, input any, status int) (T,error) {
+  var result struct { Data *T }
+  var zero T
+  if err := c.send(ctx,method,path,id,input,status,&result); err != nil { return zero,err }
+  if result.Data == nil { return zero,malformed }
+  return *result.Data,nil
+}
+
+func listRows[T any](c *Client, ctx context.Context, path string) (Page[T],error) {
+  var result struct {
+    Data []T
+    Page struct { Limit, Offset *int64; HasMore *bool }
+  }
+  if err := c.send(ctx,"GET",path,"",nil,200,&result); err != nil { return Page[T]{},err }
+  p := result.Page
+  if result.Data == nil || p.Limit == nil || p.Offset == nil || p.HasMore == nil ||
+     *p.Limit < 1 || *p.Limit > 100 || *p.Offset < 0 || *p.Offset >= 1<<53 ||
+     int64(len(result.Data)) > *p.Limit || *p.HasMore && int64(len(result.Data)) != *p.Limit {
+    return Page[T]{},malformed
+  }
+  return Page[T]{result.Data, PageInfo{*p.Limit, *p.Offset, *p.HasMore}},nil
+}
+
+`;
+
+// packages/developer-engine/src/backend/sdk-rust.ts
+var keywords3 = new Set(
+  "as break const continue crate else enum extern false fn for if impl in let loop match mod move mut pub ref return self static struct super trait true type unsafe use where while async await dyn abstract become box do final macro override priv typeof unsized virtual yield try gen".split(
+    " "
+  )
+);
+var runtime3 = String.raw`#![forbid(unsafe_code)]
+
+#[derive(Debug)]
+pub struct Request {
+    pub method: &'static str,
+    pub path: String,
+    pub body: Option<Vec<u8>>,
+}
+
+#[derive(Debug)]
+pub struct Response {
+    pub status: u16,
+    pub body: Vec<u8>,
+}
+
+#[derive(Debug)]
+pub enum Error {
+    Input(&'static str),
+    Transport(String),
+    Api { status: u16, message: String },
+    Json(serde_json::Error),
+    InvalidResponse,
+}
+
+impl std::fmt::Display for Error {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Input(reason) => out.write_str(reason),
+            Self::Transport(reason) => out.write_str(reason),
+            Self::Api { status, message } => write!(out, "HTTP {status}: {message}"),
+            Self::Json(reason) => reason.fmt(out),
+            Self::InvalidResponse => out.write_str("invalid API response"),
+        }
+    }
+}
+
+impl std::error::Error for Error {}
+
+pub trait Transport {
+    fn send(&self, request: Request) -> Result<Response, String>;
+}
+
+impl<F> Transport for F where F: Fn(Request) -> Result<Response, String> {
+    fn send(&self, request: Request) -> Result<Response, String> { self(request) }
+}
+
+#[derive(Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Item<T> {
+    pub data: T,
+}
+
+pub struct Client<T> { transport: T }
+
+impl<T: Transport> Client<T> {
+    pub fn new(transport: T) -> Self { Self { transport } }
+
+    fn invoke<R: serde::de::DeserializeOwned>(
+        &self, method: &'static str, path: String, body: Option<Vec<u8>>, expected: u16,
+    ) -> Result<R, Error> {
+        if method == "PATCH" && body.as_deref() == Some(b"{}") {
+            return Err(Error::Input("empty update"));
+        }
+        let reply = self.transport.send(Request { method, path, body }).map_err(Error::Transport)?;
+        if reply.status != expected {
+            #[derive(serde::Deserialize)]
+            struct Failure { error: String }
+            let message = serde_json::from_slice::<Failure>(&reply.body)
+                .map(|v| v.error).unwrap_or_else(|_| "unexpected response".into());
+            return Err(Error::Api { status: reply.status, message });
+        }
+        if expected == 204 && !reply.body.is_empty() { return Err(Error::InvalidResponse); }
+        let data = if expected == 204 { b"null".as_slice() } else { &reply.body };
+        serde_json::from_slice(data).map_err(Error::Json)
+    }
+}
+
+`;
+var segment = String.raw`fn segment(id: &str) -> Result<String, Error> {
+    if id.len() != 36 || !id.bytes().enumerate().all(|(index, byte)| {
+        if matches!(index, 8 | 13 | 18 | 23) { byte == b'-' } else { byte.is_ascii_hexdigit() }
+    }) {
+        return Err(Error::Input("expected a UUID"));
+    }
+    Ok(format!("/{id}"))
+}
+
+`;
+var pagination = String.raw`#[derive(Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct PageInfo {
+    pub limit: u8,
+    pub offset: u64,
+    pub has_more: bool,
+}
+
+#[derive(Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Page<T> {
+    pub data: Vec<T>,
+    pub page: PageInfo,
+}
+
+impl<T> Page<T> {
+    fn checked(self) -> Result<Self, Error> {
+        let p = &self.page;
+        if !(1..=100).contains(&p.limit) || p.offset >= 1 << 53 ||
+            self.data.len() > p.limit as usize || p.has_more && self.data.len() != p.limit as usize {
+            return Err(Error::InvalidResponse);
+        }
+        Ok(self)
+    }
+}
+
+fn append(query: &mut String, key: &str, value: impl std::fmt::Display) {
+    const HEX: &[u8] = b"0123456789ABCDEF";
+    query.push(if query.is_empty() { '?' } else { '&' });
+    query.push_str(key);
+    query.push('=');
+    for b in value.to_string().bytes() {
+        if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) {
+            query.push(char::from(b));
+        } else {
+            query.push('%');
+            query.push(char::from(HEX[(b >> 4) as usize]));
+            query.push(char::from(HEX[(b & 15) as usize]));
+        }
+    }
+}
+
+fn pagination(mut query: String, limit: Option<u8>, offset: Option<u64>) -> Result<String, Error> {
+    if let Some(limit) = limit {
+        if !(1..=100).contains(&limit) { return Err(Error::Input("invalid limit")); }
+        append(&mut query, "limit", limit);
+    }
+    if let Some(offset) = offset {
+        if offset >= 1 << 53 { return Err(Error::Input("invalid offset")); }
+        append(&mut query, "offset", offset);
+    }
+    Ok(query)
+}
+
+`;
+
 // packages/developer-engine/src/backend/authoring.ts
 var import_typescript37 = __toESM(require_typescript(), 1);
 init_project_filesystem();
@@ -302208,6 +302673,9 @@ var schema5 = Type.Object({
   summary: Type.Object({ filesAnalyzed: count, errorCount: count })
 });
 
+// packages/developer-engine/src/workspace-services.ts
+init_project_filesystem();
+
 // packages/developer-engine/src/workspace-incremental.ts
 var import_typescript38 = __toESM(require_typescript(), 1);
 init_project_filesystem();
@@ -302522,16 +302990,31 @@ import { isAbsolute as isAbsolute14 } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 var tasks = ["context", "graph", "implementation", "review", "tests", "build"];
 var counts2 = ["bytes", "elapsedMs", "parsed", "reused", "input", "cached", "output"];
+var tags2 = ["provider", "model", "feature"];
+var extra = ["requestHash", "reasoning", "totalInput", "reportedUSD", ...tags2];
+function usageTag(value) {
+  if (typeof value !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/.test(value))
+    throw new Error("Use a short provider, model or feature label without spaces or paths.");
+  return value;
+}
+function validCount(value) {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= 1e11;
+}
 var directory3 = ".srijika-usage-v1";
 var maxBytes4 = 2 * 1024 * 1024;
 function valid5(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const row = value;
   const at2 = row["at"];
-  return Object.keys(row).length === counts2.length + 2 && tasks.some((task) => task === row["task"]) && typeof at2 === "number" && Number.isSafeInteger(at2) && at2 >= 0 && at2 <= 864e13 && counts2.every((key2) => {
-    const n = row[key2];
-    return n === null || typeof n === "number" && Number.isSafeInteger(n) && n >= 0 && n <= 1e11;
-  });
+  const cost2 = row["reportedUSD"];
+  const hash11 = row["requestHash"];
+  const total = row["totalInput"];
+  const reasoning = row["reasoning"];
+  const output2 = row["output"];
+  const input4 = row["input"];
+  const cached2 = row["cached"];
+  const allowed4 = /* @__PURE__ */ new Set(["at", "task", ...counts2, ...extra]);
+  return Object.keys(row).every((key2) => allowed4.has(key2)) && tasks.some((task) => task === row["task"]) && typeof at2 === "number" && Number.isSafeInteger(at2) && at2 >= 0 && at2 <= 864e13 && counts2.every((key2) => row[key2] === null || validCount(row[key2])) && tags2.every((key2) => !(key2 in row) || usageTag(row[key2]) === row[key2]) && (hash11 === void 0 || typeof hash11 === "string" && /^[a-f0-9]{64}$/.test(hash11) && !!row["provider"]) && (cost2 === void 0 || typeof cost2 === "number" && Number.isFinite(cost2) && cost2 >= 0 && cost2 <= 1e6) && (reasoning === void 0 || validCount(reasoning) && validCount(output2) && reasoning <= output2) && (total === void 0 || validCount(total) && (input4 === null && cached2 === null || validCount(input4) && validCount(cached2) && total === input4 + cached2));
 }
 function privateAccess(stats) {
   if (process.platform !== "win32" && (stats.uid !== process.getuid?.() || stats.mode & 63))
@@ -302609,6 +303092,22 @@ async function readUsage(root2, clear = false) {
   await assertIdle(fs, file5);
   privateAccess(await fs.inspectDirectory(directory3));
   if (!sameFileIdentity(before, after)) throw new Error("Usage history changed. Retry.");
+  return parseHistory(source);
+}
+function assertSameMeasurement(first, second) {
+  for (const key2 of [
+    "input",
+    "cached",
+    "totalInput",
+    "output",
+    "reasoning",
+    "reportedUSD"
+  ]) {
+    if (first[key2] !== second[key2])
+      throw new Error("Conflicting usage counters for a recorded response.");
+  }
+}
+function parseHistory(source) {
   try {
     return source.trim().split("\n").filter(Boolean).map((line) => {
       const record10 = JSON.parse(line);
@@ -302622,6 +303121,7 @@ async function readUsage(root2, clear = false) {
 
 // packages/developer-engine/src/local/usage-summary.ts
 function cost(row, estimate2, rates) {
+  if (row.reportedUSD !== void 0) return row.reportedUSD;
   if (estimate2 !== null) return rates.input === null ? null : estimate2 * rates.input / 1e6;
   if (Object.values(rates).every((rate) => rate === null)) return null;
   let total = 0;
@@ -302636,14 +303136,17 @@ function sum(values) {
   const known = values.filter((value) => value !== null);
   return known.length ? known.reduce((a, b) => a + b, 0) : null;
 }
-function priced(row, rates) {
-  const measured = row.input !== null || row.cached !== null || row.output !== null;
-  const estimatedTokens = row.bytes === null ? null : Math.ceil(row.bytes / 3);
+function priced(entry4, rates) {
+  const row = { ...entry4 };
+  delete row.requestHash;
+  const measured = row.totalInput !== void 0 || row.input !== null || row.cached !== null || row.output !== null;
+  const estimatedTokens = row.bytes === null || measured ? null : Math.ceil(row.bytes / 3);
   return {
     ...row,
+    totalInput: row.totalInput ?? (row.input !== null && row.cached !== null ? row.input + row.cached : null),
     measured,
     estimatedTokens,
-    costUSD: cost(row, measured ? null : estimatedTokens, rates)
+    costUSD: cost(row, estimatedTokens, rates)
   };
 }
 function summarize2(rows2) {
@@ -302653,25 +303156,63 @@ function summarize2(rows2) {
     count: rows2.length,
     bytes: sum(rows2.map((r) => r.bytes)),
     elapsedMs: sum(rows2.map((r) => r.elapsedMs)),
+    totalInput: sum(rows2.map((r) => r.totalInput)),
     input: sum(rows2.map((r) => r.input)),
     cached: sum(rows2.map((r) => r.cached)),
     output: sum(rows2.map((r) => r.output)),
+    reasoning: sum(rows2.map((r) => r.reasoning ?? null)),
     estimatedTokens: sum(rows2.map((r) => r.estimatedTokens)),
     reused,
     parsed,
+    reportedUSD: sum(rows2.map((r) => r.reportedUSD ?? null)),
+    estimatedCostUSD: sum(rows2.map((r) => r.reportedUSD === void 0 ? r.costUSD : null)),
     costUSD: unpriced ? null : sum(rows2.map((r) => r.costUSD)),
     unpriced
   };
 }
+function grouped(rows2, key2) {
+  const groups3 = /* @__PURE__ */ new Map();
+  for (const row of rows2) {
+    const name12 = row[key2];
+    if (!name12) continue;
+    const group = groups3.get(name12) ?? [];
+    group.push(row);
+    groups3.set(name12, group);
+  }
+  return [...groups3.keys()].sort().map((name12) => ({ name: name12, ...summarize2(groups3.get(name12)) }));
+}
 function usageSummary(samples, rates) {
-  const rows2 = samples.map((row) => priced(row, rates)).sort((a, b) => b.at - a.at);
+  const requests = /* @__PURE__ */ new Map();
+  const rows2 = [];
+  for (const row of samples) {
+    if (row.requestHash) {
+      const earlier = requests.get(row.requestHash);
+      if (earlier) {
+        assertSameMeasurement(earlier, row);
+        continue;
+      }
+      requests.set(row.requestHash, row);
+    }
+    rows2.push(priced(row, rates));
+  }
+  rows2.sort((a, b) => b.at - a.at);
   const totals = summarize2(rows2);
   const byTask = tasks.flatMap((task) => {
     const selected = rows2.filter((sample) => sample.task === task);
     if (!selected.length) return [];
     return [{ task, ...summarize2(selected) }];
   });
-  return { ratesPerMillionUSD: rates, totals, byTask, rows: rows2 };
+  return {
+    ratesPerMillionUSD: rates,
+    totals,
+    byTask,
+    byApp: grouped(rows2, "app"),
+    byFeature: grouped(rows2, "feature"),
+    byModel: grouped(rows2, "model"),
+    byProvider: grouped(rows2, "provider"),
+    duplicates: samples.length - rows2.length,
+    rows: rows2
+  };
 }
 
 // packages/developer-engine/src/local/decision-history.ts
@@ -305047,7 +305588,7 @@ var reasons2 = {
 };
 function checkPath2(path7) {
   if (path7.length > 1024 || !validSelection(path7) || /[\p{Cc}:]/u.test(path7) || path7.split("/").some(
-    (segment) => !segment || segment.startsWith(".") || /^(?:node_modules|target|dist|coverage|vendor|secrets?)$/iu.test(segment)
+    (segment2) => !segment2 || segment2.startsWith(".") || /^(?:node_modules|target|dist|coverage|vendor|secrets?)$/iu.test(segment2)
   ))
     throw new Error("Choose a saved source inside the API app.");
 }
@@ -305101,7 +305642,7 @@ async function backendChecks(fs, backend, selected) {
   }
   return { blocked, items: [...items.values()] };
 }
-function pagination(items, { offset, limit: limit6 }) {
+function pagination2(items, { offset, limit: limit6 }) {
   if (offset > items.length) throw new Error("Offset exceeds the number of results.");
   const page2 = [];
   let bytes2 = 0;
@@ -305192,7 +305733,7 @@ async function scopedChecks(scope, request2) {
     revision: revision4,
     blocked,
     documentation,
-    ...pagination(matches3, request2)
+    ...pagination2(matches3, request2)
   };
 }
 async function preview2(scope, request2) {
@@ -305227,7 +305768,7 @@ async function preview2(scope, request2) {
       resources: plan3.migration.resources,
       warnings: plan3.migration.warnings,
       registration: plan3.registration,
-      ...pagination(changes2, request2)
+      ...pagination2(changes2, request2)
     };
   }
   if (request2.module || ui) throw new Error("Remove module and ui for setup previews.");
@@ -305248,7 +305789,7 @@ async function preview2(scope, request2) {
     resources: Object.keys(plan2.schema),
     warnings: plan2.warnings,
     registration: null,
-    ...pagination([...changes, ...plan2.id ? [{ id: plan2.id, status: "proposed" }] : []], request2)
+    ...pagination2([...changes, ...plan2.id ? [{ id: plan2.id, status: "proposed" }] : []], request2)
   };
 }
 

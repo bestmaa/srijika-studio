@@ -2,7 +2,7 @@
 
 Use `srijika.bindings.json` in the API directory to connect a stable operation such as `orders.cancel` to a named implementation per language. Keep the [resource declaration](BACKEND_COMPILER.md) and public route consistent as implementations change. The manifest can also register a second URL for an operation or record a route owned by an independent service.
 
-Use [CLI 0.20.0](BACKEND_PATHS.md#install-from-npm) to select a binding target. Existing TypeScript projects can omit the manifest and keep `operations/cancel/cancel.action.ts` and `actions['orders.cancel']`. A manifest containing only a version and routes retains that convention.
+Use [CLI 0.21.0](BACKEND_PATHS.md#install-from-npm) to select a binding target. Existing TypeScript projects can omit the manifest and keep `operations/cancel/cancel.action.ts` and `actions['orders.cancel']`. A manifest containing only a version and routes retains that convention.
 
 ## Try an Orders cancellation
 
