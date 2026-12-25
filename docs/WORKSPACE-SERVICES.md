@@ -84,6 +84,97 @@ generate bindings. For a source-only backend, keep the dependency in the
 graph and use a hand-written adapter or an [approved public snapshot](BACKEND_SDK.md).
 A registered package can be a graph dependency without exposing HTTP routes.
 
+## Trace a request to storage
+
+This workflow requires a development build after 0.21.0. It reads saved
+declarations and source. It never opens a database or reads live rows.
+Use a scratch directory with copies of the [Rust orders](../examples/rust-orders)
+and [Python orders](../examples/python-orders) examples named `north` and
+`south`. Put `{"version":1,"driver":"postgres"}` in each API's
+`srijika.database.json`. Both examples bind `orders.cancel` to a named
+function in `srijika.bindings.json`.
+
+Register these providers and a React project in `srijika.workspace.json`.
+
+```json
+{
+  "version": 3,
+  "apps": [
+    {
+      "id": "north",
+      "root": "north",
+      "kind": "api",
+      "mount": "/north",
+      "databaseRef": "primary",
+      "dependsOn": []
+    },
+    {
+      "id": "south",
+      "root": "south",
+      "kind": "api",
+      "mount": "/south",
+      "databaseRef": "primary",
+      "dependsOn": [],
+      "storageMappings": [
+        { "operation": "orders.cancel", "provider": "mysql", "databaseRef": "archive" },
+        { "operation": "orders.cancel", "provider": "ledger-store", "databaseRef": "ledger" }
+      ]
+    },
+    { "id": "shop", "root": "web", "kind": "react", "dependsOn": ["north", "south"] }
+  ]
+}
+```
+
+Add these calls to `web/src/Orders.tsx`. The scanner needs only the saved
+file. The example IDs are placeholders for analysis.
+
+```ts
+fetch('/north/api/orders/123/cancel', { method: 'POST' });
+fetch('/south/api/orders/123/cancel', { method: 'POST' });
+fetch('/south/api/orders');
+```
+
+```sh
+srijika workspace graph . --node 'shop::request/src/Orders.tsx#1' --trace-storage forward --json
+srijika workspace graph . --node 'shop::request/src/Orders.tsx#2' --trace-storage forward --json
+srijika workspace graph . --node south::mixed/storage/external/mysql/archive --trace-storage reverse --json
+```
+
+The first call reaches `north::orders/contract/cancel`, the Rust `cancel`
+function, the PostgreSQL driver and the `primary` reference. The second
+reaches the Python function and its separately declared external adapters.
+The reverse query reaches only the second call. The list operation, shared
+database name and application dependencies cannot establish that another
+request uses the archive.
+
+A frontend inside a registered version 2 service can also call its own
+API directly. For example, `fetch('/api/orders')` can match the service's
+local list route without the version 3 mount. Every request variant must
+resolve to the same local route. If another provider also matches that
+URL, the trace stops and reports the overlap.
+
+Each hop includes a source location and evidence. `observed` records a
+binding declaration. `inferred` covers a local or mounted route match,
+a managed operation's configured driver or a reviewed external mapping.
+Built-in operations point to their resource declaration. Custom actions
+point to their named function. Check the implementation before relying on
+a mapping. A declaration cannot prove which branch ran or which tables
+were accessed.
+
+An API or service can declare up to 256 `storageMappings`. Use a registered
+Rust or Python action and short lowercase kebab-case provider and database
+IDs. Each external ID belongs to one provider in this app and must differ
+from the managed `databaseRef`. MySQL is an example of an external
+provider. The mapping supplies graph metadata only. There is no managed
+MySQL runtime. Keep credentials and connection strings out of the registry.
+
+A dynamic request, overlapping mounts or missing evidence can leave
+`unresolved: true`. Check `withheld` and `requiresFullVerification` too.
+Use [graph pagination](WORKSPACE-GRAPH.md) with the same node, direction
+and revision. The read-only `srijika_workspace_graph` query accepts
+`traceStorage` set to `forward` or `reverse`. Run the offline fixture with
+`pnpm exec vitest run tests/unit/workspace-graph-storage.unit.test.ts`.
+
 ## Block a breaking update
 
 Copy the last approved `services/stock/binding.json` from a released

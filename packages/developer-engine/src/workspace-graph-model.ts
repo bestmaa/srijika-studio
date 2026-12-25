@@ -5,14 +5,15 @@ import type { MixedApp } from './mixed-workspace.js';
 export interface WorkspaceGraphNode {
   id: string;
   app: string;
-  kind: ImpactKind | 'root' | 'database' | 'export';
+  kind: ImpactKind | 'root' | 'database' | 'export' | 'handler' | 'storage';
   label: string;
   location: ImpactLocation;
 }
 export interface WorkspaceGraphEdge {
   from: string;
   to: string;
-  kind: 'local' | 'package' | 'endpoint' | 'client' | 'database' | 'service' | 'unknown';
+  kind:
+    'local' | 'package' | 'endpoint' | 'client' | 'database' | 'service' | 'storage' | 'unknown';
   reason: string;
   certainty: 'observed' | 'inferred' | 'unknown';
   location: ImpactLocation;

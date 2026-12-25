@@ -1,6 +1,7 @@
 import { posix } from 'node:path';
 import { loadProjectImpact } from './backend/context.js';
 import { architectureImpact } from './backend/architecture-impact.js';
+import type { BindingPlan } from './backend/binding-plan.js';
 import { backendScope } from './backend/selection.js';
 import { loadBackendImpact } from './backend/workspace-impact.js';
 import { publicContract, type PublicContract } from './backend/public-contract.js';
@@ -112,6 +113,7 @@ export async function readGraphInput(
     },
   };
   let contract: PublicContract | undefined;
+  let native: { plan: BindingPlan; prefix: string } | undefined;
   let limited = false;
   async function localGraph() {
     if (app.kind === 'package') {
@@ -138,6 +140,8 @@ export async function readGraphInput(
       standalone: scope.standalone,
       onModel(model) {
         contract = publicContract(model);
+        if (model.bindings && (scope.target === 'rust' || scope.target === 'python'))
+          native = { plan: model.bindings, prefix: scope.prefix };
         for (const resource of model.resources)
           for (const [key, field] of Object.entries(resource.fields))
             if (field.private)
@@ -151,7 +155,7 @@ export async function readGraphInput(
   }
   const graph = await localGraph();
   const pkg = await packageInfo(fs, app, files);
-  return { app, graph, links, clients, contract, hidden, limited, pkg };
+  return { app, graph, links, clients, contract, hidden, limited, pkg, native };
 }
 
 export type GraphInput = Awaited<ReturnType<typeof readGraphInput>>;
