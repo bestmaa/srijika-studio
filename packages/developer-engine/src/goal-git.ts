@@ -1,3 +1,4 @@
+import { SrijikaProjectFileSystem } from './project-filesystem.js';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { promisify } from 'node:util';
@@ -57,7 +58,12 @@ export async function verifyPrimary(fs: FS) {
   if ((await common(fs)) !== fs.resolve('.git'))
     throw new Error('Choose a primary checkout with a local Git directory.');
   if (await exists(fs, '.git/worktrees')) await fs.inspectDirectory('.git/worktrees');
-  if ((await fs.inspectRegularFile('.git/config')).nlink !== 1)
+  await verifyGitSettings(fs);
+}
+
+export async function verifyGitSettings(fs: FS) {
+  const repository = await SrijikaProjectFileSystem.open(await common(fs));
+  if ((await repository.inspectRegularFile('config')).nlink !== 1)
     throw new Error('Use an unlinked local repository configuration.');
   const config = await git(fs, 'config', '--name-only', '--list');
   if (

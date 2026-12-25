@@ -295,6 +295,55 @@ it('agrees over CLI and the read-only connection with revision-bound pages', asy
   }
 });
 
+it('returns the same compact workspace budget diagnostic and retry page through both clients', async () => {
+  const file = 'src/' + 'item'.repeat(48) + 'orders.ts';
+  await save('apps/shop/' + file, 'export const id = 1;');
+  const node = 'shop::file/' + file;
+  const server = createSrijikaMcpServer({ projectRoot: root, profile: 'context' });
+  const client = new Client({ name: 'graph-tests', version: '1' });
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  await server.connect(a);
+  await client.connect(b);
+  const call = (options: Record<string, unknown>) =>
+    client.callTool({ name: 'srijika_workspace_graph', arguments: { node, ...options } });
+  const run = (tokens: number) =>
+    runSrijikaCli([
+      'workspace',
+      'graph',
+      root,
+      '--node',
+      node,
+      '--compact',
+      '--tokens',
+      String(tokens),
+    ]);
+  const output = vi.spyOn(console, 'log').mockImplementation(() => {});
+  try {
+    const result = await call({ compact: true, tokens: 256 });
+    expect(result.isError).toBe(true);
+    const message = (result.content as { text: string }[])[0]!.text;
+    const min = /Minimum (\d+) estimated tokens, (\d+) UTF-8 bytes/.exec(message);
+    expect(min, message).toBeTruthy();
+    await expect(run(256)).rejects.toThrow(message);
+    const tokens = Number(min![1]);
+    await run(tokens);
+    const json = String(output.mock.lastCall?.[0]);
+    expect(Buffer.byteLength(json) + 1).toBe(Number(min![2]));
+    const retry = await call({ compact: true, tokens });
+    expect(retry.structuredContent).toEqual(JSON.parse(json));
+    for (const invalid of [
+      { tokens },
+      { compact: true, tokens: 255 },
+      { compact: true, traceStorage: 'forward' },
+    ])
+      expect((await call(invalid)).isError).toBe(true);
+  } finally {
+    output.mockRestore();
+    await client.close();
+    await server.close();
+  }
+});
+
 it('keeps a nested service under one qualified root', async () => {
   await createServiceWorkspace(join(root, 'managed'), 'sqlite', ['seller']);
   await registry([...apps, { kind: 'service', root: 'managed', id: 'billing', mount: '/billing' }]);

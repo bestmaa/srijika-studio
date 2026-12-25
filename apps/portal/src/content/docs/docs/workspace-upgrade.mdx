@@ -91,6 +91,41 @@ In a service with an orders resource and a note field, try `srijika task orders/
 
 For a smaller result, [trace one field across apps](/docs/context/#trace-a-field-across-apps). To track provider counters separately from estimates, [record usage](/reference/usage/#record-usage-from-a-provider-response) in the application that receives the provider response.
 
+### Follow a request to storage in a development build
+
+This feature is available after 0.21.0. Use the [two-provider example](/reference/workspace-services/#trace-a-request-to-storage) to register Rust and Python APIs with equal paths under different mounts. From that registry, trace the second React request to the Python action, then follow its external archive mapping back to the caller.
+
+```sh
+srijika workspace graph . --node 'shop::request/src/Orders.tsx#2' --trace-storage forward --json
+srijika workspace graph . --node south::mixed/storage/external/mysql/archive --trace-storage reverse --json
+```
+
+A frontend inside a registered service can also call its own API without the outer mount. The trace follows that local route only when every request variant resolves uniquely and no other provider matches.
+
+Check the source locations and certainty on each edge. The PostgreSQL link comes from the saved driver. The MySQL link comes from a reviewed action mapping and supplies no runtime. Dynamic or ambiguous requests can return `unresolved: true`. The trace reads no database rows.
+
+### Review a commit in a development build
+
+With a source build after 0.21.0, open the Git checkout containing the registry.
+Use a saved path from your change for the third command.
+
+```sh
+srijika change-context --commit HEAD --json
+srijika change-context --working-tree --json
+srijika verification-plan api/src/routes.ts --json
+```
+
+The [Git comparison](/reference/workspace-compare/) uses the first parent
+unless you pass `--base`. Staged and unstaged paths are listed separately.
+Add `--untracked` only to include new files. Inspect `before` for callers
+of renamed or deleted files. Read `plan` for current checks and
+`comparison` for changes to public declarations. Missing or restricted
+evidence can require full verification.
+
+The [verification plan](/reference/affected-tests/#plan-unit-integration-and-full-checks)
+groups unit tests, integration checks and reasons to run full CI. A full
+plan returns status 1. It does not execute the tests or waive CI checks.
+
 ## Check the change and track progress
 
 1. Preview [affected builds](/reference/workspace-build/) with a real changed path. Check the selection reasons. [Cached outputs](/reference/build-cache/) need matching inputs. Unknown dependencies can expand the selection. Use [affected tests](/reference/affected-tests/) and [failure reports](/reference/check-reports/) to investigate. Keep complete checks before shipping.

@@ -1,3 +1,4 @@
+import { common } from './build-worktree.js';
 import { createHash } from 'node:crypto';
 import { lstat, mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -27,7 +28,7 @@ async function verifyBytes(fs: FS, files: Content['files']) {
   }
 }
 
-async function materialize(db: FS, name: string, id: string, files: Content['files']) {
+export async function materialize(db: FS, name: string, id: string, files: Content['files']) {
   const path = db.resolve(name);
   await mkdir(path);
   const fs = await FS.open(path);
@@ -65,30 +66,7 @@ export async function combine<T>(
   for (const id of [left, right]) await commitTree(fs, id);
   if ((await git(fs, 'merge-base', '--all', left, right)).trim() !== base)
     throw new Error('The common base changed. Review the two revisions again.');
-  const temp = await realpath(tmpdir());
-  const inside = relative(fs.root, temp);
-  if (!isAbsolute(inside) && inside !== '..' && !inside.startsWith('..' + sep))
-    throw new Error('Choose a private temporary directory outside the project.');
-  const objects = fs.resolve('.git/objects');
-  await fs.inspectDirectory('.git/objects');
-  if (/[\r\n]/u.test(objects)) throw new Error('Unsafe repository location.');
-  await storagePreflight(fs.root, original.bytes + 128 * 1024 * 1024);
-  const scratch = await mkdtemp(join(temp, 'srijika-review-'));
-  const identity = await lstat(scratch);
-  try {
-    const db = await FS.open(scratch);
-    await git(
-      db,
-      'init',
-      '--quiet',
-      '--template=',
-      '--object-format=' + (base.length === 40 ? 'sha1' : 'sha256'),
-    );
-    await writeFile(
-      db.resolve('.git/objects/info/alternates'),
-      objects.replaceAll('\\', '/') + '\n',
-      { flag: 'wx', mode: 0o600 },
-    );
+  return withTemporaryRepository(fs, base, original.bytes + 128 * 1024 * 1024, async (db) => {
     let target: string;
     try {
       target = (await git(db, 'merge-tree', '--write-tree', left, right)).trim();
@@ -124,6 +102,41 @@ export async function combine<T>(
     if ((await git(fs, 'rev-parse', 'HEAD')).trim() !== head)
       throw new Error('Checkout changed while reviewing the combined tree.');
     return result;
+  });
+}
+
+export async function withTemporaryRepository<T>(
+  fs: FS,
+  base: string,
+  estimate: number,
+  review: (db: FS) => Promise<T>,
+) {
+  const temp = await realpath(tmpdir());
+  const inside = relative(fs.root, temp);
+  if (!isAbsolute(inside) && inside !== '..' && !inside.startsWith('..' + sep))
+    throw new Error('Choose a private temporary directory outside the project.');
+  const repository = await FS.open(await common(fs));
+  const objects = repository.resolve('objects');
+  await repository.inspectDirectory('objects');
+  if (/[\r\n]/u.test(objects)) throw new Error('Unsafe repository location.');
+  await storagePreflight(fs.root, estimate);
+  const scratch = await mkdtemp(join(temp, 'srijika-review-'));
+  const identity = await lstat(scratch);
+  try {
+    const db = await FS.open(scratch);
+    await git(
+      db,
+      'init',
+      '--quiet',
+      '--template=',
+      '--object-format=' + (base.length === 40 ? 'sha1' : 'sha256'),
+    );
+    await writeFile(
+      db.resolve('.git/objects/info/alternates'),
+      objects.replaceAll('\\', '/') + '\n',
+      { flag: 'wx', mode: 0o600 },
+    );
+    return await review(db);
   } finally {
     await dispose();
   }

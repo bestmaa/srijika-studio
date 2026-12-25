@@ -1,6 +1,6 @@
 import { clientArtifacts } from './backend/client-artifact.js';
 import { samePath } from './backend/context-source.js';
-import { digest, sourceAt, type ImpactLocation } from './backend/impact.js';
+import { digest, sourceAt, type ImpactEdge, type ImpactLocation } from './backend/impact.js';
 import { qualified, evidence, type GraphBuilder } from './workspace-graph-model.js';
 import type { GraphInput } from './workspace-graph-inputs.js';
 
@@ -158,15 +158,20 @@ function mountedRoutes(inputs: GraphInput[]) {
 const position = (at: ImpactLocation) => at.file + ':' + at.start;
 export function requestLinks(builder: GraphBuilder, inputs: GraphInput[]) {
   const resolved = new Set<string>();
+  const localEndpoints = new Set<ImpactEdge>();
   const routes = mountedRoutes(inputs);
   let remaining = 4000000;
-  for (const { app, graph, links } of inputs) {
+  for (const { app, graph, links, native } of inputs) {
     const requests = new Map(
       graph.nodes.filter((n) => n.kind === 'request').map((n) => [position(n.location), n.id]),
     );
-    const matched = new Set(
-      graph.edges.filter((e) => e.reason === 'Matches local route').map((e) => e.from),
-    );
+    const matched = new Map<string, ImpactEdge | null>();
+    const unresolved = new Set<string>();
+    for (const edge of graph.edges) {
+      if (edge.reason === 'Matches local route')
+        matched.set(edge.from, matched.has(edge.from) ? null : edge);
+      if (edge.to === 'uncertain/' + edge.from) unresolved.add(edge.from);
+    }
     for (const link of links) {
       if (link.kind !== 'request') continue;
       const id = requests.get(position(link.at));
@@ -187,7 +192,21 @@ export function requestLinks(builder: GraphBuilder, inputs: GraphInput[]) {
         if (hits.length !== 1) complete = false;
         for (const hit of hits) targets.add(hit.id);
       }
-      if (!targets.size) continue;
+      if (!targets.size) {
+        // A service frontend can call its own unprefixed API. Check all variants
+        // before disclosure removes any competing or unresolved evidence.
+        const match = matched.get(id);
+        if (
+          native &&
+          match &&
+          !unresolved.has(id) &&
+          position(match.location) === position(link.at)
+        )
+          localEndpoints.add(match);
+        else if (native && match === null)
+          builder.unknown(app, from, 'Ambiguous local request', evidence(app, link.at));
+        continue;
+      }
       const at = evidence(app, link.at);
       for (const to of targets)
         builder.edge(
@@ -196,11 +215,12 @@ export function requestLinks(builder: GraphBuilder, inputs: GraphInput[]) {
           'endpoint',
           'Matches a mounted public route',
           at,
-          complete && !matched.has(id) ? 'inferred' : 'unknown',
+          complete && targets.size === 1 && !matched.has(id) ? 'inferred' : 'unknown',
         );
       if (matched.has(id)) builder.unknown(app, from, 'Local and mounted routes may overlap', at);
+      else if (targets.size > 1) builder.unknown(app, from, 'Ambiguous mounted request', at);
       else if (complete) resolved.add(qualified(app, 'uncertain/' + id));
     }
   }
-  return resolved;
+  return { resolved, localEndpoints };
 }

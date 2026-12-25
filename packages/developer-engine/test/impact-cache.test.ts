@@ -1,3 +1,5 @@
+import { spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import {
   mkdir,
   mkdtemp,
@@ -8,10 +10,14 @@ import {
   rm,
   symlink,
   writeFile,
+  utimes,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, onTestFinished, vi } from 'vitest';
+import { SrijikaProjectFileSystem } from '../src/project-filesystem.js';
+import { digest } from '../src/backend/impact.js';
+import { reserveSummaries } from '../src/backend/impact-lease.js';
 import { loadProjectImpact } from '../src/backend/context.js';
 import type { ImpactCacheStats } from '../src/backend/impact-cache.js';
 import { loadBackendImpact } from '../src/backend/workspace-impact.js';
@@ -147,3 +153,70 @@ it.skipIf(process.platform === 'win32')(
     await expect(scan('disk')).rejects.toThrow(/symbolic link/);
   },
 );
+it('coordinates cold readers, rechecks disclosure and recovers an abandoned lock', async () => {
+  const { dir, root, scan } = await fixture();
+  const key = digest(root);
+  const held = await reserveSummaries(key);
+  expect(held).toBeDefined();
+  expect(await reserveSummaries(key, 30)).toBeUndefined();
+  const directory = vi.spyOn(SrijikaProjectFileSystem.prototype, 'inspectDirectory');
+  const active = scan('disk');
+  try {
+    await vi.waitFor(() => expect(directory).toHaveBeenCalledWith(key + '.lock'));
+  } finally {
+    directory.mockRestore();
+    await held!.release();
+  }
+  const { info } = await active;
+  expect(info.sharing).toMatchObject({ state: 'waited' });
+  expect(info.parsed).toBe(2);
+  expect((await scan('disk')).info.reused).toBe(2);
+  await writeFile(
+    join(root, 'srijika.disclosure.json'),
+    JSON.stringify({ version: 1, excludeText: ['restricted'] }),
+  );
+  expect((await scan('disk')).info.reused).toBe(0);
+  const lock = join(dir, key + '.lock');
+  await mkdir(lock);
+  const old = new Date(Date.now() - 120000);
+  await utimes(lock, old, old);
+  expect((await scan('disk')).info.sharing?.state).toBe('recovered');
+  expect((await scan('off')).info.sharing).toBeUndefined();
+  expect(await readdir(dir)).toEqual([key + '.json']);
+});
+
+it('falls back without publishing over a busy cache', async () => {
+  const { root, scan, dir } = await fixture();
+  const lock = await reserveSummaries(digest(root));
+  try {
+    const { info, graph } = await scan('disk');
+    expect(info.sharing?.state).toBe('busy');
+    expect(info.persistence).toBe('unavailable');
+    expect(graph).toEqual((await scan('off')).graph);
+    expect(await readdir(dir)).toEqual([digest(root) + '.lock']);
+  } finally {
+    await lock?.release();
+  }
+}, 15000);
+it('keeps a fresh writer when contenders recover the same abandoned lock', async () => {
+  const { dir, root } = await fixture();
+  const key = digest(root);
+  const lock = join(dir, key + '.lock');
+  const old = new Date(Date.now() - 120000);
+  const first = await reserveSummaries(key);
+  await utimes(lock, old, old);
+  expect(await reserveSummaries(key, 40)).toBeUndefined();
+  expect(await first!.held()).toBe(true);
+  await first!.release();
+  const dead = spawnSync(process.execPath, ['-e', '']);
+  expect(dead.status).toBe(0);
+  await mkdir(join(lock, dead.pid + '-' + randomUUID()), { recursive: true });
+  await utimes(lock, old, old);
+  const results = await Promise.all([reserveSummaries(key, 300), reserveSummaries(key, 300)]);
+  const live = results.filter((item) => item !== undefined);
+  expect(live).toHaveLength(1);
+  await first!.release();
+  expect(await live[0]!.held()).toBe(true);
+  await live[0]!.release();
+  expect(await readdir(dir)).toEqual([]);
+});

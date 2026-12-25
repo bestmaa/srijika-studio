@@ -15,6 +15,7 @@ export interface MixedApp {
   root: string;
   kind: (typeof kinds)[number];
   databaseRef?: string;
+  storageMappings?: { operation: string; provider: string; databaseRef: string }[];
   owner?: string;
   contractVersion?: string;
   dependsOn?: string[];
@@ -74,6 +75,7 @@ function verifyEntry(app: MixedApp) {
     'kind',
     'root',
     'databaseRef',
+    'storageMappings',
     'mount',
     'editor',
     'owner',
@@ -104,6 +106,29 @@ function verifyEntry(app: MixedApp) {
     (!['api', 'service'].includes(app.kind) || !identifier(app.databaseRef))
   )
     throw new Error('Use a short database reference ID on a service or API only.');
+  if (app.storageMappings !== undefined) {
+    const mappings = app.storageMappings;
+    if (!['api', 'service'].includes(app.kind) || !Array.isArray(mappings) || mappings.length > 256)
+      throw new Error('Declare up to 256 external storage mappings on an API or service.');
+    const seen = new Set<string>();
+    const providers = new Map<string, string>();
+    for (const mapping of mappings) {
+      keys(mapping, ['operation', 'provider', 'databaseRef']);
+      const { operation, provider, databaseRef } = mapping;
+      if (
+        typeof operation !== 'string' ||
+        !/^[a-z][a-z0-9_]{0,62}\.[a-z][a-z0-9-]{0,127}$/u.test(operation) ||
+        !identifier(provider) ||
+        !identifier(databaseRef) ||
+        databaseRef === app.databaseRef ||
+        (providers.has(databaseRef) && providers.get(databaseRef) !== provider) ||
+        seen.has(operation + '/' + databaseRef)
+      )
+        throw new Error('Use a unique action and external database ID with one provider per ID.');
+      providers.set(databaseRef, provider);
+      seen.add(operation + '/' + databaseRef);
+    }
+  }
   if (
     app.mount !== undefined &&
     (typeof app.mount !== 'string' ||

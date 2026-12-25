@@ -530,3 +530,60 @@ it('requires a target for a multi-runtime API and selects the same Go implementa
     await cli('task', selector, '--target', 'go', '--project', project),
   );
 });
+
+it('matches compact expansion, quality reports and exact retry diagnostics across clients', async () => {
+  await createServiceWorkspace(root, 'sqlite', []);
+  const base = 'apps/api/src/features/orders/';
+  const save = (name: string, source: string) => writeFile(join(root, base, name), source);
+  await save('entry.ts', "import './right';\nimport './left';\n");
+  await save('left.ts', "import './leaf';\n");
+  await save('right.ts', "import './leaf';\n");
+  await save('leaf.ts', 'export const id = 1;\n');
+  const { call, result } = await connect();
+  const name = 'srijika_context';
+  const selector = 'file:entry.ts';
+  const args = ['context', selector, '--project', root];
+  const query = { selector, compactV2: true, limit: 2 };
+  const first = await result(name, query);
+  expect(first).toEqual(await cli(...args, '--compact-v2', '--limit', '2'));
+  const revision = String(first['revision']);
+  const second = await result(name, { ...query, revision, offset: 2 });
+  const expand = 'file/' + base + 'leaf.ts';
+  const path = await result(name, { selector, revision, expand });
+  expect(path).toEqual(await cli(...args, '--expand', expand, '--revision', revision));
+  const full = await result(name, { selector });
+  expect(JSON.stringify(path)).not.toContain('right.ts');
+  const quality = await result(name, { ...query, quality: true });
+  expect(quality).toEqual(await cli(...args, '--compact-v2', '--limit', '2', '--quality'));
+  expect(quality['quality']).toMatchObject({
+    analysis: 'complete',
+    coverage: { included: 2, reachable: 3 },
+    omitted: { before: 0, after: 1, budget: 0 },
+    next: [base + 'leaf.ts'],
+  });
+  const error = await call(name, { ...query, tokens: 1 });
+  const message = (error.content as { text: string }[])[0]!.text;
+  expect(message).toMatch(/Increase --tokens.*estimated tokens.*UTF-8 bytes.*Recommended --tokens/);
+  await expect(cli(...args, '--compact-v2', '--limit', '2', '--tokens', '1')).rejects.toThrow(
+    message,
+  );
+  const size = (page: unknown) => Buffer.byteLength(JSON.stringify(page));
+  expect([first, second, path, full, quality].map(size)).toEqual([457, 391, 653, 1578, 669]);
+  expect(message).toContain('Minimum 151 estimated tokens, 451 UTF-8 bytes.');
+  expect((await result(name, { ...query, tokens: 151 }))['items']).toHaveLength(1);
+  expect((await call(name, { ...query, tokens: 150 })).isError).toBe(true);
+  for (const invalid of [
+    { expand },
+    { expand, revision, session: 'a' },
+    { expand, revision, quality: true },
+    { expand, revision, delta: 'new' },
+    { quality: 'true' },
+    { expand: '', revision },
+  ])
+    expect((await call(name, { selector, ...invalid })).isError).toBe(true);
+  await expect(cli(...args, '--expand', expand)).rejects.toThrow('revision');
+  await expect(cli(...args, '--quality=1')).rejects.toThrow('does not accept');
+  await save('leaf.ts', 'export const id = 2;\n');
+  expect((await call(name, { selector, expand, revision })).isError).toBe(true);
+  await expect(cli(...args, '--expand', expand, '--revision', revision)).rejects.toThrow('Stale');
+});

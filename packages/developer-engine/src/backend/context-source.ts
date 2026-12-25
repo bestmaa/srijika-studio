@@ -320,29 +320,34 @@ export async function sourceImpact(
     const known = file.startsWith(prefix) ? snapshot?.get(file.slice(prefix.length)) : undefined;
     return { file, ...(known ?? (await fs.readText(file, 512 * 1024))) };
   };
-  for await (const { file, source, size } of readBatches(paths, read)) {
-    const app = appOf(file);
-    budget -= size;
-    if (budget < 0) throw new Error('Source graph exceeds 32 MiB.');
-    const hash = digest(source);
-    hashes.push(file + ':' + hash);
-    const backend = !standaloneReact && (app?.kind === 'api' || !apps.length);
-    const key = context + (backend ? 'api:' : 'ui:') + hash;
-    const summary: Summary = nativeReader(file)
-      ? { links: [] }
-      : cache.read(file, key, source, () => summarize(file, source, backend));
-    for (const link of summary.links) links += link.variants?.length ?? 1;
-    if (links > 65536) throw new Error('Source graph exceeds 65536 references.');
-    files.set(file, summary);
-    part.nodes.push({
-      id: 'file/' + file,
-      kind: nativeReader(file) ? 'contract' : sourceKind(file),
-      label: posix.basename(file),
-      location: { ...sourceAt(file), start: 0, end: source.length },
-      ...(app && { app: app.id }),
-    });
-    recordProperties(part.nodes[part.nodes.length - 1]!, fs.root, hash, summary.properties);
-  }
+  await cache.analyze(
+    apps.map((app) => app.root),
+    async () => {
+      for await (const { file, source, size } of readBatches(paths, read)) {
+        const app = appOf(file);
+        budget -= size;
+        if (budget < 0) throw new Error('Source graph exceeds 32 MiB.');
+        const hash = digest(source);
+        hashes.push(file + ':' + hash);
+        const backend = !standaloneReact && (app?.kind === 'api' || !apps.length);
+        const key = context + (backend ? 'api:' : 'ui:') + hash;
+        const summary: Summary = nativeReader(file)
+          ? { links: [] }
+          : cache.read(file, key, source, () => summarize(file, source, backend));
+        for (const link of summary.links) links += link.variants?.length ?? 1;
+        if (links > 65536) throw new Error('Source graph exceeds 65536 references.');
+        files.set(file, summary);
+        part.nodes.push({
+          id: 'file/' + file,
+          kind: nativeReader(file) ? 'contract' : sourceKind(file),
+          label: posix.basename(file),
+          location: { ...sourceAt(file), start: 0, end: source.length },
+          ...(app && { app: app.id }),
+        });
+        recordProperties(part.nodes[part.nodes.length - 1]!, fs.root, hash, summary.properties);
+      }
+    },
+  );
   const routes: Route[] = [],
     clients = new Set<string>();
   const edge = (from: string, to: string, reason: string, at: ImpactLocation) =>

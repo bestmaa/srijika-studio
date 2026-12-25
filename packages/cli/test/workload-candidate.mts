@@ -27,13 +27,23 @@ try {
   await writeMenu(api);
   const project = ['--project', api];
   const query = ['context', field, '--compact', '--tokens', '500', '--stats', ...project];
-  async function inspect(cache: string) {
+  async function inspect(cache: string, automatic = false) {
     const start = performance.now();
-    const { stdout, stderr } = await call(...query, '--cache', cache, '--record');
+    const { stdout, stderr } = await call(
+      ...query,
+      '--cache',
+      cache,
+      ...(automatic ? [] : ['--record']),
+    );
     const time = performance.now() - start;
     const stats = JSON.parse(
       stderr.split('\n').find((line) => line.startsWith('{"mode"')) ?? '{}',
-    ) as { parsed: number; reused: number; elapsedMs: number };
+    ) as {
+      parsed: number;
+      reused: number;
+      elapsedMs: number;
+      sharing?: { state: string; waitMs: number; bytes: number };
+    };
     const bytes = Buffer.byteLength(stdout.trim());
     assert(bytes <= 1500);
     const page = JSON.parse(stdout) as { tests: string[]; items: { file: string }[] };
@@ -43,7 +53,21 @@ try {
     return { stdout, stats };
   }
   const first = await inspect('off');
-  assert.equal((await inspect('disk')).stdout, first.stdout);
+  assert.equal((await json('usage', 'status', ...project))['enabled'], false);
+  await call('usage', 'enable', ...project);
+  const simultaneous = await Promise.all(Array.from({ length: 4 }, () => inspect('disk', true)));
+  for (const result of simultaneous) {
+    assert.equal(result.stdout, first.stdout);
+    assert(
+      result.stats.sharing && result.stats.sharing.bytes > 0 && result.stats.sharing.waitMs >= 0,
+    );
+  }
+  assert.equal(simultaneous.filter(({ stats }) => stats.reused > 0).length, 3);
+  assert.equal((await json('usage', 'status', ...project))['enabled'], true);
+  await call(...query, '--no-record');
+  await call('usage', 'disable', ...project);
+  await call(...query);
+  assert.equal((await json('usage', 'status', ...project))['enabled'], false);
   const warm = await inspect('disk');
   assert.equal(warm.stdout, first.stdout);
   assert(warm.stats.reused > 0);
@@ -60,7 +84,7 @@ try {
   const all = await json('affected-tests', '--all', '--runner', 'node', ...project);
   assert.equal((all['tests'] as unknown[]).length, 2);
   const usage = await json('usage', 'show', ...project);
-  assert.equal((usage['rows'] as unknown[]).length, 5);
+  assert.equal((usage['rows'] as unknown[]).length, 8);
   await call('usage', 'clear', ...project);
   await call(...query, '--cache', 'clear');
   await call(

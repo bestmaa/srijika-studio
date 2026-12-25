@@ -4,6 +4,10 @@ import { resolve, join } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
   readContextPage,
+  readContextPath,
+  ContextRequestError,
+  type BackendImpactGraph,
+  type ContextRequest,
   resolveContextSelection,
   workspaceMarkerKind,
   workspaceMarkers,
@@ -71,7 +75,7 @@ export function registerContextTools(server: McpServer, root: string) {
     {
       title: 'Trace a change',
       description:
-        'Rank dependencies, affected callers and tests for a graph ID, file, resource or route. Use the first revision for later pages. Evidence includes local source excerpts. Set delta to new to save a page or pass its receipt. For sessions supply ack only for a retained full page.',
+        'Rank dependencies, affected callers and tests for a graph ID, file, resource or route. Use the first revision for later pages or expand one item ID with the original selector and revision. Set quality for scoped coverage and gaps. Evidence includes local source excerpts. Set delta to new to save a page or pass its receipt. For sessions supply ack only for a retained full page.',
       annotations,
       inputSchema: kind === 'workspace' ? workspaceContextInput : contextInput,
       outputSchema: contextOutput,
@@ -83,6 +87,8 @@ export function registerContextTools(server: McpServer, root: string) {
           compact,
           compactV2,
           evidence,
+          quality,
+          expand,
           delta,
           budget,
           tokens,
@@ -111,6 +117,7 @@ export function registerContextTools(server: McpServer, root: string) {
           compact,
           compactV2,
           evidence,
+          quality,
           ...(delta !== undefined && { delta }),
           ...(budget !== undefined && { budget }),
           ...(tokens !== undefined && { tokens }),
@@ -121,35 +128,29 @@ export function registerContextTools(server: McpServer, root: string) {
           bytes,
           ...(revision ? { revision } : {}),
         };
+        function read(graph: BackendImpactGraph, query: ContextRequest) {
+          return expand !== undefined
+            ? readContextPath(root, graph, selector, expand, query, session)
+            : readContextPage(root, graph, selector, query, session);
+        }
         if (!inspectBackend) {
           if (target) throw new Error('Select a backend project to use a backend target.');
-          return readContextPage(
-            root,
-            (
-              await loadProjectImpact(root, undefined, {
-                sourcePackage: selected?.kind === 'package',
-              })
-            ).graph,
-            selector,
-            options,
-            session,
-          );
+          const { graph } = await loadProjectImpact(root, undefined, {
+            sourcePackage: selected?.kind === 'package',
+          });
+          return read(graph, options);
         }
         if (!validSelection(selector))
           throw new Error('Select a graph ID, a project path or a route.');
         try {
           const result = await inspectGraph(root, target);
-          return await readContextPage(
-            root,
-            result.graph,
-            selector,
-            {
-              ...options,
-              ...(result.details && { backend: result.backend }),
-            },
-            session,
-          );
+          return await read(result.graph, {
+            ...options,
+            restricted: result.filtered,
+            ...(result.details && { backend: result.backend }),
+          });
         } catch (error) {
+          if (error instanceof ContextRequestError) throw error;
           if (error instanceof Error && error.message === 'Use --evidence with a field ID.')
             throw new Error('Use evidence with a field ID.', { cause: error });
           throw new Error(inspectionFailure(error), { cause: error });

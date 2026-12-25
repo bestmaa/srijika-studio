@@ -5,7 +5,9 @@ import {
   type SessionPatch,
 } from './context-session.js';
 import { disclosurePolicy, discloseGraph } from '../disclosure.js';
-import { compareContext, type ContextDelta } from './context-delta.js';
+import { contextBudgetError, ContextRequestError, fits } from './context-budget.js';
+import { contextQuality } from './context-quality.js';
+import { compareContext, receiptStatus, type ContextDelta } from './context-delta.js';
 import { encodeCompactContext } from './context-compact.js';
 import { fieldEvidence, type ContextEvidence } from './context-evidence.js';
 import { rankContext, sourceProperties } from './context-ranking.js';
@@ -20,10 +22,11 @@ import {
   sourceAt,
   type BackendImpactGraph,
   type ImpactNode,
+  type ImpactEdge,
   type ImpactPart,
   type ImpactKind,
 } from './impact.js';
-import { declaredImpact, loadBackendImpact } from './workspace-impact.js';
+import { declaredConnection, declaredImpact, loadBackendImpact } from './workspace-impact.js';
 import type { BackendModel } from './model.js';
 import type { WorkspaceTarget } from './workspace-choice.js';
 
@@ -101,14 +104,17 @@ export async function loadProjectImpact(
   }
   await declaredImpact(fs, part, hashes);
   const graph = index.update(model, '', part, digest(hashes.sort().join('\n')));
-  await cache.finish();
+  cache.finish();
   return { root: fs.root, graph };
 }
+
+export { ContextRequestError };
 
 const taskBudgets = { small: 500, medium: 1500, large: 4000 };
 export type ContextBudget = keyof typeof taskBudgets | 'auto';
 
 export interface ContextOptions {
+  quality?: boolean;
   budget?: ContextBudget;
   backend?: {
     target: WorkspaceTarget;
@@ -162,7 +168,7 @@ type Relation = 'uses' | 'caller' | 'reuse';
 interface Step {
   next: string;
   relation: Relation;
-  reason: string;
+  edge: ImpactEdge;
 }
 interface Hit {
   evidence?: ContextEvidence;
@@ -172,6 +178,7 @@ interface Hit {
   reason: string;
 }
 interface Match {
+  trace?: ImpactEdge[];
   id: string;
   path: string[];
   relation: Relation;
@@ -192,23 +199,25 @@ function ranked(
   target: ImpactNode,
   depth: number,
   order: 'distance' | 'relevance',
+  expand?: string,
 ) {
   const nodes = new Map(graph.nodes.map((n) => [n.id, n]));
   const adjacency = new Map<string, Step[]>();
-  function append(from: string, next: string, relation: Relation, reason: string) {
+  function append(from: string, next: string, relation: Relation, edge: ImpactEdge) {
     const steps = adjacency.get(from) ?? [];
-    steps.push({ next, relation, reason });
+    steps.push({ next, relation, edge });
     adjacency.set(from, steps);
   }
   for (const e of graph.edges) {
-    append(e.from, e.to, 'uses', e.reason);
-    append(e.to, e.from, 'caller', e.reason);
+    append(e.from, e.to, 'uses', e);
+    append(e.to, e.from, 'caller', e);
   }
   const found: Hit[] = [],
     seen = new Set([target.id]);
   const queue: Match[] = [{ id: target.id, path: [], relation: 'uses', reason: '' }];
   const expanded = new Set<string>();
   let deeper = false;
+  let selected: ImpactEdge[] | undefined;
   for (let i = 0; i < queue.length; i++) {
     const current = queue[i]!;
     for (const step of adjacency.get(current.id) ?? []) {
@@ -227,14 +236,21 @@ function ranked(
       }
       expanded.add(key);
       const path = [...current.path, node.id];
-      if (relation !== 'reuse') queue.push({ id: node.id, path, relation, reason: step.reason });
-      if (!seen.has(node.id)) found.push({ node, path, relation, reason: step.reason });
+      const { reason } = step.edge;
+      const trace = expand ? [...(current.trace ?? []), step.edge] : undefined;
+      if (relation !== 'reuse')
+        queue.push({ id: node.id, path, relation, reason, ...(trace && { trace }) });
+      if (!seen.has(node.id)) {
+        found.push({ node, path, relation, reason });
+        if (node.id === expand) selected = trace;
+      }
       seen.add(node.id);
     }
   }
   return {
     deeper,
     found: rankContext(graph, target, found, order),
+    selected,
   };
 }
 
@@ -253,13 +269,20 @@ function sourceRef({ id, kind, location: { file, line, column } }: ImpactNode) {
 }
 
 export interface ContextRequest extends ContextOptions {
+  /** The source adapter filtered entries before applying project disclosure. */
+  restricted?: boolean;
   compact?: boolean;
   compactV2?: boolean;
   evidence?: boolean;
   delta?: string;
 }
 
-function prepareContext(graph: BackendImpactGraph, selector: string, options: ContextRequest) {
+function prepareContext(
+  graph: BackendImpactGraph,
+  selector: string,
+  options: ContextRequest,
+  expand?: string,
+) {
   const { tokens, budget } = options;
   if (budget !== undefined && budget !== 'auto' && !Object.hasOwn(taskBudgets, budget))
     throw new Error('Use --budget small, medium, large or auto.');
@@ -280,7 +303,13 @@ function prepareContext(graph: BackendImpactGraph, selector: string, options: Co
   )
     throw new Error('Use depth 1–16, bytes 1024–98304, nonnegative offset and limit 1–100.');
   const target = selectNode(graph, selector);
-  const { found, deeper } = ranked(graph, target, depth, options.rank ?? 'relevance');
+  const { found, deeper, selected } = ranked(
+    graph,
+    target,
+    depth,
+    options.rank ?? 'relevance',
+    expand,
+  );
   if (offset > found.length) throw new Error('Offset exceeds the number of matches.');
   const size =
     budget === 'auto'
@@ -293,6 +322,12 @@ function prepareContext(graph: BackendImpactGraph, selector: string, options: Co
   return {
     revision: graph.revision,
     withheld: graph.withheld,
+    quality: options.quality
+      ? contextQuality(graph, target, found, depth, deeper, offset, limit, options.restricted)
+      : undefined,
+    receipt: undefined as Awaited<ReturnType<typeof receiptStatus>> | undefined,
+    selected,
+    candidates: expand ? found : found.slice(offset, offset + limit),
     depth,
     bytes,
     offset,
@@ -300,7 +335,6 @@ function prepareContext(graph: BackendImpactGraph, selector: string, options: Co
     target,
     total: found.length,
     deeper,
-    candidates: found.slice(offset, offset + limit),
     tokens: tokens ?? (size && taskBudgets[size]),
     size,
   };
@@ -317,7 +351,8 @@ function contextResult(state: Prepared, options: ContextRequest, items: Hit[]) {
   const common = {
     version: 1 as const,
     revision,
-    ...(state.withheld && { withheld: state.withheld }),
+    ...(state.withheld && !state.quality && { withheld: state.withheld }),
+    ...(state.quality && { quality: state.quality(items, !!options.evidence, state.receipt) }),
     ...(delta && { delta }),
     ...(options.backend && { backend: options.backend }),
     owner: ownerOf(target),
@@ -361,41 +396,26 @@ function contextResult(state: Prepared, options: ContextRequest, items: Hit[]) {
 export type ContextPage = ReturnType<typeof contextResult>;
 type EncodedPage = ContextPage | ReturnType<typeof encodeCompactContext>;
 
-function fits(page: EncodedPage, bytes: number) {
-  let size = Buffer.byteLength(JSON.stringify(page));
-  if (page.budget) {
-    const budget = page.budget;
-    // Count metadata too. Each increase in decimal width can add a byte.
-    while (budget.estimatedTokens !== Math.ceil(size / budget.bytesPerToken)) {
-      budget.estimatedTokens = Math.ceil(size / budget.bytesPerToken);
-      size = Buffer.byteLength(JSON.stringify(page));
-    }
-    if (budget.estimatedTokens > budget.tokens) return false;
-  }
-  return size <= bytes;
-}
-
 function renderContext<T extends EncodedPage>(
   state: Prepared,
   options: ContextRequest,
   encode: (page: ContextPage) => T,
+  preview = false,
 ) {
   const items: Hit[] = [];
-  const result = () => encode(contextResult(state, options, items));
+  const format = preview ? { ...options, evidence: false } : options;
+  const result = () => encode(contextResult(state, format, items));
   for (const hit of state.candidates) {
     items.push(hit);
-    if (!fits(result(), state.bytes)) {
+    const candidate = result();
+    if (!fits(candidate, state.bytes)) {
+      if (items.length === 1 && !preview) throw contextBudgetError(candidate, state.bytes);
       items.pop();
       break;
     }
   }
   const page = result();
-  if ((page.nextOffset !== null && !items.length) || !fits(page, state.bytes))
-    throw new Error(
-      state.tokens === undefined
-        ? 'Increase --bytes to fit the next item or select a closer node.'
-        : 'Increase --tokens or --bytes to fit the next context result.',
-    );
+  if (!preview && !fits(page, state.bytes)) throw contextBudgetError(page, state.bytes);
   return page;
 }
 
@@ -440,19 +460,6 @@ export async function readContextPage(
   if (!policy.allowsText(selector)) throw new Error('This context selector is withheld.');
   graph = discloseGraph(graph, policy).graph;
   const state = prepareContext(graph, selector, options);
-  const render = () =>
-    renderContext(state, options, (result) =>
-      options.compactV2 && 'compact' in result ? encodeCompactContext(result) : result,
-    );
-  let page = render();
-  if (options.evidence) {
-    // Excerpts can only reduce the number of rows that fit.
-    await fieldEvidence(root, state.target, state.candidates.slice(0, page.items.length), policy);
-    page = render();
-  }
-  if (session.session !== undefined && options.delta !== undefined)
-    throw new Error('Choose a session or an explicit delta receipt.');
-  if (options.delta === undefined && session.session === undefined) return page;
   const request = [
     selector,
     state.target.id,
@@ -466,8 +473,28 @@ export async function readContextPage(
     options.budget,
     !!options.evidence,
     ...(policy.revision ? [policy.revision] : []),
-    'compact' in page ? page.version : 0,
+    options.compactV2 ? 2 : options.compact ? 1 : 0,
+    ...(options.quality ? ['quality'] : []),
   ];
+  if (state.quality && options.delta !== undefined && options.delta !== 'new')
+    state.receipt = await receiptStatus(root, options.delta, request, graph.revision);
+  const render = (preview = false) =>
+    renderContext(
+      state,
+      options,
+      (result) =>
+        options.compactV2 && 'compact' in result ? encodeCompactContext(result) : result,
+      preview,
+    );
+  if (options.evidence) {
+    // Even when the first bare row fails, measure its requested evidence for the retry.
+    const rows = Math.max(1, render(true).items.length);
+    await fieldEvidence(root, state.target, state.candidates.slice(0, rows), policy);
+  }
+  const page = render();
+  if (session.session !== undefined && options.delta !== undefined)
+    throw new Error('Choose a session or an explicit delta receipt.');
+  if (options.delta === undefined && session.session === undefined) return page;
   if (options.delta === undefined) return sessionPage(root, session, ['context', ...request], page);
   const metadata = [
     page.target,
@@ -490,6 +517,79 @@ export async function readContextPage(
   page.delta = { status: 'fresh', receipt: delta.receipt };
   fits(page, state.bytes);
   return page;
+}
+
+export async function readContextPath(
+  root: string,
+  graph: BackendImpactGraph,
+  selector: string,
+  expand: string,
+  options: ContextRequest,
+  session: ContextSession = {},
+) {
+  if (!options.revision || !/^[a-f0-9]{64}$/.test(options.revision))
+    throw new ContextRequestError('Use the original revision to expand a context item.');
+  if (
+    options.delta !== undefined ||
+    session.session !== undefined ||
+    session.ack !== undefined ||
+    options.quality
+  )
+    throw new ContextRequestError('Expand one item without delta, session, ack or quality.');
+  const policy = await disclosurePolicy(root);
+  const unavailable = 'Select an accessible item ID from the original context.';
+  if (!expand || expand.length > 1024 || !policy.allowsText(expand) || !policy.allowsText(selector))
+    throw new ContextRequestError(unavailable);
+  const visible = discloseGraph(graph, policy).graph;
+  const { selected, candidates, target, revision, tokens, size, bytes } = prepareContext(
+    visible,
+    selector,
+    options,
+    expand,
+  );
+  const matches = new Map(candidates.map((hit) => [hit.node.id, hit]));
+  const item = matches.get(expand);
+  if (!item || !selected) throw new ContextRequestError(unavailable);
+  const path = item.path.map((id) => matches.get(id)!);
+  if (options.evidence) await fieldEvidence(root, target, path, policy);
+  const result = {
+    version: 1 as const,
+    revision,
+    ...(options.backend && { backend: options.backend }),
+    origin: target.id,
+    target: item.node.id,
+    relation: item.relation,
+    hops: selected.map((edge, index) => {
+      const hit = path[index]!;
+      // An intermediate node may also have a shorter path of its own.
+      const same = hit.path.length === index + 1 && hit.path.every((id, i) => id === item.path[i]);
+      const reason = same ? hit.reason : edge.reason;
+      const inferred = reason !== edge.reason || edge.reason === 'Matches local route';
+      const relation: Relation =
+        index === selected.length - 1
+          ? item.relation
+          : edge.from === hit.node.id
+            ? 'caller'
+            : 'uses';
+      return {
+        id: hit.node.id,
+        relation,
+        reason,
+        status: inferred
+          ? ('inferred' as const)
+          : declaredConnection(edge)
+            ? ('declared' as const)
+            : ('observed' as const),
+        location: edge.location,
+        ...(hit.evidence && { evidence: hit.evidence }),
+      };
+    }),
+    ...(tokens !== undefined && {
+      budget: { tokens, ...(size && { size }), bytesPerToken: 3 as const, estimatedTokens: 0 },
+    }),
+  };
+  if (!fits(result, bytes)) throw contextBudgetError(result, bytes);
+  return result;
 }
 
 export async function projectContext(root: string, selector: string, options: ContextOptions = {}) {

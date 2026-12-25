@@ -1,4 +1,4 @@
-import type { ImpactCacheStats } from '@srijika/developer-engine';
+import { usagePreference, type ImpactCacheStats } from '@srijika/developer-engine';
 import {
   assertKnownOptions,
   booleanOption,
@@ -16,24 +16,34 @@ export async function captureContextUsage(
   elapsedMs: number,
   stats?: ImpactCacheStats,
   task: 'context' | 'graph' = 'context',
+  recording: boolean | 'auto' = true,
 ) {
-  await saveUsage(root, {
-    task,
-    at: Date.now(),
-    elapsedMs: Math.round(elapsedMs),
-    bytes: Buffer.byteLength(output, 'utf8'),
-    parsed: stats?.parsed ?? null,
-    reused: stats?.reused ?? null,
-    input: null,
-    cached: null,
-    output: null,
-  });
+  try {
+    await saveUsage(
+      root,
+      {
+        task,
+        at: Date.now(),
+        elapsedMs: Math.round(elapsedMs),
+        bytes: Buffer.byteLength(output, 'utf8'),
+        parsed: stats?.parsed ?? null,
+        reused: stats?.reused ?? null,
+        input: null,
+        cached: null,
+        output: null,
+      },
+      recording === 'auto',
+    );
+  } catch (error) {
+    if (recording !== 'auto') throw error;
+    console.warn('Automatic usage recording unavailable. Check local storage with usage status.');
+  }
 }
 
 export async function runUsage(parsed: ParsedArguments) {
   const [action = 'show', ...rest] = parsed.positionals;
-  if (!['show', 'record', 'clear'].includes(action) || rest.length)
-    throw new Error('Use usage show, usage record or usage clear.');
+  if (!['show', 'record', 'clear', 'enable', 'disable', 'status'].includes(action) || rest.length)
+    throw new Error('Use usage show, record, clear, enable, disable or status.');
   const common = ['project', 'json'];
   const get = (name: string) => stringOption(parsed, name);
   const count = (name: string, rate = false) => {
@@ -48,6 +58,20 @@ export async function runUsage(parsed: ParsedArguments) {
   };
   const root = get('project') ?? process.cwd();
   const json = booleanOption(parsed, 'json');
+  if (['enable', 'disable', 'status'].includes(action)) {
+    assertKnownOptions(parsed, common);
+    const enabled = await usagePreference(
+      root,
+      action === 'status' ? undefined : action === 'enable',
+    );
+    const data = { enabled, localOnly: true, commands: ['context', 'context --graph'] };
+    console.log(
+      json
+        ? JSON.stringify(data)
+        : 'Local context usage recording is ' + (enabled ? 'enabled.' : 'disabled.'),
+    );
+    return 0;
+  }
   if (action === 'clear') {
     assertKnownOptions(parsed, common);
     await readUsage(root, true);

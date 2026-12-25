@@ -33,6 +33,40 @@ for both collection and inspection.
   or reused. A disk cache can affect this value. Provider-cached tokens
   have a separate counter.
 
+## Enable recording for one checkout
+
+Run these commands at the project root, or pass the same `--project` to each.
+
+```sh
+srijika usage status --json
+srijika usage enable
+srijika context orders --compact-v2
+srijika context --graph --no-record
+srijika usage show --json
+srijika usage disable
+srijika usage clear
+```
+
+A fresh checkout starts with recording off. The local preference covers
+successful `context` and `context --graph` responses for this exact root.
+A selected child app has its own setting. Preview and file checks that do
+not return a context page do not create a record. `--no-record` skips one
+request. `--record` records once even when the default is on. These flags
+cannot be combined. Other commands and external clients are unaffected.
+
+Only local counters are added. No source, selectors, file paths or provider
+messages are saved by automatic recording. There are no network requests.
+The preference lives beside the history under a hashed name, outside the
+checkout. Choose a state directory outside any Git checkout or registered
+workspace, including when enabling recording for a nested application.
+Disabling waits for pending writes. Queued events check permission again
+before appending. The setting is scoped to this user and directory identity.
+If state cannot
+be read, no implicit recording occurs. Explicit actions report errors.
+Disabling preserves history. Clearing history keeps the preference.
+Use both commands to remove both. Actual token counters still require an
+explicit provider integration or manual entry.
+
 ## Enter measured usage
 
 Enter numeric counters explicitly when a service provides them. Only

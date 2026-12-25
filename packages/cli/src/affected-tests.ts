@@ -7,6 +7,7 @@ import {
   type CheckObservation,
   loadProjectImpact,
   planAffectedTests,
+  supportsNodeTestFile,
   type AffectedTestPlan,
 } from '@srijika/developer-engine';
 import {
@@ -24,7 +25,7 @@ async function runNode(
   const fs = await SrijikaProjectFileSystem.open(root);
   const files = new Map<string, string>();
   for (const { file } of plan.tests) {
-    if (!/(?:^|\/|\.)(?:test|spec)\.[cm]?[jt]s$/.test(file))
+    if (!supportsNodeTestFile(file))
       throw new Error(
         failures
           ? 'Review the selected test files with your project runner.'

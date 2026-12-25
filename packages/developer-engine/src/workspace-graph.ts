@@ -1,3 +1,4 @@
+import { storageLinks, storageTrace } from './workspace-graph-storage.js';
 import { workspaceDisclosure } from './workspace-disclosure.js';
 import { digest, sourceAt, type ImpactLocation } from './backend/impact.js';
 import { jsonSpans } from './backend/impact-locations.js';
@@ -17,7 +18,7 @@ import { GraphBuilder, evidence, qualified, type WorkspaceGraph } from './worksp
 function localLinks(
   builder: GraphBuilder,
   input: GraphInput,
-  resolved: Set<string>,
+  { resolved, localEndpoints }: ReturnType<typeof requestLinks>,
   at: ImpactLocation,
   declared: boolean,
 ) {
@@ -38,13 +39,14 @@ function localLinks(
   for (const edge of graph.edges) {
     if (hidden.has(edge.from) || hidden.has(edge.to)) continue;
     const uncertain = unknown.has(edge.to) || unknown.has(edge.from);
+    const endpoint = localEndpoints.has(edge);
     builder.edge(
       qualified(app, edge.from),
       qualified(app, edge.to),
-      uncertain ? 'unknown' : 'local',
+      uncertain ? 'unknown' : endpoint ? 'endpoint' : 'local',
       edge.reason,
       evidence(app, edge.location),
-      uncertain ? 'unknown' : edge.provenance === 'reviewed' ? 'inferred' : 'observed',
+      uncertain ? 'unknown' : endpoint || edge.provenance === 'reviewed' ? 'inferred' : 'observed',
     );
   }
 }
@@ -144,14 +146,14 @@ export async function indexWorkspace(
   }
   const builder = new GraphBuilder();
   const at = jsonSpans(manifest, source);
-  const resolved = requestLinks(builder, inputs);
+  const requests = requestLinks(builder, inputs);
   // Every root must explicitly opt in, including standalone leaves.
   const declared = registry.apps.every((app) => app.dependsOn !== undefined);
   for (const [index, input] of inputs.entries())
     localLinks(
       builder,
       input,
-      resolved,
+      requests,
       at(['apps', index, 'root']) ?? sourceAt(manifest),
       declared,
     );
@@ -159,6 +161,7 @@ export async function indexWorkspace(
   clientLinks(builder, inputs);
   serviceLinks(builder, inputs, at);
   databaseLinks(builder, inputs, at);
+  await storageLinks(builder, fs, inputs, at, hashes);
   if ((await fs.readText(manifest, 256 * 1024)).source !== source)
     throw new Error('Workspace registry changed during indexing.');
   return {
@@ -181,6 +184,7 @@ export function traceWorkspaceGraph(graph: WorkspaceGraph, id: string): string[]
 }
 
 export interface WorkspaceGraphQuery {
+  traceStorage?: 'forward' | 'reverse' | undefined;
   node?: string | undefined;
   revision?: string | undefined;
   offset?: number | undefined;
@@ -199,11 +203,14 @@ export function workspaceGraphPage(graph: WorkspaceGraph, query: WorkspaceGraphQ
     offset < 0
   )
     throw new Error('Select a nonnegative offset and a limit of 1 to 100.');
-  const reached = node === undefined ? undefined : new Set(traceWorkspaceGraph(graph, node));
-  const nodes = reached ? graph.nodes.filter((n) => reached.has(n.id)) : graph.nodes;
+  const trace =
+    query.traceStorage === undefined ? undefined : storageTrace(graph, node, query.traceStorage);
+  const reached =
+    node === undefined || trace ? undefined : new Set(traceWorkspaceGraph(graph, node));
+  const nodes = reached ? graph.nodes.filter((n) => reached.has(n.id)) : (trace ?? graph).nodes;
   const edges = reached
     ? graph.edges.filter((e) => reached.has(e.from) && reached.has(e.to))
-    : graph.edges;
+    : (trace ?? graph).edges;
   const total = nodes.length + edges.length;
   if (offset > total) throw new Error('Offset exceeds the workspace graph.');
   const items: (WorkspaceGraph['nodes'][number] | WorkspaceGraph['edges'][number])[] = [];
@@ -219,7 +226,8 @@ export function workspaceGraphPage(graph: WorkspaceGraph, query: WorkspaceGraphQ
   return {
     version: graph.version,
     revision: graph.revision,
-    requiresFullVerification: graph.requiresFullVerification,
+    requiresFullVerification: graph.requiresFullVerification || !!trace?.unresolved,
+    ...(trace && { traceStorage: query.traceStorage, unresolved: trace.unresolved }),
     ...(graph.withheld && { withheld: graph.withheld }),
     nodeCount: nodes.length,
     edgeCount: edges.length,

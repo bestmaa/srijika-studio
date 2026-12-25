@@ -104,6 +104,7 @@ import { runOwner } from './owner.js';
 import { runBackendTools } from './backend-tools.js';
 import { runMixedWorkspace } from './workspace-mixed.js';
 import { runStrictWorkspace } from './workspace-strict.js';
+import { runChangeContext, runVerificationPlan } from './change-context.js';
 import { runAffectedTests } from './affected-tests.js';
 import { runSummary } from './summary.js';
 import { runWorkflow } from './workflow.js';
@@ -189,6 +190,8 @@ Usage:
                  [--mcp-profile discover|context|full] [--react-query] [--no-install] [--no-vscode] [--no-extension] [--no-studio]
   srijika init [directory] [--name package-name] [--display-name "App Name"] [--react-query] [--mcp-profile discover|context|full] [--install]
   srijika add feature <Name> [--hook] [--store] [--logic] [--api] [--types]
+  srijika change-context (--commit <rev> | --working-tree [--untracked]) [--base <rev>] [--project <root>] [--json]
+  srijika verification-plan <paths...> [--project <root>] [--revision <hash>] [--json]
   srijika affected-tests <selectors...> [--project <root>] [--runner node [--report [--investigate]]] [--json]
   srijika affected-tests --all [--project <root>] [--runner node [--report [--investigate]]] [--json]
   srijika summary refresh|check [--project <root>] [--watch] [--json]
@@ -210,6 +213,7 @@ Usage:
   srijika worktrees status <id> [--project <root>]
   srijika worktrees remove|detach|reconcile <id> [--approve <review>] [--project <root>]
   srijika sdk generate [api] --language go|rust|python [--target typescript|go|rust|python | --contract contract.json] [--json]
+  srijika usage [enable|disable|status] [--project <root>] [--json]
   srijika usage [show|record|clear] [--project <root>] [--format html|json|text] [--task <name>] [--json]
   srijika usage show [--project <root>] --scope workspace [--app <id>] [--feature <id>] [--model <id>] [--provider <id>] [--format html|json|text]
   srijika usage record --task <name> [--input <n>] [--cached <n>] [--output <n>] [--reasoning <n>] [--cost-usd <amount>]
@@ -230,8 +234,8 @@ Usage:
   srijika memory history [--target <language>] [--project <root>] [--json]
   srijika memory compact|rollback|export <id> [--approve <review>] [--project <root>] [--json]
   srijika memory forget <id> [--project <root>] [--json]
-  srijika context <selector> [--app <name>] [--evidence] [--compact-v2] [--delta new|<receipt> | --session <name> [--ack <hash>]] [--budget small|medium|large|auto] [--record] [--cache memory|disk|off|clear] [--stats] [--rank relevance|distance] [--compact] [--tokens <n>] [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
-  srijika context --graph [--app <name>] [--record] [--cache memory|disk|off|clear] [--stats] [--format markdown|json] [--project <root>] [--check <file>]
+  srijika context <selector> [--app <name>] [--evidence] [--quality] [--expand <item-id> --revision <hash>] [--compact-v2] [--delta new|<receipt> | --session <name> [--ack <hash>]] [--budget small|medium|large|auto] [--record|--no-record] [--cache memory|disk|off|clear] [--stats] [--rank relevance|distance] [--compact] [--tokens <n>] [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
+  srijika context --graph [--app <name>] [--record|--no-record] [--cache memory|disk|off|clear] [--stats] [--format markdown|json] [--project <root>] [--check <file>]
   srijika add --list [--json]
   srijika add <auth|roles|audit|settings|file-upload|notifications|reporting|inventory> [--project <root>] [--app <name>] [--ui <name>] [--dry-run] [--plan-id <hash>] [--json]
   srijika add slot <Name> --in <feature-folder> [optional capability flags]
@@ -257,7 +261,7 @@ Usage:
   srijika workspace dev [root] [--app <id>] [--apply <planId>] [--json]
   srijika workspace bind [root] --app <consumer> [--json]
   srijika workspace contracts [root] --app <provider> --previous <baseline.json> [--json]
-  srijika workspace graph [root] [--node <app::id>] [--compact --tokens <n>] [--limit <n>] [--offset <n> --revision <hash>] [--json]
+  srijika workspace graph [root] [--node <app::id>] [--trace-storage forward|reverse] [--compact --tokens <n>] [--limit <n>] [--offset <n> --revision <hash>] [--json]
   srijika workspace build [root] --cargo [--platform native|web] [--changed <path,...> | --full] [--cache off|local] [--json]
   srijika workspace build [root] [--changed <path,...> | --full] [--cache off|local [--cache-from <worktree>]] [--apply <planId>] [--json]
   srijika workspace discover [root] [--cargo] [--json]
@@ -1852,6 +1856,10 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runCreate(parsed);
     case 'init':
       return runInit(parsed);
+    case 'change-context':
+      return runChangeContext(parsed);
+    case 'verification-plan':
+      return runVerificationPlan(parsed);
     case 'affected-tests':
       return runAffectedTests(parsed);
     case 'summary':

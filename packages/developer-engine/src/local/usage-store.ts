@@ -1,8 +1,8 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { constants, type Stats } from 'node:fs';
-import { mkdir, open, rmdir, unlink } from 'node:fs/promises';
+import { lstat, mkdir, open, rmdir, unlink, rename, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { isAbsolute } from 'node:path';
+import { dirname, isAbsolute, join, relative, sep } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { SrijikaProjectFileSystem, sameFileIdentity } from '../project-filesystem.js';
 
@@ -78,13 +78,31 @@ function privateAccess(stats: Stats) {
     throw new Error('Usage storage requires an unlinked regular file.');
 }
 
-async function storage(root: string, create: boolean) {
+async function checkStateLocation(root: string, base: string, file: string) {
+  const path = relative(root, file);
+  if (!isAbsolute(path) && path !== '..' && !path.startsWith('..' + sep))
+    throw new Error('Keep the local usage preference outside the selected project.');
+  for (let dir = base; ; dir = dirname(dir)) {
+    for (const marker of ['.git', 'srijika.workspace.json']) {
+      const entry = await lstat(join(dir, marker)).catch((error: unknown) => {
+        if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error;
+      });
+      if (entry) throw new Error('Choose a local state directory outside a checkout or workspace.');
+    }
+    if (dirname(dir) === dir) return;
+  }
+}
+
+async function storage(root: string, create: boolean, preference = false) {
   const project = await SrijikaProjectFileSystem.open(root);
-  const name = createHash('sha256').update(project.root).digest('hex') + '.jsonl';
+  const name =
+    createHash('sha256').update(project.root).digest('hex') +
+    (preference ? '.opt-in.json' : '.jsonl');
   const base = process.env['XDG_STATE_HOME'] || homedir();
   if (!isAbsolute(base)) throw new Error('Use an absolute local state directory.');
   const fs = await SrijikaProjectFileSystem.open(base);
   const file = directory + '/' + name;
+  if (preference && create) await checkStateLocation(project.root, fs.root, fs.resolve(file));
   if (create) {
     try {
       await mkdir(fs.resolve(directory), { mode: 0o700 });
@@ -131,13 +149,57 @@ export async function withWriter<T>(
   }
 }
 
-export async function saveUsage(root: string, row: Sample) {
+export async function usagePreference(root: string, enabled?: boolean) {
+  const project = await SrijikaProjectFileSystem.open(root);
+  const store = await storage(project.root, enabled === true, true);
+  if (!store) return false;
+  const { fs, file } = store;
+  const path = fs.resolve(file);
+  if (enabled === undefined) await checkStateLocation(project.root, fs.root, path);
+  const stats = await project.inspectDirectory(project.root);
+  const identity = createHash('sha256')
+    .update(JSON.stringify([project.root, stats.dev, stats.ino, stats.birthtimeMs]))
+    .digest('hex');
+  const content = JSON.stringify({ version: 1, identity }) + '\n';
+  if (enabled === undefined) {
+    return (await fs.readText(file, 256)).source === content;
+  }
+  // A disable waits for in-flight writes. A queued writer rechecks the
+  // preference under this same history lock before appending any counters.
+  return withWriter(
+    path.replace(/\.opt-in\.json$/, '.jsonl'),
+    async () => {
+      privateAccess(await fs.inspectDirectory(directory));
+      if (await fs.isRegularFile(file)) {
+        privateAccess(await fs.inspectRegularFile(file));
+        if (!enabled) await unlink(path);
+      }
+      if (enabled) {
+        const temp = fs.resolve(directory + '/' + randomUUID() + '.tmp');
+        await writeFile(temp, content, { flag: 'wx', mode: 0o600 });
+        try {
+          privateAccess(await fs.inspectDirectory(directory));
+          await rename(temp, path);
+        } finally {
+          await unlink(temp).catch(() => undefined);
+        }
+      }
+      return enabled;
+    },
+    'Usage preference',
+  );
+}
+
+export async function saveUsage(root: string, row: Sample, automatic = false) {
   if (!valid(row)) throw new Error('Invalid usage counters.');
   const store = await storage(root, true);
   if (!store) throw new Error('Usage storage unavailable.');
   const { fs, file } = store;
   const path = fs.resolve(file);
-  return withWriter(path, () => appendUsage(path, row));
+  return withWriter(path, async () => {
+    if (automatic && !(await usagePreference(root))) return false;
+    return appendUsage(path, row);
+  });
 }
 
 async function appendUsage(path: string, row: Sample) {

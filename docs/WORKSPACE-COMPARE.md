@@ -1,5 +1,65 @@
 # Compare two workspace revisions
 
+## Review Git changes in one checkout
+
+Select a trusted project or a version 3 workspace, including a subdirectory
+of a larger repository. Run these commands inside that project. The first
+compares `HEAD` with its first parent. The second compares the two named
+commits directly. The remaining examples inspect the working tree.
+
+```sh
+srijika change-context --commit HEAD --json
+srijika change-context --commit HEAD --base HEAD~2 --json
+srijika change-context --working-tree --json
+srijika change-context --working-tree --untracked --base HEAD --project "./nested shop" --json
+```
+
+For the last example start in the parent of `nested shop`. Paths in the
+result are relative to the selected directory. `base` and `commit` are
+resolved local commit IDs. A first commit has a null base and lists its
+files as additions. A missing shallow parent makes the report incomplete.
+The command never fetches history.
+
+With `--working-tree`, `commit` identifies the checked-out `HEAD` and
+`workingRevision` identifies the selected file contents. `changes` separates
+committed differences from an explicit base, staged changes since `HEAD`,
+unstaged changes since the index and optional non-ignored untracked files.
+One path can have several entries. Renames carry `previous` and `file`.
+The graphs describe the baseline and final selected files. They do not
+describe an intermediate staged version. When the working tree is compared
+with an older base, disclosure rules from the base, checked-out `HEAD`
+and current files all apply. Removing a rule locally cannot expose a file
+excluded by the committed policy. Ancestor workspace rules still apply
+when the comparison starts in a nested project.
+
+Read `before` for previous owners, consumers and tests, especially after
+a deletion. Inspect `plan.changedOwners`, `components`, `publicRoutes` and
+the [recommended checks](AFFECTED-TESTS.md#plan-unit-integration-and-full-checks)
+for possible effects. For two version 3 workspaces, `comparison.items`
+separates observed breaking declarations from additions and unknowns.
+For example, replacing `GET /shop/health` with `GET /shop/status` removes
+the old route. The earlier graph can still identify a component fetching
+it. Verify that consumer at runtime. See the
+[contract checks](https://github.com/bestmaa/srijika-studio/issues/417)
+and [cross-service context](https://github.com/bestmaa/srijika-studio/issues/422).
+
+The command uses local Git metadata and private temporary copies, then
+removes those copies. It leaves the checkout and index alone, disables
+hooks and external diffs, and prints no patch or file contents. Current
+and historical disclosure rules apply together. The review accepts up to
+64 changed paths, with each tree limited to 8,192 regular files, 8 MiB
+per file and 128 MiB in total. Custom filters, sparse inputs, links and
+submodules are unsupported. Missing Git metadata, incomplete history and
+withheld inputs can return status `incomplete` and exit code 1. A complete
+report exits 0 even if it finds a break. Always check
+`requiresFullVerification`. An incomplete comparison or an additional
+page of findings calls for full verification.
+
+Reproduce the nested Git fixture from the repository root with
+`pnpm exec vitest run tests/unit/change-context.unit.test.ts`.
+
+## Compare two local directories
+
 Prepare two trusted local directories with version 3 workspace registries. Keep the app IDs stable between revisions. Changing an ID makes the old app disappear and introduces a new app. Run the command with the baseline first.
 
 ```sh

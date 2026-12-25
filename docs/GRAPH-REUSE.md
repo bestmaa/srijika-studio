@@ -37,6 +37,30 @@ count on both counters is possible for projects with no eligible scripts.
 updates. It excludes process startup, context formatting and network time.
 A small project may be faster with the cache off.
 
+## Concurrent local readers
+
+Use `--cache disk --stats` in each process running under the same user
+and cache home. A short per-project lock lets the first reader publish
+eligible import spans. Waiting readers open the current summaries only
+after acquiring the lock and compare each file with the current source.
+Each process still resolves the graph, selection and disclosure separately.
+No rendered response, session or permission grant is shared.
+
+Disk statistics include `sharing.state` (`acquired`, `waited`, `recovered`,
+`busy` or `unavailable`), `sharing.waitMs` and `sharing.bytes` (serialized
+summary entries). Check `parsed` and `reused` for actual reuse. The cache
+key covers source content, location, relevant settings, application layout
+and disclosure revisions. Dependency targets are resolved again even on a
+hit. Distinct checkouts have separate caches.
+
+After about 1.5 seconds of contention the reader can continue without
+publishing. The lock contains a process ID and random marker, never source data.
+After one minute an empty lock or one whose local process has exited is
+recoverable. An active writer retains the lock even on a long scan.
+Use `--cache off` to avoid coordination entirely. To reproduce a four-process
+cold start, run `pnpm test:inspection` at the repository root and compare
+the four disk records with the uncached response.
+
 ## Storage and recovery
 
 The disk cache lives in `.srijika-graph-cache` under an existing absolute
