@@ -18,6 +18,50 @@ themselves. Each file appears once with its relevant selectors and one
 reason per selector. The `via` ID identifies the dependency immediately
 under that test. Use `file:src/view.mjs` to disambiguate a path from an ID.
 
+## Plan unit, integration and full checks
+
+Use `verification-plan` with 1–64 saved project-relative paths. For a
+version 3 workspace, start at the registry and include the app root in
+each path. Use [Git change context](WORKSPACE-COMPARE.md#review-git-changes-in-one-checkout)
+to include the previous consumers of a removed route or file.
+
+```sh
+srijika verification-plan src/shared/price.mjs --json
+srijika verification-plan api/src/routes.ts --project ./shop --json
+srijika verification-plan migrations/001.sql src/caller.mjs --json
+```
+
+The planner reads a fresh graph. Pass the earlier `revision` with
+`--revision <hash>` to flag a stale selection. Every result has
+`execution: null`. The command starts no runners and never waives a required
+check. Review the three groups together.
+
+| Group                | What to verify                                                                                                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `requiredUnitChecks` | Follow each test's changed selector, intermediate node and reason. `unverified` means its filename fits the Node runner. `unsupported` requires the owning project's runner. Neither indicates a pass. |
+| `integrationChecks`  | Use the cited file and graph node to exercise consumers, compare public contracts or rehearse a migration and rollback. A declared dependency can implicate a whole service.                           |
+| `fullCiTriggers`     | Run full verification for the listed evidence gaps, including missing tests, ambiguous links, stale inputs, configuration changes and unverified schema or route changes.                              |
+
+An affected plan exits 0. A full plan exits 1 and keeps any useful leads.
+A plan lists up to 256 test files and 64 reasons to widen verification.
+Exceeding the evidence budget requires a full run. Withheld inputs or an
+unreadable graph can prevent detailed recommendations.
+
+For example, review a selected file with `node --test src/details.test.mjs`
+only after confirming its runner. For a provider named `catalog`, compare
+the approved binding with
+`srijika workspace contracts . --app catalog --previous approved/catalog.json --json`.
+Then run the provider and consumer integration suites and the project's
+required CI workflow. These commands are suggestions for a separate step.
+
+To reproduce the selection check from the repository root, use
+`pnpm exec vitest run tests/unit/verification-plan.unit.test.ts tests/unit/change-context.unit.test.ts`.
+The fixture's complete index contains cart, details and login tests.
+Editing details selects one of three. Editing the shared price module
+selects cart and details, two of three. The route removal and a migration
+with an unresolved caller both require full verification. The fixture
+checks file selection without executing the suggested suites.
+
 ## Read the result
 
 - `selected` means every change reached at least one test. Check `revision`,

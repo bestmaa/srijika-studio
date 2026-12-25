@@ -33,7 +33,7 @@ const expectations =
   /(?:^|\/)(?:tests?|__tests__|fixtures|__snapshots__|\.github)(?:\/|$)|(?:\.test\.|\.spec\.|_test\.|\.snap$|(?:vitest|jest|playwright)\.config\.|package\.json$)/iu;
 const contract =
   /(?:\.resource\.|\.bindings\.|\.(?:graphql|proto|sql)$|(?:^|\/)(?:public|routes?|openapi|contracts?)(?:[./]|$))/iu;
-function pathPolicies(trees: SrijikaProjectFileSystem[]) {
+export function pathPolicies(trees: SrijikaProjectFileSystem[]) {
   const seen = new Map<string, Awaited<ReturnType<typeof disclosurePolicy>>[]>();
   async function permits(file: string) {
     const parts = file.split('/');
@@ -64,7 +64,9 @@ function pathPolicies(trees: SrijikaProjectFileSystem[]) {
         [...seen].map(([prefix, entries]) => [prefix, entries.map((p) => p.revision)]),
       ),
     );
-  return { allowed, revision };
+  const allowsText = (text: string) =>
+    [...seen.values()].every((rules) => rules.every((rule) => rule.allowsText(text)));
+  return { allowed, revision, allowsText };
 }
 async function examine(
   root: string,

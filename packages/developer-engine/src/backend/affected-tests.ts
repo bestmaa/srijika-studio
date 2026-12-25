@@ -1,3 +1,4 @@
+import type { WorkspaceGraph, WorkspaceGraphNode } from '../workspace-graph-model.js';
 import {
   compareText,
   type BackendImpactGraph,
@@ -29,7 +30,13 @@ function relative(path: string) {
   return path;
 }
 
-function connectionWarning(node: ImpactNode) {
+export function supportsNodeTestFile(file: string) {
+  return /(?:^|\/|\.)(?:test|spec)\.[cm]?[jt]s$/.test(file);
+}
+
+type TestNode = ImpactNode | WorkspaceGraphNode;
+
+function connectionWarning(node: TestNode) {
   const { file, line, column } = node.location;
   const next =
     node.kind === 'route'
@@ -47,9 +54,10 @@ function connectionWarning(node: ImpactNode) {
 }
 
 export function planAffectedTests(
-  graph: BackendImpactGraph,
+  graph: BackendImpactGraph | WorkspaceGraph,
   selectors: readonly string[],
   all = false,
+  visit?: (node: TestNode, selector: string) => void,
 ): AffectedTestPlan {
   if (all ? selectors.length > 0 : !selectors.length || selectors.length > 64)
     throw new Error('Provide 1–64 changed paths or graph IDs, or use --all alone.');
@@ -63,7 +71,7 @@ export function planAffectedTests(
 
   const selected = new Map<string, Reason[]>();
   const warnings = new Set<string>();
-  const choose = (node: ImpactNode, reason: Reason) => {
+  const choose = (node: TestNode, reason: Reason) => {
     const file = relative(node.location.file);
     const existing = selected.get(file) ?? [];
     if (!existing.some((item) => item.selector === reason.selector)) existing.push(reason);
@@ -82,13 +90,19 @@ export function planAffectedTests(
         : graph.nodes.filter((node) => node.location.file === file);
     if (!roots.length) {
       warnings.add('Unknown or deleted change: ' + selector);
-      continue;
+      // Even an unindexed migration can affect every declared consumer of its app.
+      if (!('apps' in graph)) continue;
+      const owner = graph.apps.find((app) => file.startsWith(app.root + '/'));
+      const root = owner && nodes.get(owner.id + '::mixed/root');
+      if (!root) continue;
+      roots.push(root);
     }
     const queue = roots.map((node) => ({ node, via: node.id, reason: 'Changed directly' }));
     const seen = new Set(roots.map((node) => node.id));
     let covered = false;
     for (let i = 0; i < queue.length; i++) {
       const { node, via, reason } = queue[i]!;
+      visit?.(node, selector);
       if (node.kind === 'test') {
         choose(node, { selector, via, reason });
         covered = true;

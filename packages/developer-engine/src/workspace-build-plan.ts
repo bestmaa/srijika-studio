@@ -25,7 +25,7 @@ const toolchain = [
   process.platform,
   process.arch,
 ] as const;
-const configInput =
+export const configInput =
   /^(?:package\.json|(?:tsconfig|jsconfig)(?:\..+)?\.json|.*\.lockb?|.*-lock\.(?:json|ya?ml)|pnpm-workspace\.yaml|\.npmrc|\.yarnrc(?:\.yml)?|.*\.config\.[cm]?[jt]s|srijika[.-].*\.json|Cargo\.toml|go\.(?:mod|sum|work)|pyproject\.toml)$/iu;
 
 export interface WorkspaceBuildPlanOptions {
