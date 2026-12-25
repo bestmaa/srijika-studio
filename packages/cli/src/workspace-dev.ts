@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import {
   disclosurePolicy,
   parseMixedWorkspace,
-  planWorkspaceBuild,
+  prepareWorkspaceBuild,
   SrijikaProjectFileSystem,
   validateMixedWorkspace,
   type MixedApp,
@@ -133,7 +133,7 @@ async function prepare(root: string, selected?: string) {
     policies.set(step.id, child.revision);
   }
   // Reuse the bounded source, toolchain, environment and disclosure fingerprints.
-  const snapshot = await planWorkspaceBuild(fs.root, { full: true });
+  const { plan: snapshot, assertFresh } = await prepareWorkspaceBuild(fs.root, { full: true });
   const planId = createHash('sha256')
     .update(
       JSON.stringify([
@@ -147,7 +147,7 @@ async function prepare(root: string, selected?: string) {
       ]),
     )
     .digest('hex');
-  async function directory(step: DevelopmentStep) {
+  async function directory(step: DevelopmentStep, startedRoots: readonly string[]) {
     await fs.inspectDirectory(step.root);
     const path = fs.resolve(step.root);
     if (
@@ -157,6 +157,14 @@ async function prepare(root: string, selected?: string) {
       (await disclosurePolicy(path)).revision !== policies.get(step.id)
     )
       throw new Error('Development configuration changed. Preview again.');
+    try {
+      // A running service can create runtime files while its dependents wait.
+      await assertFresh(startedRoots);
+    } catch (cause) {
+      throw new Error('Development inputs changed or could not be verified. Preview again.', {
+        cause,
+      });
+    }
     return path;
   }
   return { plan: { version: 1, planId, steps }, directory };

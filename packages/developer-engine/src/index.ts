@@ -417,6 +417,7 @@ export {
 } from './workspace-graph.js';
 export {
   planWorkspaceBuild,
+  prepareWorkspaceBuild,
   type WorkspaceBuildTarget,
   type WorkspaceBuildPlanOptions,
 } from './workspace-build-plan.js';

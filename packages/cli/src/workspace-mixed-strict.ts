@@ -94,7 +94,11 @@ export async function mixedStrict(
     const child = await SrijikaProjectFileSystem.open(root);
     if (kind === 'browser') {
       const profile = await browserProfile(child);
-      const check = await inspectBrowser(child, { ...profile, checkJs: true });
+      const check = await inspectBrowser(
+        child,
+        { ...profile, checkJs: true },
+        { rejectNoCheck: true },
+      );
       return [
         {
           app: id,

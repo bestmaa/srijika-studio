@@ -91,7 +91,8 @@ registered root runs. Use the unfiltered command for release verification.
   to 262144. Blank and comment-only lines do not count. Existing split
   recommendations remain advisory when the option is omitted.
 - A browser application uses the strict JavaScript checker on the bounded
-  module snapshot. Its project can still use JavaScript directly.
+  module snapshot. A leading `@ts-nocheck` that disables checking fails
+  strict verification. Its project can still use JavaScript directly.
 - A shared package uses the compiler indicated by one of `package.json`,
   `go.mod`, `Cargo.toml` or `pyproject.toml`. A Node package needs a strict
   `tsconfig.json`. Multiple language markers require separate package roots.

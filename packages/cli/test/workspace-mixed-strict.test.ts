@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { expect, it, onTestFinished, vi } from 'vitest';
@@ -240,4 +240,20 @@ it('reports nested service and browser layers separately and keeps unselected pr
   expect(result.layers.find((l) => l.app === 'game')?.layer).toBe('browser and checkJs');
   expect(JSON.stringify(result)).not.toContain('private');
   expect((await run()).passed).toBe(false);
+}, 30000);
+
+it('rejects browser modules that disable JavaScript checks in strict mode', async () => {
+  const { root, registry, run, save } = await fixture();
+  expect(await runSrijikaCli(['create', join(root, 'game'), '--template', 'vanilla'])).toBe(0);
+  await registry([{ id: 'game', kind: 'browser', root: 'game' }]);
+  const path = 'game/public/src/main.js';
+  const source = await readFile(join(root, path), 'utf8');
+  await save(path, 'const example = "@ts-nocheck";\n' + source);
+  expect((await run()).passed).toBe(true);
+  await save(path, '// @ts-nocheck\n/** @type {number} */\nconst invalid = "wrong";\n' + source);
+  const result = await run();
+  expect(result.passed).toBe(false);
+  expect(result.layers[0]?.details).toContain(
+    'public/src/main.js:1 Remove @ts-nocheck to verify this module.',
+  );
 }, 30000);

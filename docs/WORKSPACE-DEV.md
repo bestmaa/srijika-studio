@@ -66,6 +66,10 @@ Open [the first server](http://127.0.0.1:4101) and
 Omit `--app web` from both commands to select every configured process.
 Preview again after a change to the selection, command file, registry,
 workspace build inputs, relevant environment or disclosure settings.
+Before launching each subsequent process, the CLI rechecks the reviewed
+inputs. A changed script or a new file under a pending root stops startup
+and shuts down the processes it started. Running services may create new
+files in their own roots, such as a process ID file.
 
 ## Configure a real project
 

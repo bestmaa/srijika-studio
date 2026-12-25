@@ -115,6 +115,45 @@ it('reviews only selected applications with dependencies, without launching or t
   await expect(readFile(join(root, 'api/server.pid'))).rejects.toMatchObject({ code: 'ENOENT' });
 });
 
+it('does not start a consumer whose sources changed while waiting for readiness', async () => {
+  await file(
+    'api/server.mjs',
+    `
+    import {createServer} from 'node:net';
+    import {existsSync,writeFileSync} from 'node:fs';
+    writeFileSync('server.pid',String(process.pid));
+    const timer=setInterval(()=>{
+      if (!existsSync('ready')) return;
+      clearInterval(timer);
+      createServer(socket=>socket.end()).listen(Number(process.argv[2]),'127.0.0.1');
+    },30);
+  `,
+  );
+  const id = await preview();
+  const apply = invoke(...select, '--apply', id);
+  const pid = await vi.waitFor(
+    async () => {
+      const current = Number(await readFile(join(root, 'api/server.pid'), 'utf8'));
+      expect(current).toBeGreaterThan(1);
+      return current;
+    },
+    { timeout: 5000 },
+  );
+  await file(
+    'web/client.mjs',
+    "import {writeFileSync} from 'node:fs';writeFileSync('ran','changed');",
+  );
+  await file('api/ready', '');
+  expect(await apply).toMatchObject({
+    code: 1,
+    status: 'failed',
+    app: 'web',
+    message: 'Development inputs changed or could not be verified. Preview again.',
+  });
+  await expect(readFile(join(root, 'web/ran'))).rejects.toMatchObject({ code: 'ENOENT' });
+  await vi.waitFor(() => expect(() => process.kill(pid, 0)).toThrow(), { timeout: 3000 });
+}, 15000);
+
 it.each([0, 7])(
   'waits for a dependency, passes literal arguments and stops siblings on exit %i',
   async (code) => {

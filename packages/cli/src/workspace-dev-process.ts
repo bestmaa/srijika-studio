@@ -84,9 +84,10 @@ async function terminate(child: ChildProcess) {
 
 export async function startDevelopment(
   steps: DevelopmentStep[],
-  directory: (step: DevelopmentStep) => Promise<string>,
+  directory: (step: DevelopmentStep, startedRoots: readonly string[]) => Promise<string>,
 ) {
   const running: ChildProcess[] = [];
+  const startedRoots: string[] = [];
   const controller = new AbortController();
   const { signal } = controller;
   let finish!: (result: Result) => void;
@@ -111,7 +112,8 @@ export async function startDevelopment(
   try {
     for (const step of steps) {
       active = step;
-      const cwd = await directory(step);
+      if (signal.aborted) break;
+      const cwd = await directory(step, startedRoots);
       if (signal.aborted) break;
       if (step.readyPort && (await listening(step.readyPort)))
         throw new Error('Loopback readiness port is already in use.');
@@ -148,6 +150,7 @@ export async function startDevelopment(
       });
       await launched;
       if (signal.aborted) break;
+      startedRoots.push(step.root);
       await waitForPort(step, signal);
       if (signal.aborted) break;
       ready++;
@@ -156,7 +159,7 @@ export async function startDevelopment(
   } catch (error) {
     const message =
       error instanceof Error &&
-      /^(Loopback readiness |Development configuration changed)/.test(error.message)
+      /^(Loopback readiness |Development (?:configuration|inputs) changed)/.test(error.message)
         ? error.message
         : 'Failed to start a development command.';
     finish({ status: 'failed', ...(active && { app: active.id }), message, code: 1 });

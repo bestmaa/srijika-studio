@@ -373,14 +373,22 @@ export async function prepareWorkspaceBuild(root: string, options: WorkspaceBuil
   if ((await fs.readText(manifest, 256 * 1024)).source !== registryFile.source)
     throw new Error('Workspace registry changed while planning.');
 
-  async function assertFresh() {
+  async function assertFresh(allowNewFilesIn: readonly string[] = []) {
     const [latest, ...policies] = await Promise.all([
       buildInputs(await SrijikaProjectFileSystem.open(fs.root)),
       disclosurePolicy(fs.root),
       ...registry.apps.map((app) => disclosurePolicy(join(fs.root, app.root))),
     ]);
+    const sameInputs =
+      latest.revision === source.revision ||
+      (allowNewFilesIn.length > 0 &&
+        [...source.hashes].every(([file, hash]) => latest.hashes.get(file) === hash) &&
+        [...latest.hashes.keys()].every(
+          (file) =>
+            source.hashes.has(file) || allowNewFilesIn.some((root) => file.startsWith(root + '/')),
+        ));
     if (
-      latest.revision !== source.revision ||
+      !sameInputs ||
       executionEnvironment !== environment() ||
       policies.some((policy, index) => policy.revision !== policyRevisions[index])
     )
