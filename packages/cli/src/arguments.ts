@@ -118,7 +118,11 @@ export function parseSrijikaArguments(args: readonly string[], command?: string)
       command === 'worktrees' ||
       command === 'artifacts' ||
       command === 'wasm' ||
-      (command === 'workspace' && positionals[0] === 'build'))
+      command === 'sdk' ||
+      (command === 'workspace' &&
+        ['build', 'dev', 'bind', 'contracts', 'graph', 'check', 'inspect'].includes(
+          positionals[0] ?? '',
+        )))
   )
     throw new Error('Duplicate option: --' + duplicate);
   return Object.freeze({ positionals: Object.freeze(positionals), options });

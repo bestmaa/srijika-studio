@@ -114,9 +114,12 @@ import { runArtifacts } from './artifacts.js';
 import { runQuery } from './query.js';
 import { runClaims } from './claims.js';
 import { runWorktrees } from './worktrees.js';
+import { runSdk } from './sdk.js';
 import { runUsage } from './usage.js';
 import { runWorkspaceSync } from './workspace-sync.js';
 import { runExplorer } from './explorer/command.js';
+import { runWorkspaceDev } from './workspace-dev.js';
+import { runWorkspaceServices } from './workspace-services.js';
 import { runWorkspaceGraph } from './workspace-graph.js';
 import { runWorkspaceBuildCommand } from './workspace-build.js';
 import { runWorkspaceCompare } from './workspace-compare.js';
@@ -206,7 +209,10 @@ Usage:
   srijika worktrees create <goal> --owner <name> --claim <id> --revision <hash> --commit <commit> [--approve <review>] [--project <root>]
   srijika worktrees status <id> [--project <root>]
   srijika worktrees remove|detach|reconcile <id> [--approve <review>] [--project <root>]
+  srijika sdk generate [api] --language go|rust|python [--target typescript|go|rust|python | --contract contract.json] [--json]
   srijika usage [show|record|clear] [--project <root>] [--format html|json|text] [--task <name>] [--json]
+  srijika usage show [--project <root>] --scope workspace [--app <id>] [--feature <id>] [--model <id>] [--provider <id>] [--format html|json|text]
+  srijika usage record --task <name> [--input <n>] [--cached <n>] [--output <n>] [--reasoning <n>] [--cost-usd <amount>]
   srijika goals dashboard [ids...] [--storage] [--limit <n>] [--offset <n> --page-revision <hash>] [--project <root>] [--json]
   srijika goals progress [ids...] [--limit <n>] [--offset <n> --page-revision <hash>] [--project <root>] [--json]
   srijika scene schema [--json]
@@ -248,7 +254,10 @@ Usage:
   srijika tests evidence [project] [--framework vite|next] [--json]
   srijika tests verify [project] [--framework vite|next] [--skip-install] [--port 4174] [--json]
   srijika workspace view [root] [--port <number>] [--no-activity] [--json]
-  srijika workspace graph [root] [--node <app::id>] [--limit <n>] [--offset <n> --revision <hash>] [--json]
+  srijika workspace dev [root] [--app <id>] [--apply <planId>] [--json]
+  srijika workspace bind [root] --app <consumer> [--json]
+  srijika workspace contracts [root] --app <provider> --previous <baseline.json> [--json]
+  srijika workspace graph [root] [--node <app::id>] [--compact --tokens <n>] [--limit <n>] [--offset <n> --revision <hash>] [--json]
   srijika workspace build [root] --cargo [--platform native|web] [--changed <path,...> | --full] [--cache off|local] [--json]
   srijika workspace build [root] [--changed <path,...> | --full] [--cache off|local [--cache-from <worktree>]] [--apply <planId>] [--json]
   srijika workspace discover [root] [--cargo] [--json]
@@ -257,7 +266,7 @@ Usage:
   srijika workspace init [root] [--mcp-profile discover|context|full] [--dry-run] [--json]
   srijika workspace symbols [root] --node <app::file/path[#name]> [--evidence] [--bytes <n>] [--json]
   srijika workspace inspect [root] [--project-id <id>] [--json]
-  srijika workspace check [root] [--project-id <id>] [--strict [--incremental] [--checker <absolute Python checker>]] [--json]
+  srijika workspace check [root] [--project-id <id>] [--strict [--incremental] [--checker <absolute Python checker>] [--ui-max-lines <n>]] [--json]
   srijika workspace tests sync [root] [--project-id <id>] [--dry-run] [--json]
   srijika workspace tests verify [root] [--project-id <id>] [--skip-install] [--json]
   srijika adopt [project] --framework next [--dry-run] [--json]
@@ -664,9 +673,11 @@ async function runWorkspace(parsed: ParsedArguments): Promise<number> {
   const json = booleanOption(parsed, 'json');
   if (!operation)
     throw new Error(
-      'workspace requires discover, sync, graph, view, compare, symbols, build, init, inspect, check, or tests.',
+      'workspace requires discover, sync, graph, view, compare, symbols, build, init, inspect, check, tests, bind, contracts, or dev.',
     );
   if (operation === 'view') return runExplorer(parsed);
+  if (operation === 'dev') return runWorkspaceDev(parsed);
+  if (operation === 'bind' || operation === 'contracts') return runWorkspaceServices(parsed);
   if (operation === 'graph') return runWorkspaceGraph(parsed);
   if (operation === 'build') return runWorkspaceBuildCommand(parsed);
   if (operation === 'compare') return runWorkspaceCompare(parsed);
@@ -1857,6 +1868,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runClaims(parsed);
     case 'worktrees':
       return runWorktrees(parsed);
+    case 'sdk':
+      return runSdk(parsed);
     case 'usage':
       return runUsage(parsed);
     case 'scene':
