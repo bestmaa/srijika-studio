@@ -20,6 +20,7 @@ export function checkJavaScript(
   imports: ReadonlyMap<string, string[]>,
   library: (id: string, from: string) => string | undefined,
   issues: Issue[],
+  rejectNoCheck = false,
 ) {
   const options: ts.CompilerOptions = {
     allowJs: true,
@@ -59,6 +60,20 @@ export function checkJavaScript(
       return target && imports.has(target) ? { resolvedFileName: resolve(target) } : undefined;
     });
   const program = ts.createProgram([...content.keys()], options, host);
+  if (rejectNoCheck) {
+    for (const source of program.getSourceFiles()) {
+      const file = content.get(canonical(source.fileName));
+      const directive = (source as ts.SourceFile & { checkJsDirective?: ts.CheckJsDirective })
+        .checkJsDirective;
+      if (file && directive?.enabled === false) {
+        issues.push({
+          file,
+          line: source.getLineAndCharacterOfPosition(directive.pos).line + 1,
+          message: 'Remove @ts-nocheck to verify this module.',
+        });
+      }
+    }
+  }
   for (const diagnostic of program.getSemanticDiagnostics()) {
     if (!diagnostic.file) continue;
     const file = content.get(canonical(diagnostic.file.fileName));

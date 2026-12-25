@@ -215,6 +215,9 @@ export async function prepareWorkspaceBuild(root: string, options: WorkspaceBuil
       }
       select(app.id, 'Changed file ' + path);
       const reached = new Set(seeds);
+      // Declared links describe entire roots, including edits outside a public operation.
+      if (registry.apps.some((other) => other.dependsOn?.includes(app.id)))
+        reached.add(app.id + '::mixed/root');
       for (const id of reached) {
         const node = nodes.get(id)!;
         if (node.app !== app.id) select(node.app, 'Depends on changed file ' + path);
@@ -370,14 +373,22 @@ export async function prepareWorkspaceBuild(root: string, options: WorkspaceBuil
   if ((await fs.readText(manifest, 256 * 1024)).source !== registryFile.source)
     throw new Error('Workspace registry changed while planning.');
 
-  async function assertFresh() {
+  async function assertFresh(allowNewFilesIn: readonly string[] = []) {
     const [latest, ...policies] = await Promise.all([
       buildInputs(await SrijikaProjectFileSystem.open(fs.root)),
       disclosurePolicy(fs.root),
       ...registry.apps.map((app) => disclosurePolicy(join(fs.root, app.root))),
     ]);
+    const sameInputs =
+      latest.revision === source.revision ||
+      (allowNewFilesIn.length > 0 &&
+        [...source.hashes].every(([file, hash]) => latest.hashes.get(file) === hash) &&
+        [...latest.hashes.keys()].every(
+          (file) =>
+            source.hashes.has(file) || allowNewFilesIn.some((root) => file.startsWith(root + '/')),
+        ));
     if (
-      latest.revision !== source.revision ||
+      !sameInputs ||
       executionEnvironment !== environment() ||
       policies.some((policy, index) => policy.revision !== policyRevisions[index])
     )

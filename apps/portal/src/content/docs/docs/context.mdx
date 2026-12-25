@@ -7,7 +7,7 @@ description: Follow source dependencies, custom routes and tests, then check dia
 
 | Stage               | Guidance                                                                                                                                    |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Version             | [Srijika CLI 0.20.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.                |
+| Version             | [Srijika CLI 0.21.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.                |
 | Prerequisites       | Open a project or workspace root. Install matching editor or server builds only if using those tools.                                       |
 | Migration           | Regenerate diagrams after changes. For old clients keep the existing backend impact commands.                                               |
 | Errors and rollback | An unknown selector can mean a rename. Start from the current file and reset paging. Restore the previous diagram with its source revision. |
@@ -107,6 +107,25 @@ revision as `--revision`. Keep the selector and other options unchanged. Restart
 snapshot changed. When `depthLimited` is true, select a node at the edge of
 the result to continue. Small byte budgets can require additional pages.
 
+## Trace a field across apps
+
+In the [two-API example](/reference/workspace-graph/#example-with-two-apis), both APIs declare `orders/field/note`. Start in the registry directory and choose the `north` API by its registered ID.
+
+```sh
+srijika workspace graph . --node north::orders/field/note --compact --tokens 600 --json
+```
+
+Use each item's `owner`, `file` and `line` to open the source. Follow `via` to see how a caller connects to the field. If `truncated` is true, repeat the query with `--offset` set to `nextOffset` and `--revision` set to the returned revision. Restart at the first page if the graph changes. Run the full checks when `requiresFullVerification` is true.
+
+The token budget estimates response size. Reusing source summaries on disk and reusing model input are separate measurements. To report actual input, cached and output counters, [record supported provider responses](/reference/usage/#record-usage-from-a-provider-response) in your application's request path. The CLI cannot see traffic from unrelated programs.
+
+```sh
+srijika usage show --project . --scope workspace --app north --json
+srijika usage show --project . --scope workspace --format html > usage.html
+```
+
+Keep reports private. The [workspace usage guide](/reference/usage/#report-a-mixed-workspace) explains filtering and duplicate responses.
+
 ## Check diagrams in CI
 
 ```sh
@@ -125,7 +144,7 @@ project, select a component, hook or shared module by path.
 
 ## Follow an operation through MCP
 
-[Connect the 0.20.0 MCP server](/docs/studio-bridge/#update-a-project-connection)
+[Connect the 0.21.0 MCP server](/docs/studio-bridge/#update-a-project-connection)
 to the workspace root. Ask `srijika_context` for a field, then pass the returned
 graph revision to `srijika_backend_inspect`. Use the owner view for the
 implementation and the tests view for downstream coverage. The selected

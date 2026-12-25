@@ -319,6 +319,7 @@ export { promoteLocalDatabase } from './backend/promote.js';
 export { createBackendHttpApp, serveBackend } from './backend/http.js';
 export { createBackendService } from './backend/service.js';
 export { OperationError, type RuntimeBindings } from './backend/operation-types.js';
+export { generateSdk, type SdkOptions } from './backend/sdk.js';
 export { exportBackend } from './backend/export.js';
 export {
   publicContract,
@@ -392,6 +393,8 @@ export type { PythonTypeChecker, PythonTypeRequest } from './backend/python-type
 
 export * from './workspace-discovery.js';
 export * from './mixed-workspace.js';
+export * from './workspace-services.js';
+export * from './workspace-focus.js';
 export * from './backend/context-compact.js';
 export type {
   WorkspaceGraph,
@@ -414,6 +417,7 @@ export {
 } from './workspace-graph.js';
 export {
   planWorkspaceBuild,
+  prepareWorkspaceBuild,
   type WorkspaceBuildTarget,
   type WorkspaceBuildPlanOptions,
 } from './workspace-build-plan.js';

@@ -74,9 +74,18 @@ function allowed(from: string, to: string) {
   );
 }
 
-export function validate(files: Map<string, string>, config: BrowserProfile) {
+interface BrowserCheckOptions {
+  rejectNoCheck?: boolean;
+}
+
+export function validate(
+  files: Map<string, string>,
+  config: BrowserProfile,
+  options: BrowserCheckOptions = {},
+) {
   const revision = createHash('sha256');
   revision.update(JSON.stringify([config.checkJs, config.bundled, config.grid, ...config.vendor]));
+  if (options.rejectNoCheck) revision.update('reject-no-check');
   for (const file of [...files.keys()].sort())
     revision.update(JSON.stringify([file, files.get(file)]));
   const diagnostics: Issue[] = [];
@@ -192,7 +201,8 @@ export function validate(files: Map<string, string>, config: BrowserProfile) {
     active.delete(file);
   }
   for (const file of dependencies.keys()) visit(file);
-  if (config.checkJs) checkJavaScript(files, dependencies, resolve, diagnostics);
+  if (config.checkJs)
+    checkJavaScript(files, dependencies, resolve, diagnostics, options.rejectNoCheck);
   return {
     profile: 'browser' as const,
     revision: revision.digest('hex'),
@@ -203,7 +213,11 @@ export function validate(files: Map<string, string>, config: BrowserProfile) {
   };
 }
 
-export async function inspectBrowser(fs: SrijikaProjectFileSystem, config: BrowserProfile) {
+export async function inspectBrowser(
+  fs: SrijikaProjectFileSystem,
+  config: BrowserProfile,
+  options?: BrowserCheckOptions,
+) {
   const acceptFile = (file: string) =>
     script.test(file) || /\.(html?|css)$/i.test(file) || file === 'levels.json';
   const entries = await fs.readDirectory('', { maximumEntries: 2500 });
@@ -246,7 +260,7 @@ export async function inspectBrowser(fs: SrijikaProjectFileSystem, config: Brows
     remaining -= data.size;
     files.set(path, data.source);
   }
-  return validate(files, config);
+  return validate(files, config, options);
 }
 
 export type BrowserReport = ReturnType<typeof validate>;

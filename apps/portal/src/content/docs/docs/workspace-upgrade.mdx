@@ -3,21 +3,21 @@ title: Upgrade and explore a workspace
 description: Upgrade an existing project, connect separate apps, trace a change and inspect local task progress.
 ---
 
-Use this guide to update from 0.16.0 to 0.20.0. The [workspace roadmap](https://github.com/bestmaa/srijika-studio/issues/386) records the original 49 changes. You can keep your existing app directories, framework and database. Start with discovery, then choose the features that fit the project.
+Upgrade to 0.21.0 without moving your apps or changing your database. If you already use a version 3 registry, [check its roots](#check-a-rust-api-and-react-site) after updating the CLI. The [release roadmap](https://github.com/bestmaa/srijika-studio/issues/423) covers mixed checks, service contracts, clients and measured usage.
 
 ## Update your tools
 
 Save a clean revision of your project, including the lockfile and your current workspace and MCP configuration. Keep local credentials out of version control. Record the versions you use today. In a terminal with Node.js 22.23.4 or newer, try the CLI before changing a dependency.
 
 ```sh
-npx --yes @srijika/cli@0.20.0 --version
-npx --yes @srijika/cli@0.20.0 workspace discover . --json
+npx --yes @srijika/cli@0.21.0 --version
+npx --yes @srijika/cli@0.21.0 workspace discover . --json
 ```
 
-- **Existing project.** In the package that owns the CLI, use your package manager to pin `@srijika/cli@0.20.0`. For npm, run `npm install --save-exact @srijika/cli@0.20.0`. Keep a runtime dependency if your service imports it. Run local commands below with `npx srijika` if the binary is not on your path.
-- **New project.** From an empty parent directory, run `npm create srijika@0.20.0 my-app`. For a separate mobile project use the [Native setup](/docs/react-native/).
-- **Editor.** Install or update [Srijika Language Support](https://marketplace.visualstudio.com/items?itemName=srijika.srijika-language-support) to 0.20.0. Reload the editor. Check the version in the Extensions view. The workspace explorer runs from the CLI in a local browser.
-- **Project connection.** Follow the [connection guide](/docs/studio-bridge/#update-a-project-connection). Change the package argument to `@srijika/mcp-server@0.20.0`, keep your existing project path and access choices, then reconnect. [List available operations](/reference/project-queries/) before requesting a tool.
+- **Existing project.** In the package that owns the CLI, use your package manager to pin `@srijika/cli@0.21.0`. For npm, run `npm install --save-exact @srijika/cli@0.21.0`. Keep a runtime dependency if your service imports it. Run local commands below with `npx srijika` if the binary is not on your path.
+- **New project.** From an empty parent directory, run `npm create srijika@0.21.0 my-app`. For a separate mobile project use the [Native setup](/docs/react-native/).
+- **Editor.** Install or update [Srijika Language Support](https://marketplace.visualstudio.com/items?itemName=srijika.srijika-language-support) to 0.21.0. Reload the editor. Check the version in the Extensions view. The workspace explorer runs from the CLI in a local browser.
+- **Project connection.** Follow the [connection guide](/docs/studio-bridge/#update-a-project-connection). Change the package argument to `@srijika/mcp-server@0.21.0`, keep your existing project path and access choices, then reconnect. [List available operations](/reference/project-queries/) before requesting a tool.
 
 Updating these packages does not migrate a database. If you also plan to change storage, follow the separate [database setup guide](/docs/backend-setup/) and test a backup first.
 
@@ -32,6 +32,50 @@ srijika workspace sync . --json
 
 Check that the preview includes the API and each expected app. Resolve conflicts before continuing. To save a registry, follow the [review and apply steps](/reference/workspace-sync/) with the exact returned revision. Run the preview again and check for an empty `changedFiles` list. See [mixed workspaces](/reference/mixed_workspaces/) for manual registration and nested services.
 
+## Check a Rust API and React site
+
+Suppose `apps/api` contains a Rust project with `srijika.rust.json` for architecture checks. The React site in `apps/web` has its own `srijika.config.json`. Keep this existing registry at `apps/srijika.workspace.json`.
+
+```json
+{
+  "version": 3,
+  "apps": [
+    { "root": "api", "kind": "api", "id": "api" },
+    { "root": "web", "kind": "react", "id": "web" }
+  ]
+}
+```
+
+Run both commands from the directory **above** `apps`.
+
+```sh
+srijika workspace inspect apps --json
+srijika workspace check apps --json
+```
+
+Look for both IDs in the inspection result. Read `apps[].checks` and `apps[].diagnostics` in the check report. These commands do not run project scripts. If the CLI rejects `srijika.workspace.json.apps` as unsupported, check `srijika --version` in that terminal and use the updated local binary. Keep your version 3 manifest.
+
+For a trusted checkout, install the frontend dependencies, restore the Cargo lockfile and run `srijika workspace check apps --strict --json`. This runs compilers and may execute build scripts. Review each layer for missing prerequisites, coverage gaps and errors. The [strict guide](/reference/strict-workspaces/#check-a-mixed-registry-in-one-command) explains Go build selection, Rust targets, TypeScript coverage and optional UI line limits.
+
+## Connect a consumer to a service
+
+When the site depends on the API, add `"dependsOn": ["api"]` to the `web` entry. Now `srijika workspace check apps --strict --project-id web` includes the API. Keep the unfiltered check in CI. With reviewed commands in `apps/srijika.dev.json`, preview both servers using `srijika workspace dev apps --app web --json`. [Inspect the plan](/reference/workspace-dev/) before applying it.
+
+The next two commands require a provider with public resource declarations. Skip them for the architecture-only Rust project above. Keep an approved snapshot at `apps/contracts/api.json` and compare the proposed API with it first. Review breaking changes and affected consumers before generating bindings.
+
+```sh
+srijika workspace contracts apps --app api --previous contracts/api.json --json
+srijika workspace bind apps --app web --json
+```
+
+Follow the [service binding guide](/reference/workspace-services/) for provider requirements and URL prefixes. A standalone architecture scan cannot supply an API contract. If you already have an approved Srijika public contract, generate a client directly from the file.
+
+```sh
+srijika sdk generate apps --contract contracts/api.json --language go --json
+```
+
+Read the output directory and file list in the response. Choose [Go](/reference/backend_sdk_go/), [Rust](/reference/backend_sdk_rust/) or [Python](/reference/backend_sdk/) for the client independently of the server language. With backend declarations, use `--target` instead of `--contract` to select the server implementation.
+
 ## Trace an edit
 
 Run these commands at a version 3 registry. Choose a qualified ID from the graph when multiple apps have a field with the same name.
@@ -44,6 +88,8 @@ srijika workspace view .
 Open the private loopback URL printed in the terminal. Search for a field, select its owner and follow its callers to a test. Press Ctrl+C when finished. The [workspace explorer](/reference/workspace-view/) includes a reproducible example with two APIs. Use [symbol lookups](/reference/workspace-symbols/) for declarations and [compatibility checks](/reference/workspace-compare/) when reviewing a change.
 
 In a service with an orders resource and a note field, try `srijika task orders/field/note --profile auto --tokens 600` at the service root. The [task guide](/reference/tasks/) explains how to page results, save decisions and review their history. [Context receipts](/reference/context/) can reduce repeated output. Apply the [disclosure policy](/reference/disclosure/) before sharing results. [Recorded measurements](/reference/release_task_cost/) distinguish response bytes from actual provider usage.
+
+For a smaller result, [trace one field across apps](/docs/context/#trace-a-field-across-apps). To track provider counters separately from estimates, [record usage](/reference/usage/#record-usage-from-a-provider-response) in the application that receives the provider response.
 
 ## Check the change and track progress
 

@@ -12,6 +12,7 @@ import {
   parseMixedWorkspace,
   SrijikaProjectFileSystem,
   validateMixedWorkspace,
+  visibleMixedApps,
   type MixedApp,
 } from '@srijika/developer-engine';
 import { messages } from './workspace-language.js';
@@ -113,18 +114,41 @@ export async function runMixedWorkspace(
     if (!mixed) return;
     const { fs, members } = mixed;
     const policy = await disclosurePolicy(fs.root);
+    const visibleIDs = await visibleMixedApps(fs, mixed.registry.apps);
     const rows: Array<MixedApp & Partial<RootCheck> & { status?: string }> = [];
     let passed = true;
-    for (const { id, root, kind, mount, databaseRef } of mixed.apps) {
+    for (const {
+      id,
+      root,
+      kind,
+      mount,
+      databaseRef,
+      owner,
+      contractVersion,
+      dependsOn,
+    } of mixed.apps) {
+      const child = visibleIDs.get(id) ?? policy;
+      const visible = (text: string) => child.allowsText(text) && policy.allowsText(text);
       const base = {
         id,
         root,
         kind,
-        ...(mount && { mount }),
-        ...(databaseRef && { databaseRef }),
-        ...(members.has(id) && { members: members.get(id) }),
+        ...(mount && visible(mount) && { mount }),
+        ...(databaseRef && visible(databaseRef) && { databaseRef }),
+        ...(owner && visible(owner) && { owner }),
+        ...(contractVersion && visible(contractVersion) && { contractVersion }),
+        ...(dependsOn && {
+          dependsOn: dependsOn.map((dep) =>
+            visibleIDs.has(dep) && visible(dep) ? dep : '[withheld]',
+          ),
+        }),
+        ...(members.has(id) && {
+          members: members
+            .get(id)
+            ?.filter((member) => visible(member.id) && child.allowsPath(member.root)),
+        }),
       };
-      if (!policy.allowsPath(root) || !policy.allowsText(id)) {
+      if (!visibleIDs.has(id) || !child.allowsText(id)) {
         passed = false;
         rows.push({
           id: '[withheld]',
@@ -139,7 +163,6 @@ export async function runMixedWorkspace(
         rows.push(base);
         continue;
       }
-      const child = await disclosurePolicy(fs.resolve(root));
       let report: RootCheck;
       try {
         report = await checkRoot(base, fs.resolve(root));
@@ -163,7 +186,17 @@ export async function runMixedWorkspace(
     else
       for (const row of rows) {
         console.log(
-          [row.id, row.kind, row.root, row.mount, row.status, row.checks?.join(', ')]
+          [
+            row.id,
+            row.kind,
+            row.root,
+            row.mount,
+            row.owner,
+            row.contractVersion,
+            row.dependsOn?.join(', '),
+            row.status,
+            row.checks?.join(', '),
+          ]
             .filter(Boolean)
             .join(' · '),
         );

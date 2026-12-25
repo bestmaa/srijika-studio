@@ -62,6 +62,65 @@ Run the full unfiltered check in CI alongside tests, production builds,
 database integration and browser tests. A type check alone does not verify
 runtime behavior.
 
+## Check a mixed registry in one command
+
+Use the [two-root example](MIXED_WORKSPACES.md#inspect-and-check-the-registry)
+after installing each application's dependencies. Run from the parent
+of `apps`. Keep the Rust lockfile with its Cargo manifest.
+
+```sh
+srijika workspace check apps --strict --json
+srijika workspace check apps --strict --project-id web --incremental
+srijika workspace check apps --strict --ui-max-lines 120
+```
+
+The version 3 registry is validated before compiler execution. A selected
+root includes the transitive closure of its declared `dependsOn` IDs.
+Other roots report a skipped selection layer. Without a project ID every
+registered root runs. Use the unfiltered command for release verification.
+
+- A standalone API runs the selected language analyzer, applicable contract
+  checks and compiler. Nested version 2 services keep their strict checks
+  and report qualified identifiers such as `orders::api`.
+- React roots run ownership, visual and TypeScript checks. In both version
+  1 and 3, strict verification rejects typed files missing from the program
+  or using an effective `@ts-nocheck` directive. Keep auxiliary configuration
+  files in the TypeScript program or move them to their owning project.
+- `--ui-max-lines` turns the chosen budget into a blocking check on files
+  with the configured React UI suffix. The value is a positive integer up
+  to 262144. Blank and comment-only lines do not count. Existing split
+  recommendations remain advisory when the option is omitted.
+- A browser application uses the strict JavaScript checker on the bounded
+  module snapshot. A leading `@ts-nocheck` that disables checking fails
+  strict verification. Its project can still use JavaScript directly.
+- A shared package uses the compiler indicated by one of `package.json`,
+  `go.mod`, `Cargo.toml` or `pyproject.toml`. A Node package needs a strict
+  `tsconfig.json`. Multiple language markers require separate package roots.
+  Shared packages have no application ownership profile, so that layer
+  is explicitly skipped. Package scripts are never launched by this check.
+
+## Read architecture coverage
+
+The terminal summary and JSON `coverage` array count passed, failed,
+missing and skipped layers per root. Read `layers[].details` for the cause
+and `checkedFiles` where the analyzer provides a source or target count.
+These counts describe the checked scope. They do not measure test coverage.
+
+Strict API checks compare the Go compiler's source selection and Cargo's
+local target entry points with the architecture scan. These comparisons
+run after successful compilation. A mismatch is a failed layer, even
+when the compiler itself succeeds.
+
+| Layer                 | Evidence                                                                         | When it fails                                                                                                                                                                              |
+| --------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Go file coverage      | `go list -mod=readonly` for Go and Cgo files in the compiled packages            | Align the OS, architecture and tags in [srijika.go.json](BACKEND_GO_ARCHITECTURE.md) with the trusted build. For example, include `go1.22` for a file selected by that release constraint. |
+| Cargo target coverage | `cargo metadata --locked --no-deps --format-version 1` for local package targets | Review unscanned entries such as `examples/demo.rs`. Move the target under a [supported Rust source root](BACKEND_RUST_ARCHITECTURE.md) or give it a separate checked package.             |
+
+The Cargo comparison is conservative. It includes declared local targets
+even if a particular feature selection disables one. It checks target
+entry points, without expanding generated code or macros. Standalone
+source-only architecture commands continue to work without a compiler.
+
 ## Choose an independent host
 
 See [backend selection](BACKEND_SELECTION.md) for supported hosts and headless

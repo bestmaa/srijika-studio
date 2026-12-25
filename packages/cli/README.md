@@ -12,13 +12,15 @@ Start with `srijika workspace discover .` to locate projects. Run `srijika task 
 
 Use `srijika workspace sync . --json` to preview a mixed registry or reconcile a version 3 registry. Review the additions, removals and conflicts before using `--apply <revision>`. See [workspace sync and rename recovery](https://github.com/bestmaa/srijika-studio/blob/main/docs/WORKSPACE-SYNC.md).
 
+Run `srijika workspace inspect . --json` or `srijika workspace check . --json` on a version 3 registry for a read-only inventory or source checks. In a trusted checkout, run `srijika workspace check . --strict` for [compiler checks and architecture coverage](https://github.com/bestmaa/srijika-studio/blob/main/docs/STRICT-WORKSPACES.md#check-a-mixed-registry-in-one-command). Add `--project-id web` to select one app and its declared dependencies.
+
 Run `srijika workspace compare ./baseline ./candidate` to [review public changes and affected callers](https://github.com/bestmaa/srijika-studio/blob/main/docs/WORKSPACE-COMPARE.md) across two local workspace revisions.
 
 For repeated local Go architecture checks, run `srijika backend check . --architecture-only --target go --incremental`. The first run checks the whole build. Later runs recheck edited packages and their direct and indirect importers while preserving other diagnostics. See [Go cache contents and limits](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_GO_ARCHITECTURE.md#recheck-changed-go-packages).
 
-The [0.20.0 backend quickstarts](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PATHS.md) cover architecture checks, managed resources, hybrid actions and a custom adapter. Use the matching VS Code extension and MCP server for native projects. [Rehearse the upgrade from 0.11.0](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_UPGRADE.md) on a staging copy.
+The [0.21.0 backend quickstarts](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PATHS.md) cover architecture checks, managed resources, hybrid actions and a custom adapter. Use the matching VS Code extension and MCP server for native projects. [Rehearse the upgrade from 0.11.0](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_UPGRADE.md) on a staging copy.
 
-Run `npm install --save-exact @srijika/cli@0.20.0` in your project. Check `./node_modules/.bin/srijika --version`. Keep the package available at runtime for a TypeScript service using its server or adapter. Go and Rust use the CLI at build time and run as compiled executables. A [Python API](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PYTHON_PATHS.md) runs on Python 3.11+ with only the dependencies of your chosen host and database.
+Run `npm install --save-exact @srijika/cli@0.21.0` in your project. Check `./node_modules/.bin/srijika --version`. Keep the package available at runtime for a TypeScript service using its server or adapter. Go and Rust use the CLI at build time and run as compiled executables. A [Python API](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PYTHON_PATHS.md) runs on Python 3.11+ with only the dependencies of your chosen host and database.
 
 See the [inspection walkthrough](https://srijika.com/reference/inspection/) for compact context, workspace checks and feature plans. The [installation guide](https://srijika.com/reference/branding/) explains where the Studio logo appears.
 
@@ -67,11 +69,11 @@ For a starter with built-in accounts, run `srijika backend admin build shop --ou
 
 ### Run background jobs
 
-CLI 0.20.0 exposes `openQueue` and `createWorker` from `@srijika/cli/queue`. See the [background job guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_QUEUES.md) for a restart example, delivery guarantees and how to connect the notifications module.
+CLI 0.21.0 exposes `openQueue` and `createWorker` from `@srijika/cli/queue`. See the [background job guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_QUEUES.md) for a restart example, delivery guarantees and how to connect the notifications module.
 
 ### Cache an authorized read
 
-CLI 0.20.0 exposes `memoryCache` and `slotCache` from `@srijika/cli/cache`. Caching is off by default. The [cache guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_CACHE.md) compares both providers with uncached reads and checks access after revocation.
+CLI 0.21.0 exposes `memoryCache` and `slotCache` from `@srijika/cli/cache`. Caching is off by default. The [cache guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_CACHE.md) compares both providers with uncached reads and checks access after revocation.
 
 ### Share a PostgreSQL history
 
@@ -95,7 +97,7 @@ For a [Rust service](https://github.com/bestmaa/srijika-studio/blob/main/docs/BA
 
 Run `srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]` to inspect [named implementations and route ownership](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_BINDINGS.md). Use the same `--target` with `backend ir` to validate that mapping and emit the portable model. Both commands default to TypeScript and read sources without starting a server.
 
-CLI 0.20.0 exposes adapter v1 via `@srijika/cli/adapter` for declared resource operations. Import `RuntimeBindings` as a type from `@srijika/cli/backend`. The 0.11.0 release predates the adapter entry point. See the [adapter author guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ADAPTERS.md) for a standalone example and capability checks.
+CLI 0.21.0 exposes adapter v1 via `@srijika/cli/adapter` for declared resource operations. Import `RuntimeBindings` as a type from `@srijika/cli/backend`. The 0.11.0 release predates the adapter entry point. See the [adapter author guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ADAPTERS.md) for a standalone example and capability checks.
 
 Use [`@srijika/cli/adapter-test`](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ADAPTER_TESTS.md) to test a custom host locally or in CI and produce a versioned JSON report.
 

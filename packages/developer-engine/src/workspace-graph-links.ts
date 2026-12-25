@@ -80,7 +80,18 @@ export function clientLinks(builder: GraphBuilder, inputs: GraphInput[]) {
     for (const [file, hash] of clients) {
       const from = qualified(app, 'file/' + file);
       const at = evidence(app, sourceAt(file));
-      const targets = providers.get(hash) ?? [];
+      const candidates = providers.get(hash) ?? [];
+      // A stale bound client must never silently move to a different provider
+      // whose current contract still matches the old bytes.
+      const scoped = /(?:^|\/)services\/([^/]+)\/client\.(?:ts|mjs)$/u.exec(file)?.[1];
+      const local = app.kind === 'service' && file.startsWith('packages/api-client/');
+      const targets = local
+        ? candidates.filter(({ app: provider }) => provider.id === app.id)
+        : scoped
+          ? candidates.filter(
+              ({ app: provider }) => provider.id === scoped && app.dependsOn?.includes(scoped),
+            )
+          : candidates;
       if (targets.length !== 1)
         builder.unknown(app, from, 'Unmatched or ambiguous generated client', at);
       for (const target of targets) {

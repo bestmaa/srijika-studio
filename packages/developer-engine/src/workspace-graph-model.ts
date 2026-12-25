@@ -12,7 +12,7 @@ export interface WorkspaceGraphNode {
 export interface WorkspaceGraphEdge {
   from: string;
   to: string;
-  kind: 'local' | 'package' | 'endpoint' | 'client' | 'database' | 'unknown';
+  kind: 'local' | 'package' | 'endpoint' | 'client' | 'database' | 'service' | 'unknown';
   reason: string;
   certainty: 'observed' | 'inferred' | 'unknown';
   location: ImpactLocation;
