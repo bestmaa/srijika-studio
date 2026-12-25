@@ -5,6 +5,7 @@ use tokio::net::TcpListener;
 mod checks;
 mod request;
 mod stalled;
+mod wire;
 
 async fn serve(deadline: u32) -> (Client, TcpListener) {
     let server = TcpListener::bind("127.0.0.1:0").await.unwrap();

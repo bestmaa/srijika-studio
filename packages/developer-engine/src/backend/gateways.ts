@@ -6,6 +6,7 @@ import {
   validateGatewayValues,
   type GatewayBinding,
 } from './gateway-contract.js';
+import { gatewayResponse } from './gateway-response.js';
 import { nativeWorker } from './gateway-worker.js';
 import { OperationError, type Row } from './operation-types.js';
 import type { BackendModel } from './model.js';
@@ -44,7 +45,7 @@ async function remote(
   } finally {
     reader.releaseLock();
   }
-  return Buffer.concat(parts).toString('utf8');
+  return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(Buffer.concat(parts));
 }
 
 export async function createGateways(
@@ -120,15 +121,7 @@ export async function createGateways(
           }
           text = await selected.request(body, signal);
         }
-        const output = JSON.parse(text) as {
-          version?: unknown;
-          id?: unknown;
-          output?: unknown;
-          error?: unknown;
-        };
-        if (output?.version !== 1 || output.id !== requestId || output.error !== undefined)
-          throw new OperationError(502, 'Gateway returned an incompatible response.');
-        const result = validateGatewayValues(output.output, g.output, true);
+        const result = gatewayResponse(text, requestId, g);
         if (worker?.usable) runtime.idle.push(worker);
         return result;
       } catch (error) {
