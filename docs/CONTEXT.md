@@ -431,6 +431,125 @@ new first page. Request a path separately from sessions, deltas and quality.
 Measurements use minified JSON without the transport envelope or newline.
 The fixture checks the same responses through the CLI and MCP.
 
+### Inspect one layer at a time
+
+This workflow requires a source build after 0.21.0. Check that `srijika --help`
+lists `expand`. Existing `context` calls keep their original defaults. Start
+the layered workflow at layer 1, which uses the same Compact V2 encoder and
+returns the same bytes as `--compact-v2` with matching options.
+
+| Layer | What the response adds                                                        | When it helps                      |
+| ----- | ----------------------------------------------------------------------------- | ---------------------------------- |
+| 1     | Compact V2 tuples, original target and graph revision                         | Identify a relevant item           |
+| 2     | Relationship hops, directions, reasons, status and ownership                  | Find the path and who maintains it |
+| 3     | Verified source spans and eligible short excerpts in hop order                | Locate the exact source            |
+| 4     | New upstream dependencies and downstream callers, with uncertainty and limits | Explore beyond the selected path   |
+
+Each expansion stands on its own. Request only the layer you need. The
+revision and selected item ID identify the answer. Layers 3 and 4 do not
+include a copy of the relationship report. There is no mutable “last page”
+shared between terminals.
+
+#### Run the example
+
+In an empty scratch directory, create a SQLite workspace. The shell commands
+below add a small dependency graph to the generated orders feature.
+
+```sh
+srijika backend workspace create shop --database sqlite --apps storefront,seller
+cd shop
+feature=apps/api/src/features/orders
+printf "import './right';\nimport './left';\n" > "$feature/entry.ts"
+echo "import './leaf';" > "$feature/left.ts"
+echo "import './leaf';" > "$feature/right.ts"
+echo "import './other';" > "$feature/leaf.ts"
+echo "export const word = 'नमस्ते';" > "$feature/other.ts"
+
+srijika context file:entry.ts --layer 1 --cache disk > page.json
+item="file/$feature/leaf.ts"
+srijika expand "$item" --page page.json --layer 2 --estimate
+srijika expand "$item" --page page.json --layer 2 --tokens 200
+srijika expand "$item" --page - --layer 3 < page.json
+srijika expand "$item" --page page.json --layer 4 --deep-depth 2 --limit 10
+```
+
+Use the [decoded row ID](#decode-compact-rows). When a tuple starts with
+`null`, prefix its file path with `file/`. The ID stays stable while the
+underlying graph identity stays the same. A rename may change it. The
+revision guards against reusing that ID with outdated evidence.
+
+A saved page must be a complete Compact V2 response containing that item.
+Choose a regular, unlinked file under the current directory or use
+`--page -` for standard input. The CLI reads at most 96 KiB plus a line
+ending. Do not commit saved pages. They contain project paths. To avoid
+saving a page, pass its original selector and revision directly.
+
+```sh
+revision=$(node -p 'require("./page.json").revision')
+srijika expand "$item" --from file:entry.ts --revision "$revision" --layer 2
+```
+
+Use the original project, selected app, search depth and rank. A page
+supplies its own depth. Specify the original rank if you changed it. The
+engine resolves identifiers against the current authorized graph. Saved
+row labels and excerpts cannot grant access. Restart from layer 1 after
+a stale revision. Nested exclusion rules apply before resolving ambiguous
+filenames, ranking matches and calculating offsets. Add `--cache disk` to
+each command for [local summary reuse](GRAPH-REUSE.md). Source evidence
+is checked again. Use `--cache off` to avoid disk reuse.
+
+#### Preview cost and choose a budget
+
+Add `--estimate` to a layer request to receive just the layer number, UTF-8
+bytes, estimated tokens, bytes per token and whether it fits. It computes
+the proposed result locally. No source excerpt appears in the preview.
+Use `--tokens` and `--bytes` to bound the result. The byte cap defaults to
+16,384 and accepts 1,024–98,304. The token cap accepts 1–98,304. An expansion
+that does not fit reports the minimum cost. Reduce the depth or page size
+for layer 4. Layer 1 uses existing Compact V2 paging. Omit limits on the
+preview when they would prevent even the preview from fitting.
+
+These measurements use the example above with minified JSON, no transport
+envelope or final newline, and one estimated token per three UTF-8 bytes,
+rounded up. Provider billing uses separate measurements.
+
+| Request               | Bytes | Estimated tokens |
+| --------------------- | ----: | ---------------: |
+| Detailed context      | 2,009 |              670 |
+| Layer 1               |   600 |              200 |
+| Layer 2 for `leaf.ts` |   545 |              182 |
+| Layer 3 for `leaf.ts` |   449 |              150 |
+| Layer 4 for `leaf.ts` |   868 |              290 |
+
+The first response used 70.1% fewer bytes in this fixture. Requesting
+all four layers would transfer 2,462 bytes before previews. When every
+path is needed, a single detailed read may be cheaper.
+
+#### Interpret each expansion
+
+- Layer 2 selects the same path through `left.ts` as the detailed query.
+  A declared owner comes from registered metadata. Structural inference
+  identifies an application or feature scope. Conflicting or absent
+  evidence can produce unknown ownership.
+- Layer 3 uses one-based lines and columns and zero-based UTF-16 offsets.
+  The end offset is exclusive. Excerpts cover at most 120 UTF-16 units of
+  verified syntax. A withheld excerpt can retain an allowed location.
+  Missing spans, whole-file ranges, links or stale source hashes can
+  return `unavailable`. Request bodies and headers do not belong in excerpts.
+- Layer 4 follows dependencies upstream and callers downstream. It omits
+  the selected path's existing edges. Depth defaults to 2 (range 1–4).
+  Limit defaults to 10 (range 1–40). Continue with `--offset` set to
+  `nextOffset` at the same revision. A direction can examine at most 4,096
+  edges. Each item array is bounded to 64 KiB. Check `restricted`,
+  `depthLimited`, `traversalLimited` and `unresolved` even on the last page.
+  Counts describe visible discoveries only.
+
+In `srijika_context` pass `selector` and `layer: 1`. For layers 2–4 supply
+the same `selector`, `revision`, `expand` (the decoded ID), and `layer`.
+Use `estimate: true` for a preview. Layer 4 accepts `deepDepth`, `limit`
+and `offset`. Keep sessions, delta receipts and the older field-evidence
+flag separate from these calls.
+
 ### Check the scope of an answer
 
 ```sh

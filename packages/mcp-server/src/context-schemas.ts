@@ -33,6 +33,10 @@ export const contextInput = z.strictObject({
   evidence: z.boolean().default(false),
   quality: z.boolean().default(false),
   expand: z.string().min(1).max(1024).optional(),
+  layer: z.number().int().min(1).max(4).optional(),
+  estimate: z.boolean().optional(),
+  deepDepth: z.number().int().min(1).max(4).optional(),
+  limit: z.number().int().min(1).max(100).optional(),
   budget: z.enum(['small', 'medium', 'large', 'auto']).optional(),
   delta: z.union([z.literal('new'), hash]).optional(),
   tokens: z.number().int().min(1).max(98304).optional(),
@@ -156,6 +160,19 @@ const contextFields = {
 };
 export const contextOutput = {
   result: z.union([
+    z.object({
+      layer: count,
+      bytes: count,
+      estimatedTokens: count,
+      bytesPerToken: z.literal(3),
+      fits: z.boolean(),
+    }),
+    z.looseObject({
+      version: fields.version,
+      layer: z.number().int().min(2).max(4),
+      revision: hash,
+      item: text,
+    }),
     z.object({
       version: fields.version,
       revision: hash,

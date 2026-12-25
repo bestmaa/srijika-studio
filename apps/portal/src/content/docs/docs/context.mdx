@@ -152,6 +152,35 @@ fits at 151 estimated tokens and 451 bytes. The recommendation is `--tokens 200`
 For the same token-only workspace limit, use `workspace graph --compact`
 or call `srijika_workspace_graph` with `node`, `compact: true` and `tokens`. When no supported page fits, try a closer selector or omit excerpts.
 
+## Open another layer only when needed
+
+Use a source build after 0.21.0 for these commands. Start with the
+[branching Orders example](/reference/context/#run-the-example). Layer 1
+uses the existing Compact V2 format. A null ID in the first column means
+the ID is `file/` followed by the path in the third column.
+
+```sh
+srijika context file:entry.ts --layer 1 > page.json
+item=file/apps/api/src/features/orders/leaf.ts
+srijika expand "$item" --page page.json --layer 2 --estimate
+srijika expand "$item" --page page.json --layer 2 --tokens 200
+srijika expand "$item" --page page.json --layer 3
+srijika expand "$item" --page page.json --layer 4 --limit 5
+```
+
+Use layer 2 for the path, reasons and ownership. Layer 3 locates the
+source with exact UTF-16 offsets where available. A sensitive line can
+have verified offsets and no excerpt. Layer 4 explores other callers
+and dependencies. Each layer can be requested independently.
+
+The example's first page measured 600 bytes. Asking for just the
+relationship added 545 bytes. The detailed query measured 2,009 bytes.
+All four layers together would cost more than that detailed query.
+Check [the cost and limits](/reference/context/#preview-cost-and-choose-a-budget)
+before selecting an expansion. Keep pages private, or pass the original
+selector and revision directly. Restart from layer 1 after relevant
+source or policy changes.
+
 ## Read paths and page through results
 
 Every arrow points from a consumer to its dependency. `uses` shows dependencies, `caller` shows affected consumers and

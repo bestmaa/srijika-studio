@@ -34,6 +34,7 @@ const BOOLEAN_OPTIONS = new Set([
   'working-tree',
   'untracked',
   'quality',
+  'estimate',
   'compact',
   'compact-v2',
   'cargo',
@@ -105,7 +106,10 @@ export function parseSrijikaArguments(args: readonly string[], command?: string)
       continue;
     }
     const next = args[index + 1];
-    if (next !== undefined && !next.startsWith('-')) {
+    if (
+      next !== undefined &&
+      (!next.startsWith('-') || (command === 'expand' && long === 'page' && next === '-'))
+    ) {
       options.set(long, next);
       index += 1;
     } else {
@@ -117,6 +121,7 @@ export function parseSrijikaArguments(args: readonly string[], command?: string)
     ((positionals[0] === 'workspace' && positionals[1] === 'create') ||
       positionals[0] === 'sync' ||
       command === 'context' ||
+      command === 'expand' ||
       command === 'usage' ||
       command === 'change-context' ||
       command === 'verification-plan' ||

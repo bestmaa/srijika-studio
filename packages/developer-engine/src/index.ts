@@ -358,6 +358,7 @@ export {
 } from './backend/authoring.js';
 export * from './browser/index.js';
 export * from './backend/context.js';
+export * from './backend/context-layers.js';
 export {
   contextAcknowledgement,
   restoreContextSession,

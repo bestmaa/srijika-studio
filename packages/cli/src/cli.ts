@@ -130,6 +130,7 @@ import { runProvider } from './provider.js';
 import { runGoals } from './goals.js';
 import { runTask, runMemory } from './task.js';
 import { runContext } from './context.js';
+import { runExpand } from './expand.js';
 import { isModule, runModules } from './modules/index.js';
 import { addSrijikaStructure } from './add.js';
 import {
@@ -234,7 +235,8 @@ Usage:
   srijika memory history [--target <language>] [--project <root>] [--json]
   srijika memory compact|rollback|export <id> [--approve <review>] [--project <root>] [--json]
   srijika memory forget <id> [--project <root>] [--json]
-  srijika context <selector> [--app <name>] [--evidence] [--quality] [--expand <item-id> --revision <hash>] [--compact-v2] [--delta new|<receipt> | --session <name> [--ack <hash>]] [--budget small|medium|large|auto] [--record|--no-record] [--cache memory|disk|off|clear] [--stats] [--rank relevance|distance] [--compact] [--tokens <n>] [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
+  srijika expand <item-id> --layer 2|3|4 (--page <file|-> | --from <selector> --revision <hash>) [--estimate] [--tokens <n>] [--bytes <n>] [--deep-depth <n>] [--offset <n>] [--limit <n>] [--project <root>] [--app <name>] [--cache memory|disk|off] [--stats]
+  srijika context <selector> [--layer 1 [--estimate]] [--app <name>] [--evidence] [--quality] [--expand <item-id> --revision <hash>] [--compact-v2] [--delta new|<receipt> | --session <name> [--ack <hash>]] [--budget small|medium|large|auto] [--record|--no-record] [--cache memory|disk|off|clear] [--stats] [--rank relevance|distance] [--compact] [--tokens <n>] [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
   srijika context --graph [--app <name>] [--record|--no-record] [--cache memory|disk|off|clear] [--stats] [--format markdown|json] [--project <root>] [--check <file>]
   srijika add --list [--json]
   srijika add <auth|roles|audit|settings|file-upload|notifications|reporting|inventory> [--project <root>] [--app <name>] [--ui <name>] [--dry-run] [--plan-id <hash>] [--json]
@@ -1890,6 +1892,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runTask(parsed);
     case 'memory':
       return runMemory(parsed);
+    case 'expand':
+      return runExpand(parsed);
     case 'context':
       return runContext(parsed);
     case 'add':
