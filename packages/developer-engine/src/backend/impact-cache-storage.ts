@@ -73,12 +73,17 @@ export async function cacheFile(project: string, clear: boolean) {
 export async function privateCacheFile(project: string, clear: boolean) {
   if (!/^(?:(?:go|delta|strict|session|report)-)?[a-f0-9]{64}$/u.test(project))
     throw new Error('Invalid project cache key.');
+  const { fs, home, directory } = await cacheDirectory(!clear);
+  return privateRecord(project, clear, fs, home, directory);
+}
+
+export async function cacheDirectory(create: boolean) {
   const base = process.env['XDG_CACHE_HOME'] || homedir();
   if (!isAbsolute(base)) throw new Error('Expected an absolute cache root.');
   const home = await SrijikaProjectFileSystem.open(base);
   const directory = '.srijika-graph-cache';
   const path = join(home.root, directory);
-  if (!clear) {
+  if (create) {
     try {
       await mkdir(path, { mode: 0o700 });
     } catch (error) {
@@ -89,6 +94,16 @@ export async function privateCacheFile(project: string, clear: boolean) {
   if (process.platform !== 'win32' && (stats.uid !== process.getuid?.() || stats.mode & 0o077))
     throw new Error('Graph cache directory must be private.');
   const fs = await SrijikaProjectFileSystem.open(path);
+  return { fs, home, directory };
+}
+
+async function privateRecord(
+  project: string,
+  clear: boolean,
+  fs: SrijikaProjectFileSystem,
+  home: SrijikaProjectFileSystem,
+  directory: string,
+) {
   const name = project + '.json';
   const destination = fs.resolve(name);
   const exists = await fs.isRegularFile(name);
