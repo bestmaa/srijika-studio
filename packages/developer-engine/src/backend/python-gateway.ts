@@ -310,6 +310,7 @@ class Endpoint:
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from decimal import Decimal
 import json
 from pathlib import Path
 import re
@@ -426,10 +427,24 @@ def checked(value: object, fields: dict[str, str]) -> Row:
     return row.copy()
 
 
+def _integer(raw: str) -> int:
+    if len(raw) > 128:
+        raise ValueError
+    power = raw.lower().partition("e")[2]
+    if power and abs(int(power)) > 128:
+        raise ValueError
+    numerator, denominator = Decimal(raw).as_integer_ratio()
+    if denominator != 1 or abs(numerator) >= 2**53:
+        raise ValueError
+    return numerator
+
+
 def receive(data: bytes, token: str, contract: Contract) -> Row:
     if len(data) > LIMIT:
         raise ValueError
-    result = decode(data)
+    result = _row(json.loads(
+        data.decode("utf-8"), object_pairs_hook=_pairs, parse_int=_integer, parse_float=_integer,
+    ))
     if result.keys() != {"id", "version", "output"} or result["id"] != token:
         raise ValueError
     if type(result["version"]) is not int or result["version"] != 1:

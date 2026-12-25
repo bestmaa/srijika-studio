@@ -2,7 +2,7 @@
 
 Keep a small calculation in an ordinary function when it shares the service's runtime. Choose a local worker for a compiled library or program that you can ship beside the API. Choose HTTP when another team deploys the implementation independently.
 
-TypeScript, Rust and Go use the same version 1 gateway declaration and messages. For a runnable PostgreSQL example and deployment bindings, see [Call a gateway from Rust or Go](BACKEND_NATIVE_GATEWAYS.md).
+TypeScript, Rust, Go and [Python](BACKEND_PYTHON_GATEWAYS.md) use the same version 1 gateway declaration and messages. For a runnable PostgreSQL example and deployment bindings, see [Call a gateway from Rust or Go](BACKEND_NATIVE_GATEWAYS.md).
 
 ## Declare the contract
 
@@ -58,6 +58,10 @@ For HTTP, accept a JSON POST and return a successful response with one JSON obje
 {"version":1,"id":"00e1e388-3794-4f21-8150-c3ebbbfeb27e","gateway":"shipping","input":{"grams":100}}
 {"version":1,"id":"00e1e388-3794-4f21-8150-c3ebbbfeb27e","output":{"cents":110,"sequence":1}}
 ```
+
+A successful reply has exactly three members, `version`, `id` and `output`. Send additional tracing metadata outside the response body. Duplicate keys in either object, including equivalent escaped names, fail the call with status 502. Reply IDs must match the request and the output must contain exactly the declared scalar fields.
+
+A numeric token must represent an exact integer between `-9007199254740991` and `9007199254740991`, inclusive. Use at most 128 characters and a decimal exponent between -128 and 128. For example, `42`, `42.0` and `4.2e1` give the same result. A worker returning `9007199254740990.5` gets a 502 even on hosts that would usually round this value to an integer. The [shared response cases](../tests/fixtures/backend/gateway-responses.json) preserve raw JSON strings so tests can detect rounding and duplicate keys.
 
 Each gateway admits up to `concurrency` calls at once per client (1–16, default 1). Set `timeoutMs` between 1 and 30000 (default 3000). The TypeScript host reuses healthy workers until shutdown and discards failed workers. Rust and Go run a fresh process for each call. Keep business state outside the worker.
 

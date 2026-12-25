@@ -48,7 +48,15 @@ export function nativeWorker(executable: string, cwd: string) {
       fail();
       return;
     }
-    const response = buffer.subarray(0, end).toString('utf8');
+    let response: string;
+    try {
+      response = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(
+        buffer.subarray(0, end),
+      );
+    } catch {
+      fail();
+      return;
+    }
     buffer = Buffer.alloc(0);
     const call = pending;
     pending = undefined;
