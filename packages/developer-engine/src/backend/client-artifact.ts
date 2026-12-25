@@ -172,7 +172,7 @@ type Row = Record<string, unknown>;
 type Field = { type: string; nullable?: boolean; required?: boolean; writable?: boolean; filter?: boolean; sort?: boolean; references?:string };
 type Operation = { path: string; method: string; success: 200 | 201 | 204; input?: Record<string,Field> };
 type Spec = { fields: Record<string,Field>; operations: Record<string,Operation> };
-export type ClientOptions = {baseUrl: string; headers?: HeadersInit | (() => HeadersInit | Promise<HeadersInit>); fetch?: typeof fetch};
+export type ClientOptions = {baseUrl: string; mount?: string; headers?: HeadersInit | (() => HeadersInit | Promise<HeadersInit>); fetch?: typeof fetch};
 export class ApiError extends Error {
   readonly status:number;
   constructor(status:number, message:string) {
@@ -279,11 +279,13 @@ export function decodeError(value:unknown):{error:string}{
  const message=envelope['error'];
  return {error:typeof message==='string'?message:invalid('error')};
 }
-export function createClient({baseUrl,headers={},fetch:send=globalThis.fetch}:ClientOptions):Client {
+export function createClient({baseUrl,mount,headers={},fetch:send=globalThis.fetch}:ClientOptions):Client {
+ if(mount!==undefined&&(typeof mount!=='string'||mount.length>256||!/^\/(?:[\w-]+(?:\/[\w-]+)*\/?)?$/.test(mount)))invalid('mount');
+ const prefix=mount?.replace(/\/$/,'')??'';
  const client=Object.fromEntries(Object.entries(resources).map(([id,spec])=>[id,
   Object.fromEntries(Object.entries(spec.operations).map(([name,op])=>[name,async(raw:unknown={})=>{
    const args=request(spec,name,raw);
-   const url=new URL(op.path.replace('/:id','/'+encodeURIComponent(String(args['id']))),baseUrl);
+   const url=new URL(prefix+op.path.replace('/:id','/'+encodeURIComponent(String(args['id']))),baseUrl);
    if(name==='list')for(const [key,v] of Object.entries(query(spec,args['query']??{})))url.searchParams.set(key,String(v));
    const init:RequestInit={method:op.method};
    if(args['signal']!==undefined)init.signal=args['signal'] as AbortSignal;

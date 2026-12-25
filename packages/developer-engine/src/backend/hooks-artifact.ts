@@ -1,6 +1,8 @@
 import type { PublicContract } from './public-contract.js';
 
 export function reactHooks(contract: PublicContract) {
+  let reads = false;
+  let changes = false;
   const entries = Object.entries(contract.resources).map(([name, spec]) => {
     const resource = JSON.stringify(name);
     const methods = Object.keys(spec.operations).map((op) => {
@@ -10,7 +12,8 @@ export function reactHooks(contract: PublicContract) {
       const input = 'Input<' + params + '>';
       const output = 'Result<' + params + '>';
       const invoke = 'client[' + resource + '][' + key + ']';
-      if (op === 'list' || op === 'read')
+      if (op === 'list' || op === 'read') {
+        reads = true;
         return (
           hook +
           ': (args: Omit<' +
@@ -20,25 +23,48 @@ export function reactHooks(contract: PublicContract) {
           ') => useRead<' +
           output +
           '>(' +
-          resource +
+          params +
           ', args, (data,signal) => ' +
           invoke +
           '({ ...data as ' +
           input +
           ', signal }))'
         );
+      }
+      changes = true;
       return (
-        hook + ': () => useChange<' + input + ', ' + output + '>(' + resource + ', ' + invoke + ')'
+        hook + ': () => useChange<' + input + ', ' + output + '>(' + params + ', ' + invoke + ')'
       );
     });
     return resource + ': {\n      ' + methods.join(',\n      ') + '\n    }';
   });
-  return template.replace('/* resources */', () => entries.join(',\n    '));
+  const active = reads || changes;
+  const imports = active
+    ? 'import { useCallback, useEffect, useMemo, useState' +
+      (reads ? ', useSyncExternalStore' : '') +
+      " } from 'react';\n"
+    : '';
+  const options = active
+    ? 'client: Client, {sessionKey}: {sessionKey?: string} = {}'
+    : '_client: Client, _options?: {sessionKey?: string}';
+  return (
+    imports +
+    'import type { Client' +
+    (active ? ', Input, Result' : '') +
+    " } from './client.js';\n" +
+    queryState +
+    'export function createHooks(' +
+    options +
+    ') {\n' +
+    (reads ? readHooks : '') +
+    (changes ? changeHooks.replace('/* invalidate */', reads ? 'refresh(resource);' : '') : '') +
+    '  return {\n    ' +
+    entries.join(',\n    ') +
+    '\n  };\n}\n'
+  );
 }
 
-const template = String.raw`import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { Client, Input, Result } from './client.js';
-
+const queryState = String.raw`
 export interface QueryState<T> {
   data: T | undefined;
   error: unknown;
@@ -46,8 +72,9 @@ export interface QueryState<T> {
   refresh: () => void;
 }
 
-export function createHooks(client: Client) {
-  const listeners = new Set<() => void>();
+`;
+
+const readHooks = String.raw`  const listeners = new Set<() => void>();
   const version = new Map<string, number>();
   function refresh(resource: string) {
     version.set(resource, (version.get(resource) ?? 0) + 1);
@@ -57,58 +84,57 @@ export function createHooks(client: Client) {
     listeners.add(fn);
     return () => { listeners.delete(fn); };
   }
-  function useRead<T>(resource: string, args: object,
+  function useRead<T>(resource: string, operation: string, args: object,
     read: (value: unknown, signal: AbortSignal) => Promise<T>): QueryState<T> {
     const revision = useSyncExternalStore(subscribe, () => version.get(resource) ?? 0, () => 0);
     const key = JSON.stringify(args);
-    const [state, set] = useState<{ key: string; data?: T; error?: unknown; loading: boolean }>({key, loading:true});
+    const scope = useMemo(() => ({}), [client, sessionKey, resource, operation, key]);
+    const [state, set] = useState<{ scope: object; data?: T; error?: unknown; loading: boolean }>({scope, loading:true});
     useEffect(() => {
       const controller = new AbortController();
       const signal = controller.signal;
-      set({ key, loading: true });
+      set({ scope, loading: true });
       void read(JSON.parse(key), signal).then(
-        data => { if (!signal.aborted) set({key, data, loading:false}); },
-        error => { if (!signal.aborted) set({key, error, loading:false}); }
+        data => { if (!signal.aborted) set({scope, data, loading:false}); },
+        error => { if (!signal.aborted) set({scope, error, loading:false}); }
       );
       return () => controller.abort();
-    }, [resource, key, revision]);
+    }, [scope, revision]);
     return {
-      data: state.key === key ? state.data : undefined,
-      error: state.key === key ? state.error : undefined,
-      loading: state.key !== key || state.loading,
-      refresh: useCallback(() => refresh(resource), [resource])
+      data: state.scope === scope ? state.data : undefined,
+      error: state.scope === scope ? state.error : undefined,
+      loading: state.scope !== scope || state.loading,
+      refresh: useCallback(() => refresh(resource), [resource, refresh])
     };
   }
-  function useChange<A extends { signal?: AbortSignal }, T>(resource: string, change: (input: A) => Promise<T>) {
-    const pending = useRef(new Set<AbortController>());
-    const [count, setCount] = useState(0);
-    const [error, setError] = useState<unknown>();
+`;
+
+const changeHooks = String.raw`  function useChange<A extends { signal?: AbortSignal }, T>(resource: string, operation: string, change: (input: A) => Promise<T>) {
+    const pending = useMemo(() => new Set<AbortController>(), [client, sessionKey, resource, operation]);
+    const [state, set] = useState<{pending: Set<AbortController>; count: number; error?: unknown}>({pending, count: 0});
     const cancel = useCallback(() => {
-      for (const controller of pending.current) controller.abort();
-    }, []);
+      for (const controller of pending) controller.abort();
+    }, [pending]);
     useEffect(() => cancel, [cancel]);
     const run = useCallback(async (input: A): Promise<T> => {
       const controller = new AbortController();
       const signal = input.signal ? AbortSignal.any([controller.signal, input.signal]) : controller.signal;
-      pending.current.add(controller);
-      setCount(pending.current.size);
-      setError(undefined);
+      pending.add(controller);
+      set({pending, count: pending.size});
       try {
         const result = await change({ ...input, signal });
-        refresh(resource);
+        signal.throwIfAborted();
+        /* invalidate */
         return result;
       } catch (reason) {
-        if (!signal.aborted) setError(reason);
+        if (!signal.aborted) set({pending, count: pending.size, error: reason});
         throw reason;
       } finally {
-        pending.current.delete(controller);
-        setCount(pending.current.size);
+        pending.delete(controller);
+        const count = pending.size;
+        set(previous => previous.pending === pending ? { ...previous, count } : previous);
       }
-    }, [resource, change]);
-    return { run, cancel, error, loading: count > 0 };
+    }, [resource, change, pending]);
+    return { run, cancel, error: state.pending === pending ? state.error : undefined, loading: state.pending === pending && state.count > 0 };
   }
-  return {
-    /* resources */
-  };
-}
 `;

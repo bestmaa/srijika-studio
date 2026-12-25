@@ -40,10 +40,11 @@ type Sdk = {
   decodeResponse: (r: string, op: string, v: unknown) => unknown;
   decodeError: (v: unknown) => unknown;
   decodeRow: (r: string, v: unknown) => unknown;
-  createClient: (o: { baseUrl: string; fetch: typeof fetch }) => {
+  createClient: (o: { baseUrl: string; mount?: string; fetch: typeof fetch }) => {
     orders: {
       create: (a: unknown) => Promise<{ data: { id: string } }>;
       list: (a?: unknown) => Promise<unknown>;
+      update: (a: unknown) => Promise<unknown>;
     };
   };
 };
@@ -66,7 +67,7 @@ it('checks generated types, scoped envelopes, custom inputs and field drift', as
       'internal',
     );
     const usage = `import {createClient, type Resources} from './client.js';
-const client=createClient({baseUrl:'https://example.org'});
+const client=createClient({baseUrl:'https://example.org',mount:'/shop'});
 client.orders.create({input:{note:'test', count:null}});
 client.orders.list({query:{'filter.note':'test'}});
 client.orders.cancel({id:'id',input:{reason:'duplicate'}});
@@ -90,6 +91,47 @@ client.orders.cancel({id:'id',input:{reason:1}});`;
       ]),
     ).toEqual([]);
     const sdk = (await import(pathToFileURL(join(dir, 'client.mjs')).href)) as Sdk;
+    const urls: string[] = [];
+    const mounted = (mount?: string) =>
+      sdk.createClient({
+        baseUrl: 'https://example.org/ignored/',
+        ...(mount === undefined ? {} : { mount }),
+        fetch: (url, init) => {
+          if (!(url instanceof URL)) throw new Error('Expected a URL.');
+          urls.push(url.href);
+          return Promise.resolve(
+            Response.json(
+              init?.method === 'GET'
+                ? { data: [], page: { limit: 25, offset: 0, hasMore: false } }
+                : { data: { note: 'ok' } },
+            ),
+          );
+        },
+      });
+    const id = 'f0000000-0000-0000-0000-000000000001';
+    await mounted('/stock/').orders.list({ query: { 'filter.note': 'A & B' } });
+    await mounted('/shop/price').orders.update({ id, input: { note: 'ok' } });
+    await mounted('/').orders.list();
+    await mounted().orders.list();
+    expect(urls).toEqual([
+      'https://example.org/stock/api/orders?filter.note=A+%26+B',
+      'https://example.org/shop/price/api/orders/' + id,
+      'https://example.org/api/orders',
+      'https://example.org/api/orders',
+    ]);
+    for (const mount of [
+      '//',
+      '//host',
+      'x',
+      '/shop//orders',
+      '/../',
+      '/%2e',
+      '/x?y',
+      '/x#y',
+      '/' + 'x'.repeat(256),
+    ]) {
+      expect(() => mounted(mount)).toThrow('mount');
+    }
     expect(() => sdk.decodeRow('orders', { note: 'missing id' })).toThrow();
     expect(() => sdk.decodeError({ error: [] })).toThrow();
     expect(() => sdk.decodeInput('orders', 'list', { query: { limit: 101 } })).toThrow();
