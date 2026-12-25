@@ -1,0 +1,87 @@
+[
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":42}}",
+    "cents": 42
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":42.0}}",
+    "cents": 42
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":4.2e1}}",
+    "cents": 42
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":-9007199254740991}}",
+    "cents": -9007199254740991
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":900719925474099100e-2}}",
+    "cents": 9007199254740991
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":0.0e-128}}",
+    "cents": 0
+  },
+  {
+    "body": "{\"version\":1.00,\"id\":\"ticket\",\"output\":{\"cents\":0}}",
+    "cents": 0
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":9007199254740990.5}}"
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":9007199254740992}}"
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":1.0000000000000000000000001}}"
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":1e-100}}"
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":0e129}}"
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":0.0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000}}"
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":true}}"
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":\"42\"}}"
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":null}}"
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":{}}}"
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":1,\"cents\":42}}"
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":1,\"cen\\u0074s\":42}}"
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":2,\"extra\":42}}"
+  },
+  {
+    "body": "{\"version\":1.00000000000000000001,\"id\":\"ticket\",\"output\":{\"cents\":1}}"
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":1},\"trace\":\"unexpected\"}"
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":1},\"id\":\"ticket\"}"
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":1},\"output\":{\"cents\":1}}"
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"unknown\",\"output\":{\"cents\":1}}"
+  },
+  {
+    "body": "{\"version\":1,\"id\":\"ticket\",\"output\":{\"cents\":1}}{}"
+  }
+]
