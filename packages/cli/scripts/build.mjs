@@ -74,6 +74,7 @@ async function buildEntry(name, typesOnly = false, folder = 'backend/') {
   });
 }
 await Promise.all([
+  buildEntry('usage', false, ''),
   buildEntry('extension', false, ''),
   buildEntry('language-contract', true, ''),
   buildEntry('language-analysis', false, ''),

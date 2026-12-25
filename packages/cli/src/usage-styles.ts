@@ -17,6 +17,9 @@ small { display:block; font-size:12px }
 h1+p { margin:3px 0 24px }
 section { display:grid; gap:16px; margin-bottom:16px }
 .metrics { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.dimensions { grid-template-columns:minmax(0,1fr) }
+.dimensions th:nth-child(4) { width:auto }
+.history + p { margin:16px 0 6px }
 .split { grid-template-columns:1.65fr 1fr }
 article { padding:22px; border-radius:14px; background:white; border:1px solid #dfe5ec; box-shadow:0 2px 4px #0c253007; min-width:0; overflow-wrap:anywhere }
 strong { display:block; font-size:clamp(21px,2.2vw,28px); line-height:1.2; letter-spacing:-.8px; padding:10px 0 8px }

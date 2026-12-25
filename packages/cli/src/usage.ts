@@ -8,6 +8,7 @@ import {
 import { saveUsage, readUsage, taskName } from './usage-store.js';
 import { usageSummary } from './usage-summary.js';
 import { usageHtml, usageText } from './usage-report.js';
+import { workspaceUsage } from './usage-workspace.js';
 
 export async function captureContextUsage(
   root: string,
@@ -55,6 +56,14 @@ export async function runUsage(parsed: ParsedArguments) {
   }
   const task = get('task');
   const selected = task === undefined ? undefined : taskName(task);
+  const labels = ['feature', 'provider', 'model'] as const;
+  const dimensions = labels.flatMap((key) => {
+    const value = get(key);
+    if (value === undefined) return [];
+    if (!/^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/.test(value))
+      throw new Error('Use a short label for --' + key + '.');
+    return [{ key, value }];
+  });
   if (action === 'record') {
     assertKnownOptions(parsed, [
       ...common,
@@ -64,6 +73,9 @@ export async function runUsage(parsed: ParsedArguments) {
       'cached',
       'bytes',
       'elapsed-ms',
+      'reasoning',
+      'cost-usd',
+      ...labels,
     ]);
     if (!selected) throw new Error('Set --task for the measured usage.');
     const input = count('input'),
@@ -71,7 +83,12 @@ export async function runUsage(parsed: ParsedArguments) {
       cached = count('cached');
     if (input === null && output === null && cached === null)
       throw new Error('Provide at least one measured token count.');
+    const reasoning = count('reasoning');
+    const reportedUSD = count('cost-usd', true);
     const row = {
+      ...Object.fromEntries(dimensions.map(({ key, value }) => [key, value])),
+      ...(reasoning !== null && { reasoning }),
+      ...(reportedUSD !== null && { reportedUSD }),
       task: selected,
       at: Date.now(),
       elapsedMs: count('elapsed-ms'),
@@ -90,6 +107,9 @@ export async function runUsage(parsed: ParsedArguments) {
     ...common,
     'task',
     'format',
+    'scope',
+    'app',
+    ...labels,
     'input-rate',
     'cached-rate',
     'output-rate',
@@ -98,8 +118,18 @@ export async function runUsage(parsed: ParsedArguments) {
   const format = json ? 'json' : (get('format') ?? 'text');
   if (!['json', 'text', 'html'].includes(format))
     throw new Error('Use --format text, json or html.');
-  const rows = await readUsage(root);
-  const report = usageSummary(selected ? rows.filter((row) => row.task === selected) : rows, {
+  const scope = get('scope') ?? 'project';
+  if (scope !== 'project' && scope !== 'workspace')
+    throw new Error('Use --scope project or workspace.');
+  if (get('app') && scope !== 'workspace') throw new Error('Use --app with --scope workspace.');
+  const rows =
+    scope === 'workspace' ? await workspaceUsage(root, get('app')) : await readUsage(root);
+  const matching = rows.filter(
+    (row) =>
+      (!selected || row.task === selected) &&
+      dimensions.every(({ key, value }) => row[key] === value),
+  );
+  const report = usageSummary(matching, {
     input: count('input-rate', true),
     cached: count('cached-rate', true),
     output: count('output-rate', true),
@@ -108,7 +138,7 @@ export async function runUsage(parsed: ParsedArguments) {
     format === 'json'
       ? JSON.stringify(report)
       : format === 'html'
-        ? usageHtml(report)
+        ? usageHtml(report, scope)
         : usageText(report),
   );
   return 0;
