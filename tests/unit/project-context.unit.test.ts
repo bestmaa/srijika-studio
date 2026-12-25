@@ -1,5 +1,6 @@
 import { mkdtemp, readdir, readFile, realpath, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { Readable } from 'node:stream';
 import { join } from 'node:path';
 import { afterEach, beforeEach, it, expect, vi } from 'vitest';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -586,4 +587,229 @@ it('matches compact expansion, quality reports and exact retry diagnostics acros
   await save('leaf.ts', 'export const id = 2;\n');
   expect((await call(name, { selector, expand, revision })).isError).toBe(true);
   await expect(cli(...args, '--expand', expand, '--revision', revision)).rejects.toThrow('Stale');
+});
+it('opens independent context layers from saved pages with exact CLI and server costs', async () => {
+  await createServiceWorkspace(root, 'sqlite', []);
+  const base = 'apps/api/src/features/orders/';
+  const save = (name: string, source: string) => writeFile(join(root, base, name), source);
+  await save('entry.ts', "import './right';\nimport './left';\n");
+  await save('left.ts', "import './leaf';\n");
+  await save('right.ts', "import './leaf';\n");
+  await save('leaf.ts', "import './other';\n");
+  await save('other.ts', "export const word = 'नमस्ते';\n");
+  const { result, call } = await connect();
+  const name = 'srijika_context';
+  const selector = 'file:entry.ts';
+  const args = ['context', selector, '--project', root];
+  const first = await cli(...args, '--compact-v2', '--limit', '2');
+  const firstLayer = await cli(...args, '--layer', '1', '--limit', '2');
+  expect(JSON.stringify(firstLayer)).toBe(JSON.stringify(first));
+  expect(await result(name, { selector, layer: 1, limit: 2 })).toEqual(first);
+  const size = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
+  expect(await cli(...args, '--layer', '1', '--estimate', '--limit', '2')).toMatchObject({
+    layer: 1,
+    bytes: size(first),
+    estimatedTokens: Math.ceil(size(first) / 3),
+  });
+  const revision = String(first['revision']);
+  const second = await cli(...args, '--layer', '1', '--offset', '2', '--revision', revision);
+  const expand = 'file/' + base + 'leaf.ts';
+  const query = ['expand', expand, '--project', root];
+  const source = ['--from', selector, '--revision', revision];
+  const page = ['--page', 'page.json'];
+  await writeFile(join(parent, 'page.json'), JSON.stringify(second) + '\n');
+  vi.spyOn(process, 'cwd').mockReturnValue(parent);
+  try {
+    for (const layer of [2, 3, 4]) {
+      const request = { selector, revision, expand, layer };
+      const opts = [...query, '--layer', String(layer)];
+      const data = await cli(...opts, ...source);
+      expect(await cli(...opts, ...page)).toEqual(data);
+      const input = Readable.from([Buffer.from(JSON.stringify(second) + '\n')]);
+      const stdin = vi
+        .spyOn(process, 'stdin', 'get')
+        .mockReturnValue(input as typeof process.stdin);
+      try {
+        expect(await cli(...opts, '--page', '-')).toEqual(data);
+      } finally {
+        stdin.mockRestore();
+      }
+      expect(await result(name, request)).toEqual(data);
+      const cost = await cli(...opts, ...source, '--estimate');
+      const tokens = Math.ceil(size(data) / 3);
+      expect(cost).toEqual({
+        layer,
+        bytes: size(data),
+        estimatedTokens: tokens,
+        bytesPerToken: 3,
+        fits: true,
+      });
+      expect(await result(name, { ...request, estimate: true })).toEqual(cost);
+      expect(await cli(...opts, ...source, '--tokens', String(tokens))).toEqual(data);
+      await expect(cli(...opts, ...source, '--tokens', String(tokens - 1))).rejects.toThrow(
+        'Minimum ' + tokens,
+      );
+      expect((await call(name, { ...request, tokens: tokens - 1 })).isError).toBe(true);
+      if (layer === 2) {
+        expect(data['hops']).toHaveLength(2);
+        expect(JSON.stringify(data)).toContain('ownership');
+        expect(data).not.toHaveProperty('evidence');
+      } else if (layer === 3) {
+        expect(JSON.stringify(data)).toContain('excerpt');
+        expect(data).not.toHaveProperty('hops');
+      } else {
+        expect(JSON.stringify(data)).toContain('other.ts');
+        expect(data).not.toHaveProperty('hops');
+        expect(data).not.toHaveProperty('evidence');
+      }
+    }
+    await expect(cli(...query, ...page, '--layer', '2', ...source)).rejects.toThrow('supplies');
+    await expect(cli(...query, '--layer', '2')).rejects.toThrow('Supply');
+    await expect(cli(...query, ...source, '--layer', '2', '--layer', '4')).rejects.toThrow(
+      'Duplicate',
+    );
+    await expect(cli(...query, ...source, '--layer', '2', '--deep-depth', '1')).rejects.toThrow(
+      'layer',
+    );
+    await expect(cli(...args, '--estimate')).rejects.toThrow('layer');
+    await writeFile(join(parent, 'page.json'), JSON.stringify(first));
+    await expect(cli(...query, ...page, '--layer', '2')).rejects.toThrow('valid Compact');
+    await writeFile(join(parent, 'page.json'), '{"version":2,"items":[{}]}');
+    await expect(cli(...query, ...page, '--layer', '2')).rejects.toThrow('valid Compact');
+    await save('leaf.ts', 'export const changed=true;');
+    await expect(cli(...query, ...source, '--layer', '3', '--estimate')).rejects.toThrow('Stale');
+    expect((await call(name, { selector, revision, expand, layer: 4 })).isError).toBe(true);
+  } finally {
+    vi.restoreAllMocks();
+  }
+}, 30000);
+it('filters nested policy before resolving origins, listing tuples or reusing offsets', async () => {
+  await createServiceWorkspace(root, 'sqlite', []);
+  const dir = 'apps/api/src/features/orders';
+  const file = (path: string) => join(root, dir, path);
+  for (const branch of ['open', 'hidden']) {
+    await mkdir(file(branch));
+    await writeFile(file(branch + '/index.ts'), "import '../leaf';\n");
+  }
+  await writeFile(file('entry.ts'), "import './open/index';\nimport './hidden/index';\n");
+  await writeFile(file('leaf.ts'), 'export const value=1;\n');
+  const args = ['context', 'file:entry.ts', '--project', root];
+  const before = await cli(...args, '--layer', '1');
+  await writeFile(
+    file('srijika.disclosure.json'),
+    JSON.stringify({ version: 1, excludePaths: ['hidden'] }),
+  );
+  const visible = await cli(...args, '--layer', '1');
+  const revision = String(visible['revision']);
+  expect(visible).toMatchObject({ total: 2 });
+  expect(revision).not.toBe(before['revision']);
+  expect(JSON.stringify(visible)).not.toContain('hidden/');
+  expect(visible).toEqual(await cli(...args, '--compact-v2'));
+  const item = 'file/' + dir + '/leaf.ts';
+  const query = [
+    'expand',
+    item,
+    '--project',
+    root,
+    '--from',
+    'file:index.ts',
+    '--layer',
+    '2',
+    '--revision',
+    revision,
+  ];
+  const relationship = await cli(...query);
+  expect(JSON.stringify(relationship)).not.toContain('hidden/');
+  const { result } = await connect();
+  expect(
+    await result('srijika_context', {
+      selector: 'file:index.ts',
+      expand: item,
+      revision,
+      layer: 2,
+    }),
+  ).toEqual(relationship);
+  const deep = [
+    'expand',
+    item,
+    '--project',
+    root,
+    '--from',
+    'file:entry.ts',
+    '--layer',
+    '4',
+    '--revision',
+  ];
+  await expect(cli(...deep, String(before['revision']))).rejects.toThrow('Stale');
+  const neighbors = await cli(...deep, revision);
+  expect(neighbors).toMatchObject({ restricted: true });
+  expect(JSON.stringify(neighbors)).not.toContain('hidden/');
+  await rm(file('srijika.disclosure.json'));
+  await expect(cli(...query)).rejects.toThrow('Stale');
+}, 30000);
+
+it('measures a multibyte dependency page at the exact byte boundary', async () => {
+  await createServiceWorkspace(root, 'sqlite', []);
+  const base = 'apps/api/src/features/orders/';
+  const save = async (file: string, source: string) => writeFile(join(root, base, file), source);
+  await save('entry.ts', "import './catalog';\n");
+  let imports = '';
+  for (let i = 0; i < 6; i++) {
+    const id = 'सूची' + i;
+    imports += "import './" + id + "';\n";
+    await save(id + '.ts', 'export const item=' + i + ';');
+  }
+  await save('catalog.ts', imports);
+  const page = await cli('context', 'file:entry.ts', '--project', root, '--layer', '1');
+  const args = [
+    'expand',
+    'file/' + base + 'catalog.ts',
+    '--from',
+    'file:entry.ts',
+    '--project',
+    root,
+    '--revision',
+    String(page['revision']),
+    '--layer',
+    '4',
+  ];
+  const data = await cli(...args);
+  const bytes = Buffer.byteLength(JSON.stringify(data));
+  expect(bytes).toBeGreaterThan(1024);
+  expect(bytes).toBeGreaterThan(JSON.stringify(data).length);
+  expect(await cli(...args, '--bytes', String(bytes))).toEqual(data);
+  expect(await cli(...args, '--estimate', '--bytes', String(bytes - 1))).toMatchObject({
+    bytes,
+    fits: false,
+  });
+  await expect(cli(...args, '--bytes', String(bytes - 1))).rejects.toThrow('Increase --bytes');
+  await expect(cli(...args, '--bytes', '1024', '--tokens', '50')).rejects.toThrow(
+    'Increase --tokens and --bytes',
+  );
+  expect(await cli(...args, '--limit', '1')).toMatchObject({ nextOffset: 1 });
+}, 30000);
+it('applies both endpoint policies to the reason on a cross-project connection', async () => {
+  const { visibleContext } =
+    await import('../../packages/developer-engine/src/backend/context-visibility');
+  const file = 'src/entry.ts';
+  const child = 'service/src/catalog.ts';
+  await mkdir(join(root, 'service'), { recursive: true });
+  await writeFile(
+    join(root, 'service/srijika.disclosure.json'),
+    JSON.stringify({ version: 1, excludeText: ['excluded explanation'] }),
+  );
+  const location = { file, line: 1, column: 1 };
+  const nodes = [file, child].map((name) => ({
+    id: 'file/' + name,
+    label: name,
+    kind: 'logic' as const,
+    location: { ...location, file: name },
+  }));
+  const edges = [
+    { from: 'file/' + file, to: 'file/' + child, reason: 'excluded explanation', location },
+  ];
+  const view = await visibleContext(root, { nodes, edges, revision: 'f'.repeat(64) });
+  expect(view.graph.nodes).toHaveLength(2);
+  expect(view.graph.edges).toEqual([]);
+  expect(view.restricted).toBe(true);
 });

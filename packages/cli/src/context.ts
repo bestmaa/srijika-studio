@@ -7,6 +7,7 @@ import {
   type ImpactCacheOptions,
   type ImpactCacheStats,
   readContextPage,
+  readContextLayer,
   readContextPath,
   type ContextRequest,
   type ContextSession,
@@ -55,6 +56,19 @@ export async function runContext(parsed: ParsedArguments) {
   const evidence = booleanOption(parsed, 'evidence');
   const quality = booleanOption(parsed, 'quality');
   const expand = get('expand');
+  const layer = get('layer');
+  const estimate = booleanOption(parsed, 'estimate');
+  const deepDepth = get('deep-depth');
+  if (layer === undefined && (estimate || deepDepth !== undefined))
+    throw new Error('Choose a layer first.');
+  if (
+    layer !== undefined &&
+    (!/^[1-4]$/.test(layer) ||
+      get('session') !== undefined ||
+      get('ack') !== undefined ||
+      get('cache') === 'clear')
+  )
+    throw new Error('Use layer 1–4 without session, ack or cache clearing.');
   const delta = get('delta');
   const session = get('session');
   const ack = get('ack');
@@ -68,6 +82,7 @@ export async function runContext(parsed: ParsedArguments) {
   )
     throw new Error('Use --budget small, medium, large or auto.');
   const jsonOnly =
+    layer !== undefined ||
     get('tokens') !== undefined ||
     budget !== undefined ||
     compact ||
@@ -144,6 +159,9 @@ export async function runContext(parsed: ParsedArguments) {
     'evidence',
     'quality',
     'expand',
+    'layer',
+    'estimate',
+    'deep-depth',
     'rank',
     'bytes',
     'depth',
@@ -184,6 +202,27 @@ export async function runContext(parsed: ParsedArguments) {
     scope: ['cli', get('app'), kind],
   };
   const selector = parsed.positionals[0]!;
+  if (layer !== undefined) {
+    const response = await readContextLayer(workspace, graph, selector, {
+      ...request,
+      layer: Number(layer),
+      estimate,
+      ...(deepDepth !== undefined && { deepDepth: Number(deepDepth) }),
+      ...(expand !== undefined && { expand }),
+    });
+    const output = JSON.stringify(response);
+    if (record)
+      await captureContextUsage(
+        workspace,
+        output,
+        performance.now() - start,
+        observed,
+        'context',
+        record,
+      );
+    console.log(output);
+    return 0;
+  }
   const page =
     expand !== undefined
       ? await readContextPath(workspace, graph, selector, expand, request, storage)

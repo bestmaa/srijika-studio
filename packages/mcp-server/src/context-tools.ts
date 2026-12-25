@@ -5,6 +5,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
   readContextPage,
   readContextPath,
+  readContextLayer,
   ContextRequestError,
   type BackendImpactGraph,
   type ContextRequest,
@@ -75,7 +76,7 @@ export function registerContextTools(server: McpServer, root: string) {
     {
       title: 'Trace a change',
       description:
-        'Rank dependencies, affected callers and tests for a graph ID, file, resource or route. Use the first revision for later pages or expand one item ID with the original selector and revision. Set quality for scoped coverage and gaps. Evidence includes local source excerpts. Set delta to new to save a page or pass its receipt. For sessions supply ack only for a retained full page.',
+        'Rank dependencies, affected callers and tests for a graph ID, file, resource or route. Use the first revision for later pages or expand one item ID with the original selector and revision. Layer 1 is Compact V2. Expand one item at layer 2 for ownership, 3 for source or 4 for dependencies. Set estimate for cost only, quality for gaps. Evidence includes local source excerpts. Set delta to new to save a page or pass its receipt. For sessions supply ack only for a retained full page.',
       annotations,
       inputSchema: kind === 'workspace' ? workspaceContextInput : contextInput,
       outputSchema: contextOutput,
@@ -89,6 +90,9 @@ export function registerContextTools(server: McpServer, root: string) {
           evidence,
           quality,
           expand,
+          layer,
+          estimate,
+          deepDepth,
           delta,
           budget,
           tokens,
@@ -122,13 +126,26 @@ export function registerContextTools(server: McpServer, root: string) {
           ...(budget !== undefined && { budget }),
           ...(tokens !== undefined && { tokens }),
           rank,
-          limit,
+          ...(limit !== undefined && { limit }),
           offset,
           depth,
           bytes,
           ...(revision ? { revision } : {}),
         };
         function read(graph: BackendImpactGraph, query: ContextRequest) {
+          if (layer !== undefined) {
+            if (request.session !== undefined || request.ack !== undefined)
+              throw new ContextRequestError('Use layers without session or ack.');
+            return readContextLayer(root, graph, selector, {
+              ...query,
+              layer,
+              ...(estimate !== undefined && { estimate }),
+              ...(expand !== undefined && { expand }),
+              ...(deepDepth !== undefined && { deepDepth }),
+            });
+          }
+          if (estimate !== undefined || deepDepth !== undefined)
+            throw new ContextRequestError('Choose a layer first.');
           return expand !== undefined
             ? readContextPath(root, graph, selector, expand, query, session)
             : readContextPage(root, graph, selector, query, session);

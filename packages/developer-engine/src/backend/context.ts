@@ -4,7 +4,7 @@ import {
   type ContextSession,
   type SessionPatch,
 } from './context-session.js';
-import { disclosurePolicy, discloseGraph } from '../disclosure.js';
+import { visibleContext } from './context-visibility.js';
 import { contextBudgetError, ContextRequestError, fits } from './context-budget.js';
 import { contextQuality } from './context-quality.js';
 import { compareContext, receiptStatus, type ContextDelta } from './context-delta.js';
@@ -456,10 +456,15 @@ export async function readContextPage(
   session: ContextSession = {},
 ) {
   validateSession(session);
-  const policy = await disclosurePolicy(root);
+  const visible = await visibleContext(root, graph);
+  const policy = visible.policy;
   if (!policy.allowsText(selector)) throw new Error('This context selector is withheld.');
-  graph = discloseGraph(graph, policy).graph;
-  const state = prepareContext(graph, selector, options);
+  graph = visible.graph;
+  const state = prepareContext(
+    graph,
+    selector,
+    visible.restricted ? { ...options, restricted: true } : options,
+  );
   const request = [
     selector,
     state.target.id,
@@ -527,6 +532,17 @@ export async function readContextPath(
   options: ContextRequest,
   session: ContextSession = {},
 ) {
+  return (await resolveContextPath(root, graph, selector, expand, options, session)).path;
+}
+
+export async function resolveContextPath(
+  root: string,
+  graph: BackendImpactGraph,
+  selector: string,
+  expand: string,
+  options: ContextRequest,
+  session: ContextSession = {},
+) {
   if (!options.revision || !/^[a-f0-9]{64}$/.test(options.revision))
     throw new ContextRequestError('Use the original revision to expand a context item.');
   if (
@@ -536,11 +552,14 @@ export async function readContextPath(
     options.quality
   )
     throw new ContextRequestError('Expand one item without delta, session, ack or quality.');
-  const policy = await disclosurePolicy(root);
+  const { graph: visible, policy, restricted } = await visibleContext(root, graph);
+  if (visible.revision !== options.revision)
+    throw new ContextRequestError(
+      'Stale graph revision. Repeat the first page and select an accessible item.',
+    );
   const unavailable = 'Select an accessible item ID from the original context.';
   if (!expand || expand.length > 1024 || !policy.allowsText(expand) || !policy.allowsText(selector))
     throw new ContextRequestError(unavailable);
-  const visible = discloseGraph(graph, policy).graph;
   const { selected, candidates, target, revision, tokens, size, bytes } = prepareContext(
     visible,
     selector,
@@ -589,14 +608,11 @@ export async function readContextPath(
     }),
   };
   if (!fits(result, bytes)) throw contextBudgetError(result, bytes);
-  return result;
+  return { path: result, graph: visible, restricted };
 }
 
 export async function projectContext(root: string, selector: string, options: ContextOptions = {}) {
-  const { graph } = discloseGraph(
-    (await loadProjectImpact(root)).graph,
-    await disclosurePolicy(root),
-  );
+  const { graph } = await visibleContext(root, (await loadProjectImpact(root)).graph);
   return focusImpact(graph, selector, options);
 }
 
