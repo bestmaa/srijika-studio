@@ -573,6 +573,35 @@ are in scope. In a multi-root window each command asks for a folder first.
 Native, backend and browser markers select their own diagnostics. Their
 checks remain active independently of the React setting.
 
+## Manage local modules
+
+From the Srijika activity bar, open **Modules** and expand a project. The
+tree shows available bundled modules, installed versions and portable
+receipts. When you open a command from the Command Palette in a multi-root
+window, select the project first. Tree actions use the project on the
+selected row.
+
+1. Use the arrow keys to select a module and press Enter to inspect it or
+   preview installation. Press Shift+F10 for context actions such as disable,
+   remove or transfer ownership. Available actions depend on the backend.
+2. Review affected files, retained resources and any migration preview.
+   Tab to a linked path and press Enter to open its source. Save changes
+   before opening a fresh plan.
+3. Tab to **Approve reviewed plan** and confirm in the modal. Workspace
+   trust, saved files and a current plan are required. If you decline,
+   reopen the action to start another review.
+
+The **Extract Feature as Module** command reviews eligible feature files and
+dependency edges. Use **Install Local Module Archive** to review a `.sjm`
+inside the selected folder. You can use both actions offline. See the
+[module command guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/MODULE-COMMANDS.md)
+for archive packaging and separate database migration steps. In **Help:
+Open Walkthrough**, choose **Manage local Srijika modules** to open the
+view and try an install preview.
+
+The table below describes compatibility for the separate **Srijika:
+Preview Module Changes** command.
+
 | Version combination                                                  | Available workflow                                                                     |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | Extension 0.9.1                                                      | Existing architecture and backend commands                                             |

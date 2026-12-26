@@ -502,3 +502,4 @@ export {
 export * from './goal-dashboard.js';
 export * from './backend/modules/registry/index.js';
 export * from './backend/modules/connector/index.js';
+export { inspectPortableModuleReceipts } from './backend/modules/portable/archive/inventory.js';

@@ -5,6 +5,23 @@ import { parseReceipt, serialize, type Receipt } from './format.js';
 
 export const recordName = (name: string) => digest(name) + '.json';
 
+export async function readReceipt(
+  fs: SrijikaProjectFileSystem,
+  directory: string,
+  name: string,
+  budget: number,
+) {
+  const path = directory + '/' + name;
+  if (budget < 1 || (await fs.inspectRegularFile(path)).nlink !== 1)
+    throw new Error('Invalid portable receipt.');
+  const { data } = await fs.readBytes(path, Math.min(budget, 1024 * 1024));
+  const source = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data);
+  const receipt = parseReceipt(JSON.parse(source));
+  if (recordName(receipt.manifest.name) !== name || JSON.stringify(receipt) + '\n' !== source)
+    throw new Error('Invalid portable receipt.');
+  return { data: receipt, bytes: data.length };
+}
+
 // Check every existing ancestor, including case aliases on case-sensitive volumes.
 export async function present(fs: SrijikaProjectFileSystem, path: string) {
   let parent = '';
@@ -35,14 +52,11 @@ export async function installed(fs: SrijikaProjectFileSystem, directory: string,
     return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data);
   }
   for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
-    const source = await read(directory + '/' + entry.name);
-    const receipt = parseReceipt(JSON.parse(source));
+    if (++count > 4096) throw new Error('Too many installed portable files.');
+    const { data: receipt, bytes } = await readReceipt(fs, directory, entry.name, budget);
+    budget -= bytes;
     const { integrity, ...value } = receipt;
-    if (
-      recordName(value.manifest.name) !== entry.name ||
-      posix.dirname(feature) !== posix.dirname(value.feature) ||
-      JSON.stringify(receipt) + '\n' !== source
-    )
+    if (posix.dirname(feature) !== posix.dirname(value.feature))
       throw new Error('Invalid portable receipt.');
     const contents: string[] = [];
     for (const file of value.manifest.files) {
