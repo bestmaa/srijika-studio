@@ -1,5 +1,15 @@
 import { createHash } from 'node:crypto';
-import { cp, link, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import {
+  cp,
+  link,
+  mkdir,
+  mkdtemp,
+  readdir,
+  realpath,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -171,4 +181,50 @@ it('refuses traversal, links, nested apps, invalid text and oversized files with
   await rm(file);
   await put(feature + '/nested/srijika.config.json', '{}');
   await expect(plan()).rejects.toThrow(/Cannot inspect/);
+});
+
+it('withholds approval for distinct files under case-only directory aliases', async ({ skip }) => {
+  const { root, put, plan } = await react();
+  await put(feature + '/Slots/One.ts', 'export const one=1;');
+  await put(feature + '/slots/Two.ts', 'export const two=2;');
+  const entries = await readdir(join(root, feature));
+  if (!entries.includes('Slots') || !entries.includes('slots')) skip();
+  const preview = await plan();
+  expect(preview.blockers.join(' ')).toContain('Directory conflict');
+  expect(preview.planId).toBeUndefined();
+});
+
+it('checks omitted asset imports without revealing excluded names', async () => {
+  const { put, plan } = await react();
+  const view = feature + '/List.ui.tsx';
+  await put(
+    'srijika.disclosure.json',
+    JSON.stringify({ version: 1, excludePaths: [feature + '/Theme.css'] }),
+  );
+  await put(feature + '/Theme.css', '.theme {}');
+  await put(feature + '/List.css', '.list {}');
+  await put('src/shared/layout.css', '.layout {}');
+  await put(feature + '/config.json', '{}');
+  await put(feature + '/image.png', 'sample');
+  const allowed = "import './List.css';\nimport '../../shared/layout.css';";
+  await put(view, allowed);
+  const ready = await plan();
+  expect(ready.planId).toBeDefined();
+  expect(ready.edges).toContainEqual({
+    kind: 'shared',
+    path: view,
+    line: 2,
+    related: 'src/shared/layout.css',
+  });
+  await put(
+    view,
+    allowed +
+      "\nimport './Theme.css';\nimport './config.json';\nimport './image.png?url';\nimport './missing.css';",
+  );
+  const blocked = await plan();
+  expect(blocked.planId).toBeUndefined();
+  expect(
+    blocked.edges.filter((edge) => edge.kind === 'unresolved').map((edge) => edge.line),
+  ).toEqual([3, 4, 5, 6]);
+  expect(JSON.stringify(blocked)).not.toMatch(/Theme|config.json|image.png|missing.css/);
 });

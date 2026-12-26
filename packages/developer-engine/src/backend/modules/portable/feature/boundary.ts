@@ -1,3 +1,4 @@
+import { assetEdges } from './assets.js';
 import { compareText } from '../../../impact.js';
 import { readCurrent } from '../../files.js';
 import { state } from '../../planner.js';
@@ -16,6 +17,7 @@ export async function featureBoundary(
   scope: FeatureScope,
   feature: string,
   files: FeatureFile[],
+  contents: ReadonlyMap<string, Uint8Array>,
   blockers: Set<string>,
 ) {
   const { graph, prefix, policy, fs, allowsPath } = scope;
@@ -62,6 +64,12 @@ export async function featureBoundary(
     edges.set(JSON.stringify(edge), edge);
     if (edges.size > 1024) throw new Error('Too many dependencies.');
     if (unresolved) blockers.add('Resolve unknown or excluded connections before export.');
+  }
+  for (const edge of await assetEdges(scope, feature, contents)) {
+    edges.set(JSON.stringify(edge), edge);
+    if (edges.size > 1024) throw new Error('Too many dependencies.');
+    if (edge.kind === 'unresolved')
+      blockers.add('Review missing, excluded or unsupported asset imports.');
   }
   const lock = await readCurrent(fs, prefix + 'srijika.modules.json');
   const tracked = Object.keys(state(lock).files);

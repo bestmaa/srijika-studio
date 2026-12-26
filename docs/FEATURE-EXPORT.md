@@ -31,6 +31,11 @@ rules and common credential patterns. These checks cannot detect every
 embedded secret or sample copied from production. Remove sensitive material
 before approval.
 
+Check the spelling of every directory. Two paths that differ only in the
+case of a directory name conflict even if their filenames differ. Local
+script imports of missing styles, excluded files or unsupported assets such
+as JSON and images block approval. Review stylesheet references separately.
+
 Links, nested projects, ownership conflicts, withheld content and incomplete
 analysis can stop a review. Keep the selection within 512 files, 1 MiB each
 and 16 MiB total. The project graph has its own source limits. A blocked
@@ -59,5 +64,5 @@ On a stale ID, review the new preview. The CLI returns metadata with
 `reviewed: true` and leaves the checkout untouched. In the developer engine,
 `planFeatureExport(root, feature)` returns the preview and
 `exportFeature(root, feature, planId)` returns the verified selection and a
-`contents` map keyed by relative path. Use those bytes for packaging. No
-project code runs during review.
+`contents` map keyed by relative path. The [offline packaging command](LOCAL-MODULE-ARCHIVES.md) uses those bytes.
+No project code runs during review.

@@ -18,7 +18,7 @@ async function inspect(root: string, feature: string) {
     const scope = await featureScope(root, feature);
     const blockers = new Set<string>();
     const { files, contents } = await featureFiles(scope, feature, blockers);
-    const boundary = await featureBoundary(scope, feature, files, blockers);
+    const boundary = await featureBoundary(scope, feature, files, contents, blockers);
     const selection: FeatureSelection = {
       feature,
       files,
