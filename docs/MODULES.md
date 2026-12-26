@@ -1,5 +1,7 @@
 # Editable service modules
 
+The [local module workflow](MODULE-COMMANDS.md) is available in the development build. Start there to inspect an installation, [pause routes](MODULE-ACTIVATION.md), [remove a module or take ownership](MODULE-LIFECYCLE.md). [Portable manifests](PORTABLE-MODULES.md) describe packages for offline checks. Published CLI 0.22.0 supports the existing installation workflow below.
+
 See [feature selections](FEATURE-SETS.md) for a combined preview and installation, including local billing and payroll starters.
 
 Run `srijika add --list` with [CLI 0.22.0](https://srijika.com/reference/backend_paths/#install-from-npm) to see which modules support each target.

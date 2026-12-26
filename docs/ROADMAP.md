@@ -1,5 +1,9 @@
 # Roadmap and deliberate limits
 
+## In development
+
+[Portable modules](https://github.com/bestmaa/srijika-studio/issues/467) starts with a local, account-free workflow. [Check a manifest and dependencies](PORTABLE-MODULES.md), [try the CLI on SQLite](MODULE-COMMANDS.md) or [review ownership changes](MODULE-LIFECYCLE.md). Packages outside the bundled catalog can be described and checked offline. Distribution, remote requests and unattended updates remain future work.
+
 ## What changed in 0.22.0
 
 The [release checklist](https://github.com/bestmaa/srijika-studio/issues/445) covers two groups of changes. Existing workspaces can keep their manifests, database and Compact V2 readers.

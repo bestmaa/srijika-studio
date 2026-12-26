@@ -366,6 +366,19 @@ export {
   type SessionPatch,
 } from './backend/context-session.js';
 export { resourceWorkflow } from './backend/workflow.js';
+export {
+  parsePortableModule,
+  planPortableModules,
+  type PortableModuleManifest,
+  type PortableModulePlan,
+} from './backend/modules/portable/index.js';
+export {
+  inspectModuleImpact,
+  planModuleDeparture,
+  applyModuleDeparture,
+} from './backend/modules/lifecycle/departure.js';
+export { inspectInstalledModules } from './backend/modules/lifecycle/inspection.js';
+export { planModuleActivation, applyModuleActivation } from './backend/modules/activation/index.js';
 export { featureSets, planFeatures, applyFeatures } from './backend/modules/features.js';
 export { featureRecipes, recipeSupport, type FeatureRecipe } from './backend/modules/recipes.js';
 export { BackendAnalysisIndex, type BackendAnalysisStats } from './backend/analysis-index.js';
