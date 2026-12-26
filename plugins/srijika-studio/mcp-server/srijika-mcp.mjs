@@ -232023,7 +232023,7 @@ var init_portable = __esm({
       const sourceRoots = [
         ...new Set(adoption?.managedRoots ?? [config7.featuresRoot, config7.sharedRoot])
       ].map((root2) => path7.resolve(projectRoot, ...root2.split("/")));
-      const ignored2 = /* @__PURE__ */ new Set([
+      const ignored3 = /* @__PURE__ */ new Set([
         ".git",
         ".next",
         ".srijika",
@@ -232080,7 +232080,7 @@ var init_portable = __esm({
               `${path7.relative(projectRoot, absolute2).replaceAll("\\", "/")} must not be a symbolic link.`
             );
           }
-          if (ignored2.has(entry4.name)) continue;
+          if (ignored3.has(entry4.name)) continue;
           if (entry4.isDirectory()) await collect(absolute2, depth + 1);
           else if (!entry4.isFile()) {
             throw new Error(
@@ -250211,9 +250211,9 @@ function canonicalSlicePayload(slice2) {
       ...mapping2.traceRanges ? { traceRanges: mapping2.traceRanges.map((range) => ({ ...range })) } : {},
       ...mapping2.notes ? { notes: mapping2.notes } : {}
     })),
-    ignoredSources: (slice2.ignoredSources ?? []).map((ignored2) => ({
-      sourcePath: ignored2.sourcePath,
-      reason: ignored2.reason
+    ignoredSources: (slice2.ignoredSources ?? []).map((ignored3) => ({
+      sourcePath: ignored3.sourcePath,
+      reason: ignored3.reason
     }))
   });
 }
@@ -250491,7 +250491,7 @@ function migrationSessionStateSha256(session) {
         mapping2.targetPaths,
         mapping2.mode
       ]),
-      ignored: session.ignoredSources.map((ignored2) => ignored2.sourcePath),
+      ignored: session.ignoredSources.map((ignored3) => ignored3.sourcePath),
       applied: session.appliedSlices.map((slice2) => [slice2.id, slice2.writes])
     })
   );
@@ -250540,7 +250540,7 @@ async function validateReviewedSlice(session, slice2) {
   }
   const alreadyAccounted = /* @__PURE__ */ new Set([
     ...session.mappings.map((mapping2) => mapping2.sourcePath).filter((sourcePath) => !priorUnverifiedSlice || !plannedSources.has(sourcePath)),
-    ...session.ignoredSources.map((ignored2) => ignored2.sourcePath).filter((sourcePath) => !priorUnverifiedSlice || !plannedSources.has(sourcePath))
+    ...session.ignoredSources.map((ignored3) => ignored3.sourcePath).filter((sourcePath) => !priorUnverifiedSlice || !plannedSources.has(sourcePath))
   ]);
   const verifiedSliceIds = new Set(
     session.appliedSlices.filter((applied) => applied.verified).map((applied) => applied.id)
@@ -250791,22 +250791,22 @@ async function validateReviewedSlice(session, slice2) {
       );
     }
   }
-  for (const ignored2 of slice2.ignoredSources ?? []) {
-    const decision3 = decisions.get(ignored2.sourcePath);
+  for (const ignored3 of slice2.ignoredSources ?? []) {
+    const decision3 = decisions.get(ignored3.sourcePath);
     if (!decision3)
-      throw new Error(`Ignored source has no deterministic classification: ${ignored2.sourcePath}`);
-    if (!plannedSources.has(ignored2.sourcePath) || alreadyAccounted.has(ignored2.sourcePath) || seenSources.has(ignored2.sourcePath)) {
+      throw new Error(`Ignored source has no deterministic classification: ${ignored3.sourcePath}`);
+    if (!plannedSources.has(ignored3.sourcePath) || alreadyAccounted.has(ignored3.sourcePath) || seenSources.has(ignored3.sourcePath)) {
       throw new Error(
-        `Ignored source is outside this slice or already accounted: ${ignored2.sourcePath}`
+        `Ignored source is outside this slice or already accounted: ${ignored3.sourcePath}`
       );
     }
-    seenSources.add(ignored2.sourcePath);
-    if (ignored2.reason.trim().length < 3 || ignored2.reason.length > 1e3) {
-      throw new Error(`Ignored source ${ignored2.sourcePath} requires a bounded review reason.`);
+    seenSources.add(ignored3.sourcePath);
+    if (ignored3.reason.trim().length < 3 || ignored3.reason.length > 1e3) {
+      throw new Error(`Ignored source ${ignored3.sourcePath} requires a bounded review reason.`);
     }
     if (decision3.completionObligation !== "excluded-nonruntime") {
       throw new Error(
-        `${ignored2.sourcePath} is runtime-bearing and cannot be ignored for completion.`
+        `${ignored3.sourcePath} is runtime-bearing and cannot be ignored for completion.`
       );
     }
   }
@@ -251024,7 +251024,7 @@ async function applyReactMigrationSlice(request2) {
   const plannedSourcePaths = new Set(plannedSlice.sourcePaths);
   const alreadyAccounted = /* @__PURE__ */ new Set([
     ...session.mappings.map((mapping2) => mapping2.sourcePath).filter((sourcePath) => !priorUnverifiedSlice || !plannedSourcePaths.has(sourcePath)),
-    ...session.ignoredSources.map((ignored2) => ignored2.sourcePath).filter((sourcePath) => !priorUnverifiedSlice || !plannedSourcePaths.has(sourcePath))
+    ...session.ignoredSources.map((ignored3) => ignored3.sourcePath).filter((sourcePath) => !priorUnverifiedSlice || !plannedSourcePaths.has(sourcePath))
   ]);
   const newlyAccounted = /* @__PURE__ */ new Set();
   for (const mapping2 of slice2.mappings) {
@@ -251044,18 +251044,18 @@ async function applyReactMigrationSlice(request2) {
     }
     for (const path7 of mapping2.targetPaths) safeTargetPath(session.targetRoot, path7);
   }
-  for (const ignored2 of slice2.ignoredSources ?? []) {
-    if (!sourcePaths.has(ignored2.sourcePath))
-      throw new Error(`Unknown ignored source: ${ignored2.sourcePath}`);
-    if (!plannedSourcePaths.has(ignored2.sourcePath)) {
-      throw new Error(`${ignored2.sourcePath} belongs to another planned migration slice.`);
+  for (const ignored3 of slice2.ignoredSources ?? []) {
+    if (!sourcePaths.has(ignored3.sourcePath))
+      throw new Error(`Unknown ignored source: ${ignored3.sourcePath}`);
+    if (!plannedSourcePaths.has(ignored3.sourcePath)) {
+      throw new Error(`${ignored3.sourcePath} belongs to another planned migration slice.`);
     }
-    if (alreadyAccounted.has(ignored2.sourcePath) || newlyAccounted.has(ignored2.sourcePath)) {
-      throw new Error(`Source file is already accounted for: ${ignored2.sourcePath}`);
+    if (alreadyAccounted.has(ignored3.sourcePath) || newlyAccounted.has(ignored3.sourcePath)) {
+      throw new Error(`Source file is already accounted for: ${ignored3.sourcePath}`);
     }
-    newlyAccounted.add(ignored2.sourcePath);
-    if (ignored2.reason.trim().length < 3)
-      throw new Error(`Ignored source ${ignored2.sourcePath} requires a reason.`);
+    newlyAccounted.add(ignored3.sourcePath);
+    if (ignored3.reason.trim().length < 3)
+      throw new Error(`Ignored source ${ignored3.sourcePath} requires a reason.`);
   }
   const seenWrites = /* @__PURE__ */ new Set();
   const trackedTargetHashes = /* @__PURE__ */ new Map();
@@ -251220,7 +251220,7 @@ async function applyReactMigrationSlice(request2) {
         ...slice2.mappings
       ]),
       ignoredSources: Object.freeze([
-        ...session.ignoredSources.filter((ignored2) => !plannedSourcePaths.has(ignored2.sourcePath)),
+        ...session.ignoredSources.filter((ignored3) => !plannedSourcePaths.has(ignored3.sourcePath)),
         ...slice2.ignoredSources ?? []
       ]),
       appliedSlices: Object.freeze([
@@ -251834,8 +251834,8 @@ async function verifyReactMigration(request2) {
   );
   const excluded2 = new Set(
     session.ignoredSources.filter(
-      (ignored2) => decisions.get(ignored2.sourcePath)?.completionObligation === "excluded-nonruntime"
-    ).map((ignored2) => ignored2.sourcePath)
+      (ignored3) => decisions.get(ignored3.sourcePath)?.completionObligation === "excluded-nonruntime"
+    ).map((ignored3) => ignored3.sourcePath)
   );
   const accounted = /* @__PURE__ */ new Set([...nativeMappings.keys(), ...excluded2]);
   const unmappedSourcePaths = session.inventory.files.map((file5) => file5.relativePath).filter((path7) => !accounted.has(path7));
@@ -291475,17 +291475,44 @@ async function nativeHost(fs, target2) {
     throw new Error("Missing " + target2 + " starter identity host.");
   return [sources[0], sources[1]];
 }
-async function nativeSources(fs, prefix, target2, names4, add, tracked, providers) {
+var nativeIndex = { go: null, rust: "mod.rs", python: "__init__.py" };
+async function nativeEjectedEntries(fs, prefix, target2, name12) {
+  const root2 = prefix + "src/shared/modules/" + name12.replaceAll("-", "_") + "/";
+  const index = nativeIndex[target2];
+  const files3 = index ? [index] : (await fs.readDirectory(root2, { allowMissing: true, maximumEntries: 512 })).filter(
+    (file5) => file5.isFile() && file5.name.endsWith(".go") && !file5.name.endsWith("_test.go")
+  ).map((file5) => file5.name).sort();
+  if (!files3.length) throw new Error("Missing ejected module package: " + root2);
+  return Promise.all(
+    files3.map(async (file5) => {
+      const source = await readCurrent(fs, root2 + file5);
+      if (source === void 0)
+        throw new Error("Missing ejected module entry point: " + root2 + file5);
+      return [root2 + file5, digest4(source)];
+    })
+  );
+}
+async function nativeSources(fs, prefix, target2, names4, add, tracked, providers, ejected = []) {
   const active = [];
   for (const name12 of names4) {
-    const files4 = templates[target2][name12];
-    if (!files4) continue;
+    const files3 = templates[target2][name12];
+    if (!files3) continue;
     const dir2 = name12.replaceAll("-", "_");
     active.push(dir2);
-    for (const [file5, source] of Object.entries(files4))
+    if (ejected.includes(name12)) continue;
+    for (const [file5, source] of Object.entries(files3))
       await add("src/shared/modules/" + dir2 + "/" + file5, source);
   }
-  if (!active.length) return { registration: null };
+  return nativeRegistration(fs, prefix, target2, active, add, tracked, providers);
+}
+var rustEntries = {
+  "src/lib.rs": "#![forbid(unsafe_code)]\npub mod shared;\npub use shared::modules;\n",
+  "src/shared/mod.rs": "pub mod modules;\n"
+};
+async function nativeRegistration(fs, prefix, target2, active, add, tracked, providers) {
+  const index = nativeIndex[target2];
+  if (!active.length && (!index || !tracked[prefix + "src/shared/modules/" + index]))
+    return { registration: null };
   if (target2 === "python") return pythonRegistration(fs, prefix, active, providers, add);
   const registration2 = "Call the private operations from your authenticated host. Regenerate with --generator " + target2 + "-postgres after schema changes.";
   if (target2 === "go") return { registration: registration2 };
@@ -291500,10 +291527,6 @@ async function nativeSources(fs, prefix, target2, names4, add, tracked, provider
     if (await fs.isRegularFile(prefix + alias))
       throw new Error("Resolve the Rust module conflict in " + alias + " before installing.");
   }
-  const files3 = {
-    "src/lib.rs": "#![forbid(unsafe_code)]\npub mod shared;\npub use shared::modules;\n",
-    "src/shared/mod.rs": "pub mod modules;\n"
-  };
   const alternate = await readCurrent(fs, prefix + "src/shared.rs");
   const custom2 = {};
   if (alternate !== void 0) {
@@ -291513,12 +291536,12 @@ async function nativeSources(fs, prefix, target2, names4, add, tracked, provider
       );
     custom2["src/shared.rs"] = alternate;
   }
-  for (const file5 of Object.keys(files3)) {
+  for (const file5 of Object.keys(rustEntries)) {
     const current = await readCurrent(fs, prefix + file5);
     if (current !== void 0 && !tracked[prefix + file5]) custom2[file5] = current;
   }
   const manual = Object.keys(custom2).length > 0;
-  for (const [file5, contents] of Object.entries(files3))
+  for (const [file5, contents] of Object.entries(rustEntries))
     if (!manual || tracked[prefix + file5]) await add(file5, contents);
   return {
     registration: manual ? "Expose shared/modules/mod.rs through your existing shared module and library. " + registration2 : registration2,
@@ -291993,14 +292016,15 @@ function activeModuleNames(data) {
 }
 var protectedModules = /* @__PURE__ */ new Set(["auth", "roles", "audit"]);
 function validateLifecycle(data) {
+  const target2 = data.target ?? "typescript";
   const seen = /* @__PURE__ */ new Set();
   for (const key2 of ["disabled", "ejected", "retained"]) {
     const names4 = data[key2];
     if (names4 === void 0) continue;
-    if ((data.target ?? "typescript") !== "typescript" || !Array.isArray(names4))
+    if (key2 === "disabled" && target2 !== "typescript" || !Array.isArray(names4))
       throw new Error("Invalid " + key2 + " in srijika.modules.json.");
     for (const name12 of names4) {
-      if (seen.has(name12) || protectedModules.has(name12) || !catalog2.some((item) => item.name === name12) || Object.hasOwn(data.modules, name12) !== (key2 !== "retained"))
+      if (seen.has(name12) || protectedModules.has(name12) || capability(name12, target2).kind === "unsupported" || !catalog2.some((item) => item.name === name12) || Object.hasOwn(data.modules, name12) !== (key2 !== "retained"))
         throw new Error("Invalid " + key2 + " module in srijika.modules.json.");
       seen.add(name12);
     }
@@ -292061,15 +292085,15 @@ function checkOwnership(data, target2, prefix, dashboards, mode = "inspect") {
     for (const [file5, source] of Object.entries(common2)) track(base2 + file5, source);
     track(base2 + "index.ts", registry2(activeModuleNames(data)));
     track(prefix + "srijika.server.ts", server2, true);
-  } else if (target2 === "rust" && nativeCount) {
-    track(base2 + "mod.rs");
+  } else if (target2 === "rust" && (nativeCount || data.retained?.length && Object.hasOwn(data.files, base2 + nativeIndex.rust))) {
+    track(base2 + nativeIndex.rust);
     for (const name12 of ["src/lib.rs", "src/shared/mod.rs"]) track(prefix + name12, void 0, true);
   } else if (target2 === "python") {
     for (const [path7, source] of Object.entries(identityTables()))
       track(prefix + path7, source, true);
-    if (nativeCount) {
+    if (nativeCount || data.retained?.length && Object.hasOwn(data.files, base2 + nativeIndex.python)) {
       track(base2 + "_access.py");
-      track(base2 + "__init__.py");
+      track(base2 + nativeIndex.python);
       track(base2 + "providers.py", void 0, true);
     }
   }
@@ -292183,11 +292207,17 @@ async function planInstall(root2, name12, options, catalog3) {
     if (installed.ejected?.includes(item.name)) {
       if (item.version !== installed.modules[item.name] && modules2.some((m) => m.depends.includes(item.name)))
         throw new Error("Review the ejected dependency before updating " + item.name + ".");
-      const entry4 = prefix + base2 + item.name + "/index.ts";
-      const source = await readCurrent(fs, entry4);
-      if (source === void 0 || !installed.files[entry4])
-        throw new Error("Missing ejected module entry point: " + entry4);
-      ejectedEntries.push(digest4(source));
+      if (language === "typescript") {
+        const entry4 = prefix + base2 + item.name + "/index.ts";
+        const source = await readCurrent(fs, entry4);
+        if (source === void 0 || !installed.files[entry4])
+          throw new Error("Missing ejected module entry point: " + entry4);
+        ejectedEntries.push(digest4(source));
+      } else {
+        ejectedEntries.push(
+          digest4(JSON.stringify(await nativeEjectedEntries(fs, prefix, language, item.name)))
+        );
+      }
       data.modules[item.name] = installed.modules[item.name];
       continue;
     }
@@ -292224,7 +292254,8 @@ async function planInstall(root2, name12, options, catalog3) {
       names4,
       add,
       installed.files,
-      bindings2?.providers ?? {}
+      bindings2?.providers ?? {},
+      data.ejected
     );
   files3.push(
     await describeFile(
@@ -296281,7 +296312,7 @@ async function discover2(fs) {
   if (direct)
     return { source: "project", apps: [{ id: basename2(fs.root), root: ".", kind: direct }] };
   const apps = [];
-  const ignored2 = SRIJIKA_IGNORED_PROJECT_DIRECTORIES;
+  const ignored3 = SRIJIKA_IGNORED_PROJECT_DIRECTORIES;
   let directories = 0;
   let remaining = 65536;
   async function visit(path7, depth) {
@@ -296292,7 +296323,7 @@ async function discover2(fs) {
     const entries = await fs.readDirectory(path7, {
       maximumEntries: remaining,
       entryLimitLabel: 65536,
-      ignoredSymlinkNames: ignored2
+      ignoredSymlinkNames: ignored3
     });
     remaining -= entries.length;
     if (path7) {
@@ -296305,7 +296336,7 @@ async function discover2(fs) {
       }
     }
     for (const entry4 of entries) {
-      if (!entry4.isDirectory() || ignored2.has(entry4.name)) continue;
+      if (!entry4.isDirectory() || ignored3.has(entry4.name)) continue;
       const child = posix20.join(path7, entry4.name);
       checkPath(child);
       await visit(child, depth + 1);
@@ -305010,6 +305041,10 @@ var manifest4 = closed4({
   resources: Type.Array(Type.String({ pattern: "^[a-z][a-z0-9_]{0,62}$" }), list5),
   setup: Type.Array(Type.String({ maxLength: 512 }), list5)
 });
+
+// packages/developer-engine/src/backend/modules/lifecycle/native-references.ts
+init_project_filesystem();
+var ignored2 = /* @__PURE__ */ new Set([...SRIJIKA_IGNORED_PROJECT_DIRECTORIES, "__pycache__", ".venv", "venv"]);
 
 // packages/developer-engine/src/backend/modules/lifecycle/references.ts
 var import_typescript40 = __toESM(require_typescript(), 1);
