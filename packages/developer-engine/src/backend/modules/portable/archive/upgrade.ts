@@ -1,7 +1,8 @@
 import { mkdir, rmdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import semver from 'semver';
-import { describeFile, digest, readCurrent, writePlan, type PlannedFile } from '../../files.js';
+import { describeFile, digest, readCurrent, type PlannedFile } from '../../files.js';
+import { writeModuleUpgrade } from '../../recovery.js';
 import { moduleMigration } from '../../preview.js';
 import { state } from '../../planner.js';
 import {
@@ -210,8 +211,11 @@ export async function applyArchiveUpgrade(
   try {
     const current = await inspect(root, path, options);
     if (id !== current.plan.planId) throw new Error('Stale archive upgrade. Review again.');
-    await writePlan(current.fs, current.files);
-    return current.plan;
+    const recoveryId = await writeModuleUpgrade(current.fs, current.files, {
+      ...(current.api && { api: current.api }),
+      portableLock: first.prefix + 'srijika.portable.lock',
+    });
+    return { ...current.plan, recoveryId };
   } finally {
     await rmdir(lock);
   }

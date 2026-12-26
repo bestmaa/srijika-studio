@@ -1,8 +1,9 @@
 import { catalog } from './catalog.js';
 import type { ModuleDefinition } from './definition.js';
-import { digest, writePlan } from './files.js';
+import { digest } from './files.js';
 import { readInstallation } from './lifecycle/inspection.js';
 import { planInstall, type AddOptions } from './planner.js';
+import { writeModuleUpgrade } from './recovery.js';
 import { moduleCore, moduleUpgradeTests, type ModuleUpdateOptions } from './upgrade-evidence.js';
 
 export type BundledUpgradeOptions = AddOptions & ModuleUpdateOptions & { version?: number };
@@ -105,6 +106,7 @@ export async function applyBundledUpgrade(
   const result = await reviewBundledUpgrade(root, name, options, catalog);
   if (!id || id !== result.plan.planId)
     throw new Error('Stale or blocked module upgrade. Review again.');
-  if (!result.plan.unchanged) await writePlan(result.fs, result.files);
-  return result.plan;
+  if (result.plan.unchanged) return result.plan;
+  const recoveryId = await writeModuleUpgrade(result.fs, result.files, { api: result.api });
+  return { ...result.plan, recoveryId };
 }

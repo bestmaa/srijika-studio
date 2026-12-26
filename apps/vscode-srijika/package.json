@@ -112,6 +112,11 @@
         "category": "Srijika"
       },
       {
+        "command": "srijika.recoverModule",
+        "title": "Recover Module Source…",
+        "category": "Srijika"
+      },
+      {
         "command": "srijika.enableModule",
         "title": "Enable Module…",
         "category": "Srijika"

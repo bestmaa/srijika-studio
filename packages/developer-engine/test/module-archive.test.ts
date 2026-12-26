@@ -13,7 +13,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, onTestFinished, vi } from 'vitest';
 import { SrijikaProjectFileSystem } from '../src/project-filesystem.js';
-import { initializeBackend } from '../src/backend/database.js';
+import { initializeBackend, openSqliteDatabase } from '../src/backend/database.js';
+import {
+  planBackendMigration,
+  readMigrations,
+  runBackendMigrations,
+} from '../src/backend/migrations.js';
 import {
   packFeature,
   planArchiveInstall,
@@ -26,6 +31,7 @@ import {
   planArchiveUpgrade,
 } from '../src/backend/modules/portable/archive/upgrade.js';
 import { digest } from '../src/backend/modules/files.js';
+import { applyModuleRecovery, planModuleRecovery } from '../src/backend/modules/recovery.js';
 
 const feature = 'api/src/features/orders',
   archive = 'orders.sjm';
@@ -110,6 +116,17 @@ it('plans an offline patch, preserves extension code and pins an unrelated modul
     const install = await planArchiveInstall(b, path);
     await applyArchiveInstall(b, path, install.planId!);
   }
+  const api = join(b, 'api');
+  await planBackendMigration(api);
+  await runBackendMigrations(api, 'apply');
+  const history = await readMigrations(api);
+  const db = await openSqliteDatabase(api);
+  const order = '00000000-0000-4000-8000-000000000001';
+  try {
+    await db.query('INSERT INTO srijika_data_orders(id) VALUES ($1)', [order]);
+  } finally {
+    await db.close();
+  }
   const original = verifyArchive(await readFile(join(b, archive), 'utf8'));
   const { feature, manifest, notices } = original.receipt;
   const contents = [...original.contents];
@@ -158,9 +175,42 @@ it('plans an offline patch, preserves extension code and pins an unrelated modul
   });
   expect(await readFile(localReadme, 'utf8')).toBe('Project edit.');
   await writeFile(localReadme, original.contents[readme]!);
-  await applyArchiveUpgrade(b, 'upgrade.sjm', plan.planId!, { version: '1.0.1' });
+  const applied = await applyArchiveUpgrade(b, 'upgrade.sjm', plan.planId!, { version: '1.0.1' });
+  if (!('recoveryId' in applied) || !applied.recoveryId) throw new Error('Expected a recovery ID.');
   expect(await readFile(localReadme, 'utf8')).toBe(contents[readme]);
   expect(await readFile(override, 'utf8')).toBe('export const limit = 4;\n');
+  const approved = await planModuleRecovery(b, applied.recoveryId);
+  if (!approved.planId) throw new Error('Expected a recovery plan.');
+  await writeFile(localReadme, 'Independent source edit.');
+  expect((await planModuleRecovery(b, applied.recoveryId)).blockers).toContain(
+    'Review independent edits in ' + files[readme]!.path,
+  );
+  await expect(applyModuleRecovery(b, applied.recoveryId, approved.planId)).rejects.toThrow(
+    /blocked/,
+  );
+  expect(await readFile(localReadme, 'utf8')).toBe('Independent source edit.');
+  await writeFile(localReadme, contents[readme]);
+  await applyModuleRecovery(b, applied.recoveryId, approved.planId);
+  expect(await readFile(localReadme, 'utf8')).toBe(original.contents[readme]);
+  expect(await readMigrations(api)).toEqual(history);
+  const reopened = await openSqliteDatabase(api);
+  try {
+    expect((await reopened.query('SELECT id FROM srijika_data_orders')).rows).toEqual([
+      { id: order },
+    ]);
+  } finally {
+    await reopened.close();
+  }
+  const again = await applyArchiveUpgrade(b, 'upgrade.sjm', plan.planId!, { version: '1.0.1' });
+  if (!('recoveryId' in again) || !again.recoveryId) throw new Error('Expected a recovery ID.');
+  await writeFile(
+    join(api, 'src/features/orders/orders.resource.ts'),
+    "export default {id:'orders',fields:{id:{type:'uuid',primary:true},note:{type:'text'}},operations:{read:{policy:'public'}}};\n",
+  );
+  await planBackendMigration(api);
+  expect((await planModuleRecovery(b, again.recoveryId)).blockers).toContain(
+    'Migration history changed. Prepare a separate database recovery plan.',
+  );
 });
 
 it('checks every byte and rejects even rehashed unsafe paths and hooks before writing', async () => {

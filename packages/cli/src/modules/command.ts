@@ -24,7 +24,7 @@ import {
   type ParsedArguments,
 } from '../arguments.js';
 import { networkHelp, runModuleNetwork } from './network.js';
-import { runModuleUpgrade, upgradeHelp } from './upgrade.js';
+import { runModuleRecovery, runModuleUpgrade, upgradeHelp } from './upgrade.js';
 import { runFeatures } from '../features.js';
 
 export const moduleHelp = `  srijika module validate <manifest.json> [--project <dir>] [--json]
@@ -86,6 +86,7 @@ async function run(parsed: ParsedArguments) {
   if (!root) throw new Error('Choose a --project directory.');
   const common = ['project', 'json'];
   if (action === 'upgrade') return runModuleUpgrade(root, name, parsed);
+  if (action === 'recover') return runModuleRecovery(root, name, parsed);
   if (action === 'extract') {
     assertKnownOptions(parsed, [...common, 'plan-id']);
     if (!name) throw new Error('Choose a project-relative feature root.');

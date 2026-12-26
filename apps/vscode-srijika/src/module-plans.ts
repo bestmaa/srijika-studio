@@ -5,6 +5,7 @@ import {
   applyFeatures,
   applyModuleActivation,
   applyModuleDeparture,
+  applyModuleRecovery,
   exportFeature,
   inspectModuleImpact,
   planArchiveInstall,
@@ -14,6 +15,7 @@ import {
   planFeatures,
   planModuleActivation,
   planModuleDeparture,
+  planModuleRecovery,
 } from '@srijika/developer-engine';
 
 export type ModuleRequest =
@@ -27,7 +29,7 @@ export type ModuleRequest =
     }
   | { action: 'upgrade'; name: string; app?: string }
   | { action: 'inspect' | 'enable' | 'disable' | 'remove' | 'eject'; name: string; app?: string }
-  | { action: 'extract'; name: string };
+  | { action: 'extract' | 'recover'; name: string };
 
 export interface ModulePreview {
   files: { path: string; status: string; line?: number }[];
@@ -71,6 +73,16 @@ function upgradePreview(
 
 export async function modulePreview(root: string, request: ModuleRequest): Promise<ModulePreview> {
   const { action, name } = request;
+  if (action === 'recover') {
+    const plan = await planModuleRecovery(root, name);
+    const id = plan.planId;
+    return {
+      files: plan.files,
+      blockers: plan.blockers,
+      notes: ['Recovery restores the reviewed source snapshot. Database recovery is separate.'],
+      ...(id && { approve: () => applyModuleRecovery(root, name, id) }),
+    };
+  }
   if (action === 'extract') {
     const plan = await planFeatureExport(root, name);
     const id = plan.planId;

@@ -140,3 +140,36 @@ preview reports unknown compatibility. Apply package manager changes and
 run the target suite separately. Use `--migrations block` to stop plans
 with pending database statements. The default `review` policy shows SQL
 for separate approval before running a migration.
+
+## Recover a completed or interrupted upgrade
+
+Keep custom providers, access policies and application code in project-owned
+files outside the managed output. An update leaves those files available to
+the application. When both a managed file and its incoming release changed,
+compare the reported base, local and incoming hashes. Save the custom work and
+resolve the conflict before running a new preview. Avoid manual lock edits.
+
+Stop the API and save your editor files before recovery. The upgrade result
+or failure message includes a recovery ID. List snapshots if you need the ID.
+
+```sh
+srijika module recover --project shop --json
+srijika module recover RECOVERY_ID --project shop --json
+srijika module recover RECOVERY_ID --project shop --plan-id REVIEWED_ID --json
+```
+
+You can also run **Recover Module Source** in VS Code. Review every affected
+path. Recovery restores the prior source and pins only after checking the
+current bytes. Reconcile independent edits separately if they block the
+plan. Run the target test suite after recovery.
+
+Snapshot files are private project state under `.srijika/module-recovery/`.
+Keep the snapshot and any adjacent `.srijika-*.bak` files until you verify the
+recovery. If a process stopped before creating a snapshot or during recovery,
+check for a running process before inspecting leftover lock and backup files.
+Preserve a copy before any manual cleanup.
+
+Recovery checks file migration history and local SQLite receipts. A changed
+history or a schema change without verifiable runtime receipts requires a
+separate database recovery plan. Use an appropriate data backup or a reviewed
+forward migration. Keep applied migration files and checksums intact.

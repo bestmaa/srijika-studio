@@ -1,9 +1,12 @@
 import {
   applyArchiveUpgrade,
   applyBundledUpgrade,
+  applyModuleRecovery,
   isModule,
   planArchiveUpgrade,
   planBundledUpgrade,
+  planModuleRecovery,
+  listModuleRecoveries,
   type ArchiveUpgradeOptions,
 } from '@srijika/developer-engine';
 import {
@@ -13,8 +16,28 @@ import {
   type ParsedArguments,
 } from '../arguments.js';
 
-export const upgradeHelp =
-  '\n  srijika module upgrade <name|file.sjm> [--project <dir>] [--app api | --sha256 <digest> --bindings <names>] [--to <version>] [--core <version>] [--migrations review|block] [--dry-run | --plan-id <id>] [--json]';
+export const upgradeHelp = `
+  srijika module upgrade <name|file.sjm> [--project <dir>] [--app api | --sha256 <digest> --bindings <names>] [--to <version>] [--core <version>] [--migrations review|block] [--dry-run | --plan-id <id>] [--json]
+  srijika module recover [<recovery-id> [--plan-id <id>]] [--project <dir>] [--json]`;
+
+export async function runModuleRecovery(
+  root: string,
+  id: string | undefined,
+  parsed: ParsedArguments,
+) {
+  assertKnownOptions(parsed, ['project', 'json', 'plan-id']);
+  const planId = stringOption(parsed, 'plan-id');
+  if (planId !== undefined && !id)
+    throw new Error('Choose a recovery ID before approving recovery.');
+  const result =
+    id === undefined
+      ? { snapshots: await listModuleRecoveries(root) }
+      : planId === undefined
+        ? await planModuleRecovery(root, id)
+        : await applyModuleRecovery(root, id, planId);
+  console.log(JSON.stringify(result, null, booleanOption(parsed, 'json') ? 0 : 2));
+  return 'blockers' in result && result.blockers.length ? 1 : 0;
+}
 
 export async function runModuleUpgrade(
   root: string,

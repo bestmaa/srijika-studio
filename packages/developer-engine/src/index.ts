@@ -504,6 +504,11 @@ export * from './backend/modules/registry/index.js';
 export * from './backend/modules/connector/index.js';
 export { inspectPortableModuleReceipts } from './backend/modules/portable/archive/inventory.js';
 export {
+  listModuleRecoveries,
+  planModuleRecovery,
+  applyModuleRecovery,
+} from './backend/modules/recovery.js';
+export {
   planArchiveUpgrade,
   applyArchiveUpgrade,
   type ArchiveUpgradeOptions,

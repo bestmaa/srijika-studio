@@ -4,6 +4,7 @@ import * as vscode from 'vscode';
 import {
   inspectInstalledModules,
   inspectPortableModuleReceipts,
+  listModuleRecoveries,
   moduleSupport,
   serviceWorkspaceAt,
   SrijikaProjectFileSystem,
@@ -18,6 +19,7 @@ const heading: Record<ModuleRequest['action'], string> = {
   archive: 'Install archive',
   archiveUpgrade: 'Upgrade from archive',
   upgrade: 'Upgrade',
+  recover: 'Recover module source',
   inspect: 'Inspect',
   enable: 'Enable',
   disable: 'Disable',
@@ -219,6 +221,19 @@ export class ModuleTree implements vscode.TreeDataProvider<ModuleTreeItem>, vsco
     if (!folder) return;
     const fs = await openProject(folder);
     const title = heading[action] + ' · ' + folder.name;
+    if (action === 'recover') {
+      const snapshots = (await listModuleRecoveries(fs.root)).filter(({ restored }) => !restored);
+      if (!snapshots.length) throw new Error('No recoverable module upgrades in this project.');
+      const choice = await vscode.window.showQuickPick(
+        snapshots.map(({ recoveryId, completed }) => ({
+          label: recoveryId,
+          description: completed ? 'completed upgrade' : 'interrupted upgrade',
+        })),
+        { title },
+      );
+      if (choice) await this.#preview(fs, folder, { action, name: choice.label });
+      return;
+    }
     if (action === 'extract' || action === 'archive' || action === 'archiveUpgrade') {
       const name = resource
         ? inside(fs.root, resource.fsPath)
@@ -475,8 +490,16 @@ export class ModuleTree implements vscode.TreeDataProvider<ModuleTreeItem>, vsco
           if (current.root !== fs.root)
             throw new Error('The selected project changed. Open a new preview.');
           check();
-          await apply();
-          state = 'Reviewed plan completed.';
+          const result = await apply();
+          const recoveryId =
+            result &&
+            typeof result === 'object' &&
+            'recoveryId' in result &&
+            typeof result.recoveryId === 'string'
+              ? result.recoveryId
+              : undefined;
+          state =
+            'Reviewed plan completed.' + (recoveryId ? ' Recovery ID ' + recoveryId + '.' : '');
           this.refresh();
         } finally {
           this.#pending.delete(fs.root);
@@ -513,6 +536,7 @@ export function registerModules() {
         ['installModuleArchive', 'archive'],
         ['upgradeModuleArchive', 'archiveUpgrade'],
         ['upgradeModule', 'upgrade'],
+        ['recoverModule', 'recover'],
         ['enableModule', 'enable'],
         ['disableModule', 'disable'],
         ['removeModule', 'remove'],
