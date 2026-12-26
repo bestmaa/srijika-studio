@@ -32,7 +32,9 @@ when needed. Reject unauthorized requests without disclosing private names.
   encoding. The payload contains only `schemaVersion` (1), `registryId`,
   `name`, `version`, `sha256` (lowercase hex), `bytes` (positive integer),
   `expiresAt` (Unix milliseconds, at most 24 hours ahead) and `revoked`
-  (boolean). Preserve every exact pin and serve signed revocation metadata
+  (boolean). A multitenant registry may also sign `namespace`, a stable
+  lowercase 64-character hex identifier for a tenant's independent pins.
+  Keep it stable across credential rotation. Preserve every exact pin and serve signed revocation metadata
   for withdrawn releases. Never replace bytes for an existing version.
 - `/registry/v1/archive` accepts the same query plus `sha256`. Return
   the raw, exact archive from `srijika module pack`. Limit responses to
@@ -41,10 +43,12 @@ when needed. Reject unauthorized requests without disclosing private names.
 ## Cache and compatibility
 
 Online access always requests fresh metadata. Use `--cache only` explicitly
-to read previously downloaded bytes without a network. Metadata and content
+to read previously downloaded bytes without a network. For a private download,
+keep the same origin-bound token available for cache selection. No token is sent
+in this mode. A new credential requires one online refresh. Metadata and content
 are reverified on reuse. Offline clients cannot learn of a new revocation
 until refresh or expiry. Observed revocations stay blocked for that origin,
-registry, signing key and version. A revoked package already installed remains
+registry, signing key, signed namespace, module and version. A revoked package already installed remains
 local. Review affected projects and arrange removal separately.
 
 The current OS account owns the cache in `~/.srijika-network`. Use private

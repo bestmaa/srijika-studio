@@ -40,7 +40,7 @@ async function registry(parsed: ParsedArguments, root: string) {
   if (cache !== undefined && cache !== 'only')
     throw new Error('Use --cache only for offline access.');
   const origin = required(parsed, 'origin');
-  const token = cache ? undefined : process.env['SRIJIKA_REGISTRY_TOKEN'];
+  const token = process.env['SRIJIKA_REGISTRY_TOKEN'];
   if (token && origin !== process.env['SRIJIKA_REGISTRY_ORIGIN'])
     throw new Error('Bind the registry credential to this exact SRIJIKA_REGISTRY_ORIGIN.');
   const selection = {

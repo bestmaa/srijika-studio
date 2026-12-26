@@ -180,6 +180,33 @@ it.each(['static', 'service'] as const)(
   },
 );
 
+it('separates signed tenant pins across credential rotation and offline selection', async () => {
+  const { project, selection, metadata } = await fixture();
+  const first = { ...selection, token: 'first' };
+  const second = { ...selection, token: 'second' };
+  Object.assign(metadata, { namespace: '1'.repeat(64) });
+  const original = await inspectRegistryModule(project, first);
+  Object.assign(metadata, { namespace: '2'.repeat(64), sha256: 'a'.repeat(64) });
+  const other = await inspectRegistryModule(project, second);
+  expect(other.sha256).not.toBe(original.sha256);
+  expect(await inspectRegistryModule(project, { ...first, offline: true })).toEqual(original);
+  await expect(inspectRegistryModule(project, { ...selection, offline: true })).rejects.toThrow(
+    /cached/,
+  );
+  Object.assign(metadata, { namespace: '1'.repeat(64) });
+  await expect(
+    inspectRegistryModule(project, { ...selection, token: 'replacement' }),
+  ).rejects.toThrow(/immutable/);
+  Object.assign(metadata, { sha256: original.sha256, revoked: true });
+  await expect(
+    inspectRegistryModule(project, { ...selection, token: 'replacement' }),
+  ).rejects.toThrow(/revoked/);
+  await expect(inspectRegistryModule(project, { ...first, offline: true })).rejects.toThrow(
+    /revoked/,
+  );
+  expect(await inspectRegistryModule(project, { ...second, offline: true })).toEqual(other);
+});
+
 it('rejects private-name misses, untrusted origins, floating releases and expired caches', async () => {
   const { project, selection, calls } = await fixture('service');
   for (const input of [

@@ -30,6 +30,7 @@ const envelope = Type.Object({ payload: Type.String(), signature: Type.String() 
 const metadata = Type.Object(
   {
     ...discovery.properties,
+    namespace: Type.Optional(Type.String({ pattern: '^[a-f0-9]{64}$' })),
     name: moduleName,
     version: Type.String(),
     sha256: Type.String({ pattern: '^[a-f0-9]{64}$' }),
@@ -79,6 +80,10 @@ function requireCurrent(pin: RegistryMetadata) {
     throw new Error('Registry metadata expired or exceeds the 24 hour lifetime.');
 }
 
+function releaseKey(identity: string[], pin: RegistryMetadata) {
+  return digest(JSON.stringify(pin.namespace ? [...identity, pin.namespace] : identity));
+}
+
 async function resolveRelease(root: string, selection: RegistrySelection) {
   const { name, version: release, registryId, publicKey, token, offline } = selection;
   const origin = trustedOrigin(selection.origin);
@@ -92,11 +97,9 @@ async function resolveRelease(root: string, selection: RegistrySelection) {
     throw new Error('Choose a registry, module name, signing key and exact semantic version.');
   const project = await SrijikaProjectFileSystem.open(root);
   const store = await privateStorage(project.root);
-  const key = digest(JSON.stringify([origin, registryId, publicKey, name, release]));
-  const file = key + '.metadata';
-  const revoked = key + '.revoked';
-  if (await store.read(revoked, 1)) throw new Error('Registry release revoked.');
-  const prior = await store.read(file, limit);
+  const identity = [origin, registryId, publicKey, name, release];
+  const lookup = digest(JSON.stringify([...identity, token ? digest(token) : null])) + '.selection';
+  const prior = await store.read(lookup, limit);
   const previous = prior && readMetadata(prior, selection);
   const query = new URLSearchParams({ name, version: release }).toString();
   const url = origin + '/registry/v1/';
@@ -110,12 +113,27 @@ async function resolveRelease(root: string, selection: RegistrySelection) {
       throw new Error('Unexpected registry identity or protocol.');
     const signed = await fetchText(url + 'metadata?' + query, limit, token);
     pin = readMetadata(signed, selection);
-    if (pin.revoked) await store.save(revoked, '1');
+    if (previous && previous.namespace !== pin.namespace)
+      throw new Error('Registry changed the namespace for this credential.');
+    const id = releaseKey(identity, pin);
+    if (pin.revoked) await store.save(id + '.revoked', '1');
     requireCurrent(pin);
-    if (previous && (previous.sha256 !== pin.sha256 || previous.bytes !== pin.bytes))
-      throw new Error('Registry changed an immutable release.');
-    await store.save(file, signed);
+    if (await store.read(id + '.revoked', 1)) throw new Error('Registry release revoked.');
+    const known = await store.read(id + '.metadata', limit);
+    if (known) {
+      const existing = readMetadata(known, selection);
+      if (
+        existing.namespace !== pin.namespace ||
+        existing.sha256 !== pin.sha256 ||
+        existing.bytes !== pin.bytes
+      )
+        throw new Error('Registry changed an immutable release.');
+    }
+    await store.save(id + '.metadata', signed);
+    await store.save(lookup, signed);
   }
+  const key = releaseKey(identity, pin);
+  if (await store.read(key + '.revoked', 1)) throw new Error('Registry release revoked.');
   requireCurrent(pin);
   return { project, store, key, pin, url: url + 'archive?' + query + '&sha256=' + pin.sha256 };
 }
