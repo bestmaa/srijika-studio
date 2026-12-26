@@ -8,6 +8,7 @@ import { Hono } from 'hono';
 import { getRequestListener } from '@hono/node-server';
 import { expect, it, onTestFinished, vi } from 'vitest';
 import { digest } from '../src/backend/modules/files.js';
+import { inspectPublisherPackage } from '../src/backend/modules/portable/publisher.js';
 import { serialize } from '../src/backend/modules/portable/archive/format.js';
 import {
   downloadRegistryModule,
@@ -35,9 +36,9 @@ const archive = serialize(
       permissions: [],
       resources: [],
       setup: [],
-      files: [{ path: feature + '/README.md', sha256: digest('review') }],
+      files: [{ path: feature + '/orders.test.ts', sha256: digest('review') }],
     },
-    notices: ['License notice'],
+    notices: ['SPDX-License-Identifier: MIT'],
   },
   ['review'],
 );
@@ -132,7 +133,39 @@ it.each(['static', 'service'] as const)(
     expect(await readdir(project)).toEqual([]);
     await downloadRegistryModule(project, download);
     expect(await readdir(project)).toEqual(['orders.sjm']);
+    const test = {
+      target: 'typescript',
+      bindings: [],
+      passed: true,
+      ...archive.receipt.manifest.files[0],
+    };
+    const evidence = {
+      schemaVersion: 1,
+      publisher: 'shop',
+      license: 'MIT',
+      sha256: archive.sha256,
+      state: 'active',
+      tests: [test],
+    };
+    const check = (change: object) =>
+      inspectPublisherPackage(project, 'orders.sjm', { ...evidence, ...change });
     const count = calls.length;
+    expect(await check({})).toMatchObject({ ok: true, publisher: 'shop', name, version });
+    for (const change of [
+      { state: 'withdrawn' },
+      { publisher: 'other' },
+      { license: 'ISC' },
+      { sha256: '0'.repeat(64) },
+      { tests: [] },
+      ...[
+        { target: 'go' },
+        { bindings: ['files'] },
+        { passed: false },
+        { sha256: '0'.repeat(64) },
+      ].map((diff) => ({ tests: [{ ...test, ...diff }] })),
+    ])
+      expect(await check(change)).toMatchObject({ ok: false });
+    expect(calls).toHaveLength(count);
     await downloadRegistryModule(project, { ...download, offline: true, output: 'copy.sjm' });
     expect(calls).toHaveLength(count);
     expect(await readFile(join(project, 'copy.sjm'), 'utf8')).toEqual(archive.source);
