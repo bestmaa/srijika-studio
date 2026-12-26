@@ -5,6 +5,11 @@ From a source checkout, build with `pnpm cli:build` and substitute
 `node packages/cli/dist/cli.mjs` for `srijika` when running from the repository
 root. The commands run locally without an account.
 
+## Choose a source
+
+- **Bundled service module** — Follow the SQLite example below. Use `status` and the lifecycle commands to inspect and manage the installation.
+- **Feature from another project** — [Review the source selection](FEATURE-EXPORT.md), then [pack and install a local archive](LOCAL-MODULE-ARCHIVES.md). The reviewed feature and the installation have different plan IDs. A portable receipt records the imported source separately from the bundled module lock.
+
 ## Try a bundled module on SQLite
 
 Start with a new, empty directory named `shop`. Select a bundled module from

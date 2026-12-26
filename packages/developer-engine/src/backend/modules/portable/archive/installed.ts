@@ -1,0 +1,59 @@
+import { posix } from 'node:path';
+import type { SrijikaProjectFileSystem } from '../../../../project-filesystem.js';
+import { digest } from '../../files.js';
+import { parseReceipt, serialize, type Receipt } from './format.js';
+
+export const recordName = (name: string) => digest(name) + '.json';
+
+// Check every existing ancestor, including case aliases on case-sensitive volumes.
+export async function present(fs: SrijikaProjectFileSystem, path: string) {
+  let parent = '';
+  for (const part of path.split('/')) {
+    const entries = await fs.readDirectory(parent);
+    const matches = entries.filter((entry) => entry.name.toLowerCase() === part.toLowerCase());
+    if (!matches.length) return false;
+    if (matches.length !== 1 || matches[0]!.name !== part)
+      throw new Error('A destination path conflicts with the spelling of an existing entry.');
+    parent = posix.join(parent, part);
+  }
+  return true;
+}
+
+export async function installed(fs: SrijikaProjectFileSystem, directory: string, feature: string) {
+  const result: Receipt[] = [];
+  const entries = (await present(fs, directory))
+    ? await fs.readDirectory(directory, { maximumEntries: 128 })
+    : [];
+  let budget = 32 * 1024 * 1024,
+    count = 0;
+  async function read(path: string) {
+    if (++count > 4096 || (await fs.inspectRegularFile(path)).nlink !== 1)
+      throw new Error('Invalid receipt or source.');
+    const { data } = await fs.readBytes(path, Math.min(Math.max(1, budget), 1024 * 1024));
+    budget -= data.length;
+    if (budget < 0) throw new Error('Installed portable sources exceed the review limit.');
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data);
+  }
+  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    const source = await read(directory + '/' + entry.name);
+    const receipt = parseReceipt(JSON.parse(source));
+    const { integrity, ...value } = receipt;
+    if (
+      recordName(value.manifest.name) !== entry.name ||
+      posix.dirname(feature) !== posix.dirname(value.feature) ||
+      JSON.stringify(receipt) + '\n' !== source
+    )
+      throw new Error('Invalid portable receipt.');
+    const contents: string[] = [];
+    for (const file of value.manifest.files) {
+      const text = await read(file.path);
+      if (digest(text) !== file.sha256)
+        throw new Error('Installed source changed. Review local edits before installing.');
+      contents.push(text);
+    }
+    if (serialize(value, contents).receipt.integrity !== integrity)
+      throw new Error('The installed module does not match its receipt.');
+    result.push(receipt);
+  }
+  return { prior: result, budget, count };
+}

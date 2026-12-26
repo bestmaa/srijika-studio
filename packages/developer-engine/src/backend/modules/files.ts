@@ -83,7 +83,10 @@ export async function writePlan(fs: SrijikaProjectFileSystem, files: ModuleChang
         if (
           current.ino !== created.ino ||
           current.dev !== created.dev ||
-          (complete && (await fs.readText(file.path, 1024 * 1024)).source !== file.source)
+          (complete &&
+            !(
+              await fs.readBytes(file.path, Math.max(1, Buffer.byteLength(file.source)))
+            ).data.equals(Buffer.from(file.source)))
         )
           throw new Error('Concurrent change in ' + file.path);
         await rm(path);

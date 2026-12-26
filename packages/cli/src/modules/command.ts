@@ -7,6 +7,9 @@ import {
   isModule,
   parsePortableModule,
   planFeatureExport,
+  packFeature,
+  planArchiveInstall,
+  applyArchiveInstall,
   exportFeature,
   planModuleActivation,
   planModuleDeparture,
@@ -25,6 +28,8 @@ import { runFeatures } from '../features.js';
 export const moduleHelp = `  srijika module validate <manifest.json> [--project <dir>] [--json]
   srijika module plan <catalog.json> --target typescript|go|rust|python [--bindings <names>] [--project <dir>] [--json]
   srijika module extract <feature-root> [--project <dir>] [--plan-id <id>] [--json]
+  srijika module pack <feature-root> --release <file.json> --out <file.sjm> --plan-id <id> [--project <dir>] [--json]
+  srijika module install <file.sjm> [--sha256 <digest>] [--bindings <names>] [--dry-run | --plan-id <id>] [--project <dir>] [--json]
   srijika module status [--project <dir>] [--app api] [--json]
   srijika module install <name> [--project <dir>] [--app api] [--ui <app>] [--dry-run | --plan-id <id>] [--json]
   srijika module impact remove|eject <name> [--project <dir>] [--app api] [--json]
@@ -86,6 +91,33 @@ async function run(parsed: ParsedArguments) {
         : (await exportFeature(root, name, id)).selection;
     print({ ...selection, reviewed: id !== undefined });
     return selection.blockers.length ? 1 : 0;
+  }
+  if (action === 'pack') {
+    assertKnownOptions(parsed, [...common, 'release', 'out', 'plan-id']);
+    const metadata = stringOption(parsed, 'release'),
+      output = stringOption(parsed, 'out'),
+      id = stringOption(parsed, 'plan-id');
+    if (!name || !metadata || !output || !id)
+      throw new Error('Choose a feature, --release, --out and reviewed --plan-id.');
+    print(await packFeature(root, name, id, metadata, output));
+    return 0;
+  }
+  if (action === 'install' && name?.endsWith('.sjm')) {
+    assertKnownOptions(parsed, [...common, 'sha256', 'bindings', 'dry-run', 'plan-id']);
+    const id = stringOption(parsed, 'plan-id');
+    if (id !== undefined && booleanOption(parsed, 'dry-run'))
+      throw new Error('Choose either --dry-run or --plan-id.');
+    const sha256 = stringOption(parsed, 'sha256'),
+      bindings = stringOption(parsed, 'bindings')
+        ?.split(',')
+        .map((b) => b.trim());
+    const options = { ...(sha256 !== undefined && { sha256 }), ...(bindings && { bindings }) };
+    const plan =
+      id === undefined
+        ? await planArchiveInstall(root, name, options)
+        : await applyArchiveInstall(root, name, id, options);
+    print({ ...plan, applied: id !== undefined });
+    return plan.blockers.length ? 1 : 0;
   }
   if (action === 'validate') {
     assertKnownOptions(parsed, common);

@@ -6,7 +6,7 @@ import { compareText } from '../../../impact.js';
 import { resourceSuffixes } from '../../../declaration-readers.js';
 import type { FeatureScope } from './scope.js';
 
-function fileKind(path: string) {
+export function fileKind(path: string) {
   if (/\.md$/i.test(path)) return 'documentation';
   if (!/\.(?:[cm]?[jt]sx?|go|rs|py|css)$/i.test(path)) return;
   if (resourceSuffixes.some((suffix) => path.endsWith(suffix))) return 'schema';

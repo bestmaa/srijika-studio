@@ -11,11 +11,11 @@ import { validSegment } from '../manifest.js';
 const privateName =
   /(?:^|[./_-])(?:data|records?|local|dumps?|backups?|seeds?|providers?|credentials?|secrets?|tokens?|passwords?|private[-_]?keys?|api[-_]?keys?)(?:[./_-]|$)/iu;
 
-function portable(path: string) {
+export function portable(path: string) {
   return path.length <= 512 && path.split('/').every(validSegment) && !privateName.test(path);
 }
 
-export async function featureScope(root: string, feature: string) {
+export async function featureOwner(root: string, feature: string) {
   if (!portable(feature)) throw new Error('Invalid feature path.');
   const fs = await SrijikaProjectFileSystem.open(root);
   const registry = await discoverWorkspaceApps(fs.root);
@@ -36,11 +36,19 @@ export async function featureScope(root: string, feature: string) {
   const base =
     architecture?.featuresRoot ?? (app.kind === 'browser' ? 'public/src/features' : 'src/features');
   if (posix.dirname(feature) !== prefix + base) throw new Error('Expected a feature root.');
-  await fs.inspectDirectory(feature);
   const policy = await disclosurePolicy(fs.resolve(app.root));
   const allowsPath = (path: string) =>
     path.startsWith(prefix) && portable(path) && policy.allowsPath(path.slice(prefix.length));
   if (!allowsPath(feature) || !policy.allowsText(app.id)) throw new Error('Unavailable feature.');
+  const host = registry.apps.find(
+    (entry) => entry.kind === 'service' && feature.startsWith(entry.root + '/'),
+  );
+  return { fs, registry, app, prefix, policy, allowsPath, host: host?.root };
+}
+
+export async function featureScope(root: string, feature: string) {
+  const { fs, registry, app, prefix, policy, allowsPath } = await featureOwner(root, feature);
+  await fs.inspectDirectory(feature);
   const load = async () => {
     if (registry.source === 'mixed') return loadWorkspaceGraph(fs.root, { cache: 'off' });
     if (registry.source === 'service' || app.kind === 'api') {
