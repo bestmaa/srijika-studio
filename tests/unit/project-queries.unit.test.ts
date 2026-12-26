@@ -6,6 +6,9 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import {
   contextAcknowledgement,
+  createServiceWorkspace,
+  applyFeatures,
+  planFeatures,
   loadProjectImpact,
   projectQueries,
   saveDecision,
@@ -96,9 +99,83 @@ type ReadResult = {
       total: number;
       nextOffset: number | null;
       omitted: number;
+      withheld: number;
+      details?: unknown;
     };
   }[];
 };
+
+it('paginates module ownership and dependency evidence without giving the caller a write plan', async () => {
+  root = join(home, 'service');
+  await createServiceWorkspace(root, 'sqlite', []);
+  const options = { app: 'api' };
+  const install = await planFeatures(root, ['settings'], options);
+  await applyFeatures(root, ['settings'], install.planId!, options);
+  const sources = join(root, 'apps/api');
+  await mkdir(join(sources, 'consumers'));
+  const privatePath = 'apps/api/consumers/hidden-reference.ts';
+  await writeFile(
+    join(root, privatePath),
+    "import '../src/shared/modules/settings'; // ghp_hiddencredentialexample",
+  );
+  for (let i = 0; i < 96; i++)
+    await writeFile(
+      join(sources, 'consumers', 'use-settings-' + i + '.ts'),
+      "import '../src/shared/modules/settings';",
+    );
+  await writeFile(
+    join(sources, 'srijika.disclosure.json'),
+    JSON.stringify({ version: 1, excludePaths: ['consumers/hidden-reference.ts'] }),
+  );
+  const inventory = { id: 'modules.inventory', selector: 'settings' };
+  const plan = { id: 'modules.plan', selector: 'remove/settings', bytes: 512 };
+  const evidence = { ...plan, id: 'modules.evidence' };
+  const requests = [inventory, plan, evidence];
+  const client = await connect();
+  const snapshot = await contents();
+  const answer = (await client.query(requests)).result;
+  expect(await cli(requests)).toEqual({ exit: 0, result: answer });
+  expect(answer.results[0]?.page?.items).toEqual([
+    expect.objectContaining({ name: 'settings', ownership: 'managed', installedVersion: 1 }),
+  ]);
+  expect(answer.results[1]?.page?.details).toMatchObject({ blocked: true });
+  const report = answer.results[2]!;
+  const first = report.page!;
+  expect(bytes(report)).toBeLessThanOrEqual(512);
+  expect(first.total).toBeGreaterThan(96);
+  expect(first.nextOffset).toBeGreaterThan(0);
+  expect(first.withheld).toBeGreaterThan(0);
+  const continuation = { ...evidence, offset: first.nextOffset, revision: first.revision };
+  const second = (await client.query([continuation])).result.results[0]!;
+  expect(second.ok).toBe(true);
+  expect(bytes(second)).toBeLessThanOrEqual(512);
+  expect(second.page?.items).not.toEqual(first.items);
+  expect(JSON.stringify({ answer, second })).not.toMatch(/hidden-reference|ghp_|planId|SELECT /u);
+  expect(await contents()).toEqual(snapshot);
+  await writeFile(join(sources, 'consumers/use-settings-0.ts'), 'export const unrelated = 42;');
+  const stale = (await client.query([continuation])).result;
+  expect(stale.results[0]).toMatchObject({ ok: false, code: 'STALE' });
+
+  const restricted = await connect({
+    authorizeQuery: async ({ capability }, read) => {
+      if (capability.startsWith('modules.')) throw new Error('denied');
+      return read();
+    },
+  });
+  expect((await restricted.query(requests)).result.results.map(({ code }) => code)).toEqual([
+    'DENIED',
+    'DENIED',
+    'DENIED',
+  ]);
+  expect(
+    (
+      await client.query([
+        { ...plan, apply: true },
+        { ...plan, session: 'no-disk-cache' },
+      ])
+    ).result.results.map(({ code }) => code),
+  ).toEqual(['INVALID_QUERY', 'INVALID_QUERY']);
+});
 async function connect(options: SrijikaMcpServerOptions = {}) {
   const server = createSrijikaMcpServer({ profile: 'queries', projectRoot: root, ...options });
   const client = new Client({ name: 'read-tests', version: '1' });

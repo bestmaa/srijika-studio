@@ -30,13 +30,16 @@ Use `srijika_query` for the following IDs. The CLI accepts the same array
 as a single JSON argument. The source column identifies the corresponding
 standalone command. Each query returns a focused view of that information.
 
-| ID               | Source                                       | Access                           | Result                                                                |
-| ---------------- | -------------------------------------------- | -------------------------------- | --------------------------------------------------------------------- |
-| `summary.owners` | `summary check`                              | Project read                     | Current graph owners with node counts, independent of saved summaries |
-| `tests.plan`     | `affected-tests`                             | Project read                     | Indexed tests for an optional selector, or all indexed tests          |
-| `checks.report`  | `check --report` or `backend check --report` | Static inspection                | Bounded failure locations and original status                         |
-| `decisions.list` | `memory list`                                | Project read and decision access | Active visible decisions with freshness and optional selector filter  |
-| `usage.totals`   | `usage show`                                 | Project read and usage access    | Recorded counters grouped by task, excluding per-event data           |
+| ID                  | Source                                       | Access                           | Result                                                                |
+| ------------------- | -------------------------------------------- | -------------------------------- | --------------------------------------------------------------------- |
+| `summary.owners`    | `summary check`                              | Project read                     | Current graph owners with node counts, independent of saved summaries |
+| `tests.plan`        | `affected-tests`                             | Project read                     | Indexed tests for an optional selector, or all indexed tests          |
+| `checks.report`     | `check --report` or `backend check --report` | Static inspection                | Bounded failure locations and original status                         |
+| `decisions.list`    | `memory list`                                | Project read and decision access | Active visible decisions with freshness and optional selector filter  |
+| `usage.totals`      | `usage show`                                 | Project read and usage access    | Recorded counters grouped by task, excluding per-event data           |
+| `modules.inventory` | `module status` and `add --list`             | Project read                     | Versions, capabilities, ownership and supported actions               |
+| `modules.plan`      | `module` lifecycle commands                  | Project read                     | Blockers and affected files or resources for a selected action        |
+| `modules.evidence`  | `module impact` and `module extract`         | Project read                     | Selected dependency and ownership evidence                            |
 
 Use these reads on React, browser, API and service workspace roots.
 `checks.report` supports React with `profile` set to `code`, `visual` or
@@ -45,6 +48,31 @@ Use these reads on React, browser, API and service workspace roots.
 `details.omitted` counts findings already omitted from the underlying
 [check report](CHECK-REPORTS.md). Test planning never executes project code.
 A fallback plan or withheld graph links require full verification.
+
+## Inspect local modules
+
+`modules.inventory` lists bundled capabilities for a managed API or service
+workspace. A portable row reports the installed version from its ownership
+receipt. Filter by exact module name with the optional `selector`.
+
+Use an action and a project-relative selection for plans and evidence.
+Examples include `install/settings`, `remove/settings`,
+`extract/src/features/orders` and `install/orders.sjm`. Bundled plans also
+accept `enable`, `disable` and `eject`. Dependency evidence is available for
+`remove`, `eject`, feature extraction and local archive installation.
+
+```sh
+srijika query '[{"id":"modules.inventory","selector":"settings"},{"id":"modules.plan","selector":"remove/settings","limit":8},{"id":"modules.evidence","selector":"remove/settings","limit":8}]' --project ./shop
+```
+
+Read `page.details.blocked` before using a plan. Inspect further pages with
+`nextOffset` and `revision`. If source or disclosure changes, start at offset
+zero. Module queries omit source, SQL, credentials and approval IDs. They
+use the same local planners as the lifecycle commands and reject `session`
+and `ack`. Use the [local module guide](MODULE-COMMANDS.md) to review and
+approve a write in the editor or CLI.
+
+## Dedicated tools
 
 The following IDs map to dedicated tools. Keep using their existing arguments.
 The exact tool list depends on the marker, profile and host configuration.

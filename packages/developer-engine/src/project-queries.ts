@@ -4,6 +4,7 @@ import { digest } from './backend/impact.js';
 import { sessionPage } from './backend/context-session.js';
 import { validSelection } from './backend/selection.js';
 import { disclosurePolicy } from './disclosure.js';
+import { isModuleQuery, validModuleSelector } from './module-query-sources.js';
 import {
   queryProject,
   querySources,
@@ -41,6 +42,9 @@ const methods = {
   'checks.report': 'check --report',
   'decisions.list': 'memory list',
   'usage.totals': 'usage show',
+  'modules.inventory': 'query',
+  'modules.plan': 'query',
+  'modules.evidence': 'query',
 } as const;
 const hash = Type.String({ pattern: '^[0-9a-f]{64}$' });
 const schema = Type.Object(
@@ -66,6 +70,7 @@ const header = { version: 1, maxQueries: 6, maxBytes: 8192, maxLimit: 50 } as co
 
 function capabilities({ kind }: QueryProject, host: ProjectQueryHost) {
   const single = kind === 'api' || kind === 'browser' || kind === 'react' || kind === 'service';
+  const modules = single || kind === 'mixed';
   return [
     ...(host.queriesOnly ? [] : dedicated).map(([id, cli, tool]) => ({
       id,
@@ -96,13 +101,20 @@ function capabilities({ kind }: QueryProject, host: ProjectQueryHost) {
         cli: id === 'checks.report' && kind === 'api' ? 'backend check --report' : cli,
         tool: 'srijika_query',
         batch: true,
-        ...(id === 'tests.plan' || id === 'decisions.list' ? { selector: 'optional' } : {}),
+        ...(id === 'tests.plan' || id === 'decisions.list' || id === 'modules.inventory'
+          ? { selector: 'optional' }
+          : id === 'modules.plan' || id === 'modules.evidence'
+            ? { selector: 'required' }
+            : {}),
         ...(id === 'checks.report' && kind === 'react'
           ? { profiles: ['code', 'visual', 'all'] }
           : {}),
         permission,
         enabled:
-          allowed && single && (id !== 'checks.report' || kind === 'react' || kind === 'api'),
+          allowed &&
+          (isModuleQuery(id)
+            ? modules
+            : single && (id !== 'checks.report' || kind === 'react' || kind === 'api')),
       };
     }),
   ];
@@ -241,8 +253,10 @@ export async function projectQueries(start: string, requests: unknown, host: Que
     const q = request;
     if (
       (q.ack && !q.session) ||
-      (q.selector &&
-        (!['tests.plan', 'decisions.list'].includes(id) || !validSelection(q.selector))) ||
+      (isModuleQuery(id)
+        ? !validModuleSelector(id, q.selector) || !!q.session
+        : q.selector &&
+          (!['tests.plan', 'decisions.list'].includes(id) || !validSelection(q.selector))) ||
       (q.profile && (id !== 'checks.report' || kind !== 'react'))
     )
       return failure(index, 'INVALID_QUERY', id);
