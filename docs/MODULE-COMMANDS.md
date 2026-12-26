@@ -5,6 +5,11 @@ From a source checkout, build with `pnpm cli:build` and substitute
 `node packages/cli/dist/cli.mjs` for `srijika` when running from the repository
 root. The commands run locally without an account.
 
+Use [publisher review](MODULE-PUBLISHERS.md) to check third-party packages offline.
+For a connected checkout, see [registry trust](MODULE-REGISTRY.md),
+[device consent](MODULE-CONNECTIONS.md) and [reviewed requests](MODULE-INTENTS.md).
+The [two-product rehearsal](../examples/portable-business-rehearsal/README.md) exercises local reuse.
+
 ## Choose a source
 
 - **Bundled service module** — Follow the SQLite example below. Use `status` and the lifecycle commands to inspect and manage the installation.

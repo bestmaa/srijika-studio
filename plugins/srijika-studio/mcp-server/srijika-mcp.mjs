@@ -1081,10 +1081,10 @@ var require_util = __commonJS({
     var codegen_1 = require_codegen();
     var code_1 = require_code();
     function toHash(arr) {
-      const hash12 = {};
+      const hash13 = {};
       for (const item of arr)
-        hash12[item] = true;
-      return hash12;
+        hash13[item] = true;
+      return hash13;
     }
     exports.toHash = toHash;
     function alwaysValidSchema(it, schema7) {
@@ -2210,14 +2210,14 @@ var require_resolve = __commonJS({
       "enum",
       "const"
     ]);
-    function inlineRef(schema7, limit7 = true) {
+    function inlineRef(schema7, limit8 = true) {
       if (typeof schema7 == "boolean")
         return true;
-      if (limit7 === true)
+      if (limit8 === true)
         return !hasRef(schema7);
-      if (!limit7)
+      if (!limit8)
         return false;
-      return countKeys(schema7) <= limit7;
+      return countKeys(schema7) <= limit8;
     }
     exports.inlineRef = inlineRef;
     var REF_KEYWORDS = /* @__PURE__ */ new Set([
@@ -22324,16 +22324,16 @@ var require_typescript = __commonJS({
         }
         const set = {
           has(element) {
-            const hash12 = getHashCode(element);
-            if (!multiMap.has(hash12)) return false;
-            const candidates2 = multiMap.get(hash12);
+            const hash13 = getHashCode(element);
+            if (!multiMap.has(hash13)) return false;
+            const candidates2 = multiMap.get(hash13);
             if (isArray(candidates2)) return contains(candidates2, element, equals);
             return equals(candidates2, element);
           },
           add(element) {
-            const hash12 = getHashCode(element);
-            if (multiMap.has(hash12)) {
-              const values = multiMap.get(hash12);
+            const hash13 = getHashCode(element);
+            if (multiMap.has(hash13)) {
+              const values = multiMap.get(hash13);
               if (isArray(values)) {
                 if (!contains(values, element, equals)) {
                   values.push(element);
@@ -22342,27 +22342,27 @@ var require_typescript = __commonJS({
               } else {
                 const value = values;
                 if (!equals(value, element)) {
-                  multiMap.set(hash12, [value, element]);
+                  multiMap.set(hash13, [value, element]);
                   size2++;
                 }
               }
             } else {
-              multiMap.set(hash12, element);
+              multiMap.set(hash13, element);
               size2++;
             }
             return this;
           },
           delete(element) {
-            const hash12 = getHashCode(element);
-            if (!multiMap.has(hash12)) return false;
-            const candidates2 = multiMap.get(hash12);
+            const hash13 = getHashCode(element);
+            if (!multiMap.has(hash13)) return false;
+            const candidates2 = multiMap.get(hash13);
             if (isArray(candidates2)) {
               for (let i = 0; i < candidates2.length; i++) {
                 if (equals(candidates2[i], element)) {
                   if (candidates2.length === 1) {
-                    multiMap.delete(hash12);
+                    multiMap.delete(hash13);
                   } else if (candidates2.length === 2) {
-                    multiMap.set(hash12, candidates2[1 - i]);
+                    multiMap.set(hash13, candidates2[1 - i]);
                   } else {
                     unorderedRemoveItemAt(candidates2, i);
                   }
@@ -22373,7 +22373,7 @@ var require_typescript = __commonJS({
             } else {
               const candidate = candidates2;
               if (equals(candidate, element)) {
-                multiMap.delete(hash12);
+                multiMap.delete(hash13);
                 size2--;
                 return true;
               }
@@ -28046,9 +28046,9 @@ ${lanes.join("\n")}
             }
           }
           function createSHA256Hash(data) {
-            const hash12 = _crypto.createHash("sha256");
-            hash12.update(data);
-            return hash12.digest("hex");
+            const hash13 = _crypto.createHash("sha256");
+            hash13.update(data);
+            return hash13.digest("hex");
           }
         }
         let sys2;
@@ -67182,8 +67182,8 @@ ${lanes.join("\n")}
           function getCommonPrefix(directory4, resolution) {
             const resolutionDirectory = toPath(getDirectoryPath(resolution), currentDirectory, getCanonicalFileName);
             let i = 0;
-            const limit7 = Math.min(directory4.length, resolutionDirectory.length);
-            while (i < limit7 && directory4.charCodeAt(i) === resolutionDirectory.charCodeAt(i)) {
+            const limit8 = Math.min(directory4.length, resolutionDirectory.length);
+            while (i < limit8 && directory4.charCodeAt(i) === resolutionDirectory.charCodeAt(i)) {
               i++;
             }
             if (i === directory4.length && (resolutionDirectory.length === i || resolutionDirectory[i] === directorySeparator)) {
@@ -91084,13 +91084,13 @@ ${lanes.join("\n")}
         function getIndexedAccessType(objectType2, indexType, accessFlags = 0, accessNode, aliasSymbol, aliasTypeArguments) {
           return getIndexedAccessTypeOrUndefined(objectType2, indexType, accessFlags, accessNode, aliasSymbol, aliasTypeArguments) || (accessNode ? errorType : unknownType2);
         }
-        function indexTypeLessThan(indexType, limit7) {
+        function indexTypeLessThan(indexType, limit8) {
           return everyType(indexType, (t2) => {
             if (t2.flags & 3072) {
               const propName = getPropertyNameFromType(t2);
               if (isNumericLiteralName(propName)) {
                 const index = +propName;
-                return index >= 0 && index < limit7;
+                return index >= 0 && index < limit8;
               }
             }
             return false;
@@ -243417,12 +243417,12 @@ function sanitizeIdentifier(value, fallback) {
   return /^[A-Za-z]/.test(normalized2) ? normalized2 : `srijika_${normalized2}`;
 }
 function shortHash(value) {
-  let hash12 = 2166136261;
+  let hash13 = 2166136261;
   for (let index = 0; index < value.length; index += 1) {
-    hash12 ^= value.charCodeAt(index);
-    hash12 = Math.imul(hash12, 16777619);
+    hash13 ^= value.charCodeAt(index);
+    hash13 = Math.imul(hash13, 16777619);
   }
-  return (hash12 >>> 0).toString(36);
+  return (hash13 >>> 0).toString(36);
 }
 function stableNodeId(value) {
   const normalized2 = value.replace(/[^A-Za-z0-9_-]+/g, "_");
@@ -246676,15 +246676,15 @@ var require_trim_comparator_whitespace = __commonJS({
     var isLetter = (char) => char !== void 0 && (char >= "a" && char <= "z" || char >= "A" && char <= "Z");
     var isIdentifierCharacter = (char) => isDigit2(char) || isLetter(char) || char === "-";
     var isVersionStart = (char) => isDigit2(char) || char === "x" || char === "X" || char === "*";
-    var findDigitsEndIndex = (range, start, limit7, digitRuns) => {
+    var findDigitsEndIndex = (range, start, limit8, digitRuns) => {
       if (!isDigit2(range[start])) {
         return start;
       }
       if (start >= digitRuns.start && start < digitRuns.end) {
-        return Math.min(start + limit7, digitRuns.end);
+        return Math.min(start + limit8, digitRuns.end);
       }
       if (start >= digitRuns.previousStart && start < digitRuns.previousEnd) {
-        return Math.min(start + limit7, digitRuns.previousEnd);
+        return Math.min(start + limit8, digitRuns.previousEnd);
       }
       let end = start + 1;
       while (isDigit2(range[end])) {
@@ -246694,7 +246694,7 @@ var require_trim_comparator_whitespace = __commonJS({
       digitRuns.previousEnd = digitRuns.end;
       digitRuns.start = start;
       digitRuns.end = end;
-      return Math.min(start + limit7, end);
+      return Math.min(start + limit8, end);
     };
     var findVersionNumberEndIndex = (range, start, loose, digitRuns) => {
       if (!loose && range[start] === "0") {
@@ -246706,8 +246706,8 @@ var require_trim_comparator_whitespace = __commonJS({
       const digitsEnd = findDigitsEndIndex(range, start, MAX_LENGTH, digitRuns);
       if (isLetter(range[digitsEnd]) || range[digitsEnd] === "-") {
         let end = digitsEnd + 1;
-        const limit7 = end + MAX_SAFE_BUILD_LENGTH;
-        while (end < limit7 && isIdentifierCharacter(range[end])) {
+        const limit8 = end + MAX_SAFE_BUILD_LENGTH;
+        while (end < limit8 && isIdentifierCharacter(range[end])) {
           end++;
         }
         return end;
@@ -249921,9 +249921,9 @@ async function getReactMigrationSliceContext(request3) {
     }
     cursor = decoded["offset"];
   }
-  const limit7 = request3.limit ?? 8;
+  const limit8 = request3.limit ?? 8;
   const maxBytes5 = request3.maxBytes ?? 512 * 1024;
-  if (!Number.isSafeInteger(cursor) || cursor < 0 || cursor > planned.sourcePaths.length || !Number.isSafeInteger(limit7) || limit7 < 1 || limit7 > 32) {
+  if (!Number.isSafeInteger(cursor) || cursor < 0 || cursor > planned.sourcePaths.length || !Number.isSafeInteger(limit8) || limit8 < 1 || limit8 > 32) {
     throw new Error("Slice context cursor/limit is outside the bounded range.");
   }
   if (!Number.isSafeInteger(maxBytes5) || maxBytes5 < 1 || maxBytes5 > 2 * 1024 * 1024) {
@@ -249935,7 +249935,7 @@ async function getReactMigrationSliceContext(request3) {
   const items = [];
   let bytes2 = 0;
   let index = cursor;
-  while (index < planned.sourcePaths.length && items.length < limit7) {
+  while (index < planned.sourcePaths.length && items.length < limit8) {
     const sourcePath = planned.sourcePaths[index];
     const file5 = inventory5.get(sourcePath);
     const owner6 = ownership.get(sourcePath);
@@ -251080,13 +251080,13 @@ async function applyReactMigrationSlice(request3) {
         throw new Error(`Mapped target cannot be deleted by its migration slice: ${targetPath}`);
       }
       if (writePaths.has(targetPath)) continue;
-      const hash12 = await existingHash(session.targetRoot, targetPath);
-      if (hash12 === null) {
+      const hash13 = await existingHash(session.targetRoot, targetPath);
+      if (hash13 === null) {
         throw new Error(
           `Mapped target does not exist and is not written by this slice: ${targetPath}`
         );
       }
-      trackedTargetHashes.set(targetPath, hash12);
+      trackedTargetHashes.set(targetPath, hash13);
     }
   }
   await assertSrijikaUiWritesValid(session.targetRoot, slice2.writes);
@@ -251164,8 +251164,8 @@ async function applyReactMigrationSlice(request3) {
         );
       }
       for (const lockfile of dependencyLockfileSnapshots) {
-        const hash12 = await existingHash(session.targetRoot, lockfile.relativePath);
-        if (hash12 !== null) trackedTargetHashes.set(lockfile.relativePath, hash12);
+        const hash13 = await existingHash(session.targetRoot, lockfile.relativePath);
+        if (hash13 !== null) trackedTargetHashes.set(lockfile.relativePath, hash13);
       }
     }
     try {
@@ -251387,9 +251387,9 @@ function packageManagerCommand(manager, operation3, scriptName = operation3, has
   return manager === "npm" ? { executable: manager, args: Object.freeze(["run", scriptName]) } : { executable: manager, args: Object.freeze([scriptName]) };
 }
 async function pnpmExecutableFallback() {
-  const home = process.env["HOME"];
-  if (home) {
-    const userLocalPnpm = join9(home, ".local", "bin", "pnpm");
+  const home2 = process.env["HOME"];
+  if (home2) {
+    const userLocalPnpm = join9(home2, ".local", "bin", "pnpm");
     try {
       const metadata4 = await lstat8(userLocalPnpm);
       if (metadata4.isFile() || metadata4.isSymbolicLink()) return userLocalPnpm;
@@ -269899,7 +269899,7 @@ var BackendImpactIndex = class {
   cache = /* @__PURE__ */ new Map();
   update(model, prefix = "", extras = { nodes: [], edges: [] }, sourceRevision2 = "", observed = false) {
     const parts2 = [extras];
-    const active2 = /* @__PURE__ */ new Set();
+    const active3 = /* @__PURE__ */ new Set();
     for (const r of model.resources) {
       const loc = Object.fromEntries(
         Object.entries(model.locations).filter(([k]) => k === r.id || k.startsWith(r.id + "/"))
@@ -269910,10 +269910,10 @@ var BackendImpactIndex = class {
         entry4 = { key: key2, part: resourcePart(r, loc, prefix) };
         this.cache.set(r.id, entry4);
       }
-      active2.add(r.id);
+      active3.add(r.id);
       parts2.push(entry4.part);
     }
-    for (const id7 of this.cache.keys()) if (!active2.has(id7)) this.cache.delete(id7);
+    for (const id7 of this.cache.keys()) if (!active3.has(id7)) this.cache.delete(id7);
     const nodes = /* @__PURE__ */ new Map(), edges = /* @__PURE__ */ new Map();
     for (const part of parts2) {
       for (const n of part.nodes) if (!nodes.has(n.id)) nodes.set(n.id, n);
@@ -269942,8 +269942,8 @@ var BackendImpactIndex = class {
 function traceImpact(graph, id7, direction, options = {}) {
   if (options.revision && options.revision !== graph.revision)
     throw new Error("Stale graph revision.");
-  const limit7 = options.limit ?? 30, offset = options.offset ?? 0;
-  if (!["upstream", "downstream"].includes(direction) || !Number.isSafeInteger(limit7) || limit7 < 1 || limit7 > 100 || !Number.isSafeInteger(offset) || offset < 0)
+  const limit8 = options.limit ?? 30, offset = options.offset ?? 0;
+  if (!["upstream", "downstream"].includes(direction) || !Number.isSafeInteger(limit8) || limit8 < 1 || limit8 > 100 || !Number.isSafeInteger(offset) || offset < 0)
     throw new Error("Invalid impact query.");
   const nodes = new Map(graph.nodes.map((n) => [n.id, n]));
   if (!nodes.has(id7) && id7.startsWith("file/")) {
@@ -269977,7 +269977,7 @@ function traceImpact(graph, id7, direction, options = {}) {
     if (options.app && node4.app !== options.app) return false;
     return !named2 || node4.kind === "test" && (!node4.id.startsWith("file/") || !named2.has(node4.location.file));
   });
-  const items = reachable.slice(offset, offset + limit7).map((key2) => {
+  const items = reachable.slice(offset, offset + limit8).map((key2) => {
     const path7 = [];
     let next = key2;
     while (prev.has(next)) {
@@ -270424,8 +270424,8 @@ async function databaseDriver(root2) {
 
 // packages/developer-engine/src/backend/impact-locations.ts
 var import_typescript3 = __toESM(require_typescript(), 1);
-async function jsonLocations(fs, file5, hashes, limit7 = 256 * 1024) {
-  const { source } = await fs.readText(file5, limit7);
+async function jsonLocations(fs, file5, hashes, limit8 = 256 * 1024) {
+  const { source } = await fs.readText(file5, limit8);
   hashes.push(file5 + ":" + digest(source));
   const lookup2 = jsonSpans(file5, source);
   const at2 = (...path7) => lookup2(path7) ?? sourceAt(file5);
@@ -271531,15 +271531,15 @@ async function cargoInputs(root2) {
     const prefix = posix4.dirname(file5);
     rules.push({ prefix: prefix + "/", policy: await disclosurePolicy(fs.resolve(prefix)) });
   }
-  const active2 = rules.filter(({ policy: policy2 }, i) => !i || policy2.revision);
-  const allows = (value) => active2.every(({ policy: policy2 }) => policy2.allowsText(value));
+  const active3 = rules.filter(({ policy: policy2 }, i) => !i || policy2.revision);
+  const allows = (value) => active3.every(({ policy: policy2 }) => policy2.allowsText(value));
   let bytes2 = 0;
   for (const { relativePath: file5, absolutePath } of files4) {
     if (posix4.basename(file5) === config3) continue;
     if (["config", "config.toml"].includes(posix4.basename(file5)) && posix4.basename(posix4.dirname(file5)) !== ".cargo")
       continue;
     checkPath(file5);
-    if (!active2.every(
+    if (!active3.every(
       ({ prefix, policy: policy2 }) => !file5.startsWith(prefix) || policy2.allowsPath(file5.slice(prefix.length))
     )) {
       issue3("[withheld]", "disclosure");
@@ -276858,7 +276858,7 @@ function predicate(parts2, reader3, depth) {
 }
 function rustAttributes(nodes, scope, reader3) {
   let test = false;
-  let active2 = true, path7;
+  let active3 = true, path7;
   const macros = [];
   function apply2(parts2, node4, depth) {
     const [key2, op, value] = parts2;
@@ -276878,7 +276878,7 @@ function rustAttributes(nodes, scope, reader3) {
       const [condition, ...rest] = groups(op);
       if (!condition || name12 === "cfg" && rest.length) throw new Error();
       const enabled = predicate(condition, reader3, depth + 1);
-      if (name12 === "cfg") active2 = active2 && enabled;
+      if (name12 === "cfg") active3 = active3 && enabled;
       else if (enabled) for (const other of rest) apply2(other, node4, depth + 1);
     } else if (name12 === "path") {
       if (path7 !== void 0 || op?.name !== "=" || !value || parts2.length !== 3) throw new Error();
@@ -276890,7 +276890,7 @@ function rustAttributes(nodes, scope, reader3) {
         if (target2.length && !derives.has(target2.join("::"))) macro(target2, arg[0]?.name === "::");
       }
     } else if (name12 === "test" || name12 === "bench") {
-      active2 = active2 && reader3.cfg.has("test");
+      active3 = active3 && reader3.cfg.has("test");
     } else if (name12 && !builtins.has(name12) && !["clippy", "rustfmt", "diagnostic"].includes(segments2[0]))
       macro(segments2);
   }
@@ -276906,7 +276906,7 @@ function rustAttributes(nodes, scope, reader3) {
       );
     }
   }
-  return { active: active2, path: path7, macros, test };
+  return { active: active3, path: path7, macros, test };
 }
 
 // packages/developer-engine/src/backend/rust-syntax.ts
@@ -276989,7 +276989,7 @@ function parseRust(input4, cfg, inherited = /* @__PURE__ */ new Set()) {
         reader3.error(node4.node, "backend/syntax", "Invalid or unsupported Rust syntax.");
     }
   });
-  function visit(node4, scope, active2, moduleLevel, depth, override, test = false) {
+  function visit(node4, scope, active3, moduleLevel, depth, override, test = false) {
     if (depth > 256)
       return reader3.error(node4, "backend/syntax", "Rust syntax exceeds the supported depth.");
     const kind4 = node4.name;
@@ -277000,11 +277000,11 @@ function parseRust(input4, cfg, inherited = /* @__PURE__ */ new Set()) {
       const config7 = rustAttributes(attrs, scope, reader3);
       override = config7.path ?? override;
       test ||= config7.test;
-      active2 = active2 && config7.active;
-      if (active2) references3.push(...config7.macros);
+      active3 = active3 && config7.active;
+      if (active3) references3.push(...config7.macros);
       else hide2(node4.from, node4.to);
     }
-    if (!active2 && !["SourceFile", "ModItem", "AttributeItem", "DeclarationList"].includes(kind4))
+    if (!active3 && !["SourceFile", "ModItem", "AttributeItem", "DeclarationList"].includes(kind4))
       return;
     if (kind4 === "MacroDefinition" || kind4 === "DeclarativeMacroItem") {
       const id7 = node4.getChild("Identifier") ?? node4.getChild("BoundIdentifier");
@@ -277017,13 +277017,13 @@ function parseRust(input4, cfg, inherited = /* @__PURE__ */ new Set()) {
       if (id7) {
         const name12 = reader3.text(id7);
         const inline = kind4 === "ModItem" && !!body2;
-        if (active2 && inline && override)
+        if (active3 && inline && override)
           reader3.error(
             node4,
             "backend/rust-cfg",
             "A path override is supported only for a file module."
           );
-        if (active2 || kind4 === "ModItem" && !inline)
+        if (active3 || kind4 === "ModItem" && !inline)
           items.push({
             scope,
             name: name12,
@@ -277033,7 +277033,7 @@ function parseRust(input4, cfg, inherited = /* @__PURE__ */ new Set()) {
             ...kind4 === "MacroDefinition" && standardMacro([name12]) && { shadowsBuiltin: true },
             ...override && { path: override },
             ...test && kind4 === "FunctionItem" && { test: true },
-            ...!active2 && { inactive: true }
+            ...!active3 && { inactive: true }
           });
         if (inline) scope = [...scope, name12];
       }
@@ -277080,7 +277080,7 @@ function parseRust(input4, cfg, inherited = /* @__PURE__ */ new Set()) {
         visit(
           part,
           scope,
-          active2,
+          active3,
           nested,
           depth + 1,
           wrapper ? override : void 0,
@@ -279416,12 +279416,12 @@ function checkGoCycles(edges, diagnostics) {
     graph.set(from, outgoing);
   }
   const seen = /* @__PURE__ */ new Set();
-  const active2 = /* @__PURE__ */ new Set();
+  const active3 = /* @__PURE__ */ new Set();
   function visit(dir2) {
     seen.add(dir2);
-    active2.add(dir2);
+    active3.add(dir2);
     for (const [next, location6] of graph.get(dir2) ?? []) {
-      if (active2.has(next)) {
+      if (active3.has(next)) {
         diagnostics.push({
           ...location6,
           code: "backend/go-cycle",
@@ -279429,7 +279429,7 @@ function checkGoCycles(edges, diagnostics) {
         });
       } else if (!seen.has(next)) visit(next);
     }
-    active2.delete(dir2);
+    active3.delete(dir2);
   }
   for (const dir2 of graph.keys()) if (!seen.has(dir2)) visit(dir2);
 }
@@ -279568,9 +279568,9 @@ function goSelection(patterns) {
     return !dir2 || includes(dir2) || requests.some((r) => r.dir.startsWith(dir2 + "/"));
   }
   function assertActive(paths) {
-    const active2 = [...new Set(Array.from(paths, directory))];
+    const active3 = [...new Set(Array.from(paths, directory))];
     for (const request3 of requests) {
-      if (!active2.some(request3.includes))
+      if (!active3.some(request3.includes))
         throw new Error(
           "No active Go sources for checkPackages entry " + request3.pattern + ". Check package paths, selected modules, build tags and test selection."
         );
@@ -280270,9 +280270,9 @@ async function analyzeGoProject(fs, observe, selected) {
   return { report, workspace: workspace2, syntax: syntax2 };
 }
 function checkGoSources(workspace2, syntax2, rules, selection7, checks) {
-  const active2 = workspace2.sources.filter(({ path: path7 }) => syntax2.has(path7));
+  const active3 = workspace2.sources.filter(({ path: path7 }) => syntax2.has(path7));
   const diagnostics = [...workspace2.diagnostics];
-  if (!active2.length && !diagnostics.length)
+  if (!active3.length && !diagnostics.length)
     throw new Error(
       "No active Go sources. Check the module directory, build tags and test selection."
     );
@@ -280306,7 +280306,7 @@ function checkGoSources(workspace2, syntax2, rules, selection7, checks) {
       };
     }
   };
-  const analysis = inspectSourceSet(active2, analyzer, {
+  const analysis = inspectSourceSet(active3, analyzer, {
     ...rules,
     ...checks && { checked: checks.checked }
   });
@@ -285911,16 +285911,16 @@ pub(crate) fn list(route: &Route, query: &str, rows: &Rows) -> Result<Value, Fai
 
 // packages/developer-engine/src/backend/modules/definition.ts
 function orderModules(requested, catalog3) {
-  const active2 = /* @__PURE__ */ new Set();
+  const active3 = /* @__PURE__ */ new Set();
   const ordered = /* @__PURE__ */ new Map();
   function visit(name12) {
-    if (active2.has(name12)) throw new Error("Module dependency cycle at " + name12);
+    if (active3.has(name12)) throw new Error("Module dependency cycle at " + name12);
     if (ordered.has(name12)) return;
     const item = catalog3.find((m) => m.name === name12);
     if (!item) throw new Error("Unknown module prerequisite: " + name12);
-    active2.add(name12);
+    active3.add(name12);
     item.depends.forEach(visit);
-    active2.delete(name12);
+    active3.delete(name12);
     ordered.set(name12, item);
   }
   requested.forEach(visit);
@@ -288511,17 +288511,17 @@ async function pythonEdges(fs, input4) {
 var order2 = (a, b) => a.file === b.file ? a.start - b.start : a.file < b.file ? -1 : 1;
 function cycles(imports2, diagnostics) {
   const visited2 = /* @__PURE__ */ new Set();
-  const active2 = /* @__PURE__ */ new Set();
+  const active3 = /* @__PURE__ */ new Set();
   const reported = new Set(
     diagnostics.filter((d) => d.code === "backend/shared-cycle").map((d) => d.file + ":" + d.start)
   );
   function visit(file5) {
     if (visited2.has(file5)) return;
     visited2.add(file5);
-    active2.add(file5);
+    active3.add(file5);
     for (const { target: target2, location: location6, typeOnly } of imports2.get(file5) ?? []) {
       if (typeOnly || target2.kind !== "local") continue;
-      if (active2.has(target2.path)) {
+      if (active3.has(target2.path)) {
         if (!reported.has(file5 + ":" + location6.start))
           diagnostics.push({
             ...location6,
@@ -288530,7 +288530,7 @@ function cycles(imports2, diagnostics) {
           });
       } else visit(target2.path);
     }
-    active2.delete(file5);
+    active3.delete(file5);
   }
   for (const file5 of imports2.keys()) visit(file5);
 }
@@ -288947,15 +288947,15 @@ function visible(from, container, vis) {
 }
 function rustResolver(roots) {
   const cache = /* @__PURE__ */ new Map();
-  const active2 = /* @__PURE__ */ new Set();
+  const active3 = /* @__PURE__ */ new Set();
   function resolve23(from, ref2) {
     const known = cache.get(ref2);
     if (known) return known;
-    if (active2.has(ref2) || active2.size > 64)
+    if (active3.has(ref2) || active3.size > 64)
       return { kind: "missing", message: "Cyclic or excessively deep Rust import alias." };
-    active2.add(ref2);
+    active3.add(ref2);
     const result = walk(from, ref2);
-    active2.delete(ref2);
+    active3.delete(ref2);
     cache.set(ref2, result);
     return result;
   }
@@ -289288,8 +289288,8 @@ function traceRust(workspace2, options, integration) {
     if (result.kind === "uncertain" && result.module)
       edge3(ref2, from, { kind: "local", path: result.module.file }, result.module);
   }
-  const active2 = workspace2.sources.filter((source2) => files4.has(source2.path));
-  const analysis = analyzeBackendSources(active2, rustAnalyzer(syntax2, files4, edges), options.rules);
+  const active3 = workspace2.sources.filter((source2) => files4.has(source2.path));
+  const analysis = analyzeBackendSources(active3, rustAnalyzer(syntax2, files4, edges), options.rules);
   diagnostics.push(...analysis.diagnostics, ...options.stale());
   const order4 = (a, b) => a.file === b.file ? a.start - b.start : a.file < b.file ? -1 : 1;
   const dependencies2 = [...declarations5, ...edges.keys()].sort(
@@ -289305,7 +289305,7 @@ function traceRust(workspace2, options, integration) {
     dependencies: dependencies2,
     diagnostics: diagnostics.sort(order4)
   };
-  return { report, active: active2, syntax: syntax2, explicit, modules: new Set(declarations5) };
+  return { report, active: active3, syntax: syntax2, explicit, modules: new Set(declarations5) };
 }
 
 // packages/developer-engine/src/backend/architecture-only.ts
@@ -289452,7 +289452,9 @@ init_project_filesystem();
 import { createHash as createHash4, randomUUID } from "node:crypto";
 var digest4 = (value) => createHash4("sha256").update(value).digest("hex");
 async function readCurrent(fs, path7) {
-  return await fs.isRegularFile(path7) ? (await fs.readText(path7, 1024 * 1024)).source : void 0;
+  if (!await fs.isRegularFile(path7)) return void 0;
+  const { data } = await fs.readBytes(path7, 1024 * 1024);
+  return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(data);
 }
 async function describeFile(fs, path7, source, prior) {
   const value = await readCurrent(fs, path7);
@@ -289578,19 +289580,19 @@ function factories(providers) {
   if (!imports2.length) return;
   return [...imports2, ...wrappers, ""].join("\n");
 }
-async function pythonRegistration(fs, prefix, active2, providers, add) {
+async function pythonRegistration(fs, prefix, active3, providers, add) {
   const base2 = "src/shared/modules/";
   for (const path7 of [
     "src/shared.py",
     "src/shared/modules.py",
-    ...active2.map((name12) => base2 + name12 + ".py")
+    ...active3.map((name12) => base2 + name12 + ".py")
   ]) {
     if (await fs.isRegularFile(prefix + path7))
       throw new Error("Resolve the Python module conflict in " + path7 + ".");
   }
   await add(base2 + "_access.py", access);
-  const permissions3 = active2.flatMap((name12) => rights[name12] ?? []);
-  const exports = active2.slice().sort();
+  const permissions3 = active3.flatMap((name12) => rights[name12] ?? []);
+  const exports = active3.slice().sort();
   const sources = factories(providers);
   if (sources) {
     await add(base2 + "providers.py", sources);
@@ -291515,36 +291517,36 @@ async function nativeEjectedEntries(fs, prefix, target2, name12) {
   );
 }
 async function nativeSources(fs, prefix, target2, names4, add, tracked, providers, ejected = []) {
-  const active2 = [];
+  const active3 = [];
   for (const name12 of names4) {
     const files4 = templates[target2][name12];
     if (!files4) continue;
     const dir2 = name12.replaceAll("-", "_");
-    active2.push(dir2);
+    active3.push(dir2);
     if (ejected.includes(name12)) continue;
     for (const [file5, source] of Object.entries(files4))
       await add("src/shared/modules/" + dir2 + "/" + file5, source);
   }
-  return nativeRegistration(fs, prefix, target2, active2, add, tracked, providers);
+  return nativeRegistration(fs, prefix, target2, active3, add, tracked, providers);
 }
 var rustEntries = {
   "src/lib.rs": "#![forbid(unsafe_code)]\npub mod shared;\npub use shared::modules;\n",
   "src/shared/mod.rs": "pub mod modules;\n"
 };
-async function nativeRegistration(fs, prefix, target2, active2, add, tracked, providers) {
+async function nativeRegistration(fs, prefix, target2, active3, add, tracked, providers) {
   const index = nativeIndex[target2];
-  if (!active2.length && (!index || !tracked[prefix + "src/shared/modules/" + index]))
+  if (!active3.length && (!index || !tracked[prefix + "src/shared/modules/" + index]))
     return { registration: null };
-  if (target2 === "python") return pythonRegistration(fs, prefix, active2, providers, add);
+  if (target2 === "python") return pythonRegistration(fs, prefix, active3, providers, add);
   const registration2 = "Call the private operations from your authenticated host. Regenerate with --generator " + target2 + "-postgres after schema changes.";
   if (target2 === "go") return { registration: registration2 };
   await add(
     "src/shared/modules/mod.rs",
-    active2.sort().map((name12) => "pub mod " + name12 + ";\n").join("")
+    active3.sort().map((name12) => "pub mod " + name12 + ";\n").join("")
   );
   for (const alias of [
     "src/shared/modules.rs",
-    ...active2.map((dir2) => "src/shared/modules/" + dir2 + ".rs")
+    ...active3.map((dir2) => "src/shared/modules/" + dir2 + ".rs")
   ]) {
     if (await fs.isRegularFile(prefix + alias))
       throw new Error("Resolve the Rust module conflict in " + alias + " before installing.");
@@ -292066,12 +292068,15 @@ function checkDependencies(data, definitions = catalog2) {
 }
 
 // packages/developer-engine/src/backend/modules/lifecycle/ownership.ts
-function inventory4(data, target2) {
-  const items = orderModules(Object.keys(data.modules), catalog2);
+function inventory4(data, target2, definitions = catalog2) {
+  const items = orderModules(Object.keys(data.modules), definitions).filter(
+    ({ name: name12 }) => Object.hasOwn(data.modules, name12)
+  );
   const enabled = new Set(activeModuleNames(data));
   return items.map((item) => {
     const { name: name12, depends } = item;
-    if (data.modules[name12] !== item.version || capability(name12, target2).kind === "unsupported")
+    const version3 = data.modules[name12];
+    if (version3 > item.version || capability(name12, target2).kind === "unsupported")
       throw new Error(
         "Missing or incompatible module version for " + name12 + ". Review the module lock."
       );
@@ -292079,7 +292084,7 @@ function inventory4(data, target2) {
       throw new Error("Inactive prerequisite of " + name12 + ".");
     return {
       name: name12,
-      version: item.version,
+      version: version3,
       enabled: enabled.has(name12),
       ejected: !!data.ejected?.includes(name12),
       dependencies: [...depends],
@@ -292093,7 +292098,7 @@ function resourceFiles(item) {
     source: resource2(id7, fields3)
   }));
 }
-function checkOwnership(data, target2, prefix, dashboards, mode = "inspect") {
+function checkOwnership(data, target2, prefix, dashboards, mode = "inspect", definitions = catalog2) {
   const paths = /* @__PURE__ */ new Set();
   const base2 = prefix + "src/shared/modules/";
   const track = (path7, source, optional2 = false) => {
@@ -292105,23 +292110,29 @@ function checkOwnership(data, target2, prefix, dashboards, mode = "inspect") {
   const names4 = Object.keys(data.modules);
   if (!names4.length) throw new Error("Empty module lock. Review srijika.modules.json.");
   let nativeCount = 0;
-  for (const item of catalog2) {
+  for (const item of definitions) {
     const installed2 = names4.includes(item.name);
     if (!installed2 && !data.retained?.includes(item.name)) continue;
     if (capability(item.name, target2).kind === "builtin") continue;
-    for (const { path: path7, source } of resourceFiles(item)) track(prefix + path7, source);
+    const older = installed2 && data.modules[item.name] < item.version;
+    for (const { path: path7, source } of resourceFiles(item))
+      track(prefix + path7, older ? void 0 : source, older);
     if (!installed2) continue;
     if (target2 === "typescript") {
       for (const [file5, source] of Object.entries(item.files))
-        track(base2 + item.name + "/" + file5, source);
+        track(base2 + item.name + "/" + file5, older ? void 0 : source, older);
       if (item.page)
         for (const root2 of dashboards)
-          track(root2 + "/app/modules/" + item.name + "/page.tsx", item.page, true);
+          track(
+            root2 + "/app/modules/" + item.name + "/page.tsx",
+            older ? void 0 : item.page,
+            true
+          );
     } else {
       nativeCount++;
       const dir2 = item.name.replaceAll("-", "_");
       for (const [file5, source] of Object.entries(templates[target2][item.name] ?? {}))
-        track(base2 + dir2 + "/" + file5, source);
+        track(base2 + dir2 + "/" + file5, older ? void 0 : source, older);
     }
   }
   if (target2 === "typescript") {
@@ -292149,7 +292160,7 @@ function state(value) {
   if (value === void 0) return { version: 1, modules: {}, files: {} };
   let parsed;
   try {
-    parsed = JSON.parse(value);
+    parsed = JSON.parse(value.replace(/^\ufeff/u, ""));
   } catch {
     throw new Error("Invalid srijika.modules.json.");
   }
@@ -292197,7 +292208,7 @@ async function moduleTarget(root2, options) {
   const dashboards = entry4?.workspace.apps.filter((a) => a.kind !== "api").map((a) => a.root) ?? [];
   return { fs, app: app2, prefix, ui, api: apiRoot, selection: selection7, dashboards };
 }
-async function planInstall(root2, name12, options, catalog3) {
+async function planInstall(root2, name12, options, catalog3, upgradePages = false) {
   const { fs, app: app2, prefix, ui, api, selection: selection7, dashboards } = await moduleTarget(root2, options);
   const language = selection7?.target ?? "typescript";
   const lock = prefix + "srijika.modules.json";
@@ -292226,6 +292237,12 @@ async function planInstall(root2, name12, options, catalog3) {
   if (current !== void 0 && language === "typescript" && installed2.files[prefix + index] !== digest4(registry2(activeModuleNames(installed2))))
     throw new Error("Stale module registry in srijika.modules.json.");
   const ejectedEntries = [];
+  const pinned2 = /* @__PURE__ */ new Set([
+    ...installed2.ejected ?? [],
+    ...modules2.filter(
+      (item) => !requested.includes(item.name) && installed2.modules[item.name] !== void 0 && installed2.modules[item.name] !== item.version
+    ).map(({ name: name13 }) => name13)
+  ]);
   const included = /* @__PURE__ */ new Set();
   async function add(relative22, source, raw = false) {
     const path7 = raw ? relative22 : prefix + relative22;
@@ -292247,16 +292264,18 @@ async function planInstall(root2, name12, options, catalog3) {
   for (const item of modules2) {
     if ((installed2.modules[item.name] ?? 0) > item.version)
       throw new Error("Install a newer CLI to read " + item.name);
-    if (installed2.ejected?.includes(item.name)) {
-      if (item.version !== installed2.modules[item.name] && modules2.some((m) => m.depends.includes(item.name)))
-        throw new Error("Review the ejected dependency before updating " + item.name + ".");
-      if (language === "typescript") {
+    if (pinned2.has(item.name)) {
+      if (item.version !== installed2.modules[item.name] && modules2.some(
+        (m) => !pinned2.has(m.name) && (requested.includes(m.name) || installed2.modules[m.name] !== m.version) && m.depends.includes(item.name)
+      ))
+        throw new Error("Review the pinned dependency before updating: " + item.name + ".");
+      if (installed2.ejected?.includes(item.name) && language === "typescript") {
         const entry4 = prefix + base2 + item.name + "/index.ts";
         const source = await readCurrent(fs, entry4);
         if (source === void 0 || !installed2.files[entry4])
           throw new Error("Missing ejected module entry point: " + entry4);
         ejectedEntries.push(digest4(source));
-      } else {
+      } else if (installed2.ejected?.includes(item.name) && language !== "typescript") {
         ejectedEntries.push(
           digest4(JSON.stringify(await nativeEjectedEntries(fs, prefix, language, item.name)))
         );
@@ -292273,8 +292292,13 @@ async function planInstall(root2, name12, options, catalog3) {
     if (language === "typescript")
       for (const [file5, source] of Object.entries(item.files))
         await add(base2 + item.name + "/" + file5, source);
-    if (ui && item.page && requested.includes(item.name))
-      await add(ui.root + "/app/modules/" + item.name + "/page.tsx", item.page, true);
+    if (item.page && requested.includes(item.name)) {
+      for (const dashboard of dashboards) {
+        const path7 = dashboard + "/app/modules/" + item.name + "/page.tsx";
+        if (dashboard === ui?.root || upgradePages && installed2.files[path7])
+          await add(path7, item.page, true);
+      }
+    }
   }
   checkDependencies(data, catalog3);
   const names4 = modules2.map((m) => m.name);
@@ -292298,7 +292322,7 @@ async function planInstall(root2, name12, options, catalog3) {
       add,
       installed2.files,
       bindings2?.providers ?? {},
-      data.ejected
+      [...pinned2]
     );
   files4.push(
     await describeFile(
@@ -296945,12 +296969,12 @@ async function rustImpact(fs) {
   }
   for (const profile3 of profiles2) {
     const { cfg } = profile3;
-    const { active: active2, syntax: syntax2, report, explicit, modules: modules2 } = traceRust(
+    const { active: active3, syntax: syntax2, report, explicit, modules: modules2 } = traceRust(
       profile3,
       { ...options, cfg },
       integration
     );
-    for (const source of active2) {
+    for (const source of active3) {
       const file5 = files4.get(source.path) ?? { ...source, imports: [] };
       if (cfg.has("test") || integration.has(file5.path)) {
         const tests = syntax2.get(file5.path).items.filter((item) => item.test);
@@ -297038,7 +297062,7 @@ async function typescriptImpact(fs, part, hashes) {
   const { files: files4, dependencies: dependencies2 } = await inspectTypeScriptArchitecture(fs, (path7, source) => {
     hashes.push(path7 + ":" + digest(source));
   });
-  const active2 = new Set(files4.map((f) => f.path));
+  const active3 = new Set(files4.map((f) => f.path));
   for (const { path: path7, owner: owner6 } of files4) {
     const test = /(?:^|\/)(?:tests?|__tests__|e2e)\/|\.(?:test|spec)\./u.test(path7);
     part.nodes.push({
@@ -297051,7 +297075,7 @@ async function typescriptImpact(fs, part, hashes) {
   for (const { target: target2, location: location6, typeOnly } of dependencies2) {
     if (target2.kind === "external") continue;
     const from = "file/" + location6.file;
-    if (target2.kind === "local" && active2.has(target2.path)) {
+    if (target2.kind === "local" && active3.has(target2.path)) {
       part.edges.push({
         from,
         to: "file/" + target2.path,
@@ -297304,12 +297328,12 @@ async function readScene(fs) {
       throw new Error("Unsafe or withheld scene path.");
   }
   let remaining = 64 * 1024 * 1024;
-  async function read(file5, limit7) {
+  async function read(file5, limit8) {
     safe(file5);
     if ((await fs.inspectRegularFile(file5)).nlink !== 1)
       throw new Error("Scene files must not be linked.");
     if (remaining < 1) throw new Error("Scene exceeds byte budget.");
-    const { data: data2, size: size2 } = await fs.readBytes(file5, Math.min(limit7, remaining));
+    const { data: data2, size: size2 } = await fs.readBytes(file5, Math.min(limit8, remaining));
     remaining -= size2;
     hashes.set(file5, createHash9("sha256").update(data2).digest("hex"));
     return data2;
@@ -297433,11 +297457,11 @@ init_source_batches();
 // packages/developer-engine/src/backend/context-ranking.ts
 var import_typescript23 = __toESM(require_typescript(), 1);
 var uses = /* @__PURE__ */ new WeakMap();
-function recordProperties(node4, root2, hash12, spans = []) {
+function recordProperties(node4, root2, hash13, spans = []) {
   uses.set(node4, {
     root: root2,
     file: node4.location.file,
-    hash: hash12,
+    hash: hash13,
     positions: new Map(spans.map((span2) => [span2[0], span2]))
   });
 }
@@ -297945,10 +297969,10 @@ async function sourceImpact(fs, cache, model, apps, part, hashes, standaloneReac
         const app2 = appOf(file5);
         budget -= size2;
         if (budget < 0) throw new Error("Source graph exceeds 32 MiB.");
-        const hash12 = digest(source);
-        hashes.push(file5 + ":" + hash12);
+        const hash13 = digest(source);
+        hashes.push(file5 + ":" + hash13);
         const backend = !standaloneReact && (app2?.kind === "api" || !apps.length);
-        const key2 = context + (backend ? "api:" : "ui:") + hash12;
+        const key2 = context + (backend ? "api:" : "ui:") + hash13;
         const summary2 = nativeReader(file5) ? { links: [] } : cache.read(file5, key2, source, () => summarize(file5, source, backend));
         for (const link2 of summary2.links) links += link2.variants?.length ?? 1;
         if (links > 65536) throw new Error("Source graph exceeds 65536 references.");
@@ -297960,7 +297984,7 @@ async function sourceImpact(fs, cache, model, apps, part, hashes, standaloneReac
           location: { ...sourceAt(file5), start: 0, end: source.length },
           ...app2 && { app: app2.id }
         });
-        recordProperties(part.nodes[part.nodes.length - 1], fs.root, hash12, summary2.properties);
+        recordProperties(part.nodes[part.nodes.length - 1], fs.root, hash13, summary2.properties);
       }
     }
   );
@@ -298162,7 +298186,7 @@ function mappedExports(binding4, crate, js, decl, policy) {
 async function webPolicy(fs) {
   const root2 = await disclosurePolicy(fs.root);
   const seen = /* @__PURE__ */ new Map();
-  const active2 = [{ prefix: "", policy: root2 }];
+  const active3 = [{ prefix: "", policy: root2 }];
   async function include(path7) {
     const dirs = path7.split("/").slice(0, -1);
     if (dirs.length > 24) fail("limit");
@@ -298174,16 +298198,16 @@ async function webPolicy(fs) {
       const child = await fs.isRegularFile(prefix + "srijika.disclosure.json") ? await disclosurePolicy(fs.resolve(prefix)) : null;
       seen.set(prefix, child);
       if (child) {
-        if (active2.length >= 64) fail("limit");
-        active2.push({ prefix, policy: child });
+        if (active3.length >= 64) fail("limit");
+        active3.push({ prefix, policy: child });
       }
     }
   }
-  const revision4 = () => digest(JSON.stringify(active2.map((x) => [x.prefix, x.policy.revision])));
-  const allowsPath = (file5) => active2.every(
+  const revision4 = () => digest(JSON.stringify(active3.map((x) => [x.prefix, x.policy.revision])));
+  const allowsPath = (file5) => active3.every(
     ({ prefix, policy }) => !file5.startsWith(prefix) || policy.allowsPath(file5.slice(prefix.length))
   );
-  const allowsText = (text7) => active2.every((x) => x.policy.allowsText(text7));
+  const allowsText = (text7) => active3.every((x) => x.policy.allowsText(text7));
   return { include, revision: revision4, allowsPath, allowsText };
 }
 async function webSnapshot(root2) {
@@ -298199,9 +298223,9 @@ async function webSnapshot(root2) {
     if (!policy.allowsPath(file5) || (await fs.inspectRegularFile(file5)).nlink !== 1) fail("path");
     const { data, size: size2 } = await fs.readBytes(file5, max2);
     if ((total += size2) > 48 * 1024 * 1024) fail("limit");
-    const hash12 = createHash10("sha256").update(data).digest("hex");
-    hashes.push(file5 + ":" + hash12);
-    if (file5 !== webManifest && hash12 !== expected) fail("digest");
+    const hash13 = createHash10("sha256").update(data).digest("hex");
+    hashes.push(file5 + ":" + hash13);
+    if (file5 !== webManifest && hash13 !== expected) fail("digest");
     return data;
   }
   try {
@@ -298577,9 +298601,9 @@ function plan(previous, key2, hashes, checked2) {
   if (!previous.complete) return "incomplete";
   if (previous.hashes.size !== hashes.size) return "file-set";
   const affected = /* @__PURE__ */ new Set();
-  for (const [path7, hash12] of hashes) {
+  for (const [path7, hash13] of hashes) {
     if (!previous.hashes.has(path7)) return "file-set";
-    if (previous.hashes.get(path7) === hash12) continue;
+    if (previous.hashes.get(path7) === hash13) continue;
     if (path7.endsWith(".d.ts")) return "configuration";
     affected.add(previous.owners.get(path7));
   }
@@ -298670,16 +298694,16 @@ async function moduleImpact(fs, prefix, model, part, hashes) {
   if (!await fs.isRegularFile(lock)) return;
   const at2 = await jsonLocations(fs, lock, hashes, 1024 * 1024);
   const modules2 = record6(record6(JSON.parse(at2.source))["modules"]);
-  const active2 = catalog2.filter((m) => Object.hasOwn(modules2, m.name));
+  const active3 = catalog2.filter((m) => Object.hasOwn(modules2, m.name));
   const files4 = part.nodes.filter((n) => n.id.startsWith("file/"));
   const providers = prefix + "srijika.module-providers.json";
   const where = await fs.isRegularFile(providers) ? await jsonLocations(fs, providers, hashes) : void 0;
   const bindings2 = where ? record6(JSON.parse(where.source)) : {};
-  for (const item of active2) {
+  for (const item of active3) {
     const id7 = "module/" + item.name;
     const location6 = at2("modules", item.name);
     part.nodes.push({ id: id7, kind: "shared", label: item.name, location: location6 });
-    for (const dependency of active2.filter((d) => item.depends.includes(d.name)))
+    for (const dependency of active3.filter((d) => item.depends.includes(d.name)))
       part.edges.push({
         from: id7,
         to: "module/" + dependency.name,
@@ -298786,15 +298810,15 @@ async function cacheFile(project2, clear) {
 async function privateCacheFile(project2, clear) {
   if (!/^(?:(?:go|delta|strict|session|report)-)?[a-f0-9]{64}$/u.test(project2))
     throw new Error("Invalid project cache key.");
-  const { fs, home, directory: directory4 } = await cacheDirectory(!clear);
-  return privateRecord(project2, clear, fs, home, directory4);
+  const { fs, home: home2, directory: directory4 } = await cacheDirectory(!clear);
+  return privateRecord(project2, clear, fs, home2, directory4);
 }
 async function cacheDirectory(create2) {
   const base2 = process.env["XDG_CACHE_HOME"] || homedir2();
   if (!isAbsolute8(base2)) throw new Error("Expected an absolute cache root.");
-  const home = await SrijikaProjectFileSystem.open(base2);
+  const home2 = await SrijikaProjectFileSystem.open(base2);
   const directory4 = ".srijika-graph-cache";
-  const path7 = join4(home.root, directory4);
+  const path7 = join4(home2.root, directory4);
   if (create2) {
     try {
       await mkdir5(path7, { mode: 448 });
@@ -298802,13 +298826,13 @@ async function cacheDirectory(create2) {
       if (!(error2 instanceof Error && "code" in error2 && error2.code === "EEXIST")) throw error2;
     }
   }
-  const stats = await home.inspectDirectory(directory4);
+  const stats = await home2.inspectDirectory(directory4);
   if (process.platform !== "win32" && (stats.uid !== process.getuid?.() || stats.mode & 63))
     throw new Error("Graph cache directory must be private.");
   const fs = await SrijikaProjectFileSystem.open(path7);
-  return { fs, home, directory: directory4 };
+  return { fs, home: home2, directory: directory4 };
 }
-async function privateRecord(project2, clear, fs, home, directory4) {
+async function privateRecord(project2, clear, fs, home2, directory4) {
   const name12 = project2 + ".json";
   const destination = fs.resolve(name12);
   const exists2 = await fs.isRegularFile(name12);
@@ -298823,10 +298847,10 @@ async function privateRecord(project2, clear, fs, home, directory4) {
       if (body2 === original) return "unchanged";
       if (Buffer.byteLength(body2) > maxBytes2) return "unavailable";
       const tmp = fs.resolve(randomUUID3() + ".tmp");
-      await home.inspectDirectory(directory4);
+      await home2.inspectDirectory(directory4);
       await writeFile3(tmp, body2, { flag: "wx", mode: 384 });
       try {
-        await home.inspectDirectory(directory4);
+        await home2.inspectDirectory(directory4);
         await rename4(tmp, destination);
       } catch (error2) {
         await unlink4(tmp).catch(() => void 0);
@@ -299003,9 +299027,9 @@ function unpack([spans, properties], file5, text7) {
     });
   }
   let remaining = text7.length;
-  for (const [hash12, start, end, line, column] of properties) {
+  for (const [hash13, start, end, line, column] of properties) {
     remaining -= end - start;
-    if (remaining < 0 || !line || !column || end <= start || end > text7.length || digest(text7.slice(start, end)) !== hash12)
+    if (remaining < 0 || !line || !column || end <= start || end > text7.length || digest(text7.slice(start, end)) !== hash13)
       return;
   }
   return { links, properties };
@@ -299748,8 +299772,8 @@ async function sessionPage(root2, options, request3, page2) {
   const base2 = previous.page;
   if (base2 === current.page) return { session: "unchanged", base: base2 };
   const remaining = new Set(previous.rows.keys());
-  const order4 = current.rows.map((hash12) => {
-    const index = previous.rows.findIndex((value, i) => value === hash12 && remaining.has(i));
+  const order4 = current.rows.map((hash13) => {
+    const index = previous.rows.findIndex((value, i) => value === hash13 && remaining.has(i));
     if (index < 0) return null;
     remaining.delete(index);
     return index;
@@ -299886,7 +299910,7 @@ function workspaceBudgetError(page2) {
 }
 
 // packages/developer-engine/src/backend/context-quality.ts
-function contextQuality(graph, target2, matches3, depth, depthLimited, offset, limit7, filtered = false) {
+function contextQuality(graph, target2, matches3, depth, depthLimited, offset, limit8, filtered = false) {
   const scope = new Set(matches3.map((m) => m.node.id));
   scope.add(target2.id);
   const inputs = new Set(graph.edges.filter((e) => scope.has(e.from)).map((e) => e.to));
@@ -299920,7 +299944,7 @@ function contextQuality(graph, target2, matches3, depth, depthLimited, offset, l
       omitted: {
         before: offset,
         after,
-        budget: Math.min(limit7, matches3.length - offset) - included
+        budget: Math.min(limit8, matches3.length - offset) - included
       },
       unresolvedImports,
       missingDependencies,
@@ -300103,7 +300127,7 @@ async function fieldEvidence(root2, target2, items, policy) {
     const { node: node4 } = item;
     const record10 = sourceProperties(node4);
     if (!record10 || record10.root !== fs.root || !record10.positions.has(field4)) continue;
-    const { file: file5, hash: hash12 } = record10;
+    const { file: file5, hash: hash13 } = record10;
     if (file5 !== node4.location.file || file5 === target2.location.file || node4.id !== "file/" + file5 || sensitivePath.test(file5) || !/\.[cm]?[jt]sx?$/i.test(file5) || !node4.app && !/^(?:src|app|server|packages|test|tests|e2e)\//.test(file5))
       continue;
     const stat2 = await fs.inspectRegularFile(file5);
@@ -300113,7 +300137,7 @@ async function fieldEvidence(root2, target2, items, policy) {
     }
     const { source, size: size2 } = await fs.readText(file5, Math.min(remaining, 512 * 1024));
     remaining -= size2;
-    if (digest(source) !== hash12) throw new Error("Stale graph revision. Repeat the first page.");
+    if (digest(source) !== hash13) throw new Error("Stale graph revision. Repeat the first page.");
     const evidence3 = excerpts(file5, source, target2.label, policy);
     if (evidence3.matches.length) item.evidence = evidence3;
   }
@@ -300676,14 +300700,14 @@ function validate3(files4, config7, options = {}) {
         message: "Import " + edge3.to + " from its owning feature and register the behavior."
       });
     }
-  const seen = /* @__PURE__ */ new Set(), active2 = /* @__PURE__ */ new Set();
+  const seen = /* @__PURE__ */ new Set(), active3 = /* @__PURE__ */ new Set();
   function visit(file5) {
-    if (active2.has(file5)) diagnostics.push({ file: file5, line: 1, message: "Circular browser import." });
+    if (active3.has(file5)) diagnostics.push({ file: file5, line: 1, message: "Circular browser import." });
     if (seen.has(file5)) return;
     seen.add(file5);
-    active2.add(file5);
+    active3.add(file5);
     for (const other of dependencies2.get(file5) ?? []) visit(other);
-    active2.delete(file5);
+    active3.delete(file5);
   }
   for (const file5 of dependencies2.keys()) visit(file5);
   if (config7.checkJs)
@@ -300886,10 +300910,10 @@ function prepareContext(graph, selector, options, expand) {
     throw new Error("Use --budget small, medium, large or auto.");
   if (tokens2 !== void 0 && (!Number.isSafeInteger(tokens2) || tokens2 < 1 || tokens2 > 98304))
     throw new Error("Use --tokens 1\u201398304.");
-  const { depth = 8, bytes: bytes2 = 16384, offset = 0, limit: limit7 = 40, revision: revision4 } = options;
+  const { depth = 8, bytes: bytes2 = 16384, offset = 0, limit: limit8 = 40, revision: revision4 } = options;
   if (revision4 !== void 0 && revision4 !== graph.revision)
     throw new Error("Stale graph revision. Repeat the first page.");
-  if (![depth, bytes2, offset, limit7].every(Number.isSafeInteger) || depth < 1 || depth > 16 || bytes2 < 1024 || bytes2 > 98304 || offset < 0 || limit7 < 1 || limit7 > 100)
+  if (![depth, bytes2, offset, limit8].every(Number.isSafeInteger) || depth < 1 || depth > 16 || bytes2 < 1024 || bytes2 > 98304 || offset < 0 || limit8 < 1 || limit8 > 100)
     throw new Error("Use depth 1\u201316, bytes 1024\u201398304, nonnegative offset and limit 1\u2013100.");
   const target2 = selectNode(graph, selector);
   const { found, deeper, selected } = ranked(
@@ -300904,14 +300928,14 @@ function prepareContext(graph, selector, options, expand) {
   return {
     revision: graph.revision,
     withheld: graph.withheld,
-    quality: options.quality ? contextQuality(graph, target2, found, depth, deeper, offset, limit7, options.restricted) : void 0,
+    quality: options.quality ? contextQuality(graph, target2, found, depth, deeper, offset, limit8, options.restricted) : void 0,
     receipt: void 0,
     selected,
-    candidates: expand ? found : found.slice(offset, offset + limit7),
+    candidates: expand ? found : found.slice(offset, offset + limit8),
     depth,
     bytes: bytes2,
     offset,
-    limit: limit7,
+    limit: limit8,
     target: target2,
     total: found.length,
     deeper,
@@ -301295,18 +301319,18 @@ function clientLinks(builder, inputs) {
     if (hasCopies && input4.contract) {
       const artifacts = clientArtifacts(input4.contract);
       for (const file5 of ["client.ts", "client.mjs"]) {
-        const hash12 = digest(artifacts[file5]);
-        const matches3 = providers.get(hash12) ?? [];
+        const hash13 = digest(artifacts[file5]);
+        const matches3 = providers.get(hash13) ?? [];
         matches3.push(input4);
-        providers.set(hash12, matches3);
+        providers.set(hash13, matches3);
       }
     }
   for (const { app: app2, clients, graph, links } of inputs) {
     const known = /* @__PURE__ */ new Map();
-    for (const [file5, hash12] of clients) {
+    for (const [file5, hash13] of clients) {
       const from = qualified(app2, "file/" + file5);
       const at2 = evidence(app2, sourceAt(file5));
-      const candidates2 = providers.get(hash12) ?? [];
+      const candidates2 = providers.get(hash13) ?? [];
       const scoped = /(?:^|\/)services\/([^/]+)\/client\.(?:ts|mjs)$/u.exec(file5)?.[1];
       const local = app2.kind === "service" && file5.startsWith("packages/api-client/");
       const targets4 = local ? candidates2.filter(({ app: provider }) => provider.id === app2.id) : scoped ? candidates2.filter(
@@ -301577,10 +301601,10 @@ function traceWorkspaceGraph(graph, id7) {
   return [...reached];
 }
 function workspaceGraphPage(graph, query = {}) {
-  const { node: node4, revision: revision4, offset = 0, limit: limit7 = 50 } = query;
+  const { node: node4, revision: revision4, offset = 0, limit: limit8 = 50 } = query;
   if (revision4 !== void 0 && revision4 !== graph.revision || offset !== 0 && !revision4)
     throw new Error("Repeat the first workspace graph page for a current revision.");
-  if (!Number.isSafeInteger(limit7) || limit7 < 1 || limit7 > 100 || !Number.isSafeInteger(offset) || offset < 0)
+  if (!Number.isSafeInteger(limit8) || limit8 < 1 || limit8 > 100 || !Number.isSafeInteger(offset) || offset < 0)
     throw new Error("Select a nonnegative offset and a limit of 1 to 100.");
   const trace = query.traceStorage === void 0 ? void 0 : storageTrace(graph, node4, query.traceStorage);
   const reached = node4 === void 0 || trace ? void 0 : new Set(traceWorkspaceGraph(graph, node4));
@@ -301590,7 +301614,7 @@ function workspaceGraphPage(graph, query = {}) {
   if (offset > total) throw new Error("Offset exceeds the workspace graph.");
   const items = [];
   let bytes2 = 0;
-  for (let i = offset; i < Math.min(total, offset + limit7); i++) {
+  for (let i = offset; i < Math.min(total, offset + limit8); i++) {
     const item = i < nodes.length ? nodes[i] : edges[i - nodes.length];
     bytes2 += Buffer.byteLength(JSON.stringify(item)) + 1;
     if (bytes2 > 80 * 1024) break;
@@ -301689,7 +301713,7 @@ function nextStep(goal, blockers2) {
   if (goal.state === "active") return "collect-evidence";
   return "resume";
 }
-function buildGoalProgress(root2, revision4, goals, verified, { ids, offset = 0, limit: limit7 = 10, pageRevision }, host) {
+function buildGoalProgress(root2, revision4, goals, verified, { ids, offset = 0, limit: limit8 = 10, pageRevision }, host) {
   const visible3 = new Map(goals.map((goal) => [goal.id, goal]));
   if (ids && (!ids.length || ids.length > 32 || ids.some((id7) => !visible3.has(id7))))
     throw new Error("Choose one to 32 available goals or omit IDs for all.");
@@ -301752,15 +301776,15 @@ function buildGoalProgress(root2, revision4, goals, verified, { ids, offset = 0,
       consumed: resources(scope, host.budget?.(scope))
     };
   });
-  const hash12 = digest(JSON.stringify([revision4, rows2]));
-  if (!Number.isSafeInteger(limit7) || limit7 < 1 || limit7 > 32 || !Number.isSafeInteger(offset) || offset < 0 || offset > rows2.length || offset > 0 && !pageRevision || pageRevision !== void 0 && pageRevision !== hash12)
+  const hash13 = digest(JSON.stringify([revision4, rows2]));
+  if (!Number.isSafeInteger(limit8) || limit8 < 1 || limit8 > 32 || !Number.isSafeInteger(offset) || offset < 0 || offset > rows2.length || offset > 0 && !pageRevision || pageRevision !== void 0 && pageRevision !== hash13)
     throw new Error(
       "Invalid or stale progress page. Restart at offset zero with a limit of 1 to 32."
     );
   const page2 = {
     version: 1,
     revision: revision4,
-    pageRevision: hash12,
+    pageRevision: hash13,
     offset,
     nextOffset: null,
     totals,
@@ -301768,7 +301792,7 @@ function buildGoalProgress(root2, revision4, goals, verified, { ids, offset = 0,
     uncertainty: "insufficient-history",
     goals: []
   };
-  for (const row of rows2.slice(offset, offset + limit7)) {
+  for (const row of rows2.slice(offset, offset + limit8)) {
     const next = offset + page2.goals.length + 1;
     page2.nextOffset = next < rows2.length ? next : null;
     page2.goals.push(row);
@@ -301857,8 +301881,8 @@ var resources2 = ["credential", "device", "approval"];
 var blockers = ["dependency", "revision", "retries", "permission", ...resources2];
 var idPattern = /^[a-z][a-z0-9_-]{0,63}$/u;
 var text2 = (value) => typeof value === "string" && !!value.trim() && value.length <= 256;
-function list4(value, limit7, valid6) {
-  return Array.isArray(value) && value.length <= limit7 && new Set(value).size === value.length && value.every((item) => text2(item) && valid6(item));
+function list4(value, limit8, valid6) {
+  return Array.isArray(value) && value.length <= limit8 && new Set(value).size === value.length && value.every((item) => text2(item) && valid6(item));
 }
 var integer3 = (v, max2) => Number.isSafeInteger(v) && v >= 0 && v <= max2;
 function validGoalIssue(value) {
@@ -302114,10 +302138,10 @@ async function compareChecks(fs, mode, scope, current) {
   if (previous?.files && files4) {
     const base2 = new Map(previous.files);
     let added = 0, modified = 0;
-    for (const [path7, hash12] of files4) {
+    for (const [path7, hash13] of files4) {
       const name12 = digest(path7);
       const before = base2.get(name12);
-      if (before !== hash12) {
+      if (before !== hash13) {
         changed.add(path7);
         if (before === void 0) added++;
         else modified++;
@@ -302131,7 +302155,7 @@ async function compareChecks(fs, mode, scope, current) {
   if (current.status === "passed") {
     record10.verified = {
       checked: current.checked,
-      files: files4 ? [...files4].map(([path7, hash12]) => [digest(path7), hash12]) : null
+      files: files4 ? [...files4].map(([path7, hash13]) => [digest(path7), hash13]) : null
     };
     record10.failures = [];
   } else if (current.status === "failed") {
@@ -302169,7 +302193,7 @@ async function checkReport(root2, input4, options) {
   const raw = input4.graph ?? (input4.profile === "backend" ? void 0 : await loadProjectImpact(fs.root, void 0, { cache: "off" }).then(({ graph }) => graph).catch(() => void 0));
   const scope = raw && discloseGraph(raw, policy);
   const files4 = scope || input4.sources ? /* @__PURE__ */ new Map() : null;
-  for (const [file5, hash12] of input4.sources ?? []) if (path7(file5)) files4?.set(file5, digest(hash12));
+  for (const [file5, hash13] of input4.sources ?? []) if (path7(file5)) files4?.set(file5, digest(hash13));
   for (const node4 of scope?.graph.nodes ?? []) {
     const source = sourceProperties(node4);
     if (source && path7(node4.location.file)) files4?.set(node4.location.file, source.hash);
@@ -304215,8 +304239,8 @@ var fieldFlags = ["filter", "sort", "writable", "required", "unique", "private"]
 function queryImpact(graph, id7, options = {}) {
   if (options.revision && options.revision !== graph.revision)
     throw new Error("Stale graph revision.");
-  const limit7 = options.limit ?? 20, offset = options.offset ?? 0;
-  if (!Number.isSafeInteger(limit7) || limit7 < 1 || limit7 > 50 || !Number.isSafeInteger(offset) || offset < 0)
+  const limit8 = options.limit ?? 20, offset = options.offset ?? 0;
+  if (!Number.isSafeInteger(limit8) || limit8 < 1 || limit8 > 50 || !Number.isSafeInteger(offset) || offset < 0)
     throw new Error("Invalid page.");
   if (!id7) {
     const term = (options.search ?? "").toLowerCase().slice(0, 160);
@@ -304226,12 +304250,12 @@ function queryImpact(graph, id7, options = {}) {
     return {
       revision: graph.revision,
       total: hits.length,
-      nextOffset: offset + limit7 < hits.length ? offset + limit7 : null,
-      nodes: hits.slice(offset, offset + limit7)
+      nextOffset: offset + limit8 < hits.length ? offset + limit8 : null,
+      nodes: hits.slice(offset, offset + limit8)
     };
   }
   const result = traceImpact(graph, id7, options.direction ?? "downstream", {
-    limit: limit7,
+    limit: limit8,
     offset,
     testsOnly: options.testsOnly ?? false
   });
@@ -304455,8 +304479,8 @@ function order3(a, b) {
 function layerDeep(graph, path7, options = {}) {
   if (!path7.revision || path7.revision !== graph.revision)
     throw new ContextRequestError("Stale graph revision. Repeat the first page.");
-  const { depth = 2, limit: limit7 = 10, offset = 0 } = options;
-  if (![depth, limit7, offset].every(Number.isSafeInteger) || depth < 1 || depth > 4 || limit7 < 1 || limit7 > 40 || offset < 0)
+  const { depth = 2, limit: limit8 = 10, offset = 0 } = options;
+  if (![depth, limit8, offset].every(Number.isSafeInteger) || depth < 1 || depth > 4 || limit8 < 1 || limit8 > 40 || offset < 0)
     throw new ContextRequestError(
       "Use depth 1\u20134, limit 1\u201340 and a nonnegative offset for dependencies."
     );
@@ -304528,7 +304552,7 @@ function layerDeep(graph, path7, options = {}) {
   if (offset > total) throw new ContextRequestError("Offset exceeds the dependency results.");
   const items = [];
   let bytes2 = 1;
-  for (const row of connections.slice(offset, offset + limit7)) {
+  for (const row of connections.slice(offset, offset + limit8)) {
     bytes2 += Buffer.byteLength(JSON.stringify(row)) + 1;
     if (bytes2 > pageBytes) {
       if (!items.length) throw new ContextRequestError("Dependency exceeds the 64 KiB page limit.");
@@ -304903,7 +304927,7 @@ function bounded(result, options) {
   );
 }
 async function readContextLayer(root2, graph, selector, options) {
-  const { layer, expand, deepDepth, bytes: bytes2 = 16384, tokens: tokens2, offset = 0, limit: limit7, revision: revision4 } = options;
+  const { layer, expand, deepDepth, bytes: bytes2 = 16384, tokens: tokens2, offset = 0, limit: limit8, revision: revision4 } = options;
   if (![1, 2, 3, 4].includes(layer) || options.evidence || options.delta !== void 0 || options.compact || options.budget !== void 0 || layer !== 1 && (options.quality || options.compactV2) || layer !== 4 && deepDepth !== void 0)
     throw new ContextRequestError(
       "Use layer 1 for Compact V2 or layers 2\u20134 with one item. Use numeric budgets and request each layer separately."
@@ -304917,7 +304941,7 @@ async function readContextLayer(root2, graph, selector, options) {
     throw new ContextRequestError("Supply an item ID and the original revision for expansion.");
   if (!Number.isSafeInteger(bytes2) || bytes2 < 1024 || bytes2 > 98304 || tokens2 !== void 0 && (!Number.isSafeInteger(tokens2) || tokens2 < 1 || tokens2 > 98304))
     throw new ContextRequestError("Use --tokens 1\u201398304 and --bytes 1024\u201398304.");
-  if (layer !== 4 && (offset !== 0 || limit7 !== void 0))
+  if (layer !== 4 && (offset !== 0 || limit8 !== void 0))
     throw new ContextRequestError("Only layer 4 supports paging an expansion.");
   const {
     path: path7,
@@ -304931,7 +304955,7 @@ async function readContextLayer(root2, graph, selector, options) {
   });
   const detail = layer === 2 ? await layerRelationship(root2, scope, path7) : layer === 3 ? await layerEvidence(root2, scope, path7) : layerDeep(options.restricted || restricted ? { ...scope, withheld: 1 } : scope, path7, {
     offset,
-    ...limit7 !== void 0 && { limit: limit7 },
+    ...limit8 !== void 0 && { limit: limit8 },
     ...deepDepth !== void 0 && { depth: deepDepth }
   });
   return bounded({ version: 1, layer, revision: revision4, item: expand, ...detail }, options);
@@ -304960,8 +304984,8 @@ function object9(value) {
 function checkKeys(row, keys4) {
   if (Object.keys(row).some((key2) => !keys4.includes(key2))) throw invalid4();
 }
-function checkedJson(value, limit7) {
-  let remaining = limit7, count5 = 0;
+function checkedJson(value, limit8) {
+  let remaining = limit8, count5 = 0;
   function visit(item, depth) {
     if (depth > 24 || ++count5 > 32768 || remaining < 0) throw invalid4();
     if (typeof item === "string") {
@@ -304990,11 +305014,11 @@ function checkedJson(value, limit7) {
   visit(value, 0);
   if (remaining < 0) throw invalid4();
   const text7 = JSON.stringify(value);
-  if (Buffer.byteLength(text7) + 1 > limit7) throw new Error("Extension frame exceeds byte limit.");
+  if (Buffer.byteLength(text7) + 1 > limit8) throw new Error("Extension frame exceeds byte limit.");
   return JSON.parse(text7);
 }
-function decodeLine(text7, limit7) {
-  if (typeof text7 !== "string" || Buffer.byteLength(text7) > limit7) throw invalid4();
+function decodeLine(text7, limit8) {
+  if (typeof text7 !== "string" || Buffer.byteLength(text7) > limit8) throw invalid4();
   const line = text7.replace(/\r?\n$/, "");
   if (/[\r\n]/.test(line)) throw invalid4();
   try {
@@ -305196,13 +305220,13 @@ function planPortableModules(manifests, roots, target2, bindings2 = []) {
     catalog3.set(item.name, item);
   }
   if (problems.size) return result();
-  const active2 = /* @__PURE__ */ new Set();
+  const active3 = /* @__PURE__ */ new Set();
   const pins = /* @__PURE__ */ new Map();
   const available = new Set(bindings2);
   function visit(name12) {
     if (selected.has(name12)) return;
-    if (active2.has(name12)) {
-      const path7 = [...active2];
+    if (active3.has(name12)) {
+      const path7 = [...active3];
       problems.add(
         "Module dependency cycle: " + [...path7.slice(path7.indexOf(name12)), name12].join(" -> ") + "."
       );
@@ -305213,7 +305237,7 @@ function planPortableModules(manifests, roots, target2, bindings2 = []) {
       problems.add("Missing module: " + name12 + ".");
       return;
     }
-    active2.add(name12);
+    active3.add(name12);
     const dependencies2 = [...item.dependencies].sort((a, b) => a.name < b.name ? -1 : 1);
     for (const pin2 of dependencies2) {
       const prior = pins.get(pin2.name);
@@ -305231,7 +305255,7 @@ function planPortableModules(manifests, roots, target2, bindings2 = []) {
       }
       visit(pin2.name);
     }
-    active2.delete(name12);
+    active3.delete(name12);
     const support = item.targets.find((entry4) => entry4.target === target2);
     if (!support) problems.add(name12 + " does not support " + target2 + ".");
     else
@@ -305589,7 +305613,7 @@ async function present(fs, path7) {
   }
   return true;
 }
-async function installed(fs, directory4, feature) {
+async function installed(fs, directory4, feature, reviewName) {
   const result = [];
   const entries = await present(fs, directory4) ? await fs.readDirectory(directory4, { maximumEntries: 128 }) : [];
   let budget = 32 * 1024 * 1024, count5 = 0;
@@ -305608,6 +305632,10 @@ async function installed(fs, directory4, feature) {
     const { integrity, ...value } = receipt2;
     if (posix39.dirname(feature) !== posix39.dirname(value.feature))
       throw new Error("Invalid portable receipt.");
+    if (receipt2.manifest.name === reviewName) {
+      result.push(receipt2);
+      continue;
+    }
     const contents = [];
     for (const file5 of value.manifest.files) {
       const text7 = await read(file5.path);
@@ -305623,7 +305651,7 @@ async function installed(fs, directory4, feature) {
 }
 
 // packages/developer-engine/src/backend/modules/portable/archive/install.ts
-async function inspect2(root2, path7, options) {
+async function archiveDestination(root2, path7, options) {
   const fs = await SrijikaProjectFileSystem.open(root2);
   const { receipt: receipt2, contents, sha256: sha2564 } = await readArchive(fs, path7);
   if (options.sha256 !== void 0 && options.sha256 !== sha2564)
@@ -305637,6 +305665,45 @@ async function inspect2(root2, path7, options) {
   const managed = api && api.mode !== "architecture-only";
   const dir2 = prefix + "srijika.portable";
   const record10 = dir2 + "/" + recordName(manifest5.name);
+  return {
+    fs,
+    receipt: receipt2,
+    contents,
+    sha256: sha2564,
+    feature,
+    manifest: manifest5,
+    notices: notices2,
+    registry: registry4,
+    app: app2,
+    prefix,
+    policy,
+    api,
+    target: target2,
+    managed,
+    dir: dir2,
+    record: record10,
+    allowsPath
+  };
+}
+async function inspect2(root2, path7, options) {
+  const {
+    fs,
+    receipt: receipt2,
+    contents,
+    sha256: sha2564,
+    feature,
+    manifest: manifest5,
+    notices: notices2,
+    registry: registry4,
+    app: app2,
+    prefix,
+    policy,
+    api,
+    target: target2,
+    managed,
+    dir: dir2,
+    record: record10
+  } = await archiveDestination(root2, path7, options);
   const { prior, budget, count: count5 } = await installed(fs, dir2, feature);
   const existing = prior.find((item) => item.manifest.name === manifest5.name);
   const unchanged = existing?.integrity === receipt2.integrity;
@@ -305665,7 +305732,7 @@ async function inspect2(root2, path7, options) {
   ];
   if (catalog3.length > 128 || writes.length + count5 > 4096 || writes.reduce((total, file5) => total + Buffer.byteLength(file5.source), 0) > budget)
     blockers2.push("The installation exceeds the portable module review limit.");
-  const preview4 = managed && !blockers2.length && !unchanged ? await moduleMigration(api.apiRoot, target2, writes, prefix, manifest5.resources) : void 0;
+  const preview4 = managed && api && !blockers2.length && !unchanged ? await moduleMigration(api.apiRoot, target2, writes, prefix, manifest5.resources) : void 0;
   const plan2 = {
     sha256: sha2564,
     target: target2,
@@ -305697,7 +305764,7 @@ async function planArchiveInstall(root2, path7, options = {}) {
 }
 
 // packages/developer-engine/src/backend/modules/lifecycle/inspection.ts
-async function readInstallation(root2, options = {}) {
+async function readInstallation(root2, options = {}, definitions = catalog2) {
   const host = await moduleTarget(root2, options);
   const { fs, app: app2, prefix } = host;
   const target2 = host.selection?.target ?? "typescript";
@@ -305706,9 +305773,9 @@ async function readInstallation(root2, options = {}) {
   const data = state(current);
   if (current !== void 0 && (data.target ?? "typescript") !== target2)
     throw new Error("Module lock target does not match the selected backend.");
-  const modules2 = inventory4(data, target2);
+  const modules2 = inventory4(data, target2, definitions);
   if (current !== void 0) {
-    checkOwnership(data, target2, prefix, host.dashboards);
+    checkOwnership(data, target2, prefix, host.dashboards, "inspect", definitions);
     if ((await fs.inspectRegularFile(lock)).nlink !== 1)
       throw new Error("Module lock must not be hard-linked.");
   }
@@ -305718,11 +305785,11 @@ async function readInstallation(root2, options = {}) {
     const source = await readCurrent(fs, path7);
     if (source !== void 0 && (await fs.inspectRegularFile(path7)).nlink !== 1)
       throw new Error("Tracked file must not be hard-linked: " + path7);
-    const hash12 = source === void 0 ? null : digest4(source);
-    hashes[path7] = hash12;
+    const hash13 = source === void 0 ? null : digest4(source);
+    hashes[path7] = hash13;
     files4.push({
       path: path7,
-      status: hash12 === null ? "missing" : hash12 === data.files[path7] ? "unchanged" : "edited"
+      status: hash13 === null ? "missing" : hash13 === data.files[path7] ? "unchanged" : "edited"
     });
   }
   const report = {
@@ -305873,7 +305940,7 @@ async function nativeDeparture(snapshot3, target2, name12, action, exclusive2) {
       readCurrent(fs, prefix + "srijika.module-providers.json"),
       Promise.all((data.ejected ?? []).map((id7) => nativeEjectedEntries(fs, prefix, target2, id7)))
     ]);
-    const active2 = items.filter((item) => capability(item.name, target2).kind === "operations");
+    const active3 = items.filter((item) => capability(item.name, target2).kind === "operations");
     async function sources(names4, providers) {
       const result = {};
       const host = await nativeRegistration(
@@ -305890,7 +305957,7 @@ async function nativeDeparture(snapshot3, target2, name12, action, exclusive2) {
       return { result, host };
     }
     const before = await sources(
-      active2.map((item) => item.name),
+      active3.map((item) => item.name),
       bindings2.providers
     );
     for (const file5 of nativeShared(data, prefix, target2)) {
@@ -305909,7 +305976,7 @@ async function nativeDeparture(snapshot3, target2, name12, action, exclusive2) {
       const remaining = items.filter((item) => item.name !== name12);
       const remainingBindings = await nativeBindings(api, target2, remaining);
       const after = await sources(
-        active2.filter((item) => item.name !== name12).map((item) => item.name),
+        active3.filter((item) => item.name !== name12).map((item) => item.name),
         remainingBindings.providers
       );
       for (const [file5, source] of Object.entries(before.result)) {
@@ -306080,6 +306147,8 @@ async function assess(root2, name12, action, options) {
   if (protectedModules.has(name12))
     blockers2.push("Identity, authorization and audit must remain managed.");
   if (entry4.ejected) blockers2.push("Source already belongs to the project.");
+  if (!entry4.ejected && action === "remove" && entry4.version < item.version)
+    blockers2.push("Review an upgrade before removing source without a matching bundled template.");
   if (action === "eject" && !entry4.enabled)
     blockers2.push("Enable the module before transferring ownership.");
   if (action === "remove" && entry4.consumers.length)
@@ -306506,11 +306575,11 @@ init_project_filesystem();
 
 // packages/developer-engine/src/workspace-focus.ts
 function focusedWorkspaceContext(graph, options) {
-  const { node: node4, revision: revision4, offset = 0, limit: limit7 = 50, tokens: tokens2 = 1500 } = options;
+  const { node: node4, revision: revision4, offset = 0, limit: limit8 = 50, tokens: tokens2 = 1500 } = options;
   if (!node4) throw new Error("Select a qualified --node for compact context.");
   if (revision4 !== void 0 && revision4 !== graph.revision || offset !== 0 && !revision4)
     throw new Error("Restart compact context at the current revision.");
-  if (!Number.isSafeInteger(tokens2) || tokens2 < 256 || tokens2 > 24e3 || !Number.isSafeInteger(limit7) || limit7 < 1 || limit7 > 100 || !Number.isSafeInteger(offset) || offset < 0)
+  if (!Number.isSafeInteger(tokens2) || tokens2 < 256 || tokens2 > 24e3 || !Number.isSafeInteger(limit8) || limit8 < 1 || limit8 > 100 || !Number.isSafeInteger(offset) || offset < 0)
     throw new Error("Use 256 to 24000 tokens, a nonnegative offset and a page size of 1 to 100.");
   const reached = traceWorkspaceGraph(graph, node4);
   const ids = new Map(graph.nodes.map((n) => [n.id, n]));
@@ -306551,7 +306620,7 @@ function focusedWorkspaceContext(graph, options) {
       items
     };
   };
-  for (const item of entries.slice(offset, offset + limit7)) {
+  for (const item of entries.slice(offset, offset + limit8)) {
     items.push(item);
     if (Buffer.byteLength(JSON.stringify(result())) + 1 > tokens2 * 3) {
       if (items.length === 1) throw workspaceBudgetError(result());
@@ -306690,10 +306759,10 @@ function estimate(page2) {
   }
 }
 async function packTaskContext(graph, selector, options = {}, readEvidence) {
-  const { offset = 0, limit: limit7 = 100, withheld = 0 } = options;
+  const { offset = 0, limit: limit8 = 100, withheld = 0 } = options;
   if (!Number.isSafeInteger(offset) || offset < 0 || offset > 0 && !options.revision)
     throw new Error("Use a nonnegative offset and supply the first revision for later pages.");
-  if (!Number.isSafeInteger(limit7) || limit7 < 1 || limit7 > 100)
+  if (!Number.isSafeInteger(limit8) || limit8 < 1 || limit8 > 100)
     throw new Error("Use a task limit between 1 and 100.");
   const requestedTokens = options.tokens;
   if (requestedTokens !== void 0 && (!Number.isSafeInteger(requestedTokens) || requestedTokens < 256 || requestedTokens > maxTokens))
@@ -306788,7 +306857,7 @@ async function packTaskContext(graph, selector, options = {}, readEvidence) {
     };
   }
   const items = [];
-  for (const candidate of rows2.slice(offset, offset + limit7)) {
+  for (const candidate of rows2.slice(offset, offset + limit8)) {
     items.push(candidate);
     if (estimate(page2(items)) <= tokens2) continue;
     items.pop();
@@ -306892,14 +306961,14 @@ function valid5(value) {
   const row = value;
   const at2 = row["at"];
   const cost2 = row["reportedUSD"];
-  const hash12 = row["requestHash"];
+  const hash13 = row["requestHash"];
   const total = row["totalInput"];
   const reasoning = row["reasoning"];
   const output2 = row["output"];
   const input4 = row["input"];
   const cached2 = row["cached"];
   const allowed5 = /* @__PURE__ */ new Set(["at", "task", ...counts2, ...extra]);
-  return Object.keys(row).every((key2) => allowed5.has(key2)) && tasks.some((task) => task === row["task"]) && typeof at2 === "number" && Number.isSafeInteger(at2) && at2 >= 0 && at2 <= 864e13 && counts2.every((key2) => row[key2] === null || validCount(row[key2])) && tags2.every((key2) => !(key2 in row) || usageTag(row[key2]) === row[key2]) && (hash12 === void 0 || typeof hash12 === "string" && /^[a-f0-9]{64}$/.test(hash12) && !!row["provider"]) && (cost2 === void 0 || typeof cost2 === "number" && Number.isFinite(cost2) && cost2 >= 0 && cost2 <= 1e6) && (reasoning === void 0 || validCount(reasoning) && validCount(output2) && reasoning <= output2) && (total === void 0 || validCount(total) && (input4 === null && cached2 === null || validCount(input4) && validCount(cached2) && total === input4 + cached2));
+  return Object.keys(row).every((key2) => allowed5.has(key2)) && tasks.some((task) => task === row["task"]) && typeof at2 === "number" && Number.isSafeInteger(at2) && at2 >= 0 && at2 <= 864e13 && counts2.every((key2) => row[key2] === null || validCount(row[key2])) && tags2.every((key2) => !(key2 in row) || usageTag(row[key2]) === row[key2]) && (hash13 === void 0 || typeof hash13 === "string" && /^[a-f0-9]{64}$/.test(hash13) && !!row["provider"]) && (cost2 === void 0 || typeof cost2 === "number" && Number.isFinite(cost2) && cost2 >= 0 && cost2 <= 1e6) && (reasoning === void 0 || validCount(reasoning) && validCount(output2) && reasoning <= output2) && (total === void 0 || validCount(total) && (input4 === null && cached2 === null || validCount(input4) && validCount(cached2) && total === input4 + cached2));
 }
 function privateAccess(stats) {
   if (process.platform !== "win32" && (stats.uid !== process.getuid?.() || stats.mode & 63))
@@ -307253,10 +307322,10 @@ async function storage2(root2, create2 = false) {
 }
 var file4 = "history-v2.dat";
 async function load(fs, policy) {
-  const read = async (name12, limit7) => {
+  const read = async (name12, limit8) => {
     const before = await fs.inspectRegularFile(name12);
     ensurePrivate(before);
-    const { source } = await fs.readText(name12, limit7);
+    const { source } = await fs.readText(name12, limit8);
     const after = await fs.inspectRegularFile(name12);
     ensurePrivate(after);
     if (!sameFileIdentity(before, after)) throw new Error("Decision history changed. Retry.");
@@ -307278,13 +307347,13 @@ async function load(fs, policy) {
       throw new Error("Mismatched project decision.");
     }
   }
-  const active2 = new Set(records.map((row) => row.id));
+  const active3 = new Set(records.map((row) => row.id));
   for (const event of history2.events) {
-    for (const old of event.archived) active2.delete(old);
+    for (const old of event.archived) active3.delete(old);
     if (event.type === "rollback" && records.some((row) => row.id === event.id))
-      active2.add(event.id);
+      active3.add(event.id);
   }
-  return { fs, history: history2, records, packed, active: active2, policy, deleted };
+  return { fs, history: history2, records, packed, active: active3, policy, deleted };
 }
 function allowed2(policy, row) {
   return policy.allowsText(row.selector) && policy.allowsText(row.note) && (!row.source || policy.allowsPath(row.source.file)) && (!row.test || policy.allowsPath(row.test)) && (!row.gitRevision || policy.allowsText(row.gitRevision));
@@ -307701,14 +307770,14 @@ function querySources(project2) {
         }
       };
     }
-    const active2 = await readDecisions(root2, policy);
-    const visible3 = active2.filter((r) => r.selector !== "[withheld]" && r.note !== "[withheld]");
+    const active3 = await readDecisions(root2, policy);
+    const visible3 = active3.filter((r) => r.selector !== "[withheld]" && r.note !== "[withheld]");
     const selected = q2.selector && !visible3.some((r) => r.selector === q2.selector) ? taskMatches(graph, q2.selector).target.id : q2.selector;
     const rows2 = visible3.filter((r) => !selected || r.selector === selected).map(({ revision: at2, ...row }) => ({
       ...row,
       stale: at2 !== revision4 || (row.stale === void 0 ? false : row.stale)
     }));
-    return { rows: rows2, withheld: active2.length - visible3.length, revision: revision4 };
+    return { rows: rows2, withheld: active3.length - visible3.length, revision: revision4 };
   };
 }
 
@@ -307805,7 +307874,7 @@ var failure2 = (index, code, id7 = null) => ({
   code
 });
 async function pageFor(index, q2, data, root2, host, policy) {
-  const { id: id7, offset = 0, limit: limit7 = 20, bytes: bytes2 = 4096, selector, profile: profile3, session, ack } = q2;
+  const { id: id7, offset = 0, limit: limit8 = 20, bytes: bytes2 = 4096, selector, profile: profile3, session, ack } = q2;
   const scope = [
     policy,
     !!host.queryDecisions,
@@ -307833,7 +307902,7 @@ async function pageFor(index, q2, data, root2, host, policy) {
     items
   });
   const wrap = (page3) => ({ index, id: id7, ok: true, page: page3 });
-  for (const row of data.rows.slice(offset, offset + limit7)) {
+  for (const row of data.rows.slice(offset, offset + limit8)) {
     items.push(row);
     if (size(wrap(result())) > bytes2) {
       items.pop();
@@ -307853,7 +307922,7 @@ async function pageFor(index, q2, data, root2, host, policy) {
         cache: host.connection ? "memory" : "disk",
         scope: [host.connection ?? "cli"]
       },
-      ["queries", ...scope, offset, limit7, bytes2],
+      ["queries", ...scope, offset, limit8, bytes2],
       page2
     )
   );
@@ -308796,12 +308865,12 @@ var slug2 = /^[a-z][a-z0-9_-]{0,63}$/;
 function invalid8() {
   throw new Error("Check the optional provider manifest, disclosure rules and source limits.");
 }
-async function approvedFile(fs, path7, limit7, excerpt = false) {
+async function approvedFile(fs, path7, limit8, excerpt = false) {
   if (typeof path7 !== "string" || path7.length > 256 || !path7.split("/").every((part) => /^[\w+-][\w.+-]*$/.test(part) && !SRIJIKA_IGNORED_PROJECT_DIRECTORIES.has(part)))
     invalid8();
   const parts2 = path7.split("/");
   if (parts2.length > 24 || (await fs.inspectRegularFile(path7)).nlink !== 1) invalid8();
-  const input4 = await fs.readBytes(path7, limit7);
+  const input4 = await fs.readBytes(path7, limit8);
   const lines = excerpt ? new TextDecoder("utf-8", { fatal: true }).decode(input4.data).split(/\r?\n/u) : [];
   for (let index = 0; index < parts2.length; index++) {
     const folder = parts2.slice(0, index).join("/");
@@ -309011,6 +309080,9 @@ var metadata3 = Type.Object(
 );
 var limit6 = 16 * 1024;
 
+// packages/developer-engine/src/backend/modules/portable/publisher.ts
+init_project_filesystem();
+
 // packages/developer-engine/src/backend/modules/connector/session.ts
 init_esm();
 init_project_filesystem();
@@ -309066,6 +309138,64 @@ var intentSchema = Type.Object(
 );
 var response = Type.Object({ intent: Type.Union([intentSchema, Type.Null()]) }, closed6);
 
+// packages/developer-engine/src/backend/modules/recovery.ts
+init_esm();
+init_project_filesystem();
+
+// packages/developer-engine/src/backend/modules/recovery-history.ts
+init_project_filesystem();
+
+// packages/developer-engine/src/backend/modules/recovery.ts
+var home = ".srijika/module-recovery";
+var active2 = home + "/active.json";
+var limit7 = 20 * 1024 * 1024;
+var idPattern2 = /^[a-f0-9]{32}$/u;
+var hash11 = Type.String({ pattern: "^[a-f0-9]{64}$" });
+var ownerSchema = Type.Object(
+  { id: Type.String({ pattern: idPattern2.source }), pid: Type.Integer({ minimum: 1 }) },
+  { additionalProperties: false }
+);
+var snapshotSchema = Type.Object(
+  {
+    version: Type.Literal(1),
+    root: hash11,
+    id: Type.String({ pattern: idPattern2.source }),
+    api: Type.Optional(Type.String({ maxLength: 512 })),
+    portableLock: Type.Optional(Type.String({ maxLength: 512 })),
+    schemaChanged: Type.Boolean(),
+    history: Type.Object(
+      {
+        kind: Type.Union([
+          Type.Literal("none"),
+          Type.Literal("sqlite"),
+          Type.Literal("history-only")
+        ]),
+        revision: Type.String({ pattern: "^(?:[a-f0-9]{64})?$" })
+      },
+      { additionalProperties: false }
+    ),
+    files: Type.Array(
+      Type.Object(
+        {
+          path: Type.String({ minLength: 1, maxLength: 512 }),
+          before: Type.Union([Type.Null(), Type.String({ maxLength: 1024 * 1024 })]),
+          after: hash11,
+          mode: Type.Integer({ minimum: 0, maximum: 511 })
+        },
+        { additionalProperties: false }
+      ),
+      { minItems: 1, maxItems: 1024 }
+    )
+  },
+  { additionalProperties: false }
+);
+
+// packages/developer-engine/src/backend/modules/portable/archive/upgrade.ts
+var import_semver4 = __toESM(require_semver2(), 1);
+
+// packages/developer-engine/src/backend/modules/upgrade-evidence.ts
+var import_semver3 = __toESM(require_semver2(), 1);
+
 // packages/mcp-server/src/backend-inspection.ts
 var InspectionError = class extends Error {
 };
@@ -309112,7 +309242,7 @@ async function operationOwner(root2, scope, graph, id7) {
   };
 }
 async function inspectPage(root2, request3) {
-  const { node: node4, search, target: target2, revision: revision4, view, offset, limit: limit7, direction, bytes: bytes2 } = request3;
+  const { node: node4, search, target: target2, revision: revision4, view, offset, limit: limit8, direction, bytes: bytes2 } = request3;
   if (node4 && !validSelection(node4) || search && !validSelection(search) || node4 && search)
     throw new InspectionError("Use one graph ID or a safe search term.");
   if (view !== "graph" && !node4) throw new InspectionError("Select a node for this view.");
@@ -309133,7 +309263,7 @@ async function inspectPage(root2, request3) {
   const page2 = queryImpact(graph, node4, {
     direction,
     offset,
-    limit: limit7,
+    limit: limit8,
     testsOnly: view === "tests",
     ...search && { search }
   });
@@ -309157,14 +309287,14 @@ async function inspectPage(root2, request3) {
 
 // packages/mcp-server/src/context-schemas.ts
 var text6 = string2();
-var hash11 = string2().regex(/^[0-9a-f]{64}$/);
+var hash12 = string2().regex(/^[0-9a-f]{64}$/);
 var count4 = number2().int().nonnegative();
 var page = {
   version: literal(1).default(1),
   offset: count4.default(0),
   limit: number2().int().min(1).max(100).default(40)
 };
-var revision3 = hash11.optional();
+var revision3 = hash12.optional();
 var app = literal("api").optional();
 var backendTargetInput = _enum(["typescript", "go", "rust", "python"]);
 var backendMode = _enum(["managed", "hybrid", "architecture-only"]);
@@ -309190,7 +309320,7 @@ var contextInput = strictObject({
   deepDepth: number2().int().min(1).max(4).optional(),
   limit: number2().int().min(1).max(100).optional(),
   budget: _enum(["small", "medium", "large", "auto"]).optional(),
-  delta: union([literal("new"), hash11]).optional(),
+  delta: union([literal("new"), hash12]).optional(),
   tokens: number2().int().min(1).max(98304).optional(),
   rank: _enum(["relevance", "distance"]).default("relevance"),
   selector: string2().min(1).max(1024),
@@ -309215,7 +309345,7 @@ var previewInput = strictObject({
   kind: kind3,
   module: _enum(moduleNames).optional(),
   ui: string2().regex(/^[a-z][a-z0-9-]{0,63}$/).optional(),
-  expectedPlanId: hash11.optional()
+  expectedPlanId: hash12.optional()
 });
 var fields2 = {
   version: literal(1),
@@ -309275,10 +309405,10 @@ var contextFields = {
     estimatedTokens: count4,
     bytesPerToken: literal(3)
   }).optional(),
-  revision: hash11,
+  revision: hash12,
   delta: object({
     status: _enum(["fresh", "unchanged", "changed"]),
-    receipt: hash11.nullable(),
+    receipt: hash12.nullable(),
     added: array(count4).optional(),
     edited: array(count4).optional(),
     removed: array(count4).optional(),
@@ -309302,12 +309432,12 @@ var contextOutput = {
     looseObject({
       version: fields2.version,
       layer: number2().int().min(2).max(4),
-      revision: hash11,
+      revision: hash12,
       item: text6
     }),
     object({
       version: fields2.version,
-      revision: hash11,
+      revision: hash12,
       backend: contextFields.backend,
       budget: contextFields.budget,
       origin: text6,
@@ -309324,11 +309454,11 @@ var contextOutput = {
         })
       ).min(1).max(16)
     }),
-    object({ session: literal("unchanged"), base: hash11 }),
+    object({ session: literal("unchanged"), base: hash12 }),
     object({
       session: literal("changed"),
-      base: hash11,
-      result: hash11,
+      base: hash12,
+      result: hash12,
       order: array(count4.nullable()),
       removed: array(count4),
       page: looseObject({ items: array(unknown()) })
@@ -309376,14 +309506,14 @@ var checkOutput = {
   result: object({
     ...fields2,
     ...selection5,
-    revision: hash11,
+    revision: hash12,
     profile: profile2,
     blocked: boolean2(),
     kind: _enum(["react", "browser", "api", "workspace"]),
     items: array(
       object({
         ...location3,
-        id: hash11.optional(),
+        id: hash12.optional(),
         start: count4.optional(),
         end: count4.optional(),
         code: text6,
@@ -309398,7 +309528,7 @@ var previewOutput = {
   result: object({
     ...fields2,
     ...selection5,
-    planId: hash11,
+    planId: hash12,
     app: text6,
     kind: kind3,
     driver: text6,
@@ -309631,10 +309761,10 @@ import {
 import { join as join14, resolve as resolve19 } from "node:path";
 function hasMixedRegistry(root2) {
   const file5 = join14(root2, "srijika.workspace.json");
-  const limit7 = 256 * 1024;
+  const limit8 = 256 * 1024;
   try {
     const info = lstatSync3(file5);
-    if (!info.isFile() || info.size > limit7 || lstatSync3(root2).isSymbolicLink() || process.platform !== "win32" && realpathSync2(root2) !== root2)
+    if (!info.isFile() || info.size > limit8 || lstatSync3(root2).isSymbolicLink() || process.platform !== "win32" && realpathSync2(root2) !== root2)
       return false;
     const fd = openSync(
       file5,
@@ -309858,11 +309988,11 @@ async function backendChecks(fs, backend, selected) {
   }
   return { blocked, items: [...items.values()] };
 }
-function pagination2(items, { offset, limit: limit7 }) {
+function pagination2(items, { offset, limit: limit8 }) {
   if (offset > items.length) throw new Error("Offset exceeds the number of results.");
   const page2 = [];
   let bytes2 = 0;
-  for (const item of items.slice(offset, offset + limit7)) {
+  for (const item of items.slice(offset, offset + limit8)) {
     bytes2 += Buffer.byteLength(JSON.stringify(item)) + 1;
     if (bytes2 > 80 * 1024) break;
     page2.push(item);
@@ -310033,13 +310163,13 @@ function registerTaskTool(server3, backend, run, connection) {
         revision: string2().regex(/^[0-9a-f]{64}$/).optional()
       })
     },
-    ({ selector, target: target2, session, ack, profile: profile3, tokens: tokens2, limit: limit7, evidence: evidence3, offset, revision: revision4 }) => run(async ({ fs }) => {
+    ({ selector, target: target2, session, ack, profile: profile3, tokens: tokens2, limit: limit8, evidence: evidence3, offset, revision: revision4 }) => run(async ({ fs }) => {
       const reuse = { session, ack, scope: ["mcp", connection, target2] };
       const options = {
         offset,
         ...profile3 !== void 0 && { profile: profile3 },
         ...tokens2 !== void 0 && { tokens: tokens2 },
-        ...limit7 !== void 0 && { limit: limit7 },
+        ...limit8 !== void 0 && { limit: limit8 },
         ...evidence3 !== void 0 && { evidence: evidence3 },
         ...revision4 !== void 0 && { revision: revision4 }
       };
@@ -310126,7 +310256,7 @@ function registerContextTools(server3, root2) {
         budget,
         tokens: tokens2,
         rank,
-        limit: limit7,
+        limit: limit8,
         offset,
         depth,
         bytes: bytes2,
@@ -310153,7 +310283,7 @@ function registerContextTools(server3, root2) {
         ...budget !== void 0 && { budget },
         ...tokens2 !== void 0 && { tokens: tokens2 },
         rank,
-        ...limit7 !== void 0 && { limit: limit7 },
+        ...limit8 !== void 0 && { limit: limit8 },
         offset,
         depth,
         bytes: bytes2,
@@ -311495,9 +311625,9 @@ function decodePageCursor(cursor, scope, itemCount) {
     throw new Error("Migration page cursor is invalid, stale, or belongs to another query.");
   }
 }
-function pageItems(items, cursor, limit7 = DEFAULT_PAGE_LIMIT, scope) {
+function pageItems(items, cursor, limit8 = DEFAULT_PAGE_LIMIT, scope) {
   const boundedCursor = decodePageCursor(cursor, scope, items.length);
-  const boundedLimit = Math.max(1, Math.min(MAX_PAGE_LIMIT, limit7));
+  const boundedLimit = Math.max(1, Math.min(MAX_PAGE_LIMIT, limit8));
   const page2 = items.slice(boundedCursor, boundedCursor + boundedLimit);
   const nextOffset = boundedCursor + page2.length;
   const nextCursor = nextOffset < items.length ? encodePageCursor(scope, nextOffset) : null;
@@ -311509,11 +311639,11 @@ function pageItems(items, cursor, limit7 = DEFAULT_PAGE_LIMIT, scope) {
     nextCursor
   };
 }
-function pageInventory(inventory5, cursor, limit7) {
+function pageInventory(inventory5, cursor, limit8) {
   const files4 = pageItems(
     inventory5.files,
     cursor,
-    limit7,
+    limit8,
     `inventory:${inventory5.snapshotSha256}:files`
   );
   const paths = new Set(files4.items.map((file5) => file5.relativePath));
@@ -311538,14 +311668,14 @@ function pageInventory(inventory5, cursor, limit7) {
     nextAction: files4.nextCursor === null ? "get-plan" : "scan-next-page"
   };
 }
-function pagePlan(plan2, cursor, limit7, sliceId) {
+function pagePlan(plan2, cursor, limit8, sliceId) {
   const selectedSlice = sliceId ? plan2.slices.find((slice2) => slice2.id === sliceId) : void 0;
   if (sliceId && !selectedSlice) throw new Error(`Unknown migration slice: ${sliceId}`);
   const ownership = selectedSlice ? plan2.ownership.filter((decision3) => selectedSlice.sourcePaths.includes(decision3.sourcePath)) : plan2.ownership;
   const ownershipPage = pageItems(
     ownership,
     cursor,
-    limit7,
+    limit8,
     `plan:${plan2.id}:ownership:${sliceId ?? "*"}`
   );
   return {
@@ -312273,14 +312403,14 @@ function registerProjectQueries(server3, start, host) {
           pageRevision: string2().regex(/^[a-f0-9]{64}$/).optional()
         })
       },
-      async ({ ids, limit: limit7, offset, pageRevision }) => {
+      async ({ ids, limit: limit8, offset, pageRevision }) => {
         try {
           return response2(
             await progress(
               root2,
               {
                 ...ids && { ids },
-                ...limit7 && { limit: limit7 },
+                ...limit8 && { limit: limit8 },
                 ...offset && { offset },
                 ...pageRevision && { pageRevision }
               },
@@ -312638,12 +312768,12 @@ function registerMigrationTools(server3, reactMigration) {
       inputSchema: migrationRootInput,
       annotations: READ_ONLY
     },
-    ({ source, target: target2, cursor, limit: limit7 }) => callCodeProject(
+    ({ source, target: target2, cursor, limit: limit8 }) => callCodeProject(
       () => reactMigration.scan({
         source,
         ...target2 === void 0 ? {} : { target: target2 },
         ...cursor === void 0 ? {} : { cursor },
-        ...limit7 === void 0 ? {} : { limit: limit7 }
+        ...limit8 === void 0 ? {} : { limit: limit8 }
       }),
       "React migration source inventory completed."
     )
@@ -312656,12 +312786,12 @@ function registerMigrationTools(server3, reactMigration) {
       inputSchema: migrationPlanInput,
       annotations: READ_ONLY
     },
-    ({ source, target: target2, cursor, limit: limit7, sliceId }) => callCodeProject(
+    ({ source, target: target2, cursor, limit: limit8, sliceId }) => callCodeProject(
       () => reactMigration.plan({
         source,
         ...target2 === void 0 ? {} : { target: target2 },
         ...cursor === void 0 ? {} : { cursor },
-        ...limit7 === void 0 ? {} : { limit: limit7 },
+        ...limit8 === void 0 ? {} : { limit: limit8 },
         ...sliceId === void 0 ? {} : { sliceId }
       }),
       "React migration plan completed without writing."
@@ -312675,11 +312805,11 @@ function registerMigrationTools(server3, reactMigration) {
       inputSchema: migrationStatusInput,
       annotations: READ_ONLY
     },
-    ({ target: target2, cursor, limit: limit7 }) => callCodeProject(
+    ({ target: target2, cursor, limit: limit8 }) => callCodeProject(
       () => reactMigration.status({
         target: target2,
         ...cursor === void 0 ? {} : { cursor },
-        ...limit7 === void 0 ? {} : { limit: limit7 }
+        ...limit8 === void 0 ? {} : { limit: limit8 }
       }),
       "React migration status loaded."
     )
@@ -312770,7 +312900,7 @@ function registerMigrationTools(server3, reactMigration) {
       expectedSourceSnapshotSha256,
       expectedTargetSnapshotSha256,
       cursor,
-      limit: limit7,
+      limit: limit8,
       maxBytes: maxBytes5
     }) => callCodeProject(
       () => reactMigration.getSliceContext({
@@ -312780,7 +312910,7 @@ function registerMigrationTools(server3, reactMigration) {
         expectedSourceSnapshotSha256,
         expectedTargetSnapshotSha256,
         ...cursor === void 0 ? {} : { cursor },
-        ...limit7 === void 0 ? {} : { limit: limit7 },
+        ...limit8 === void 0 ? {} : { limit: limit8 },
         ...maxBytes5 === void 0 ? {} : { maxBytes: maxBytes5 }
       }),
       "Immutable React migration slice context loaded."
