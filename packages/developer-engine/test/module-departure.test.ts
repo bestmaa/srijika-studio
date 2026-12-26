@@ -166,6 +166,17 @@ it('checks local consumers and invalidates previews after workspace or host chan
   );
   await writeFile(path, "export * from '@table';");
   await expect(planModuleDeparture(root, 'settings', 'remove')).rejects.toThrow(/consumer.ts/);
+  for (const compilerOptions of [
+    { baseUrl: join(root, 'src/shared/modules'), paths: { '@table': ['settings/index.ts'] } },
+    { paths: { '@table': [join(root, handler)] } },
+    { baseUrl: 'C:/workspace/src/shared/modules' },
+  ]) {
+    await writeFile(config, JSON.stringify({ compilerOptions }));
+    await expect(planModuleDeparture(root, 'settings', 'remove')).rejects.toThrow(
+      /absolute module mappings/,
+    );
+  }
+  await writeFile(config, '{}');
   await writeFile(path, 'export const count=Promise.resolve(1);');
   await expect(applyModuleDeparture(root, 'settings', 'remove', plan.planId)).rejects.toThrow(
     /stale/i,

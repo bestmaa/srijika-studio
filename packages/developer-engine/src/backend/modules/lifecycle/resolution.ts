@@ -1,4 +1,4 @@
-import { posix } from 'node:path';
+import { posix, win32 } from 'node:path';
 import { SrijikaProjectFileSystem } from '../../../project-filesystem.js';
 import { readTypeScriptOptions, typeScriptResolver } from '../../typescript-resolution.js';
 
@@ -12,6 +12,14 @@ export async function localResolver(fs: SrijikaProjectFileSystem, paths: Set<str
       throw new Error('Review overlapping project configurations in ' + root + '.');
     const project = await SrijikaProjectFileSystem.open(fs.resolve(root));
     const options = await readTypeScriptOptions(project, 'architecture');
+    const mappings = [options.baseUrl ?? '.', ...Object.values(options.paths ?? {}).flat()];
+    if (
+      mappings.some(
+        (value) =>
+          posix.isAbsolute(value) || win32.isAbsolute(value) || /^(?:[a-z]:|file:)/iu.test(value),
+      )
+    )
+      throw new Error('Review absolute module mappings in ' + path + ' before removal.');
     resolvers.set(
       root,
       typeScriptResolver({ ...options, baseUrl: posix.join(root, options.baseUrl ?? '.') }),
