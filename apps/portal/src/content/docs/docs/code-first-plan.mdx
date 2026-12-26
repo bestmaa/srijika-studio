@@ -19,16 +19,18 @@ description: Choose a release, check a project, install service modules, trace d
 | Editor and MCP 0.20.0 | [Check a project connection](/docs/studio-bridge/#update-a-project-connection) and [inspect project operations](/reference/project-queries/)                   | Match the extension and MCP server to the CLI version.                                                                                     |
 | CLI 0.21.0            | [Check a mixed workspace](/docs/workspace-upgrade/#check-a-rust-api-and-react-site) and [generate standalone clients](/reference/backend_sdk/)                 | Keep version 3 registrations. Run strict checks only in a trusted checkout.                                                                |
 | Editor and MCP 0.21.0 | [Trace a field in the terminal](/docs/context/#trace-a-field-across-apps) and [check the connection](/docs/studio-bridge/#update-a-project-connection)         | Use matching tools and review the operations exposed by the connected server.                                                              |
+| CLI 0.22.0            | [Open a single dependency](/docs/context/#open-another-layer-only-when-needed) or [review a commit](/docs/workspace-upgrade/#review-a-commit)                  | Reuse the original Compact V2 format. Recreate saved pages after a source or policy change.                                                |
+| Editor and MCP 0.22.0 | [Preview context costs](/reference/context/#preview-cost-and-choose-a-budget) and [share local analysis](/docs/context/#share-local-analysis)                  | Restart the connected server after updating a project pin. Recording stays off until enabled.                                              |
 
 Install the current CLI with Node.js 22.23.4 or newer. For the workspace examples use pnpm 11.18.0. For an existing project, [rehearse the upgrade](/reference/backend_upgrade/) first.
 
 ```sh
-npm install --global @srijika/cli@0.21.0
+npm install --global @srijika/cli@0.22.0
 srijika --version
 srijika help
 ```
 
-You can also replace `srijika` with `npx --yes @srijika/cli@0.21.0` in
+You can also replace `srijika` with `npx --yes @srijika/cli@0.22.0` in
 the examples. Start each standalone guide in its own empty directory.
 Local examples need no remote account.
 
@@ -107,7 +109,7 @@ Use [the VS Code workflow](/docs/context/#check-profiles-and-change-context-in-v
 for [#92](https://github.com/bestmaa/srijika-studio/issues/92).
 For [#93](https://github.com/bestmaa/srijika-studio/issues/93), [connect the MCP server](/docs/studio-bridge/#update-a-project-connection).
 Configure your stdio client to run
-`npx --yes @srijika/mcp-server@0.21.0 --project /absolute/path/to/shop`.
+`npx --yes @srijika/mcp-server@0.22.0 --project /absolute/path/to/shop`.
 Try `srijika_context` with `{"selector":"orders","limit":3}`, then
 `srijika_preview` with `{"kind":"module","module":"auth","app":"api"}`.
 The [tool reference](https://github.com/bestmaa/srijika-studio/blob/main/packages/mcp-server/README.md)

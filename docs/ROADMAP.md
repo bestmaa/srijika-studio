@@ -1,5 +1,13 @@
 # Roadmap and deliberate limits
 
+## What changed in 0.22.0
+
+The [release checklist](https://github.com/bestmaa/srijika-studio/issues/445) covers two groups of changes. Existing workspaces can keep their manifests, database and Compact V2 readers.
+
+- **#430–431, #436 and #439–443** · [Open one result at a time](CONTEXT.md#inspect-one-layer-at-a-time). Request a path and owner, verified source evidence or a bounded neighborhood. Preview cost, check coverage and choose a new budget when the next complete row will not fit.
+- **#432, #434 and #435** · [Review a commit or working tree](WORKSPACE-COMPARE.md#review-git-changes-in-one-checkout). [Trace a request to storage](WORKSPACE-SERVICES.md#trace-a-request-to-storage), then [select checks](AFFECTED-TESTS.md) and review reasons to run the full suite.
+- **#433 and #437** · [Reuse graph summaries](GRAPH-REUSE.md#concurrent-local-readers) across local processes. [Enable usage recording](USAGE.md#enable-recording-for-one-checkout) separately for one checkout. Estimates and provider counters stay separate.
+
 ## What changed in 0.21.0
 
 The [release tracker](https://github.com/bestmaa/srijika-studio/issues/423) groups 24 issues. Choose a starting point for your project.
@@ -22,7 +30,7 @@ Follow the [code-first tracker](https://github.com/bestmaa/srijika-studio/issues
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
 
-The [0.21.0 release](https://srijika.com/reference/backend_paths/) keeps TypeScript and Hono as the default and supports Go, Rust and Python. For an existing 0.11.0 API, [rehearse the upgrade](https://srijika.com/reference/backend_upgrade/) on a copy first.
+The [0.22.0 release](https://srijika.com/reference/backend_paths/) keeps TypeScript and Hono as the default and supports Go, Rust and Python. For an existing 0.11.0 API, [rehearse the upgrade](https://srijika.com/reference/backend_upgrade/) on a copy first.
 
 The [project creation and inspection roadmap](https://github.com/bestmaa/srijika-studio/issues/285) covers [strict setup and reviewed generation](INSPECTION.md), [project summaries](PROJECT-SUMMARY.md), [affected tests](AFFECTED-TESTS.md) and [local usage reports](USAGE.md).
 

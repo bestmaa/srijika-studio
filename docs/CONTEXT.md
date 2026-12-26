@@ -2,7 +2,7 @@
 
 [Preview disclosure settings](DISCLOSURE.md) before sharing context, diagnostics or local summaries.
 
-Use [CLI 0.21.0](https://srijika.com/reference/backend_paths/#install-from-npm)
+Use [CLI 0.22.0](https://srijika.com/reference/backend_paths/#install-from-npm)
 to trace changes across TypeScript, Go and Rust. The 0.11.0 baseline already
 supports `srijika context` for TypeScript. The command reads local files without
 starting the project or opening a database.
@@ -129,7 +129,7 @@ omits later results. Measurements vary with source, configuration and version.
 
 ## Trace an order through MCP
 
-Use the 0.21.0 MCP server for the `target` and `view` options on
+Use the 0.22.0 MCP server for the `target` and `view` options on
 `srijika_backend_inspect`. To reproduce the example from a source
 checkout, build the server and give an MCP client the following stdio command
 from the repository root. The server waits for protocol messages.
@@ -305,7 +305,7 @@ identify every secret. Graphs, default pages and cache entries omit excerpts.
 
 ## Limit the first read
 
-CLI 0.21.0 selects JSON output for `--compact`, `--compact-v2`, `--tokens`,
+CLI 0.22.0 selects JSON output for `--compact`, `--compact-v2`, `--tokens`,
 `--budget`, `--evidence` and `--delta`.
 
 ```sh
@@ -330,8 +330,8 @@ limiting budget. Existing calls without these options keep the detailed format.
 
 ### Retry a row that does not fit
 
-Use a source build whose `context --help` lists `--expand` and `--quality`
-for these follow-ups. They were added after CLI 0.21.0.
+With CLI 0.22.0, use `--expand` for one relationship and `--quality` to
+inspect coverage and omitted items. Match the MCP server to the CLI.
 
 The CLI and `srijika_context` name the binding caps, give the minimum estimated
 tokens and UTF-8 bytes for the next complete result and suggest retry limits.
@@ -433,7 +433,7 @@ The fixture checks the same responses through the CLI and MCP.
 
 ### Inspect one layer at a time
 
-This workflow requires a source build after 0.21.0. Check that `srijika --help`
+Use CLI 0.22.0 or later. Check that `srijika --help`
 lists `expand`. Existing `context` calls keep their original defaults. Start
 the layered workflow at layer 1, which uses the same Compact V2 encoder and
 returns the same bytes as `--compact-v2` with matching options.

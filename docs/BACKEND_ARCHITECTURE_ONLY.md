@@ -24,7 +24,7 @@ The scan includes package-root scripts and sources under `src/` with extensions 
 
 ## Adjust the backend line limit
 
-The default is 28 meaningful lines per file. For example, an existing service might start at 80, split large handlers into private parts over time and then lower the limit. With CLI 0.21.0, save the following file as `srijika.rules.json` in the directory passed to `backend check`. In a service workspace put it inside the API application, beside its manifest.
+The default is 28 meaningful lines per file. For example, an existing service might start at 80, split large handlers into private parts over time and then lower the limit. With CLI 0.22.0, save the following file as `srijika.rules.json` in the directory passed to `backend check`. In a service workspace put it inside the API application, beside its manifest.
 
 ```json
 { "version": 1, "maxMeaningfulLines": 80 }
@@ -73,7 +73,7 @@ Changing `#rules` to `orders-service/rules` resolves through the package's own `
 
 ## Check a mixed workspace
 
-Run one check per backend package or native workspace. This keeps each package's source root and aliases separate. With [CLI 0.21.0](BACKEND_PATHS.md#install-from-npm), select [Rust architecture checks](BACKEND_RUST_ARCHITECTURE.md) explicitly with `--target rust` at a Cargo package or workspace root. Use [Go architecture checks](BACKEND_GO_ARCHITECTURE.md) with `--target go` at a module or workspace root. For an existing Python service, [select `--target python` explicitly](BACKEND_PYTHON_ARCHITECTURE.md) with a CLI build that includes the Python analyzer. Select `--target typescript` for JavaScript and TypeScript. Python (`.py`), Rust (`.rs`) and Go (`.go`) files within the JavaScript and TypeScript scan produce `backend/unsupported`.
+Run one check per backend package or native workspace. This keeps each package's source root and aliases separate. With [CLI 0.22.0](BACKEND_PATHS.md#install-from-npm), select [Rust architecture checks](BACKEND_RUST_ARCHITECTURE.md) explicitly with `--target rust` at a Cargo package or workspace root. Use [Go architecture checks](BACKEND_GO_ARCHITECTURE.md) with `--target go` at a module or workspace root. For an existing Python service, [select `--target python` explicitly](BACKEND_PYTHON_ARCHITECTURE.md) with a CLI build that includes the Python analyzer. Select `--target typescript` for JavaScript and TypeScript. Python (`.py`), Rust (`.rs`) and Go (`.go`) files within the JavaScript and TypeScript scan produce `backend/unsupported`.
 
 ```sh
 srijika backend check services/health --architecture-only --json

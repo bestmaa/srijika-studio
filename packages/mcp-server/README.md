@@ -20,6 +20,10 @@ plugin does not depend on an ancestor repository `node_modules` directory.
 npx -y @srijika/mcp-server --project /absolute/path/to/project
 ```
 
+## Expand a compact result
+
+Call `srijika_context` with a project selector and `layer: 1`. Keep the original `selector` and `revision`. Set `expand` to the decoded item ID and select `layer: 2` for a relationship, `layer: 3` for verified locations or `layer: 4` for callers and dependencies. Add `estimate: true` to preview the cost without returning the source. If the revision is stale, request a new first page. See [the example and disclosure limits](https://srijika.com/reference/context/#inspect-one-layer-at-a-time).
+
 ## Choose a tool profile
 
 For a read-only task, start the installed server with a project marker at

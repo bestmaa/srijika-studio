@@ -5,14 +5,14 @@ description: What the Srijika Studio public beta supports, how to install it and
 
 ## Current stage
 
-**Current release · 0.21.0** applies to the CLI, project launcher, MCP server, Native starter and VS Code extension. [Plan one change](/docs/context/#plan-one-change) or [install the CLI](/docs/code-first-plan/#choose-your-version).
+**Current release · 0.22.0** applies to the CLI, project launcher, MCP server, Native starter and VS Code extension. [Plan one change](/docs/context/#plan-one-change) or [install the CLI](/docs/code-first-plan/#choose-your-version).
 
 Srijika Studio is a **code-first React application studio**. The **public beta**
 covers the CLI, project launcher, MCP server and VS Code extension. You can
 create, validate and run projects without Desktop Studio.
 
 For an existing project, pin the package versions, review the
-[release notes](https://github.com/bestmaa/srijika-studio/releases/tag/v0.21.0)
+[release notes](https://github.com/bestmaa/srijika-studio/releases/tag/v0.22.0)
 and run your project's tests before upgrading. Beta workflows may change
 between releases.
 
@@ -67,17 +67,24 @@ architecture, migration, runtime, and owner-test workflows directly in VS Code.
 
 Releases are verified in GitHub Actions and published through npm Trusted
 Publishing with provenance. See the
-[`v0.21.0` release](https://github.com/bestmaa/srijika-studio/releases/tag/v0.21.0)
+[`v0.22.0` release](https://github.com/bestmaa/srijika-studio/releases/tag/v0.22.0)
 for the matching artifacts.
 
 ## Highlights
+
+- [Start with Compact V2 and open one result](/docs/context/#open-another-layer-only-when-needed). Request the path and owner, a verified source location or nearby dependencies. Use `--estimate` to check the cost first.
+- [Check what a response covers](/docs/context/#inspect-one-result-and-its-limits). If a row will not fit, review the minimum budget and the suggested retry.
+- [Review a commit or working tree](/docs/workspace-upgrade/#review-a-commit), [trace a request to storage](/docs/workspace-upgrade/#follow-a-request-to-storage) and check which tests need to run.
+- [Reuse local summaries across terminals](/docs/context/#share-local-analysis). Enable usage recording separately for each checkout. Recorded estimates and measured provider usage stay distinct.
+
+## Earlier releases
+
+**0.21.0**
 
 - [Check a Rust API and React site together](/docs/workspace-upgrade/#check-a-rust-api-and-react-site). Review [coverage by app and language](/reference/strict-workspaces/#read-architecture-coverage), then [preview a local server plan](/reference/workspace-dev/).
 - [Switch service clients and accounts](/reference/backend_public_api/) without reusing stale query results. Set a new non-secret `sessionKey` when a shared client changes account or permission scope.
 - [Declare service consumers](/reference/workspace-services/) and compare a public contract with an approved snapshot. Generate [Go, Rust or Python clients](/reference/backend_sdk/) independently of the server.
 - [Trace callers and tests](/docs/context/#trace-a-field-across-apps) within a budget and [review measured usage](/reference/usage/#report-a-mixed-workspace) across registered apps.
-
-## Earlier releases
 
 **0.20.0**
 
@@ -111,7 +118,7 @@ The [0.20.0 roadmap](https://github.com/bestmaa/srijika-studio/issues/386) intro
 
 Rust is already used in the Tauri desktop boundary and core project services. It validates filesystem access, persistence rules, process management, and stable document envelopes.
 
-The [0.21.0 CLI](/reference/backend_paths/) includes TypeScript, Rust, Go and Python backends. Select a starter or keep an existing host. Deploy each server with its own runtime dependencies. The planned visual API workflow and unified deployment are separate roadmap items.
+The [0.22.0 CLI](/reference/backend_paths/) includes TypeScript, Rust, Go and Python backends. Select a starter or keep an existing host. Deploy each server with its own runtime dependencies. The planned visual API workflow and unified deployment are separate roadmap items.
 
 ## Product scope
 

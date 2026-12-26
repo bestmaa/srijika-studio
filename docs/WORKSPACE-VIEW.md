@@ -1,7 +1,7 @@
 # Explore workspace relationships
 
 Use a local browser to inspect the [version 3 registry](WORKSPACE-GRAPH.md).
-Run `npm install --global @srijika/cli@0.21.0` or use the matching source build.
+Run `npm install --global @srijika/cli@0.22.0` or use the matching source build.
 For an existing project, start with the [upgrade guide](https://srijika.com/docs/workspace-upgrade/).
 
 ```sh

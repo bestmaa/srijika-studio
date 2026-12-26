@@ -2,6 +2,12 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## 0.22.0
+
+- Pair the extension with CLI and MCP server 0.22.0. Keep existing project roots, keybindings and editor settings. Restart the connected server after updating a pinned version.
+- In the integrated terminal, [open one dependency](https://srijika.com/docs/context/#open-another-layer-only-when-needed). Check the estimate first, then request a relationship, verified source location or nearby callers.
+- [Review a commit](https://srijika.com/docs/workspace-upgrade/#review-a-commit) and inspect the recommended tests. A plan never runs the tests or replaces required checks.
+
 ## 0.21.0
 
 - Pair the extension with the 0.21.0 CLI and MCP server. Keep your existing project roots and editor settings.

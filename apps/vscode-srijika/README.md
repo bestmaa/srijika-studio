@@ -12,6 +12,11 @@ Open the printed local URL to trace a field to its tests or check **Activity**.
 See the [upgrade guide](https://srijika.com/docs/workspace-upgrade/) for
 installation, existing manifests and rollback.
 
+To inspect just one connection, open the [layered example](https://srijika.com/docs/context/#open-another-layer-only-when-needed)
+in the integrated terminal. Use `--estimate` to preview the cost. Layer 3
+reports one-based lines and columns where evidence is available. Use
+**Go to Line/Column** in the named file. A source excerpt may be withheld.
+
 VS Code's built-in TypeScript service handles TypeScript, React JSX, HTML
 attributes, navigation and IntelliSense. Srijika adds Studio's stricter
 authoring checks.

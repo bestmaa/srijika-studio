@@ -11,7 +11,13 @@ Srijika Studio is a code-first toolkit for frontend and backend applications. It
 
 [Plan a change](docs/TASKS.md) with `srijika task orders/field/note`. [Find an application](docs/WORKSPACE-DISCOVERY.md) in an existing repository, [inspect matching lines](docs/CONTEXT.md) or [preview a feature recipe](docs/FEATURE-RECIPES.md). [Trace a field to its callers and tests](docs/WORKSPACE-VIEW.md) using `srijika workspace view .` and check [local task activity](docs/TASK_DASHBOARD_DATA.md). See the [workspace and SDK roadmap](https://github.com/bestmaa/srijika-studio/issues/423).
 
-Use matching 0.21.0 builds of the CLI, VS Code extension and MCP server for all four backends. If you have a 0.11.0 or 0.12.0 TypeScript project, [test the upgrade on a copy](docs/BACKEND_UPGRADE.md) first.
+Use matching 0.22.0 builds of the CLI, VS Code extension and MCP server for all four backends. If you have a 0.11.0 or 0.12.0 TypeScript project, [test the upgrade on a copy](docs/BACKEND_UPGRADE.md) first.
+
+## Inspect a change with fewer reads
+
+With [0.22.0](docs/ROADMAP.md#what-changed-in-0220), start with [a Compact V2 page](docs/CONTEXT.md#inspect-one-layer-at-a-time). Use `srijika expand` to open just one path, verified source location or group of callers. Preview the cost with `--estimate` before requesting details. For a broad review, a single detailed query can cost less than opening every layer.
+
+Use [change-context](docs/WORKSPACE-COMPARE.md) on a commit or working tree, [trace a request to storage](docs/WORKSPACE-SERVICES.md#trace-a-request-to-storage) and [plan the checks](docs/AFFECTED-TESTS.md). [Disk reuse](docs/GRAPH-REUSE.md) and [local usage history](docs/USAGE.md#enable-recording-for-one-checkout) are independent opt-ins.
 
 ## Upgrade an existing project
 
@@ -28,7 +34,7 @@ Read each app's diagnostics first. In a trusted checkout, run [strict checks](do
 
 ## Try the faster development workflow
 
-Install `@srijika/cli@0.21.0` to use the new commands. Start with the
+Install `@srijika/cli@0.22.0` to use the new commands. Start with the
 [measured walkthrough](docs/INSPECTION.md) and
 [strict workspace examples](docs/STRICT-VERIFICATION.md). Review
 [feature selections](docs/FEATURE-SETS.md) and generate a
@@ -37,9 +43,9 @@ before changing a database.
 
 ## Choose a backend
 
-TypeScript and Hono remain the default. The [0.21.0 walkthrough](docs/BACKEND_PATHS.md) covers Go and Rust starters, custom hosts and a static admin. For Python 3.11+, [check an existing package, run a worker or switch HTTP hosts](docs/BACKEND_PYTHON_PATHS.md). FastAPI is optional.
+TypeScript and Hono remain the default. The [0.22.0 walkthrough](docs/BACKEND_PATHS.md) covers Go and Rust starters, custom hosts and a static admin. For Python 3.11+, [check an existing package, run a worker or switch HTTP hosts](docs/BACKEND_PYTHON_PATHS.md). FastAPI is optional.
 
-[Install the CLI](docs/BACKEND_PATHS.md#install-from-npm) or try `npx --yes @srijika/cli@0.21.0 backend workspace options`. Node.js runs the CLI and the TypeScript server. Compiled Go and Rust servers can serve the static admin without Node.js.
+[Install the CLI](docs/BACKEND_PATHS.md#install-from-npm) or try `npx --yes @srijika/cli@0.22.0 backend workspace options`. Node.js runs the CLI and the TypeScript server. Compiled Go and Rust servers can serve the static admin without Node.js.
 
 | Target     | Starter           | Other host options                            | Managed storage            |
 | ---------- | ----------------- | --------------------------------------------- | -------------------------- |
@@ -59,7 +65,7 @@ Run `pnpm test:backend-guides` with the documented toolchains to check a clean i
 
 ## Build an API and optional dashboards
 
-These TypeScript commands work with the 0.11.0 baseline and the 0.21.0 CLI. Use Node.js 22.23.4 or newer. For a new PostgreSQL project, provision a database and supply its connection URL. Review the SQL before applying it.
+These TypeScript commands work with the 0.11.0 baseline and the 0.22.0 CLI. Use Node.js 22.23.4 or newer. For a new PostgreSQL project, provision a database and supply its connection URL. Review the SQL before applying it.
 
 ```sh
 export DATABASE_URL='postgresql://shop_owner:PASSWORD@HOST:5432/shop'
