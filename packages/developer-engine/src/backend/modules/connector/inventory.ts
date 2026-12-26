@@ -6,7 +6,7 @@ import {
 import { protectedModules } from '../activation/state.js';
 import { inspectInstalledModules } from '../lifecycle/inspection.js';
 import { moduleSupport } from '../support.js';
-import { acknowledge, verifiedConnection } from './session.js';
+import { acknowledge, verifiedConnection, withCurrentConnection } from './session.js';
 
 export async function sourceRevision(fs: SrijikaProjectFileSystem) {
   const inputs = await fs.walkFiles(['.'], {
@@ -30,7 +30,8 @@ export async function sourceRevision(fs: SrijikaProjectFileSystem) {
 }
 
 export async function syncProjectInventory(root: string) {
-  const { fs, session } = await verifiedConnection(root);
+  const local = await verifiedConnection(root);
+  const { fs, session } = local;
   const revision = await sourceRevision(fs);
   const { target, modules } = await inspectInstalledModules(fs.root, { app: 'api' });
   const enabledNames = new Set(modules.filter((m) => m.enabled).map((m) => m.name));
@@ -57,6 +58,6 @@ export async function syncProjectInventory(root: string) {
       .map((item) => item.name),
   };
   if (revision !== (await sourceRevision(fs))) throw new Error('Source changed during inventory.');
-  await acknowledge(session, 'sync', { inventory });
+  await withCurrentConnection(local, () => acknowledge(session, 'sync', { inventory }));
   return inventory;
 }

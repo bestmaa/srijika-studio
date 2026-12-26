@@ -1,4 +1,5 @@
 import { lstat } from 'node:fs/promises';
+import { setTimeout as delay } from 'node:timers/promises';
 import { Type, type Static } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import { SrijikaProjectFileSystem } from '../../../project-filesystem.js';
@@ -46,6 +47,28 @@ export async function localState(root: string) {
   return { fs, store, file, session };
 }
 
+type Checkout = Awaited<ReturnType<typeof localState>>;
+
+async function withPairingChange<T>({ store, file }: Checkout, work: () => Promise<T>) {
+  const lease = file + '.lock';
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await store.create(lease, String(process.pid));
+      break;
+    } catch (cause) {
+      if (!(cause instanceof Error && 'code' in cause && cause.code === 'EEXIST')) throw cause;
+      if (attempt === 20)
+        throw new Error('Pairing is busy. Retry after the current operation.', { cause });
+      await delay(25);
+    }
+  }
+  try {
+    return await work();
+  } finally {
+    await store.remove(lease);
+  }
+}
+
 function details(value: ProjectConnectionRequest) {
   const { organizationId, projectId, scope } = value;
   return { organizationId, projectId, scope };
@@ -76,7 +99,8 @@ export async function startProjectConnection(root: string, options: ProjectConne
   if (!Value.Check(request, options)) throw new Error('Select an organization, project and scope.');
   const origin = trustedOrigin(options.origin);
   const selected = details(options);
-  const { fs, store, file, session } = await localState(root);
+  const local = await localState(root);
+  const { fs, store, file, session } = local;
   if (session) throw new Error('Disconnect the existing pairing first.');
   const installation = await readInstallation(fs.root, { app: 'api' });
   if (installation.fs.root !== fs.root) throw new Error('Pair the complete project root.');
@@ -87,7 +111,9 @@ export async function startProjectConnection(root: string, options: ProjectConne
     result.expiresAt > Date.now() + 900000
   )
     throw new Error('Invalid or expired pairing code.');
-  await store.create(file, JSON.stringify({ origin, ...selected, ...result }));
+  await withPairingChange(local, () =>
+    store.create(file, JSON.stringify({ origin, ...selected, ...result })),
+  );
   const { userCode, expiresAt } = result;
   return {
     ...selected,
@@ -98,7 +124,8 @@ export async function startProjectConnection(root: string, options: ProjectConne
 }
 
 export async function approveProjectConnection(root: string) {
-  const { session, store, file } = await localState(root);
+  const local = await localState(root);
+  const { session, store, file } = local;
   if (!session || !('deviceCode' in session) || session.expiresAt <= Date.now())
     throw new Error('No pending pairing or code expired.');
   const result = await send(session.origin, 'exchange', { deviceCode: session.deviceCode });
@@ -109,9 +136,18 @@ export async function approveProjectConnection(root: string) {
     result.expiresAt <= Date.now()
   )
     throw new Error('Approval missing, expired or for a different project or scope.');
-  if ((await store.read(file, 8192)) !== JSON.stringify(session))
+  const next = { origin: session.origin, ...result };
+  const registered = await withPairingChange(local, async () => {
+    const saved = await store.read(file, 8192);
+    if (saved === JSON.stringify(next)) return true;
+    if (saved !== JSON.stringify(session)) return false;
+    await store.save(file, JSON.stringify(next));
+    return true;
+  });
+  if (!registered) {
+    await acknowledge(next, 'disconnect').catch(() => undefined);
     throw new Error('Pairing was replaced or disconnected.');
-  await store.save(file, JSON.stringify({ origin: session.origin, ...result }));
+  }
   return {
     state: 'connected',
     ...details(session),
@@ -141,6 +177,17 @@ export async function verifiedConnection(root: string) {
   return { ...local, session };
 }
 
+export async function withCurrentConnection<T>(
+  local: Awaited<ReturnType<typeof verifiedConnection>>,
+  work: () => Promise<T>,
+) {
+  return withPairingChange(local, async () => {
+    if ((await local.store.read(local.file, 8192)) !== JSON.stringify(local.session))
+      throw new Error('Pairing was replaced or disconnected.');
+    return work();
+  });
+}
+
 export async function projectConnectionStatus(root: string) {
   const { session } = await localState(root);
   if (!session) return { state: 'disconnected' };
@@ -155,8 +202,13 @@ export async function projectConnectionStatus(root: string) {
 }
 
 export async function disconnectProject(root: string) {
-  const { session, store, file } = await localState(root);
-  await store.remove(file);
+  const local = await localState(root);
+  const session = await withPairingChange(local, async () => {
+    const { session, file, store } = await localState(root);
+    if (file !== local.file) throw new Error('The project root changed.');
+    await store.remove(file);
+    return session;
+  });
   const revoked =
     session && 'token' in session
       ? await acknowledge(session, 'disconnect').then(

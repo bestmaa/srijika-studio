@@ -11,6 +11,15 @@ import {
   readConnectedRegistry,
 } from '../src/backend/modules/connector/index.js';
 import { deviceFixture } from './connector-fixture.js';
+import * as network from '../src/backend/modules/registry/network.js';
+
+function barrier() {
+  let open!: () => void;
+  const wait = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  return { wait, open };
+}
 
 it('pairs a single checkout and sends only approved module metadata', async () => {
   const { root, request, home, calls, token, challenge } = await deviceFixture();
@@ -86,4 +95,72 @@ it('forgets credentials even when offline, leaving local module planning availab
   expect(await disconnectProject(root)).toEqual({ state: 'disconnected', revoked: false });
   expect(await projectConnectionStatus(root)).toEqual({ state: 'disconnected' });
   expect((await planModules(root, 'settings')).planId).toHaveLength(64);
+});
+
+it('revokes a grant exchanged after the pending pairing was disconnected', async () => {
+  const { root, request, handlers, grant, token, calls } = await deviceFixture();
+  await startProjectConnection(root, request);
+  const entering = barrier();
+  const exchange = barrier();
+  handlers['exchange'] = async () => {
+    entering.open();
+    await exchange.wait;
+    return { ...grant, token };
+  };
+  const approval = approveProjectConnection(root);
+  const rejected = expect(approval).rejects.toThrow(/disconnected/);
+  await entering.wait;
+  expect(await disconnectProject(root)).toEqual({ state: 'disconnected', revoked: false });
+  exchange.open();
+  await rejected;
+  expect(await projectConnectionStatus(root)).toEqual({ state: 'disconnected' });
+  expect(calls.map(({ op }) => op)).toEqual(['start', 'exchange', 'disconnect']);
+});
+
+it('serializes grant persistence with disconnect across separate local lookups', async () => {
+  const { root, request } = await deviceFixture();
+  await startProjectConnection(root, request);
+  const enter = barrier();
+  const save = barrier();
+  const storage = network.privateStorage;
+  const slowed = vi.spyOn(network, 'privateStorage').mockImplementation(async (path) => {
+    const store = await storage(path);
+    return {
+      ...store,
+      async save(name, source) {
+        if (name.endsWith('.device')) {
+          enter.open();
+          await save.wait;
+        }
+        await store.save(name, source);
+      },
+    };
+  });
+  try {
+    const approval = approveProjectConnection(root);
+    await enter.wait;
+    const disconnect = disconnectProject(root);
+    // The approval holds the local lease while its state replacement is pending.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(await projectConnectionStatus(root)).toMatchObject({ state: 'pending' });
+    save.open();
+    await approval;
+    expect(await disconnect).toEqual({ state: 'disconnected', revoked: true });
+    expect(await projectConnectionStatus(root)).toEqual({ state: 'disconnected' });
+  } finally {
+    save.open();
+    slowed.mockRestore();
+  }
+});
+
+it('does not post inventory after a concurrent checkout disconnect', async () => {
+  const { root, request, handlers, grant, calls } = await deviceFixture();
+  await startProjectConnection(root, request);
+  await approveProjectConnection(root);
+  handlers['status'] = async () => {
+    await disconnectProject(root);
+    return grant;
+  };
+  await expect(syncProjectInventory(root)).rejects.toThrow(/disconnected/);
+  expect(calls.map(({ op }) => op)).not.toContain('sync');
 });
