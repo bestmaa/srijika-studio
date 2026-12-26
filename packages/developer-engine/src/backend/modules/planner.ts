@@ -10,22 +10,41 @@ import { capability } from './support.js';
 import { orderModules, resource, type ModuleDefinition } from './definition.js';
 import { describeFile, digest, readCurrent, writePlan, type PlannedFile } from './files.js';
 import { common, registry, server } from './runtime.js';
+import { checkOwnership } from './lifecycle/ownership.js';
+import { activeModuleNames, checkDependencies, validateLifecycle } from './activation/state.js';
 
 export interface AddOptions {
   app?: string;
   ui?: string;
 }
-interface State {
+export interface State {
   target?: BackendTarget;
-  version: 1;
+  version: 1 | 2;
   modules: Record<string, number>;
   files: Record<string, string>;
+  disabled?: string[];
+  ejected?: string[];
+  retained?: string[];
 }
-function state(value: string | undefined): State {
+
+export { activeModuleNames } from './activation/state.js';
+
+export function state(value: string | undefined): State {
   if (value === undefined) return { version: 1, modules: {}, files: {} };
-  const parsed = JSON.parse(value) as State;
+  let parsed: State;
+  try {
+    parsed = JSON.parse(value) as State;
+  } catch {
+    throw new Error('Invalid srijika.modules.json.');
+  }
   if (
-    parsed?.version !== 1 ||
+    (parsed?.version !== 1 && parsed?.version !== 2) ||
+    Object.keys(parsed).some(
+      (key) =>
+        !['version', 'target', 'modules', 'files', 'disabled', 'ejected', 'retained'].includes(key),
+    ) ||
+    (parsed.target !== undefined &&
+      !['typescript', 'python', 'go', 'rust'].includes(parsed.target)) ||
     !parsed.files ||
     !parsed.modules ||
     ![parsed.files, parsed.modules].every((v) => typeof v === 'object' && !Array.isArray(v)) ||
@@ -35,6 +54,10 @@ function state(value: string | undefined): State {
     Object.values(parsed.files).some((h) => typeof h !== 'string' || !/^[a-f0-9]{64}$/.test(h))
   )
     throw new Error('Invalid srijika.modules.json.');
+  validateLifecycle(parsed);
+  if (parsed.version === 1 && (parsed.disabled || parsed.ejected || parsed.retained))
+    throw new Error('Lifecycle state requires srijika.modules.json version 2.');
+  checkDependencies(parsed);
   return parsed;
 }
 
@@ -81,7 +104,8 @@ export async function moduleTarget(root: string, options: AddOptions) {
     )
       throw new Error('Database driver and ' + choiceFile + ' disagree.');
   }
-  return { fs, app, prefix, ui, api: apiRoot, selection };
+  const dashboards = entry?.workspace.apps.filter((a) => a.kind !== 'api').map((a) => a.root) ?? [];
+  return { fs, app, prefix, ui, api: apiRoot, selection, dashboards };
 }
 
 export async function planInstall(
@@ -90,33 +114,49 @@ export async function planInstall(
   options: AddOptions,
   catalog: readonly ModuleDefinition[],
 ) {
-  const { fs, app, prefix, ui, api, selection } = await moduleTarget(root, options);
+  const { fs, app, prefix, ui, api, selection, dashboards } = await moduleTarget(root, options);
   const language = selection?.target ?? 'typescript';
   const lock = prefix + 'srijika.modules.json';
   const current = await readCurrent(fs, lock);
   const installed = state(current);
   const requested = typeof name === 'string' ? [name] : name;
   if (!requested.length) throw new Error('Choose at least one module.');
+  if (requested.some((item) => installed.ejected?.includes(item)))
+    throw new Error('Cannot reinstall an ejected module. Review project ownership first.');
   const modules = orderModules([...Object.keys(installed.modules), ...requested], catalog);
   if (current !== undefined && (installed.target ?? 'typescript') !== language)
     throw new Error('Module lock target does not match the selected backend.');
+  if (current !== undefined) checkOwnership(installed, language, prefix, dashboards, 'install');
   const bindings =
     language === 'typescript' ? undefined : await nativeBindings(api, language, modules);
   const identity = language === 'typescript' ? undefined : await identityRuntime(fs, language);
   const files: PlannedFile[] = [];
   const resources: string[] = [];
-  const data: State = { version: 1, modules: {}, files: { ...installed.files } };
+  const data: State = { ...installed, modules: {}, files: { ...installed.files } };
+  if (data.retained) {
+    data.retained = data.retained.filter((id) => !modules.some((item) => item.name === id));
+    if (!data.retained.length) delete data.retained;
+  }
   if (language !== 'typescript') data.target = language;
+  const base = 'src/shared/modules/';
+  const index = base + 'index.ts';
+  if (
+    current !== undefined &&
+    language === 'typescript' &&
+    installed.files[prefix + index] !== digest(registry(activeModuleNames(installed)))
+  )
+    throw new Error('Stale module registry in srijika.modules.json.');
+  const ejectedEntries: string[] = [];
   const included = new Set<string>();
   async function add(relative: string, source: string, raw = false) {
     const path = raw ? relative : prefix + relative;
     if (included.has(path)) throw new Error('Duplicate module path: ' + path);
     included.add(path);
     const file = await describeFile(fs, path, source, installed.files[path]);
+    if (relative === index && installed.disabled?.length && file.edited) file.status = 'conflict';
     files.push(file);
     data.files[path] = digest(source);
   }
-  const base = 'src/shared/modules/';
   if (language === 'python' && bindings?.initialize) {
     for (const [path, source] of Object.entries(bindings.initialize)) {
       await add(path, source);
@@ -128,6 +168,20 @@ export async function planInstall(
   for (const item of modules) {
     if ((installed.modules[item.name] ?? 0) > item.version)
       throw new Error('Install a newer CLI to read ' + item.name);
+    if (installed.ejected?.includes(item.name)) {
+      if (
+        item.version !== installed.modules[item.name] &&
+        modules.some((m) => m.depends.includes(item.name))
+      )
+        throw new Error('Review the ejected dependency before updating ' + item.name + '.');
+      const entry = prefix + base + item.name + '/index.ts';
+      const source = await readCurrent(fs, entry);
+      if (source === undefined || !installed.files[entry])
+        throw new Error('Missing ejected module entry point: ' + entry);
+      ejectedEntries.push(digest(source));
+      data.modules[item.name] = installed.modules[item.name]!;
+      continue;
+    }
     data.modules[item.name] = item.version;
     if (capability(item.name, language).kind === 'builtin') continue;
     for (const [id, fields] of Object.entries(item.resources)) {
@@ -140,10 +194,11 @@ export async function planInstall(
     if (ui && item.page && requested.includes(item.name))
       await add(ui.root + '/app/modules/' + item.name + '/page.tsx', item.page, true);
   }
+  checkDependencies(data, catalog);
   const names = modules.map((m) => m.name);
   let host: { registration: string | null; entryHash?: string };
   if (language === 'typescript') {
-    await add(base + 'index.ts', registry(names));
+    await add(index, registry(activeModuleNames(data)));
     const entry = prefix + 'srijika.server.ts';
     const existing =
       (await readCurrent(fs, entry)) ?? (await readCurrent(fs, prefix + 'srijika.server.mjs'));
@@ -200,6 +255,7 @@ export async function planInstall(
         selection,
         bindings,
         identity,
+        ejectedEntries,
       ]),
     ),
   };
