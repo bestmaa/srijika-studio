@@ -8,7 +8,7 @@ A field has a stable ID such as `orders/field/status`. Its list filter, operatio
 
 ## Follow an order across backends
 
-Use [CLI 0.21.0](BACKEND_PATHS.md#install-from-npm) for the native trace. Match the VS Code extension and MCP server to the same version. From the repository root, build the CLI and create a disposable hybrid project in Bash. Pick `go` or `rust` for this example. The migration command writes review files in the disposable project and leaves the database untouched.
+Use [CLI 0.22.0](BACKEND_PATHS.md#install-from-npm) for the native trace. Match the VS Code extension and MCP server to the same version. From the repository root, build the CLI and create a disposable hybrid project in Bash. Pick `go` or `rust` for this example. The migration command writes review files in the disposable project and leaves the database untouched.
 
 ```sh
 pnpm cli:build

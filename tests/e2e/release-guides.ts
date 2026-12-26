@@ -107,6 +107,7 @@ const pages = [
   '/reference/strict-workspaces/',
   '/reference/workspace-discovery/',
   '/reference/affected-tests/',
+  '/reference/graph-reuse/',
   '/docs/backend/',
   '/docs/code-first-plan/',
   '/docs/vscode/',
@@ -162,6 +163,10 @@ async function load(path: string) {
 
 for (const home of await load('/')) {
   assert(home.includes('/docs/workspace-upgrade/'), 'The homepage must link to workspace upgrades');
+  assert(
+    home.includes('/docs/context/#open-another-layer-only-when-needed'),
+    'Missing layered context guide',
+  );
   assert(home.includes(release), 'The homepage does not link to the expected release ' + release);
 }
 assert.equal(new Set(pages).size, pages.length, 'Each guide should be checked once');
@@ -171,6 +176,30 @@ try {
   await page.route('**/*', (r) => r.abort());
   for (const path of pages) {
     const [local, live] = await load(path);
+    if (path === '/docs/context/') {
+      assert(local.includes('open-another-layer-only-when-needed'), 'Missing context walkthrough');
+      assert(local.includes('--estimate'), 'Missing cost preview example');
+    }
+    if (
+      [
+        '/docs/context/',
+        '/docs/workspace-upgrade/',
+        '/reference/context/',
+        '/reference/workspace-services/',
+      ].includes(path)
+    ) {
+      const text = await page.evaluate(
+        (html) =>
+          new DOMParser()
+            .parseFromString(html, 'text/html')
+            .querySelector('.sl-markdown-content')
+            ?.textContent?.replace(/\s+/gu, ' ') ?? '',
+        local,
+      );
+      for (const prefix of ['after ', 'after CLI ', 'follow CLI ']) {
+        assert(!text.includes(prefix + version), 'Guide defers current features at ' + path);
+      }
+    }
     const matches = await page.evaluate(
       ([a, b]) => {
         function article(html: string) {

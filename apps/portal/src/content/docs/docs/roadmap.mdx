@@ -5,6 +5,14 @@ description: The staged evolution from the current code-first UI foundation to i
 
 See the [code-first plan](/docs/code-first-plan/) for CLI validation, backend modules and [browser game development](/docs/browser-games/).
 
+## What changed in 0.22.0
+
+[Upgrade an existing workspace](/docs/workspace-upgrade/) without changing the database or rewriting a version 3 registry. Match the CLI, editor and MCP server before using the new options.
+
+1. [Open one result at a time](/docs/context/#open-another-layer-only-when-needed). Keep the first response small, then request a dependency path, verified source locations or nearby callers. Preview the cost before opening a layer.
+2. [Review a commit](/docs/workspace-upgrade/#review-a-commit) or [trace a request to storage](/docs/workspace-upgrade/#follow-a-request-to-storage). Use the verification plan to decide when to run the full suite.
+3. [Share local analysis](/docs/context/#share-local-analysis) across terminals. Disk reuse and checkout-specific usage recording are separate choices. Recording starts off.
+
 ## What changed in 0.21.0
 
 The [release roadmap](https://github.com/bestmaa/srijika-studio/issues/423) starts with a Rust API and React frontend that share one registry.
@@ -38,7 +46,7 @@ The [completed roadmap](https://github.com/bestmaa/srijika-studio/issues/386) co
 
 ## Phase 2 — API and business logic
 
-The [0.21.0 CLI](/reference/backend_paths/) generates TypeScript, Go, Rust and Python servers. The remaining work integrates API workflows into the visual workbench.
+The [0.22.0 CLI](/reference/backend_paths/) generates TypeScript, Go, Rust and Python servers. The remaining work integrates API workflows into the visual workbench.
 
 - Visual editing for typed API contracts and workflow graphs
 - Endpoint composition, data binding, diagnostics, and local execution

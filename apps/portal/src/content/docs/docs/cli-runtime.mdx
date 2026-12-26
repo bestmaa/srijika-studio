@@ -333,7 +333,7 @@ To [update a project connection](/docs/studio-bridge/#update-a-project-connectio
 configure the client to run the following command from the project root.
 
 ```bash
-npx -y @srijika/mcp-server@0.21.0 --project . --profile discover --groups code
+npx -y @srijika/mcp-server@0.22.0 --project . --profile discover --groups code
 ```
 
 Usually you do not need to run this yourself—the generated MCP configuration
@@ -423,10 +423,10 @@ version.
   </Card>
 </CardGrid>
 
-[Release v0.21.0](https://github.com/bestmaa/srijika-studio/releases/tag/v0.21.0)
-adds [compact context queries](/docs/context/#start-with-a-smaller-result),
-[local usage reports](/reference/usage/) and
-[strict workspace checks](/reference/strict-workspaces/).
+[Release v0.22.0](https://github.com/bestmaa/srijika-studio/releases/tag/v0.22.0)
+adds [on-demand context layers](/docs/context/#open-another-layer-only-when-needed),
+[checkout-specific recording](/reference/usage/#enable-recording-for-one-checkout) and
+[Git change review](/docs/workspace-upgrade/#review-a-commit).
 Use the [version guide](/docs/code-first-plan/#choose-your-version) to pin
 the CLI and MCP server together. GitHub Actions verifies the packages
 before npm Trusted Publishing uses short-lived OIDC credentials to publish them.

@@ -41,7 +41,7 @@ Configure login through your database provider and set `DATABASE_URL` privately 
 
 ## Inspect the catalog
 
-Use [CLI 0.21.0](BACKEND_PATHS.md#install-from-npm) for extended types and composite keys. With 0.14.0, use only the single UUID example. The example below starts at the root of a [source checkout](DEVELOPMENT.md). For an existing PostgreSQL API, set `api` to its directory and skip the temporary directory and initialization commands.
+Use [CLI 0.22.0](BACKEND_PATHS.md#install-from-npm) for extended types and composite keys. With 0.14.0, use only the single UUID example. The example below starts at the root of a [source checkout](DEVELOPMENT.md). For an existing PostgreSQL API, set `api` to its directory and skip the temporary directory and initialization commands.
 
 ```sh
 pnpm cli:build

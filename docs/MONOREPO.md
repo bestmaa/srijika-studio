@@ -252,7 +252,7 @@ for each entry.
   "mcpServers": {
     "srijika-storefront": {
       "command": "npx",
-      "args": ["-y", "@srijika/mcp-server@0.21.0", "--project", "apps/storefront"],
+      "args": ["-y", "@srijika/mcp-server@0.22.0", "--project", "apps/storefront"],
       "cwd": "."
     }
   }

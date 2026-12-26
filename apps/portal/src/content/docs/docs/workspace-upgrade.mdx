@@ -3,21 +3,21 @@ title: Upgrade and explore a workspace
 description: Upgrade an existing project, connect separate apps, trace a change and inspect local task progress.
 ---
 
-Upgrade to 0.21.0 without moving your apps or changing your database. If you already use a version 3 registry, [check its roots](#check-a-rust-api-and-react-site) after updating the CLI. The [release roadmap](https://github.com/bestmaa/srijika-studio/issues/423) covers mixed checks, service contracts, clients and measured usage.
+Upgrade to 0.22.0 without moving your apps or changing your database. If you already use a version 3 registry, [check its roots](#check-a-rust-api-and-react-site) after updating the CLI. The [release roadmap](https://github.com/bestmaa/srijika-studio/issues/423) covers mixed checks, service contracts, clients and measured usage.
 
 ## Update your tools
 
 Save a clean revision of your project, including the lockfile and your current workspace and MCP configuration. Keep local credentials out of version control. Record the versions you use today. In a terminal with Node.js 22.23.4 or newer, try the CLI before changing a dependency.
 
 ```sh
-npx --yes @srijika/cli@0.21.0 --version
-npx --yes @srijika/cli@0.21.0 workspace discover . --json
+npx --yes @srijika/cli@0.22.0 --version
+npx --yes @srijika/cli@0.22.0 workspace discover . --json
 ```
 
-- **Existing project.** In the package that owns the CLI, use your package manager to pin `@srijika/cli@0.21.0`. For npm, run `npm install --save-exact @srijika/cli@0.21.0`. Keep a runtime dependency if your service imports it. Run local commands below with `npx srijika` if the binary is not on your path.
-- **New project.** From an empty parent directory, run `npm create srijika@0.21.0 my-app`. For a separate mobile project use the [Native setup](/docs/react-native/).
-- **Editor.** Install or update [Srijika Language Support](https://marketplace.visualstudio.com/items?itemName=srijika.srijika-language-support) to 0.21.0. Reload the editor. Check the version in the Extensions view. The workspace explorer runs from the CLI in a local browser.
-- **Project connection.** Follow the [connection guide](/docs/studio-bridge/#update-a-project-connection). Change the package argument to `@srijika/mcp-server@0.21.0`, keep your existing project path and access choices, then reconnect. [List available operations](/reference/project-queries/) before requesting a tool.
+- **Existing project.** In the package that owns the CLI, use your package manager to pin `@srijika/cli@0.22.0`. For npm, run `npm install --save-exact @srijika/cli@0.22.0`. Keep a runtime dependency if your service imports it. Run local commands below with `npx srijika` if the binary is not on your path.
+- **New project.** From an empty parent directory, run `npm create srijika@0.22.0 my-app`. For a separate mobile project use the [Native setup](/docs/react-native/).
+- **Editor.** Install or update [Srijika Language Support](https://marketplace.visualstudio.com/items?itemName=srijika.srijika-language-support) to 0.22.0. Reload the editor. Check the version in the Extensions view. The workspace explorer runs from the CLI in a local browser.
+- **Project connection.** Follow the [connection guide](/docs/studio-bridge/#update-a-project-connection). Change the package argument to `@srijika/mcp-server@0.22.0`, keep your existing project path and access choices, then reconnect. [List available operations](/reference/project-queries/) before requesting a tool.
 
 Updating these packages does not migrate a database. If you also plan to change storage, follow the separate [database setup guide](/docs/backend-setup/) and test a backup first.
 
@@ -91,9 +91,9 @@ In a service with an orders resource and a note field, try `srijika task orders/
 
 For a smaller result, [trace one field across apps](/docs/context/#trace-a-field-across-apps). To track provider counters separately from estimates, [record usage](/reference/usage/#record-usage-from-a-provider-response) in the application that receives the provider response.
 
-### Follow a request to storage in a development build
+### Follow a request to storage
 
-This feature is available after 0.21.0. Use the [two-provider example](/reference/workspace-services/#trace-a-request-to-storage) to register Rust and Python APIs with equal paths under different mounts. From that registry, trace the second React request to the Python action, then follow its external archive mapping back to the caller.
+Use the [two-provider example](/reference/workspace-services/#trace-a-request-to-storage) to register Rust and Python APIs with equal paths under different mounts. From that registry, trace the second React request to the Python action, then follow its external archive mapping back to the caller.
 
 ```sh
 srijika workspace graph . --node 'shop::request/src/Orders.tsx#2' --trace-storage forward --json
@@ -104,9 +104,9 @@ A frontend inside a registered service can also call its own API without the out
 
 Check the source locations and certainty on each edge. The PostgreSQL link comes from the saved driver. The MySQL link comes from a reviewed action mapping and supplies no runtime. Dynamic or ambiguous requests can return `unresolved: true`. The trace reads no database rows.
 
-### Review a commit in a development build
+### Review a commit
 
-With a source build after 0.21.0, open the Git checkout containing the registry.
+Open the Git checkout containing the registry. Use CLI 0.22.0 or later.
 Use a saved path from your change for the third command.
 
 ```sh
