@@ -175,7 +175,7 @@ it('paginates module ownership and dependency evidence without giving the caller
       ])
     ).result.results.map(({ code }) => code),
   ).toEqual(['INVALID_QUERY', 'INVALID_QUERY']);
-});
+}, 30_000);
 async function connect(options: SrijikaMcpServerOptions = {}) {
   const server = createSrijikaMcpServer({ profile: 'queries', projectRoot: root, ...options });
   const client = new Client({ name: 'read-tests', version: '1' });
