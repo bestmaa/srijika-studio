@@ -23,6 +23,7 @@ import {
   stringOption,
   type ParsedArguments,
 } from '../arguments.js';
+import { networkHelp, runModuleNetwork } from './network.js';
 import { runFeatures } from '../features.js';
 
 export const moduleHelp = `  srijika module validate <manifest.json> [--project <dir>] [--json]
@@ -33,7 +34,7 @@ export const moduleHelp = `  srijika module validate <manifest.json> [--project 
   srijika module status [--project <dir>] [--app api] [--json]
   srijika module install <name> [--project <dir>] [--app api] [--ui <app>] [--dry-run | --plan-id <id>] [--json]
   srijika module impact remove|eject <name> [--project <dir>] [--app api] [--json]
-  srijika module enable|disable|remove|eject <name> [--project <dir>] [--app api] [--dry-run | --plan-id <id>] [--json]`;
+  srijika module enable|disable|remove|eject <name> [--project <dir>] [--app api] [--dry-run | --plan-id <id>] [--json]${networkHelp}`;
 
 async function readInput(root: string, path: string | undefined): Promise<unknown> {
   if (!path?.endsWith('.json') || /^[\\/]|:/.test(path) || path.split(/[\\/]/).includes('..'))
@@ -76,6 +77,8 @@ async function run(parsed: ParsedArguments) {
     else console.log(moduleHelp);
     return 0;
   }
+  if (action && ['registry', 'connect', 'device', 'disconnect', 'process'].includes(action))
+    return runModuleNetwork(parsed);
   if (extra.length || (third !== undefined && action !== 'impact'))
     throw new Error('Unexpected module arguments. Run srijika module --help.');
   const root = stringOption(parsed, 'project') ?? process.cwd();

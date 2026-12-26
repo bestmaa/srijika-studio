@@ -500,3 +500,4 @@ export {
   type InspectionNode,
 } from './extension-view.js';
 export * from './goal-dashboard.js';
+export * from './backend/modules/registry/index.js';
