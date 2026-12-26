@@ -42,6 +42,8 @@ async function assess(root: string, name: string, action: Action, options: Optio
   if (protectedModules.has(name))
     blockers.push('Identity, authorization and audit must remain managed.');
   if (entry.ejected) blockers.push('Source already belongs to the project.');
+  if (!entry.ejected && action === 'remove' && entry.version < item.version)
+    blockers.push('Review an upgrade before removing source without a matching bundled template.');
   if (action === 'eject' && !entry.enabled)
     blockers.push('Enable the module before transferring ownership.');
   if (action === 'remove' && entry.consumers.length)

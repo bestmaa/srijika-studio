@@ -503,3 +503,13 @@ export * from './goal-dashboard.js';
 export * from './backend/modules/registry/index.js';
 export * from './backend/modules/connector/index.js';
 export { inspectPortableModuleReceipts } from './backend/modules/portable/archive/inventory.js';
+export {
+  planArchiveUpgrade,
+  applyArchiveUpgrade,
+  type ArchiveUpgradeOptions,
+} from './backend/modules/portable/archive/upgrade.js';
+export {
+  planBundledUpgrade,
+  applyBundledUpgrade,
+  type BundledUpgradeOptions,
+} from './backend/modules/upgrade.js';

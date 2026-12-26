@@ -33,7 +33,7 @@ export function state(value: string | undefined): State {
   if (value === undefined) return { version: 1, modules: {}, files: {} };
   let parsed: State;
   try {
-    parsed = JSON.parse(value) as State;
+    parsed = JSON.parse(value.replace(/^\ufeff/u, '')) as State;
   } catch {
     throw new Error('Invalid srijika.modules.json.');
   }
@@ -113,6 +113,7 @@ export async function planInstall(
   name: string | readonly string[],
   options: AddOptions,
   catalog: readonly ModuleDefinition[],
+  upgradePages = false,
 ) {
   const { fs, app, prefix, ui, api, selection, dashboards } = await moduleTarget(root, options);
   const language = selection?.target ?? 'typescript';
@@ -147,6 +148,17 @@ export async function planInstall(
   )
     throw new Error('Stale module registry in srijika.modules.json.');
   const ejectedEntries: string[] = [];
+  const pinned = new Set([
+    ...(installed.ejected ?? []),
+    ...modules
+      .filter(
+        (item) =>
+          !requested.includes(item.name) &&
+          installed.modules[item.name] !== undefined &&
+          installed.modules[item.name] !== item.version,
+      )
+      .map(({ name }) => name),
+  ]);
   const included = new Set<string>();
   async function add(relative: string, source: string, raw = false) {
     const path = raw ? relative : prefix + relative;
@@ -168,19 +180,24 @@ export async function planInstall(
   for (const item of modules) {
     if ((installed.modules[item.name] ?? 0) > item.version)
       throw new Error('Install a newer CLI to read ' + item.name);
-    if (installed.ejected?.includes(item.name)) {
+    if (pinned.has(item.name)) {
       if (
         item.version !== installed.modules[item.name] &&
-        modules.some((m) => m.depends.includes(item.name))
+        modules.some(
+          (m) =>
+            !pinned.has(m.name) &&
+            (requested.includes(m.name) || installed.modules[m.name] !== m.version) &&
+            m.depends.includes(item.name),
+        )
       )
-        throw new Error('Review the ejected dependency before updating ' + item.name + '.');
-      if (language === 'typescript') {
+        throw new Error('Review the pinned dependency before updating: ' + item.name + '.');
+      if (installed.ejected?.includes(item.name) && language === 'typescript') {
         const entry = prefix + base + item.name + '/index.ts';
         const source = await readCurrent(fs, entry);
         if (source === undefined || !installed.files[entry])
           throw new Error('Missing ejected module entry point: ' + entry);
         ejectedEntries.push(digest(source));
-      } else {
+      } else if (installed.ejected?.includes(item.name) && language !== 'typescript') {
         ejectedEntries.push(
           digest(JSON.stringify(await nativeEjectedEntries(fs, prefix, language, item.name))),
         );
@@ -197,8 +214,13 @@ export async function planInstall(
     if (language === 'typescript')
       for (const [file, source] of Object.entries(item.files))
         await add(base + item.name + '/' + file, source);
-    if (ui && item.page && requested.includes(item.name))
-      await add(ui.root + '/app/modules/' + item.name + '/page.tsx', item.page, true);
+    if (item.page && requested.includes(item.name)) {
+      for (const dashboard of dashboards) {
+        const path = dashboard + '/app/modules/' + item.name + '/page.tsx';
+        if (dashboard === ui?.root || (upgradePages && installed.files[path]))
+          await add(path, item.page, true);
+      }
+    }
   }
   checkDependencies(data, catalog);
   const names = modules.map((m) => m.name);
@@ -228,7 +250,7 @@ export async function planInstall(
       add,
       installed.files,
       bindings?.providers ?? {},
-      data.ejected,
+      [...pinned],
     );
   files.push(
     await describeFile(

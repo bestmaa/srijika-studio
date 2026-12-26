@@ -1,11 +1,15 @@
 import {
   applyArchiveInstall,
+  applyArchiveUpgrade,
+  applyBundledUpgrade,
   applyFeatures,
   applyModuleActivation,
   applyModuleDeparture,
   exportFeature,
   inspectModuleImpact,
   planArchiveInstall,
+  planArchiveUpgrade,
+  planBundledUpgrade,
   planFeatureExport,
   planFeatures,
   planModuleActivation,
@@ -14,7 +18,14 @@ import {
 
 export type ModuleRequest =
   | { action: 'install'; name: string; app?: string; ui?: string }
-  | { action: 'archive'; name: string; sha256?: string; bindings?: string[] }
+  | {
+      action: 'archive' | 'archiveUpgrade';
+      name: string;
+      sha256?: string;
+      bindings?: string[];
+      expectedModule?: string;
+    }
+  | { action: 'upgrade'; name: string; app?: string }
   | { action: 'inspect' | 'enable' | 'disable' | 'remove' | 'eject'; name: string; app?: string }
   | { action: 'extract'; name: string };
 
@@ -38,6 +49,26 @@ function migrationNotes(
     : [];
 }
 
+function upgradePreview(
+  plan: Awaited<ReturnType<typeof planArchiveUpgrade | typeof planBundledUpgrade>>,
+  approve: (id: string) => Promise<unknown>,
+): ModulePreview {
+  const id = plan.planId;
+  return {
+    files: plan.files,
+    blockers: plan.blockers,
+    notes: [
+      plan.name + ' · ' + plan.from + ' → ' + plan.to + ' · ' + plan.target,
+      'Core compatibility: ' + plan.core.compatibility,
+      ...migrationNotes(plan.migration),
+      'Verification mode: ' + plan.verification.mode,
+      ...plan.verification.warnings,
+    ],
+    ...(plan.migration && { sql: plan.migration.sql }),
+    ...(id && !plan.unchanged && { approve: () => approve(id) }),
+  };
+}
+
 export async function modulePreview(root: string, request: ModuleRequest): Promise<ModulePreview> {
   const { action, name } = request;
   if (action === 'extract') {
@@ -57,11 +88,19 @@ export async function modulePreview(root: string, request: ModuleRequest): Promi
       ...(id && { approve: () => exportFeature(root, name, id) }),
     };
   }
-  if (action === 'archive') {
+  if (action === 'archive' || action === 'archiveUpgrade') {
     const options = {
       ...(request.sha256 && { sha256: request.sha256 }),
       ...(request.bindings && { bindings: request.bindings }),
     };
+    if (action === 'archiveUpgrade') {
+      const upgrade = {
+        ...options,
+        ...(request.expectedModule && { name: request.expectedModule }),
+      };
+      const plan = await planArchiveUpgrade(root, name, upgrade);
+      return upgradePreview(plan, (id) => applyArchiveUpgrade(root, name, id, upgrade));
+    }
     const plan = await planArchiveInstall(root, name, options);
     const id = plan.planId;
     return {
@@ -84,6 +123,10 @@ export async function modulePreview(root: string, request: ModuleRequest): Promi
     };
   }
   const options = 'app' in request && request.app !== undefined ? { app: request.app } : {};
+  if (action === 'upgrade') {
+    const plan = await planBundledUpgrade(root, name, options);
+    return upgradePreview(plan, (id) => applyBundledUpgrade(root, name, id, options));
+  }
   if (action === 'install') {
     const install = { ...options, ...(request.ui && { ui: request.ui }) };
     const plan = await planFeatures(root, [name], install);

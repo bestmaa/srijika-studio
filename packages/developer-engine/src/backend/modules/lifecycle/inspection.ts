@@ -1,9 +1,15 @@
 import { digest, readCurrent } from '../files.js';
+import { catalog } from '../catalog.js';
+import type { ModuleDefinition } from '../definition.js';
 import { moduleTarget, state } from '../planner.js';
 import { nativeLifecycle } from '../support.js';
 import { checkOwnership, inventory } from './ownership.js';
 
-export async function readInstallation(root: string, options: { app?: string } = {}) {
+export async function readInstallation(
+  root: string,
+  options: { app?: string } = {},
+  definitions: readonly ModuleDefinition[] = catalog,
+) {
   const host = await moduleTarget(root, options);
   const { fs, app, prefix } = host;
   const target = host.selection?.target ?? 'typescript';
@@ -12,9 +18,9 @@ export async function readInstallation(root: string, options: { app?: string } =
   const data = state(current);
   if (current !== undefined && (data.target ?? 'typescript') !== target)
     throw new Error('Module lock target does not match the selected backend.');
-  const modules = inventory(data, target);
+  const modules = inventory(data, target, definitions);
   if (current !== undefined) {
-    checkOwnership(data, target, prefix, host.dashboards);
+    checkOwnership(data, target, prefix, host.dashboards, 'inspect', definitions);
     if ((await fs.inspectRegularFile(lock)).nlink !== 1)
       throw new Error('Module lock must not be hard-linked.');
   }

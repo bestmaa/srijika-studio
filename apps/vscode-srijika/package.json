@@ -102,6 +102,16 @@
         "icon": "$(archive)"
       },
       {
+        "command": "srijika.upgradeModuleArchive",
+        "title": "Upgrade from Local Module Archive…",
+        "category": "Srijika"
+      },
+      {
+        "command": "srijika.upgradeModule",
+        "title": "Upgrade Bundled Module…",
+        "category": "Srijika"
+      },
+      {
         "command": "srijika.enableModule",
         "title": "Enable Module…",
         "category": "Srijika"
@@ -363,6 +373,16 @@
           "command": "srijika.ejectModule",
           "when": "view == srijika.modules && viewItem =~ /^srijikaModule[.](active|installed)$/",
           "group": "navigation@4"
+        },
+        {
+          "command": "srijika.upgradeModule",
+          "when": "view == srijika.modules && viewItem =~ /^srijikaModule[.](active|disabled|installed|protected)$/",
+          "group": "navigation@5"
+        },
+        {
+          "command": "srijika.upgradeModuleArchive",
+          "when": "view == srijika.modules && viewItem == srijikaModule.portable",
+          "group": "navigation@5"
         },
         {
           "command": "srijika.addOwnershipCapability",

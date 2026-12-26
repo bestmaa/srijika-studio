@@ -16,6 +16,8 @@ import { modulePreview, type ModulePreview, type ModuleRequest } from './module-
 const heading: Record<ModuleRequest['action'], string> = {
   install: 'Install',
   archive: 'Install archive',
+  archiveUpgrade: 'Upgrade from archive',
+  upgrade: 'Upgrade',
   inspect: 'Inspect',
   enable: 'Enable',
   disable: 'Disable',
@@ -217,7 +219,7 @@ export class ModuleTree implements vscode.TreeDataProvider<ModuleTreeItem>, vsco
     if (!folder) return;
     const fs = await openProject(folder);
     const title = heading[action] + ' · ' + folder.name;
-    if (action === 'extract' || action === 'archive') {
+    if (action === 'extract' || action === 'archive' || action === 'archiveUpgrade') {
       const name = resource
         ? inside(fs.root, resource.fsPath)
         : await selectedFile(fs, action === 'extract' ? 'feature' : 'archive');
@@ -247,6 +249,7 @@ export class ModuleTree implements vscode.TreeDataProvider<ModuleTreeItem>, vsco
           name,
           sha256: sha256.toLowerCase(),
           bindings: [...bindings],
+          ...(item?.kind === 'portable' && { expectedModule: item.receipt.manifest.name }),
         });
       }
       return;
@@ -508,6 +511,8 @@ export function registerModules() {
         ['inspectModule', 'inspect'],
         ['installModule', 'install'],
         ['installModuleArchive', 'archive'],
+        ['upgradeModuleArchive', 'archiveUpgrade'],
+        ['upgradeModule', 'upgrade'],
         ['enableModule', 'enable'],
         ['disableModule', 'disable'],
         ['removeModule', 'remove'],

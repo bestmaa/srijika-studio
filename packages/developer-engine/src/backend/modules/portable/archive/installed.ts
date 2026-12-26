@@ -36,7 +36,12 @@ export async function present(fs: SrijikaProjectFileSystem, path: string) {
   return true;
 }
 
-export async function installed(fs: SrijikaProjectFileSystem, directory: string, feature: string) {
+export async function installed(
+  fs: SrijikaProjectFileSystem,
+  directory: string,
+  feature: string,
+  reviewName?: string,
+) {
   const result: Receipt[] = [];
   const entries = (await present(fs, directory))
     ? await fs.readDirectory(directory, { maximumEntries: 128 })
@@ -58,6 +63,10 @@ export async function installed(fs: SrijikaProjectFileSystem, directory: string,
     const { integrity, ...value } = receipt;
     if (posix.dirname(feature) !== posix.dirname(value.feature))
       throw new Error('Invalid portable receipt.');
+    if (receipt.manifest.name === reviewName) {
+      result.push(receipt);
+      continue;
+    }
     const contents: string[] = [];
     for (const file of value.manifest.files) {
       const text = await read(file.path);

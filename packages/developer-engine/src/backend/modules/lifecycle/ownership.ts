@@ -9,12 +9,19 @@ import { nativeIndex } from '../native.js';
 import { common, registry, server } from '../runtime.js';
 import { capability, templates } from '../support.js';
 
-export function inventory(data: State, target: BackendTarget) {
-  const items = orderModules(Object.keys(data.modules), catalog);
+export function inventory(
+  data: State,
+  target: BackendTarget,
+  definitions: readonly ModuleDefinition[] = catalog,
+) {
+  const items = orderModules(Object.keys(data.modules), definitions).filter(({ name }) =>
+    Object.hasOwn(data.modules, name),
+  );
   const enabled = new Set(activeModuleNames(data));
   return items.map((item) => {
     const { name, depends } = item;
-    if (data.modules[name] !== item.version || capability(name, target).kind === 'unsupported')
+    const version = data.modules[name]!;
+    if (version > item.version || capability(name, target).kind === 'unsupported')
       throw new Error(
         'Missing or incompatible module version for ' + name + '. Review the module lock.',
       );
@@ -22,7 +29,7 @@ export function inventory(data: State, target: BackendTarget) {
       throw new Error('Inactive prerequisite of ' + name + '.');
     return {
       name,
-      version: item.version,
+      version,
       enabled: enabled.has(name),
       ejected: !!data.ejected?.includes(name),
       dependencies: [...depends],
@@ -47,6 +54,7 @@ export function checkOwnership(
   prefix: string,
   dashboards: string[],
   mode: 'inspect' | 'install' = 'inspect',
+  definitions: readonly ModuleDefinition[] = catalog,
 ) {
   const paths = new Set<string>();
   const base = prefix + 'src/shared/modules/';
@@ -62,23 +70,29 @@ export function checkOwnership(
   const names = Object.keys(data.modules);
   if (!names.length) throw new Error('Empty module lock. Review srijika.modules.json.');
   let nativeCount = 0;
-  for (const item of catalog) {
+  for (const item of definitions) {
     const installed = names.includes(item.name);
     if (!installed && !data.retained?.includes(item.name)) continue;
     if (capability(item.name, target).kind === 'builtin') continue;
-    for (const { path, source } of resourceFiles(item)) track(prefix + path, source);
+    const older = installed && data.modules[item.name]! < item.version;
+    for (const { path, source } of resourceFiles(item))
+      track(prefix + path, older ? undefined : source, older);
     if (!installed) continue;
     if (target === 'typescript') {
       for (const [file, source] of Object.entries(item.files))
-        track(base + item.name + '/' + file, source);
+        track(base + item.name + '/' + file, older ? undefined : source, older);
       if (item.page)
         for (const root of dashboards)
-          track(root + '/app/modules/' + item.name + '/page.tsx', item.page, true);
+          track(
+            root + '/app/modules/' + item.name + '/page.tsx',
+            older ? undefined : item.page,
+            true,
+          );
     } else {
       nativeCount++;
       const dir = item.name.replaceAll('-', '_');
       for (const [file, source] of Object.entries(templates[target][item.name] ?? {}))
-        track(base + dir + '/' + file, source);
+        track(base + dir + '/' + file, older ? undefined : source, older);
     }
   }
   if (target === 'typescript') {

@@ -24,6 +24,7 @@ import {
   type ParsedArguments,
 } from '../arguments.js';
 import { networkHelp, runModuleNetwork } from './network.js';
+import { runModuleUpgrade, upgradeHelp } from './upgrade.js';
 import { runFeatures } from '../features.js';
 
 export const moduleHelp = `  srijika module validate <manifest.json> [--project <dir>] [--json]
@@ -34,7 +35,7 @@ export const moduleHelp = `  srijika module validate <manifest.json> [--project 
   srijika module status [--project <dir>] [--app api] [--json]
   srijika module install <name> [--project <dir>] [--app api] [--ui <app>] [--dry-run | --plan-id <id>] [--json]
   srijika module impact remove|eject <name> [--project <dir>] [--app api] [--json]
-  srijika module enable|disable|remove|eject <name> [--project <dir>] [--app api] [--dry-run | --plan-id <id>] [--json]${networkHelp}`;
+  srijika module enable|disable|remove|eject <name> [--project <dir>] [--app api] [--dry-run | --plan-id <id>] [--json]${upgradeHelp}${networkHelp}`;
 
 async function readInput(root: string, path: string | undefined): Promise<unknown> {
   if (!path?.endsWith('.json') || /^[\\/]|:/.test(path) || path.split(/[\\/]/).includes('..'))
@@ -84,6 +85,7 @@ async function run(parsed: ParsedArguments) {
   const root = stringOption(parsed, 'project') ?? process.cwd();
   if (!root) throw new Error('Choose a --project directory.');
   const common = ['project', 'json'];
+  if (action === 'upgrade') return runModuleUpgrade(root, name, parsed);
   if (action === 'extract') {
     assertKnownOptions(parsed, [...common, 'plan-id']);
     if (!name) throw new Error('Choose a project-relative feature root.');

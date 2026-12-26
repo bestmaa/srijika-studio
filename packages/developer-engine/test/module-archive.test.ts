@@ -21,6 +21,11 @@ import {
   planFeatureExport,
 } from '../src/backend/modules/portable/index.js';
 import { serialize, verifyArchive } from '../src/backend/modules/portable/archive/format.js';
+import {
+  applyArchiveUpgrade,
+  planArchiveUpgrade,
+} from '../src/backend/modules/portable/archive/upgrade.js';
+import { digest } from '../src/backend/modules/files.js';
 
 const feature = 'api/src/features/orders',
   archive = 'orders.sjm';
@@ -96,6 +101,66 @@ it('reproduces exact archives and previews permissions and SQL before an offline
   await writeFile(join(b, feature, 'README.md'), 'local edit');
   await expect(planArchiveInstall(b, archive)).rejects.toThrow(/changed/);
   expect(await readFile(join(b, feature, 'README.md'), 'utf8')).toBe('local edit');
+});
+
+it('plans an offline patch, preserves extension code and pins an unrelated module', async () => {
+  const { b, add } = await fixture();
+  await add('invoices', { ...metadata, name: 'invoices' });
+  for (const path of [archive, 'invoices.sjm']) {
+    const install = await planArchiveInstall(b, path);
+    await applyArchiveInstall(b, path, install.planId!);
+  }
+  const original = verifyArchive(await readFile(join(b, archive), 'utf8'));
+  const { feature, manifest, notices } = original.receipt;
+  const contents = [...original.contents];
+  const readme = manifest.files.findIndex(({ path }) => path.endsWith('README.md'));
+  contents[readme] = 'Updated local release.\n';
+  const files = manifest.files.map((file, i) => ({ ...file, sha256: digest(contents[i]!) }));
+  const output = join(b, 'upgrade.sjm');
+  async function release(version: string) {
+    await writeFile(
+      output,
+      serialize({ feature, manifest: { ...manifest, files, version }, notices }, contents).source,
+    );
+  }
+  const override = join(b, 'api/src/features/local-policy.ts');
+  await writeFile(override, 'export const limit = 4;\n');
+  await release('2.0.0');
+  const breaking = await planArchiveUpgrade(b, 'upgrade.sjm');
+  expect(breaking.blockers).toContain(
+    'The release is not a forward stable update on this compatibility line.',
+  );
+  expect(breaking).not.toHaveProperty('planId');
+  await release('1.0.1');
+  const plan = await planArchiveUpgrade(b, 'upgrade.sjm', { version: '1.0.1' });
+  expect(plan).toMatchObject({
+    from: '1.0.0',
+    to: '1.0.1',
+    blockers: [],
+    core: { compatibility: 'unknown' },
+    verification: { executed: false },
+  });
+  expect(plan.versions).toContainEqual({ name: 'invoices', version: '1.0.0' });
+  expect((await planArchiveUpgrade(b, 'upgrade.sjm', { core: '9.9.9' })).blockers).toContain(
+    'Pin the proposed core version in the project and run that exact Srijika release.',
+  );
+  const localReadme = join(b, files[readme]!.path);
+  await writeFile(localReadme, 'Project edit.');
+  await expect(
+    applyArchiveUpgrade(b, 'upgrade.sjm', plan.planId!, { version: '1.0.1' }),
+  ).rejects.toThrow(/stale|blocked/i);
+  const conflict = await planArchiveUpgrade(b, 'upgrade.sjm');
+  expect(conflict.blockers).toContain('Three-way conflict: ' + files[readme]!.path);
+  expect(conflict.files.find(({ path }) => path === files[readme]!.path)).toMatchObject({
+    base: manifest.files[readme]!.sha256,
+    local: digest('Project edit.'),
+    incoming: files[readme]!.sha256,
+  });
+  expect(await readFile(localReadme, 'utf8')).toBe('Project edit.');
+  await writeFile(localReadme, original.contents[readme]!);
+  await applyArchiveUpgrade(b, 'upgrade.sjm', plan.planId!, { version: '1.0.1' });
+  expect(await readFile(localReadme, 'utf8')).toBe(contents[readme]);
+  expect(await readFile(override, 'utf8')).toBe('export const limit = 4;\n');
 });
 
 it('checks every byte and rejects even rehashed unsafe paths and hooks before writing', async () => {

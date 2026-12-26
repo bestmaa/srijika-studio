@@ -110,3 +110,33 @@ successful command exits zero. A blocked plan or invalid input exits nonzero.
 - Read `diagnostics` on a blocked portable plan, `blockers` on a blocked
   installation preview or impact report, and `error` on failures reported
   with `ok: false`. Keep these reports local if the project is private.
+
+## Review upgrades
+
+Use `srijika module upgrade settings --project shop --json` to
+review the template supplied by your current release. Supply `--to` with the
+expected numeric template version to require that version. In a service workspace,
+add `--app api`. For a portable package, choose a project-relative archive
+and the expected semantic version.
+
+```sh
+srijika module upgrade orders-1.0.1.sjm --project shop --to 1.0.1 --json
+srijika module upgrade orders-1.0.1.sjm --project shop --to 1.0.1 --plan-id REVIEWED_ID --json
+```
+
+The preview lists exact resulting versions, affected files, dependency
+impact and a test plan. For a local archive, use `--sha256` with a trusted
+digest and repeat `--bindings` for the project's configured bindings when
+needed. Portable updates require a forward stable release in the same
+major version (same minor line before 1.0). Exact dependency pins, new
+permissions, removed managed files or ownership conflicts can block an
+update. Use the Modules view to review **Upgrade Bundled Module** or
+**Upgrade from Local Module Archive**.
+
+The core result compares declared package metadata to the current release.
+Use `--core <version>` to require that exact version in the project's
+`package.json` and in the running release. With no verifiable pin the
+preview reports unknown compatibility. Apply package manager changes and
+run the target suite separately. Use `--migrations block` to stop plans
+with pending database statements. The default `review` policy shows SQL
+for separate approval before running a migration.
