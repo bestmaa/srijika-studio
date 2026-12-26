@@ -1,10 +1,15 @@
-import { appendFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { inspectBackendArchitecture } from '../src/backend/architecture-only.js';
-import { planBackendMigration } from '../src/backend/migrations.js';
+import { planBackendMigration, readMigrations } from '../src/backend/migrations.js';
 import { catalog } from '../src/backend/modules/catalog.js';
 import { applyModules, moduleSupport, planModules } from '../src/backend/modules/index.js';
+import {
+  applyModuleDeparture,
+  inspectModuleImpact,
+  planModuleDeparture,
+} from '../src/backend/modules/lifecycle/departure.js';
 import { planInstall, install } from '../src/backend/modules/planner.js';
 import { identityTables } from '../src/backend/workspace-starter.js';
 import { project } from './python-modules.js';
@@ -175,3 +180,75 @@ it('blocks a conflicting module registry upgrade and keeps edited sources intact
   expect(await snapshot(root)).toEqual(before);
   expect(await readFile(join(root, filename), 'utf8')).toContain('# Kept by the application');
 }, 30000);
+
+it('reviews removal, preserves providers and history, and skips ejected Python source on install', async () => {
+  const root = await project(true);
+  async function add(name: string) {
+    const plan = await planModules(root, name);
+    return applyModules(root, name, plan.planId);
+  }
+  await add('settings');
+  await add('notifications');
+  const registry = 'src/shared/modules/__init__.py';
+  const manifest = 'srijika.module-providers.json';
+  const providers = 'src/shared/modules/providers.py';
+  const notification = 'src/shared/modules/notifications/__init__.py';
+  const lock = 'srijika.modules.json';
+  const read = (path: string) => readFile(join(root, path), 'utf8');
+  const before = await read(lock);
+  const bindings = await read(manifest);
+  const preview = await planModuleDeparture(root, 'notifications', 'remove');
+  expect(preview.files).toEqual(
+    expect.arrayContaining([
+      { path: notification, status: 'remove' },
+      { path: registry, status: 'update' },
+      { path: providers, status: 'update' },
+    ]),
+  );
+  const caller = join(root, 'caller.py');
+  await writeFile(caller, 'from shared.modules import providers\n');
+  const blocked = await inspectModuleImpact(root, 'notifications', 'remove');
+  expect(blocked.blockers.join(' ')).toContain('caller.py');
+  expect(blocked).not.toHaveProperty('planId');
+  await rm(caller);
+  const provider = join(root, 'src/shared/delivery.py');
+  await appendFile(provider, '# provider revision\n');
+  await expect(
+    applyModuleDeparture(root, 'notifications', 'remove', preview.planId),
+  ).rejects.toThrow(/stale/i);
+  expect(await read(lock)).toBe(before);
+  const updated = await planModuleDeparture(root, 'notifications', 'remove');
+  await planBackendMigration(root, { target: 'python' });
+  await expect(
+    applyModuleDeparture(root, 'notifications', 'remove', updated.planId),
+  ).rejects.toThrow(/stale/i);
+  const history = await readMigrations(root);
+  const review = await planModuleDeparture(root, 'notifications', 'remove');
+  await applyModuleDeparture(root, 'notifications', 'remove', review.planId);
+  expect(await read(providers)).toContain('def cache()');
+  expect(await read(providers)).not.toContain('def delivery()');
+  expect(await read(registry)).not.toContain('notifications');
+  expect(await read(manifest)).toBe(bindings);
+  expect(await readMigrations(root)).toEqual(history);
+  expect(review.resources.length).toBeGreaterThan(0);
+  for (const path of review.resources) expect(await read(path)).toContain('export default');
+  await expect(read(notification)).rejects.toMatchObject({ code: 'ENOENT' });
+
+  const settings = 'src/shared/modules/settings/__init__.py';
+  const local = '# project customization\n';
+  await appendFile(join(root, settings), local);
+  const eject = await planModuleDeparture(root, 'settings', 'eject');
+  expect(eject.files).toEqual([{ path: lock, status: 'update' }]);
+  await applyModuleDeparture(root, 'settings', 'eject', eject.planId);
+  const cache = 'src/shared/modules/settings/_cache.py';
+  const signature = 'src/shared/modules/settings/_signature.py';
+  await rename(join(root, signature), join(root, 'src/shared/modules/settings/signature.py'));
+  await writeFile(join(root, cache), (await read(cache)).replace('._signature', '.signature'));
+  const reinstall = await add('notifications');
+  expect(reinstall.files.some((file) => file.path === settings)).toBe(false);
+  expect(await read(settings)).toContain(local);
+  expect(await read(providers)).toContain('def cache()');
+  await expect(read(signature)).rejects.toMatchObject({ code: 'ENOENT' });
+  const removeAgain = await planModuleDeparture(root, 'notifications', 'remove');
+  expect(removeAgain.blockers).toEqual([]);
+}, 60000);

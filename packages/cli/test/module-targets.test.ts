@@ -1,7 +1,11 @@
+import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+import { promisify } from 'node:util';
+import { planBackendMigration, runBackendMigrations } from '@srijika/developer-engine';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { tokens, withOrders } from '../../developer-engine/test/rust-operations.js';
 import { runSrijikaCli } from '../src/cli.js';
 
 let root: string;
@@ -17,9 +21,11 @@ afterEach(async () => {
 async function output(...args: string[]): Promise<unknown> {
   const log = vi.mocked(console.log);
   log.mockClear();
-  expect(await runSrijikaCli([...args, '--json'])).toBe(0);
+  const code = await runSrijikaCli([...args, '--json']);
   expect(log).toHaveBeenCalledTimes(1);
-  return JSON.parse(String(log.mock.lastCall?.[0]));
+  const result = String(log.mock.lastCall?.[0]);
+  expect(code, result).toBe(0);
+  return JSON.parse(result);
 }
 
 const native = (kind: string, ...requires: string[]) => ({
@@ -88,6 +94,13 @@ const add = (workspace: string, name: string) => [
   '--app',
   'api',
 ];
+const projectOptions = (workspace: string) => ['--project', workspace, '--app', 'api'];
+async function reviewChange(workspace: string, action: string, name: string) {
+  const command = ['module', action, name, ...projectOptions(workspace)];
+  const plan = (await output(...command)) as Plan;
+  return output(...command, '--plan-id', plan.planId);
+}
+
 const create = (path: string, target: string, ...options: string[]) =>
   output(
     'backend',
@@ -184,3 +197,152 @@ it('rejects unsupported native installs before creating module files', async () 
   await expect(runSrijikaCli(add(custom, 'settings'))).rejects.toThrow(/builtin|built-in/);
   expect(await tree(custom)).toEqual(untouched);
 }, 30000);
+
+it.each([
+  [
+    'go',
+    'settings.go',
+    'consumer_windows.go',
+    'package consumer\nimport _ "example.org/orders/src/shared/modules/settings"\n',
+  ],
+  ['rust', 'mod.rs', 'consumer.rs', 'use srijika_orders::modules::settings;\n'],
+] as const)(
+  'reviews %s native removal and ejection without editing the host',
+  async (target, entry, consumer, code) => {
+    const workspace = join(root, target);
+    const api = join(workspace, 'apps/api');
+    await create(workspace, target, '--auth', 'builtin', '--apps', 'admin');
+    const project = projectOptions(workspace);
+    const settings = 'apps/api/src/shared/modules/settings/' + entry;
+    const install = (name: string) => reviewChange(workspace, 'install', name);
+    await install('settings');
+    const original = await readFile(join(workspace, settings), 'utf8');
+    const lock = join(api, 'srijika.modules.json');
+    const before = await readFile(lock, 'utf8');
+    expect(await output('module', 'status', ...project)).toMatchObject({
+      target,
+      lifecycle: { remove: true, eject: true, enable: false, disable: false },
+    });
+    for (const action of ['enable', 'disable']) {
+      await expect(runSrijikaCli(['module', action, 'settings', ...project])).rejects.toThrow(
+        /host owns native operation dispatch/,
+      );
+    }
+    await expect(runSrijikaCli(['module', 'eject', 'roles', ...project])).rejects.toThrow(
+      /Identity/,
+    );
+    const dryRun = (await output('module', 'remove', 'settings', ...project)) as Plan;
+    expect(dryRun.files).toContainEqual({ path: settings, status: 'remove' });
+    expect(await readFile(lock, 'utf8')).toBe(before);
+    const caller = join(api, consumer);
+    await writeFile(caller, code);
+    const log = vi.mocked(console.log);
+    log.mockClear();
+    expect(
+      await runSrijikaCli(['module', 'impact', 'remove', 'settings', ...project, '--json']),
+    ).toBe(1);
+    const impact = JSON.parse(String(log.mock.lastCall?.[0])) as { blockers: string[] };
+    expect(impact).not.toHaveProperty('planId');
+    expect(impact.blockers.join(' ')).toContain(consumer);
+    expect(await readFile(lock, 'utf8')).toBe(before);
+    await rm(caller);
+    const binding = join(workspace, 'srijika.bindings.json');
+    await writeFile(binding, JSON.stringify({ file: settings }));
+    await expect(runSrijikaCli(['module', 'remove', 'settings', ...project])).rejects.toThrow(
+      /srijika.bindings.json/,
+    );
+    await rm(binding);
+    const host = join(api, target === 'go' ? 'cmd/orders/module.go' : 'src/app.rs');
+    const originalHost = await readFile(host, 'utf8');
+    await output('module', 'remove', 'settings', ...project, '--plan-id', dryRun.planId);
+    await expect(readFile(join(workspace, settings), 'utf8')).rejects.toMatchObject({
+      code: 'ENOENT',
+    });
+    expect(await readFile(host, 'utf8')).toBe(originalHost);
+    expect(await output('module', 'status', ...project)).toMatchObject({ retained: ['settings'] });
+    await install('settings');
+    const comment = '// project customization\n';
+    await writeFile(join(workspace, settings), original + comment);
+    const eject = (await output('module', 'eject', 'settings', ...project)) as Plan;
+    expect(eject.files).toEqual([{ path: 'apps/api/srijika.modules.json', status: 'update' }]);
+    await output('module', 'eject', 'settings', ...project, '--plan-id', eject.planId);
+    await install('inventory');
+    expect(await readFile(join(workspace, settings), 'utf8')).toBe(original + comment);
+    const status = (await output('module', 'status', ...project)) as { modules: unknown[] };
+    expect(status.modules).toContainEqual({
+      name: 'settings',
+      version: 1,
+      enabled: true,
+      ejected: true,
+      dependencies: ['roles'],
+      consumers: [],
+    });
+  },
+  60000,
+);
+
+const exec = promisify(execFile);
+for (const target of ['go', 'rust'] as const) {
+  it.runIf(process.env['SRIJIKA_TEST_' + target.toUpperCase()] === '1')(
+    'builds and dispatches the ' + target + ' host after native module removal and ejection',
+    async () => {
+      const workspace = join(root, 'shop');
+      const api = join(workspace, 'apps/api');
+      await create(workspace, target, '--auth', 'builtin', '--apps', 'admin');
+      await reviewChange(workspace, 'install', 'settings');
+      await reviewChange(workspace, 'install', 'inventory');
+      await planBackendMigration(api, { target });
+      await runBackendMigrations(api, 'apply');
+      await reviewChange(workspace, 'eject', 'inventory');
+      await reviewChange(workspace, 'remove', 'settings');
+      const suffix = process.platform === 'win32' ? '.exe' : '';
+      const cargo = resolve(process.env['CARGO_TARGET_DIR'] ?? root, 'module-lifecycle');
+      const binary =
+        target === 'go'
+          ? join(root, 'orders' + suffix)
+          : join(cargo, 'debug', 'srijika-orders' + suffix);
+      const options = { cwd: workspace, timeout: 420000 };
+      if (target === 'go') {
+        const goOptions = {
+          ...options,
+          env: { ...process.env, CGO_ENABLED: '1', GOWORK: join(workspace, 'go.work') },
+        };
+        await exec(
+          'go',
+          ['build', '-mod=readonly', '-o', binary, './apps/api/cmd/orders'],
+          goOptions,
+        );
+        await exec(
+          'go',
+          ['build', '-mod=readonly', './apps/api/src/shared/modules/...'],
+          goOptions,
+        );
+      } else
+        await exec(
+          'cargo',
+          [
+            'build',
+            '--quiet',
+            '--locked',
+            '--manifest-path',
+            'apps/api/Cargo.toml',
+            '--target-dir',
+            cargo,
+          ],
+          options,
+        );
+      await withOrders(
+        { binary, cwd: workspace, managed: api, url: '', tokens: tokens() },
+        'direct',
+        async (call) => {
+          expect(await call('', 'GET', '/api/_modules/auth/status')).toMatchObject({
+            status: 200,
+            body: { data: { setup: true } },
+          });
+          expect((await call('', 'GET', '/api/_modules/settings')).status).toBe(404);
+        },
+      );
+    },
+    480000,
+  );
+}

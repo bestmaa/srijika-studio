@@ -7,6 +7,10 @@ import { inspectBackendArchitecture } from '../src/backend/architecture-only.js'
 import { applyBackendGeneration, planBackendGeneration } from '../src/backend/generation.js';
 import { planBackendMigration, runBackendMigrations } from '../src/backend/migrations.js';
 import { applyModules, planModules } from '../src/backend/modules/index.js';
+import {
+  applyModuleDeparture,
+  planModuleDeparture,
+} from '../src/backend/modules/lifecycle/departure.js';
 import { pythonGenerator } from '../src/backend/python-generator.js';
 import { inspectPythonTypes } from '../src/backend/python-types.js';
 import { project } from './python-modules.js';
@@ -38,7 +42,7 @@ it('checks ownership and all installed Python provider types', async () => {
 }, 120000);
 
 it.runIf(!!python)(
-  'checks operations, live SQLite grants and alternate providers',
+  'checks live SQLite dispatch and providers before and after native lifecycle changes',
   async () => {
     const { root, output } = await install();
     await planBackendMigration(root, { target: 'python' });
@@ -51,6 +55,36 @@ it.runIf(!!python)(
     expect(stdout.trim()).toBe(
       'Verified Python modules, live permissions and alternate providers.',
     );
+
+    const eject = await planModuleDeparture(root, 'settings', 'eject');
+    await applyModuleDeparture(root, 'settings', 'eject', eject.planId);
+    const remove = await planModuleDeparture(root, 'file-upload', 'remove');
+    await applyModuleDeparture(root, 'file-upload', 'remove', remove.planId);
+    await promisify(execFile)(python!, ['-I', '-B', '-S', '-c', lifecycleCheck, root, output], {
+      cwd: root,
+    });
   },
   120000,
 );
+
+const lifecycleCheck = String.raw`
+from pathlib import Path
+import os
+import sys
+os.environ['PATH'] = ''
+root = Path(sys.argv[1])
+sys.path[:0] = [sys.argv[2], str(root / "src")]
+from main import attach
+from shared import modules
+from shared.modules import providers, settings
+from srijika_service import ROUTES, create_service
+from srijika_service.sqlite import open_local
+assert callable(settings.read)
+assert providers.cache().read("missing") is None
+assert not hasattr(modules, "file_upload")
+assert not hasattr(providers, "files")
+assert "files.read" not in modules.PERMISSIONS
+with open_local(root, ROUTES) as db:
+    host = attach(create_service(db), root, "https://example.org")
+    assert any(route.path.endswith("/roles/list") for route in host.routes)
+`;

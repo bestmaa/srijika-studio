@@ -1,6 +1,7 @@
 import { catalog } from '../catalog.js';
 import type { ModuleDefinition } from '../definition.js';
 import type { State } from '../planner.js';
+import { capability } from '../support.js';
 
 export function activeModuleNames(data: State) {
   return Object.keys(data.modules).filter((name) => !data.disabled?.includes(name));
@@ -9,16 +10,18 @@ export function activeModuleNames(data: State) {
 export const protectedModules = new Set(['auth', 'roles', 'audit']);
 
 export function validateLifecycle(data: State) {
+  const target = data.target ?? 'typescript';
   const seen = new Set<string>();
   for (const key of ['disabled', 'ejected', 'retained'] as const) {
     const names = data[key];
     if (names === undefined) continue;
-    if ((data.target ?? 'typescript') !== 'typescript' || !Array.isArray(names))
+    if ((key === 'disabled' && target !== 'typescript') || !Array.isArray(names))
       throw new Error('Invalid ' + key + ' in srijika.modules.json.');
     for (const name of names) {
       if (
         seen.has(name) ||
         protectedModules.has(name) ||
+        capability(name, target).kind === 'unsupported' ||
         !catalog.some((item) => item.name === name) ||
         Object.hasOwn(data.modules, name) !== (key !== 'retained')
       )

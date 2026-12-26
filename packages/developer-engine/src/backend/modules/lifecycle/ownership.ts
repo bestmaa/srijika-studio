@@ -5,6 +5,7 @@ import { orderModules, resource, type ModuleDefinition } from '../definition.js'
 import { digest } from '../files.js';
 import { activeModuleNames } from '../activation/state.js';
 import type { State } from '../planner.js';
+import { nativeIndex } from '../native.js';
 import { common, registry, server } from '../runtime.js';
 import { capability, templates } from '../support.js';
 
@@ -84,15 +85,21 @@ export function checkOwnership(
     for (const [file, source] of Object.entries(common)) track(base + file, source);
     track(base + 'index.ts', registry(activeModuleNames(data)));
     track(prefix + 'srijika.server.ts', server, true);
-  } else if (target === 'rust' && nativeCount) {
-    track(base + 'mod.rs');
+  } else if (
+    target === 'rust' &&
+    (nativeCount || (data.retained?.length && Object.hasOwn(data.files, base + nativeIndex.rust)))
+  ) {
+    track(base + nativeIndex.rust);
     for (const name of ['src/lib.rs', 'src/shared/mod.rs']) track(prefix + name, undefined, true);
   } else if (target === 'python') {
     for (const [path, source] of Object.entries(identityTables()))
       track(prefix + path, source, true);
-    if (nativeCount) {
+    if (
+      nativeCount ||
+      (data.retained?.length && Object.hasOwn(data.files, base + nativeIndex.python))
+    ) {
       track(base + '_access.py');
-      track(base + '__init__.py');
+      track(base + nativeIndex.python);
       track(base + 'providers.py', undefined, true);
     }
   }

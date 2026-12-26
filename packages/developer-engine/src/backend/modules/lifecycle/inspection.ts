@@ -1,5 +1,6 @@
 import { digest, readCurrent } from '../files.js';
 import { moduleTarget, state } from '../planner.js';
+import { nativeLifecycle } from '../support.js';
 import { checkOwnership, inventory } from './ownership.js';
 
 export async function readInstallation(root: string, options: { app?: string } = {}) {
@@ -30,7 +31,14 @@ export async function readInstallation(root: string, options: { app?: string } =
       status: hash === null ? 'missing' : hash === data.files[path] ? 'unchanged' : 'edited',
     });
   }
-  const report = { app, target, modules, files, retained: [...(data.retained ?? [])] };
+  const report = {
+    app,
+    target,
+    modules,
+    files,
+    retained: [...(data.retained ?? [])],
+    ...(target !== 'typescript' && { lifecycle: nativeLifecycle[target] }),
+  };
   return { ...host, data, lock, current, report, hashes };
 }
 

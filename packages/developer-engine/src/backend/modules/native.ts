@@ -81,6 +81,35 @@ async function nativeHost(fs: SrijikaProjectFileSystem, target: 'go' | 'rust') {
   return [sources[0], sources[1]];
 }
 
+export const nativeIndex = { go: null, rust: 'mod.rs', python: '__init__.py' };
+
+export async function nativeEjectedEntries(
+  fs: SrijikaProjectFileSystem,
+  prefix: string,
+  target: Native,
+  name: string,
+) {
+  const root = prefix + 'src/shared/modules/' + name.replaceAll('-', '_') + '/';
+  const index = nativeIndex[target];
+  const files = index
+    ? [index]
+    : (await fs.readDirectory(root, { allowMissing: true, maximumEntries: 512 }))
+        .filter(
+          (file) => file.isFile() && file.name.endsWith('.go') && !file.name.endsWith('_test.go'),
+        )
+        .map((file) => file.name)
+        .sort();
+  if (!files.length) throw new Error('Missing ejected module package: ' + root);
+  return Promise.all(
+    files.map(async (file) => {
+      const source = await readCurrent(fs, root + file);
+      if (source === undefined)
+        throw new Error('Missing ejected module entry point: ' + root + file);
+      return [root + file, digest(source)];
+    }),
+  );
+}
+
 export async function nativeSources(
   fs: SrijikaProjectFileSystem,
   prefix: string,
@@ -89,6 +118,7 @@ export async function nativeSources(
   add: (path: string, source: string) => Promise<void>,
   tracked: Record<string, string>,
   providers: Providers,
+  ejected: string[] = [],
 ) {
   const active: string[] = [];
   for (const name of names) {
@@ -96,10 +126,30 @@ export async function nativeSources(
     if (!files) continue;
     const dir = name.replaceAll('-', '_');
     active.push(dir);
+    if (ejected.includes(name)) continue;
     for (const [file, source] of Object.entries(files))
       await add('src/shared/modules/' + dir + '/' + file, source);
   }
-  if (!active.length) return { registration: null };
+  return nativeRegistration(fs, prefix, target, active, add, tracked, providers);
+}
+
+export const rustEntries = {
+  'src/lib.rs': '#![forbid(unsafe_code)]\npub mod shared;\npub use shared::modules;\n',
+  'src/shared/mod.rs': 'pub mod modules;\n',
+};
+
+export async function nativeRegistration(
+  fs: SrijikaProjectFileSystem,
+  prefix: string,
+  target: Native,
+  active: string[],
+  add: (path: string, source: string) => void | Promise<void>,
+  tracked: Record<string, string>,
+  providers: Providers,
+): Promise<{ registration: string | null; entryHash?: string }> {
+  const index = nativeIndex[target];
+  if (!active.length && (!index || !tracked[prefix + 'src/shared/modules/' + index]))
+    return { registration: null };
   if (target === 'python') return pythonRegistration(fs, prefix, active, providers, add);
   const registration =
     'Call the private operations from your authenticated host. Regenerate with --generator ' +
@@ -120,10 +170,7 @@ export async function nativeSources(
     if (await fs.isRegularFile(prefix + alias))
       throw new Error('Resolve the Rust module conflict in ' + alias + ' before installing.');
   }
-  const files: Record<string, string> = {
-    'src/lib.rs': '#![forbid(unsafe_code)]\npub mod shared;\npub use shared::modules;\n',
-    'src/shared/mod.rs': 'pub mod modules;\n',
-  };
+
   const alternate = await readCurrent(fs, prefix + 'src/shared.rs');
   const custom: Record<string, string> = {};
   if (alternate !== undefined) {
@@ -133,12 +180,12 @@ export async function nativeSources(
       );
     custom['src/shared.rs'] = alternate;
   }
-  for (const file of Object.keys(files)) {
+  for (const file of Object.keys(rustEntries)) {
     const current = await readCurrent(fs, prefix + file);
     if (current !== undefined && !tracked[prefix + file]) custom[file] = current;
   }
   const manual = Object.keys(custom).length > 0;
-  for (const [file, contents] of Object.entries(files))
+  for (const [file, contents] of Object.entries(rustEntries))
     if (!manual || tracked[prefix + file]) await add(file, contents);
   return {
     registration: manual
