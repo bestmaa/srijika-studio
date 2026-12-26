@@ -222,11 +222,11 @@ it('rolls back deletions and the registry if committing the lock fails', async (
   const before = await read(root, lock);
   const plan = await planModuleDeparture(root, 'settings', 'remove');
   const fs = await SrijikaProjectFileSystem.open(root);
-  const readText = fs.readText.bind(fs);
-  vi.spyOn(SrijikaProjectFileSystem.prototype, 'readText').mockImplementation(
+  const readBytes = fs.readBytes.bind(fs);
+  vi.spyOn(SrijikaProjectFileSystem.prototype, 'readBytes').mockImplementation(
     async (path, size) => {
       if (path.includes(lock + '.') && path.endsWith('.bak')) throw new Error('injected failure');
-      return readText(path, size);
+      return readBytes(path, size);
     },
   );
   await expect(applyModuleDeparture(root, 'settings', 'remove', plan.planId)).rejects.toThrow(
@@ -242,14 +242,14 @@ it('preserves a concurrent replacement and the original backup on incomplete rol
   const original = await read(root, handler);
   const plan = await planModuleDeparture(root, 'settings', 'remove');
   const fs = await SrijikaProjectFileSystem.open(root);
-  const readText = fs.readText.bind(fs);
-  vi.spyOn(SrijikaProjectFileSystem.prototype, 'readText').mockImplementation(
+  const readBytes = fs.readBytes.bind(fs);
+  vi.spyOn(SrijikaProjectFileSystem.prototype, 'readBytes').mockImplementation(
     async (path, size) => {
       if (path.includes(lock + '.') && path.endsWith('.bak')) {
         await writeFile(join(root, handler), '// concurrent replacement', { flag: 'wx' });
         throw new Error('injected failure');
       }
-      return readText(path, size);
+      return readBytes(path, size);
     },
   );
   await expect(applyModuleDeparture(root, 'settings', 'remove', plan.planId)).rejects.toThrow(
