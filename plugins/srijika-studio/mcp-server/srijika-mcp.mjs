@@ -1537,8 +1537,8 @@ var require_dataType = __commonJS({
       return types;
     }
     exports.getSchemaTypes = getSchemaTypes;
-    function getJSONTypes(ts48) {
-      const types = Array.isArray(ts48) ? ts48 : ts48 ? [ts48] : [];
+    function getJSONTypes(ts49) {
+      const types = Array.isArray(ts49) ? ts49 : ts49 ? [ts49] : [];
       if (types.every(rules_1.isJSONType))
         return types;
       throw new Error("type must be JSONType or JSONType[]: " + types.join(","));
@@ -2580,18 +2580,18 @@ var require_validate = __commonJS({
       });
       narrowSchemaTypes(it, types);
     }
-    function checkMultipleTypes(it, ts48) {
-      if (ts48.length > 1 && !(ts48.length === 2 && ts48.includes("null"))) {
+    function checkMultipleTypes(it, ts49) {
+      if (ts49.length > 1 && !(ts49.length === 2 && ts49.includes("null"))) {
         strictTypesError(it, "use allowUnionTypes to allow union type keyword");
       }
     }
-    function checkKeywordTypes(it, ts48) {
+    function checkKeywordTypes(it, ts49) {
       const rules = it.self.RULES.all;
       for (const keyword2 in rules) {
         const rule = rules[keyword2];
         if (typeof rule == "object" && (0, applicability_1.shouldUseRule)(it.schema, rule)) {
           const { type: type4 } = rule.definition;
-          if (type4.length && !type4.some((t2) => hasApplicableType(ts48, t2))) {
+          if (type4.length && !type4.some((t2) => hasApplicableType(ts49, t2))) {
             strictTypesError(it, `missing type "${type4.join(",")}" for keyword "${keyword2}"`);
           }
         }
@@ -2600,18 +2600,18 @@ var require_validate = __commonJS({
     function hasApplicableType(schTs, kwdT) {
       return schTs.includes(kwdT) || kwdT === "number" && schTs.includes("integer");
     }
-    function includesType(ts48, t2) {
-      return ts48.includes(t2) || t2 === "integer" && ts48.includes("number");
+    function includesType(ts49, t2) {
+      return ts49.includes(t2) || t2 === "integer" && ts49.includes("number");
     }
     function narrowSchemaTypes(it, withTypes) {
-      const ts48 = [];
+      const ts49 = [];
       for (const t2 of it.dataTypes) {
         if (includesType(withTypes, t2))
-          ts48.push(t2);
+          ts49.push(t2);
         else if (withTypes.includes("integer") && t2 === "number")
-          ts48.push("integer");
+          ts49.push("integer");
       }
-      it.dataTypes = ts48;
+      it.dataTypes = ts49;
     }
     function strictTypesError(it, msg) {
       const schemaPath = it.schemaEnv.baseId + it.errSchemaPath;
@@ -3891,7 +3891,7 @@ var require_fast_uri = __commonJS({
         normalizeString(uri, options);
       } else if (typeof uri === "object") {
         uri = /** @type {T} */
-        parse9(serialize(uri, options), options);
+        parse9(serialize2(uri, options), options);
       }
       return uri;
     }
@@ -3929,13 +3929,13 @@ var require_fast_uri = __commonJS({
         throw new Error(resolved.error);
       }
       schemelessOptions.skipEscape = true;
-      return serialize(resolved, schemelessOptions);
+      return serialize2(resolved, schemelessOptions);
     }
     function resolveComponent(base2, relative22, options, skipNormalization) {
       const target2 = {};
       if (!skipNormalization) {
-        base2 = parse9(serialize(base2, options), options);
-        relative22 = parse9(serialize(relative22, options), options);
+        base2 = parse9(serialize2(base2, options), options);
+        relative22 = parse9(serialize2(relative22, options), options);
       }
       options = options || {};
       if (!options.tolerant && relative22.scheme) {
@@ -3990,7 +3990,7 @@ var require_fast_uri = __commonJS({
       const normalizedB = normalizeComparableURI(uriB, options);
       return normalizedA !== void 0 && normalizedB !== void 0 && normalizedA === normalizedB;
     }
-    function serialize(cmpts, opts) {
+    function serialize2(cmpts, opts) {
       const component = {
         host: cmpts.host,
         scheme: cmpts.scheme,
@@ -4262,7 +4262,7 @@ var require_fast_uri = __commonJS({
     function normalizeStringWithStatus(uri, opts) {
       const { parsed, malformedAuthorityOrPort, malformedPercentEncoding, malformedSchemeSpecific, malformedHost, malformedScheme } = parseWithStatus(uri, opts);
       return {
-        normalized: malformedAuthorityOrPort || malformedPercentEncoding || malformedSchemeSpecific || malformedHost || malformedScheme ? uri : serialize(parsed, opts),
+        normalized: malformedAuthorityOrPort || malformedPercentEncoding || malformedSchemeSpecific || malformedHost || malformedScheme ? uri : serialize2(parsed, opts),
         malformedAuthorityOrPort,
         malformedPercentEncoding,
         malformedSchemeSpecific,
@@ -4276,7 +4276,7 @@ var require_fast_uri = __commonJS({
       }
       let value;
       try {
-        value = typeof uri === "string" ? uri : serialize(uri, opts);
+        value = typeof uri === "string" ? uri : serialize2(uri, opts);
       } catch {
         return void 0;
       }
@@ -4289,7 +4289,7 @@ var require_fast_uri = __commonJS({
       resolve: resolve23,
       resolveComponent,
       equal,
-      serialize,
+      serialize: serialize2,
       parse: parse9
     };
     module.exports = fastUri;
@@ -5130,8 +5130,8 @@ var require_multipleOf = __commonJS({
         const { gen, data, schemaCode, it } = cxt;
         const prec = it.opts.multipleOfPrecision;
         const res = gen.let("res");
-        const invalid8 = prec ? (0, codegen_1._)`Math.abs(Math.round(${res}) - ${res}) > 1e-${prec}` : (0, codegen_1._)`${res} !== parseInt(${res})`;
-        cxt.fail$data((0, codegen_1._)`(${schemaCode} === 0 || (${res} = ${data}/${schemaCode}, ${invalid8}))`);
+        const invalid9 = prec ? (0, codegen_1._)`Math.abs(Math.round(${res}) - ${res}) > 1e-${prec}` : (0, codegen_1._)`${res} !== parseInt(${res})`;
+        cxt.fail$data((0, codegen_1._)`(${schemaCode} === 0 || (${res} = ${data}/${schemaCode}, ${invalid9}))`);
       }
     };
     exports.default = def;
@@ -19093,7 +19093,7 @@ var require_source_map_support = __commonJS({
 // node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js
 var require_typescript = __commonJS({
   "node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js"(exports, module) {
-    var ts48 = {};
+    var ts49 = {};
     ((module2) => {
       "use strict";
       var __defProp2 = Object.defineProperty;
@@ -52594,8 +52594,8 @@ ${lanes.join("\n")}
         if (externalHelpersModuleName) {
           return externalHelpersModuleName;
         }
-        const create = some(helpers) || (hasExportStarsToExportValues || getESModuleInterop(compilerOptions) && hasImportStarOrImportDefault) && getEmitModuleFormatOfFileWorker(node4, compilerOptions) < 4;
-        if (create) {
+        const create2 = some(helpers) || (hasExportStarsToExportValues || getESModuleInterop(compilerOptions) && hasImportStarOrImportDefault) && getEmitModuleFormatOfFileWorker(node4, compilerOptions) < 4;
+        if (create2) {
           const parseNode = getOriginalNode(node4, isSourceFile);
           const emitNode = getOrCreateEmitNode(parseNode);
           return emitNode.externalHelpersModuleName || (emitNode.externalHelpersModuleName = factory2.createUniqueName(externalHelpersModuleNameText));
@@ -61651,8 +61651,8 @@ ${lanes.join("\n")}
                 text7.push(scanner22.getTokenText());
                 nextTokenJSDoc();
               }
-              const create = linkType === "link" ? factory2.createJSDocLink : linkType === "linkcode" ? factory2.createJSDocLinkCode : factory2.createJSDocLinkPlain;
-              return finishNode(create(name12, text7.join("")), start2, scanner22.getTokenEnd());
+              const create2 = linkType === "link" ? factory2.createJSDocLink : linkType === "linkcode" ? factory2.createJSDocLinkCode : factory2.createJSDocLinkPlain;
+              return finishNode(create2(name12, text7.join("")), start2, scanner22.getTokenEnd());
             }
             function parseJSDocLinkName() {
               if (tokenIsIdentifierOrKeyword(token())) {
@@ -67002,7 +67002,7 @@ ${lanes.join("\n")}
             ownOptions = newOptions;
           }
         }
-        function getOrCreateMap(redirectOptions, create) {
+        function getOrCreateMap(redirectOptions, create2) {
           let result = redirectsMap.get(redirectOptions);
           if (result) return result;
           const key2 = getRedirectsCacheKey(redirectOptions);
@@ -67013,7 +67013,7 @@ ${lanes.join("\n")}
               if (ownKey === key2) result = ownMap;
               else if (!redirectsKeyToMap.has(ownKey)) redirectsKeyToMap.set(ownKey, ownMap);
             }
-            if (create) result ?? (result = /* @__PURE__ */ new Map());
+            if (create2) result ?? (result = /* @__PURE__ */ new Map());
             if (result) redirectsKeyToMap.set(key2, result);
           }
           if (result) redirectsMap.set(redirectOptions, result);
@@ -67054,11 +67054,11 @@ ${lanes.join("\n")}
           return cache;
         }
       }
-      function getOrCreateCache(cacheWithRedirects, redirectedReference, key2, create) {
+      function getOrCreateCache(cacheWithRedirects, redirectedReference, key2, create2) {
         const cache = cacheWithRedirects.getOrCreateMapOfCacheRedirects(redirectedReference);
         let result = cache.get(key2);
         if (!result) {
-          result = create();
+          result = create2();
           cache.set(key2, result);
         }
         return result;
@@ -159185,7 +159185,7 @@ ${lanes.join("\n")}
       var BuilderState;
       ((BuilderState2) => {
         function createManyToManyPathMap() {
-          function create2(forward, reverse, deleted) {
+          function create22(forward, reverse, deleted) {
             const map22 = {
               getKeys: (v) => reverse.get(v),
               getValues: (k) => forward.get(k),
@@ -159220,7 +159220,7 @@ ${lanes.join("\n")}
             };
             return map22;
           }
-          return create2(
+          return create22(
             /* @__PURE__ */ new Map(),
             /* @__PURE__ */ new Map(),
             /*deleted*/
@@ -159322,7 +159322,7 @@ ${lanes.join("\n")}
           return options.module !== 0 && !options.outFile ? createManyToManyPathMap() : void 0;
         }
         BuilderState2.createReferencedMap = createReferencedMap;
-        function create(newProgram, oldState, disableUseFileVersionAsSignature) {
+        function create2(newProgram, oldState, disableUseFileVersionAsSignature) {
           var _a3, _b2;
           const fileInfos = /* @__PURE__ */ new Map();
           const options = newProgram.getCompilerOptions();
@@ -159353,7 +159353,7 @@ ${lanes.join("\n")}
             useFileVersionAsSignature: !disableUseFileVersionAsSignature && !useOldState
           };
         }
-        BuilderState2.create = create;
+        BuilderState2.create = create2;
         function releaseCache2(state4) {
           state4.allFilesExcludingDefaultLibraryFile = void 0;
           state4.allFileNames = void 0;
@@ -230612,9 +230612,9 @@ Additional information: BADCLIENT: Bad error code, ${badCode} not found in range
         };
       }
     })({ get exports() {
-      return ts48;
+      return ts49;
     }, set exports(v) {
-      ts48 = v;
+      ts49 = v;
       if (typeof module !== "undefined" && module.exports) {
         module.exports = v;
       }
@@ -231437,7 +231437,7 @@ var init_portable = __esm({
     "use strict";
     init_config();
     portableMain = async function portableMain2(runtime4, projectRoot, rawConfig) {
-      const { fs, fsConstants, path: path7, ts: ts48 } = runtime4;
+      const { fs, fsConstants, path: path7, ts: ts49 } = runtime4;
       const MAX_CONFIG_BYTES = 64 * 1024;
       const MAX_TSCONFIG_BYTES3 = 1024 * 1024;
       const MAX_SOURCE_BYTES4 = 4 * 1024 * 1024;
@@ -231930,10 +231930,10 @@ var init_portable = __esm({
         return result;
       }
       function parseTypeScriptAliases(source) {
-        const parsed = ts48.parseConfigFileTextToJson("tsconfig.json", source);
+        const parsed = ts49.parseConfigFileTextToJson("tsconfig.json", source);
         if (parsed.error) {
           throw new Error(
-            `tsconfig.json is not valid JSONC: ${ts48.flattenDiagnosticMessageText(parsed.error.messageText, " ")}`
+            `tsconfig.json is not valid JSONC: ${ts49.flattenDiagnosticMessageText(parsed.error.messageText, " ")}`
           );
         }
         const root2 = record10(parsed.config);
@@ -232023,7 +232023,7 @@ var init_portable = __esm({
       const sourceRoots = [
         ...new Set(adoption?.managedRoots ?? [config7.featuresRoot, config7.sharedRoot])
       ].map((root2) => path7.resolve(projectRoot, ...root2.split("/")));
-      const ignored2 = /* @__PURE__ */ new Set([
+      const ignored3 = /* @__PURE__ */ new Set([
         ".git",
         ".next",
         ".srijika",
@@ -232080,7 +232080,7 @@ var init_portable = __esm({
               `${path7.relative(projectRoot, absolute2).replaceAll("\\", "/")} must not be a symbolic link.`
             );
           }
-          if (ignored2.has(entry4.name)) continue;
+          if (ignored3.has(entry4.name)) continue;
           if (entry4.isDirectory()) await collect(absolute2, depth + 1);
           else if (!entry4.isFile()) {
             throw new Error(
@@ -232136,12 +232136,12 @@ var init_portable = __esm({
       }
       function scriptKindForFile2(fileName) {
         const normalized2 = fileName.toLowerCase();
-        if (normalized2.endsWith(".tsx")) return ts48.ScriptKind.TSX;
-        if (normalized2.endsWith(".jsx")) return ts48.ScriptKind.JSX;
+        if (normalized2.endsWith(".tsx")) return ts49.ScriptKind.TSX;
+        if (normalized2.endsWith(".jsx")) return ts49.ScriptKind.JSX;
         if (normalized2.endsWith(".js") || normalized2.endsWith(".mjs") || normalized2.endsWith(".cjs")) {
-          return ts48.ScriptKind.JS;
+          return ts49.ScriptKind.JS;
         }
-        return ts48.ScriptKind.TS;
+        return ts49.ScriptKind.TS;
       }
       function clean(value) {
         return value.replaceAll("\\", "/").replace(/\/{2,}/g, "/");
@@ -232413,7 +232413,7 @@ var init_portable = __esm({
       const uiFileMeaningfulLineLimit = 300;
       const uiContractMemberLimit = 16;
       function isCommentLikeNode3(node4) {
-        return node4.kind >= ts48.SyntaxKind.FirstJSDocNode && node4.kind <= ts48.SyntaxKind.LastJSDocNode;
+        return node4.kind >= ts49.SyntaxKind.FirstJSDocNode && node4.kind <= ts49.SyntaxKind.LastJSDocNode;
       }
       function countMeaningfulLines3(sourceFile4, root2) {
         const lines = /* @__PURE__ */ new Set();
@@ -232424,7 +232424,7 @@ var init_portable = __esm({
             for (const child of children3) visit2(child);
             return;
           }
-          if (node4.kind === ts48.SyntaxKind.EndOfFileToken) return;
+          if (node4.kind === ts49.SyntaxKind.EndOfFileToken) return;
           const start = node4.getStart(sourceFile4);
           const end = node4.getEnd();
           if (end <= start) return;
@@ -232446,7 +232446,7 @@ var init_portable = __esm({
       function exportedOwnerUiFunction2(sourceFile4, owner6) {
         const expectedName = `${pascalName3(owner6)}UI`;
         return sourceFile4.statements.find(
-          (statement) => ts48.isFunctionDeclaration(statement) && statement.name?.text === expectedName && statement.modifiers?.some((modifier) => modifier.kind === ts48.SyntaxKind.ExportKeyword) === true
+          (statement) => ts49.isFunctionDeclaration(statement) && statement.name?.text === expectedName && statement.modifiers?.some((modifier) => modifier.kind === ts49.SyntaxKind.ExportKeyword) === true
         ) ?? null;
       }
       function resolve23(origin, specifier) {
@@ -232535,10 +232535,10 @@ var init_portable = __esm({
         layouts.set(key2, layout);
       }
       function layoutSpan(file5) {
-        const sourceFile4 = ts48.createSourceFile(
+        const sourceFile4 = ts49.createSourceFile(
           file5.fileName,
           file5.source,
-          ts48.ScriptTarget.Latest,
+          ts49.ScriptTarget.Latest,
           true,
           scriptKindForFile2(file5.fileName)
         );
@@ -232614,42 +232614,42 @@ var init_portable = __esm({
         }
       }
       function isTypeOnlyModuleReference2(node4) {
-        if (ts48.isImportDeclaration(node4)) {
+        if (ts49.isImportDeclaration(node4)) {
           const clause = node4.importClause;
           if (!clause) return false;
           if (clause.isTypeOnly) return true;
-          return !clause.name && !!clause.namedBindings && ts48.isNamedImports(clause.namedBindings) && clause.namedBindings.elements.length > 0 && clause.namedBindings.elements.every((element) => element.isTypeOnly);
+          return !clause.name && !!clause.namedBindings && ts49.isNamedImports(clause.namedBindings) && clause.namedBindings.elements.length > 0 && clause.namedBindings.elements.every((element) => element.isTypeOnly);
         }
-        if (ts48.isExportDeclaration(node4)) {
+        if (ts49.isExportDeclaration(node4)) {
           if (node4.isTypeOnly) return true;
-          return !!node4.exportClause && ts48.isNamedExports(node4.exportClause) && node4.exportClause.elements.length > 0 && node4.exportClause.elements.every((element) => element.isTypeOnly);
+          return !!node4.exportClause && ts49.isNamedExports(node4.exportClause) && node4.exportClause.elements.length > 0 && node4.exportClause.elements.every((element) => element.isTypeOnly);
         }
-        if (ts48.isImportEqualsDeclaration(node4)) return node4.isTypeOnly;
+        if (ts49.isImportEqualsDeclaration(node4)) return node4.isTypeOnly;
         return false;
       }
       function isPassiveTypesStatement2(statement) {
-        if (ts48.isInterfaceDeclaration(statement) || ts48.isTypeAliasDeclaration(statement)) return true;
-        if (ts48.isImportDeclaration(statement)) return isTypeOnlyModuleReference2(statement);
-        if (ts48.isExportDeclaration(statement)) {
-          if (!statement.moduleSpecifier && statement.exportClause && ts48.isNamedExports(statement.exportClause)) {
+        if (ts49.isInterfaceDeclaration(statement) || ts49.isTypeAliasDeclaration(statement)) return true;
+        if (ts49.isImportDeclaration(statement)) return isTypeOnlyModuleReference2(statement);
+        if (ts49.isExportDeclaration(statement)) {
+          if (!statement.moduleSpecifier && statement.exportClause && ts49.isNamedExports(statement.exportClause)) {
             return statement.exportClause.elements.length === 0 || isTypeOnlyModuleReference2(statement);
           }
           return isTypeOnlyModuleReference2(statement);
         }
-        return ts48.isEmptyStatement(statement);
+        return ts49.isEmptyStatement(statement);
       }
       function passiveTypesReferenceViolations2(statement) {
         const violations = [];
         function inspect(node4) {
-          if (ts48.isTypeQueryNode(node4)) {
+          if (ts49.isTypeQueryNode(node4)) {
             violations.push(node4.exprName);
             return;
           }
-          if (ts48.isComputedPropertyName(node4)) {
+          if (ts49.isComputedPropertyName(node4)) {
             violations.push(node4.expression);
             return;
           }
-          ts48.forEachChild(node4, inspect);
+          ts49.forEachChild(node4, inspect);
         }
         inspect(statement);
         return violations;
@@ -232689,11 +232689,11 @@ var init_portable = __esm({
       }
       function isJsxTagReference2(node4) {
         let current = node4;
-        while (ts48.isPropertyAccessExpression(current.parent) && current.parent.expression === current) {
+        while (ts49.isPropertyAccessExpression(current.parent) && current.parent.expression === current) {
           current = current.parent;
         }
         const parent2 = current.parent;
-        return (ts48.isJsxOpeningElement(parent2) || ts48.isJsxClosingElement(parent2) || ts48.isJsxSelfClosingElement(parent2)) && parent2.tagName === current;
+        return (ts49.isJsxOpeningElement(parent2) || ts49.isJsxClosingElement(parent2) || ts49.isJsxSelfClosingElement(parent2)) && parent2.tagName === current;
       }
       function forbiddenUiModule2(targetFileName) {
         const normalized2 = clean(targetFileName);
@@ -232719,12 +232719,12 @@ var init_portable = __esm({
       function isPresentationalExternalImport2(sourceFile4, moduleNode) {
         if (isPresentationalAssetSpecifier2(moduleNode.text)) return true;
         const declaration = moduleNode.parent;
-        if (!ts48.isImportDeclaration(declaration) || !declaration.importClause) return false;
+        if (!ts49.isImportDeclaration(declaration) || !declaration.importClause) return false;
         const clause = declaration.importClause;
         const bindings2 = [];
         if (clause.name) bindings2.push(clause.name);
         if (clause.namedBindings) {
-          if (ts48.isNamespaceImport(clause.namedBindings)) bindings2.push(clause.namedBindings.name);
+          if (ts49.isNamespaceImport(clause.namedBindings)) bindings2.push(clause.namedBindings.name);
           else {
             for (const element of clause.namedBindings.elements) {
               if (!element.isTypeOnly) bindings2.push(element.name);
@@ -232735,11 +232735,11 @@ var init_portable = __esm({
         for (const binding4 of bindings2) {
           let inspect2 = function(node4) {
             if (!rendererOnly || node4 === declaration) return;
-            if (ts48.isIdentifier(node4) && node4.text === binding4.text) {
+            if (ts49.isIdentifier(node4) && node4.text === binding4.text) {
               references2 += 1;
               if (!isJsxTagReference2(node4)) rendererOnly = false;
             }
-            ts48.forEachChild(node4, inspect2);
+            ts49.forEachChild(node4, inspect2);
           };
           var inspect = inspect2;
           let references2 = 0;
@@ -232755,13 +232755,13 @@ var init_portable = __esm({
         }
         if (moduleNode.text !== "react") return false;
         const declaration = moduleNode.parent;
-        if (!ts48.isImportDeclaration(declaration)) return false;
+        if (!ts49.isImportDeclaration(declaration)) return false;
         const clause = declaration.importClause;
         if (!clause) return true;
         const bindings2 = [];
         if (clause.name) bindings2.push(clause.name);
         if (clause.namedBindings) {
-          if (ts48.isNamespaceImport(clause.namedBindings)) bindings2.push(clause.namedBindings.name);
+          if (ts49.isNamespaceImport(clause.namedBindings)) bindings2.push(clause.namedBindings.name);
           else {
             for (const element of clause.namedBindings.elements) {
               if (!element.isTypeOnly) bindings2.push(element.name);
@@ -232771,13 +232771,13 @@ var init_portable = __esm({
         for (const binding4 of bindings2) {
           let inspect2 = function(node4) {
             if (!safe || node4 === declaration) return;
-            if (ts48.isIdentifier(node4) && node4.text === binding4.text) {
+            if (ts49.isIdentifier(node4) && node4.text === binding4.text) {
               if (isJsxTagReference2(node4)) return;
               let access3 = node4;
-              while (ts48.isPropertyAccessExpression(access3.parent) && access3.parent.expression === access3) {
+              while (ts49.isPropertyAccessExpression(access3.parent) && access3.parent.expression === access3) {
                 access3 = access3.parent;
               }
-              if (ts48.isCallExpression(access3.parent) && access3.parent.expression === access3) {
+              if (ts49.isCallExpression(access3.parent) && access3.parent.expression === access3) {
                 const name12 = propertyAccessPath2(access3)?.at(-1);
                 if (name12 && (name12 === "use" || /^use[A-Z0-9]/.test(name12) || name12 === "createElement" || name12 === "cloneElement")) {
                   return;
@@ -232785,7 +232785,7 @@ var init_portable = __esm({
               }
               safe = false;
             }
-            ts48.forEachChild(node4, inspect2);
+            ts49.forEachChild(node4, inspect2);
           };
           var inspect = inspect2;
           let safe = true;
@@ -232805,12 +232805,12 @@ var init_portable = __esm({
         };
       }
       function propertyAccessPath2(expression) {
-        if (ts48.isIdentifier(expression)) return [expression.text];
-        if (ts48.isPropertyAccessExpression(expression)) {
+        if (ts49.isIdentifier(expression)) return [expression.text];
+        if (ts49.isPropertyAccessExpression(expression)) {
           const parent2 = propertyAccessPath2(expression.expression);
           return parent2 ? [...parent2, expression.name.text] : null;
         }
-        if (ts48.isElementAccessExpression(expression) && expression.argumentExpression && (ts48.isStringLiteralLike(expression.argumentExpression) || ts48.isNumericLiteral(expression.argumentExpression))) {
+        if (ts49.isElementAccessExpression(expression) && expression.argumentExpression && (ts49.isStringLiteralLike(expression.argumentExpression) || ts49.isNumericLiteral(expression.argumentExpression))) {
           const parent2 = propertyAccessPath2(expression.expression);
           return parent2 ? [...parent2, expression.argumentExpression.text] : null;
         }
@@ -232818,8 +232818,8 @@ var init_portable = __esm({
       }
       function isTypePosition2(node4) {
         let current = node4;
-        while (current && !ts48.isStatement(current)) {
-          if (ts48.isTypeNode(current)) return true;
+        while (current && !ts49.isStatement(current)) {
+          if (ts49.isTypeNode(current)) return true;
           current = current.parent;
         }
         return false;
@@ -232827,21 +232827,21 @@ var init_portable = __esm({
       function isStandaloneRuntimeIdentifier2(node4) {
         const parent2 = node4.parent;
         if (isTypePosition2(node4)) return false;
-        if (ts48.isPropertyAccessExpression(parent2) && parent2.name === node4 || ts48.isPropertyAssignment(parent2) && parent2.name === node4 || ts48.isBindingElement(parent2) && (parent2.name === node4 || parent2.propertyName === node4) || ts48.isVariableDeclaration(parent2) && parent2.name === node4 || ts48.isParameter(parent2) && parent2.name === node4 || ts48.isFunctionDeclaration(parent2) && parent2.name === node4 || ts48.isFunctionExpression(parent2) && parent2.name === node4 || ts48.isClassDeclaration(parent2) && parent2.name === node4 || ts48.isClassExpression(parent2) && parent2.name === node4 || ts48.isInterfaceDeclaration(parent2) && parent2.name === node4 || ts48.isTypeAliasDeclaration(parent2) && parent2.name === node4 || ts48.isTypeParameterDeclaration(parent2) && parent2.name === node4 || ts48.isPropertySignature(parent2) && parent2.name === node4 || ts48.isMethodSignature(parent2) && parent2.name === node4 || ts48.isImportClause(parent2) && parent2.name === node4 || ts48.isJsxAttribute(parent2) && parent2.name === node4 || ts48.isMethodDeclaration(parent2) && parent2.name === node4 || ts48.isPropertyDeclaration(parent2) && parent2.name === node4 || ts48.isGetAccessorDeclaration(parent2) && parent2.name === node4 || ts48.isSetAccessorDeclaration(parent2) && parent2.name === node4 || ts48.isImportEqualsDeclaration(parent2) && parent2.name === node4 || ts48.isModuleDeclaration(parent2) && parent2.name === node4 || ts48.isEnumMember(parent2) && parent2.name === node4 || ts48.isImportSpecifier(parent2) || ts48.isExportSpecifier(parent2) || ts48.isNamespaceImport(parent2) || isJsxTagReference2(node4)) {
+        if (ts49.isPropertyAccessExpression(parent2) && parent2.name === node4 || ts49.isPropertyAssignment(parent2) && parent2.name === node4 || ts49.isBindingElement(parent2) && (parent2.name === node4 || parent2.propertyName === node4) || ts49.isVariableDeclaration(parent2) && parent2.name === node4 || ts49.isParameter(parent2) && parent2.name === node4 || ts49.isFunctionDeclaration(parent2) && parent2.name === node4 || ts49.isFunctionExpression(parent2) && parent2.name === node4 || ts49.isClassDeclaration(parent2) && parent2.name === node4 || ts49.isClassExpression(parent2) && parent2.name === node4 || ts49.isInterfaceDeclaration(parent2) && parent2.name === node4 || ts49.isTypeAliasDeclaration(parent2) && parent2.name === node4 || ts49.isTypeParameterDeclaration(parent2) && parent2.name === node4 || ts49.isPropertySignature(parent2) && parent2.name === node4 || ts49.isMethodSignature(parent2) && parent2.name === node4 || ts49.isImportClause(parent2) && parent2.name === node4 || ts49.isJsxAttribute(parent2) && parent2.name === node4 || ts49.isMethodDeclaration(parent2) && parent2.name === node4 || ts49.isPropertyDeclaration(parent2) && parent2.name === node4 || ts49.isGetAccessorDeclaration(parent2) && parent2.name === node4 || ts49.isSetAccessorDeclaration(parent2) && parent2.name === node4 || ts49.isImportEqualsDeclaration(parent2) && parent2.name === node4 || ts49.isModuleDeclaration(parent2) && parent2.name === node4 || ts49.isEnumMember(parent2) && parent2.name === node4 || ts49.isImportSpecifier(parent2) || ts49.isExportSpecifier(parent2) || ts49.isNamespaceImport(parent2) || isJsxTagReference2(node4)) {
           return false;
         }
         return true;
       }
       function outermostPropertyAccess2(expression) {
         let current = expression;
-        while ((ts48.isPropertyAccessExpression(current.parent) || ts48.isElementAccessExpression(current.parent)) && current.parent.expression === current) {
+        while ((ts49.isPropertyAccessExpression(current.parent) || ts49.isElementAccessExpression(current.parent)) && current.parent.expression === current) {
           current = current.parent;
         }
         return current;
       }
       function isCoveredByRuntimePropertyAccess2(identifier14, runtimeNames) {
         let current = identifier14;
-        while ((ts48.isPropertyAccessExpression(current.parent) || ts48.isElementAccessExpression(current.parent)) && current.parent.expression === current) {
+        while ((ts49.isPropertyAccessExpression(current.parent) || ts49.isElementAccessExpression(current.parent)) && current.parent.expression === current) {
           current = current.parent;
           const terminalName = propertyAccessPath2(current)?.at(-1);
           if (terminalName !== void 0 && runtimeNames.has(terminalName)) return true;
@@ -232854,7 +232854,7 @@ var init_portable = __esm({
       }
       function isDirectInvocationTarget2(identifier14) {
         const parent2 = identifier14.parent;
-        return (ts48.isCallExpression(parent2) || ts48.isNewExpression(parent2)) && parent2.expression === identifier14;
+        return (ts49.isCallExpression(parent2) || ts49.isNewExpression(parent2)) && parent2.expression === identifier14;
       }
       for (const file5 of files3) {
         let reportUiRuntimeReference2 = function(node4, name12) {
@@ -232886,9 +232886,9 @@ var init_portable = __esm({
             "SRIJIKA-ARCH-LOGIC-RUNTIME-CONCERN"
           );
         }, visit2 = function(node4) {
-          if (ts48.isCallExpression(node4) && (node4.expression.kind === ts48.SyntaxKind.ImportKeyword || ts48.isIdentifier(node4.expression) && node4.expression.text === "require")) {
+          if (ts49.isCallExpression(node4) && (node4.expression.kind === ts49.SyntaxKind.ImportKeyword || ts49.isIdentifier(node4.expression) && node4.expression.text === "require")) {
             const argument = node4.arguments[0];
-            if (!argument || !ts48.isStringLiteralLike(argument)) {
+            if (!argument || !ts49.isStringLiteralLike(argument)) {
               report(
                 "SRIJIKA4119",
                 file5.fileName,
@@ -232902,16 +232902,16 @@ var init_portable = __esm({
           }
           let moduleNode = null;
           let moduleTypeOnly = false;
-          if ((ts48.isImportDeclaration(node4) || ts48.isExportDeclaration(node4)) && node4.moduleSpecifier && ts48.isStringLiteralLike(node4.moduleSpecifier)) {
+          if ((ts49.isImportDeclaration(node4) || ts49.isExportDeclaration(node4)) && node4.moduleSpecifier && ts49.isStringLiteralLike(node4.moduleSpecifier)) {
             moduleNode = node4.moduleSpecifier;
             moduleTypeOnly = isTypeOnlyModuleReference2(node4);
-          } else if (ts48.isImportEqualsDeclaration(node4) && ts48.isExternalModuleReference(node4.moduleReference) && node4.moduleReference.expression && ts48.isStringLiteralLike(node4.moduleReference.expression)) {
+          } else if (ts49.isImportEqualsDeclaration(node4) && ts49.isExternalModuleReference(node4.moduleReference) && node4.moduleReference.expression && ts49.isStringLiteralLike(node4.moduleReference.expression)) {
             moduleNode = node4.moduleReference.expression;
             moduleTypeOnly = isTypeOnlyModuleReference2(node4);
-          } else if (ts48.isImportTypeNode(node4) && ts48.isLiteralTypeNode(node4.argument) && ts48.isStringLiteralLike(node4.argument.literal)) {
+          } else if (ts49.isImportTypeNode(node4) && ts49.isLiteralTypeNode(node4.argument) && ts49.isStringLiteralLike(node4.argument.literal)) {
             moduleNode = node4.argument.literal;
             moduleTypeOnly = true;
-          } else if (ts48.isCallExpression(node4) && node4.arguments.length > 0 && node4.arguments[0] !== void 0 && ts48.isStringLiteralLike(node4.arguments[0]) && (node4.expression.kind === ts48.SyntaxKind.ImportKeyword || ts48.isIdentifier(node4.expression) && node4.expression.text === "require")) {
+          } else if (ts49.isCallExpression(node4) && node4.arguments.length > 0 && node4.arguments[0] !== void 0 && ts49.isStringLiteralLike(node4.arguments[0]) && (node4.expression.kind === ts49.SyntaxKind.ImportKeyword || ts49.isIdentifier(node4.expression) && node4.expression.text === "require")) {
             moduleNode = node4.arguments[0];
           }
           if (moduleNode) {
@@ -232919,7 +232919,7 @@ var init_portable = __esm({
             const uiRuntimeImport = isUi && !moduleTypeOnly;
             const sharedUiRuntimeImport = origin.kind === "shared-ui" && !moduleTypeOnly;
             if (isPresentationalAssetSpecifier2(moduleNode.text)) {
-              ts48.forEachChild(node4, visit2);
+              ts49.forEachChild(node4, visit2);
               return;
             }
             const targetName = resolve23(file5.fileName, moduleNode.text);
@@ -232934,7 +232934,7 @@ var init_portable = __esm({
                 "error",
                 "SRIJIKA-ARCH-UNRESOLVED-PROJECT-ALIAS"
               );
-              ts48.forEachChild(node4, visit2);
+              ts49.forEachChild(node4, visit2);
               return;
             }
             const projectLocalImport = moduleNode.text.startsWith(".") || moduleNode.text.startsWith("src/");
@@ -232948,7 +232948,7 @@ var init_portable = __esm({
                 "error",
                 "SRIJIKA-ARCH-UNRESOLVED-PROJECT-IMPORT"
               );
-              ts48.forEachChild(node4, visit2);
+              ts49.forEachChild(node4, visit2);
               return;
             }
             if (!targetName) {
@@ -233216,10 +233216,10 @@ ${targetSource}`);
               }
             }
           }
-          if (isUi && ts48.isCallExpression(node4)) {
+          if (isUi && ts49.isCallExpression(node4)) {
             const accessPath = propertyAccessPath2(node4.expression);
             const name12 = accessPath?.at(-1);
-            const importedIdentifier = ts48.isIdentifier(node4.expression) && importedHookNames.has(node4.expression.text);
+            const importedIdentifier = ts49.isIdentifier(node4.expression) && importedHookNames.has(node4.expression.text);
             if (name12 && (name12 === "use" || /^use[A-Z0-9]/.test(name12)) && !importedIdentifier) {
               report(
                 "SRIJIKA4101",
@@ -233230,53 +233230,53 @@ ${targetSource}`);
               );
             }
           }
-          if (isLogic && ts48.isCallExpression(node4)) {
+          if (isLogic && ts49.isCallExpression(node4)) {
             const accessPath = propertyAccessPath2(node4.expression);
             const name12 = accessPath?.at(-1);
             if (name12 && (name12 === "use" || /^use[A-Z0-9]/.test(name12) || queryLifecycleNames.has(name12) || logicTransportNames.has(name12))) {
               reportLogicRuntimeReference2(node4.expression, accessPath?.join(".") ?? name12);
             }
-          } else if (isLogic && ts48.isNewExpression(node4)) {
+          } else if (isLogic && ts49.isNewExpression(node4)) {
             const accessPath = propertyAccessPath2(node4.expression);
             const name12 = accessPath?.at(-1);
             if (name12 && (queryRuntimeConstructors.has(name12) || logicTransportNames.has(name12))) {
               reportLogicRuntimeReference2(node4.expression, accessPath?.join(".") ?? name12);
             }
           }
-          if (isUi && ts48.isIdentifier(node4) && browserRuntimeNames.has(node4.text)) {
+          if (isUi && ts49.isIdentifier(node4) && browserRuntimeNames.has(node4.text)) {
             if (isStandaloneRuntimeIdentifier2(node4)) reportUiRuntimeReference2(node4, node4.text);
-          } else if (isUi && ts48.isIdentifier(node4) && browserGlobals2.has(node4.text)) {
+          } else if (isUi && ts49.isIdentifier(node4) && browserGlobals2.has(node4.text)) {
             if (isStandaloneRuntimeIdentifier2(node4) && !isCoveredByRuntimePropertyAccess2(node4, browserRuntimeNames)) {
               reportUiRuntimeReference2(node4, node4.text);
             }
-          } else if (isUi && !isTypePosition2(node4) && (ts48.isPropertyAccessExpression(node4) || ts48.isElementAccessExpression(node4))) {
+          } else if (isUi && !isTypePosition2(node4) && (ts49.isPropertyAccessExpression(node4) || ts49.isElementAccessExpression(node4))) {
             const accessPath = propertyAccessPath2(node4);
             const name12 = accessPath?.at(-1);
             if (accessPath && name12 && browserRuntimeNames.has(name12) && browserGlobals2.has(accessPath[0] ?? "")) {
               reportUiRuntimeReference2(node4, name12);
             }
           }
-          if (isLogic && ts48.isIdentifier(node4) && logicTransportNames.has(node4.text)) {
+          if (isLogic && ts49.isIdentifier(node4) && logicTransportNames.has(node4.text)) {
             if (isStandaloneRuntimeIdentifier2(node4) && !isDirectInvocationTarget2(node4)) {
               reportLogicRuntimeReference2(node4, node4.text);
             }
-          } else if (isLogic && ts48.isIdentifier(node4) && logicBrowserGlobals.has(node4.text)) {
+          } else if (isLogic && ts49.isIdentifier(node4) && logicBrowserGlobals.has(node4.text)) {
             if (isStandaloneRuntimeIdentifier2(node4) && !isCoveredByStaticPropertyAccess2(node4)) {
               reportLogicRuntimeReference2(node4, node4.text);
             }
-          } else if (isLogic && !isTypePosition2(node4) && (ts48.isPropertyAccessExpression(node4) || ts48.isElementAccessExpression(node4))) {
+          } else if (isLogic && !isTypePosition2(node4) && (ts49.isPropertyAccessExpression(node4) || ts49.isElementAccessExpression(node4))) {
             const accessPath = propertyAccessPath2(node4);
             if (accessPath && logicBrowserGlobals.has(accessPath[0] ?? "")) {
               reportLogicRuntimeReference2(node4, accessPath.join("."));
             }
           }
-          ts48.forEachChild(node4, visit2);
+          ts49.forEachChild(node4, visit2);
         };
         var reportUiRuntimeReference = reportUiRuntimeReference2, reportLogicRuntimeReference = reportLogicRuntimeReference2, visit = visit2;
-        const sourceFile4 = ts48.createSourceFile(
+        const sourceFile4 = ts49.createSourceFile(
           file5.fileName,
           file5.source,
-          ts48.ScriptTarget.Latest,
+          ts49.ScriptTarget.Latest,
           true,
           scriptKindForFile2(file5.fileName)
         );
@@ -233351,9 +233351,9 @@ ${targetSource}`);
         }
         if (isUi) {
           for (const statement of sourceFile4.statements) {
-            if (!ts48.isImportDeclaration(statement) || !statement.importClause) continue;
+            if (!ts49.isImportDeclaration(statement) || !statement.importClause) continue;
             const clause = statement.importClause;
-            const modulePath3 = ts48.isStringLiteralLike(statement.moduleSpecifier) ? statement.moduleSpecifier.text : "";
+            const modulePath3 = ts49.isStringLiteralLike(statement.moduleSpecifier) ? statement.moduleSpecifier.text : "";
             const architectureHookTarget = forbiddenUiModule2(modulePath3) !== null && resolve23(file5.fileName, modulePath3) !== null;
             if (clause.name && (clause.name.text === "use" || /^use[A-Z0-9]/.test(clause.name.text))) {
               importedHookNames.add(clause.name.text);
@@ -233367,7 +233367,7 @@ ${targetSource}`);
                 );
               }
             }
-            if (!clause.namedBindings || !ts48.isNamedImports(clause.namedBindings)) continue;
+            if (!clause.namedBindings || !ts49.isNamedImports(clause.namedBindings)) continue;
             for (const element of clause.namedBindings.elements) {
               const importedName = element.propertyName?.text ?? element.name.text;
               if (importedName !== "use" && !/^use[A-Z0-9]/.test(importedName)) continue;
@@ -233600,9 +233600,9 @@ ${targetSource}`);
             const fileLines = countMeaningfulLines3(sourceFile4, sourceFile4);
             const functionLines = countMeaningfulLines3(sourceFile4, component);
             const parameterType = component.parameters[0]?.type;
-            const contractName = parameterType && ts48.isTypeReferenceNode(parameterType) && ts48.isIdentifier(parameterType.typeName) ? parameterType.typeName.text : null;
+            const contractName = parameterType && ts49.isTypeReferenceNode(parameterType) && ts49.isIdentifier(parameterType.typeName) ? parameterType.typeName.text : null;
             const contract2 = contractName ? sourceFile4.statements.find(
-              (statement) => ts48.isInterfaceDeclaration(statement) && statement.name.text === contractName
+              (statement) => ts49.isInterfaceDeclaration(statement) && statement.name.text === contractName
             ) : void 0;
             const contractMembers = contract2?.members.length ?? 0;
             const breaches = [];
@@ -233751,10 +233751,10 @@ ${targetSource}`);
         const connectorSignals = recommendationSignals2(sourceFor2(connectorFileName));
         const storeSignals = recommendationSignals2(sourceFor2(storeFileName));
         const warningSpanFor = (fileName) => {
-          const sourceFile4 = ts48.createSourceFile(
+          const sourceFile4 = ts49.createSourceFile(
             fileName,
             sourceFor2(fileName),
-            ts48.ScriptTarget.Latest,
+            ts49.ScriptTarget.Latest,
             true,
             scriptKindForFile2(fileName)
           );
@@ -243301,13 +243301,13 @@ function mergeShapes(shapes) {
     const fieldNames = new Set(objects.flatMap((shape5) => Object.keys(shape5.fields)));
     const fields3 = {};
     for (const name12 of fieldNames) {
-      const present = objects.flatMap((shape5) => {
+      const present2 = objects.flatMap((shape5) => {
         const field4 = shape5.fields[name12];
         return field4 ? [field4] : [];
       });
       fields3[name12] = {
-        required: present.length === objects.length && present.every((field4) => field4.required),
-        shape: mergeShapes(present.map((field4) => field4.shape))
+        required: present2.length === objects.length && present2.every((field4) => field4.required),
+        shape: mergeShapes(present2.map((field4) => field4.shape))
       };
     }
     return {
@@ -246307,8 +246307,8 @@ var require_semver = __commonJS({
       }
       // preminor will bump the version up to the next minor release, and immediately
       // down to pre-release. premajor and prepatch work the same way.
-      inc(release, identifier14, identifierBase) {
-        if (release.startsWith("pre")) {
+      inc(release2, identifier14, identifierBase) {
+        if (release2.startsWith("pre")) {
           if (!identifier14 && identifierBase === false) {
             throw new Error("invalid increment argument: identifier is empty");
           }
@@ -246319,7 +246319,7 @@ var require_semver = __commonJS({
             }
           }
         }
-        switch (release) {
+        switch (release2) {
           case "premajor":
             this.prerelease.length = 0;
             this.patch = 0;
@@ -246411,7 +246411,7 @@ var require_semver = __commonJS({
             break;
           }
           default:
-            throw new Error(`invalid increment argument: ${release}`);
+            throw new Error(`invalid increment argument: ${release2}`);
         }
         this.raw = this.format();
         if (this.build.length) {
@@ -250211,9 +250211,9 @@ function canonicalSlicePayload(slice2) {
       ...mapping2.traceRanges ? { traceRanges: mapping2.traceRanges.map((range) => ({ ...range })) } : {},
       ...mapping2.notes ? { notes: mapping2.notes } : {}
     })),
-    ignoredSources: (slice2.ignoredSources ?? []).map((ignored2) => ({
-      sourcePath: ignored2.sourcePath,
-      reason: ignored2.reason
+    ignoredSources: (slice2.ignoredSources ?? []).map((ignored3) => ({
+      sourcePath: ignored3.sourcePath,
+      reason: ignored3.reason
     }))
   });
 }
@@ -250491,7 +250491,7 @@ function migrationSessionStateSha256(session) {
         mapping2.targetPaths,
         mapping2.mode
       ]),
-      ignored: session.ignoredSources.map((ignored2) => ignored2.sourcePath),
+      ignored: session.ignoredSources.map((ignored3) => ignored3.sourcePath),
       applied: session.appliedSlices.map((slice2) => [slice2.id, slice2.writes])
     })
   );
@@ -250540,7 +250540,7 @@ async function validateReviewedSlice(session, slice2) {
   }
   const alreadyAccounted = /* @__PURE__ */ new Set([
     ...session.mappings.map((mapping2) => mapping2.sourcePath).filter((sourcePath) => !priorUnverifiedSlice || !plannedSources.has(sourcePath)),
-    ...session.ignoredSources.map((ignored2) => ignored2.sourcePath).filter((sourcePath) => !priorUnverifiedSlice || !plannedSources.has(sourcePath))
+    ...session.ignoredSources.map((ignored3) => ignored3.sourcePath).filter((sourcePath) => !priorUnverifiedSlice || !plannedSources.has(sourcePath))
   ]);
   const verifiedSliceIds = new Set(
     session.appliedSlices.filter((applied) => applied.verified).map((applied) => applied.id)
@@ -250791,22 +250791,22 @@ async function validateReviewedSlice(session, slice2) {
       );
     }
   }
-  for (const ignored2 of slice2.ignoredSources ?? []) {
-    const decision3 = decisions.get(ignored2.sourcePath);
+  for (const ignored3 of slice2.ignoredSources ?? []) {
+    const decision3 = decisions.get(ignored3.sourcePath);
     if (!decision3)
-      throw new Error(`Ignored source has no deterministic classification: ${ignored2.sourcePath}`);
-    if (!plannedSources.has(ignored2.sourcePath) || alreadyAccounted.has(ignored2.sourcePath) || seenSources.has(ignored2.sourcePath)) {
+      throw new Error(`Ignored source has no deterministic classification: ${ignored3.sourcePath}`);
+    if (!plannedSources.has(ignored3.sourcePath) || alreadyAccounted.has(ignored3.sourcePath) || seenSources.has(ignored3.sourcePath)) {
       throw new Error(
-        `Ignored source is outside this slice or already accounted: ${ignored2.sourcePath}`
+        `Ignored source is outside this slice or already accounted: ${ignored3.sourcePath}`
       );
     }
-    seenSources.add(ignored2.sourcePath);
-    if (ignored2.reason.trim().length < 3 || ignored2.reason.length > 1e3) {
-      throw new Error(`Ignored source ${ignored2.sourcePath} requires a bounded review reason.`);
+    seenSources.add(ignored3.sourcePath);
+    if (ignored3.reason.trim().length < 3 || ignored3.reason.length > 1e3) {
+      throw new Error(`Ignored source ${ignored3.sourcePath} requires a bounded review reason.`);
     }
     if (decision3.completionObligation !== "excluded-nonruntime") {
       throw new Error(
-        `${ignored2.sourcePath} is runtime-bearing and cannot be ignored for completion.`
+        `${ignored3.sourcePath} is runtime-bearing and cannot be ignored for completion.`
       );
     }
   }
@@ -251024,7 +251024,7 @@ async function applyReactMigrationSlice(request2) {
   const plannedSourcePaths = new Set(plannedSlice.sourcePaths);
   const alreadyAccounted = /* @__PURE__ */ new Set([
     ...session.mappings.map((mapping2) => mapping2.sourcePath).filter((sourcePath) => !priorUnverifiedSlice || !plannedSourcePaths.has(sourcePath)),
-    ...session.ignoredSources.map((ignored2) => ignored2.sourcePath).filter((sourcePath) => !priorUnverifiedSlice || !plannedSourcePaths.has(sourcePath))
+    ...session.ignoredSources.map((ignored3) => ignored3.sourcePath).filter((sourcePath) => !priorUnverifiedSlice || !plannedSourcePaths.has(sourcePath))
   ]);
   const newlyAccounted = /* @__PURE__ */ new Set();
   for (const mapping2 of slice2.mappings) {
@@ -251044,18 +251044,18 @@ async function applyReactMigrationSlice(request2) {
     }
     for (const path7 of mapping2.targetPaths) safeTargetPath(session.targetRoot, path7);
   }
-  for (const ignored2 of slice2.ignoredSources ?? []) {
-    if (!sourcePaths.has(ignored2.sourcePath))
-      throw new Error(`Unknown ignored source: ${ignored2.sourcePath}`);
-    if (!plannedSourcePaths.has(ignored2.sourcePath)) {
-      throw new Error(`${ignored2.sourcePath} belongs to another planned migration slice.`);
+  for (const ignored3 of slice2.ignoredSources ?? []) {
+    if (!sourcePaths.has(ignored3.sourcePath))
+      throw new Error(`Unknown ignored source: ${ignored3.sourcePath}`);
+    if (!plannedSourcePaths.has(ignored3.sourcePath)) {
+      throw new Error(`${ignored3.sourcePath} belongs to another planned migration slice.`);
     }
-    if (alreadyAccounted.has(ignored2.sourcePath) || newlyAccounted.has(ignored2.sourcePath)) {
-      throw new Error(`Source file is already accounted for: ${ignored2.sourcePath}`);
+    if (alreadyAccounted.has(ignored3.sourcePath) || newlyAccounted.has(ignored3.sourcePath)) {
+      throw new Error(`Source file is already accounted for: ${ignored3.sourcePath}`);
     }
-    newlyAccounted.add(ignored2.sourcePath);
-    if (ignored2.reason.trim().length < 3)
-      throw new Error(`Ignored source ${ignored2.sourcePath} requires a reason.`);
+    newlyAccounted.add(ignored3.sourcePath);
+    if (ignored3.reason.trim().length < 3)
+      throw new Error(`Ignored source ${ignored3.sourcePath} requires a reason.`);
   }
   const seenWrites = /* @__PURE__ */ new Set();
   const trackedTargetHashes = /* @__PURE__ */ new Map();
@@ -251220,7 +251220,7 @@ async function applyReactMigrationSlice(request2) {
         ...slice2.mappings
       ]),
       ignoredSources: Object.freeze([
-        ...session.ignoredSources.filter((ignored2) => !plannedSourcePaths.has(ignored2.sourcePath)),
+        ...session.ignoredSources.filter((ignored3) => !plannedSourcePaths.has(ignored3.sourcePath)),
         ...slice2.ignoredSources ?? []
       ]),
       appliedSlices: Object.freeze([
@@ -251834,8 +251834,8 @@ async function verifyReactMigration(request2) {
   );
   const excluded2 = new Set(
     session.ignoredSources.filter(
-      (ignored2) => decisions.get(ignored2.sourcePath)?.completionObligation === "excluded-nonruntime"
-    ).map((ignored2) => ignored2.sourcePath)
+      (ignored3) => decisions.get(ignored3.sourcePath)?.completionObligation === "excluded-nonruntime"
+    ).map((ignored3) => ignored3.sourcePath)
   );
   const accounted = /* @__PURE__ */ new Set([...nativeMappings.keys(), ...excluded2]);
   const unmappedSourcePaths = session.inventory.files.map((file5) => file5.relativePath).filter((path7) => !accounted.has(path7));
@@ -252087,7 +252087,7 @@ var require_inc = __commonJS({
   "node_modules/.pnpm/semver@7.8.6/node_modules/semver/functions/inc.js"(exports, module) {
     "use strict";
     var SemVer = require_semver();
-    var inc = (version3, release, options, identifier14, identifierBase) => {
+    var inc = (version3, release2, options, identifier14, identifierBase) => {
       if (typeof options === "string") {
         identifierBase = identifier14;
         identifier14 = options;
@@ -252097,7 +252097,7 @@ var require_inc = __commonJS({
         return new SemVer(
           version3 instanceof SemVer ? version3.version : version3,
           options
-        ).inc(release, identifier14, identifierBase).version;
+        ).inc(release2, identifier14, identifierBase).version;
       } catch (er) {
         return null;
       }
@@ -270743,9 +270743,9 @@ var name = /^[\p{L}_][\p{L}\p{Nd}_]*$/u;
 var directive = /^(?:\/\/go:|\/\/\s*\+build\b|\/[/*]line[ \t])/u;
 function scanner(input4) {
   const { source } = input4;
-  const invalid8 = /[\0\uFEFF]|\r(?!\n)/gu;
-  invalid8.lastIndex = source.startsWith("\uFEFF") ? 1 : 0;
-  const bad = invalid8.exec(source);
+  const invalid9 = /[\0\uFEFF]|\r(?!\n)/gu;
+  invalid9.lastIndex = source.startsWith("\uFEFF") ? 1 : 0;
+  const bad = invalid9.exec(source);
   if (bad)
     throw nativeError(input4, bad.index, bad.index + 1, "Use UTF-8 with LF or CRLF line endings.");
   const tokens2 = /[ \t\r\n]+|\/\/[^\n]*|\/\*.*?\*\/|[\p{L}_][\p{L}\p{Nd}_]*|\x60[^\x60]*\x60|./gsuy;
@@ -279454,12 +279454,12 @@ function goDirectory(base2, path7) {
     throw new Error("Go directories must stay inside the workspace and outside ignored trees.");
   return directory4;
 }
-function tokens(line, invalid8) {
+function tokens(line, invalid9) {
   const words2 = [];
   let first = 0;
   const pattern2 = /\s+|\/\/.*|[()]|"(?:[^"\\]|\\.)*"|(?:[^"()\s/]|\/(?!\/))+/uy;
   while (pattern2.lastIndex < line.length) {
-    const word = pattern2.exec(line)?.[0] ?? invalid8();
+    const word = pattern2.exec(line)?.[0] ?? invalid9();
     if (word.startsWith("//")) break;
     if (!word.trim()) continue;
     if (!first) first = word.length;
@@ -279468,30 +279468,30 @@ function tokens(line, invalid8) {
       try {
         words2.push(JSON.parse(word));
       } catch {
-        invalid8();
+        invalid9();
       }
     }
   }
   return { words: words2, first };
 }
-function modulePath2(value, invalid8) {
+function modulePath2(value, invalid9) {
   if (!value || value.length > 1024 || value.split("/").some(
     (part) => !/^[A-Za-z0-9_~.-]+$/u.test(part) || part.startsWith(".") || part.endsWith(".")
   ))
-    return invalid8();
+    return invalid9();
   return value;
 }
-function replacement(words2, location6, invalid8) {
+function replacement(words2, location6, invalid9) {
   const arrow = words2.indexOf("=>");
-  if (arrow !== 1 && arrow !== 2) invalid8();
-  const path7 = modulePath2(words2[0], invalid8);
+  if (arrow !== 1 && arrow !== 2) invalid9();
+  const path7 = modulePath2(words2[0], invalid9);
   const version3 = arrow === 2 ? words2[1] : "";
-  if (arrow === 2 && !version3) invalid8();
+  if (arrow === 2 && !version3) invalid9();
   const target2 = words2[arrow + 1];
   if (target2 && words2.length === arrow + 2 && /^\.\.?(?:\/|$)/u.test(target2))
     return { path: path7, version: version3, directory: target2, location: location6 };
-  if (words2.length !== arrow + 3 || !words2[arrow + 2]) invalid8();
-  modulePath2(target2, invalid8);
+  if (words2.length !== arrow + 3 || !words2[arrow + 2]) invalid9();
+  modulePath2(target2, invalid9);
   return { path: path7, version: version3, directory: null, location: location6 };
 }
 var common = ["go", "toolchain", "godebug", "replace"];
@@ -279506,7 +279506,7 @@ function goManifest(source, file5) {
   let block = "";
   let line = 0;
   let offset = 0;
-  function invalid8() {
+  function invalid9() {
     throw new Error("Invalid or unsupported Go directive in " + file5 + ":" + line + ".");
   }
   for (const text7 of source.split("\n")) {
@@ -279514,35 +279514,35 @@ function goManifest(source, file5) {
     const start = offset + text7.search(/\S/u);
     const column = start - offset + 1;
     offset += text7.length + 1;
-    const { words: words2, first } = tokens(text7, invalid8);
+    const { words: words2, first } = tokens(text7, invalid9);
     if (!words2.length) continue;
     if (block && words2.length === 1 && words2[0] === ")") {
       block = "";
       continue;
     }
     const key2 = block || words2.shift();
-    if (!allowed4.has(key2)) invalid8();
+    if (!allowed4.has(key2)) invalid9();
     if (!block && words2.length === 1 && words2[0] === "(") {
       block = key2;
       continue;
     }
-    if (words2.includes("(") || words2.includes(")") || !words2.length) invalid8();
+    if (words2.includes("(") || words2.includes(")") || !words2.length) invalid9();
     const location6 = { file: file5, line, column, start, end: start + first };
     if (key2 === "module") {
-      if (module || words2.length !== 1) invalid8();
-      module = { path: modulePath2(words2[0], invalid8), location: location6 };
+      if (module || words2.length !== 1) invalid9();
+      module = { path: modulePath2(words2[0], invalid9), location: location6 };
     } else if (key2 === "use") {
-      if (words2.length !== 1) invalid8();
+      if (words2.length !== 1) invalid9();
       const root2 = goDirectory("", words2[0]);
-      if (uses2.has(root2)) invalid8();
+      if (uses2.has(root2)) invalid9();
       uses2.add(root2);
       if (uses2.size > 128) throw new Error("Go workspace exceeds the 128-module limit.");
     } else if (key2 === "replace") {
-      replacements.push(replacement(words2, location6, invalid8));
+      replacements.push(replacement(words2, location6, invalid9));
       if (replacements.length > 2048) throw new Error("Too many Go replacements.");
     }
   }
-  if (block) invalid8();
+  if (block) invalid9();
   if (workspace2 && !uses2.size) throw new Error("Expected at least one use directive in go.work.");
   if (!workspace2 && !module) throw new Error("Missing Go module declaration in " + file5 + ".");
   return { module, uses: uses2, replacements };
@@ -291475,17 +291475,44 @@ async function nativeHost(fs, target2) {
     throw new Error("Missing " + target2 + " starter identity host.");
   return [sources[0], sources[1]];
 }
-async function nativeSources(fs, prefix, target2, names4, add, tracked, providers) {
+var nativeIndex = { go: null, rust: "mod.rs", python: "__init__.py" };
+async function nativeEjectedEntries(fs, prefix, target2, name12) {
+  const root2 = prefix + "src/shared/modules/" + name12.replaceAll("-", "_") + "/";
+  const index = nativeIndex[target2];
+  const files3 = index ? [index] : (await fs.readDirectory(root2, { allowMissing: true, maximumEntries: 512 })).filter(
+    (file5) => file5.isFile() && file5.name.endsWith(".go") && !file5.name.endsWith("_test.go")
+  ).map((file5) => file5.name).sort();
+  if (!files3.length) throw new Error("Missing ejected module package: " + root2);
+  return Promise.all(
+    files3.map(async (file5) => {
+      const source = await readCurrent(fs, root2 + file5);
+      if (source === void 0)
+        throw new Error("Missing ejected module entry point: " + root2 + file5);
+      return [root2 + file5, digest4(source)];
+    })
+  );
+}
+async function nativeSources(fs, prefix, target2, names4, add, tracked, providers, ejected = []) {
   const active = [];
   for (const name12 of names4) {
-    const files4 = templates[target2][name12];
-    if (!files4) continue;
+    const files3 = templates[target2][name12];
+    if (!files3) continue;
     const dir2 = name12.replaceAll("-", "_");
     active.push(dir2);
-    for (const [file5, source] of Object.entries(files4))
+    if (ejected.includes(name12)) continue;
+    for (const [file5, source] of Object.entries(files3))
       await add("src/shared/modules/" + dir2 + "/" + file5, source);
   }
-  if (!active.length) return { registration: null };
+  return nativeRegistration(fs, prefix, target2, active, add, tracked, providers);
+}
+var rustEntries = {
+  "src/lib.rs": "#![forbid(unsafe_code)]\npub mod shared;\npub use shared::modules;\n",
+  "src/shared/mod.rs": "pub mod modules;\n"
+};
+async function nativeRegistration(fs, prefix, target2, active, add, tracked, providers) {
+  const index = nativeIndex[target2];
+  if (!active.length && (!index || !tracked[prefix + "src/shared/modules/" + index]))
+    return { registration: null };
   if (target2 === "python") return pythonRegistration(fs, prefix, active, providers, add);
   const registration2 = "Call the private operations from your authenticated host. Regenerate with --generator " + target2 + "-postgres after schema changes.";
   if (target2 === "go") return { registration: registration2 };
@@ -291500,10 +291527,6 @@ async function nativeSources(fs, prefix, target2, names4, add, tracked, provider
     if (await fs.isRegularFile(prefix + alias))
       throw new Error("Resolve the Rust module conflict in " + alias + " before installing.");
   }
-  const files3 = {
-    "src/lib.rs": "#![forbid(unsafe_code)]\npub mod shared;\npub use shared::modules;\n",
-    "src/shared/mod.rs": "pub mod modules;\n"
-  };
   const alternate = await readCurrent(fs, prefix + "src/shared.rs");
   const custom2 = {};
   if (alternate !== void 0) {
@@ -291513,12 +291536,12 @@ async function nativeSources(fs, prefix, target2, names4, add, tracked, provider
       );
     custom2["src/shared.rs"] = alternate;
   }
-  for (const file5 of Object.keys(files3)) {
+  for (const file5 of Object.keys(rustEntries)) {
     const current = await readCurrent(fs, prefix + file5);
     if (current !== void 0 && !tracked[prefix + file5]) custom2[file5] = current;
   }
   const manual = Object.keys(custom2).length > 0;
-  for (const [file5, contents] of Object.entries(files3))
+  for (const [file5, contents] of Object.entries(rustEntries))
     if (!manual || tracked[prefix + file5]) await add(file5, contents);
   return {
     registration: manual ? "Expose shared/modules/mod.rs through your existing shared module and library. " + registration2 : registration2,
@@ -291791,7 +291814,7 @@ async function moduleMigration(directory4, target2, files3, prefix, resources3) 
   const changes = /* @__PURE__ */ new Map();
   for (const file5 of files3) {
     if (file5.status === "unchanged" || file5.status === "conflict") continue;
-    if (file5.path.startsWith(prefix + "src/") && file5.path.endsWith(".ts"))
+    if (file5.path.startsWith(prefix + "src/") && (file5.path.endsWith(".ts") || nativeReader(file5.path)))
       changes.set(file5.path.slice(prefix.length), file5.source);
   }
   const { result, gateways } = await inspectBackendProject(directory4, target2, changes);
@@ -291993,14 +292016,15 @@ function activeModuleNames(data) {
 }
 var protectedModules = /* @__PURE__ */ new Set(["auth", "roles", "audit"]);
 function validateLifecycle(data) {
+  const target2 = data.target ?? "typescript";
   const seen = /* @__PURE__ */ new Set();
   for (const key2 of ["disabled", "ejected", "retained"]) {
     const names4 = data[key2];
     if (names4 === void 0) continue;
-    if ((data.target ?? "typescript") !== "typescript" || !Array.isArray(names4))
+    if (key2 === "disabled" && target2 !== "typescript" || !Array.isArray(names4))
       throw new Error("Invalid " + key2 + " in srijika.modules.json.");
     for (const name12 of names4) {
-      if (seen.has(name12) || protectedModules.has(name12) || !catalog2.some((item) => item.name === name12) || Object.hasOwn(data.modules, name12) !== (key2 !== "retained"))
+      if (seen.has(name12) || protectedModules.has(name12) || capability(name12, target2).kind === "unsupported" || !catalog2.some((item) => item.name === name12) || Object.hasOwn(data.modules, name12) !== (key2 !== "retained"))
         throw new Error("Invalid " + key2 + " module in srijika.modules.json.");
       seen.add(name12);
     }
@@ -292039,11 +292063,11 @@ function checkOwnership(data, target2, prefix, dashboards, mode = "inspect") {
   if (!names4.length) throw new Error("Empty module lock. Review srijika.modules.json.");
   let nativeCount = 0;
   for (const item of catalog2) {
-    const installed = names4.includes(item.name);
-    if (!installed && !data.retained?.includes(item.name)) continue;
+    const installed2 = names4.includes(item.name);
+    if (!installed2 && !data.retained?.includes(item.name)) continue;
     if (capability(item.name, target2).kind === "builtin") continue;
     for (const { path: path7, source } of resourceFiles(item)) track(prefix + path7, source);
-    if (!installed) continue;
+    if (!installed2) continue;
     if (target2 === "typescript") {
       for (const [file5, source] of Object.entries(item.files))
         track(base2 + item.name + "/" + file5, source);
@@ -292061,15 +292085,15 @@ function checkOwnership(data, target2, prefix, dashboards, mode = "inspect") {
     for (const [file5, source] of Object.entries(common2)) track(base2 + file5, source);
     track(base2 + "index.ts", registry2(activeModuleNames(data)));
     track(prefix + "srijika.server.ts", server2, true);
-  } else if (target2 === "rust" && nativeCount) {
-    track(base2 + "mod.rs");
+  } else if (target2 === "rust" && (nativeCount || data.retained?.length && Object.hasOwn(data.files, base2 + nativeIndex.rust))) {
+    track(base2 + nativeIndex.rust);
     for (const name12 of ["src/lib.rs", "src/shared/mod.rs"]) track(prefix + name12, void 0, true);
   } else if (target2 === "python") {
     for (const [path7, source] of Object.entries(identityTables()))
       track(prefix + path7, source, true);
-    if (nativeCount) {
+    if (nativeCount || data.retained?.length && Object.hasOwn(data.files, base2 + nativeIndex.python)) {
       track(base2 + "_access.py");
-      track(base2 + "__init__.py");
+      track(base2 + nativeIndex.python);
       track(base2 + "providers.py", void 0, true);
     }
   }
@@ -292135,20 +292159,20 @@ async function planInstall(root2, name12, options, catalog3) {
   const language = selection4?.target ?? "typescript";
   const lock = prefix + "srijika.modules.json";
   const current = await readCurrent(fs, lock);
-  const installed = state(current);
+  const installed2 = state(current);
   const requested = typeof name12 === "string" ? [name12] : name12;
   if (!requested.length) throw new Error("Choose at least one module.");
-  if (requested.some((item) => installed.ejected?.includes(item)))
+  if (requested.some((item) => installed2.ejected?.includes(item)))
     throw new Error("Cannot reinstall an ejected module. Review project ownership first.");
-  const modules2 = orderModules([...Object.keys(installed.modules), ...requested], catalog3);
-  if (current !== void 0 && (installed.target ?? "typescript") !== language)
+  const modules2 = orderModules([...Object.keys(installed2.modules), ...requested], catalog3);
+  if (current !== void 0 && (installed2.target ?? "typescript") !== language)
     throw new Error("Module lock target does not match the selected backend.");
-  if (current !== void 0) checkOwnership(installed, language, prefix, dashboards, "install");
+  if (current !== void 0) checkOwnership(installed2, language, prefix, dashboards, "install");
   const bindings2 = language === "typescript" ? void 0 : await nativeBindings(api, language, modules2);
   const identity = language === "typescript" ? void 0 : await identityRuntime(fs, language);
   const files3 = [];
   const resources3 = [];
-  const data = { ...installed, modules: {}, files: { ...installed.files } };
+  const data = { ...installed2, modules: {}, files: { ...installed2.files } };
   if (data.retained) {
     data.retained = data.retained.filter((id6) => !modules2.some((item) => item.name === id6));
     if (!data.retained.length) delete data.retained;
@@ -292156,7 +292180,7 @@ async function planInstall(root2, name12, options, catalog3) {
   if (language !== "typescript") data.target = language;
   const base2 = "src/shared/modules/";
   const index = base2 + "index.ts";
-  if (current !== void 0 && language === "typescript" && installed.files[prefix + index] !== digest4(registry2(activeModuleNames(installed))))
+  if (current !== void 0 && language === "typescript" && installed2.files[prefix + index] !== digest4(registry2(activeModuleNames(installed2))))
     throw new Error("Stale module registry in srijika.modules.json.");
   const ejectedEntries = [];
   const included = /* @__PURE__ */ new Set();
@@ -292164,8 +292188,8 @@ async function planInstall(root2, name12, options, catalog3) {
     const path7 = raw ? relative22 : prefix + relative22;
     if (included.has(path7)) throw new Error("Duplicate module path: " + path7);
     included.add(path7);
-    const file5 = await describeFile(fs, path7, source, installed.files[path7]);
-    if (relative22 === index && installed.disabled?.length && file5.edited) file5.status = "conflict";
+    const file5 = await describeFile(fs, path7, source, installed2.files[path7]);
+    if (relative22 === index && installed2.disabled?.length && file5.edited) file5.status = "conflict";
     files3.push(file5);
     data.files[path7] = digest4(source);
   }
@@ -292178,17 +292202,23 @@ async function planInstall(root2, name12, options, catalog3) {
   if (language === "typescript")
     for (const [file5, source] of Object.entries(common2)) await add(base2 + file5, source);
   for (const item of modules2) {
-    if ((installed.modules[item.name] ?? 0) > item.version)
+    if ((installed2.modules[item.name] ?? 0) > item.version)
       throw new Error("Install a newer CLI to read " + item.name);
-    if (installed.ejected?.includes(item.name)) {
-      if (item.version !== installed.modules[item.name] && modules2.some((m) => m.depends.includes(item.name)))
+    if (installed2.ejected?.includes(item.name)) {
+      if (item.version !== installed2.modules[item.name] && modules2.some((m) => m.depends.includes(item.name)))
         throw new Error("Review the ejected dependency before updating " + item.name + ".");
-      const entry4 = prefix + base2 + item.name + "/index.ts";
-      const source = await readCurrent(fs, entry4);
-      if (source === void 0 || !installed.files[entry4])
-        throw new Error("Missing ejected module entry point: " + entry4);
-      ejectedEntries.push(digest4(source));
-      data.modules[item.name] = installed.modules[item.name];
+      if (language === "typescript") {
+        const entry4 = prefix + base2 + item.name + "/index.ts";
+        const source = await readCurrent(fs, entry4);
+        if (source === void 0 || !installed2.files[entry4])
+          throw new Error("Missing ejected module entry point: " + entry4);
+        ejectedEntries.push(digest4(source));
+      } else {
+        ejectedEntries.push(
+          digest4(JSON.stringify(await nativeEjectedEntries(fs, prefix, language, item.name)))
+        );
+      }
+      data.modules[item.name] = installed2.modules[item.name];
       continue;
     }
     data.modules[item.name] = item.version;
@@ -292210,8 +292240,8 @@ async function planInstall(root2, name12, options, catalog3) {
     await add(index, registry2(activeModuleNames(data)));
     const entry4 = prefix + "srijika.server.ts";
     const existing = await readCurrent(fs, entry4) ?? await readCurrent(fs, prefix + "srijika.server.mjs");
-    const register = existing !== void 0 && !installed.files[entry4] && !existing.includes("./src/shared/modules/index.ts");
-    if (existing === void 0 || installed.files[entry4]) await add("srijika.server.ts", server2);
+    const register = existing !== void 0 && !installed2.files[entry4] && !existing.includes("./src/shared/modules/index.ts");
+    if (existing === void 0 || installed2.files[entry4]) await add("srijika.server.ts", server2);
     host = {
       registration: register ? "Add modules from ./src/shared/modules/index.ts to the existing server bindings." : null,
       ...existing !== void 0 && { entryHash: digest4(existing) }
@@ -292223,8 +292253,9 @@ async function planInstall(root2, name12, options, catalog3) {
       language,
       names4,
       add,
-      installed.files,
-      bindings2?.providers ?? {}
+      installed2.files,
+      bindings2?.providers ?? {},
+      data.ejected
     );
   files3.push(
     await describeFile(
@@ -295737,7 +295768,7 @@ function publicTypes(contract2) {
   for (const [id6, r] of Object.entries(contract2.resources)) {
     const fields3 = Object.entries(r.fields), writable = fields3.filter(([, f]) => f.writable);
     const row = shape4(fields3.map(([key2, f]) => q(key2) + ": " + type2(f.type, f.nullable)));
-    const create = shape4(
+    const create2 = shape4(
       writable.map(
         ([key2, f]) => q(key2) + (f.nullable ? "?" : "") + ": " + type2(f.type, f.nullable)
       )
@@ -295766,10 +295797,10 @@ function publicTypes(contract2) {
       fields3.flatMap(([key2, f]) => f.references ? [q(key2) + ": " + q(f.references)] : [])
     );
     const members3 = ["row: " + row, "relations: " + relations2];
-    if (Object.hasOwn(r.operations, "create")) members3.push("create: " + create);
+    if (Object.hasOwn(r.operations, "create")) members3.push("create: " + create2);
     if (Object.hasOwn(r.operations, "update")) {
       if (writable.length) usesUpdate = true;
-      members3.push("update: " + (writable.length ? "AtLeastOne<" + create + ">" : "never"));
+      members3.push("update: " + (writable.length ? "AtLeastOne<" + create2 + ">" : "never"));
     }
     if (Object.hasOwn(r.operations, "list")) members3.push("query: " + query);
     if (custom2.length) members3.push("actions: " + actions);
@@ -296281,7 +296312,7 @@ async function discover2(fs) {
   if (direct)
     return { source: "project", apps: [{ id: basename2(fs.root), root: ".", kind: direct }] };
   const apps = [];
-  const ignored2 = SRIJIKA_IGNORED_PROJECT_DIRECTORIES;
+  const ignored3 = SRIJIKA_IGNORED_PROJECT_DIRECTORIES;
   let directories = 0;
   let remaining = 65536;
   async function visit(path7, depth) {
@@ -296292,7 +296323,7 @@ async function discover2(fs) {
     const entries = await fs.readDirectory(path7, {
       maximumEntries: remaining,
       entryLimitLabel: 65536,
-      ignoredSymlinkNames: ignored2
+      ignoredSymlinkNames: ignored3
     });
     remaining -= entries.length;
     if (path7) {
@@ -296305,7 +296336,7 @@ async function discover2(fs) {
       }
     }
     for (const entry4 of entries) {
-      if (!entry4.isDirectory() || ignored2.has(entry4.name)) continue;
+      if (!entry4.isDirectory() || ignored3.has(entry4.name)) continue;
       const child = posix20.join(path7, entry4.name);
       checkPath(child);
       await visit(child, depth + 1);
@@ -298708,13 +298739,13 @@ async function privateCacheFile(project2, clear) {
   const { fs, home, directory: directory4 } = await cacheDirectory(!clear);
   return privateRecord(project2, clear, fs, home, directory4);
 }
-async function cacheDirectory(create) {
+async function cacheDirectory(create2) {
   const base2 = process.env["XDG_CACHE_HOME"] || homedir2();
   if (!isAbsolute8(base2)) throw new Error("Expected an absolute cache root.");
   const home = await SrijikaProjectFileSystem.open(base2);
   const directory4 = ".srijika-graph-cache";
   const path7 = join4(home.root, directory4);
-  if (create) {
+  if (create2) {
     try {
       await mkdir5(path7, { mode: 448 });
     } catch (error2) {
@@ -298810,7 +298841,7 @@ async function reserveSummaries(project2, waitMs = 1500) {
     const entries = await fs.readDirectory(name12, { maximumEntries: 1 }).catch(() => []);
     return entries[0]?.name === marker && entries[0].isDirectory();
   };
-  const release = async () => {
+  const release2 = async () => {
     const removed = await rmdir2(claim2).then(
       () => true,
       () => false
@@ -298818,13 +298849,13 @@ async function reserveSummaries(project2, waitMs = 1500) {
     if (removed) await rmdir2(path7).catch(() => void 0);
   };
   if (!await held()) {
-    await release();
+    await release2();
     return;
   }
   return {
     state: recovered ? "recovered" : waited ? "waited" : "acquired",
     held,
-    release
+    release: release2
   };
 }
 
@@ -301711,7 +301742,7 @@ function checkPrivate(s) {
   if (process.platform !== "win32" && (s.uid !== process.getuid?.() || (s.mode & 63) !== 0))
     throw new Error("Use private local task state.");
 }
-async function directory2(fs, create, namespace2) {
+async function directory2(fs, create2, namespace2) {
   const folder = namespace2 === "claims" ? ".srijika-claims-v1" : namespace2 === "handoffs" ? ".srijika-handoffs-v1" : namespace2 === "github" ? ".srijika-github-v1" : ".srijika-work-v1";
   const root2 = process.env["XDG_STATE_HOME"] || homedir3();
   if (!isAbsolute9(root2)) throw new Error("Choose an absolute private state directory.");
@@ -301722,10 +301753,10 @@ async function directory2(fs, create, namespace2) {
     throw new Error("Keep task state outside the checkout.");
   try {
     for (const path7 of [folder, scope])
-      checkPrivate(await (create ? prepareDirectory(parent2, path7) : parent2.inspectDirectory(path7)));
+      checkPrivate(await (create2 ? prepareDirectory(parent2, path7) : parent2.inspectDirectory(path7)));
     return await SrijikaProjectFileSystem.open(parent2.resolve(scope));
   } catch (error2) {
-    if (!create && missing(error2)) return;
+    if (!create2 && missing(error2)) return;
     throw error2;
   }
 }
@@ -305011,8 +305042,33 @@ var manifest4 = closed4({
   setup: Type.Array(Type.String({ maxLength: 512 }), list5)
 });
 
-// packages/developer-engine/src/backend/modules/lifecycle/references.ts
+// packages/developer-engine/src/backend/modules/portable/feature/assets.ts
 var import_typescript40 = __toESM(require_typescript(), 1);
+init_src3();
+
+// packages/developer-engine/src/backend/modules/portable/feature/files.ts
+init_project_filesystem();
+
+// packages/developer-engine/src/backend/modules/portable/feature/scope.ts
+init_src3();
+init_project_filesystem();
+
+// packages/developer-engine/src/backend/modules/portable/archive/pack.ts
+init_project_filesystem();
+
+// packages/developer-engine/src/backend/modules/portable/archive/format.ts
+init_project_filesystem();
+var archiveLimit = 36 * 1024 * 1024;
+
+// packages/developer-engine/src/backend/modules/portable/archive/install.ts
+init_project_filesystem();
+
+// packages/developer-engine/src/backend/modules/lifecycle/native-references.ts
+init_project_filesystem();
+var ignored2 = /* @__PURE__ */ new Set([...SRIJIKA_IGNORED_PROJECT_DIRECTORIES, "__pycache__", ".venv", "venv"]);
+
+// packages/developer-engine/src/backend/modules/lifecycle/references.ts
+var import_typescript41 = __toESM(require_typescript(), 1);
 init_project_filesystem();
 
 // packages/developer-engine/src/backend/modules/lifecycle/resolution.ts
@@ -305179,7 +305235,7 @@ function focusedWorkspaceContext(graph, options) {
 }
 
 // packages/developer-engine/src/workspace-incremental.ts
-var import_typescript41 = __toESM(require_typescript(), 1);
+var import_typescript42 = __toESM(require_typescript(), 1);
 init_project_filesystem();
 
 // packages/developer-engine/src/workspace-symbols.ts
@@ -305535,22 +305591,22 @@ async function checkStateLocation(root2, base2, file5) {
     if (dirname11(dir2) === dir2) return;
   }
 }
-async function storage(root2, create, preference = false) {
+async function storage(root2, create2, preference = false) {
   const project2 = await SrijikaProjectFileSystem.open(root2);
   const name12 = createHash16("sha256").update(project2.root).digest("hex") + (preference ? ".opt-in.json" : ".jsonl");
   const base2 = process.env["XDG_STATE_HOME"] || homedir4();
   if (!isAbsolute15(base2)) throw new Error("Use an absolute local state directory.");
   const fs = await SrijikaProjectFileSystem.open(base2);
   const file5 = directory3 + "/" + name12;
-  if (preference && create) await checkStateLocation(project2.root, fs.root, fs.resolve(file5));
-  if (create) {
+  if (preference && create2) await checkStateLocation(project2.root, fs.root, fs.resolve(file5));
+  if (create2) {
     try {
       await mkdir9(fs.resolve(directory3), { mode: 448 });
     } catch (error2) {
       if (!(error2 instanceof Error && "code" in error2 && error2.code === "EEXIST")) throw error2;
     }
   }
-  if (!create && !await fs.isRegularFile(file5)) return;
+  if (!create2 && !await fs.isRegularFile(file5)) return;
   privateAccess(await fs.inspectDirectory(directory3));
   if (await fs.isRegularFile(file5)) privateAccess(await fs.inspectRegularFile(file5));
   return { fs, file: file5 };
@@ -305737,7 +305793,7 @@ var sha = (s) => createHash17("sha256").update(s).digest("hex");
 var hash7 = /^[a-f0-9]{64}$/;
 var commit = /^[a-f0-9]{40}(?:[a-f0-9]{24})?$/;
 var secret = new RegExp(`\\p{Cc}|(?:password|passphrase|api[-_ ]?key|authorization|cookie|token|secret|credential)\\s*["']?\\s*[:=]|\\b(?:bearer|basic)\\s+\\S+|(?:sk-|gh[pousr]_|github_pat_|npm_|AKIA)[a-z0-9_-]{12,}|-----BEGIN .*KEY|:\\/\\/[^/\\s]+@`, "iu");
-var invalid5 = "Invalid local decision history. Check the private state directory.";
+var invalid6 = "Invalid local decision history. Check the private state directory.";
 var limit5 = 4 * 1024 * 1024;
 async function gitHead(root2) {
   try {
@@ -305793,27 +305849,27 @@ function decodeHistory(source) {
     ) : source;
     const data = JSON.parse(text7);
     if (data.version !== 2 || !Array.isArray(data.records) || data.records.length > 256 || !Array.isArray(data.events) || data.events.length > 1536)
-      throw new Error(invalid5);
+      throw new Error(invalid6);
     const ids = /* @__PURE__ */ new Set();
     const records = data.records.map((row) => {
       const result = decision(row);
-      if (result.id !== row.id || ids.has(row.id)) throw new Error(invalid5);
+      if (result.id !== row.id || ids.has(row.id)) throw new Error(invalid6);
       ids.add(row.id);
       return result;
     });
     const deleted = /* @__PURE__ */ new Set();
     const events = data.events.map(({ id: id6, type: type4, archived, at: at2 }) => {
       if (typeof id6 !== "string" || !hash7.test(id6) || !["save", "supersede", "compact", "rollback", "forget"].includes(type4) || !Number.isSafeInteger(at2) || at2 < 0 || !Array.isArray(archived) || archived.length > 32 || !archived.every((key2) => typeof key2 === "string" && hash7.test(key2) && id6 !== key2) || deleted.has(id6))
-        throw new Error(invalid5);
+        throw new Error(invalid6);
       if (type4 === "forget") {
-        if (ids.has(id6)) throw new Error(invalid5);
+        if (ids.has(id6)) throw new Error(invalid6);
         deleted.add(id6);
       }
       return { id: id6, type: type4, archived, at: at2 };
     });
     return { history: { version: 2, records, events }, packed, deleted };
   } catch {
-    throw new Error(invalid5);
+    throw new Error(invalid6);
   }
 }
 
@@ -305829,13 +305885,13 @@ function ensurePrivate(s) {
   if (!s.isDirectory() && (!s.isFile() || s.nlink !== 1))
     throw new Error("Expected a private regular decision file.");
 }
-async function storage2(root2, create = false) {
+async function storage2(root2, create2 = false) {
   const base2 = process.env["XDG_STATE_HOME"] || homedir5();
   if (!isAbsolute16(base2)) throw new Error("Use an absolute local state directory.");
   const project2 = await SrijikaProjectFileSystem.open(root2);
   const fs = await SrijikaProjectFileSystem.open(base2).catch((error2) => {
     if (!(error2 instanceof Error && "code" in error2 && error2.code === "ENOENT")) throw error2;
-    if (create)
+    if (create2)
       throw new Error(
         "Create the local state directory specified by XDG_STATE_HOME before saving decisions.",
         {
@@ -305849,7 +305905,7 @@ async function storage2(root2, create = false) {
     throw new Error("Choose a local state directory outside this project.");
   const projectDir = dir + "/" + sha(project2.root);
   for (const directory4 of [dir, projectDir]) {
-    if (create) {
+    if (create2) {
       try {
         await mkdir10(fs.resolve(directory4), { mode: 448 });
       } catch (error2) {
@@ -305859,7 +305915,7 @@ async function storage2(root2, create = false) {
     try {
       ensurePrivate(await fs.inspectDirectory(directory4));
     } catch (error2) {
-      if (!create && error2 instanceof Error && "code" in error2 && error2.code === "ENOENT") return;
+      if (!create2 && error2 instanceof Error && "code" in error2 && error2.code === "ENOENT") return;
       throw error2;
     }
   }
@@ -306426,7 +306482,7 @@ init_project_filesystem();
 
 // packages/developer-engine/src/wasm-compatibility.ts
 init_esm();
-var import_typescript42 = __toESM(require_typescript(), 1);
+var import_typescript43 = __toESM(require_typescript(), 1);
 init_project_filesystem();
 
 // packages/developer-engine/src/wasm-interface.ts
@@ -307063,56 +307119,56 @@ async function runExtension(preview3, module, request2, options) {
 }
 
 // packages/developer-engine/src/extension-providers.ts
-function invalid6() {
+function invalid7() {
   throw new Error("Invalid optional provider contract.");
 }
 function record9(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) invalid6();
+  if (!value || typeof value !== "object" || Array.isArray(value)) invalid7();
   return value;
 }
 function string4(value) {
-  if (typeof value !== "string") invalid6();
+  if (typeof value !== "string") invalid7();
   return value;
 }
 function count3(value) {
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0 || value > 1e5)
-    invalid6();
+    invalid7();
   return value;
 }
 function label2(value) {
   const name12 = string4(value);
-  if (!/^[a-z][a-z0-9_-]{0,63}$/u.test(name12)) invalid6();
+  if (!/^[a-z][a-z0-9_-]{0,63}$/u.test(name12)) invalid7();
   return name12;
 }
 function rows(value, max2) {
-  if (!Array.isArray(value) || value.length > max2) invalid6();
+  if (!Array.isArray(value) || value.length > max2) invalid7();
   return value.map(record9);
 }
 function readProviderInput(request2) {
   const input4 = record9(request2.input);
   if (input4["version"] !== 1 || !["context", "build", "test"].includes(request2.capability))
-    invalid6();
+    invalid7();
   const sources = rows(input4["sources"], 8).map((s) => {
     const file5 = string4(s["file"]), text7 = string4(s["text"]);
     if (file5.length > 256 || !file5.split("/").every((k) => /^[A-Za-z0-9_+-][A-Za-z0-9_.+-]*$/.test(k)) || Buffer.byteLength(text7) > 16384)
-      invalid6();
+      invalid7();
     return { file: file5, text: text7 };
   });
-  if (new Set(sources.map((s) => s.file)).size !== sources.length) invalid6();
+  if (new Set(sources.map((s) => s.file)).size !== sources.length) invalid7();
   return { version: 1, subject: label2(input4["subject"]), sources };
 }
 function readProviderOutput(request2, result) {
   if (result.status !== "ok" || result.id !== request2.id || result.revision !== request2.project.revision || result.extension !== request2.extension || result.protocol !== 1 || result.graph || result.diagnostics?.length)
-    invalid6();
+    invalid7();
   const output2 = record9(result.output);
-  if (output2["kind"] !== request2.capability) invalid6();
+  if (output2["kind"] !== request2.capability) invalid7();
   const input4 = readProviderInput(request2);
   switch (output2["kind"]) {
     case "context": {
       const references2 = rows(output2["references"], 32).map((r) => {
         const file5 = string4(r["file"]), line = count3(r["line"]);
         const source = input4.sources.find((s) => s.file === file5);
-        if (!source || line < 1 || line > source.text.split(/\r?\n/u).length) invalid6();
+        if (!source || line < 1 || line > source.text.split(/\r?\n/u).length) invalid7();
         return { file: file5, line };
       });
       return { kind: "context", references: references2 };
@@ -307123,16 +307179,16 @@ function readProviderOutput(request2, result) {
         text: string4(o["text"])
       }));
       if (!outputs.length || new Set(outputs.map((o) => o.name)).size !== outputs.length || outputs.some((o) => Buffer.byteLength(o.text) > 16384))
-        invalid6();
+        invalid7();
       return { kind: "build", outputs };
     }
     case "test": {
       const passed = count3(output2["passed"]), failed = count3(output2["failed"]), skipped = count3(output2["skipped"]);
-      if (passed + failed + skipped === 0) invalid6();
+      if (passed + failed + skipped === 0) invalid7();
       return { kind: "test", passed, failed, skipped };
     }
     default:
-      return invalid6();
+      return invalid7();
   }
 }
 
@@ -307140,14 +307196,14 @@ function readProviderOutput(request2, result) {
 var config6 = "srijika.providers.json";
 var supported3 = ["context", "build", "test"];
 var slug2 = /^[a-z][a-z0-9_-]{0,63}$/;
-function invalid7() {
+function invalid8() {
   throw new Error("Check the optional provider manifest, disclosure rules and source limits.");
 }
 async function approvedFile(fs, path7, limit6, excerpt = false) {
   if (typeof path7 !== "string" || path7.length > 256 || !path7.split("/").every((part) => /^[\w+-][\w.+-]*$/.test(part) && !SRIJIKA_IGNORED_PROJECT_DIRECTORIES.has(part)))
-    invalid7();
+    invalid8();
   const parts2 = path7.split("/");
-  if (parts2.length > 24 || (await fs.inspectRegularFile(path7)).nlink !== 1) invalid7();
+  if (parts2.length > 24 || (await fs.inspectRegularFile(path7)).nlink !== 1) invalid8();
   const input4 = await fs.readBytes(path7, limit6);
   const lines = excerpt ? new TextDecoder("utf-8", { fatal: true }).decode(input4.data).split(/\r?\n/u) : [];
   for (let index = 0; index < parts2.length; index++) {
@@ -307156,7 +307212,7 @@ async function approvedFile(fs, path7, limit6, excerpt = false) {
     const policy = await disclosurePolicy(fs.resolve(folder));
     const file5 = parts2.slice(index).join("/");
     if (!policy.allowsPath(file5) || lines.some((line) => !policy.allowsExcerpt(file5, line)))
-      invalid7();
+      invalid8();
   }
   return input4.data;
 }
@@ -307168,20 +307224,20 @@ async function registry3(root2) {
   );
   const policy = await disclosurePolicy(fs.root);
   if (data.version !== 1 || typeof data.project !== "string" || !slug2.test(data.project) || !policy.allowsText(data.project) || !Array.isArray(data.providers) || data.providers.length > 8)
-    invalid7();
+    invalid8();
   const ids = /* @__PURE__ */ new Set();
   const rows2 = [];
   for (const row of data.providers) {
     const manifest5 = parseExtensionManifest(row.manifest);
     if (ids.has(manifest5.id) || manifest5.id === "srijika" || !policy.allowsText(manifest5.id) || !policy.allowsText(manifest5.version))
-      invalid7();
+      invalid8();
     ids.add(manifest5.id);
     if (!Array.isArray(row.sources) || row.sources.length > 8 || new Set(row.sources).size !== row.sources.length || row.sources.some((s) => typeof s !== "string") || manifest5.permissions?.some((p) => p !== "read") || row.sources.length && !manifest5.permissions?.includes("read"))
-      invalid7();
+      invalid8();
     const code = await approvedFile(fs, row.module, 1024 * 1024);
     const preview3 = previewExtension(manifest5, code, row.mode);
     const names4 = manifest5.capabilities.filter((c) => supported3.includes(c)).map((c) => manifest5.id + "." + c);
-    if (!names4.length) invalid7();
+    if (!names4.length) invalid8();
     rows2.push({ preview: preview3, names: names4, code, sources: row.sources, module: row.module });
   }
   return { fs, project: data.project, rows: rows2 };
@@ -307201,7 +307257,7 @@ async function prepare2(root2, selection4) {
   const { fs, project: project2, rows: rows2 } = await registry3(root2);
   const row = rows2.find((r) => r.names.includes(name12));
   if (!row || typeof subject !== "string" || !slug2.test(subject) || !(await disclosurePolicy(fs.root)).allowsText(subject))
-    invalid7();
+    invalid8();
   const revision4 = (await buildInputs(fs)).revision;
   const kind4 = name12.split(".")[1];
   const sources = [];
@@ -307293,7 +307349,7 @@ function projectProviders(root2, permission) {
     if (!await authorize()) throw new Error("Provider inputs changed or access was revoked.");
     if (output2.kind === "build") {
       const rule = await disclosurePolicy(root2);
-      if (output2.outputs.some((o) => !rule.allowsText(o.name))) invalid7();
+      if (output2.outputs.some((o) => !rule.allowsText(o.name))) invalid8();
     }
     await available();
     signal?.throwIfAborted();

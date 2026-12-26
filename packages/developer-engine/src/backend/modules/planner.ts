@@ -4,7 +4,7 @@ import { serviceWorkspaceAt } from '../workspace.js';
 import { choiceFile, workspaceChoice } from '../workspace-choice.js';
 import type { BackendTarget } from '../binding-plan.js';
 import { hasPythonTarget } from './python-project.js';
-import { identityRuntime, nativeBindings, nativeSources } from './native.js';
+import { identityRuntime, nativeBindings, nativeEjectedEntries, nativeSources } from './native.js';
 import { moduleMigration } from './preview.js';
 import { capability } from './support.js';
 import { orderModules, resource, type ModuleDefinition } from './definition.js';
@@ -174,11 +174,17 @@ export async function planInstall(
         modules.some((m) => m.depends.includes(item.name))
       )
         throw new Error('Review the ejected dependency before updating ' + item.name + '.');
-      const entry = prefix + base + item.name + '/index.ts';
-      const source = await readCurrent(fs, entry);
-      if (source === undefined || !installed.files[entry])
-        throw new Error('Missing ejected module entry point: ' + entry);
-      ejectedEntries.push(digest(source));
+      if (language === 'typescript') {
+        const entry = prefix + base + item.name + '/index.ts';
+        const source = await readCurrent(fs, entry);
+        if (source === undefined || !installed.files[entry])
+          throw new Error('Missing ejected module entry point: ' + entry);
+        ejectedEntries.push(digest(source));
+      } else {
+        ejectedEntries.push(
+          digest(JSON.stringify(await nativeEjectedEntries(fs, prefix, language, item.name))),
+        );
+      }
       data.modules[item.name] = installed.modules[item.name]!;
       continue;
     }
@@ -222,6 +228,7 @@ export async function planInstall(
       add,
       installed.files,
       bindings?.providers ?? {},
+      data.ejected,
     );
   files.push(
     await describeFile(

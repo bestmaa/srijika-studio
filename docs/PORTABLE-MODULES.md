@@ -2,8 +2,10 @@
 
 A portable manifest describes one release of a module. Validation and planning
 read local JSON only. You can inspect requirements before you have a service,
-database, network connection or package files. Installation through
-[`srijika module install`](MODULE-COMMANDS.md) currently uses the bundled catalog.
+database, network connection or package files. Install a [local archive](LOCAL-MODULE-ARCHIVES.md) or choose a module from
+the [bundled catalog](MODULE-COMMANDS.md).
+
+To start from existing source, [review a feature for reuse](FEATURE-EXPORT.md).
 
 ## Validate a manifest
 

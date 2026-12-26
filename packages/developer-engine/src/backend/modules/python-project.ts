@@ -135,7 +135,7 @@ export async function pythonRegistration(
   prefix: string,
   active: string[],
   providers: Providers,
-  add: (path: string, source: string) => Promise<void>,
+  add: (path: string, source: string) => void | Promise<void>,
 ) {
   const base = 'src/shared/modules/';
   for (const path of [

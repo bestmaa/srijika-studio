@@ -2,6 +2,7 @@ import { digest, readCurrent, writePlan, type PlannedFile } from '../files.js';
 import { readInstallation } from '../lifecycle/inspection.js';
 import { activeModuleNames, type State } from '../planner.js';
 import { common, registry } from '../runtime.js';
+import { nativeLifecycle } from '../support.js';
 import { checkDependencies, protectedModules } from './state.js';
 
 type Action = 'enable' | 'disable';
@@ -26,8 +27,14 @@ function transition(data: State, name: string, action: Action) {
 async function review(root: string, name: string, action: Action, options: Options) {
   const { fs, app, prefix, data, lock, current, selection, report, hashes } =
     await readInstallation(root, options);
-  if (report.target !== 'typescript')
-    throw new Error('Only managed TypeScript module routes can be enabled or disabled.');
+  if (report.target !== 'typescript' && !nativeLifecycle[report.target][action])
+    throw new Error(
+      'Cannot ' +
+        action +
+        ' a ' +
+        report.target +
+        ' module: the host owns native operation dispatch. Activation applies to managed TypeScript routes.',
+    );
   if (current === undefined) throw new Error('No module installation found.');
   const next = transition(data, name, action);
   const base = prefix + 'src/shared/modules/';

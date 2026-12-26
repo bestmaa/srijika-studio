@@ -7,6 +7,12 @@ import { rustModules } from './native-rust.js';
 
 export type Native = Exclude<BackendTarget, 'typescript'>;
 export type Binding = 'files' | 'delivery' | 'cache' | 'queue';
+export const nativeLifecycle = {
+  go: { remove: true, eject: true, enable: false, disable: false },
+  rust: { remove: true, eject: true, enable: false, disable: false },
+  python: { remove: true, eject: true, enable: false, disable: false },
+} as const;
+
 const builtin = new Set(['auth', 'roles', 'audit']);
 export const templates = { go: goModules, rust: rustModules, python: pythonModules };
 

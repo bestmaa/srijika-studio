@@ -27,7 +27,7 @@ An impact report lists exclusive files, shared paths, resources, registration, l
 | Detach a bundled module               | remove                          | Shared files, prerequisites, resource declarations, migrations and records |
 | Edit the running module independently | eject                           | Runtime registration, module source, pages and recorded provenance         |
 
-Removal and ejection support a generated TypeScript server or the unmodified built-in administration starter. A custom server, a native host or a missing file needs manual review. Identity, roles and audit are protected. A disabled module must be enabled before ejection. Remove consumers before their prerequisites, including consumers that are currently disabled.
+For TypeScript, removal and ejection support a generated server or the unmodified built-in administration starter. A custom TypeScript server or a missing file needs manual review. See the [native lifecycle matrix](MODULE-NATIVE-LIFECYCLE.md) for Go, Rust and Python. Identity, roles and audit are protected. A disabled module must be enabled before ejection. Remove consumers before their prerequisites, including consumers that are currently disabled.
 
 ## Remove and reinstall
 

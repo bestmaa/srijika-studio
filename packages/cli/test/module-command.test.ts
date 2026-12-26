@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, realpath, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, onTestFinished, vi } from 'vitest';
@@ -19,7 +19,12 @@ async function fixture() {
     expect(log).toHaveBeenCalledTimes(1);
     const text = String(log.mock.lastCall?.[0]);
     expect(result, text).toBe(code);
-    return JSON.parse(text) as { planId?: string; error?: string; modules?: unknown[] };
+    return JSON.parse(text) as {
+      planId?: string;
+      error?: string;
+      modules?: unknown[];
+      sha256?: string;
+    };
   }
   return { root, run, log };
 }
@@ -109,3 +114,61 @@ it('previews by default, applies only a matching review and reports the resultin
   );
   expect(await run(1, 'disable', 'auth')).toMatchObject({ ok: false });
 }, 30000);
+
+it('prints only metadata and rechecks the reviewed feature before export', async () => {
+  const { root, run, log } = await fixture();
+  const feature = 'src/features/orders';
+  await writeFile(join(root, 'srijika.config.json'), '{}');
+  await mkdir(join(root, feature), { recursive: true });
+  const path = feature + '/View.tsx';
+  await writeFile(join(root, path), 'export const internalValue = 1;');
+  const preview = await run(0, 'extract', feature);
+  expect(preview).toMatchObject({ reviewed: false, feature, files: [{ path, kind: 'ui' }] });
+  expect(preview.planId).toMatch(/^[0-9a-f]{64}$/);
+  const approved = ['extract', feature, '--plan-id', preview.planId!];
+  expect(await run(0, ...approved)).toMatchObject({ ...preview, reviewed: true });
+  expect(String(log.mock.lastCall?.[0])).not.toContain('internalValue');
+  await writeFile(join(root, path), 'export const internalValue = 2;');
+  expect((await run(1, ...approved)).error).toMatch(/stale/);
+  await run(1, 'extract', feature, '--app', 'api');
+  await run(1, 'extract');
+  await run(1, 'extract', '../private');
+});
+
+it('packs a reviewed feature and installs it offline with separate approval', async () => {
+  const { root, run } = await fixture();
+  const feature = 'src/features/orders',
+    file = feature + '/Orders.ui.tsx';
+  const release = {
+    name: 'orders',
+    version: '1.0.0',
+    targets: [{ target: 'typescript', requires: [] }],
+    dependencies: [],
+    permissions: ['orders.read'],
+    setup: [],
+    notices: ['Example notice'],
+  };
+  await writeFile(join(root, 'srijika.config.json'), '{}');
+  await mkdir(join(root, feature), { recursive: true });
+  await writeFile(join(root, file), 'export const Orders = 1;');
+  await writeFile(join(root, 'release.json'), JSON.stringify(release));
+  const { planId } = await run(0, 'extract', feature);
+  const pack = ['pack', feature, '--release', 'release.json', '--out', 'orders.sjm'];
+  await run(1, ...pack);
+  const packed = await run(0, ...pack, '--plan-id', planId!);
+  expect(packed).toMatchObject({ path: 'orders.sjm' });
+  expect(packed.sha256).toMatch(/^[a-f0-9]{64}$/);
+  const install = ['install', 'orders.sjm'];
+  expect(await run(1, ...install)).toMatchObject({ applied: false });
+  await rm(join(root, feature), { recursive: true });
+  const preview = await run(0, ...install, '--dry-run');
+  expect(preview).toMatchObject({
+    applied: false,
+    manifest: { permissions: release.permissions },
+    notices: release.notices,
+  });
+  await run(1, ...install, '--plan-id', planId!);
+  await run(1, ...install, '--plan-id', preview.planId!, '--dry-run');
+  expect(await run(0, ...install, '--plan-id', preview.planId!)).toMatchObject({ applied: true });
+  expect(await run(0, ...install)).toMatchObject({ unchanged: true });
+});

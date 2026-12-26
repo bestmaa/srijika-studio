@@ -1,5 +1,6 @@
 import { SrijikaProjectFileSystem } from '../../project-filesystem.js';
 import type { BackendTarget } from '../binding-plan.js';
+import { nativeReader } from '../declaration-readers.js';
 import { inspectBackendProject } from '../compiler.js';
 import { createBackendIR } from '../ir.js';
 import { databaseSchema } from '../postgres-plan.js';
@@ -17,7 +18,10 @@ export async function moduleMigration(
   const changes = new Map<string, string>();
   for (const file of files) {
     if (file.status === 'unchanged' || file.status === 'conflict') continue;
-    if (file.path.startsWith(prefix + 'src/') && file.path.endsWith('.ts'))
+    if (
+      file.path.startsWith(prefix + 'src/') &&
+      (file.path.endsWith('.ts') || nativeReader(file.path))
+    )
       changes.set(file.path.slice(prefix.length), file.source);
   }
   const { result, gateways } = await inspectBackendProject(directory, target, changes);

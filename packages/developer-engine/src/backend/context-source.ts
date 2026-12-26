@@ -257,6 +257,11 @@ function importResolver(aliases: Alias[]) {
   return typeScriptResolver({ paths, allowExternalFallback: () => true });
 }
 
+export async function projectImportResolver(fs: SrijikaProjectFileSystem, prefix: string) {
+  const local = prefix ? await readAliases(fs, prefix, []) : [];
+  return importResolver([...local, ...(await readAliases(fs, '', []))]);
+}
+
 interface Route {
   id: string;
   method: string;
