@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { installCandidate } from './guide-install.mts';
 import { verifyManaged } from './guide-managed.mts';
+import { verifyModules } from './guide-modules.mts';
 
 import { verifyExtension } from './guide-extension.mts';
 import { verifyAdapter } from './guide-adapter.mts';
@@ -14,6 +15,7 @@ import { verifyUpgrade } from './guide-upgrade.mts';
 const work = await realpath(await mkdtemp(join(tmpdir(), 'sj-candidate-')));
 try {
   const cli = await installCandidate(work);
+  await verifyModules(cli, join(work, 'modules'));
   await verifyManaged(cli, join(work, 'managed'));
   await verifyAdapter(cli, join(work, 'adapter'));
   await verifyExtension(work);

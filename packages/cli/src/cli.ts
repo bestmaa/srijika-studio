@@ -109,6 +109,7 @@ import { runAffectedTests } from './affected-tests.js';
 import { runSummary } from './summary.js';
 import { runWorkflow } from './workflow.js';
 import { runFeatures } from './features.js';
+import { moduleHelp, runModuleCommand } from './modules/command.js';
 import { runWorkspaceSymbols } from './workspace-symbols.js';
 import { runWasm } from './wasm.js';
 import { runArtifacts } from './artifacts.js';
@@ -196,6 +197,7 @@ Usage:
   srijika affected-tests <selectors...> [--project <root>] [--runner node [--report [--investigate]]] [--json]
   srijika affected-tests --all [--project <root>] [--runner node [--report [--investigate]]] [--json]
   srijika summary refresh|check [--project <root>] [--watch] [--json]
+${moduleHelp}
   srijika features --list [--json]
   srijika features restaurant|<recipe>|<module> [module...] [--project <dir>] [--app api] [--ui <app>] [--dry-run | --plan-id <id>] [--json]
   srijika wasm snapshot [directory] [--json]
@@ -1583,6 +1585,7 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
     console.log(SRIJIKA_CLI_VERSION);
     return 0;
   }
+  if (command === 'module') return runModuleCommand(remaining);
   const parsed = parseSrijikaArguments(remaining, command);
   if (booleanOption(parsed, 'help')) {
     console.log(HELP);

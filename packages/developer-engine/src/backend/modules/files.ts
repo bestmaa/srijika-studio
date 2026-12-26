@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { mkdir, open, rename, rm, rmdir } from 'node:fs/promises';
+import { link, mkdir, open, rename, rm, rmdir } from 'node:fs/promises';
 import type { SrijikaProjectFileSystem } from '../../project-filesystem.js';
 
 export const digest = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -39,7 +39,9 @@ export async function describeFile(
   return { path, status, source, current, edited };
 }
 
-export async function writePlan(fs: SrijikaProjectFileSystem, files: PlannedFile[]) {
+export type ModuleChange = PlannedFile | { path: string; status: 'remove'; current: string };
+
+export async function writePlan(fs: SrijikaProjectFileSystem, files: ModuleChange[]) {
   if (files.some((f) => f.status === 'conflict'))
     throw new Error('Resolve module conflicts before applying.');
   const undo: (() => Promise<void>)[] = [];
@@ -60,18 +62,35 @@ export async function writePlan(fs: SrijikaProjectFileSystem, files: PlannedFile
         await fs.inspectDirectory(path);
       }
       const path = fs.resolve(file.path);
-      if (file.status === 'update') {
+      if (file.status === 'update' || file.status === 'remove') {
         const backup = path + '.' + randomUUID() + '.bak';
         await rename(path, backup);
-        undo.push(() => rename(backup, path));
+        undo.push(async () => {
+          // A concurrent writer may have recreated the original. Never replace that file.
+          await link(backup, path);
+          await rm(backup);
+        });
         if (digest((await fs.readText(backup, 1024 * 1024)).source) !== file.current)
           throw new Error('Stale file: ' + file.path);
         cleanup.push(backup);
+        if (file.status === 'remove') continue;
       }
       const handle = await open(path, 'wx');
-      undo.push(() => rm(path, { force: true }));
+      const created = await handle.stat();
+      let complete = false;
+      undo.push(async () => {
+        const current = await fs.inspectRegularFile(file.path);
+        if (
+          current.ino !== created.ino ||
+          current.dev !== created.dev ||
+          (complete && (await fs.readText(file.path, 1024 * 1024)).source !== file.source)
+        )
+          throw new Error('Concurrent change in ' + file.path);
+        await rm(path);
+      });
       try {
         await handle.writeFile(file.source);
+        complete = true;
       } finally {
         await handle.close();
       }

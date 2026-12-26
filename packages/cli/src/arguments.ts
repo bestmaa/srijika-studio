@@ -130,6 +130,7 @@ export function parseSrijikaArguments(args: readonly string[], command?: string)
       command === 'claims' ||
       command === 'worktrees' ||
       command === 'artifacts' ||
+      command === 'module' ||
       command === 'wasm' ||
       command === 'sdk' ||
       (command === 'workspace' &&
