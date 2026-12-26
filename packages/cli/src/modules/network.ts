@@ -1,4 +1,5 @@
 import {
+  processProjectIntent,
   readConnectedRegistry,
   startProjectConnection,
   approveProjectConnection,
@@ -20,6 +21,7 @@ export const networkHelp = `
     download requires --sha256 <digest> --out <file.sjm>
   srijika module connect --project <dir> --origin <url> --organization <id> --project-id <id> --scope inventory|actions [--json]
   srijika module device status|approve|sync --project <dir> [--json]
+  srijika module process --project <dir> [--plan-id <id>] [--json]
   srijika module disconnect --project <dir> [--json]`;
 
 function required(parsed: ParsedArguments, name: string) {
@@ -87,6 +89,10 @@ async function connection(parsed: ParsedArguments) {
       projectId: required(parsed, 'project-id'),
       scope,
     });
+  }
+  if (action === 'process') {
+    assertKnownOptions(parsed, [...common, 'plan-id']);
+    return processProjectIntent(root, stringOption(parsed, 'plan-id'));
   }
   assertKnownOptions(parsed, common);
   if (action === 'disconnect') return disconnectProject(root);
