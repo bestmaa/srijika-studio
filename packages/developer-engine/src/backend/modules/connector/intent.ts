@@ -2,6 +2,9 @@ import { Type, type Static } from '@sinclair/typebox';
 import { Value } from '@sinclair/typebox/value';
 import { planModuleActivation, applyModuleActivation } from '../activation/index.js';
 import { digest } from '../files.js';
+import { catalog } from '../catalog.js';
+import { orderModules } from '../definition.js';
+import { modulePermissionIds } from '../features.js';
 import { planModules, applyModules, isModule } from '../index.js';
 import { planModuleDeparture, applyModuleDeparture } from '../lifecycle/departure.js';
 import { sourceRevision } from './inventory.js';
@@ -119,7 +122,14 @@ export async function processProjectIntent(root: string, approvedPlan?: string) 
       .map(({ path, status }) => ({ path, status }));
     const summary = {
       fileCount: files.length,
-      permissions: [],
+      permissions: [
+        ...new Set(
+          (action === 'install'
+            ? orderModules([name], catalog).map((item) => item.name)
+            : [name]
+          ).flatMap((module) => modulePermissionIds(module, plan.target)),
+        ),
+      ].sort(),
       migration: 'migration' in plan && plan.migration.sql.length > 0,
     };
     await checkRevision();

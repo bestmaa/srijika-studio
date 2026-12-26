@@ -1,4 +1,5 @@
 import { SrijikaProjectFileSystem } from '../../project-filesystem.js';
+import type { BackendTarget } from '../binding-plan.js';
 import { catalog } from './catalog.js';
 import { orderModules } from './definition.js';
 import { digest } from './files.js';
@@ -23,6 +24,13 @@ const access: Record<string, string[]> = {
   billing: ['owner'],
   payroll: ['owner'],
 };
+
+/** Machine-readable grants for the managed TypeScript routes. */
+export function modulePermissionIds(name: string, target: BackendTarget) {
+  return target === 'typescript'
+    ? (access[name] ?? []).filter((value) => /^[a-z]+\.[a-z]+$/u.test(value))
+    : [];
+}
 
 function selection(names: readonly string[]) {
   if (!names.length) throw new Error('Choose a feature recipe, feature set or module names.');

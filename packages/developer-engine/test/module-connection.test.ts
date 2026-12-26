@@ -25,6 +25,8 @@ it('pairs a single checkout and sends only approved module metadata', async () =
   const { root, request, home, calls, token, challenge } = await deviceFixture();
   const preview = await planModules(root, 'settings');
   await applyModules(root, 'settings', preview.planId);
+  const next = await planModules(root, 'inventory');
+  await applyModules(root, 'inventory', next.planId);
   await writeFile(join(root, 'private.ts'), 'const secret = "customer-value"');
   const before = await readdir(root);
   const start = await startProjectConnection(root, request);
@@ -42,6 +44,10 @@ it('pairs a single checkout and sends only approved module metadata', async () =
   expect(calls.map((c) => c.op)).toEqual(['start', 'exchange', 'status']);
   const inventory = await syncProjectInventory(root);
   expect(inventory.modules.some((m) => m.name === 'settings')).toBe(true);
+  expect(inventory.modules.find((m) => m.name === 'inventory')?.permissions).toEqual([
+    'inventory.read',
+    'inventory.write',
+  ]);
   const posted = calls.at(-1)!.body;
   expect(posted).toEqual({ connectionId: 'first', inventory });
   for (const value of [root, 'customer-value', 'private.ts', token, 'src/', challenge.deviceCode])

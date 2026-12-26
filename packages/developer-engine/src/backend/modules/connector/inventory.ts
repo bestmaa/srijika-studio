@@ -4,6 +4,7 @@ import {
   type SrijikaProjectFileSystem,
 } from '../../../project-filesystem.js';
 import { protectedModules } from '../activation/state.js';
+import { modulePermissionIds } from '../features.js';
 import { inspectInstalledModules } from '../lifecycle/inspection.js';
 import { moduleSupport } from '../support.js';
 import { acknowledge, verifiedConnection, withCurrentConnection } from './session.js';
@@ -48,7 +49,15 @@ export async function syncProjectInventory(root: string) {
         if (!consumers.length) actions.push('remove');
         if (enabled) actions.push('eject');
       }
-      return { name, version, enabled, ejected, dependencies, permissions: [], actions };
+      return {
+        name,
+        version,
+        enabled,
+        ejected,
+        dependencies,
+        permissions: ejected ? [] : modulePermissionIds(name, target),
+        actions,
+      };
     }),
     installable: moduleSupport()
       .filter(

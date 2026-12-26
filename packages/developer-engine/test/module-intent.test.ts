@@ -88,6 +88,16 @@ it('rejects arbitrary commands, foreign projects, mismatched roots and expired r
   expect(await readdir(root)).not.toContain('srijika.modules.json');
 });
 
+it('reports only canonical grant IDs for reviewed module changes', async () => {
+  const { root, intent, receipts } = await queued();
+  intent.name = 'inventory';
+  const plan = await processProjectIntent(root);
+  if (!('permissions' in plan)) throw new Error('Expected a permission summary.');
+  expect(plan.permissions).toEqual(['inventory.read', 'inventory.write']);
+  expect(receipts.at(-1)?.['permissions']).toEqual(plan.permissions);
+  expect(await readdir(root)).not.toContain('srijika.modules.json');
+});
+
 it.each(['revoked', 'cancelled', 'edited', 'disconnected', 'delayed'] as const)(
   'fails closed after a %s approval',
   async (reason) => {

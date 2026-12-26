@@ -26,8 +26,10 @@ Pairing sends only the selected IDs and scope, then exchanges the private
 one-use code over HTTPS. Status verifies the grant. **Sync is explicit.**
 It sends the backend target, a single source revision digest, supported
 bundled installs and installed names, versions, enabled and ejected flags,
-dependencies, declared permissions and compatible actions. Bundled modules
-currently declare no permission list. Empty permission lists grant nothing.
+dependencies, declared permission IDs and compatible actions. Managed
+TypeScript routes can report canonical IDs such as `inventory.read` and
+`inventory.write`. Role names and native owner checks stay local. These
+IDs describe the routes and do not grant the connection access to them.
 The service receives no local filenames, source, customer records, SQL,
 environment variables or project credentials. Device credentials travel
 only as authorization to the selected service.
