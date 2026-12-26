@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, realpath, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, onTestFinished, vi } from 'vitest';
@@ -109,3 +109,23 @@ it('previews by default, applies only a matching review and reports the resultin
   );
   expect(await run(1, 'disable', 'auth')).toMatchObject({ ok: false });
 }, 30000);
+
+it('prints only metadata and rechecks the reviewed feature before export', async () => {
+  const { root, run, log } = await fixture();
+  const feature = 'src/features/orders';
+  await writeFile(join(root, 'srijika.config.json'), '{}');
+  await mkdir(join(root, feature), { recursive: true });
+  const path = feature + '/View.tsx';
+  await writeFile(join(root, path), 'export const internalValue = 1;');
+  const preview = await run(0, 'extract', feature);
+  expect(preview).toMatchObject({ reviewed: false, feature, files: [{ path, kind: 'ui' }] });
+  expect(preview.planId).toMatch(/^[0-9a-f]{64}$/);
+  const approved = ['extract', feature, '--plan-id', preview.planId!];
+  expect(await run(0, ...approved)).toMatchObject({ ...preview, reviewed: true });
+  expect(String(log.mock.lastCall?.[0])).not.toContain('internalValue');
+  await writeFile(join(root, path), 'export const internalValue = 2;');
+  expect((await run(1, ...approved)).error).toMatch(/stale/);
+  await run(1, 'extract', feature, '--app', 'api');
+  await run(1, 'extract');
+  await run(1, 'extract', '../private');
+});

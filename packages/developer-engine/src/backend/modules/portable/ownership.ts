@@ -1,6 +1,8 @@
 import type { PortableModuleManifest } from './manifest.js';
 
-export function ownershipConflicts(modules: readonly PortableModuleManifest[]) {
+export function ownershipConflicts(
+  modules: readonly Pick<PortableModuleManifest, 'name' | 'files' | 'resources'>[],
+) {
   const files = new Map<string, string>();
   const resources = new Map<string, string>();
   const conflicts: string[] = [];

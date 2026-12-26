@@ -6,6 +6,8 @@ import {
   inspectModuleImpact,
   isModule,
   parsePortableModule,
+  planFeatureExport,
+  exportFeature,
   planModuleActivation,
   planModuleDeparture,
   planPortableModules,
@@ -22,6 +24,7 @@ import { runFeatures } from '../features.js';
 
 export const moduleHelp = `  srijika module validate <manifest.json> [--project <dir>] [--json]
   srijika module plan <catalog.json> --target typescript|go|rust|python [--bindings <names>] [--project <dir>] [--json]
+  srijika module extract <feature-root> [--project <dir>] [--plan-id <id>] [--json]
   srijika module status [--project <dir>] [--app api] [--json]
   srijika module install <name> [--project <dir>] [--app api] [--ui <app>] [--dry-run | --plan-id <id>] [--json]
   srijika module impact remove|eject <name> [--project <dir>] [--app api] [--json]
@@ -73,6 +76,17 @@ async function run(parsed: ParsedArguments) {
   const root = stringOption(parsed, 'project') ?? process.cwd();
   if (!root) throw new Error('Choose a --project directory.');
   const common = ['project', 'json'];
+  if (action === 'extract') {
+    assertKnownOptions(parsed, [...common, 'plan-id']);
+    if (!name) throw new Error('Choose a project-relative feature root.');
+    const id = stringOption(parsed, 'plan-id');
+    const selection =
+      id === undefined
+        ? await planFeatureExport(root, name)
+        : (await exportFeature(root, name, id)).selection;
+    print({ ...selection, reviewed: id !== undefined });
+    return selection.blockers.length ? 1 : 0;
+  }
   if (action === 'validate') {
     assertKnownOptions(parsed, common);
     print({ ok: true, manifest: parsePortableModule(await readInput(root, name)) });

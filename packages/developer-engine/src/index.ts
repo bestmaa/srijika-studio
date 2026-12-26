@@ -368,6 +368,9 @@ export {
 export { resourceWorkflow } from './backend/workflow.js';
 export {
   parsePortableModule,
+  planFeatureExport,
+  exportFeature,
+  type FeatureSelection,
   planPortableModules,
   type PortableModuleManifest,
   type PortableModulePlan,

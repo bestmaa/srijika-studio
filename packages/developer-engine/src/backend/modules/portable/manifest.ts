@@ -51,7 +51,7 @@ const manifest = closed({
 
 export type PortableModuleManifest = Static<typeof manifest>;
 
-function validSegment(part: string) {
+export function validSegment(part: string) {
   return (
     /^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$/.test(part) &&
     !part.endsWith('.') &&
