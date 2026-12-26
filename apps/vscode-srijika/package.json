@@ -72,10 +72,76 @@
     "workspaceContains:srijika.workspace.json",
     "onCommand:srijika.chooseCheckProfile",
     "onCommand:srijika.focusContext",
-    "onCommand:srijika.previewModule"
+    "onCommand:srijika.previewModule",
+    "onView:srijika.modules"
   ],
   "contributes": {
     "commands": [
+      {
+        "command": "srijika.refreshModules",
+        "title": "Refresh Modules",
+        "category": "Srijika",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "srijika.inspectModule",
+        "title": "Inspect Module",
+        "category": "Srijika",
+        "icon": "$(info)"
+      },
+      {
+        "command": "srijika.installModule",
+        "title": "Install Bundled Module…",
+        "category": "Srijika",
+        "icon": "$(cloud-download)"
+      },
+      {
+        "command": "srijika.installModuleArchive",
+        "title": "Install Local Module Archive…",
+        "category": "Srijika",
+        "icon": "$(archive)"
+      },
+      {
+        "command": "srijika.upgradeModuleArchive",
+        "title": "Upgrade from Local Module Archive…",
+        "category": "Srijika"
+      },
+      {
+        "command": "srijika.upgradeModule",
+        "title": "Upgrade Bundled Module…",
+        "category": "Srijika"
+      },
+      {
+        "command": "srijika.recoverModule",
+        "title": "Recover Module Source…",
+        "category": "Srijika"
+      },
+      {
+        "command": "srijika.enableModule",
+        "title": "Enable Module…",
+        "category": "Srijika"
+      },
+      {
+        "command": "srijika.disableModule",
+        "title": "Disable Module…",
+        "category": "Srijika"
+      },
+      {
+        "command": "srijika.removeModule",
+        "title": "Remove Module…",
+        "category": "Srijika"
+      },
+      {
+        "command": "srijika.ejectModule",
+        "title": "Transfer Module Ownership…",
+        "category": "Srijika"
+      },
+      {
+        "command": "srijika.extractModule",
+        "title": "Extract Feature as Module…",
+        "category": "Srijika",
+        "icon": "$(package)"
+      },
       {
         "command": "srijika.checkCurrentFile",
         "title": "Srijika: Check Current UI File",
@@ -208,13 +274,52 @@
           "name": "Structure"
         },
         {
+          "id": "srijika.modules",
+          "name": "Modules"
+        },
+        {
           "id": "srijika.migration",
           "name": "Migration",
           "type": "webview"
         }
       ]
     },
+    "walkthroughs": [
+      {
+        "id": "srijika.moduleReview",
+        "title": "Manage local Srijika modules",
+        "description": "Find a module, review affected files and approve a local plan.",
+        "steps": [
+          {
+            "id": "srijika.moduleReview.open",
+            "title": "Open Modules",
+            "description": "Expand the project you want to inspect.\n[Open Modules](command:srijika.modules.focus)",
+            "media": {
+              "markdown": "media/modules-walkthrough.md"
+            },
+            "completionEvents": [
+              "onView:srijika.modules"
+            ]
+          },
+          {
+            "id": "srijika.moduleReview.install",
+            "title": "Review an installation",
+            "description": "Choose a bundled module and review the affected files and migration preview, when applicable.\n[Choose a module](command:srijika.installModule)",
+            "media": {
+              "markdown": "media/modules-walkthrough.md"
+            },
+            "completionEvents": [
+              "onCommand:srijika.installModule"
+            ]
+          }
+        ]
+      }
+    ],
     "viewsWelcome": [
+      {
+        "view": "srijika.modules",
+        "contents": "Open a Srijika project folder to inspect and manage local modules.\n[Open Folder](command:vscode.openFolder)"
+      },
       {
         "view": "srijika.structure",
         "contents": "Open a Srijika project to create strict Feature / Slot / Part and Shared UI / Widget / Headless owners. Freehand shared shapes are rejected.\n[Open Folder](command:vscode.openFolder)"
@@ -231,9 +336,59 @@
           "command": "srijika.addOwnershipCapability",
           "when": "explorerResourceIsFolder",
           "group": "navigation@srijika"
+        },
+        {
+          "command": "srijika.extractModule",
+          "when": "explorerResourceIsFolder",
+          "group": "navigation@srijika"
+        },
+        {
+          "command": "srijika.installModuleArchive",
+          "when": "resourceExtname == .sjm",
+          "group": "navigation@srijika"
         }
       ],
       "view/item/context": [
+        {
+          "command": "srijika.installModule",
+          "when": "view == srijika.modules && viewItem == srijikaModule.available",
+          "group": "navigation@1"
+        },
+        {
+          "command": "srijika.inspectModule",
+          "when": "view == srijika.modules && viewItem =~ /^srijikaModule[.](active|disabled|installed|protected|owned|portable)$/",
+          "group": "navigation@1"
+        },
+        {
+          "command": "srijika.enableModule",
+          "when": "view == srijika.modules && viewItem == srijikaModule.disabled",
+          "group": "navigation@2"
+        },
+        {
+          "command": "srijika.disableModule",
+          "when": "view == srijika.modules && viewItem == srijikaModule.active",
+          "group": "navigation@2"
+        },
+        {
+          "command": "srijika.removeModule",
+          "when": "view == srijika.modules && viewItem =~ /^srijikaModule[.](active|disabled|installed)$/",
+          "group": "navigation@3"
+        },
+        {
+          "command": "srijika.ejectModule",
+          "when": "view == srijika.modules && viewItem =~ /^srijikaModule[.](active|installed)$/",
+          "group": "navigation@4"
+        },
+        {
+          "command": "srijika.upgradeModule",
+          "when": "view == srijika.modules && viewItem =~ /^srijikaModule[.](active|disabled|installed|protected)$/",
+          "group": "navigation@5"
+        },
+        {
+          "command": "srijika.upgradeModuleArchive",
+          "when": "view == srijika.modules && viewItem == srijikaModule.portable",
+          "group": "navigation@5"
+        },
         {
           "command": "srijika.addOwnershipCapability",
           "when": "view == srijika.structure && viewItem == srijikaStructureOwner",
@@ -246,6 +401,21 @@
         }
       ],
       "view/title": [
+        {
+          "command": "srijika.refreshModules",
+          "when": "view == srijika.modules",
+          "group": "navigation@1"
+        },
+        {
+          "command": "srijika.installModuleArchive",
+          "when": "view == srijika.modules",
+          "group": "navigation@2"
+        },
+        {
+          "command": "srijika.extractModule",
+          "when": "view == srijika.modules",
+          "group": "navigation@3"
+        },
         {
           "command": "srijika.openProjectArchitecture",
           "when": "view == srijika.structure",

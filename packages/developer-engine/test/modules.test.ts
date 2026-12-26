@@ -58,7 +58,9 @@ it('plans before writing, detects stale inputs and preserves customized modules 
     files: { ...definition.files, 'accounts.ts': definition.files['accounts.ts'] + '// update' },
   };
   expect(
-    (await planInstall(root, 'auth', {}, [upgraded])).files.some((f) => f.status === 'conflict'),
+    (await planInstall(root, 'auth', {}, [upgraded], true)).files.some(
+      (f) => f.status === 'conflict',
+    ),
   ).toBe(true);
   expect(await readFile(server, 'utf8')).toBe('// local bindings');
   expect(() => orderModules(['auth'], [{ ...definition, depends: ['auth'] }])).toThrow(/cycle/);

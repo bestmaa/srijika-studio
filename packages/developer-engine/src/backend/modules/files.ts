@@ -2,7 +2,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { link, mkdir, open, rename, rm, rmdir } from 'node:fs/promises';
 import type { SrijikaProjectFileSystem } from '../../project-filesystem.js';
 
-export const digest = (value: string) => createHash('sha256').update(value).digest('hex');
+export const digest = (value: string | Uint8Array) =>
+  createHash('sha256').update(value).digest('hex');
 export type PlannedFile = {
   path: string;
   status: 'unchanged' | 'conflict' | 'create' | 'update';
@@ -12,7 +13,9 @@ export type PlannedFile = {
 };
 
 export async function readCurrent(fs: SrijikaProjectFileSystem, path: string) {
-  return (await fs.isRegularFile(path)) ? (await fs.readText(path, 1024 * 1024)).source : undefined;
+  if (!(await fs.isRegularFile(path))) return undefined;
+  const { data } = await fs.readBytes(path, 1024 * 1024);
+  return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data);
 }
 
 export async function describeFile(
@@ -70,7 +73,7 @@ export async function writePlan(fs: SrijikaProjectFileSystem, files: ModuleChang
           await link(backup, path);
           await rm(backup);
         });
-        if (digest((await fs.readText(backup, 1024 * 1024)).source) !== file.current)
+        if (digest((await fs.readBytes(backup, 1024 * 1024)).data) !== file.current)
           throw new Error('Stale file: ' + file.path);
         cleanup.push(backup);
         if (file.status === 'remove') continue;

@@ -226,8 +226,8 @@ it('rolls back the registry when the lock write fails', async () => {
   const original = await snapshot();
   const plan = await planModuleActivation(root, 'settings', 'disable');
   const fs = await SrijikaProjectFileSystem.open(root);
-  const read = fs.readText.bind(fs);
-  vi.spyOn(SrijikaProjectFileSystem.prototype, 'readText').mockImplementation(
+  const read = fs.readBytes.bind(fs);
+  vi.spyOn(SrijikaProjectFileSystem.prototype, 'readBytes').mockImplementation(
     async (path, size) => {
       if (path.includes(lock + '.') && path.endsWith('.bak')) throw new Error('Lock read failed.');
       return read(path, size);

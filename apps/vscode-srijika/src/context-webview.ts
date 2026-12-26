@@ -2,13 +2,13 @@ import type { AffectedTestPlan, focusImpact, planModules } from '@srijika/develo
 
 type Page = ReturnType<typeof focusImpact>;
 type Preview = Awaited<ReturnType<typeof planModules>>;
-const escape = (value: string) =>
+export const escape = (value: string) =>
   value
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
-function layout(title: string, heading: string, subtitle: string, body: string) {
+export function layout(title: string, heading: string, subtitle: string, body: string) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <meta name="viewport" content="width=device-width, initial-scale=1">

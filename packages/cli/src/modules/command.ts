@@ -3,6 +3,7 @@ import {
   applyModuleDeparture,
   backendTarget,
   inspectInstalledModules,
+  inspectPublisherPackage,
   inspectModuleImpact,
   isModule,
   parsePortableModule,
@@ -23,9 +24,12 @@ import {
   stringOption,
   type ParsedArguments,
 } from '../arguments.js';
+import { networkHelp, runModuleNetwork } from './network.js';
+import { runModuleRecovery, runModuleUpgrade, upgradeHelp } from './upgrade.js';
 import { runFeatures } from '../features.js';
 
-export const moduleHelp = `  srijika module validate <manifest.json> [--project <dir>] [--json]
+export const moduleHelp = `  srijika module review <file.sjm> --release <evidence.json> [--project <dir>] [--json]
+  srijika module validate <manifest.json> [--project <dir>] [--json]
   srijika module plan <catalog.json> --target typescript|go|rust|python [--bindings <names>] [--project <dir>] [--json]
   srijika module extract <feature-root> [--project <dir>] [--plan-id <id>] [--json]
   srijika module pack <feature-root> --release <file.json> --out <file.sjm> --plan-id <id> [--project <dir>] [--json]
@@ -33,7 +37,7 @@ export const moduleHelp = `  srijika module validate <manifest.json> [--project 
   srijika module status [--project <dir>] [--app api] [--json]
   srijika module install <name> [--project <dir>] [--app api] [--ui <app>] [--dry-run | --plan-id <id>] [--json]
   srijika module impact remove|eject <name> [--project <dir>] [--app api] [--json]
-  srijika module enable|disable|remove|eject <name> [--project <dir>] [--app api] [--dry-run | --plan-id <id>] [--json]`;
+  srijika module enable|disable|remove|eject <name> [--project <dir>] [--app api] [--dry-run | --plan-id <id>] [--json]${upgradeHelp}${networkHelp}`;
 
 async function readInput(root: string, path: string | undefined): Promise<unknown> {
   if (!path?.endsWith('.json') || /^[\\/]|:/.test(path) || path.split(/[\\/]/).includes('..'))
@@ -76,11 +80,26 @@ async function run(parsed: ParsedArguments) {
     else console.log(moduleHelp);
     return 0;
   }
+  if (action && ['registry', 'connect', 'device', 'disconnect', 'process'].includes(action))
+    return runModuleNetwork(parsed);
   if (extra.length || (third !== undefined && action !== 'impact'))
     throw new Error('Unexpected module arguments. Run srijika module --help.');
   const root = stringOption(parsed, 'project') ?? process.cwd();
   if (!root) throw new Error('Choose a --project directory.');
   const common = ['project', 'json'];
+  if (action === 'review') {
+    assertKnownOptions(parsed, [...common, 'release']);
+    if (!name) throw new Error('Choose one project-relative .sjm archive.');
+    const report = await inspectPublisherPackage(
+      root,
+      name,
+      await readInput(root, stringOption(parsed, 'release')),
+    );
+    print(report);
+    return report.ok ? 0 : 1;
+  }
+  if (action === 'upgrade') return runModuleUpgrade(root, name, parsed);
+  if (action === 'recover') return runModuleRecovery(root, name, parsed);
   if (action === 'extract') {
     assertKnownOptions(parsed, [...common, 'plan-id']);
     if (!name) throw new Error('Choose a project-relative feature root.');

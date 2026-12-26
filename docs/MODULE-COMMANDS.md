@@ -5,6 +5,11 @@ From a source checkout, build with `pnpm cli:build` and substitute
 `node packages/cli/dist/cli.mjs` for `srijika` when running from the repository
 root. The commands run locally without an account.
 
+Use [publisher review](MODULE-PUBLISHERS.md) to check third-party packages offline.
+For a connected checkout, see [registry trust](MODULE-REGISTRY.md),
+[device consent](MODULE-CONNECTIONS.md) and [reviewed requests](MODULE-INTENTS.md).
+The [two-product rehearsal](../examples/portable-business-rehearsal/README.md) exercises local reuse.
+
 ## Choose a source
 
 - **Bundled service module** — Follow the SQLite example below. Use `status` and the lifecycle commands to inspect and manage the installation.
@@ -110,3 +115,73 @@ successful command exits zero. A blocked plan or invalid input exits nonzero.
 - Read `diagnostics` on a blocked portable plan, `blockers` on a blocked
   installation preview or impact report, and `error` on failures reported
   with `ok: false`. Keep these reports local if the project is private.
+
+## Review upgrades
+
+Install commands and recipes stop when a requested module already has a
+different version pinned. Review the upgrade first, then repeat the install.
+The archive preview checks the installed receipt against its managed source.
+Restore any edited managed files before applying an upgrade.
+
+Use `srijika module upgrade settings --project shop --json` to
+review the template supplied by your current release. Supply `--to` with the
+expected numeric template version to require that version. In a service workspace,
+add `--app api`. For a portable package, choose a project-relative archive
+and the expected semantic version.
+
+```sh
+srijika module upgrade orders-1.0.1.sjm --project shop --to 1.0.1 --json
+srijika module upgrade orders-1.0.1.sjm --project shop --to 1.0.1 --plan-id REVIEWED_ID --json
+```
+
+The preview lists exact resulting versions, affected files, dependency
+impact and a test plan. For a local archive, use `--sha256` with a trusted
+digest and repeat `--bindings` for the project's configured bindings when
+needed. Portable updates require a forward stable release in the same
+major version (same minor line before 1.0). Exact dependency pins, new
+permissions, removed managed files or ownership conflicts can block an
+update. Use the Modules view to review **Upgrade Bundled Module** or
+**Upgrade from Local Module Archive**.
+
+The core result compares declared package metadata to the current release.
+Use `--core <version>` to require that exact version in the project's
+`package.json` and in the running release. With no verifiable pin the
+preview reports unknown compatibility. Apply package manager changes and
+run the target suite separately. Use `--migrations block` to stop plans
+with pending database statements. The default `review` policy shows SQL
+for separate approval before running a migration.
+
+## Recover a completed or interrupted upgrade
+
+Keep custom providers, access policies and application code in project-owned
+files outside the managed output. An update leaves those files available to
+the application. When both a managed file and its incoming release changed,
+compare the reported base, local and incoming hashes. Save the custom work and
+resolve the conflict before running a new preview. Avoid manual lock edits.
+
+Stop the API and save your editor files before recovery. The upgrade result
+or failure message includes a recovery ID. List snapshots if you need the ID.
+
+```sh
+srijika module recover --project shop --json
+srijika module recover RECOVERY_ID --project shop --json
+srijika module recover RECOVERY_ID --project shop --plan-id REVIEWED_ID --json
+```
+
+You can also run **Recover Module Source** in VS Code. Review every affected
+path. Recovery restores the prior source and pins only after checking the
+current bytes. Reconcile independent edits separately if they block the
+plan. Portable recovery also checks the other installed receipts. If that
+catalog changed, review its dependency pins and reconcile the intervening
+changes first. Run the target test suite after recovery.
+
+Snapshot files are private project state under `.srijika/module-recovery/`.
+Keep the snapshot and any adjacent `.srijika-*.bak` files until you verify the
+recovery. If a process stopped before creating a snapshot or during recovery,
+check for a running process before inspecting leftover lock and backup files.
+Preserve a copy before any manual cleanup.
+
+Recovery checks file migration history and local SQLite receipts. A changed
+history or a schema change without verifiable runtime receipts requires a
+separate database recovery plan. Use an appropriate data backup or a reviewed
+forward migration. Keep applied migration files and checksums intact.

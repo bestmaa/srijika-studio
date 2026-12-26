@@ -1,0 +1,14 @@
+{
+  "name": "@example/stock",
+  "version": "1.0.0",
+  "targets": [
+    {
+      "target": "typescript",
+      "requires": []
+    }
+  ],
+  "dependencies": [],
+  "permissions": ["stock.read", "stock.write"],
+  "setup": ["Bind stock-reader and stock-editor to local roles."],
+  "notices": ["Copyright Srijika Studio contributors. Licensed under Apache-2.0."]
+}

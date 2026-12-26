@@ -500,3 +500,22 @@ export {
   type InspectionNode,
 } from './extension-view.js';
 export * from './goal-dashboard.js';
+export * from './backend/modules/registry/index.js';
+export { inspectPublisherPackage } from './backend/modules/portable/publisher.js';
+export * from './backend/modules/connector/index.js';
+export { inspectPortableModuleReceipts } from './backend/modules/portable/archive/inventory.js';
+export {
+  listModuleRecoveries,
+  planModuleRecovery,
+  applyModuleRecovery,
+} from './backend/modules/recovery.js';
+export {
+  planArchiveUpgrade,
+  applyArchiveUpgrade,
+  type ArchiveUpgradeOptions,
+} from './backend/modules/portable/archive/upgrade.js';
+export {
+  planBundledUpgrade,
+  applyBundledUpgrade,
+  type BundledUpgradeOptions,
+} from './backend/modules/upgrade.js';

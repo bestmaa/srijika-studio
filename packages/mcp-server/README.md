@@ -53,6 +53,10 @@ An unrecognized root has no project tools.
 
 For [independent project queries](../../docs/PROJECT-QUERIES.md), use
 `--profile queries` or `--profile discover --groups queries`.
+Discover `modules.inventory`, `modules.plan` and `modules.evidence` with
+`srijika_capabilities`, then request bounded pages through `srijika_query`.
+See [Inspect local modules](../../docs/PROJECT-QUERIES.md#inspect-local-modules) for
+selectors, continuation and approval.
 After loading the group, call `srijika_capabilities` and pass up to six
 supported requests to `srijika_query`. Local decision notes and usage totals
 require explicit server startup flags.

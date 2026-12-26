@@ -14,7 +14,7 @@ export interface ArchiveOptions {
   sha256?: string;
 }
 
-async function inspect(root: string, path: string, options: ArchiveOptions) {
+export async function archiveDestination(root: string, path: string, options: ArchiveOptions) {
   const fs = await SrijikaProjectFileSystem.open(root);
   const { receipt, contents, sha256 } = await readArchive(fs, path);
   if (options.sha256 !== undefined && options.sha256 !== sha256)
@@ -31,6 +31,46 @@ async function inspect(root: string, path: string, options: ArchiveOptions) {
   const managed = api && api.mode !== 'architecture-only';
   const dir = prefix + 'srijika.portable';
   const record = dir + '/' + recordName(manifest.name);
+  return {
+    fs,
+    receipt,
+    contents,
+    sha256,
+    feature,
+    manifest,
+    notices,
+    registry,
+    app,
+    prefix,
+    policy,
+    api,
+    target,
+    managed,
+    dir,
+    record,
+    allowsPath,
+  };
+}
+
+async function inspect(root: string, path: string, options: ArchiveOptions) {
+  const {
+    fs,
+    receipt,
+    contents,
+    sha256,
+    feature,
+    manifest,
+    notices,
+    registry,
+    app,
+    prefix,
+    policy,
+    api,
+    target,
+    managed,
+    dir,
+    record,
+  } = await archiveDestination(root, path, options);
   const { prior, budget, count } = await installed(fs, dir, feature);
   const existing = prior.find((item) => item.manifest.name === manifest.name);
   const unchanged = existing?.integrity === receipt.integrity;
@@ -68,7 +108,7 @@ async function inspect(root: string, path: string, options: ArchiveOptions) {
   )
     blockers.push('The installation exceeds the portable module review limit.');
   const preview =
-    managed && !blockers.length && !unchanged
+    managed && api && !blockers.length && !unchanged
       ? await moduleMigration(api.apiRoot, target, writes, prefix, manifest.resources)
       : undefined;
   const plan = {

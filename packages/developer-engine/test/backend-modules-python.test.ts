@@ -10,7 +10,9 @@ import {
   inspectModuleImpact,
   planModuleDeparture,
 } from '../src/backend/modules/lifecycle/departure.js';
-import { planInstall, install } from '../src/backend/modules/planner.js';
+import { planInstall } from '../src/backend/modules/planner.js';
+import { reviewBundledUpgrade } from '../src/backend/modules/upgrade.js';
+import { writeModuleUpgrade } from '../src/backend/modules/recovery.js';
 import { identityTables } from '../src/backend/workspace-starter.js';
 import { project } from './python-modules.js';
 
@@ -76,10 +78,14 @@ for (const { name, version, targets } of moduleSupport()) {
             };
         return { ...m, resources, version: version + 1 };
       });
-      const update = await planInstall(root, name, {}, next);
+      await expect(planInstall(root, name, {}, next)).rejects.toThrow(/module upgrade/);
+      const reviewed = await reviewBundledUpgrade(root, name, {}, next);
+      const update = reviewed.plan;
+      expect(update.blockers).toEqual([]);
+      expect(update.planId).toBeTruthy();
       expect(update.versions[name]).toBe(version + 1);
-      if (!builtin) expect(update.migration.script).toContain('revision');
-      await install(root, name, update.planId, {}, next);
+      if (!builtin) expect(update.migration!.script).toContain('revision');
+      await writeModuleUpgrade(reviewed.fs, reviewed.files, { api: reviewed.api });
       if (local) expect(await readFile(join(root, local), 'utf8')).toContain('# Local extension');
       expect(
         (await planInstall(root, name, {}, next)).files.every((f) => f.status === 'unchanged'),

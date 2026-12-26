@@ -13,7 +13,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it, onTestFinished, vi } from 'vitest';
 import { SrijikaProjectFileSystem } from '../src/project-filesystem.js';
-import { initializeBackend } from '../src/backend/database.js';
+import { initializeBackend, openSqliteDatabase } from '../src/backend/database.js';
+import {
+  planBackendMigration,
+  readMigrations,
+  runBackendMigrations,
+} from '../src/backend/migrations.js';
 import {
   packFeature,
   planArchiveInstall,
@@ -21,6 +26,12 @@ import {
   planFeatureExport,
 } from '../src/backend/modules/portable/index.js';
 import { serialize, verifyArchive } from '../src/backend/modules/portable/archive/format.js';
+import {
+  applyArchiveUpgrade,
+  planArchiveUpgrade,
+} from '../src/backend/modules/portable/archive/upgrade.js';
+import { digest } from '../src/backend/modules/files.js';
+import { applyModuleRecovery, planModuleRecovery } from '../src/backend/modules/recovery.js';
 
 const feature = 'api/src/features/orders',
   archive = 'orders.sjm';
@@ -96,6 +107,156 @@ it('reproduces exact archives and previews permissions and SQL before an offline
   await writeFile(join(b, feature, 'README.md'), 'local edit');
   await expect(planArchiveInstall(b, archive)).rejects.toThrow(/changed/);
   expect(await readFile(join(b, feature, 'README.md'), 'utf8')).toBe('local edit');
+});
+
+it('plans an offline patch, preserves extension code and pins an unrelated module', async () => {
+  const { b, add } = await fixture();
+  await add('invoices', { ...metadata, name: 'invoices' });
+  for (const path of [archive, 'invoices.sjm']) {
+    const install = await planArchiveInstall(b, path);
+    await applyArchiveInstall(b, path, install.planId!);
+  }
+  const api = join(b, 'api');
+  await planBackendMigration(api);
+  await runBackendMigrations(api, 'apply');
+  const history = await readMigrations(api);
+  const db = await openSqliteDatabase(api);
+  const order = '00000000-0000-4000-8000-000000000001';
+  try {
+    await db.query('INSERT INTO srijika_data_orders(id) VALUES ($1)', [order]);
+  } finally {
+    await db.close();
+  }
+  const original = verifyArchive(await readFile(join(b, archive), 'utf8'));
+  const { feature, manifest, notices } = original.receipt;
+  const contents = [...original.contents];
+  const readme = manifest.files.findIndex(({ path }) => path.endsWith('README.md'));
+  contents[readme] = 'Updated local release.\n';
+  const files = manifest.files.map((file, i) => ({ ...file, sha256: digest(contents[i]!) }));
+  const output = join(b, 'upgrade.sjm');
+  async function release(version: string) {
+    await writeFile(
+      output,
+      serialize({ feature, manifest: { ...manifest, files, version }, notices }, contents).source,
+    );
+  }
+  const override = join(b, 'api/src/features/local-policy.ts');
+  await writeFile(override, 'export const limit = 4;\n');
+  await release('2.0.0');
+  const breaking = await planArchiveUpgrade(b, 'upgrade.sjm');
+  expect(breaking.blockers).toContain(
+    'The release is not a forward stable update on this compatibility line.',
+  );
+  expect(breaking).not.toHaveProperty('planId');
+  await release('1.0.1');
+  const plan = await planArchiveUpgrade(b, 'upgrade.sjm', { version: '1.0.1' });
+  expect(plan).toMatchObject({
+    from: '1.0.0',
+    to: '1.0.1',
+    blockers: [],
+    core: { compatibility: 'unknown' },
+    verification: { executed: false },
+  });
+  expect(plan.versions).toContainEqual({ name: 'invoices', version: '1.0.0' });
+  expect((await planArchiveUpgrade(b, 'upgrade.sjm', { core: '9.9.9' })).blockers).toContain(
+    'Pin the proposed core version in the project and run that exact Srijika release.',
+  );
+  const localReadme = join(b, files[readme]!.path);
+  await writeFile(localReadme, 'Project edit.');
+  await expect(
+    applyArchiveUpgrade(b, 'upgrade.sjm', plan.planId!, { version: '1.0.1' }),
+  ).rejects.toThrow(/stale|blocked/i);
+  const conflict = await planArchiveUpgrade(b, 'upgrade.sjm');
+  expect(conflict.blockers).toContain('Three-way conflict: ' + files[readme]!.path);
+  expect(conflict.files.find(({ path }) => path === files[readme]!.path)).toMatchObject({
+    base: manifest.files[readme]!.sha256,
+    local: digest('Project edit.'),
+    incoming: files[readme]!.sha256,
+  });
+  expect(await readFile(localReadme, 'utf8')).toBe('Project edit.');
+  await writeFile(localReadme, original.contents[readme]!);
+  const applied = await applyArchiveUpgrade(b, 'upgrade.sjm', plan.planId!, { version: '1.0.1' });
+  if (!('recoveryId' in applied) || !applied.recoveryId) throw new Error('Expected a recovery ID.');
+  expect(await readFile(localReadme, 'utf8')).toBe(contents[readme]);
+  expect(await readFile(override, 'utf8')).toBe('export const limit = 4;\n');
+  const approved = await planModuleRecovery(b, applied.recoveryId);
+  if (!approved.planId) throw new Error('Expected a recovery plan.');
+  await writeFile(localReadme, 'Independent source edit.');
+  expect((await planModuleRecovery(b, applied.recoveryId)).blockers).toContain(
+    'Review independent edits in ' + files[readme]!.path,
+  );
+  await expect(applyModuleRecovery(b, applied.recoveryId, approved.planId)).rejects.toThrow(
+    /blocked/,
+  );
+  expect(await readFile(localReadme, 'utf8')).toBe('Independent source edit.');
+  await writeFile(localReadme, contents[readme]);
+  await applyModuleRecovery(b, applied.recoveryId, approved.planId);
+  expect(await readFile(localReadme, 'utf8')).toBe(original.contents[readme]);
+  expect(await readMigrations(api)).toEqual(history);
+  const reopened = await openSqliteDatabase(api);
+  try {
+    expect((await reopened.query('SELECT id FROM srijika_data_orders')).rows).toEqual([
+      { id: order },
+    ]);
+  } finally {
+    await reopened.close();
+  }
+  const again = await applyArchiveUpgrade(b, 'upgrade.sjm', plan.planId!, { version: '1.0.1' });
+  if (!('recoveryId' in again) || !again.recoveryId) throw new Error('Expected a recovery ID.');
+  await writeFile(
+    join(api, 'src/features/orders/orders.resource.ts'),
+    "export default {id:'orders',fields:{id:{type:'uuid',primary:true},note:{type:'text'}},operations:{read:{policy:'public'}}};\n",
+  );
+  await planBackendMigration(api);
+  expect((await planModuleRecovery(b, again.recoveryId)).blockers).toContain(
+    'Migration history changed. Prepare a separate database recovery plan.',
+  );
+});
+
+it('rejects edited installed metadata even when all managed source hashes still match', async () => {
+  const { b } = await fixture();
+  const install = await planArchiveInstall(b, archive);
+  await applyArchiveInstall(b, archive, install.planId!);
+  const { receipt } = verifyArchive(await readFile(join(b, archive), 'utf8'));
+  const approved = await planArchiveUpgrade(b, archive);
+  expect(approved.unchanged).toBe(true);
+  for (const edit of [{ version: '2.0.0' }, { permissions: ['orders.read', 'orders.write'] }]) {
+    const changed = { ...receipt, manifest: { ...receipt.manifest, ...edit } };
+    await writeFile(join(b, install.record), JSON.stringify(changed) + '\n');
+    await expect(planArchiveUpgrade(b, archive)).rejects.toThrow(/does not match its receipt/);
+    await expect(applyArchiveUpgrade(b, archive, approved.planId!)).rejects.toThrow(/receipt/);
+  }
+});
+
+it('blocks recovery after a new consumer pins the upgraded version', async () => {
+  const { b, add } = await fixture();
+  const install = await planArchiveInstall(b, archive);
+  await applyArchiveInstall(b, archive, install.planId!);
+  const { receipt, contents } = verifyArchive(await readFile(join(b, archive), 'utf8'));
+  const manifest = { ...receipt.manifest, version: '1.0.1' };
+  const patch = serialize({ feature, manifest, notices: receipt.notices }, contents);
+  await writeFile(join(b, 'patch.sjm'), patch.source);
+  const upgrade = await planArchiveUpgrade(b, 'patch.sjm');
+  const applied = await applyArchiveUpgrade(b, 'patch.sjm', upgrade.planId!);
+  if (!('recoveryId' in applied) || !applied.recoveryId) throw new Error('Expected a recovery ID.');
+  const approved = await planModuleRecovery(b, applied.recoveryId);
+  expect(approved.planId).toBeTruthy();
+  await add('invoices', {
+    ...metadata,
+    name: 'invoices',
+    dependencies: [{ name: metadata.name, version: manifest.version }],
+  });
+  const second = await planArchiveInstall(b, 'invoices.sjm');
+  await applyArchiveInstall(b, 'invoices.sjm', second.planId!);
+  const blocked = await planModuleRecovery(b, applied.recoveryId);
+  expect(blocked.blockers.join(' ')).toContain('Review dependency pins');
+  expect(blocked.planId).toBeUndefined();
+  await expect(applyModuleRecovery(b, applied.recoveryId, approved.planId!)).rejects.toThrow(
+    /blocked/,
+  );
+  expect(await readFile(join(b, install.record), 'utf8')).toBe(
+    JSON.stringify(patch.receipt) + '\n',
+  );
 });
 
 it('checks every byte and rejects even rehashed unsafe paths and hooks before writing', async () => {

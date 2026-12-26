@@ -12,6 +12,7 @@ import { SrijikaProjectFileSystem } from './project-filesystem.js';
 import { workspaceMarkerKind } from './workspace-markers.js';
 import { backendRootConflict, discoverWorkspaceApps } from './workspace-discovery.js';
 import type { ProjectQuery } from './project-queries.js';
+import { isModuleQuery, moduleQuerySource } from './module-query-sources.js';
 
 export async function queryProject(start: string) {
   const fs = await SrijikaProjectFileSystem.open(start);
@@ -35,10 +36,12 @@ async function loadGraph(root: string) {
   return snapshot.graph;
 }
 
-export function querySources({ fs, kind }: QueryProject) {
+export function querySources(project: QueryProject) {
+  const { fs, kind } = project;
   let shared: ReturnType<typeof loadGraph> | undefined;
   const root = fs.root;
   return async (q: ProjectQuery, policy: DisclosurePolicy): Promise<QueryData> => {
+    if (isModuleQuery(q.id)) return moduleQuerySource(project, q, policy);
     if (q.id === 'usage.totals') {
       const { byTask } = usageSummary(await readUsage(root), {
         input: null,
