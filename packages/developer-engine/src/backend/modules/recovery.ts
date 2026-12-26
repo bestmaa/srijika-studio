@@ -13,6 +13,7 @@ import {
   recoveryPath,
   replaceRecoveryFile,
 } from './recovery-files.js';
+import { readReceipt } from './portable/archive/installed.js';
 import { moduleMigrationHistory } from './recovery-history.js';
 
 const home = '.srijika/module-recovery';
@@ -31,6 +32,7 @@ const snapshotSchema = Type.Object(
     id: Type.String({ pattern: idPattern.source }),
     api: Type.Optional(Type.String({ maxLength: 512 })),
     portableLock: Type.Optional(Type.String({ maxLength: 512 })),
+    portableCatalog: Type.Optional(hash),
     schemaChanged: Type.Boolean(),
     history: Type.Object(
       {
@@ -127,6 +129,29 @@ async function readSnapshot(fs: SrijikaProjectFileSystem, recoveryId: string) {
   return data;
 }
 
+// Other receipts can pin this release. Keep the journal valid across interrupted
+// writes of the upgraded receipt, while refusing changes to the rest of the catalog.
+async function portableCatalog(
+  fs: SrijikaProjectFileSystem,
+  lock: string,
+  files: readonly { path: string }[],
+) {
+  const directory = lock.slice(0, -'.lock'.length);
+  const records = files.filter(({ path }) => path.startsWith(directory + '/'));
+  if (records.length !== 1) throw new Error('Expected a single upgraded portable receipt.');
+  const record = records[0]!.path.slice(directory.length + 1);
+  const entries = await fs.readDirectory(directory, { maximumEntries: 132 });
+  let budget = 32 * 1024 * 1024;
+  const siblings = [];
+  for (const { name } of entries) {
+    if (name === record || name.startsWith(record + '.srijika-')) continue;
+    const receipt = await readReceipt(fs, directory, name, budget);
+    budget -= receipt.bytes;
+    siblings.push(digest(JSON.stringify(receipt.data)));
+  }
+  return digest(JSON.stringify(siblings.sort()));
+}
+
 /** Journal exact, reviewed source bytes before a write can affect the project. */
 export async function writeModuleUpgrade(
   fs: SrijikaProjectFileSystem,
@@ -167,7 +192,10 @@ export async function writeModuleUpgrade(
       root: digest(fs.root),
       id: recoveryId,
       ...(api && { api }),
-      ...(options.portableLock && { portableLock: options.portableLock }),
+      ...(options.portableLock && {
+        portableLock: options.portableLock,
+        portableCatalog: await portableCatalog(fs, options.portableLock, files),
+      }),
       schemaChanged: files.some(({ path }) => /\.resource\.(?:ts|go|rs|py)$/u.test(path)),
       history: await moduleMigrationHistory(options.api),
       files,
@@ -222,6 +250,11 @@ async function review(root: string, recoveryId: string) {
     blockers.push(
       'Applied schema compatibility is unverified. Prepare a separate database recovery plan.',
     );
+  if (
+    saved.portableLock &&
+    saved.portableCatalog !== (await portableCatalog(fs, saved.portableLock, saved.files))
+  )
+    blockers.push('Portable module receipts changed. Review dependency pins before recovery.');
   const currentOwner = await owner(fs);
 
   const files = [];

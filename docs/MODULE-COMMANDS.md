@@ -118,6 +118,11 @@ successful command exits zero. A blocked plan or invalid input exits nonzero.
 
 ## Review upgrades
 
+Install commands and recipes stop when a requested module already has a
+different version pinned. Review the upgrade first, then repeat the install.
+The archive preview checks the installed receipt against its managed source.
+Restore any edited managed files before applying an upgrade.
+
 Use `srijika module upgrade settings --project shop --json` to
 review the template supplied by your current release. Supply `--to` with the
 expected numeric template version to require that version. In a service workspace,
@@ -166,7 +171,9 @@ srijika module recover RECOVERY_ID --project shop --plan-id REVIEWED_ID --json
 You can also run **Recover Module Source** in VS Code. Review every affected
 path. Recovery restores the prior source and pins only after checking the
 current bytes. Reconcile independent edits separately if they block the
-plan. Run the target test suite after recovery.
+plan. Portable recovery also checks the other installed receipts. If that
+catalog changed, review its dependency pins and reconcile the intervening
+changes first. Run the target test suite after recovery.
 
 Snapshot files are private project state under `.srijika/module-recovery/`.
 Keep the snapshot and any adjacent `.srijika-*.bak` files until you verify the

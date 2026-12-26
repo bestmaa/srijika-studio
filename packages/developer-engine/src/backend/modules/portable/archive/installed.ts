@@ -48,6 +48,9 @@ export async function installed(
     : [];
   let budget = 32 * 1024 * 1024,
     count = 0;
+  let reviewedFiles = 0,
+    reviewedBytes = 0,
+    reviewEdited = false;
   async function read(path: string) {
     if (++count > 4096 || (await fs.inspectRegularFile(path)).nlink !== 1)
       throw new Error('Invalid receipt or source.');
@@ -57,26 +60,42 @@ export async function installed(
     return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data);
   }
   for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    const priorBudget = budget,
+      priorCount = count;
     if (++count > 4096) throw new Error('Too many installed portable files.');
     const { data: receipt, bytes } = await readReceipt(fs, directory, entry.name, budget);
     budget -= bytes;
     const { integrity, ...value } = receipt;
     if (posix.dirname(feature) !== posix.dirname(value.feature))
       throw new Error('Invalid portable receipt.');
-    if (receipt.manifest.name === reviewName) {
-      result.push(receipt);
-      continue;
-    }
+    const reviewing = receipt.manifest.name === reviewName;
     const contents: string[] = [];
     for (const file of value.manifest.files) {
+      if (reviewing && !(await fs.isRegularFile(file.path))) {
+        reviewEdited = true;
+        continue;
+      }
       const text = await read(file.path);
-      if (digest(text) !== file.sha256)
-        throw new Error('Installed source changed. Review local edits before installing.');
+      if (digest(text) !== file.sha256) {
+        if (!reviewing)
+          throw new Error('Installed source changed. Review local edits before installing.');
+        reviewEdited = true;
+      }
       contents.push(text);
     }
-    if (serialize(value, contents).receipt.integrity !== integrity)
+    if ((!reviewing || !reviewEdited) && serialize(value, contents).receipt.integrity !== integrity)
       throw new Error('The installed module does not match its receipt.');
+    if (reviewing) {
+      // Charge the old and proposed catalogs separately against the same limit.
+      reviewedBytes = priorBudget - budget;
+      reviewedFiles = count - priorCount;
+    }
     result.push(receipt);
   }
-  return { prior: result, budget, count };
+  return {
+    prior: result,
+    budget: budget + reviewedBytes,
+    count: count - reviewedFiles,
+    reviewEdited,
+  };
 }

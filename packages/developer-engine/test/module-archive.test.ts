@@ -213,6 +213,52 @@ it('plans an offline patch, preserves extension code and pins an unrelated modul
   );
 });
 
+it('rejects edited installed metadata even when all managed source hashes still match', async () => {
+  const { b } = await fixture();
+  const install = await planArchiveInstall(b, archive);
+  await applyArchiveInstall(b, archive, install.planId!);
+  const { receipt } = verifyArchive(await readFile(join(b, archive), 'utf8'));
+  const approved = await planArchiveUpgrade(b, archive);
+  expect(approved.unchanged).toBe(true);
+  for (const edit of [{ version: '2.0.0' }, { permissions: ['orders.read', 'orders.write'] }]) {
+    const changed = { ...receipt, manifest: { ...receipt.manifest, ...edit } };
+    await writeFile(join(b, install.record), JSON.stringify(changed) + '\n');
+    await expect(planArchiveUpgrade(b, archive)).rejects.toThrow(/does not match its receipt/);
+    await expect(applyArchiveUpgrade(b, archive, approved.planId!)).rejects.toThrow(/receipt/);
+  }
+});
+
+it('blocks recovery after a new consumer pins the upgraded version', async () => {
+  const { b, add } = await fixture();
+  const install = await planArchiveInstall(b, archive);
+  await applyArchiveInstall(b, archive, install.planId!);
+  const { receipt, contents } = verifyArchive(await readFile(join(b, archive), 'utf8'));
+  const manifest = { ...receipt.manifest, version: '1.0.1' };
+  const patch = serialize({ feature, manifest, notices: receipt.notices }, contents);
+  await writeFile(join(b, 'patch.sjm'), patch.source);
+  const upgrade = await planArchiveUpgrade(b, 'patch.sjm');
+  const applied = await applyArchiveUpgrade(b, 'patch.sjm', upgrade.planId!);
+  if (!('recoveryId' in applied) || !applied.recoveryId) throw new Error('Expected a recovery ID.');
+  const approved = await planModuleRecovery(b, applied.recoveryId);
+  expect(approved.planId).toBeTruthy();
+  await add('invoices', {
+    ...metadata,
+    name: 'invoices',
+    dependencies: [{ name: metadata.name, version: manifest.version }],
+  });
+  const second = await planArchiveInstall(b, 'invoices.sjm');
+  await applyArchiveInstall(b, 'invoices.sjm', second.planId!);
+  const blocked = await planModuleRecovery(b, applied.recoveryId);
+  expect(blocked.blockers.join(' ')).toContain('Review dependency pins');
+  expect(blocked.planId).toBeUndefined();
+  await expect(applyModuleRecovery(b, applied.recoveryId, approved.planId!)).rejects.toThrow(
+    /blocked/,
+  );
+  expect(await readFile(join(b, install.record), 'utf8')).toBe(
+    JSON.stringify(patch.receipt) + '\n',
+  );
+});
+
 it('checks every byte and rejects even rehashed unsafe paths and hooks before writing', async () => {
   const { b } = await fixture();
   const path = join(b, archive),

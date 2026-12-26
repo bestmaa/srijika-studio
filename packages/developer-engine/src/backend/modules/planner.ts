@@ -113,7 +113,7 @@ export async function planInstall(
   name: string | readonly string[],
   options: AddOptions,
   catalog: readonly ModuleDefinition[],
-  upgradePages = false,
+  upgrade = false,
 ) {
   const { fs, app, prefix, ui, api, selection, dashboards } = await moduleTarget(root, options);
   const language = selection?.target ?? 'typescript';
@@ -180,6 +180,13 @@ export async function planInstall(
   for (const item of modules) {
     if ((installed.modules[item.name] ?? 0) > item.version)
       throw new Error('Install a newer CLI to read ' + item.name);
+    if (
+      !upgrade &&
+      requested.includes(item.name) &&
+      installed.modules[item.name] !== undefined &&
+      installed.modules[item.name] !== item.version
+    )
+      throw new Error('Review the installed version with module upgrade ' + item.name + '.');
     if (pinned.has(item.name)) {
       if (
         item.version !== installed.modules[item.name] &&
@@ -217,7 +224,7 @@ export async function planInstall(
     if (item.page && requested.includes(item.name)) {
       for (const dashboard of dashboards) {
         const path = dashboard + '/app/modules/' + item.name + '/page.tsx';
-        if (dashboard === ui?.root || (upgradePages && installed.files[path]))
+        if (dashboard === ui?.root || (upgrade && installed.files[path]))
           await add(path, item.page, true);
       }
     }

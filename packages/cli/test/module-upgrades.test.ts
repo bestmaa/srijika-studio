@@ -22,7 +22,9 @@ import {
   type WorkspaceTarget,
 } from '@srijika/developer-engine';
 import { catalog } from '../../developer-engine/src/backend/modules/catalog.js';
-import { install, planInstall } from '../../developer-engine/src/backend/modules/planner.js';
+import { planInstall } from '../../developer-engine/src/backend/modules/planner.js';
+import { reviewBundledUpgrade } from '../../developer-engine/src/backend/modules/upgrade.js';
+import { writeModuleUpgrade } from '../../developer-engine/src/backend/modules/recovery.js';
 import { workspaceAssets } from '../scripts/workspace-assets.mjs';
 import { goStarter } from '../src/starters/go.js';
 import { rustStarter } from '../src/starters/rust.js';
@@ -118,15 +120,19 @@ for (const target of ['typescript', 'go', 'rust'] as const) {
           );
           return { ...m, version: m.version + 1, resources };
         });
-        const next = await planInstall(root, name, options, update);
+        await expect(planInstall(root, name, options, update)).rejects.toThrow(/module upgrade/);
+        const reviewed = await reviewBundledUpgrade(root, name, options, update);
+        const next = reviewed.plan;
+        expect(next.blockers).toEqual([]);
+        expect(next.planId).toBeTruthy();
         expect(next.versions[name]).toBe(plan.versions[name]! + 1);
         const updated = next.files.filter((f) => f.status === 'update').map((f) => f.path);
         expect(updated).toContain(paths.at(-1));
         if (targets[target].kind === 'builtin') expect(updated).toHaveLength(1);
-        else expect(next.migration.script).toContain('revision');
-        await install(root, name, next.planId, options, update);
+        else expect(next.migration!.script).toContain('revision');
+        await writeModuleUpgrade(reviewed.fs, reviewed.files, { api: reviewed.api });
         const upgraded = await planBackendMigration(api, { target, dryRun: true });
-        expect(upgraded.sql).toBe(next.migration.script);
+        expect(upgraded.sql).toBe(next.migration!.script);
         if (changed)
           expect(await readFile(join(root, changed.path), 'utf8')).toContain('// local policy');
         expect(

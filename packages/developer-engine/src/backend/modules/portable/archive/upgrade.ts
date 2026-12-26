@@ -39,7 +39,7 @@ async function inspect(root: string, path: string, options: ArchiveUpgradeOption
     record,
     allowsPath,
   } = await archiveDestination(root, path, options);
-  const { prior, budget, count } = await installed(fs, dir, feature, manifest.name);
+  const { prior, budget, count, reviewEdited } = await installed(fs, dir, feature, manifest.name);
   const previous = prior.find((item) => item.manifest.name === manifest.name);
   if (!previous || previous.feature !== feature)
     throw new Error('Choose an upgrade archive matching an installed module and feature path.');
@@ -55,6 +55,8 @@ async function inspect(root: string, path: string, options: ArchiveUpgradeOption
     target,
     bindings,
   );
+  if (reviewEdited)
+    blockers.push('Restore the managed files to verify the installed receipt before upgrading.');
   if (options.name !== undefined && options.name !== manifest.name)
     blockers.push('The archive belongs to a different module.');
   if (options.version !== undefined && options.version !== manifest.version)

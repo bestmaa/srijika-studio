@@ -292208,7 +292208,7 @@ async function moduleTarget(root2, options) {
   const dashboards = entry4?.workspace.apps.filter((a) => a.kind !== "api").map((a) => a.root) ?? [];
   return { fs, app: app2, prefix, ui, api: apiRoot, selection: selection7, dashboards };
 }
-async function planInstall(root2, name12, options, catalog3, upgradePages = false) {
+async function planInstall(root2, name12, options, catalog3, upgrade = false) {
   const { fs, app: app2, prefix, ui, api, selection: selection7, dashboards } = await moduleTarget(root2, options);
   const language = selection7?.target ?? "typescript";
   const lock = prefix + "srijika.modules.json";
@@ -292264,6 +292264,8 @@ async function planInstall(root2, name12, options, catalog3, upgradePages = fals
   for (const item of modules2) {
     if ((installed2.modules[item.name] ?? 0) > item.version)
       throw new Error("Install a newer CLI to read " + item.name);
+    if (!upgrade && requested.includes(item.name) && installed2.modules[item.name] !== void 0 && installed2.modules[item.name] !== item.version)
+      throw new Error("Review the installed version with module upgrade " + item.name + ".");
     if (pinned2.has(item.name)) {
       if (item.version !== installed2.modules[item.name] && modules2.some(
         (m) => !pinned2.has(m.name) && (requested.includes(m.name) || installed2.modules[m.name] !== m.version) && m.depends.includes(item.name)
@@ -292295,7 +292297,7 @@ async function planInstall(root2, name12, options, catalog3, upgradePages = fals
     if (item.page && requested.includes(item.name)) {
       for (const dashboard of dashboards) {
         const path7 = dashboard + "/app/modules/" + item.name + "/page.tsx";
-        if (dashboard === ui?.root || upgradePages && installed2.files[path7])
+        if (dashboard === ui?.root || upgrade && installed2.files[path7])
           await add(path7, item.page, true);
       }
     }
@@ -305617,6 +305619,7 @@ async function installed(fs, directory4, feature, reviewName) {
   const result = [];
   const entries = await present(fs, directory4) ? await fs.readDirectory(directory4, { maximumEntries: 128 }) : [];
   let budget = 32 * 1024 * 1024, count5 = 0;
+  let reviewedFiles = 0, reviewedBytes = 0, reviewEdited = false;
   async function read(path7) {
     if (++count5 > 4096 || (await fs.inspectRegularFile(path7)).nlink !== 1)
       throw new Error("Invalid receipt or source.");
@@ -305626,28 +305629,42 @@ async function installed(fs, directory4, feature, reviewName) {
     return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(data);
   }
   for (const entry4 of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    const priorBudget = budget, priorCount = count5;
     if (++count5 > 4096) throw new Error("Too many installed portable files.");
     const { data: receipt2, bytes: bytes2 } = await readReceipt(fs, directory4, entry4.name, budget);
     budget -= bytes2;
     const { integrity, ...value } = receipt2;
     if (posix39.dirname(feature) !== posix39.dirname(value.feature))
       throw new Error("Invalid portable receipt.");
-    if (receipt2.manifest.name === reviewName) {
-      result.push(receipt2);
-      continue;
-    }
+    const reviewing = receipt2.manifest.name === reviewName;
     const contents = [];
     for (const file5 of value.manifest.files) {
+      if (reviewing && !await fs.isRegularFile(file5.path)) {
+        reviewEdited = true;
+        continue;
+      }
       const text7 = await read(file5.path);
-      if (digest4(text7) !== file5.sha256)
-        throw new Error("Installed source changed. Review local edits before installing.");
+      if (digest4(text7) !== file5.sha256) {
+        if (!reviewing)
+          throw new Error("Installed source changed. Review local edits before installing.");
+        reviewEdited = true;
+      }
       contents.push(text7);
     }
-    if (serialize(value, contents).receipt.integrity !== integrity)
+    if ((!reviewing || !reviewEdited) && serialize(value, contents).receipt.integrity !== integrity)
       throw new Error("The installed module does not match its receipt.");
+    if (reviewing) {
+      reviewedBytes = priorBudget - budget;
+      reviewedFiles = count5 - priorCount;
+    }
     result.push(receipt2);
   }
-  return { prior: result, budget, count: count5 };
+  return {
+    prior: result,
+    budget: budget + reviewedBytes,
+    count: count5 - reviewedFiles,
+    reviewEdited
+  };
 }
 
 // packages/developer-engine/src/backend/modules/portable/archive/install.ts
@@ -309069,6 +309086,7 @@ var envelope2 = Type.Object({ payload: Type.String(), signature: Type.String() }
 var metadata3 = Type.Object(
   {
     ...discovery.properties,
+    namespace: Type.Optional(Type.String({ pattern: "^[a-f0-9]{64}$" })),
     name: moduleName2,
     version: Type.String(),
     sha256: Type.String({ pattern: "^[a-f0-9]{64}$" }),
@@ -309162,6 +309180,7 @@ var snapshotSchema = Type.Object(
     id: Type.String({ pattern: idPattern2.source }),
     api: Type.Optional(Type.String({ maxLength: 512 })),
     portableLock: Type.Optional(Type.String({ maxLength: 512 })),
+    portableCatalog: Type.Optional(hash11),
     schemaChanged: Type.Boolean(),
     history: Type.Object(
       {
