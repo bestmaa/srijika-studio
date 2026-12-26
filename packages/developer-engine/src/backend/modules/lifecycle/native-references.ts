@@ -26,7 +26,7 @@ function goReference(path: string, source: string, modulePath: RegExp) {
       path: 'candidate.go',
       source: source.replace(/^[ \t]*\/\/\s*(?:go:build|\+build)\b.*$/gmu, ''),
     },
-    { os: 'linux', arch: 'amd64', tags: [], tests: true },
+    { os: 'linux', arch: 'amd64', tags: ['cgo'], tests: true },
   );
   return (
     !parsed ||
@@ -45,8 +45,22 @@ function rustReference(
   if (!path.endsWith('.rs')) return modulePath.test(source);
   if (modulePath.test(source)) return true;
   const mention = new RegExp(String.raw`\b${name}\b`, 'u');
+  const scoped = new RegExp(String.raw`::\s*(?:r#)?${name}\b`, 'u');
+  const grouped = new RegExp(String.raw`[,{]\s*(?:r#)?${name}\b`, 'u');
+  const tree = rustParser.parse(source);
   let affected = false;
-  rustParser.parse(source).iterate({
+  let offset = 0;
+  const code: string[] = [];
+  tree.iterate({
+    enter(node) {
+      if (node.name !== 'BlockComment' && node.name !== 'LineComment') return;
+      code.push(source.slice(offset, node.from), ' '.repeat(node.to - node.from));
+      offset = node.to;
+      return false;
+    },
+  });
+  const clean = code.join('') + source.slice(offset);
+  tree.iterate({
     enter(node) {
       if (node.type.isError) affected = true;
       if (
@@ -61,14 +75,19 @@ function rustReference(
         ].includes(node.name)
       )
         return;
-      const text = source.slice(node.from, node.to);
+      const text = clean.slice(node.from, node.to);
       // An inline module can contain ordinary variables with the same name.
       const candidate = node.name === 'ModItem' ? text.split('{', 1)[0]! : text;
       if (
-        (mention.test(candidate) && (inApi || /\bmodules\b/u.test(candidate))) ||
-        (node.name === 'UseDeclaration' && /\bmodules\b[\s\S]*\*/u.test(candidate)) ||
+        // A sibling crate may import or re-export a module through a separate alias.
+        (mention.test(candidate) &&
+          (inApi || /\bmodules\b/u.test(candidate) || scoped.test(candidate))) ||
+        (node.name === 'UseDeclaration' &&
+          (grouped.test(candidate) ||
+            /\binclude(?:_str|_bytes)?\s+as\b/u.test(candidate) ||
+            /\bmodules\b[\s\S]*(?:\*|\bas\b)/u.test(candidate))) ||
         (node.name === 'MacroInvocation' &&
-          /^include(?:_str|_bytes)?!\s*\(\s*(?!\s|"|r#*")/u.test(text))
+          /^(?:[\w:]+::)?include(?:_str|_bytes)?\s*!\s*[({[]\s*(?!\s|"|r#*")/u.test(text))
       )
         affected = true;
     },

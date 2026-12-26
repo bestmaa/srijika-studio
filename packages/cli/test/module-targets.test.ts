@@ -246,6 +246,34 @@ it.each([
     expect(impact.blockers.join(' ')).toContain(consumer);
     expect(await readFile(lock, 'utf8')).toBe(before);
     await rm(caller);
+    if (target === 'rust') {
+      const sibling = join(workspace, 'consumer.rs');
+      for (const source of [
+        'use srijika_orders::modules as managed; use managed::settings;',
+        'use managed::{ /* shared */ settings };',
+        'use managed:: /* re-export */ settings;',
+        'use std::include as pull; pull!(concat!("alpha", "/extra.rs"));',
+        'include ! { concat!(env!("ROOT"), "/extra.rs") }',
+        'const CONTENT: &str = include_str![concat!(env!("BASE"), "/extra.rs")];',
+        'use srijika_orders::modules as managed; use managed::*; fn check() { settings::read(); }',
+      ]) {
+        await writeFile(sibling, source);
+        await expect(runSrijikaCli(['module', 'remove', 'settings', ...project])).rejects.toThrow(
+          /consumer\.rs/,
+        );
+      }
+      expect(await readFile(lock, 'utf8')).toBe(before);
+      await rm(sibling);
+    } else {
+      const unrelated = join(workspace, 'helper.go');
+      await writeFile(unrelated, 'package helper\n/* int flag = 1; */\nimport "C"\n');
+      expect(await output('module', 'remove', 'settings', ...project)).toHaveProperty('planId');
+      await writeFile(unrelated, 'package helper\nimport "C"\n' + code.split('\n')[1] + '\n');
+      await expect(runSrijikaCli(['module', 'remove', 'settings', ...project])).rejects.toThrow(
+        /helper\.go/,
+      );
+      await rm(unrelated);
+    }
     const binding = join(workspace, 'srijika.bindings.json');
     await writeFile(binding, JSON.stringify({ file: settings }));
     await expect(runSrijikaCli(['module', 'remove', 'settings', ...project])).rejects.toThrow(
