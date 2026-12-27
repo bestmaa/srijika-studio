@@ -896,7 +896,7 @@ h2 {
     gap: 0.9rem;
   }
 
-  .nav-links a[href^="#"] {
+  .nav-links a[href^='#'] {
     display: none;
   }
 }
