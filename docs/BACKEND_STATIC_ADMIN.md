@@ -11,7 +11,7 @@ Run Srijika Studio on the API port with TypeScript, Go, Rust or [Python](BACKEND
 
 ## Build a local example
 
-On Linux or WSL, build the CLI from this [source checkout](DEVELOPMENT.md) with Node.js and pnpm for the six-file admin. The [published 0.23.0 CLI](BACKEND_PATHS.md#install-from-npm) produces the original four files and does not accept `--bundle`. If you already set `cli` in the installation shell, skip the first two lines. The [native SQLite guide](BACKEND_NATIVE_SQLITE.md) lists the additional compilers for Go and Rust.
+On Linux or WSL, [install CLI 0.24.0](BACKEND_PATHS.md#install-from-npm) or build it from a [source checkout](DEVELOPMENT.md). The default build includes two optional panels. Use `--bundle` if your API host only serves the original four files. If you already set `cli` in the installation shell, skip the first two lines. The [native SQLite guide](BACKEND_NATIVE_SQLITE.md) lists the additional compilers for Go and Rust.
 
 Choose `target=go`, `target=rust` or `target=typescript`. Run these Bash commands in one shell to create a disposable workspace for one API process. For a source build, start at the repository root.
 
@@ -37,7 +37,7 @@ node "$cli" backend migrate inspect "$api"
 
 ### Build the public files
 
-For an existing workspace, start here with `cli` pointing to the installed script. Run in the directory containing `srijika.backend.json`. The command requires the starter adapter, built-in authentication and `admin` in the selected apps. Update older API hosts to a version that supports static files before deploying.
+For an existing workspace, start here with `cli` pointing to the installed script. Run the build from the workspace root containing `srijika.backend.json`. In the example above, stay in `$shop` after running the migrations against `apps/api`. The command requires the starter adapter, built-in authentication and `admin` in the selected apps. Update older API hosts to a version that supports static files before deploying.
 
 ```sh
 node "$cli" backend admin build . --out "$PWD/admin-dist" \
@@ -46,11 +46,11 @@ node "$cli" backend admin build . --out "$PWD/admin-dist" \
 
 Choose a new output directory each time. Deploy the complete build together.
 
-| CLI and API host                                                          | Files to deploy                                                                                     |
-| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Current source build and a host with [panel loading](ADMIN_NAVIGATION.md) | `index.html`, `admin.js`, `admin.css`, `admin.json`, `graph.js` and `team.js`                       |
-| Current source build targeting a 0.23.0 host                              | Add `--bundle` to the build command. Deploy `index.html`, `admin.js`, `admin.css` and `admin.json`. |
-| Published CLI 0.23.0 with either host                                     | Use the command as shown. Deploy its four output files.                                             |
+| CLI and API host                                                | Files to deploy                                                                                     |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| CLI 0.24.0 and a host with [panel loading](ADMIN_NAVIGATION.md) | `index.html`, `admin.js`, `admin.css`, `admin.json`, `graph.js` and `team.js`                       |
+| CLI 0.24.0 targeting a 0.23.0 host                              | Add `--bundle` to the build command. Deploy `index.html`, `admin.js`, `admin.css` and `admin.json`. |
+| CLI 0.23.0 with either host                                     | Deploy the four original files. CLI 0.23.0 does not accept `--bundle`.                              |
 
 The build leaves the Next.js application in place. It does not copy its custom components.
 

@@ -150,7 +150,7 @@ import {
   SRIJIKA_VSCODE_EXTENSION_ID,
 } from './vscode.js';
 
-export const SRIJIKA_CLI_VERSION = '0.23.0';
+export const SRIJIKA_CLI_VERSION = '0.24.0';
 
 const HELP = `Srijika CLI ${SRIJIKA_CLI_VERSION}
 

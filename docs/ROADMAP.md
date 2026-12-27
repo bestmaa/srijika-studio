@@ -1,5 +1,14 @@
 # Roadmap and deliberate limits
 
+## What changed in 0.24.0
+
+The [performance roadmap](https://github.com/bestmaa/srijika-studio/issues/493) follows a slow request from measurement to a repeatable check.
+
+- [Capture and compare traces](PERFORMANCE.md) from TypeScript, Go, Rust or Python. Separate cold and warm samples, check query evidence and set project budgets. Use `performance fix --preview` to review suggestions without changing code.
+- [Inspect a trace in VS Code](VSCODE_PERFORMANCE.md). Choose a trusted local executable and follow findings to their source.
+- [Share scoped reads](BACKEND_DATA_ACCESS.md) in Node, return changed records, bound worker concurrency and check PostgreSQL wait times.
+- [Serve the optional admin panels](ADMIN_NAVIGATION.md) with the main script. Existing four-file hosts can continue with `--bundle`.
+
 ## What changed in 0.23.0
 
 The [portable modules roadmap](https://github.com/bestmaa/srijika-studio/issues/467) starts with a local workflow that works without an account.
@@ -38,7 +47,7 @@ Follow the [code-first tracker](https://github.com/bestmaa/srijika-studio/issues
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
 
-The [0.23.0 release](https://srijika.com/reference/backend_paths/) keeps TypeScript and Hono as the default and supports Go, Rust and Python. For an existing 0.11.0 API, [rehearse the upgrade](https://srijika.com/reference/backend_upgrade/) on a copy first.
+The [0.24.0 release](https://srijika.com/reference/backend_paths/) keeps TypeScript and Hono as the default and supports Go, Rust and Python. For an existing 0.11.0 API, [rehearse the upgrade](https://srijika.com/reference/backend_upgrade/) on a copy first.
 
 The [project creation and inspection roadmap](https://github.com/bestmaa/srijika-studio/issues/285) covers [strict setup and reviewed generation](INSPECTION.md), [project summaries](PROJECT-SUMMARY.md), [affected tests](AFFECTED-TESTS.md) and [local usage reports](USAGE.md).
 

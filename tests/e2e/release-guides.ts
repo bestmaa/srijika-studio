@@ -185,6 +185,8 @@ for (const home of await load('/')) {
   );
   assert(home.includes('/docs/modules/#inspect-an-installation'), 'Missing module guide');
   assert(home.includes('/reference/local-module-archives/'), 'Missing archive guide');
+  assert(home.includes('/docs/performance/'), 'Missing performance guide');
+  assert(home.includes('/docs/vscode/#inspect-a-performance-trace'), 'Missing editor trace guide');
 
   assert(home.includes(release), 'The homepage does not link to the expected release ' + release);
 }
@@ -195,6 +197,10 @@ try {
   await page.route('**/*', (r) => r.abort());
   for (const path of pages) {
     const [local, live] = await load(path);
+    if (path === '/reference/backend_static_admin/') {
+      assert(local.includes('--bundle'), 'Missing compatibility flag');
+      assert(local.includes('team.js') && local.includes('graph.js'), 'Missing optional panels');
+    }
     if (path === '/docs/performance/') {
       for (const link of [
         '/reference/admin_navigation/',
@@ -211,6 +217,8 @@ try {
     }
     if (path === '/docs/vscode/') {
       assert(local.includes('manage-local-modules'), 'Missing editor walkthrough');
+      assert(local.includes('inspect-a-performance-trace'), 'Missing performance walkthrough');
+      assert(local.includes('srijika.performanceCli'), 'Missing trusted CLI setting');
     }
     if (path.startsWith('/reference/module') || path === '/reference/local-module-archives/') {
       assert(
