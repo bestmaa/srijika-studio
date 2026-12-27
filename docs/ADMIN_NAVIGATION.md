@@ -10,6 +10,12 @@ Ordinary internal links update the page inside the existing sidebar and top bar.
 
 Each page transition refreshes identity and access. A changed identity or navigation grant rebuilds the workspace. Every data request and mutation still requires server authorization. No private responses are stored for offline use. Signing out requires a successful server response. Going back after signing out requires authentication.
 
+## Keyboard and pointer intent
+
+Focus a visible **Team access** or **Connections** link, or move the pointer over it, to prepare its interface code. Repeated intent and opening the link share one load. The two allowed destinations are fixed in the application. Record links, query strings, external URLs and API data are never prefetched. Opening the link still checks the current account and privileges before requesting panel data.
+
+Preparation is skipped while offline, on a reported 2G connection or with data saving enabled. Browsers without connection information use the online flag. A failed preparation never navigates or starts a data request. If the browser retains a failed module request, select **Reload panel** after restoring connectivity.
+
 ## Verify locally
 
 From a prepared checkout, run these commands.

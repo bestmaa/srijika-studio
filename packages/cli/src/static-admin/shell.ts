@@ -2,6 +2,7 @@ import type { Access, User } from './api.js';
 import { leave } from './auth.js';
 import { root, el, brand, link, logo, button, title } from './dom.js';
 import { pagePath } from './navigation.js';
+import { warmPanel } from './panels.js';
 import { icon } from './icons.js';
 
 function navigation(access: Access, user: User) {
@@ -11,6 +12,7 @@ function navigation(access: Access, user: User) {
   function item(name: string, url: string, symbol: Parameters<typeof icon>[0]) {
     const a = link(name, url);
     a.prepend(icon(symbol));
+    warmPanel(a, url);
     nav.append(a);
   }
   item('Overview', '', 'grid');

@@ -10,6 +10,13 @@ export async function navigation(page: Page, origin: string, mount: string, step
   const requests: string[] = [];
   const record = (req: Request) => requests.push(new URL(req.url()).pathname);
   page.on('request', record);
+  step('keyboard and pointer intent avoid private reads');
+  const team = link(page, 'Team access');
+  await team.focus();
+  await team.hover();
+  await expect(team).toBeFocused();
+  await expect(page).toHaveURL(origin + mount);
+  assert(!requests.some((path) => path.startsWith('/api/')));
   step('preserved shell during Team access and history changes');
   await link(page, 'Team access').press('Enter');
   const roles = link(page, 'Roles & API access');

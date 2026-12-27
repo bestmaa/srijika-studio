@@ -10,17 +10,30 @@ import {
 import { identify, denied, monitor } from './auth.js';
 import { mount, root, el, link, logo, button, setBrand } from './dom.js';
 import { directory } from './directory.js';
-import { graph } from './graph.js';
+import { loadTeam, loadGraph, PanelUnavailable } from './panels.js';
 import { records } from './records.js';
-import { team } from './team.js';
 import { pagePath, transitions } from './navigation.js';
 import { createShell } from './shell.js';
 
-async function screen(url: URL, access: Access, user: User, replace: (path: string) => void) {
+async function screen(
+  url: URL,
+  access: Access,
+  user: User,
+  replace: (path: string) => void,
+  active: () => boolean,
+) {
   const path = pagePath(url);
   if (!path) return directory(access);
-  if (path === '/team-access' && access.canManage) return team(user, url.searchParams);
-  if (path === '/graph' && access.canExplore) return graph(url.searchParams);
+  if (path === '/team-access' && access.canManage) {
+    const { team } = await loadTeam();
+    if (active()) return team(user, url.searchParams);
+    return;
+  }
+  if (path === '/graph' && access.canExplore) {
+    const { graph } = await loadGraph();
+    if (active()) return graph(url.searchParams);
+    return;
+  }
   const [, section, name, record, ...other] = path.split('/');
   if (section === 'resources' && name && !other.length && Object.hasOwn(access.resources, name)) {
     return records(name, access.resources[name]!, url.searchParams, replace, record);
@@ -57,8 +70,8 @@ function display(access: Access, user: User) {
         access = allowed;
         checking = false;
       }
-      const page = await screen(url, access, user, replace);
-      if (active()) show(page, !first);
+      const page = await screen(url, access, user, replace, active);
+      if (page && active()) show(page, !first);
     } catch (error) {
       if (!active()) return;
       if (error instanceof HttpError && [401, 403, 404].includes(error.status)) {
@@ -87,7 +100,9 @@ function display(access: Access, user: User) {
           'stack',
           el('h1', '', 'Workspace unavailable'),
           el('p', 'muted', 'Check the connection and try again.'),
-          button('Try again', () => void render(url)),
+          error instanceof PanelUnavailable
+            ? button('Reload panel', () => location.reload())
+            : button('Try again', () => void render(url)),
         ),
         !first,
       );
