@@ -1,3 +1,4 @@
+import { recordSync } from './data/sync.js';
 import { schedule } from './data/schedule.js';
 import { batchReader } from './data/batch.js';
 import type { CacheProvider, Row } from './runtime-bindings.js';
@@ -79,4 +80,23 @@ export function createBatchReader<T>(
   options: BatchOptions,
 ): (key: string) => Promise<T | undefined> {
   return batchReader(scope, read, options);
+}
+
+export interface SyncOptions {
+  maxScopes: number;
+  maxRecords: number;
+  maxChanges: number;
+}
+export interface RecordDelta<T> {
+  kind: 'full' | 'delta';
+  revision: string;
+  records: T[];
+  removed: string[];
+}
+
+/** Compare complete authorized snapshots in commit order, one collection per instance. */
+export function createRecordSync<T extends { id: string }>(
+  options: SyncOptions,
+): (scope: ReadScope, records: readonly T[], since?: string) => RecordDelta<T> {
+  return recordSync<T>(options);
 }

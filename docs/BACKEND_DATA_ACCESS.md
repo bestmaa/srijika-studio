@@ -128,6 +128,37 @@ assert.deepEqual(titles, ['Cake', 'Bread', undefined, undefined, 'Cake']);
 db.close();
 ```
 
+## Synchronize a collection
+
+Create one synchronizer per collection and projection. Supply complete, authorized snapshots
+in commit order. Preserve the revision on the client. Replace the entire local collection
+on `full`. On `delta`, upsert `records` by ID and delete the IDs in `removed`. Applying a
+response twice is safe. Empty changes retain the revision. A change in ordering alone has
+no effect.
+
+```ts
+import assert from 'node:assert/strict';
+import { createRecordSync } from '@srijika/cli/data';
+
+const sync = createRecordSync<{ id: string; title: string }>({
+  maxScopes: 16,
+  maxRecords: 500,
+  maxChanges: 200,
+});
+const scope = { tenant: 'north', actor: 'sam', permissions: 'v1' };
+const page = sync(scope, [{ id: '1', title: 'Bread' }]);
+const changes = sync(scope, [], page.revision);
+assert.deepEqual(changes.removed, ['1']);
+assert.equal(sync({ ...scope, permissions: 'v2' }, [], page.revision).kind, 'full');
+```
+
+Each scope retains the latest snapshot and a bounded history of changed IDs. Choose
+1–64 scopes and 1–10,000 records and changes. The plain JSON records together must fit
+in 1 MiB per snapshot. History drops complete revisions when it reaches the change limit.
+A missing, stale or foreign revision produces a full refresh, as do scope eviction and
+process restart. Use a new permission revision when access changes. This helper reduces
+response size and still reads the complete authorized dataset. Never pass a partial page.
+
 ## Verify
 
 Run these checks from the repository root with workspace dependencies installed.
