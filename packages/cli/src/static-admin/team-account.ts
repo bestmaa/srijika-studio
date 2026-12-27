@@ -1,5 +1,5 @@
 import type { User } from './api.js';
-import { el, field, form, link, path } from './dom.js';
+import { el, field, form, link } from './dom.js';
 import { check, picker, type Directory, type Save } from './team-controls.js';
 
 export function addAccount(save: Save) {
@@ -39,8 +39,8 @@ export function assignments(
 ) {
   if (!active) return el('p', 'muted', 'Restore the account to assign roles.');
   if (!data.departments.length)
-    return link('Create the global department', path + '?tab=departments');
-  if (!data.roles.length) return link('Create a role to grant access', path + '?tab=roles');
+    return link('Create the global department', '/team-access?tab=departments');
+  if (!data.roles.length) return link('Create a role to grant access', '/team-access?tab=roles');
   const names = data.departments.map((d) => d.name);
   const { node, input } = picker(
     'Department',

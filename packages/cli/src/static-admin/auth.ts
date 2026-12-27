@@ -25,7 +25,10 @@ export function leave() {
     () => {
       signOut.disabled = true;
       void service('auth/sign-out', {})
-        .then(() => location.replace(mount))
+        .then(() => {
+          root.replaceChildren();
+          location.replace(mount);
+        })
         .catch(() => {
           signOut.disabled = false;
           error.textContent = 'Sign out failed. Retry.';
@@ -84,14 +87,11 @@ function credentials(mode: 'sign-in' | 'bootstrap' | 'recover') {
   );
 }
 export async function identify() {
-  const state = await service<{ setup: boolean }>('auth/status');
-  if (state.setup) {
-    credentials('bootstrap');
-    return null;
-  }
   const user = await current();
-  if (!user) credentials('sign-in');
-  return user;
+  if (user) return user;
+  const state = await service<{ setup: boolean }>('auth/status');
+  credentials(state.setup ? 'bootstrap' : 'sign-in');
+  return null;
 }
 export function monitor(id: string) {
   let checking = false;

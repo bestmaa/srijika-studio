@@ -1,5 +1,5 @@
 import { capabilities, request, unavailable, writable, type Field, type Resource } from './api.js';
-import { el, form, heading, link, mount, params, search, title, value } from './dom.js';
+import { el, form, heading, link, search, title, value } from './dom.js';
 
 type RecordData = Record<string, unknown>;
 interface Page {
@@ -56,7 +56,13 @@ function changes(fields: Record<string, Field>, row: RecordData, data: FormData,
   return result;
 }
 
-async function edit(name: string, segment: string, url: string, route: string) {
+async function edit(
+  name: string,
+  segment: string,
+  url: string,
+  route: string,
+  replace: (path: string) => void,
+) {
   const id = segment === 'new' ? undefined : segment;
   const access = await capabilities(name, id);
   const ops = access.resources[name]?.operations;
@@ -72,7 +78,7 @@ async function edit(name: string, segment: string, url: string, route: string) {
     content.append(
       form(id ? 'Save changes' : 'Create record', controls, async (data) => {
         await request(target, id ? 'PATCH' : 'POST', changes(fields, row, data, !!id));
-        location.replace(mount + route);
+        if (content.isConnected) replace(route);
       }),
     );
   }
@@ -90,7 +96,7 @@ async function edit(name: string, segment: string, url: string, route: string) {
         async () => {
           if (!window.confirm('Delete this record permanently?')) return;
           await request(target, 'DELETE');
-          location.replace(mount + route);
+          if (content.isConnected) replace(route);
         },
         'danger',
       ),
@@ -149,10 +155,16 @@ function table(rows: RecordData[], resource: Resource, route: string) {
   );
 }
 
-export async function records(name: string, resource: Resource, segment?: string) {
+export async function records(
+  name: string,
+  resource: Resource,
+  params: URLSearchParams,
+  replace: (path: string) => void,
+  segment?: string,
+) {
   const route = '/resources/' + encodeURIComponent(name);
   const url = '/api/' + encodeURIComponent(name);
-  if (segment) return edit(name, segment, url, route);
+  if (segment) return edit(name, segment, url, route, replace);
   const ops = resource.operations;
   const page = el(
     'section',
