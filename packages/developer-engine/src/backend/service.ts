@@ -1,3 +1,4 @@
+import { poolSettings, postgresSessions } from './postgres-pool.js';
 import { readCache } from './cache/runtime.js';
 import { moduleResult } from './module-result.js';
 import { resolveRuntimeBindings } from './binding-runtime.js';
@@ -11,7 +12,7 @@ import type { ActionDatabase, Scope } from './runtime-bindings.js';
 import { backendTable, executeOperation, queryParts } from './execute.js';
 
 type SessionWork<T> = (db: SqlConnection) => Promise<T>;
-async function databaseSessions(root: string, model: BackendModel) {
+async function databaseSessions(root: string, model: BackendModel, bindings: RuntimeBindings) {
   if ((await databaseDriver(root)) !== 'postgres') {
     const local = await openBackendDatabase(root, 'runtime');
     let queue = Promise.resolve();
@@ -30,28 +31,11 @@ async function databaseSessions(root: string, model: BackendModel) {
       },
     };
   }
+  const settings = poolSettings(bindings.postgres);
   const url = process.env['DATABASE_URL'];
   if (!url) throw new Error('Set DATABASE_URL for the application role.');
   await verifyRuntimeSchema(root, databaseSchema(model), url);
-  const { Pool } = await import('pg');
-  const pool = new Pool({ connectionString: url, connectionTimeoutMillis: 10000 });
-  return {
-    async run<T>(work: SessionWork<T>) {
-      const client = await pool.connect();
-      try {
-        return await work({
-          query: (sql, args) => client.query(sql, args),
-          script: async (sql) => {
-            await client.query(sql);
-          },
-          close: () => Promise.resolve(),
-        });
-      } finally {
-        client.release();
-      }
-    },
-    close: () => pool.end(),
-  };
+  return postgresSessions(url, settings);
 }
 
 function checkCancellation(signal?: AbortSignal) {
@@ -151,7 +135,7 @@ async function startService(root: string, model: BackendModel, bindings: Runtime
     }
   const cache = readCache(bindings.cache);
   const gateways = await createGateways(root, model, bindings.gateways);
-  const db = await databaseSessions(root, model).catch(async (error: unknown) => {
+  const db = await databaseSessions(root, model, bindings).catch(async (error: unknown) => {
     await gateways.close();
     throw error;
   });

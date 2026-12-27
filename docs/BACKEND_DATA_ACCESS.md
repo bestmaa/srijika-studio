@@ -200,6 +200,50 @@ A `retried` event means the queue accepted that request and may have exhausted t
 A claim, lease or acknowledgement failure emits `failed` and propagates to the caller.
 Reports omit IDs, tokens, payloads and error text. Observer errors leave delivery unchanged.
 
+## Configure the PostgreSQL service
+
+Set `postgres` on the server's existing runtime bindings. Authorization and startup schema
+checks still run. PostgreSQL uses the application role from `DATABASE_URL`. The settings
+apply to service transactions and sessions. Migration connections and the SQLite and
+PGlite drivers keep their separate lifecycles.
+
+```ts
+import type { PoolEvent, RuntimeBindings } from '@srijika/cli/backend';
+
+export function configure(bindings: RuntimeBindings, record: (event: Readonly<PoolEvent>) => void) {
+  return {
+    ...bindings,
+    postgres: {
+      maxConnections: 8,
+      maxWaiting: 32,
+      connectionTimeoutMs: 2_000,
+      idleTimeoutMs: 10_000,
+      observe: record,
+    },
+  } satisfies RuntimeBindings;
+}
+```
+
+| Setting               | Default | Accepted range |
+| --------------------- | ------: | -------------: |
+| `maxConnections`      |      10 |        1–1,000 |
+| `maxWaiting`          |   1,024 |       1–10,000 |
+| `connectionTimeoutMs` |  10,000 |      1–300,000 |
+| `idleTimeoutMs`       |  10,000 |    1–3,600,000 |
+
+Use integers. The acquisition deadline includes time waiting for a slot. Requests beyond
+the waiting limit or deadline fail with status 503. The deadline leaves running SQL alone.
+An `acquired` event reports elapsed wait in milliseconds, active slots, queued callers and
+configured limits. Other outcomes report saturation, timeout, release, discard or provider
+failure. Events exclude credentials, SQL and provider error text. Keep observers short.
+
+A server can supply `postgres.createPool(limits)` to return a `PostgresPool` for the same
+verified database and role. Each `connect(signal)` must honor the acquisition signal and
+resolve to a session with `query` and `release(discard)`. Recycle successful sessions and
+discard failed or late ones. Enforce idle expiry in the provider. Service shutdown waits
+for accepted work and ends the pool once. Custom providers must settle cancelled attempts
+and release promptly so shutdown can complete.
+
 ## Verify
 
 Run these checks from the repository root with workspace dependencies installed.
@@ -208,4 +252,9 @@ Run these checks from the repository root with workspace dependencies installed.
 pnpm --filter @srijika/cli build
 node --experimental-strip-types packages/cli/test/data-candidate.mts
 pnpm --filter @srijika/developer-engine exec vitest run test/backend-data test/backend-queue.test.ts test/backend-worker.test.ts
+SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)" pnpm --filter @srijika/developer-engine exec vitest run test/backend-postgres-pool.test.ts test/backend-cache.test.ts
 ```
+
+The last command requires local PostgreSQL server binaries. It creates temporary clusters,
+runs synthetic transactions and checks reuse, timeouts and cleanup. Omit the environment
+variable to run only the provider, SQLite and PGlite cases in those files.

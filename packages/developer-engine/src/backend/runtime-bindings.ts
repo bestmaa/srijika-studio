@@ -55,7 +55,39 @@ export interface CacheBinding {
   provider: CacheProvider;
   scope(call: Readonly<Call>, policy: Readonly<Scope>): CacheScope | false;
 }
+export interface PostgresPoolLimits {
+  maxConnections: number;
+  maxWaiting: number;
+  connectionTimeoutMs: number;
+  idleTimeoutMs: number;
+}
+export interface PoolEvent extends PostgresPoolLimits {
+  outcome:
+    | 'acquired'
+    | 'busy'
+    | 'timeout'
+    | 'unavailable'
+    | 'released'
+    | 'discarded'
+    | 'release-error'
+    | 'idle-error';
+  waitMs: number;
+  active: number;
+  waiting: number;
+}
+export interface PostgresSession extends ActionDatabase {
+  release(discard: boolean): void | Promise<void>;
+}
+export interface PostgresPool {
+  connect(signal: AbortSignal): Promise<PostgresSession>;
+  end(): Promise<void>;
+}
+export interface PostgresOptions extends Partial<PostgresPoolLimits> {
+  createPool?: (limits: Readonly<PostgresPoolLimits>) => PostgresPool | Promise<PostgresPool>;
+  observe?: (event: Readonly<PoolEvent>) => void;
+}
 export interface RuntimeBindings {
+  postgres?: PostgresOptions;
   cache?: CacheBinding;
   providers?: Record<string, (request: Request) => unknown>;
   sessionActor?: (request: Request, db: ActionDatabase) => Promise<unknown>;
