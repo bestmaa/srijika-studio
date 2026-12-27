@@ -61,6 +61,10 @@
       "types": "./dist/cache.d.ts",
       "import": "./dist/cache.mjs"
     },
+    "./data": {
+      "types": "./dist/data.d.ts",
+      "import": "./dist/data.mjs"
+    },
     "./queue": {
       "types": "./dist/queue.d.ts",
       "import": "./dist/queue.mjs"
