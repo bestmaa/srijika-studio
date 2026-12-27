@@ -106,8 +106,8 @@ export async function postgresSessions(
       await client.release(discard);
       report(discard ? 'discarded' : 'released');
     } catch {
+      // Cleanup cannot change a committed result or replace the transaction error.
       report('release-error');
-      throw unavailable();
     } finally {
       free();
     }
@@ -122,23 +122,32 @@ export async function postgresSessions(
     const elapsed = () => Math.max(0, performance.now() - entered);
     const controller = new AbortController();
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
+      const timer = setTimeout(timeout, limits.connectionTimeoutMs);
+      function timeout() {
         waiting.delete(start);
         controller.abort();
         report('timeout', elapsed());
         reject(unavailable());
-      }, limits.connectionTimeoutMs);
+      }
+      function expired() {
+        // Promise callbacks can run before an overdue timer gets a turn.
+        if (!controller.signal.aborted && elapsed() >= limits.connectionTimeoutMs) timeout();
+        return controller.signal.aborted;
+      }
       function start() {
         waiting.delete(start);
         active++;
         void Promise.resolve()
-          .then(() => pool.connect(controller.signal))
+          .then(() => {
+            if (expired()) throw unavailable();
+            return pool.connect(controller.signal);
+          })
           .then(
             (client) => {
               clearTimeout(timer);
-              if (controller.signal.aborted) {
+              if (expired()) {
                 // A provider may return a connection after the caller timed out.
-                void release(client, true).catch(() => {});
+                void release(client, true);
                 return;
               }
               report('acquired', elapsed());
@@ -146,7 +155,7 @@ export async function postgresSessions(
             },
             () => {
               clearTimeout(timer);
-              if (!controller.signal.aborted) {
+              if (!expired()) {
                 report('unavailable', elapsed());
                 reject(unavailable());
               }

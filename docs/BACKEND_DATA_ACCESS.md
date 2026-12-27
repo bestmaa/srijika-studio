@@ -236,10 +236,14 @@ export function configure(bindings: RuntimeBindings, record: (event: Readonly<Po
 | `idleTimeoutMs`       |  10,000 |    1–3,600,000 |
 
 Use integers. The acquisition deadline includes time waiting for a slot. Requests beyond
-the waiting limit or deadline fail with status 503. The deadline leaves running SQL alone.
+the waiting limit or deadline fail with status 503. The service checks the elapsed wait
+before connecting and again before handing over a session, including when timers run late.
+The deadline leaves running SQL alone.
 An `acquired` event reports elapsed wait in milliseconds, active slots, queued callers and
 configured limits. Other outcomes report saturation, timeout, release, discard or provider
-failure. Events exclude credentials, SQL and provider error text. Keep observers short.
+failure. A failed session release emits `release-error` and preserves the transaction
+result or original error. Monitor these events to detect cleanup problems. Events exclude
+credentials, SQL and provider error text. Keep observers short.
 
 A server can supply `postgres.createPool(limits)` to return a `PostgresPool` for the same
 verified database and role. Each `connect(signal)` must honor the acquisition signal and

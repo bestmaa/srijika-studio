@@ -1,5 +1,6 @@
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { performance } from 'node:perf_hooks';
 import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
 import { inspectBackend } from '../src/backend/compiler.js';
@@ -143,8 +144,61 @@ it('times out queued and connecting callers and discards a late connection befor
   expect(events.map((e) => e.outcome)).toEqual(['timeout', 'timeout', 'discarded']);
 });
 
-it('reopens capacity after a failed release and redacts provider diagnostics', async () => {
-  const release = vi.fn(() => Promise.resolve()).mockRejectedValueOnce(new Error('private'));
+it('checks elapsed time before and after connecting even when timers have not fired', async () => {
+  const clock = vi.spyOn(performance, 'now').mockReturnValue(0);
+  const release = vi.fn();
+  const client = { query: () => Promise.resolve({ rows: [] }), release };
+  const connect = vi.fn(() => Promise.resolve(client));
+  const events: PoolEvent[] = [];
+  const sessions = await postgresSessions(
+    'private',
+    poolSettings({
+      maxConnections: 1,
+      connectionTimeoutMs: 10,
+      observe: (event) => events.push(event),
+      createPool: () => ({ connect, end: () => Promise.resolve() }),
+    }),
+  );
+  try {
+    const work = vi.fn(() => Promise.resolve());
+    const running = sessions.run(() => {
+      clock.mockReturnValue(20);
+      return Promise.resolve(42);
+    });
+    const queued = sessions.run(work);
+    await expect(running).resolves.toBe(42);
+    await expect(queued).rejects.toMatchObject({ status: 503 });
+    expect(connect).toHaveBeenCalledOnce();
+
+    connect.mockImplementationOnce(() => {
+      clock.mockReturnValue(40);
+      return Promise.resolve(client);
+    });
+    await expect(sessions.run(work)).rejects.toMatchObject({ status: 503 });
+    await sessions.close();
+    expect(work).not.toHaveBeenCalled();
+    expect(release.mock.calls).toEqual([[false], [true]]);
+    expect(events.map((event) => event.outcome)).toEqual([
+      'acquired',
+      'released',
+      'timeout',
+      'timeout',
+      'discarded',
+    ]);
+    expect(
+      events.filter((event) => event.outcome === 'timeout').map((event) => event.waitMs),
+    ).toEqual([20, 20]);
+  } finally {
+    clock.mockRestore();
+    await sessions.close();
+  }
+});
+
+it('preserves committed results and original errors when releasing a session fails', async () => {
+  const release = vi
+    .fn<PostgresSession['release']>(() => Promise.resolve())
+    .mockRejectedValueOnce(new Error('private'))
+    .mockRejectedValueOnce(new Error('private'));
   const events: PoolEvent[] = [];
   const sessions = await postgresSessions(
     'private',
@@ -157,17 +211,25 @@ it('reopens capacity after a failed release and redacts provider diagnostics', a
       }),
     }),
   );
-  await expect(sessions.run(() => Promise.resolve())).rejects.toThrow(
-    /^PostgreSQL pool unavailable\.$/,
-  );
+  const write = sessions.run(async (db) => {
+    await db.query('COMMIT');
+    return 201;
+  });
+  await expect(write).resolves.toBe(201);
+  const failure = new Error('conflict');
+  await expect(sessions.run(() => Promise.reject(failure))).rejects.toBe(failure);
   await expect(sessions.run(() => Promise.resolve(42))).resolves.toBe(42);
+  expect(release.mock.calls).toEqual([[false], [true], [false]]);
   await expect(sessions.close()).rejects.toThrow(/^PostgreSQL pool unavailable\.$/);
   expect(events.map((e) => e.outcome)).toEqual([
     'acquired',
     'release-error',
     'acquired',
+    'release-error',
+    'acquired',
     'released',
   ]);
+  expect(JSON.stringify(events)).not.toContain('private');
 });
 
 const bin = process.env['SRIJIKA_TEST_POSTGRES_BIN'];
