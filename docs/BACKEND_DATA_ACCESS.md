@@ -67,6 +67,67 @@ Configure 1–100,000 retained keys, 1–86,400,000 milliseconds of lifetime and
 records above the 1 MiB envelope limit bypass storage. Provider timeouts after 100 ms and
 provider errors fall back to source reads. Source failures propagate without being cached.
 
+## Schedule related reads
+
+Name up to 256 reads and provide a concurrency bound from 1 to 64. Each read receives
+a cancellation signal and only the results it depends on. Missing dependencies, duplicates
+and cycles reject before work starts. Results follow declaration order. On failure or caller
+cancellation, queued reads stop and running reads receive cancellation. Pass the signal to
+the underlying operation so it can release resources promptly.
+
+```ts
+import assert from 'node:assert/strict';
+import { scheduleReads } from '@srijika/cli/data';
+
+const counts = await scheduleReads<number>(
+  [
+    { id: 'open', read: () => Promise.resolve(8) },
+    { id: 'closed', read: () => Promise.resolve(3) },
+    {
+      id: 'total',
+      after: ['open', 'closed'],
+      read: (_, values) => Promise.resolve(values.get('open')! + values.get('closed')!),
+    },
+  ],
+  { concurrency: 2 },
+);
+assert.deepEqual(counts, [8, 3, 11]);
+```
+
+## Fetch a list in batches
+
+Create a new loader for each request, scope and projection. Submit keys in the same turn.
+The loader groups identical pending keys and executes batches serially. Supply a batch
+size from 1 to 512 and optionally a pending key limit from 1 to 4,096 (default 1,024).
+A missing key yields `undefined`. A failed batch rejects just its keys and permits retry.
+The request signal cancels active and queued work.
+
+```ts
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { createBatchReader } from '@srijika/cli/data';
+
+const db = new DatabaseSync(':memory:');
+db.exec(`CREATE TABLE products(tenant, owner, id, title);
+  INSERT INTO products VALUES ('north','sam','1','Bread'), ('north','sam','2','Cake'),
+    ('north','kim','3','Salt'), ('south','sam','4','Water')`);
+const scope = { tenant: 'north', actor: 'sam', permissions: 'v1' };
+const product = createBatchReader(
+  scope,
+  ({ tenant, actor }, ids) => {
+    const placeholders = ids.map(() => '?').join(',');
+    const sql =
+      'SELECT id, title FROM products WHERE tenant=? AND owner=? AND id IN (' + placeholders + ')';
+    const rows = db.prepare(sql).all(tenant, actor, ...ids);
+    return Promise.resolve(new Map(rows.map((row) => [String(row['id']), String(row['title'])])));
+  },
+  { batchSize: 32 },
+);
+const titles = await Promise.all(['2', '1', '3', '4', '2'].map(product));
+assert.deepEqual(titles, ['Cake', 'Bread', undefined, undefined, 'Cake']);
+db.close();
+```
+
 ## Verify
 
 Run these checks from the repository root with workspace dependencies installed.
@@ -74,5 +135,5 @@ Run these checks from the repository root with workspace dependencies installed.
 ```sh
 pnpm --filter @srijika/cli build
 node --experimental-strip-types packages/cli/test/data-candidate.mts
-pnpm --filter @srijika/developer-engine exec vitest run test/backend-data.test.ts
+pnpm --filter @srijika/developer-engine exec vitest run test/backend-data
 ```

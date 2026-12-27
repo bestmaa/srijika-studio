@@ -1,3 +1,5 @@
+import { schedule } from './data/schedule.js';
+import { batchReader } from './data/batch.js';
 import type { CacheProvider, Row } from './runtime-bindings.js';
 import { requestReader } from './data/request.js';
 import { recordCache } from './data/records.js';
@@ -41,4 +43,40 @@ export function createRecordCache<T extends Row>(
   options: RecordCacheOptions,
 ): RecordCache<T> {
   return recordCache(read, options);
+}
+
+export interface ReadTask<T> {
+  id: string;
+  after?: readonly string[];
+  read: (signal: AbortSignal, dependencies: ReadonlyMap<string, T>) => Promise<T>;
+}
+export interface ScheduleOptions {
+  concurrency: number;
+  signal?: AbortSignal;
+}
+
+/** Validate the complete graph, then start ready reads up to the concurrency limit. */
+export function scheduleReads<T>(
+  tasks: readonly ReadTask<T>[],
+  options: ScheduleOptions,
+): Promise<T[]> {
+  return schedule(tasks, options);
+}
+
+export interface BatchOptions extends ReadOptions {
+  batchSize: number;
+}
+export type BatchReader<T> = (
+  scope: ReadScope,
+  keys: readonly string[],
+  signal: AbortSignal,
+) => Promise<ReadonlyMap<string, T>>;
+
+/** Group keys submitted together to one request and one read operation. */
+export function createBatchReader<T>(
+  scope: ReadScope,
+  read: BatchReader<T>,
+  options: BatchOptions,
+): (key: string) => Promise<T | undefined> {
+  return batchReader(scope, read, options);
 }
