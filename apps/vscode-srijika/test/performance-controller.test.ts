@@ -75,6 +75,7 @@ vi.mock('vscode', async (original) => {
         };
       },
       onDidChangeTextDocument: listen('edit'),
+      onDidSaveTextDocument: listen('save'),
       onDidChangeWorkspaceFolders: listen('folders'),
       onDidChangeConfiguration: listen('config'),
     },
@@ -220,4 +221,53 @@ it('discards a late run after a newer clean report or workspace removal', async 
   expect(state.lines[0]).toContain('No findings.');
   state.events.get('folders')!({});
   expect(state.lines).toEqual([]);
+});
+
+it('discards a report when a referenced source is edited and saved before inspection completes', async () => {
+  const { source, entries, execute } = await setup();
+  let finish!: (value: PerformanceReport) => void;
+  const pending = new Promise<PerformanceReport>((resolve) => {
+    finish = resolve;
+  });
+  const inspect = vi
+    .spyOn(cli, 'inspectPerformance')
+    .mockReturnValueOnce(pending)
+    .mockResolvedValue(result);
+  const running = execute();
+  await vi.waitFor(() => expect(inspect).toHaveBeenCalledOnce());
+  const document = { uri: Uri.file(source) };
+  state.dirty = source;
+  state.events.get('edit')!({ document, contentChanges: [{}] });
+  await writeFile(source, 'export const cart = [];\n');
+  state.dirty = '';
+  state.events.get('save')!(document);
+  finish(result);
+  await running;
+  expect(entries.size).toBe(0);
+  expect(state.lines).toEqual(['Measurements or source changed. Run Inspect Performance again.']);
+  expect(state.show).not.toHaveBeenCalled();
+  await execute();
+  expect(entries.get(document.uri.toString())?.[0]?.code).toBe('slow-query');
+});
+
+it('ignores unrelated edits but catches a save of a previously dirty source during inspection', async () => {
+  const { root, source, entries, execute } = await setup();
+  const other = { uri: Uri.file(join(root, 'src/other.ts')) };
+  vi.spyOn(cli, 'inspectPerformance')
+    .mockImplementationOnce(() => {
+      state.events.get('edit')!({ document: other, contentChanges: [{}] });
+      state.events.get('save')!(other);
+      return Promise.resolve(result);
+    })
+    .mockImplementationOnce(() => {
+      state.dirty = '';
+      state.events.get('save')!({ uri: Uri.file(source) });
+      return Promise.resolve(result);
+    });
+  await execute();
+  expect(entries.get(Uri.file(source).toString())?.[0]?.code).toBe('slow-query');
+  state.dirty = source;
+  await execute();
+  expect(entries.size).toBe(0);
+  expect(state.lines[0]).toContain('source changed');
 });

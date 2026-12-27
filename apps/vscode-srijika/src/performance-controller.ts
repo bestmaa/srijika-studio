@@ -1,3 +1,4 @@
+import { join, sep } from 'node:path';
 import * as vscode from 'vscode';
 import { SrijikaProjectFileSystem } from '@srijika/developer-engine';
 import { selectFolder } from './check-profile';
@@ -78,22 +79,28 @@ export function registerPerformance(): vscode.Disposable {
   const tracked = new Set<string>();
   let active: AbortController | undefined;
   let watcher: vscode.FileSystemWatcher | undefined;
+  let pendingEdits: { prefix: string; files: Set<string> } | undefined;
 
   function clear() {
     active?.abort();
     active = undefined;
     watcher?.dispose();
     watcher = undefined;
+    pendingEdits = undefined;
     tracked.clear();
     collection.clear();
     output.clear();
   }
 
+  function stale() {
+    clear();
+    output.appendLine('Measurements or source changed. Run Inspect Performance again.');
+  }
+
   function invalidate(uri: vscode.Uri) {
-    if (tracked.has(pathKey(uri.fsPath))) {
-      clear();
-      output.appendLine('Measurements or source changed. Run Inspect Performance again.');
-    }
+    const path = pathKey(uri.fsPath);
+    if (tracked.has(path)) return stale();
+    if (pendingEdits && path.startsWith(pendingEdits.prefix)) pendingEdits.files.add(path);
   }
 
   function watch(
@@ -129,13 +136,24 @@ export function registerPerformance(): vscode.Disposable {
       const fs = await SrijikaProjectFileSystem.open(folder.uri.fsPath);
       if (signal.aborted) return;
       watch(folder, fs);
+      // Source paths are only known once the CLI returns. A saved edit is no longer dirty.
+      const edits = new Set<string>();
+      pendingEdits = { prefix: pathKey(join(fs.root, sep)), files: edits };
       await checkInputs(fs);
-      if (signal.aborted || !vscode.workspace.isTrusted) return;
+      if (signal.aborted) return;
+      if (!vscode.workspace.isTrusted) return clear();
       const cli = vscode.workspace
         .getConfiguration('srijika')
         .inspect<string>('performanceCli')?.globalValue;
       const report = await inspectPerformance(fs.root, cli, signal);
-      if (signal.aborted || !vscode.workspace.isTrusted) return;
+      if (signal.aborted) return;
+      pendingEdits = undefined;
+      if (!vscode.workspace.isTrusted) return clear();
+      if (
+        edits.size &&
+        report.findings.some(({ file }) => file && edits.has(pathKey(fs.resolve(file))))
+      )
+        return stale();
       const findings = report.findings.slice(0, diagnosticLimit);
       if (findings.some((item) => item.file)) watch(folder, fs, findings);
       const entries = await problems(fs, findings, signal);
@@ -158,6 +176,7 @@ export function registerPerformance(): vscode.Disposable {
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration('srijika.performanceCli')) clear();
     }),
+    vscode.workspace.onDidSaveTextDocument((document) => invalidate(document.uri)),
     vscode.workspace.onDidChangeTextDocument(({ document, contentChanges }) => {
       if (contentChanges.length) invalidate(document.uri);
     }),
