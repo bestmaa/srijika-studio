@@ -133,7 +133,14 @@ export async function verifyDeployment(root: string, client: string) {
       const app = requests(origin, sdk);
       const ready = await app.call('/readyz', 200);
       assert.deepEqual(JSON.parse(ready.bytes.toString()), { ready: true });
-      for (const file of ['index.html', 'admin.js', 'admin.css', 'admin.json']) {
+      for (const file of [
+        'index.html',
+        'admin.js',
+        'admin.css',
+        'admin.json',
+        'team.js',
+        'graph.js',
+      ]) {
         const path = file === 'index.html' ? '/admin' : '/admin/' + file;
         const [asset, expected] = await Promise.all([
           app.call(path, 200),

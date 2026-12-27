@@ -13,16 +13,16 @@ pub(crate) struct Panel {
     html: Bytes,
     script: Bytes,
     style: Bytes,
+    panels: Option<(Bytes, Bytes)>,
 }
 impl Panel {
     pub(crate) fn configured(managed: bool) -> Result<Option<Arc<Self>>, &'static str> {
         let enabled = env::var("SRIJIKA_ADMIN_ENABLED").as_deref() != Ok("false");
-        let directory = env::var_os("SRIJIKA_ADMIN_DIST").unwrap_or_default();
-        if !managed || !enabled || directory.is_empty() {
+        let dir = env::var_os("SRIJIKA_ADMIN_DIST").unwrap_or_default();
+        if !managed || !enabled || dir.is_empty() {
             return Ok(None);
         }
-        files::load(Path::new(&directory))
-            .map(|panel| Some(Arc::new(panel)))
-            .ok_or("Check SRIJIKA_ADMIN_DIST and admin.json.")
+        let panel = files::load(dir.as_ref()).ok_or("Check SRIJIKA_ADMIN_DIST and admin.json.")?;
+        Ok(Some(Arc::new(panel)))
     }
 }

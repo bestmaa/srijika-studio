@@ -47,7 +47,14 @@ it.each(['typescript', 'go', 'rust'])(
     const brand = 'Demo </title> & Studio';
     expect(await command('--out', out, '--mount', '/ops/desk', '--brand', brand)).toBe(0);
     const names = (await readdir(out)).sort();
-    expect(names).toEqual(['admin.css', 'admin.js', 'admin.json', 'index.html']);
+    expect(names).toEqual([
+      'admin.css',
+      'admin.js',
+      'admin.json',
+      'graph.js',
+      'index.html',
+      'team.js',
+    ]);
     for (const file of names) {
       const data = await readFile(join(out, file), 'utf8');
       expect(data).not.toContain(marker);
@@ -74,6 +81,19 @@ it.each(['typescript', 'go', 'rust'])(
     });
     expect(get('/ops/desk/admin.css')?.headers.get('content-type')).toContain('text/css');
     expect(await get('/ops/desk/admin.js', 'HEAD')?.text()).toBe('');
+    const shell = await get('/ops/desk/admin.js')!.text();
+    for (const file of ['graph.js', 'team.js']) {
+      expect(shell).toContain('import("./' + file + '")');
+      const path = '/ops/desk/' + file;
+      expect(get(path)?.headers.get('content-type')).toContain('text/javascript');
+      expect(get(path)?.headers.get('cache-control')).toContain('no-store');
+      expect(await get(path)?.text()).toContain('./admin.js');
+      expect(await get(path, 'HEAD')?.text()).toBe('');
+      expect(get(path, 'POST')).toBeUndefined();
+      expect(get('/ops/desk/nested/' + file)).toBeUndefined();
+    }
+    expect(shell).not.toContain('API permissions');
+    expect(shell).not.toContain('Filter paths');
     expect(get('/ops/desk', 'POST')).toBeUndefined();
     for (const path of [
       '/api/orders',
@@ -132,4 +152,33 @@ it('offers record editing only when at least one field is writable', () => {
   expect(writable({ id })).toBeUndefined();
   const fields = { id, note: { ...id, type: 'text', write: true } };
   expect(writable(fields)).toBe(fields);
+});
+
+it('serves a legacy four-file build and rejects missing or invalid split panels', async () => {
+  await configure('typescript');
+  const old = join(root, 'legacy');
+  expect(await command('--out', old, '--bundle')).toBe(0);
+  expect((await readdir(old)).sort()).toEqual([
+    'admin.css',
+    'admin.js',
+    'admin.json',
+    'index.html',
+  ]);
+  const standalone = await readFile(join(old, 'admin.js'), 'utf8');
+  expect(standalone).toContain('API permissions');
+  expect(standalone).not.toContain('import("./team.js")');
+  await writeFile(join(old, 'team.js'), 'unrelated');
+  const legacy = await readStaticAdmin(old);
+  expect(legacy(new Request('http://localhost/admin/team.js'))).toBeUndefined();
+
+  const out = join(root, 'split');
+  expect(await command('--out', out)).toBe(0);
+  expect((await readFile(join(out, 'admin.js'))).length).toBeLessThan(
+    Buffer.byteLength(standalone),
+  );
+  const asset = join(out, 'team.js');
+  await writeFile(asset, '');
+  await expect(readStaticAdmin(out)).rejects.toThrow('Invalid static admin asset');
+  await rm(asset);
+  await expect(readStaticAdmin(out)).rejects.toMatchObject({ code: 'ENOENT' });
 });

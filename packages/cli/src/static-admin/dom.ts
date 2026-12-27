@@ -2,8 +2,6 @@ import { srijikaMark } from '../../../developer-engine/src/brand.js';
 
 export const root = document.querySelector<HTMLElement>('#app')!;
 export const mount = root.dataset['mount']!;
-export const path = location.pathname.slice(mount.length).replace(/\/$/u, '');
-export const params = new URLSearchParams(location.search);
 type Child = Node | string | false | undefined;
 export function el<K extends keyof HTMLElementTagNameMap>(name: K, cls = '', ...items: Child[]) {
   const node = document.createElement(name);
@@ -18,6 +16,7 @@ export function title(value: string) {
 export function link(label: string, url: string, cls = '') {
   const a = el('a', cls, label);
   a.href = mount + url;
+  a.dataset['workspace'] = '';
   return a;
 }
 export function button(label: string, action: () => void, cls = 'secondary') {
@@ -49,6 +48,18 @@ export function search(label: string, update: (query: string) => void) {
   input.oninput = () => update(input.value.toLowerCase().trim());
   return input;
 }
+export async function lockEditor<T>(editor: HTMLElement, save: () => Promise<T>) {
+  const enabled = editor.querySelectorAll<
+    HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLButtonElement
+  >('input:enabled, select:enabled, textarea:enabled, button:enabled');
+  for (const control of enabled) control.disabled = true;
+  try {
+    return await save();
+  } finally {
+    for (const control of enabled) control.disabled = false;
+  }
+}
+
 export function form(
   label: string,
   fields: HTMLElement[],
@@ -77,7 +88,6 @@ export function form(
   return node;
 }
 export function heading(name: string, hint: string, ...actions: Child[]) {
-  document.title = name + ' · ' + brand;
   return el(
     'header',
     'heading',

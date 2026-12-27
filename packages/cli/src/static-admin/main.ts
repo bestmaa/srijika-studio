@@ -7,77 +7,108 @@ import {
   type Access,
   type User,
 } from './api.js';
-import { identify, denied, leave, monitor } from './auth.js';
-import { mount, root, el, path, link, logo, button, title, setBrand } from './dom.js';
+import { identify, denied, monitor } from './auth.js';
+import { mount, root, el, link, logo, button, setBrand } from './dom.js';
 import { directory } from './directory.js';
-import { graph } from './graph.js';
+import { loadTeam, loadGraph, PanelUnavailable } from './panels.js';
 import { records } from './records.js';
-import { team } from './team.js';
-import { icon } from './icons.js';
+import { pagePath, transitions } from './navigation.js';
+import { createShell } from './shell.js';
 
-async function screen(access: Access, user: User) {
+async function screen(
+  url: URL,
+  access: Access,
+  user: User,
+  replace: (path: string) => void,
+  active: () => boolean,
+) {
+  const path = pagePath(url);
   if (!path) return directory(access);
-  if (path === '/team-access' && access.canManage) return team(user);
-  if (path === '/graph' && access.canExplore) return graph();
+  if (path === '/team-access' && access.canManage) {
+    const { team } = await loadTeam();
+    if (active()) return team(user, url.searchParams);
+    return;
+  }
+  if (path === '/graph' && access.canExplore) {
+    const { graph } = await loadGraph();
+    if (active()) return graph(url.searchParams);
+    return;
+  }
   const [, section, name, record, ...other] = path.split('/');
   if (section === 'resources' && name && !other.length && Object.hasOwn(access.resources, name)) {
-    return records(name, access.resources[name]!, record);
+    return records(name, access.resources[name]!, url.searchParams, replace, record);
   }
   throw unavailable();
 }
-function navigation(access: Access, user: User) {
-  const nav = el('nav', 'menu');
-  nav.id = 'menu';
-  nav.setAttribute('aria-label', 'Main navigation');
-  function item(name: string, url: string, symbol: Parameters<typeof icon>[0]) {
-    const a = link(name, url);
-    a.prepend(icon(symbol));
-    if (path === url || (url && path.startsWith(url + '/'))) a.setAttribute('aria-current', 'page');
-    nav.append(a);
-  }
-  item('Overview', '', 'grid');
-  if (access.canManage) item('Team access', '/team-access', 'people');
-  if (access.canExplore) item('Connections', '/graph', 'graph');
-  const keys = Object.keys(access.resources).sort();
-  if (keys.length) nav.append(el('small', 'label', 'Resources'));
-  for (const name of keys) item(title(name), '/resources/' + name, 'table');
-  const avatar = el('span', 'avatar', user.username.slice(0, 1).toUpperCase());
-  const profile = el(
-    'div',
-    'profile',
-    avatar,
-    el(
-      'div',
-      'identity',
-      el('strong', '', user.username),
-      el('small', 'muted', user.owner ? 'Owner' : 'Member'),
-    ),
-  );
-  return el('aside', 'sidebar', logo(), nav, profile, leave());
-}
-function display(access: Access, user: User, page: HTMLElement) {
-  const toggle = button(
-    'Menu',
-    () => {
-      const open = root.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', String(open));
-    },
-    'menu-button',
-  );
-  toggle.prepend(icon('menu'));
-  toggle.setAttribute('aria-expanded', 'false');
-  toggle.setAttribute('aria-controls', 'menu');
-  const bar = el(
-    'div',
-    'topbar',
-    toggle,
-    link('Workspace', ''),
-    el('span', 'sep', '/'),
-    el('strong', '', page.querySelector('h1')?.textContent ?? 'Overview'),
-  );
-  const main = el('main', 'workspace', bar, el('div', 'content', page));
-  root.replaceChildren(el('div', 'layout', navigation(access, user), main));
+function display(access: Access, user: User) {
+  const { shell, pending, show } = createShell(access, user);
   monitor(user.id);
+  let sequence = 0;
+  const replace = transitions(shell, (url) => void render(url));
+  async function render(url: URL, first = false) {
+    const ticket = ++sequence;
+    const active = () => ticket === sequence && shell.isConnected;
+    pending(url);
+    let checking = !first;
+    try {
+      if (!first) {
+        const [next, allowed] = await Promise.all([current(), capabilities()]);
+        if (!active()) return;
+        if (
+          next?.id !== user.id ||
+          next.owner !== user.owner ||
+          next.username !== user.username ||
+          access.canManage !== allowed.canManage ||
+          access.canExplore !== allowed.canExplore ||
+          Object.keys(access.resources).sort().join() !==
+            Object.keys(allowed.resources).sort().join()
+        ) {
+          root.replaceChildren();
+          location.reload();
+          return;
+        }
+        access = allowed;
+        checking = false;
+      }
+      const page = await screen(url, access, user, replace, active);
+      if (page && active()) show(page, !first);
+    } catch (error) {
+      if (!active()) return;
+      if (error instanceof HttpError && [401, 403, 404].includes(error.status)) {
+        if (checking) {
+          root.replaceChildren();
+          location.reload();
+          return;
+        }
+        const identity = await current().catch(() => null);
+        if (!active()) return;
+        if (identity?.id !== user.id) {
+          root.replaceChildren();
+          location.reload();
+          return;
+        }
+        const message = error.status === 404 ? 'Record unavailable' : 'Access denied';
+        show(
+          el('section', 'stack', el('h1', '', message), link('Back to resources', '', 'secondary')),
+          !first,
+        );
+        return;
+      }
+      show(
+        el(
+          'section',
+          'stack',
+          el('h1', '', 'Workspace unavailable'),
+          el('p', 'muted', 'Check the connection and try again.'),
+          error instanceof PanelUnavailable
+            ? button('Reload panel', () => location.reload())
+            : button('Try again', () => void render(url)),
+        ),
+        !first,
+      );
+    }
+  }
+  void render(new URL(location.href), true);
 }
 
 async function start() {
@@ -86,22 +117,7 @@ async function start() {
   setBrand(config.brand);
   const user = await identify();
   if (!user) return;
-  const access = await capabilities();
-  try {
-    display(access, user, await screen(access, user));
-  } catch (e) {
-    if (!(e instanceof HttpError) || ![403, 404].includes(e.status)) throw e;
-    if (!(await current())) {
-      location.reload();
-      return;
-    }
-    const message = e.status === 403 ? 'Access denied' : 'Record unavailable';
-    display(
-      access,
-      user,
-      el('section', 'stack', el('h1', '', message), link('Back to resources', '', 'secondary')),
-    );
-  }
+  display(await capabilities(), user);
 }
 void start().catch((e: unknown) => {
   if (e instanceof HttpError && e.status === 403) {
@@ -123,3 +139,8 @@ void start().catch((e: unknown) => {
     ),
   );
 });
+
+// Optional panels import these bindings from the running application.
+export * from './api.js';
+export * from './dom.js';
+export * from './icons.js';

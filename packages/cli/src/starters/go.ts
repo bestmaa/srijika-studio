@@ -92,6 +92,7 @@ function host(config: WorkspaceChoice, assets: Assets) {
     common.push(
       'admin',
       'assets',
+      'asset_bundle',
       'asset_config',
       'asset_file',
       'asset_path',

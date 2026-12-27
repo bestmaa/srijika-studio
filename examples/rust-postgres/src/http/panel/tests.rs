@@ -14,6 +14,7 @@ fn sample() -> Panel {
         config: Bytes::from_static(b"json"),
         html: Bytes::from_static(b"index"),
         style: Bytes::from_static(b"style"),
+        panels: None,
         script: Bytes::from_static(b"js"),
     }
 }

@@ -106,7 +106,9 @@ async function stage(cli: string, cwd: string, target: Target, root: string) {
     'admin.css',
     'admin.js',
     'admin.json',
+    'graph.js',
     'index.html',
+    'team.js',
   ]);
   const source = join(cwd, api);
   const db = '.srijika/local-db';

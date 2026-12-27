@@ -1,5 +1,6 @@
 import { lstat, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import type { bundleAdmin } from '../scripts/static-admin.mjs';
 import { staticAdminConfig } from '@srijika/developer-engine';
 import { workspaceChoice, choiceFile } from './workspace-choice.js';
 import {
@@ -10,14 +11,14 @@ import {
 } from './arguments.js';
 
 declare const __SRIJIKA_PACKAGED__: boolean;
-declare const __SRIJIKA_ADMIN__: { script: string; style: string };
+declare const __SRIJIKA_ADMIN__: Awaited<ReturnType<typeof bundleAdmin>>;
 async function distribution() {
   if (typeof __SRIJIKA_PACKAGED__ === 'undefined')
     return (await import('../scripts/static-admin.mjs')).bundleAdmin();
   return __SRIJIKA_ADMIN__;
 }
 
-function html(mount: string) {
+function html(mount: string, bundled: boolean) {
   return (
     '<!doctype html>\n<html lang="en"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
@@ -30,7 +31,9 @@ function html(mount: string) {
     '/admin.js"></script></head>' +
     '<body><div id="app" data-mount="' +
     mount +
-    '"><p role="status">Opening workspace…</p>' +
+    '"' +
+    (bundled ? '' : ' data-panels="split"') +
+    '><p role="status">Opening workspace…</p>' +
     '<noscript>Enable JavaScript to open this admin.</noscript></div></body></html>\n'
   );
 }
@@ -39,7 +42,7 @@ export async function buildStaticAdmin(parsed: ParsedArguments) {
   const [, action, root = process.cwd()] = parsed.positionals;
   if (action !== 'build' || parsed.positionals.length > 3)
     throw new Error('Use backend admin build [workspace] --out <new directory>.');
-  assertKnownOptions(parsed, ['out', 'mount', 'brand', 'json']);
+  assertKnownOptions(parsed, ['out', 'mount', 'brand', 'json', 'bundle']);
   booleanOption(parsed, 'json');
   const out = stringOption(parsed, 'out');
   if (!out?.trim()) throw new Error('Choose a new directory with --out.');
@@ -59,11 +62,13 @@ export async function buildStaticAdmin(parsed: ParsedArguments) {
     throw new Error(
       'Select a starter with --apps admin and --auth builtin. Keep custom identity on your own frontend.',
     );
-  const { script, style } = await distribution();
+  const bundle = booleanOption(parsed, 'bundle');
+  const { script, style, team, graph, bundled } = await distribution();
   const files = {
-    'index.html': html(config.mount),
+    'index.html': html(config.mount, bundle),
     'admin.json': JSON.stringify(config) + '\n',
-    'admin.js': script,
+    'admin.js': bundle ? bundled : script,
+    ...(!bundle && { 'team.js': team, 'graph.js': graph }),
     'admin.css': style,
   };
   const directory = resolve(out);

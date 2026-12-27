@@ -13,13 +13,9 @@ func (a *app) static(next http.Handler) (http.Handler, error) {
 	if !a.admin || dir == "" {
 		return next, nil
 	}
-	files := make(map[string][]byte)
-	for name := range media {
-		data, err := readAsset(dir, name)
-		if err != nil {
-			return nil, invalidDist
-		}
-		files[name] = data
+	files, err := panelFiles(dir)
+	if err != nil {
+		return nil, err
 	}
 	mount, err := adminMount(files["admin.json"])
 	if err != nil {

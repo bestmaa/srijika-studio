@@ -1,5 +1,5 @@
 import { request } from './api.js';
-import { el, heading, link, params, title } from './dom.js';
+import { el, heading, link, title } from './dom.js';
 import { type Graph, type Point, type Direction, trace, visibleGraph } from './graph-paths.js';
 import { destination, searchable, url } from './graph-results.js';
 
@@ -15,7 +15,7 @@ function directions(selected: Point, direction: Direction) {
   return tabs;
 }
 
-export async function graph() {
+export async function graph(params: URLSearchParams) {
   const view = visibleGraph(await request<Graph>('/api/_admin/graph'));
   const nodes = [...view.index.values()];
   const selected = params.has('node') ? view.index.get(params.get('node')!) : nodes[0];

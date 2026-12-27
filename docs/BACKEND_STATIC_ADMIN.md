@@ -4,14 +4,14 @@ Run Srijika Studio on the API port with TypeScript, Go, Rust or [Python](BACKEND
 
 | Hosting choice                             | What to run                                                                                             |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| Static admin on the API                    | Build four public files and point the API at their directory.                                           |
+| Static admin on the API                    | Build the public files and point the API at the complete output directory.                              |
 | Independent asset host                     | Serve those files from a web server and [proxy the API on the same origin](#use-a-separate-asset-host). |
 | [Hosted Next.js admin](BACKEND_ADMIN.md)   | Keep `apps/admin` and its existing server, custom components and mount settings.                        |
 | [Your own frontend](BACKEND_PUBLIC_API.md) | Use the exported API client. Omit `admin` from `--apps` for a new headless workspace.                   |
 
 ## Build a local example
 
-Use [CLI 0.23.0](BACKEND_PATHS.md#install-from-npm) on Linux or WSL. This example builds the CLI from a [source checkout](DEVELOPMENT.md) with Node.js and pnpm. If you already set `cli` in the installation shell, skip the first two lines. The [native SQLite guide](BACKEND_NATIVE_SQLITE.md) lists the additional compilers for Go and Rust.
+On Linux or WSL, build the CLI from this [source checkout](DEVELOPMENT.md) with Node.js and pnpm for the six-file admin. The [published 0.23.0 CLI](BACKEND_PATHS.md#install-from-npm) produces the original four files and does not accept `--bundle`. If you already set `cli` in the installation shell, skip the first two lines. The [native SQLite guide](BACKEND_NATIVE_SQLITE.md) lists the additional compilers for Go and Rust.
 
 Choose `target=go`, `target=rust` or `target=typescript`. Run these Bash commands in one shell to create a disposable workspace for one API process. For a source build, start at the repository root.
 
@@ -44,7 +44,15 @@ node "$cli" backend admin build . --out "$PWD/admin-dist" \
   --mount /ops/desk --brand 'Test Kitchen'
 ```
 
-Choose a new output directory each time. Deploy `index.html`, `admin.js`, `admin.css` and `admin.json` together. The build leaves the Next.js application in place. It does not copy its custom components.
+Choose a new output directory each time. Deploy the complete build together.
+
+| CLI and API host                                                          | Files to deploy                                                                                     |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Current source build and a host with [panel loading](ADMIN_NAVIGATION.md) | `index.html`, `admin.js`, `admin.css`, `admin.json`, `graph.js` and `team.js`                       |
+| Current source build targeting a 0.23.0 host                              | Add `--bundle` to the build command. Deploy `index.html`, `admin.js`, `admin.css` and `admin.json`. |
+| Published CLI 0.23.0 with either host                                     | Use the command as shown. Deploy its four output files.                                             |
+
+The build leaves the Next.js application in place. It does not copy its custom components.
 
 - The default mount is `/admin`. Each path segment accepts lowercase letters, digits and hyphens. Use up to 160 characters, without a trailing slash. Keep `/api` and `/readyz` and their descendants reserved for the server.
 - The default brand is `Srijika Studio`. Choose a visible name of up to 120 characters. Anyone who opens the page can see it.
@@ -92,11 +100,11 @@ Only owners can manage the team. Use **Members** to reset a password or suspend 
 
 Keep one public HTTPS origin such as `https://staff.example.com`. A reverse proxy can route files and API requests to different internal services. Configure routes in this order.
 
-| Public path                                                         | Destination                                                                                                                              |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `/api/*`                                                            | Forward the original path, query, method, body, Origin and cookies to the API. Return its status, JSON and Set-Cookie headers unchanged. |
-| `/ops/desk/admin.js`, `/ops/desk/admin.css`, `/ops/desk/admin.json` | Serve the corresponding build file with the correct JavaScript, CSS or JSON content type.                                                |
-| `/ops/desk`, `/ops/desk/` and clean page paths below it             | Serve `index.html` so record URLs and refresh work. Return 404 for missing assets and invalid paths.                                     |
+| Public path                                                                                                    | Destination                                                                                                                              |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/*`                                                                                                       | Forward the original path, query, method, body, Origin and cookies to the API. Return its status, JSON and Set-Cookie headers unchanged. |
+| `/ops/desk/admin.js`, `/ops/desk/graph.js`, `/ops/desk/team.js`, `/ops/desk/admin.css`, `/ops/desk/admin.json` | Serve the corresponding build file with the correct JavaScript, CSS or JSON content type.                                                |
+| `/ops/desk`, `/ops/desk/` and clean page paths below it                                                        | Serve `index.html` so record URLs and refresh work. Return 404 for missing assets and invalid paths.                                     |
 
 Leave `SRIJIKA_ADMIN_DIST` unset on the API in this arrangement. Set `SRIJIKA_ORIGIN=https://staff.example.com` on the API, without a path or trailing slash. Use the same setting when a public proxy fronts an API that serves the files itself. Keep the origin check enabled for browser writes.
 
