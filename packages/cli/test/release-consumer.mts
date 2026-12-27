@@ -148,6 +148,12 @@ async function run(folder: string) {
     return;
   }
   await commands(work, files);
+  check(
+    process.execPath,
+    '--experimental-strip-types',
+    'packages/cli/test/data-candidate.mts',
+    work,
+  );
   await verifyManaged(cli, join(work, 'managed'));
   await verifyAdapter(cli, join(work, 'adapter'));
   await verifyExtension(work);

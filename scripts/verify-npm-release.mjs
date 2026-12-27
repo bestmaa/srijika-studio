@@ -36,6 +36,8 @@ const releasePackages = [
       'dist/starter-python.json',
       'dist/cache.d.ts',
       'dist/cache.mjs',
+      'dist/data.d.ts',
+      'dist/data.mjs',
       'dist/queue.d.ts',
       'dist/queue.mjs',
       'dist/usage.d.ts',

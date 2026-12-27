@@ -1,0 +1,79 @@
+---
+title: Measure and improve a slow page
+description: Follow one request from the first click to a repeatable local check in the CLI, backend and editor.
+---
+
+Start with a single user action, such as opening the order list. Measure when the click gets a visible response, when the list is usable and how long the API takes. A fast API can still leave the user waiting for scripts or rendering.
+
+Use a matching CLI and extension that include the [performance workflow](https://github.com/bestmaa/srijika-studio/issues/493). Check `srijika --help` for `performance` before you start. To try the source checkout, run `pnpm install --frozen-lockfile` and `pnpm cli:build` there. Substitute `node /absolute/path/to/packages/cli/dist/cli.mjs` for `srijika` in the examples.
+
+## Choose a starting point
+
+- **Existing project** — Save the current lockfile and configuration. Capture a baseline with the same client, route, permissions and test data you plan to use after the change. Add only the helpers you need. You can keep the existing HTTP framework, schema and routes.
+- **New project** — [Create an API and admin](/reference/backend_static_admin/) using a disposable local database. Play through a signed-out visit, a signed-in visit and a repeat visit before setting thresholds. Use the same CLI build for generation and measurement.
+- **Custom host** — Record timings inside your own process. TypeScript, Go, Rust and Python can all produce the same [trace file](/reference/performance/). Use a constant label such as `orders.list` and the same target for both sides of a comparison.
+
+## Record a baseline
+
+Start a local development server with a harmless read on the loopback interface. The generated Go service exposes `/readyz`. The commands below assume it is running on port 3000. Substitute your actual port and a known read endpoint for other hosts. Verify a successful response before recording. Keep the filenames project-relative and exclude real traces from source control.
+
+```sh
+srijika performance trace --url http://127.0.0.1:3000/readyz --operation service.readiness --runs 31 > baseline.json
+srijika performance inspect baseline.json
+```
+
+The first observation is cold for this client. The other 30 are warm. The CLI measures a complete HTTP response, discards its body and sends no credentials. Use application instrumentation for private pages. Record only safe labels, timing, counts and optional source locations. Never export cookies, identities, raw SQL or query arguments.
+
+Compare an inexpensive health route with a real operation on the same connection path. If both slow down together, check the origin, proxy and network before changing queries. If the browser responds slowly while the API remains fast, inspect script loading, main-thread work and rendering.
+
+## Pick one change
+
+| Observation                               | First experiment                                                                                                   | Check before keeping it                                                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| The whole admin reloads between tabs      | Use [generated navigation](/reference/admin_navigation/) and deploy the two optional panels beside the main script | Check keyboard navigation, Back, direct links, expired access and sign-out |
+| A list repeats the same lookup            | Share identical outstanding reads or batch authorized keys with [scoped readers](/reference/backend_data_access/)  | Confirm ordering, missing keys, tenant boundaries and revocation           |
+| Independent reads run one after another   | Declare dependencies and cap concurrent reads                                                                      | Force one failure and verify that queued work stops                        |
+| A large response changes by a few records | Compare revisions and apply removals                                                                               | Test an expired revision, a changed permission and a full refresh          |
+| Workers wait under load                   | Compare queue delay, pool wait and operation time                                                                  | Check retry behavior and connection limits before increasing concurrency   |
+
+A repeated query label or an index hint is a reason to inspect the query plan. Verify arguments and authorization before sharing results. The preview command never applies an index, updates data or rewrites code.
+
+## Check the result
+
+Repeat the first measurement after one change. Keep the original baseline intact.
+
+```sh
+srijika performance trace --url http://127.0.0.1:3000/readyz --operation service.readiness --runs 31 > srijika.trace.json
+srijika performance benchmark srijika.trace.json --baseline baseline.json --json
+srijika performance fix --preview
+```
+
+To set a project budget, save this example as `srijika.performance.json`. Choose thresholds from a stable environment with representative data.
+
+```json
+{
+  "version": 1,
+  "warm": { "minSamples": 20, "p95Ms": 500, "maxBytes": 65536 }
+}
+```
+
+```sh
+srijika performance check --strict
+srijika performance benchmark srijika.trace.json --baseline baseline.json --strict
+```
+
+Strict mode fails on findings, including missing evidence. A 95th percentile needs at least 20 samples per operation and phase. The default baseline comparison flags a median increase above 10%. An isolated slow first request can vary widely. Review repeated captures and failed requests before attributing a change to the application.
+
+In a trusted local folder, configure `srijika.performanceCli` in **User Settings** and run **Srijika: Inspect Performance**. Review **Output** for groups and **Problems** for locations. [Try the editor example](/reference/vscode_performance/) with a saved trace that includes a source file and line.
+
+## Keep a reproducible check
+
+In a source checkout, these checks validate all four runtime formats, exercise a deliberate slowdown and run the typed data access examples against the built package.
+
+```sh
+pnpm cli:build
+bash examples/performance/verify.sh
+node --experimental-strip-types packages/cli/test/data-candidate.mts
+```
+
+Use a controlled workload in CI. Keep public network timing in a separate observation report. To roll back, restore your pinned packages and lockfile, remove the optional helper calls and redeploy the previous complete set of admin files. A host with the original four-file layout can use [the bundled build](/reference/admin_navigation/#deploy-the-panel-files).
