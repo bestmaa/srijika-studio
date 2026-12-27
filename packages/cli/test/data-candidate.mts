@@ -4,10 +4,11 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import ts from 'typescript';
 
-const root = resolve(import.meta.dirname, '..');
-const guide = await readFile(join(root, '../../docs/BACKEND_DATA_ACCESS.md'), 'utf8');
+const checkout = resolve(import.meta.dirname, '..');
+const root = process.argv[2] ? resolve(process.argv[2]) : checkout;
+const guide = await readFile(join(checkout, '../../docs/BACKEND_DATA_ACCESS.md'), 'utf8');
 const snippets = [...guide.matchAll(/^```ts\n([\s\S]*?)^```$/gmu)];
-assert.ok(snippets.length >= 2);
+assert.ok(snippets.length >= 7);
 const work = await mkdtemp(join(root, '.data-check-'));
 try {
   const paths = await Promise.all(
@@ -42,7 +43,7 @@ try {
       cwd: work,
       timeout: 10000,
     });
-  console.log('Verified %d typed data access examples against the built package.', paths.length);
+  console.log('Verified %d typed data access examples against the selected package.', paths.length);
 } finally {
   await rm(work, { recursive: true, force: true });
 }

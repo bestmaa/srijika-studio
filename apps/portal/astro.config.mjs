@@ -54,6 +54,7 @@ export default defineConfig({
             { label: 'Project context', slug: 'docs/context' },
             { label: 'Using Srijika Studio', slug: 'docs/using-studio' },
             { label: 'CLI-first workflow', slug: 'docs/cli-runtime' },
+            { label: 'Performance checks', slug: 'docs/performance' },
             { label: 'VS Code workflow', slug: 'docs/vscode' },
             { label: 'Browser apps and games', slug: 'docs/browser-games' },
             { label: 'Code-first guide', slug: 'docs/code-first-plan' },

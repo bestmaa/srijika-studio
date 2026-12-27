@@ -28,6 +28,10 @@ const pages = [
   '/reference/backend_bindings/',
   '/reference/backend_cache/',
   '/reference/performance/',
+  '/docs/performance/',
+  '/reference/admin_navigation/',
+  '/reference/backend_data_access/',
+  '/reference/vscode_performance/',
   '/reference/backend_database_setup/',
   '/reference/backend_discovery/',
   '/reference/backend_files/',
@@ -191,6 +195,16 @@ try {
   await page.route('**/*', (r) => r.abort());
   for (const path of pages) {
     const [local, live] = await load(path);
+    if (path === '/docs/performance/') {
+      for (const link of [
+        '/reference/admin_navigation/',
+        '/reference/backend_data_access/',
+        '/reference/performance/',
+        '/reference/vscode_performance/',
+      ])
+        assert(local.includes('href="' + link + '"'), 'Missing workflow link ' + link);
+      assert(local.includes('srijika performance check --strict'), 'Missing strict check');
+    }
     if (path === '/docs/modules/') {
       assert(local.includes('inspect-an-installation'), 'Missing installation walkthrough');
       assert(local.includes('srijika module status'), 'Missing module status example');

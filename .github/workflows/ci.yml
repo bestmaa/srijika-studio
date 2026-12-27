@@ -164,6 +164,9 @@ jobs:
       - name: Verify the performance trace contract with four local runtimes
         run: bash examples/performance/verify.sh
 
+      - name: Exercise the typed data access guide against the built CLI
+        run: node --experimental-strip-types packages/cli/test/data-candidate.mts
+
       - name: Verify Go identity with shared sessions and the browser admin
         env:
           SRIJIKA_TEST_GO: '1'
@@ -263,7 +266,7 @@ jobs:
           (cd packages/go-queue && go vet ./... && go test -race ./... && go run ./cmd/example)
           pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-queue.test.ts
 
-      - name: Check cache isolation and permission changes
+      - name: Check cache isolation, permission changes and PostgreSQL pool limits
         run: |
           manifest=crates/backend-cache/Cargo.toml
           cargo fmt --manifest-path "$manifest" --check
@@ -273,7 +276,7 @@ jobs:
           cargo run --locked --manifest-path "$manifest" --features sqlite --example orders
           (cd packages/go-cache && go vet ./... && go test -race ./... && go run ./cmd/example)
           export SRIJIKA_TEST_POSTGRES_BIN="$(pg_config --bindir)"
-          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-cache.test.ts
+          pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts test/backend-cache.test.ts test/backend-postgres-pool.test.ts
 
       - name: Verify Orders across PostgreSQL and generated apps
         env:
