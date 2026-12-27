@@ -2,6 +2,12 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## 0.24.0
+
+- Run **Srijika: Inspect Performance** in a trusted local folder to review a saved trace. Set `srijika.performanceCli` in User Settings to the absolute path of CLI 0.24.0.
+- Compare first and repeat measurements in Output. Open Problems to jump to a reported source location. Editing the input or a referenced source clears stale findings.
+- [Try the editor walkthrough](https://srijika.com/reference/vscode_performance/) or [measure a slow page](https://srijika.com/docs/performance/).
+
 ## 0.23.0
 
 - Open **Modules** to inspect installed versions and local changes. Preview an install, review affected files and approve the current plan in a trusted workspace.

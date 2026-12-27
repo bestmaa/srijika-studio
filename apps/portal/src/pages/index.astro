@@ -56,7 +56,7 @@ const currentStatus = [
   {
     title: "React Native + Expo beta",
     body: "Create a separate mobile project, use Native diagnostics and Structure Graph in VS Code, and preview on a physical phone with Expo Go. See the Native guide for release downloads and current limits.",
-    status: "0.23.0 beta",
+    status: "0.24.0 beta",
   },
   {
     title: "Public CLI and npm launcher",
@@ -91,7 +91,12 @@ const currentStatus = [
   {
     title: "Portable modules",
     body: "Review changes to installed modules, move a feature between projects offline and recover source after an upgrade.",
-    status: "New in v0.23.0",
+    status: "Available now",
+  },
+  {
+    title: "Performance checks",
+    body: "Compare first and repeat requests, inspect slow queries in VS Code and catch regressions with project budgets.",
+    status: "New in v0.24.0",
   },
 ];
 
@@ -151,7 +156,7 @@ export function HomeUI(props: HomeUIProps) {
           <a href="#status">Product status</a>
           <a href="/docs/cli-runtime/">CLI guide</a>
           <a href="/docs/react-native/">React Native</a>
-          <a class="nav-status" href="/docs/product-status/">v0.23.0 · Public beta</a>
+          <a class="nav-status" href="/docs/product-status/">v0.24.0 · Public beta</a>
         </div>
       </nav>
     </header>
@@ -374,8 +379,10 @@ npx @srijika/cli studio</code></pre>
             <h2>What you can build today</h2>
           </div>
           <p>
-            In <a href="https://github.com/bestmaa/srijika-studio/releases/tag/v0.23.0">v0.23.0</a>,
-            <a href="/docs/modules/#inspect-an-installation">inspect installed modules</a> and
+            In <a href="https://github.com/bestmaa/srijika-studio/releases/tag/v0.24.0">v0.24.0</a>,
+            <a href="/docs/performance/">measure a slow page</a> and
+            <a href="/docs/vscode/#inspect-a-performance-trace">inspect the trace in VS Code</a>.
+            You can also <a href="/docs/modules/#inspect-an-installation">review installed modules</a> and
             <a href="/reference/local-module-archives/">reuse a feature offline</a>.
             When you <a href="/docs/workspace-upgrade/">upgrade a workspace</a>,
             <a href="/docs/context/#open-another-layer-only-when-needed">trace one dependency at a time</a>.

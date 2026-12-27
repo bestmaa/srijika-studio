@@ -13,11 +13,17 @@ Srijika Studio is a code-first toolkit for frontend and backend applications. It
 
 [Plan a change](docs/TASKS.md) with `srijika task orders/field/note`. [Find an application](docs/WORKSPACE-DISCOVERY.md) in an existing repository, [inspect matching lines](docs/CONTEXT.md) or [preview a feature recipe](docs/FEATURE-RECIPES.md). [Trace a field to its callers and tests](docs/WORKSPACE-VIEW.md) using `srijika workspace view .` and check [local task activity](docs/TASK_DASHBOARD_DATA.md). See the [workspace and SDK roadmap](https://github.com/bestmaa/srijika-studio/issues/423).
 
-Use matching 0.23.0 builds of the CLI, VS Code extension and MCP server for all four backends. If you have a 0.11.0 or 0.12.0 TypeScript project, [test the upgrade on a copy](docs/BACKEND_UPGRADE.md) first.
+Use matching 0.24.0 builds of the CLI, VS Code extension and MCP server for all four backends. If you have a 0.11.0 or 0.12.0 TypeScript project, [test the upgrade on a copy](docs/BACKEND_UPGRADE.md) first.
+
+## Measure a slow page in 0.24.0
+
+[Capture a local baseline](https://srijika.com/docs/performance/) before changing a service. Run `srijika performance inspect` on a saved trace and `srijika performance check --strict` against your project budget. [Open a finding in VS Code](docs/VSCODE_PERFORMANCE.md) to see the source location when available.
+
+[Reuse authorized reads](docs/BACKEND_DATA_ACCESS.md) in a Node service or [load admin panels on demand](docs/ADMIN_NAVIGATION.md). Deploy the complete six-file admin together. For older hosts, build with `--bundle`. See [what changed](docs/ROADMAP.md#what-changed-in-0240).
 
 ## Review and reuse a module
 
-With [0.23.0](docs/ROADMAP.md#what-changed-in-0230), run `srijika module status --project shop --json` on a standalone API or open **Modules** in VS Code. [Try the SQLite example](docs/MODULE-COMMANDS.md) to preview a change, review affected files and take ownership of a module. Approve database changes separately.
+To [inspect a module](docs/ROADMAP.md#what-changed-in-0230), run `srijika module status --project shop --json` on a standalone API or open **Modules** in VS Code. [Try the SQLite example](docs/MODULE-COMMANDS.md) to preview a change, review affected files and take ownership of a module. Approve database changes separately.
 
 [Extract a feature](docs/FEATURE-EXPORT.md) and [install a local archive](docs/LOCAL-MODULE-ARCHIVES.md) in a second project without signing in. For a connected checkout, [review the requested action](docs/MODULE-INTENTS.md) against the current local revision.
 
@@ -42,7 +48,7 @@ Read each app's diagnostics first. In a trusted checkout, run [strict checks](do
 
 ## Try the faster development workflow
 
-Install `@srijika/cli@0.23.0` to use the new commands. Start with the
+Install `@srijika/cli@0.24.0` to use the new commands. Start with the
 [measured walkthrough](docs/INSPECTION.md) and
 [strict workspace examples](docs/STRICT-VERIFICATION.md). Review
 [feature selections](docs/FEATURE-SETS.md) and generate a
@@ -51,9 +57,9 @@ before changing a database.
 
 ## Choose a backend
 
-TypeScript and Hono remain the default. The [0.23.0 walkthrough](docs/BACKEND_PATHS.md) covers Go and Rust starters, custom hosts and a static admin. For Python 3.11+, [check an existing package, run a worker or switch HTTP hosts](docs/BACKEND_PYTHON_PATHS.md). FastAPI is optional.
+TypeScript and Hono remain the default. The [0.24.0 walkthrough](docs/BACKEND_PATHS.md) covers Go and Rust starters, custom hosts and a static admin. For Python 3.11+, [check an existing package, run a worker or switch HTTP hosts](docs/BACKEND_PYTHON_PATHS.md). FastAPI is optional.
 
-[Install the CLI](docs/BACKEND_PATHS.md#install-from-npm) or try `npx --yes @srijika/cli@0.23.0 backend workspace options`. Node.js runs the CLI and the TypeScript server. Compiled Go and Rust servers can serve the static admin without Node.js.
+[Install the CLI](docs/BACKEND_PATHS.md#install-from-npm) or try `npx --yes @srijika/cli@0.24.0 backend workspace options`. Node.js runs the CLI and the TypeScript server. Compiled Go and Rust servers can serve the static admin without Node.js.
 
 | Target     | Starter           | Other host options                            | Managed storage            |
 | ---------- | ----------------- | --------------------------------------------- | -------------------------- |
@@ -73,7 +79,7 @@ Run `pnpm test:backend-guides` with the documented toolchains to check a clean i
 
 ## Build an API and optional dashboards
 
-These TypeScript commands work with the 0.11.0 baseline and the 0.23.0 CLI. Use Node.js 22.23.4 or newer. For a new PostgreSQL project, provision a database and supply its connection URL. Review the SQL before applying it.
+These TypeScript commands work with the 0.11.0 baseline and the 0.24.0 CLI. Use Node.js 22.23.4 or newer. For a new PostgreSQL project, provision a database and supply its connection URL. Review the SQL before applying it.
 
 ```sh
 export DATABASE_URL='postgresql://shop_owner:PASSWORD@HOST:5432/shop'

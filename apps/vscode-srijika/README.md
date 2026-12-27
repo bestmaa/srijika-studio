@@ -491,7 +491,7 @@ Code extension always enforce the same policy.
   executable or `cli.mjs` with support for `performance inspect`. Review cold
   and warm measurements in **Output > Srijika Performance** and press F8 to
   visit findings in **Problems**. See the
-  [performance walkthrough](https://github.com/bestmaa/srijika-studio/blob/main/docs/VSCODE_PERFORMANCE.md).
+  [performance walkthrough](https://srijika.com/reference/vscode_performance/).
 - **Srijika: Check Current UI File** (`srijika.checkCurrentFile`) validates the
   active document ending in the resolved `uiSuffix` and writes a summary to the
   Srijika output channel.
