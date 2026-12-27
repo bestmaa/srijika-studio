@@ -48,6 +48,18 @@ export function search(label: string, update: (query: string) => void) {
   input.oninput = () => update(input.value.toLowerCase().trim());
   return input;
 }
+export async function lockEditor<T>(editor: HTMLElement, save: () => Promise<T>) {
+  const enabled = editor.querySelectorAll<
+    HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | HTMLButtonElement
+  >('input:enabled, select:enabled, textarea:enabled, button:enabled');
+  for (const control of enabled) control.disabled = true;
+  try {
+    return await save();
+  } finally {
+    for (const control of enabled) control.disabled = false;
+  }
+}
+
 export function form(
   label: string,
   fields: HTMLElement[],

@@ -756,3 +756,16 @@ fieldset {
 .row > .field {
   flex: 1 1 190px;
 }
+
+.note-preview:not(:empty) {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.note-preview:empty {
+  display: none;
+}

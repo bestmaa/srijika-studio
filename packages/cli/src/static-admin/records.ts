@@ -1,5 +1,6 @@
 import { capabilities, request, unavailable, writable, type Field, type Resource } from './api.js';
-import { el, form, heading, link, search, title, value } from './dom.js';
+import { notePreview } from './note-preview.js';
+import { el, form, heading, link, lockEditor, search, title, value } from './dom.js';
 
 type RecordData = Record<string, unknown>;
 interface Page {
@@ -72,12 +73,30 @@ async function edit(
   const row = id ? (await request<{ data: RecordData }>(target)).data : {};
   const content = el('div', 'panel pad stack');
   if (fields) {
-    const controls = Object.entries(fields)
+    const controls: HTMLElement[] = Object.entries(fields)
       .filter(([, f]) => f.write)
       .map(([key, spec]) => input(key, spec, row[key]));
+    const note = row['note'];
+    const preview =
+      id &&
+      name === 'orders' &&
+      fields['note']?.write &&
+      fields['note'].type === 'text' &&
+      ops['read']?.fields['note']?.read &&
+      typeof note === 'string'
+        ? notePreview(note)
+        : undefined;
+    if (preview) controls.push(preview.node);
     content.append(
       form(id ? 'Save changes' : 'Create record', controls, async (data) => {
-        await request(target, id ? 'PATCH' : 'POST', changes(fields, row, data, !!id));
+        const body = changes(fields, row, data, !!id);
+        const save = () =>
+          lockEditor(content, () =>
+            request<{ data?: RecordData } | undefined>(target, id ? 'PATCH' : 'POST', body),
+          );
+        if (preview) {
+          if (!(await preview.save(body, save))) return;
+        } else await save();
         if (content.isConnected) replace(route);
       }),
     );
@@ -95,7 +114,7 @@ async function edit(
         [],
         async () => {
           if (!window.confirm('Delete this record permanently?')) return;
-          await request(target, 'DELETE');
+          await lockEditor(content, () => request(target, 'DELETE'));
           if (content.isConnected) replace(route);
         },
         'danger',

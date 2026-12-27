@@ -3,6 +3,10 @@ import { randomUUID } from 'node:crypto';
 import { access, readFile } from 'node:fs/promises';
 import { expect, type Page, type Request } from '@playwright/test';
 
+import type * as Notes from './static-admin-note.js';
+const notes = (await import(
+  new URL('./static-admin-note.ts', import.meta.url).href
+)) as typeof Notes;
 import type * as Navigation from './static-admin-navigation.js';
 const navigation = (await import(
   new URL('./static-admin-navigation.ts', import.meta.url).href
@@ -77,6 +81,7 @@ async function records(page: Page, origin: string, step: Step, extended: boolean
   step('record creation');
   await link(page, 'New record').click();
   await expect(page).toHaveURL(origin + orders + '/new');
+  await expect(field(page, 'Preview note while saving')).toHaveCount(0);
   const note = field(page, 'Note');
   await note.fill('Window table');
   if (extended) {
@@ -105,6 +110,7 @@ async function records(page: Page, origin: string, step: Step, extended: boolean
     await expect(field(page, 'Paid')).toHaveValue('false');
     await expect(field(page, 'Details')).toHaveValue('First floor\nWindow');
   }
+  await notes.notePreview(page, origin + path, step);
   step('record update');
   await note.fill('Patio table');
   const patch = page.waitForRequest((req) => req.method() === 'PATCH');
@@ -230,6 +236,7 @@ async function restricted(owner: Page, origin: string, staff: Account, step: Ste
     await link(reader, 'View').click();
     await expect(title(reader, 'Record details')).toBeVisible();
     await expect(button(reader, 'Save changes')).toHaveCount(0);
+    await expect(field(reader, 'Preview note while saving')).toHaveCount(0);
     const id = new URL(reader.url()).pathname.split('/').at(-1);
     assert(id && /^[a-f0-9-]{36}$/u.test(id));
     const update = await reader.request.patch(origin + '/api/orders/' + id, {

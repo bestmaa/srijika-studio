@@ -22,6 +22,12 @@ The default build puts Team access in `team.js` and Connections in `graph.js`. S
 
 Older hosts with a fixed four-file list can use `srijika backend admin build ./shop --out ./public --bundle`. That mode includes both panels in `admin.js`. The current hosts still accept existing four-file builds. Use a fresh directory for each build.
 
+## Preview an order note
+
+Open an existing **Orders** record and select **Preview note while saving**. Edit only **Note**, then choose **Save changes**. The pending preview shows the submitted note while the server handles the update. Record fields and actions stay disabled until the request finishes. A denial or network failure restores the last confirmed note in the preview and leaves your draft available for correction. A late completion cannot move you away from a different page.
+
+The option starts unchecked. It requires permission to read and edit the text field. Multi-field updates, creation, deletion, password changes and access controls use the ordinary server response. A preview never changes permissions or writes to a local cache. A connection failure can happen after the server commits. Reload the record before retrying if the outcome is unclear.
+
 ## Verify locally
 
 From a prepared checkout, run these commands.
