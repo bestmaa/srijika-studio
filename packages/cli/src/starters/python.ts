@@ -136,6 +136,7 @@ export function pythonStarter(c: WorkspaceChoice, assets: Readonly<Record<string
   if (admin) {
     save('src/assets.py', asset('assets.py'));
     save('src/panel.py', asset('panel.py'));
+    save('src/panel_files.py', asset('panel_files.py'));
     save('src/admin_host.py', asset(sync ? 'admin_wsgi.py' : 'admin_asgi.py'));
   }
   if (sync) {

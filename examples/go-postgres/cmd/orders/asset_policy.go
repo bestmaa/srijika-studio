@@ -8,6 +8,8 @@ import (
 var media = map[string]string{
 	"index.html": "text/html; charset=utf-8",
 	"admin.js":   "text/javascript; charset=utf-8",
+	"team.js":    "text/javascript; charset=utf-8",
+	"graph.js":   "text/javascript; charset=utf-8",
 	"admin.css":  "text/css; charset=utf-8",
 	"admin.json": "application/json",
 }

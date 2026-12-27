@@ -25,13 +25,15 @@ const types: Record<string, string> = {
   'admin.css': 'text/css',
   'admin.js': 'text/javascript',
   'admin.json': 'application/json',
+  'team.js': 'text/javascript',
+  'graph.js': 'text/javascript',
 };
 
 export async function readStaticAdmin(directory: string) {
   if (!(await lstat(directory)).isDirectory())
     throw new Error('Expected an admin build directory.');
   const files = new Map<string, string>();
-  for (const name of Object.keys(types)) {
+  async function load(name: string) {
     const path = join(directory, name);
     const info = await lstat(path);
     if (!info.isFile() || !info.size || info.size > (name === 'admin.json' ? 4096 : 1048576))
@@ -56,6 +58,11 @@ export async function readStaticAdmin(directory: string) {
     } finally {
       await input.close();
     }
+  }
+  for (const name of ['index.html', 'admin.json', 'admin.js', 'admin.css']) await load(name);
+  if (files.get('index.html')!.includes('data-panels="split"')) {
+    await load('team.js');
+    await load('graph.js');
   }
   const config: unknown = JSON.parse(files.get('admin.json')!);
   if (

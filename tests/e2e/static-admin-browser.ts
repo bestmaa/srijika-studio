@@ -29,6 +29,8 @@ export async function disabled(page: Page, origin: string) {
     mount,
     orders,
     mount + '/admin.js',
+    mount + '/team.js',
+    mount + '/graph.js',
     '/api/_admin/capabilities',
     '/api/_admin/graph',
     auth + 'status',
@@ -278,6 +280,7 @@ export async function exercise(
     [auth + 'sign-in', auth + 'me', '/api/_admin/capabilities'],
   );
   await expect(page.getByText(brand, { exact: true }).first()).toBeVisible();
+  assert(!startup.includes(mount + '/team.js') && !startup.includes(mount + '/graph.js'));
   await navigation.navigation(page, origin, mount, step);
   await records(page, origin, step, extended);
   await team(page, origin, staff, step);

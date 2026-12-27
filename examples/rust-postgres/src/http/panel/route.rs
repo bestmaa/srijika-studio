@@ -16,6 +16,8 @@ impl Panel {
         let page = |s: &str| !s.is_empty() && s.bytes().all(valid);
         match path {
             "/admin.js" => Some(("text/javascript; charset=utf-8", &self.script)),
+            "/graph.js" => Some(("text/javascript; charset=utf-8", &self.panels.as_ref()?.0)),
+            "/team.js" => Some(("text/javascript; charset=utf-8", &self.panels.as_ref()?.1)),
             "/admin.css" => Some(("text/css; charset=utf-8", &self.style)),
             "/admin.json" => Some(("application/json", &self.config)),
             "" | "/" => Some(("text/html; charset=utf-8", &self.html)),

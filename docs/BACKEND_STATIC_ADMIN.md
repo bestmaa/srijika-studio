@@ -44,7 +44,7 @@ node "$cli" backend admin build . --out "$PWD/admin-dist" \
   --mount /ops/desk --brand 'Test Kitchen'
 ```
 
-Choose a new output directory each time. Deploy `index.html`, `admin.js`, `admin.css` and `admin.json` together. The build leaves the Next.js application in place. It does not copy its custom components.
+Choose a new output directory each time. Deploy `index.html`, `admin.js`, `admin.css`, `admin.json`, `graph.js` and `team.js` together. For a host that only serves the original four files, pass `--bundle` to `backend admin build`. See [navigation and panel loading](ADMIN_NAVIGATION.md). The build leaves the Next.js application in place. It does not copy its custom components.
 
 - The default mount is `/admin`. Each path segment accepts lowercase letters, digits and hyphens. Use up to 160 characters, without a trailing slash. Keep `/api` and `/readyz` and their descendants reserved for the server.
 - The default brand is `Srijika Studio`. Choose a visible name of up to 120 characters. Anyone who opens the page can see it.
@@ -92,11 +92,11 @@ Only owners can manage the team. Use **Members** to reset a password or suspend 
 
 Keep one public HTTPS origin such as `https://staff.example.com`. A reverse proxy can route files and API requests to different internal services. Configure routes in this order.
 
-| Public path                                                         | Destination                                                                                                                              |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `/api/*`                                                            | Forward the original path, query, method, body, Origin and cookies to the API. Return its status, JSON and Set-Cookie headers unchanged. |
-| `/ops/desk/admin.js`, `/ops/desk/admin.css`, `/ops/desk/admin.json` | Serve the corresponding build file with the correct JavaScript, CSS or JSON content type.                                                |
-| `/ops/desk`, `/ops/desk/` and clean page paths below it             | Serve `index.html` so record URLs and refresh work. Return 404 for missing assets and invalid paths.                                     |
+| Public path                                                                                                    | Destination                                                                                                                              |
+| -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/*`                                                                                                       | Forward the original path, query, method, body, Origin and cookies to the API. Return its status, JSON and Set-Cookie headers unchanged. |
+| `/ops/desk/admin.js`, `/ops/desk/graph.js`, `/ops/desk/team.js`, `/ops/desk/admin.css`, `/ops/desk/admin.json` | Serve the corresponding build file with the correct JavaScript, CSS or JSON content type.                                                |
+| `/ops/desk`, `/ops/desk/` and clean page paths below it                                                        | Serve `index.html` so record URLs and refresh work. Return 404 for missing assets and invalid paths.                                     |
 
 Leave `SRIJIKA_ADMIN_DIST` unset on the API in this arrangement. Set `SRIJIKA_ORIGIN=https://staff.example.com` on the API, without a path or trailing slash. Use the same setting when a public proxy fronts an API that serves the files itself. Keep the origin check enabled for browser writes.
 

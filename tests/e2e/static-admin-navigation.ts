@@ -12,15 +12,32 @@ export async function navigation(page: Page, origin: string, mount: string, step
   page.on('request', record);
   step('keyboard and pointer intent avoid private reads');
   const team = link(page, 'Team access');
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'connection', {
+      configurable: true,
+      value: { saveData: true },
+    });
+  });
   await team.focus();
+  await team.hover();
+  await link(page, 'Overview').focus();
+  assert.equal(requests.length, 0);
+  await page.evaluate(() => {
+    Reflect.deleteProperty(navigator, 'connection');
+  });
+  const code = page.waitForResponse(origin + mount + '/team.js');
+  await team.focus();
+  assert.equal((await code).status(), 200);
+  await link(page, 'Overview').hover();
   await team.hover();
   await expect(team).toBeFocused();
   await expect(page).toHaveURL(origin + mount);
-  assert(!requests.some((path) => path.startsWith('/api/')));
+  assert.deepEqual(requests.slice(), [mount + '/team.js']);
   step('preserved shell during Team access and history changes');
   await link(page, 'Team access').press('Enter');
   const roles = link(page, 'Roles & API access');
   await expect(roles).toBeVisible();
+  assert.equal(requests.filter((path) => path === mount + '/team.js').length, 1);
   requests.length = 0;
   await roles.press('Enter');
   await expect(page.getByRole('button', { name: 'Create role' })).toBeVisible();
@@ -31,6 +48,8 @@ export async function navigation(page: Page, origin: string, mount: string, step
     '/api/_modules/roles/list',
   ]);
   await expect(page).toHaveURL(origin + mount + '/team-access?tab=roles');
+  const proof = process.env['SRIJIKA_ADMIN_PROOF'];
+  if (proof) await page.screenshot({ path: proof, fullPage: true });
   await page.goBack();
   await expect(page.getByRole('button', { name: 'Add account' })).toBeVisible();
   await page.goForward();
@@ -102,4 +121,16 @@ export async function navigation(page: Page, origin: string, mount: string, step
   await link(page, 'Overview').click();
   await expect(overview).toBeVisible();
   page.off('request', record);
+  step('optional panel loading and recovery');
+  const graph = origin + mount + '/graph.js';
+  await page.route(graph, (route) => route.abort());
+  await link(page, 'Connections').click();
+  const reload = page.getByRole('button', { name: 'Reload panel' });
+  await expect(reload).toBeVisible();
+  assert(await sidebar?.evaluate((element) => element.isConnected));
+  await page.unroute(graph);
+  await reload.click();
+  await expect(page.getByRole('heading', { name: 'Connections', level: 1 })).toBeVisible();
+  await link(page, 'Overview').click();
+  await expect(overview).toBeVisible();
 }

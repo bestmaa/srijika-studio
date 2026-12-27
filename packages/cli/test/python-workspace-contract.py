@@ -74,7 +74,13 @@ def exercise(port, stop):
         headers, page = call("/ops/desk/resources/orders")
         assert b'data-mount="/ops/desk"' in page and "no-store" in headers["cache-control"]
         assert "default-src 'none'" in headers["content-security-policy"]
-        assert not call("/ops/desk/admin.js", method="HEAD")[1]
+        for name in ("admin.js", "team.js", "graph.js"):
+            url = "/ops/desk/" + name
+            assert not call(url, method="HEAD")[1]
+            headers, script = call(url)
+            assert headers["content-type"].startswith("text/javascript") and script
+            assert "no-store" in headers["cache-control"]
+            call("/ops/desk/nested/" + name, 404)
         assert call("/ops/desk/admin.css")[0]["content-type"].startswith("text/css")
         assert json.loads(call("/ops/desk/admin.json")[1])["brand"] == "Test Kitchen"
         call("/ops/desk/index.html", 404)

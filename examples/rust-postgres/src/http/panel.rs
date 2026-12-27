@@ -13,6 +13,7 @@ pub(crate) struct Panel {
     html: Bytes,
     script: Bytes,
     style: Bytes,
+    panels: Option<(Bytes, Bytes)>,
 }
 impl Panel {
     pub(crate) fn configured(managed: bool) -> Result<Option<Arc<Self>>, &'static str> {
