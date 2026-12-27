@@ -1,10 +1,10 @@
 # Editable service modules
 
-The [local module workflow](MODULE-COMMANDS.md) is available in the development build. Start there to inspect an installation, [pause routes](MODULE-ACTIVATION.md), [remove a module or take ownership](MODULE-LIFECYCLE.md). [Portable manifests](PORTABLE-MODULES.md) describe packages for offline checks. Published CLI 0.22.0 supports the existing installation workflow below.
+Use the [local module workflow](MODULE-COMMANDS.md) in CLI 0.23.0 to inspect an installation, [pause routes](MODULE-ACTIVATION.md), [remove a module or take ownership](MODULE-LIFECYCLE.md). [Portable manifests](PORTABLE-MODULES.md) describe packages for offline checks. The existing `srijika add` installation workflow remains available.
 
 See [feature selections](FEATURE-SETS.md) for a combined preview and installation, including local billing and payroll starters.
 
-Run `srijika add --list` with [CLI 0.22.0](https://srijika.com/reference/backend_paths/#install-from-npm) to see which modules support each target.
+Run `srijika add --list` with [CLI 0.23.0](https://srijika.com/reference/backend_paths/#install-from-npm) to see which modules support each target.
 On the 0.11.0 baseline, use `srijika help` to list TypeScript modules.
 Use Node 22.18+ for direct TypeScript imports. Keep server source and lock files
 under version control. Stop the local API before running database setup.
@@ -13,7 +13,7 @@ A new `backend workspace create` project with `--auth builtin --apps admin` alre
 
 ## Module support by target
 
-Run `srijika add --list --json` from any directory with CLI 0.22.0. Each item in `modules` includes `name`, `version`, `depends` and four entries in `targets`. Read `targets.go.kind`, `targets.go.requires` and `targets.go.ui` for Go, or use the `rust`, `python` or `typescript` key. See [Python modules and providers](BACKEND_PYTHON_MODULES.md) for supported operations, binding examples and the upgrade check.
+Run `srijika add --list --json` from any directory with CLI 0.23.0. Each item in `modules` includes `name`, `version`, `depends` and four entries in `targets`. Read `targets.go.kind`, `targets.go.requires` and `targets.go.ui` for Go, or use the `rust`, `python` or `typescript` key. See [Python modules and providers](BACKEND_PYTHON_MODULES.md) for supported operations, binding examples and the upgrade check.
 
 | Module          | Version | Depends on | TypeScript           | Go and Rust                               | Extra native binding |
 | --------------- | ------- | ---------- | -------------------- | ----------------------------------------- | -------------------- |
@@ -135,7 +135,7 @@ export default { authenticate, policies, modules };
 ### Upgrade an existing workspace
 
 Pin the CLI in the API package.
-Run `pnpm --filter api add -E @srijika/cli@0.22.0` if the CLI runs your production
+Run `pnpm --filter api add -E @srijika/cli@0.23.0` if the CLI runs your production
 service. Add `-D` only if you use it exclusively during development and builds.
 Keep `import type { RuntimeBindings } from '@srijika/cli/backend'` in the API
 server. If you copied a preview declaration into your project, switch back
@@ -267,7 +267,7 @@ identity callback.
 ## Files
 
 The [file provider guide](https://srijika.com/reference/backend_files/) covers
-streaming storage in CLI 0.22.0, Go and Rust examples, and how to move
+streaming storage in CLI 0.23.0, Go and Rust examples, and how to move
 existing objects while keeping the same file IDs and content URLs.
 
 `srijika add file-upload` uses roles. Set `SRIJIKA_FILE_ROOT` to a dedicated

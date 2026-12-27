@@ -5,16 +5,24 @@ description: Preview, install and adapt source-owned business modules.
 
 Use [feature recipes](/reference/feature-recipes/) to plan a complete account, inventory or billing feature. Run `srijika features --list` to see the modules and prerequisites.
 
+## Inspect an installation
+
+Run `srijika module status --project shop --json` on a standalone API. In a service workspace, select the workspace root and add `--app api`. Or open [Modules in VS Code](/docs/vscode/#manage-local-modules).
+
+- [Try an install on SQLite](/reference/module-commands/#try-a-bundled-module-on-sqlite). Check dependencies and local edits before applying a plan. Review migrations separately.
+- [Pause managed TypeScript routes](/reference/module-activation/) or check [Go, Rust and Python capabilities](/reference/module-native-lifecycle/) before removing a module or taking ownership.
+- [Extract a feature](/reference/feature-export/) and [move it between projects](/reference/local-module-archives/) offline. Review [upgrade and recovery options](/reference/module-commands/#review-upgrades) before replacing managed files.
+
 ## Compatibility and recovery
 
 | Stage               | Guidance                                                                                                                                            |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Version             | [Srijika CLI 0.22.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.                        |
+| Version             | [Srijika CLI 0.23.0](/docs/code-first-plan/#choose-your-version) with Node 22.23.4. Use pnpm 11.18.0 for workspace examples.                        |
 | Prerequisites       | Use an initialized API and optionally a registered dashboard. See each module below for storage or provider requirements.                           |
 | Migration           | Review the dependency order, local changes and registration. Approve source and database changes separately.                                        |
 | Errors and rollback | On conflict, keep your edited files and merge manually. Restore the prior lock file and source together. Reconcile applied data changes separately. |
 
-Run `srijika add --list` with CLI 0.22.0 to see the module names.
+Run `srijika add --list` with CLI 0.23.0 to see the module names.
 Use Node 22.18+ for direct TypeScript imports. Keep server source and lock files
 under version control. Stop the local API before running database setup.
 
@@ -82,7 +90,7 @@ export default { authenticate, policies, modules };
 
 ### Upgrade an existing workspace
 
-Use the same package for the API and the generator. If the CLI runs your production service, run `pnpm --filter api add -E @srijika/cli@0.22.0` from the workspace root. Add `-D` for a development-only install.
+Use the same package for the API and the generator. If the CLI runs your production service, run `pnpm --filter api add -E @srijika/cli@0.23.0` from the workspace root. Add `-D` for a development-only install.
 
 Keep `import type { RuntimeBindings } from '@srijika/cli/backend'` in the API
 server. If you copied a preview declaration into your project, switch back
@@ -111,11 +119,7 @@ A stale ID cannot apply. Cancel by discarding the preview. On a failed write
 the installer attempts to restore renamed files and remove files it created.
 If interrupted inspect `.bak` files and restore your last commit before retrying.
 
-To remove a module first remove dependents. Keep built-in native identity resources in place. Remove its entry from the router,
-handler imports and optional dashboard page. Remove only its corresponding
-version and file records from `srijika.modules.json` after reviewing the diff.
-Keep shared helpers still used by other modules. Removing a resource can drop
-data. Back up first and review a new migration. Never edit applied history.
+Before removal, [review consumers and shared files](/reference/module-commands/#review-removal-or-take-ownership). Resolve blockers and preview the chosen action. Removal preserves stored data and migration history. Choose `eject` to keep the source under project ownership. Back up data and review schema cleanup separately.
 
 ## Accounts and sessions
 

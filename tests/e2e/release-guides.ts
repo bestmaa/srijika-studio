@@ -48,6 +48,17 @@ const pages = [
   '/reference/backend_static_admin/',
   '/reference/inspection/',
   '/reference/modules/',
+  '/reference/module-commands/',
+  '/reference/module-activation/',
+  '/reference/module-lifecycle/',
+  '/reference/module-native-lifecycle/',
+  '/reference/portable-modules/',
+  '/reference/feature-export/',
+  '/reference/local-module-archives/',
+  '/reference/module-publishers/',
+  '/reference/module-registry/',
+  '/reference/module-connections/',
+  '/reference/module-intents/',
   '/reference/monorepo/',
   '/reference/npm_release/',
   '/reference/resource-workflow/',
@@ -167,6 +178,9 @@ for (const home of await load('/')) {
     home.includes('/docs/context/#open-another-layer-only-when-needed'),
     'Missing layered context guide',
   );
+  assert(home.includes('/docs/modules/#inspect-an-installation'), 'Missing module guide');
+  assert(home.includes('/reference/local-module-archives/'), 'Missing archive guide');
+
   assert(home.includes(release), 'The homepage does not link to the expected release ' + release);
 }
 assert.equal(new Set(pages).size, pages.length, 'Each guide should be checked once');
@@ -176,6 +190,20 @@ try {
   await page.route('**/*', (r) => r.abort());
   for (const path of pages) {
     const [local, live] = await load(path);
+    if (path === '/docs/modules/') {
+      assert(local.includes('inspect-an-installation'), 'Missing installation walkthrough');
+      assert(local.includes('srijika module status'), 'Missing module status example');
+    }
+    if (path === '/docs/vscode/') {
+      assert(local.includes('manage-local-modules'), 'Missing editor walkthrough');
+    }
+    if (path.startsWith('/reference/module') || path === '/reference/local-module-archives/') {
+      assert(
+        !local.includes('development build'),
+        'Guide requires an unpublished build at ' + path,
+      );
+    }
+
     if (path === '/docs/context/') {
       assert(local.includes('open-another-layer-only-when-needed'), 'Missing context walkthrough');
       assert(local.includes('--estimate'), 'Missing cost preview example');

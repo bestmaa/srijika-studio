@@ -2,6 +2,13 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## 0.23.0
+
+- Open **Modules** to inspect installed versions and local changes. Preview an install, review affected files and approve the current plan in a trusted workspace.
+- Use **Extract Feature as Module** and **Install Local Module Archive** to [move source between projects](https://srijika.com/reference/local-module-archives/) offline.
+- Review bundled and local archive upgrades. Use **Recover Module Source** to inspect a recovery snapshot before restoring files. Review database changes separately.
+- Pair the extension with CLI and MCP server 0.23.0. See the [Modules walkthrough](https://srijika.com/docs/vscode/#manage-local-modules).
+
 ## 0.22.0
 
 - Pair the extension with CLI and MCP server 0.22.0. Keep existing project roots, keybindings and editor settings. Restart the connected server after updating a pinned version.

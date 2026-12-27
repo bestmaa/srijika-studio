@@ -13,6 +13,14 @@ real Vite runtime, and MCP all work without it.
 
 With the matching CLI, run `srijika workspace view .` in the integrated terminal at a version 3 workspace. Open its private URL to inspect dependencies or local task activity. See [upgrading an existing workspace](/docs/workspace-upgrade/) for registration, checks and rollback.
 
+## Manage local modules
+
+Open **Modules** from the Srijika activity bar. Expand a project, select a bundled module and press Enter to inspect it or preview installation. Press Shift+F10 for the actions supported by your backend. Follow the [SQLite example](/reference/module-commands/#try-a-bundled-module-on-sqlite) for a disposable API.
+
+Inspect affected paths and any migration preview. Save your files and refresh the plan if the project changed. In a trusted workspace, select **Approve reviewed plan** and confirm the change. Database migrations need separate approval.
+
+Use **Extract Feature as Module** to review a source selection. After [packing the feature](/reference/local-module-archives/), use **Install Local Module Archive** to preview a local `.sjm` file. To undo an upgrade, open **Recover Module Source** and [review the snapshot](/reference/module-commands/#recover-a-completed-or-interrupted-upgrade).
+
 ## Backend projects
 
 Open the whole service workspace to include dashboards and migrations. Open
@@ -384,7 +392,7 @@ Changing runtime never changes the project's package manager or lockfile.
 
 ## Connect an MCP client
 
-New 0.22.0 projects pin `@srijika/mcp-server@0.22.0` in `.vscode/mcp.json`
+New 0.23.0 projects pin `@srijika/mcp-server@0.23.0` in `.vscode/mcp.json`
 with `${workspaceFolder}` as the project. For an existing workspace,
 [update the server configuration](/docs/studio-bridge/#update-a-project-connection).
 The MCP server can inspect, validate, preview scaffold plans, and atomically
