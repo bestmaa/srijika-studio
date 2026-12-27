@@ -1,4 +1,5 @@
 import { adminCapabilities } from './admin.js';
+import type { BackendImpactGraph, ImpactPart } from './impact.js';
 import type { BackendModel } from './model.js';
 import { operatorGraph } from './operator-graph.js';
 import type { RuntimeBindings } from './runtime-bindings.js';
@@ -7,6 +8,7 @@ import { loadBackendImpact } from './workspace-impact.js';
 
 type Service = Awaited<ReturnType<typeof createBackendService>>;
 const headers = { 'cache-control': 'private, no-store' };
+const noScreenConnections: ImpactPart = { nodes: [], edges: [] };
 
 export function protectedRoutes(
   root: string,
@@ -14,8 +16,20 @@ export function protectedRoutes(
   bindings: RuntimeBindings,
   service: Service,
 ) {
-  let snapshot: ReturnType<typeof loadBackendImpact> | undefined;
-  let until = 0;
+  let snapshot: { graph: BackendImpactGraph; until: number } | undefined;
+  let pending: Promise<BackendImpactGraph> | undefined;
+  async function workspaceGraph() {
+    if (snapshot && performance.now() < snapshot.until) return snapshot.graph;
+    pending ??= loadBackendImpact(root)
+      .then(({ graph }) => {
+        snapshot = { graph, until: performance.now() + 2000 };
+        return graph;
+      })
+      .finally(() => {
+        pending = undefined;
+      });
+    return pending;
+  }
   const admin = bindings.admin;
   return async (request: Request, url: URL) => {
     const path = url.pathname;
@@ -41,17 +55,14 @@ export function protectedRoutes(
     if (graphPage) {
       const apps = await admin.graphApps!(actor);
       if (!apps) return Response.json({ error: 'Access denied.' }, { status: 403, headers });
-      if (!snapshot || Date.now() >= until) {
-        snapshot = loadBackendImpact(root);
-        until = Date.now() + 2000;
-      }
-      const { graph } = await snapshot;
       const { resources } = await adminCapabilities(
         model,
         bindings,
         actor,
         service.withinRecordScope,
       );
+      const graph =
+        apps.length && Object.keys(resources).length ? await workspaceGraph() : noScreenConnections;
       return Response.json(operatorGraph(graph, resources, apps), { headers });
     }
     const resource = url.searchParams.get('resource') ?? undefined;

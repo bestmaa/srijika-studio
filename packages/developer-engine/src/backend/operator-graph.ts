@@ -1,12 +1,8 @@
 import type { AdminResources } from './admin.js';
-import type { BackendImpactGraph } from './impact.js';
+import type { ImpactPart } from './impact.js';
 import { digest, compareText } from './impact.js';
 
-export function operatorGraph(
-  graph: BackendImpactGraph,
-  allowed: AdminResources,
-  apps: readonly string[],
-) {
+export function operatorGraph(graph: ImpactPart, allowed: AdminResources, apps: readonly string[]) {
   const nodes = new Map<string, { id: string; kind: string; label: string; app?: string }>(),
     edges = new Map<string, { from: string; to: string; reason: string }>();
   function add(id: string, kind: string, label: string, app?: string) {
