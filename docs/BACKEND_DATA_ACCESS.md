@@ -159,6 +159,47 @@ A missing, stale or foreign revision produces a full refresh, as do scope evicti
 process restart. Use a new permission revision when access changes. This helper reduces
 response size and still reads the complete authorized dataset. Never pass a partial page.
 
+## Bound queue deliveries
+
+Use `createWorker` from `@srijika/cli/queue` with a local or custom queue. Limit simultaneous
+claim and delivery attempts per worker to 1–10,000 (default 10,000). The queue still enforces
+its own shared concurrency limit. A saturated, stopped or empty worker returns `false`
+from `runOne()`. Call `stop()` to stop accepting work and wait for accepted attempts before
+closing the queue. Handlers must honor the lease signal and tolerate repeat delivery.
+
+```ts
+import assert from 'node:assert/strict';
+import { createWorker, openQueue, type WorkerEvent } from '@srijika/cli/queue';
+
+const queue = await openQueue<string>({ concurrency: 4, leaseMs: 5_000 });
+await queue.enqueue({
+  id: 'item-1',
+  payload: '1',
+  deadlineMs: Date.now() + 60_000,
+  maxAttempts: 3,
+});
+const events: WorkerEvent[] = [];
+const worker = createWorker(
+  queue,
+  async (job, signal) => {
+    signal.throwIfAborted();
+    assert.equal(job.payload, '1');
+  },
+  { concurrency: 2, retryMs: 100, observe: (event) => events.push(event) },
+);
+await worker.runOne();
+await worker.stop();
+await queue.close();
+assert.equal(events[0]?.outcome, 'acknowledged');
+```
+
+Events report claim and processing time in milliseconds. SQLite leases also include
+`readyAtMs`, so `waitMs` measures time since eligibility, excluding retry backoff.
+Custom providers can omit that timestamp. A handler rejection requests a retry.
+A `retried` event means the queue accepted that request and may have exhausted the budget.
+A claim, lease or acknowledgement failure emits `failed` and propagates to the caller.
+Reports omit IDs, tokens, payloads and error text. Observer errors leave delivery unchanged.
+
 ## Verify
 
 Run these checks from the repository root with workspace dependencies installed.
@@ -166,5 +207,5 @@ Run these checks from the repository root with workspace dependencies installed.
 ```sh
 pnpm --filter @srijika/cli build
 node --experimental-strip-types packages/cli/test/data-candidate.mts
-pnpm --filter @srijika/developer-engine exec vitest run test/backend-data
+pnpm --filter @srijika/developer-engine exec vitest run test/backend-data test/backend-queue.test.ts test/backend-worker.test.ts
 ```
