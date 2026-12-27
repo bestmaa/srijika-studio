@@ -101,7 +101,7 @@ export function parseSrijikaArguments(args: readonly string[], command?: string)
       options.set(name, value);
       continue;
     }
-    if (BOOLEAN_OPTIONS.has(long)) {
+    if (BOOLEAN_OPTIONS.has(long) || (command === 'performance' && long === 'preview')) {
       options.set(long, true);
       continue;
     }
@@ -120,6 +120,7 @@ export function parseSrijikaArguments(args: readonly string[], command?: string)
     duplicate &&
     ((positionals[0] === 'workspace' && positionals[1] === 'create') ||
       positionals[0] === 'sync' ||
+      command === 'performance' ||
       command === 'context' ||
       command === 'expand' ||
       command === 'usage' ||

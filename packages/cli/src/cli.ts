@@ -105,6 +105,7 @@ import { runBackendTools } from './backend-tools.js';
 import { runMixedWorkspace } from './workspace-mixed.js';
 import { runStrictWorkspace } from './workspace-strict.js';
 import { runChangeContext, runVerificationPlan } from './change-context.js';
+import { runPerformance } from './performance/index.js';
 import { runAffectedTests } from './affected-tests.js';
 import { runSummary } from './summary.js';
 import { runWorkflow } from './workflow.js';
@@ -194,6 +195,10 @@ Usage:
   srijika add feature <Name> [--hook] [--store] [--logic] [--api] [--types]
   srijika change-context (--commit <rev> | --working-tree [--untracked]) [--base <rev>] [--project <root>] [--json]
   srijika verification-plan <paths...> [--project <root>] [--revision <hash>] [--json]
+  srijika performance trace --url http://127.0.0.1:3000/healthz [--runs 21]
+  srijika performance inspect|check|benchmark [trace.json] [--budget file] [--baseline file] [--json]
+  srijika performance check [trace.json] --strict
+  srijika performance fix --preview [trace.json] [--json]
   srijika affected-tests <selectors...> [--project <root>] [--runner node [--report [--investigate]]] [--json]
   srijika affected-tests --all [--project <root>] [--runner node [--report [--investigate]]] [--json]
   srijika summary refresh|check [--project <root>] [--watch] [--json]
@@ -1865,6 +1870,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runChangeContext(parsed);
     case 'verification-plan':
       return runVerificationPlan(parsed);
+    case 'performance':
+      return runPerformance(parsed);
     case 'affected-tests':
       return runAffectedTests(parsed);
     case 'summary':
