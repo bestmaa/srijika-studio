@@ -48,6 +48,8 @@ srijika expand "$item" --page page.json --layer 2 --tokens 200
 
 Keep the page private. Layer 3 requests verified source evidence. Layer 4 lists nearby dependencies and callers. Start over after the source or disclosure rules change. For a broad review, compare the estimates with a single detailed query.
 
+Inspect an existing trace with `srijika performance inspect` and apply budgets with `srijika performance check --strict`. Follow the [measurement guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/PERFORMANCE.md) for local capture and comparison.
+
 From a Git checkout, use `srijika change-context --working-tree --json` to [review saved changes](https://srijika.com/docs/workspace-upgrade/#review-a-commit). [Local usage recording](https://srijika.com/reference/usage/#enable-recording-for-one-checkout) is optional.
 
 ## Check an existing backend

@@ -1,0 +1,1 @@
+{ "version": 1, "cold": { "minSamples": 1 }, "warm": { "minSamples": 20 } }

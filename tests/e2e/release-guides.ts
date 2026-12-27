@@ -27,6 +27,7 @@ const pages = [
   '/reference/backend_architecture_only/',
   '/reference/backend_bindings/',
   '/reference/backend_cache/',
+  '/reference/performance/',
   '/reference/backend_database_setup/',
   '/reference/backend_discovery/',
   '/reference/backend_files/',

@@ -9,6 +9,8 @@ Srijika Studio is a code-first toolkit for frontend and backend applications. It
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/) · [Logo and installer assets](docs/BRANDING.md)
 
+[Measure a slow request](docs/PERFORMANCE.md) with local traces, query evidence and optional regression budgets.
+
 [Plan a change](docs/TASKS.md) with `srijika task orders/field/note`. [Find an application](docs/WORKSPACE-DISCOVERY.md) in an existing repository, [inspect matching lines](docs/CONTEXT.md) or [preview a feature recipe](docs/FEATURE-RECIPES.md). [Trace a field to its callers and tests](docs/WORKSPACE-VIEW.md) using `srijika workspace view .` and check [local task activity](docs/TASK_DASHBOARD_DATA.md). See the [workspace and SDK roadmap](https://github.com/bestmaa/srijika-studio/issues/423).
 
 Use matching 0.23.0 builds of the CLI, VS Code extension and MCP server for all four backends. If you have a 0.11.0 or 0.12.0 TypeScript project, [test the upgrade on a copy](docs/BACKEND_UPGRADE.md) first.

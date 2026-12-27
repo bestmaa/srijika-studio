@@ -161,6 +161,9 @@ jobs:
           pnpm cli:build
           node --experimental-strip-types tests/e2e/rust-owner.ts "$CARGO_TARGET_DIR/release/srijika-orders"
 
+      - name: Verify the performance trace contract with four local runtimes
+        run: bash examples/performance/verify.sh
+
       - name: Verify Go identity with shared sessions and the browser admin
         env:
           SRIJIKA_TEST_GO: '1'
