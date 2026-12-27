@@ -1,0 +1,171 @@
+---
+import "../styles/home.css";
+import brand from "../brand.json";
+
+const description =
+  "See how Srijika Game Studio brings scene editing, level design and playtesting together. Play Lumen Vale, a light puzzle with 30 levels, in your browser.";
+const game = "https://play.srijika.com/lumen-vale/";
+const library = "https://play.srijika.com/";
+const preview = "/lumen-vale.jpeg";
+const steps = [
+  {
+    title: "Build the scene",
+    body: "Place objects in a 2D level or a 3D scene. In Lumen Vale, each tile holds a path, a light source or a flower.",
+  },
+  {
+    title: "Set the challenge",
+    body: "Choose the starting layout and the goal. Turn one tile in the first puzzle and four flowers light up. One more turn can reach the fifth.",
+  },
+  {
+    title: "Test the solution",
+    body: "Play through the level, adjust the move target and try again. A connected MCP client can also inspect the scene and test the campaign.",
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b0b0e" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://srijika.com/game-studio/" />
+    <meta property="og:title" content="Srijika Game Studio" />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(preview, "https://srijika.com").href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://srijika.com/game-studio/" />
+    <link rel="icon" type="image/png" href={brand.icon} />
+    <link rel="apple-touch-icon" href={brand.touch} />
+    <title>Srijika Game Studio — Level design and playtesting</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="nav shell" aria-label="Primary navigation">
+        <a class="brand" href="/" aria-label="Srijika Studio home">
+          <img src={brand.icon} alt="" width="34" height="34" />
+          <span>Srijika Studio</span>
+        </a>
+        <div class="nav-links">
+          <a href="#workflow">How it works</a>
+          <a href="/docs/browser-games/">Browser game guide</a>
+          <a class="game-link" href={library}>Game library ↗</a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero shell">
+        <div>
+          <p class="eyebrow">Game development</p>
+          <h1>Srijika <span>Game Studio</span></h1>
+          <p class="hero-copy">
+            We use Srijika Game Studio to build scenes, design levels and test how they play.
+            Try our puzzle game, Lumen Vale. Rotate the paths to bring sunlight to every flower.
+          </p>
+          <div class="actions">
+            <a class="button button--primary" href={game}>Play Lumen Vale <span aria-hidden="true">→</span></a>
+            <a class="button" href="#workflow">See how it works</a>
+          </div>
+        </div>
+        <figure>
+          <a href={game} aria-label="Play Lumen Vale in your browser">
+            <img
+              src={preview}
+              width="1160"
+              height="880"
+              fetchpriority="high"
+              alt="Level one of Lumen Vale. The sun lights four pink flowers, with one blue flower left to connect."
+            />
+          </a>
+          <figcaption><strong>Lumen Vale</strong> <span>Level 01 / 30 · Moonlit Meadow</span></figcaption>
+        </figure>
+      </section>
+
+      <section class="section section--bordered shell" id="workflow" aria-labelledby="workflow-title">
+        <div class="section-heading">
+          <div>
+            <p class="kicker">Inside the editor</p>
+            <h2 id="workflow-title">How a level takes shape</h2>
+          </div>
+          <p>
+            The first puzzle starts with a three-by-three board. Before adding more levels,
+            we check that the player can learn the rules in just two moves.
+          </p>
+        </div>
+        <div class="principles">
+          {steps.map(({ title, body }, index) => (
+            <article class="principle">
+              <span class="principle-number">0{index + 1}</span>
+              <h3>{title}</h3>
+              <p>{body}</p>
+            </article>
+          ))}
+        </div>
+        <div class="actions resources">
+          <a class="button" href={library}>Browse all games →</a>
+          <a class="button" href="/docs/browser-games/">Explore browser game starters →</a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer shell">
+      <a class="brand" href="/"><img src={brand.icon} width="24" height="24" alt="" />Srijika Studio</a>
+      <a href="/docs/">Documentation</a>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .hero {
+    min-height: auto;
+    padding-block: clamp(3rem, 8vw, 7.5rem);
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+  h1 span {
+    display: block;
+  }
+  figure {
+    width: min(100%, 620px);
+    margin: 0 auto;
+  }
+  figure a,
+  figure img {
+    display: block;
+    border-radius: 18px;
+  }
+  figure img {
+    width: 100%;
+    height: auto;
+    box-shadow: 0 25px 60px rgb(0 0 0 / 30%);
+  }
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+  }
+  figcaption span {
+    font: 0.75rem 'JetBrains Mono', monospace;
+    color: var(--muted);
+  }
+  .resources {
+    margin-top: 2rem;
+  }
+  .principle-number,
+  .footer {
+    color: var(--muted);
+  }
+  @media (min-width: 981px) {
+    .hero {
+      grid-template-columns: 0.95fr 1.05fr;
+    }
+    h1 {
+      font-size: clamp(3.5rem, 6.8vw, 5.7rem);
+    }
+  }
+</style>

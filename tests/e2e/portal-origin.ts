@@ -23,12 +23,32 @@ for (const path of ['/docs/backend/', '/reference/backend_paths/']) {
   }
 }
 
-for (const path of ['/', '/healthz', '/schemas/srijika-workspace-v1.schema.json', '/favicon.png']) {
+for (const path of [
+  '/',
+  '/game-studio/',
+  '/healthz',
+  '/schemas/srijika-workspace-v1.schema.json',
+  '/favicon.png',
+]) {
   const cache = (await headers(path)).get('cache-control') ?? '';
   assert.doesNotMatch(cache, directive, path);
   if (path !== '/healthz') {
     assert.match(cache, /\bno-cache\b/iu, path);
     assert.doesNotMatch(cache, /\bimmutable\b/iu, path);
+  }
+}
+
+for (const [path, links] of [
+  ['/', ['/game-studio/']],
+  ['/game-studio/', ['https://play.srijika.com/lumen-vale/', 'https://play.srijika.com/']],
+] as const) {
+  const page = await fetch('http://127.0.0.1:' + port + path, {
+    redirect: 'error',
+    signal: AbortSignal.timeout(5000),
+  });
+  const html = await page.text();
+  for (const href of links) {
+    assert(html.includes(`href="${href}"`), `Missing ${href} on ${path}`);
   }
 }
 
