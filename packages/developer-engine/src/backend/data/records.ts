@@ -4,18 +4,29 @@ import type { Row } from '../runtime-bindings.js';
 import { decode, digest, encode } from '../cache/envelope.js';
 import { cancellable, label, limit, snapshot, waitFor } from './limits.js';
 
-async function optional<T>(work: () => T | Promise<T>) {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    const timeout = new Promise<undefined>((resolve) => {
-      timer = setTimeout(() => resolve(undefined), 100);
-    });
-    return await Promise.race([work(), timeout]);
-  } catch {
-    return undefined;
-  } finally {
-    clearTimeout(timer);
-  }
+function providerCalls(maxPending: number) {
+  let active = 0;
+  return async function optional<T>(work: () => T | Promise<T>) {
+    if (active >= maxPending) return;
+    active++;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const timeout = new Promise<undefined>((resolve) => {
+        timer = setTimeout(() => resolve(undefined), 100);
+      });
+      // Timed-out calls still occupy a slot until the provider actually settles.
+      const task = Promise.resolve()
+        .then(work)
+        .finally(() => {
+          active--;
+        });
+      return await Promise.race([task, timeout]);
+    } catch {
+      return undefined;
+    } finally {
+      clearTimeout(timer);
+    }
+  };
 }
 
 export function recordCache<T extends Row>(
@@ -28,6 +39,7 @@ export function recordCache<T extends Row>(
   const ttlMs = limit(options.ttlMs, 86400000);
   const capacity = limit(options.capacity, 100000);
   const maxPending = limit(options.maxPending ?? 64, 1024);
+  const optional = providerCalls(maxPending);
   const secret = randomBytes(32);
   const entries = new Map<string, string>();
   const pending = new Map<string, Promise<T>>();
@@ -46,6 +58,7 @@ export function recordCache<T extends Row>(
         entries.set(id, address);
         return hit as T;
       }
+      if (entries.get(id) === address) entries.delete(id);
     }
     if (loading >= maxPending) throw new RangeError('Too many pending reads.');
     loading++;
@@ -60,9 +73,12 @@ export function recordCache<T extends Row>(
     const target = namespace + ':' + randomUUID();
     const value = encode(secret, target, Date.now() + ttlMs, row);
     if (value) {
-      await optional(() => provider.write(target, value, ttlMs));
+      const stored = await optional(async () => {
+        await provider.write(target, value, ttlMs);
+        return true;
+      });
       signal.throwIfAborted();
-      entries.delete(id);
+      if (!stored) return row;
       if (entries.size >= capacity) entries.delete(entries.keys().next().value!);
       entries.set(id, target);
     }

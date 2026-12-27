@@ -92,6 +92,31 @@ it('validates the complete graph before dispatch and cancels peers on failure', 
   expect(read).not.toHaveBeenCalled();
 });
 
+it('observes same-turn failures before starting queued or newly eligible reads', async () => {
+  const next = vi.fn(() => Promise.resolve(3));
+  for (const fail of [
+    () => Promise.reject(new Error('offline')),
+    async () => {
+      await Promise.resolve();
+      throw new Error('offline');
+    },
+  ]) {
+    await expect(
+      scheduleReads(
+        [
+          { id: 'first', read: () => Promise.resolve(1) },
+          { id: 'failed', read: fail },
+          { id: 'queued', read: next },
+          { id: 'dependent', after: ['first'], read: next },
+        ],
+        { concurrency: 2 },
+      ),
+    ).rejects.toThrow('offline');
+    await new Promise<void>((done) => setImmediate(done));
+    expect(next).not.toHaveBeenCalled();
+  }
+});
+
 it('rejects cancellation without waiting for non-cooperative reads or starting another task', async () => {
   const controller = new AbortController();
   const started = gate();

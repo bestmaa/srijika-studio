@@ -55,6 +55,54 @@ it('bounds active claims, drains on stop and reports queue delay separately from
   }
 });
 
+it('reserves the worker slot before invoking a reentrant provider', async () => {
+  const queue = await openQueue<string>({ concurrency: 2, leaseMs: 100, now: () => 0 });
+  try {
+    await queue.enqueue(job);
+    const worker = createWorker(queue, () => Promise.resolve(), {
+      retryMs: 10,
+      concurrency: 1,
+      now: () => 0,
+    });
+    const original = queue.claim.bind(queue);
+    let nested: Promise<boolean> | undefined;
+    const claims = vi.spyOn(queue, 'claim').mockImplementationOnce(() => {
+      nested = worker.runOne();
+      return original();
+    });
+    expect(await worker.runOne()).toBe(true);
+    expect(await nested).toBe(false);
+    expect(claims).toHaveBeenCalledOnce();
+    await worker.stop();
+  } finally {
+    await queue.close();
+  }
+});
+
+it('measures redelivery wait from the abandoned lease expiry', async () => {
+  let time = 0;
+  const now = () => time;
+  const queue = await openQueue<string>({ concurrency: 1, leaseMs: 10, now });
+  try {
+    await queue.enqueue(job);
+    expect((await queue.claim())?.untilMs).toBe(10);
+    time = 100;
+    const events: WorkerEvent[] = [];
+    const worker = createWorker(queue, () => Promise.resolve(), {
+      now,
+      retryMs: 10,
+      observe: (event) => events.push(event),
+    });
+    await worker.runOne();
+    await worker.stop();
+    expect(events).toEqual([
+      { outcome: 'acknowledged', waitMs: 90, claimMs: 0, processingMs: 0, attempt: 2 },
+    ]);
+  } finally {
+    await queue.close();
+  }
+});
+
 it('measures wait from retry eligibility and isolates reporting errors from delivery', async () => {
   let time = 0;
   const now = () => time;

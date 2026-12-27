@@ -126,6 +126,40 @@ describe('record reuse', () => {
     expect(await remaining).toEqual({ id: 'one' });
   });
 
+  it('keeps timed-out provider calls bounded and resumes reuse after settlement', async () => {
+    vi.useFakeTimers();
+    try {
+      const held = gate<void>();
+      const memory = memoryCache(4);
+      const write = vi.spyOn(memory, 'write').mockImplementationOnce(() => held.promise);
+      const invalidate = vi.spyOn(memory, 'invalidate');
+      const load = vi.fn((_: ReadScope, id: string) => Promise.resolve({ id }));
+      const cache = createRecordCache(load, {
+        ...options(),
+        provider: memory,
+        maxPending: 1,
+      });
+      for (const id of ['first', 'second', 'third']) {
+        const read = cache.read(scope, id);
+        await vi.advanceTimersByTimeAsync(100);
+        expect(await read).toEqual({ id });
+      }
+      await cache.invalidate();
+      expect(write).toHaveBeenCalledOnce();
+      expect(invalidate).not.toHaveBeenCalled();
+      held.resolve();
+      await vi.advanceTimersByTimeAsync(0);
+      await cache.read(scope, 'last');
+      await cache.read(scope, 'last');
+      expect(write).toHaveBeenCalledTimes(2);
+      expect(load).toHaveBeenCalledTimes(4);
+      await cache.invalidate();
+      expect(invalidate).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('ignores broken providers, retries source failures and rejects invalid bounds', async () => {
     const fail = () => {
       throw new Error('cache unavailable');

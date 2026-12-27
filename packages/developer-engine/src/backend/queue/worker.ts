@@ -55,7 +55,9 @@ export function worker<T>(
   return {
     runOne() {
       if (stopped || active.size >= concurrency) return Promise.resolve(false);
-      const task = processOne().finally(() => active.delete(task));
+      const task = Promise.resolve()
+        .then(processOne)
+        .finally(() => active.delete(task));
       active.add(task);
       return task;
     },

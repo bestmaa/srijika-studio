@@ -65,7 +65,10 @@ Distribute invalidation to every instance or bypass reuse for external writers.
 Configure 1–100,000 retained keys, 1–86,400,000 milliseconds of lifetime and optionally
 1–1,024 concurrent fills (default 64). The provider must cap its own storage. Oversized
 records above the 1 MiB envelope limit bypass storage. Provider timeouts after 100 ms and
-provider errors fall back to source reads. Source failures propagate without being cached.
+provider errors fall back to source reads. The same `maxPending` limit separately bounds
+provider calls, including timed-out calls until they settle. While all provider slots are
+busy, reads go to the source and invalidation still clears local access to stored entries.
+Source failures propagate without being cached.
 
 ## Schedule related reads
 
@@ -195,7 +198,8 @@ assert.equal(events[0]?.outcome, 'acknowledged');
 
 Events report claim and processing time in milliseconds. SQLite leases also include
 `readyAtMs`, so `waitMs` measures time since eligibility, excluding retry backoff.
-Custom providers can omit that timestamp. A handler rejection requests a retry.
+For abandoned deliveries, eligibility starts when the previous lease expired. Custom
+providers can omit that timestamp. A handler rejection requests a retry.
 A `retried` event means the queue accepted that request and may have exhausted the budget.
 A claim, lease or acknowledgement failure emits `failed` and propagates to the caller.
 Reports omit IDs, tokens, payloads and error text. Observer errors leave delivery unchanged.

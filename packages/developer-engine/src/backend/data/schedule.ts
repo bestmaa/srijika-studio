@@ -44,7 +44,9 @@ export async function schedule<T>(input: readonly ReadTask<T>[], options: Schedu
       new Promise<T[]>((resolve, reject) => {
         const results: T[] = [];
         let active = 0;
+        let scheduled = false;
         function start() {
+          scheduled = false;
           while (!signal.aborted && ready.length && active < concurrency) {
             const index = ready.shift()!;
             const node = nodes[index]!;
@@ -62,7 +64,13 @@ export async function schedule<T>(input: readonly ReadTask<T>[], options: Schedu
                 results[index] = value;
                 for (const next of node.next) if (--counts[next]! === 0) ready.push(next);
                 active--;
-                start();
+                if (!ready.length) {
+                  if (!active) resolve(results);
+                } else if (!scheduled) {
+                  // Let all failures from this turn cancel the graph before reusing slots.
+                  scheduled = true;
+                  setImmediate(start);
+                }
               })
               .catch((error: unknown) => {
                 if (signal.aborted) return;
@@ -72,9 +80,9 @@ export async function schedule<T>(input: readonly ReadTask<T>[], options: Schedu
                 controller.abort(failure);
               });
           }
-          if (!active && !ready.length) resolve(results);
         }
-        start();
+        if (nodes.length) start();
+        else resolve(results);
       }),
   );
 }
