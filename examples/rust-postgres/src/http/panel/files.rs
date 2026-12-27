@@ -10,10 +10,8 @@ pub(super) fn load(dir: &Path) -> Option<Panel> {
     let read = |name: &str, size| verified::read(&root.join(name), size);
     let config = read("admin.json", 4096)?;
     let html = read("index.html", LIMIT)?;
-    let panels = if std::str::from_utf8(&html)
-        .ok()?
-        .contains(r#"data-panels="split""#)
-    {
+    let markup = std::str::from_utf8(&html).ok()?;
+    let panels = if markup.contains(r#"data-panels="split""#) {
         Some((read("graph.js", LIMIT)?, read("team.js", LIMIT)?))
     } else {
         None
