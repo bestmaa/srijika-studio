@@ -160,7 +160,7 @@ Usage:
   srijika backend impact [directory] [--target language] [--architecture-only] --node id [--direction upstream|downstream]
   srijika backend <plan|apply> [directory] --resource id --operation name --enabled true|false [--policy name] [--plan-id id]
   srijika backend workspace options [--json]
-  srijika backend admin build [workspace] --out <new directory> [--mount /admin] [--brand <name>]
+  srijika backend admin build [workspace] --out <new directory> [--mount /admin] [--brand <name>] [--bundle]
   srijika backend workspace create <directory> [--dry-run] [--interactive | --config srijika.backend.json]
   srijika backend workspace create <directory> [--strict] [--mcp-profile discover|context|full] [--dry-run] [--target typescript|rust|go|python] [--mode managed|hybrid|architecture-only] [--adapter starter|custom|none|asgi|wsgi|fastapi] [--apps admin,storefront,seller] [--auth builtin|custom] [--database pglite|postgres|sqlite]
   srijika backend workspace add <directory> --app <name>

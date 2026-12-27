@@ -27,7 +27,7 @@ All four HTTP starters support the first owner, URL grants and a [static admin](
 
 Use Node.js to run the CLI, generate code, apply migrations and build static admin assets. Building the CLI from source also requires pnpm. Compile native servers with Go or Rust. The [SQLite builds](BACKEND_NATIVE_SQLITE.md) also need a C compiler.
 
-A deployed Go, Rust or Python API can serve the four static admin files without Node.js. Supply the executable, linked libraries, database configuration, approved migration history and storage. The TypeScript API and a separately hosted Next.js dashboard each need a Node.js runtime.
+A deployed Go, Rust or Python API can serve the [static admin](BACKEND_STATIC_ADMIN.md#build-the-public-files) without Node.js. The current source build emits six files by default. Use `--bundle` when building from source for a 0.23.0 host. The published 0.23.0 CLI produces four files without that flag. Supply the executable, linked libraries, database configuration, approved migration history and storage. The TypeScript API and a separately hosted Next.js dashboard each need a Node.js runtime.
 
 ## Install the candidate
 
