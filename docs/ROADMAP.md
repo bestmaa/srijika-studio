@@ -1,8 +1,12 @@
 # Roadmap and deliberate limits
 
-## In development
+## What changed in 0.23.0
 
-[Portable modules](https://github.com/bestmaa/srijika-studio/issues/467) starts with a local, account-free workflow. [Check a manifest and dependencies](PORTABLE-MODULES.md), [try the CLI on SQLite](MODULE-COMMANDS.md) or [review ownership changes](MODULE-LIFECYCLE.md). Packages outside the bundled catalog can be described and checked offline. Distribution, remote requests and unattended updates remain future work.
+The [portable modules roadmap](https://github.com/bestmaa/srijika-studio/issues/467) starts with a local workflow that works without an account.
+
+- [Try a bundled module on SQLite](MODULE-COMMANDS.md). Inspect local edits, pause managed TypeScript routes and review removal or a transfer of ownership. Check [Go, Rust and Python support](MODULE-NATIVE-LIFECYCLE.md) before changing host registration.
+- [Review a feature](FEATURE-EXPORT.md), [install it from a local archive](LOCAL-MODULE-ARCHIVES.md) and [recover source after an upgrade](MODULE-COMMANDS.md#recover-a-completed-or-interrupted-upgrade). Database changes require separate review.
+- Inspect installed modules in VS Code or through [read-only queries](PROJECT-QUERIES.md#inspect-local-modules). For optional connected workflows, [verify registry packages](MODULE-REGISTRY.md), [pair a checkout](MODULE-CONNECTIONS.md) and [approve an exact request](MODULE-INTENTS.md).
 
 ## What changed in 0.22.0
 
@@ -34,7 +38,7 @@ Follow the [code-first tracker](https://github.com/bestmaa/srijika-studio/issues
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
 
-The [0.22.0 release](https://srijika.com/reference/backend_paths/) keeps TypeScript and Hono as the default and supports Go, Rust and Python. For an existing 0.11.0 API, [rehearse the upgrade](https://srijika.com/reference/backend_upgrade/) on a copy first.
+The [0.23.0 release](https://srijika.com/reference/backend_paths/) keeps TypeScript and Hono as the default and supports Go, Rust and Python. For an existing 0.11.0 API, [rehearse the upgrade](https://srijika.com/reference/backend_upgrade/) on a copy first.
 
 The [project creation and inspection roadmap](https://github.com/bestmaa/srijika-studio/issues/285) covers [strict setup and reviewed generation](INSPECTION.md), [project summaries](PROJECT-SUMMARY.md), [affected tests](AFFECTED-TESTS.md) and [local usage reports](USAGE.md).
 

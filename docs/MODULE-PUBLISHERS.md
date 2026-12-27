@@ -21,6 +21,8 @@ Pack the feature with [module pack](MODULE-COMMANDS.md). Use a scoped name such 
 }
 ```
 
+## Review the archive offline
+
 ```sh
 srijika module review orders.sjm --release review.json --json
 ```
