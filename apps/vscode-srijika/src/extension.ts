@@ -46,6 +46,7 @@ import {
 import { upgradedSrijikaPortableValidator } from './portable-validator-sync';
 import { selectedChecks, chooseCheckProfile } from './check-profile';
 import { registerProjectContext } from './project-context';
+import { registerPerformance } from './performance-controller';
 import { registerModules } from './module-view';
 import { backendController } from './backend-controller';
 import { registerBackendDiagnostics } from './backend-diagnostics';
@@ -1735,6 +1736,7 @@ export function activate(context: vscode.ExtensionContext): void {
     backends,
     registerBackendDiagnostics(output, 'srijika.browser.json'),
     registerProjectContext(),
+    registerPerformance(),
     registerModules(),
     vscode.commands.registerCommand('srijika.chooseCheckProfile', chooseCheckProfile),
     vscode.workspace.onDidChangeConfiguration((event) => {

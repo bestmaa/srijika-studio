@@ -51,6 +51,7 @@
     "onLanguage:typescriptreact",
     "onCommand:srijika.checkCurrentFile",
     "onCommand:srijika.checkArchitecture",
+    "onCommand:srijika.inspectPerformance",
     "onCommand:srijika.showSetup",
     "onCommand:srijika.importReactProject",
     "onCommand:srijika.openMigrationArchitecture",
@@ -151,6 +152,12 @@
         "command": "srijika.checkArchitecture",
         "title": "Srijika: Check Strict Project Architecture",
         "category": "Srijika"
+      },
+      {
+        "command": "srijika.inspectPerformance",
+        "title": "Inspect Performance",
+        "category": "Srijika",
+        "enablement": "isWorkspaceTrusted && workspaceFolderCount > 0"
       },
       {
         "command": "srijika.showSetup",
@@ -466,6 +473,12 @@
     "configuration": {
       "title": "Srijika",
       "properties": {
+        "srijika.performanceCli": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "Absolute path to a trusted Srijika CLI executable or cli.mjs entry point. Used only by Inspect Performance in trusted local folders."
+        },
         "srijika.pythonChecker": {
           "type": "string",
           "scope": "machine",
