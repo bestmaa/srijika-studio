@@ -42,6 +42,6 @@ export function refresh(db: DatabaseSync, now: number) {
   ).run(now);
   db.prepare(
     `UPDATE queue_jobs SET state=CASE WHEN attempts>=budget THEN 'exhausted' ELSE 'pending' END,
-    token=NULL, until_ms=NULL, due=? WHERE state='leased' AND until_ms<=?`,
-  ).run(now, now);
+    token=NULL, due=until_ms, until_ms=NULL WHERE state='leased' AND until_ms<=?`,
+  ).run(now);
 }

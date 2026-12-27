@@ -86,6 +86,7 @@ await Promise.all([
   buildEntry('extension-runtime', false, ''),
   buildEntry('adapter'),
   buildEntry('cache'),
+  buildEntry('data'),
   buildEntry('queue'),
   buildEntry('adapter-test'),
   buildEntry('adapter-probes', true),

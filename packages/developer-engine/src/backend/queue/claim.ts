@@ -10,7 +10,7 @@ export function claim<T>(
 ): Lease<T> | null {
   const row = db
     .prepare(
-      `SELECT id,payload,deadline,budget,attempts FROM queue_jobs
+      `SELECT id,payload,deadline,budget,attempts,due FROM queue_jobs
     WHERE state='pending' AND due<=? AND
     (SELECT COUNT(*) FROM queue_jobs WHERE state='leased')<?
     ORDER BY due,id LIMIT 1`,
@@ -27,6 +27,7 @@ export function claim<T>(
   return {
     id,
     deadlineMs,
+    readyAtMs: Number(row['due']),
     token,
     untilMs,
     payload: JSON.parse(String(row['payload'])) as T,
