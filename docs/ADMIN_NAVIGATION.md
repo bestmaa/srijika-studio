@@ -2,6 +2,8 @@
 
 Build and serve a [static admin](BACKEND_STATIC_ADMIN.md) at your chosen mount. Open **Team access** and select **Roles & API access**. Back and Forward restore the previous tab. Copy a tab, record or graph URL to open the same view directly. The host must route clean page paths to the generated HTML.
 
+![Roles and API access tab with the keyboard focus on Team access](images/admin-navigation.png)
+
 ## Session and navigation
 
 A signed-in startup reads the public configuration, current account and capabilities. Only a signed-out visit needs the setup check. Roles requests the role directory alone. Members and Departments also need the account list.
