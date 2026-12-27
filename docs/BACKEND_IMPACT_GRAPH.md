@@ -92,4 +92,6 @@ Enable the generated admin and configure `admin.graphApps(actor)` in the server 
 
 The admin endpoint builds an operator-specific graph from visible resources, operation policies and permitted apps. The API excludes source paths, policy names, tests and internal gateways from the response. Its revision identifies only the projected content. The editor uses the full local source graph.
 
+The Node admin checks permissions on every request. It returns an empty graph when the operator has no visible operations. Configure `admin.graphApps(actor)` to return an empty array when the operator may inspect operations without dashboard connections. The endpoint reads the workspace graph only when at least one operation is visible and at least one app is permitted, and reuses a successful workspace snapshot for two seconds.
+
 ![Orders note impact paths in the operator admin](images/backend-operator-connections.png)
