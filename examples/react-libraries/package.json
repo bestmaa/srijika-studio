@@ -1,0 +1,25 @@
+{
+  "name": "venue-library-example",
+  "private": true,
+  "type": "module",
+  "srijika": {
+    "sourceOfTruth": "tsx"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "@example/venue-map": "link:./map-sdk",
+    "lucide-react": "1.28.0",
+    "radix-ui": "1.6.7",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.4",
+    "typescript": "6.0.3",
+    "vite": "8.2.6"
+  }
+}

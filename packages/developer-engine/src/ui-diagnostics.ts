@@ -2,7 +2,11 @@ import { createHash } from 'node:crypto';
 import { posix, relative } from 'node:path';
 import ts from 'typescript';
 
-import { resolveSrijikaArchitectureConfig } from '@srijika/architecture-rules';
+import {
+  matchingProjectAlias,
+  resolveSrijikaArchitectureConfig,
+  srijikaProjectAliases,
+} from '@srijika/architecture-rules';
 import {
   analyzeSrijikaNextBoundary,
   compileSrijikaTsx,
@@ -96,6 +100,8 @@ async function compileUi(
   typesSuffix: string,
   readSource: (relativePath: string) => Promise<string | undefined>,
   projectComponents?: CompileSrijikaTsxOptions['projectComponents'],
+  libraries?: CompileSrijikaTsxOptions['libraries'],
+  libraryAliases?: Readonly<Record<string, string>>,
 ): Promise<CompileSrijikaTsxResult> {
   return compileSrijikaTsx(fileName, source, {
     documentKind: 'component',
@@ -106,6 +112,8 @@ async function compileUi(
       typesSuffix,
       readSource,
     ),
+    ...(libraries ? { libraries } : {}),
+    ...(libraryAliases ? { libraryAliases } : {}),
     ...(projectComponents ? { projectComponents } : {}),
   });
 }
@@ -157,11 +165,7 @@ function resolvedRouteUiComponents(
     if (/^\.\.?\//.test(specifier)) {
       unresolved = posix.normalize(posix.join(posix.dirname(routePath), specifier));
     } else {
-      const alias = Object.entries(aliases)
-        .sort(([left], [right]) => right.length - left.length || left.localeCompare(right))
-        .find(([prefix]) =>
-          prefix.endsWith('/') ? specifier.startsWith(prefix) : specifier === prefix,
-        );
+      const alias = matchingProjectAlias(specifier, aliases);
       if (alias) {
         const [prefix, target] = alias;
         unresolved = prefix.endsWith('/')
@@ -213,6 +217,7 @@ export async function assertSrijikaUiWritesValid(
     if (!(await fileSystem.isRegularFile(relativePath))) return undefined;
     return (await fileSystem.readText(relativePath, MAX_UI_BYTES)).source;
   };
+  const aliases = srijikaProjectAliases(project, prospective.keys());
   const diagnostics = (
     await Promise.all(
       writes
@@ -225,6 +230,8 @@ export async function assertSrijikaUiWritesValid(
             architecture.typesSuffix,
             readSource,
             project.framework?.components,
+            project.libraries,
+            aliases,
           ).then((result) => result.diagnostics),
         ),
     )
@@ -314,6 +321,7 @@ export async function checkSrijikaUiDiagnostics(
   };
   const diagnostics: SrijikaDiagnostic[] = [];
   const compiledByPath = new Map<string, CompileSrijikaTsxResult>();
+  const aliases = project.aliases;
   for (const path of uiPaths.sort((left, right) => left.localeCompare(right))) {
     const read = await fileSystem.readText(path, MAX_UI_BYTES);
     const source = chargeSource(path, read.source, read.size);
@@ -325,6 +333,8 @@ export async function checkSrijikaUiDiagnostics(
       architecture.typesSuffix,
       readSource,
       project.framework?.components,
+      project.libraries,
+      aliases,
     );
     compiledByPath.set(displayPath, compiled);
     diagnostics.push(...compiled.diagnostics);
@@ -334,12 +344,7 @@ export async function checkSrijikaUiDiagnostics(
     const source = chargeSource(path, read.source, read.size);
     diagnostics.push(
       ...analyzeSrijikaNextBoundary(path, source, {
-        resolvedUiComponents: resolvedRouteUiComponents(
-          path,
-          source,
-          compiledByPath,
-          project.aliases,
-        ),
+        resolvedUiComponents: resolvedRouteUiComponents(path, source, compiledByPath, aliases),
       }).diagnostics,
     );
   }

@@ -31,7 +31,11 @@ export * from './disclosure.js';
 export { srijikaMark, srijikaMarkUri } from './brand.js';
 export { checkSrijikaArchitecture, SrijikaArchitectureIndex } from './architecture.js';
 export { createSrijikaDoctorReport } from './doctor.js';
-export { findSrijikaProjectRoot, inspectSrijikaProject } from './project.js';
+export {
+  discoverSrijikaProjectAliases,
+  findSrijikaProjectRoot,
+  inspectSrijikaProject,
+} from './project.js';
 export {
   adoptSrijikaNextProject,
   planSrijikaNextAdoption,
@@ -519,3 +523,5 @@ export {
   applyBundledUpgrade,
   type BundledUpgradeOptions,
 } from './backend/modules/upgrade.js';
+export { libraryGraph, libraryImpact, type LibraryGraph } from './library-graph.js';
+export { libraryContext } from './library-context.js';

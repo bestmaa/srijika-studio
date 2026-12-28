@@ -2,7 +2,7 @@ import { isAbsolute, relative, resolve, sep } from 'node:path';
 
 import {
   parseSrijikaProjectConfig,
-  parseSrijikaTypeScriptPathAliases,
+  parseSrijikaTypeScriptPathConfig,
   type SrijikaProjectConfig,
 } from '@srijika/architecture-rules';
 import {
@@ -18,6 +18,8 @@ export interface SrijikaEditorProject {
   kind: 'web' | 'native';
   config: SrijikaProjectConfig;
   aliases: Readonly<Record<string, string>>;
+  /** Resolve against the bounded web inventory only after discovering the configured roots. */
+  baseUrl?: string;
   native?: NativeProjectConfig;
 }
 
@@ -28,13 +30,11 @@ export function parseSrijikaEditorProject(
   packageSource?: string,
 ): SrijikaEditorProject {
   const config = parseSrijikaProjectConfig(configSource);
-  if (nativeSource === undefined)
-    return {
-      kind: 'web',
-      config,
-      aliases:
-        tsconfigSource === undefined ? {} : parseSrijikaTypeScriptPathAliases(tsconfigSource),
-    };
+  if (nativeSource === undefined) {
+    const paths =
+      tsconfigSource === undefined ? {} : parseSrijikaTypeScriptPathConfig(tsconfigSource);
+    return { kind: 'web', config, aliases: {}, ...paths };
+  }
   const native = parseNativeProjectConfig(nativeSource);
   if (config.framework || config.adoption)
     throw new Error('Native projects cannot select web framework or adoption profiles.');

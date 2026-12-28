@@ -1,7 +1,7 @@
 import { meaningfulSourceLines } from './source-lines';
 import ts from 'typescript';
 
-import { resolveSrijikaArchitectureConfig } from './config';
+import { matchingProjectAlias, resolveSrijikaArchitectureConfig } from './config';
 import type {
   ResolvedSrijikaArchitectureConfig,
   SrijikaArchitectureCapability,
@@ -937,11 +937,7 @@ function resolveImportTarget(
   if (specifier.startsWith('.')) {
     unresolved = normalizedJoin(posixDirname(normalizePath(originFileName)), specifier);
   } else {
-    const alias = Object.entries(aliases)
-      .sort(([left], [right]) => right.length - left.length)
-      .find(([prefix]) =>
-        prefix.endsWith('/') ? specifier.startsWith(prefix) : specifier === prefix,
-      );
+    const alias = matchingProjectAlias(specifier, aliases);
     if (alias) {
       const [prefix, targetRoot] = alias;
       unresolved = normalizedJoin(projectRoot, targetRoot, specifier.slice(prefix.length));
@@ -953,17 +949,6 @@ function resolveImportTarget(
   return (
     fileLookup.get(unresolved) ?? fileLookup.get(stripSourceExtension(unresolved)) ?? unresolved
   );
-}
-
-function matchingProjectAlias(
-  specifier: string,
-  aliases: Readonly<Record<string, string>>,
-): readonly [string, string] | undefined {
-  return Object.entries(aliases)
-    .sort(([left], [right]) => right.length - left.length)
-    .find(([prefix]) =>
-      prefix.endsWith('/') ? specifier.startsWith(prefix) : specifier === prefix,
-    );
 }
 
 function isReservedProjectAlias(specifier: string): boolean {

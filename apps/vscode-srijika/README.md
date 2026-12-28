@@ -32,6 +32,40 @@ Typing `<` also offers only the intrinsic HTML elements supported by the current
 Srijika compiler. Generated projects enable Emmet for TSX and VS Code's normal CSS
 language suggestions for `.css` files.
 
+## Third-party React components
+
+Use a static import for an external JSX tag in a UI file. TypeScript supplies
+prop completion, definitions and type errors from the installed package.
+Hover over the opening tag to see which package Studio will represent with a
+read-only placeholder. Previewing the source never runs the SDK. Pass callbacks
+and refs through typed props and keep methods and cleanup in the owning hook.
+
+By default `libraries.externalComponents` is `auto`. A project can require
+`registered` adapters or use `restricted` with exact module paths. To approve
+only one subpath, add this section to the existing `srijika.config.json` object.
+
+```json
+{
+  "libraries": {
+    "externalComponents": "restricted",
+    "allowedImports": ["@example/maps/react"]
+  }
+}
+```
+
+For `SRIJIKA2006`, choose **Quick Fix > Review library policy in
+srijika.config.json**. It opens the current folder's policy without changing
+the allowed imports. A package root does not implicitly approve its subpaths.
+For `SRIJIKA2007`, replace spreads or inline behavior with explicit props.
+Keep the **all** check profile to see both ownership and visual findings.
+The extension rechecks open files when you edit the configuration, including
+unsaved changes. TypeScript path aliases and imports that resolve to scanned
+files under `compilerOptions.baseUrl` still follow project ownership rules.
+For example, with `baseUrl` set to `./src`, `features/two/Two.ui` resolves to
+`src/features/two/Two.ui.tsx` when that file exists in the scanned project.
+
+## Next.js projects
+
 In Next.js App Router projects, the same compiler recognizes exact registered
 `next/link`, `next/image`, and project-local presentation component imports.
 Open page, layout, and route sources also receive shared server/client boundary
@@ -547,7 +581,8 @@ Run the printed `launch` command with your installed VS Code. On WSL, run it
 in Windows PowerShell; fixtures and the bundled extension are placed in a local
 Windows temporary directory. The test uses a separate profile with Native,
 React and Next.js fixture folders. It checks live unsaved Native diagnostics,
-recovery, malformed-profile isolation, the Native graph command and web compiler
+recovery, malformed-profile isolation, the Native graph command, React library
+hovers, unsaved library policy changes, Quick Fix navigation and web compiler
 regressions. A successful host test writes `host-report.json` at the printed
 report path. It does not install fixture dependencies or mobile
 build tools.

@@ -17,6 +17,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "test:react-libraries": "pnpm --filter venue-library-example build && node --experimental-strip-types tests/e2e/react-libraries.ts",
     "test:inspection": "pnpm --filter @srijika/cli exec vitest run --config vitest.config.ts test/inspection-workload.test.ts && pnpm cli:build && pnpm --filter @srijika/cli exec node --experimental-strip-types test/workload-candidate.mts",
     "test:backend-guides": "pnpm cli:build && pnpm --filter @srijika/cli exec node --experimental-strip-types test/guide-candidate.mts",
     "test:restaurant": "pnpm cli:build && pnpm --filter @srijika/developer-engine exec vitest run --config vitest.config.ts --mode restaurant --maxWorkers=1",

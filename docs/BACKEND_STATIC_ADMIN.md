@@ -11,7 +11,7 @@ Run Srijika Studio on the API port with TypeScript, Go, Rust or [Python](BACKEND
 
 ## Build a local example
 
-On Linux or WSL, [install CLI 0.24.0](BACKEND_PATHS.md#install-from-npm) or build it from a [source checkout](DEVELOPMENT.md). The default build includes two optional panels. Use `--bundle` if your API host only serves the original four files. If you already set `cli` in the installation shell, skip the first two lines. The [native SQLite guide](BACKEND_NATIVE_SQLITE.md) lists the additional compilers for Go and Rust.
+On Linux or WSL, [install CLI 0.25.0](BACKEND_PATHS.md#install-from-npm) or build it from a [source checkout](DEVELOPMENT.md). The default build includes two optional panels. Use `--bundle` if your API host only serves the original four files. If you already set `cli` in the installation shell, skip the first two lines. The [native SQLite guide](BACKEND_NATIVE_SQLITE.md) lists the additional compilers for Go and Rust.
 
 Choose `target=go`, `target=rust` or `target=typescript`. Run these Bash commands in one shell to create a disposable workspace for one API process. For a source build, start at the repository root.
 

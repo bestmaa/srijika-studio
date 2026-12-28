@@ -2,11 +2,15 @@ import { dirname, join, parse, resolve } from 'node:path';
 
 import {
   parseSrijikaProjectConfig,
-  parseSrijikaTypeScriptPathAliases,
+  parseSrijikaTypeScriptPathConfig,
+  srijikaProjectAliases,
 } from '@srijika/architecture-rules';
 
 import type { SrijikaPackageManager, SrijikaProjectMetadata } from './types.js';
-import { SrijikaProjectFileSystem } from './project-filesystem.js';
+import {
+  SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
+  SrijikaProjectFileSystem,
+} from './project-filesystem.js';
 
 const MAX_PACKAGE_JSON_BYTES = 1024 * 1024;
 const MAX_ARCHITECTURE_CONFIG_BYTES = 64 * 1024;
@@ -78,6 +82,27 @@ export async function findSrijikaProjectRoot(startDirectory = process.cwd()): Pr
   throw new Error(`No Srijika project was found from ${resolve(startDirectory)}.`);
 }
 
+/** Index filenames outside ownership roots without reading or adopting their code. */
+export async function discoverSrijikaProjectAliases(
+  fileSystem: SrijikaProjectFileSystem,
+  config: Parameters<typeof srijikaProjectAliases>[0],
+) {
+  if (config.baseUrl === undefined) return config.aliases ?? {};
+  const files = await fileSystem.walkFiles([config.baseUrl], {
+    maximumFiles: 4096,
+    maximumEntries: 32768,
+    maximumDirectories: 4096,
+    maximumDepth: 32,
+    ignoredDirectoryNames: SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
+    allowIgnoredDirectorySymlinks: true,
+    acceptFile: (name) => /\.[cm]?[jt]sx?$/i.test(name) && !/\.d\.[cm]?ts$/i.test(name),
+  });
+  return srijikaProjectAliases(
+    config,
+    files.map((file) => file.relativePath),
+  );
+}
+
 export async function inspectSrijikaProject(projectRoot: string): Promise<SrijikaProjectMetadata> {
   const root = await findSrijikaProjectRoot(projectRoot);
   const fileSystem = await SrijikaProjectFileSystem.open(root);
@@ -120,8 +145,8 @@ export async function inspectSrijikaProject(projectRoot: string): Promise<Srijik
   // through the same no-symlink, bounded, fatal-UTF-8 reader before any command
   // reports the project as healthy.
   await fileSystem.readText(projectConfig.entry, MAX_ENTRY_SOURCE_BYTES);
-  const aliases = (await fileSystem.isRegularFile('tsconfig.json'))
-    ? parseSrijikaTypeScriptPathAliases(
+  const paths = (await fileSystem.isRegularFile('tsconfig.json'))
+    ? parseSrijikaTypeScriptPathConfig(
         (await fileSystem.readText('tsconfig.json', MAX_TSCONFIG_BYTES)).source,
       )
     : {};
@@ -140,8 +165,10 @@ export async function inspectSrijikaProject(projectRoot: string): Promise<Srijik
     scripts: Object.freeze(scripts),
     architecture: projectConfig.architecture,
     ...(projectConfig.adoption ? { adoption: projectConfig.adoption } : {}),
+    ...(projectConfig.libraries ? { libraries: projectConfig.libraries } : {}),
     ...(projectConfig.framework ? { framework: projectConfig.framework } : {}),
-    aliases,
+    aliases: await discoverSrijikaProjectAliases(fileSystem, paths),
+    ...(paths.baseUrl !== undefined ? { baseUrl: paths.baseUrl } : {}),
     viteProject:
       typeof dependencies['vite'] === 'string' || /^vite(?:\s|$)/.test(scripts['dev'] ?? ''),
     nextProject:

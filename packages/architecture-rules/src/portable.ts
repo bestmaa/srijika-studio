@@ -626,6 +626,7 @@ const portableMain: PortableMain = async function portableMain(runtime, projectR
     if (!allowEmpty && !result) throw new Error(`${field} must be nonempty.`);
     return result;
   }
+  let explicitBaseUrl: string | undefined;
   function parseTypeScriptAliases(source: string): Readonly<Record<string, string>> {
     const parsed = ts.parseConfigFileTextToJson('tsconfig.json', source);
     if (parsed.error) {
@@ -664,6 +665,7 @@ const portableMain: PortableMain = async function portableMain(runtime, projectR
       'tsconfig.json compilerOptions.baseUrl',
       true,
     );
+    if (baseUrlValue !== undefined) explicitBaseUrl = baseUrl;
     const pathsValue = compilerOptions['paths'];
     if (pathsValue === undefined) return {};
     const paths = record(pathsValue);
@@ -753,7 +755,14 @@ const portableMain: PortableMain = async function portableMain(runtime, projectR
   let visitedDirectories = 0;
   let totalSourceBytes = 0;
 
-  async function collect(directory: string, depth: number): Promise<void> {
+  const localPaths = new Map<string, string>();
+  let inventoryCount = 0;
+  async function collect(directory: string, depth: number, inventory = false): Promise<void> {
+    if (
+      inventory &&
+      sourceRoots.some((root) => directory === root || directory.startsWith(root + path.sep))
+    )
+      return;
     if (depth > MAX_SCAN_DEPTH) {
       throw new Error(`Architecture scan exceeds the ${MAX_SCAN_DEPTH}-directory depth limit.`);
     }
@@ -799,13 +808,14 @@ const portableMain: PortableMain = async function portableMain(runtime, projectR
     entries.sort((left, right) => left.name.localeCompare(right.name));
     for (const entry of entries) {
       const absolute = path.join(directory, entry.name);
+      if (inventory && ignored.has(entry.name)) continue;
       if (entry.isSymbolicLink()) {
         throw new Error(
           `${path.relative(projectRoot, absolute).replaceAll('\\', '/')} must not be a symbolic link.`,
         );
       }
       if (ignored.has(entry.name)) continue;
-      if (entry.isDirectory()) await collect(absolute, depth + 1);
+      if (entry.isDirectory()) await collect(absolute, depth + 1, inventory);
       else if (!entry.isFile()) {
         throw new Error(
           `${path.relative(projectRoot, absolute).replaceAll('\\', '/')} must be a regular file or directory.`,
@@ -816,6 +826,15 @@ const portableMain: PortableMain = async function portableMain(runtime, projectR
       ) {
         const normalized = absolute.replaceAll('\\', '/');
         if (collectedFiles.has(normalized)) continue;
+        if (inventory) {
+          if (++inventoryCount > MAX_SOURCE_FILES)
+            throw new Error('Too many local TypeScript paths.');
+          localPaths.set(normalized, normalized);
+          localPaths.set(stripExtension(normalized), normalized);
+          if (stripExtension(normalized).endsWith('/index'))
+            localPaths.set(stripExtension(normalized).slice(0, -6), normalized);
+          continue;
+        }
         collectedFiles.add(normalized);
         if (collectedFiles.size > MAX_SOURCE_FILES) {
           throw new Error(`Architecture scan exceeds the ${MAX_SOURCE_FILES}-file safety limit.`);
@@ -849,6 +868,8 @@ const portableMain: PortableMain = async function portableMain(runtime, projectR
       files.push({ fileName: normalizedEntry, source });
     }
   }
+  if (explicitBaseUrl !== undefined)
+    await collect(path.resolve(projectRoot, explicitBaseUrl), 1, true);
   files.sort((left, right) => left.fileName.localeCompare(right.fileName));
 
   const fileMap = new Map<string, string>();
@@ -1298,6 +1319,11 @@ const portableMain: PortableMain = async function portableMain(runtime, projectR
       if (alias) {
         const [prefix, target] = alias;
         candidate = clean(path.resolve(projectRoot, target, specifier.slice(prefix.length)));
+      } else if (explicitBaseUrl !== undefined) {
+        const local = clean(path.resolve(projectRoot, explicitBaseUrl, specifier));
+        const match = fileMap.get(local) ?? fileMap.get(stripExtension(local));
+        if (match) return match;
+        if (specifier.startsWith('src/')) candidate = clean(path.resolve(projectRoot, specifier));
       } else if (specifier.startsWith('src/')) {
         candidate = clean(path.resolve(projectRoot, specifier));
       }
@@ -1306,11 +1332,15 @@ const portableMain: PortableMain = async function portableMain(runtime, projectR
     return fileMap.get(candidate) ?? fileMap.get(stripExtension(candidate)) ?? candidate;
   }
   function matchingAlias(specifier: string): readonly [string, string] | undefined {
-    return Object.entries(aliases)
+    const declared = Object.entries(aliases)
       .sort(([left], [right]) => right.length - left.length)
       .find(([prefix]) =>
         prefix.endsWith('/') ? specifier.startsWith(prefix) : specifier === prefix,
       );
+    if (declared || explicitBaseUrl === undefined) return declared;
+    const file = clean(path.resolve(projectRoot, explicitBaseUrl, specifier));
+    const target = localPaths.get(file) ?? localPaths.get(stripExtension(file));
+    return target ? [specifier, path.relative(projectRoot, target)] : undefined;
   }
   function isReservedProjectAlias(specifier: string): boolean {
     return (

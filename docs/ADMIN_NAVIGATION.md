@@ -20,9 +20,9 @@ Preparation is skipped while offline, on a reported 2G connection or with data s
 
 ## Deploy the panel files
 
-The default build in CLI 0.24.0 puts Team access in `team.js` and Connections in `graph.js`. Serve both beside `admin.js` with a JavaScript content type under your configured mount. Only these two panel files can be loaded. The built-in hosts check the files on startup and reject a split build if either file is missing or invalid. Publish each build as a unit.
+The default build in CLI 0.25.0 puts Team access in `team.js` and Connections in `graph.js`. Serve both beside `admin.js` with a JavaScript content type under your configured mount. Only these two panel files can be loaded. The built-in hosts check the files on startup and reject a split build if either file is missing or invalid. Publish each build as a unit.
 
-When targeting an older host with a fixed four-file list, use CLI 0.24.0 and run `srijika backend admin build ./shop --out ./public --bundle`. That mode includes both panels in `admin.js`. CLI 0.23.0 already produces four files and does not accept `--bundle`. The current hosts still accept those builds. Use a fresh directory for each build.
+When targeting an older host with a fixed four-file list, use CLI 0.25.0 and run `srijika backend admin build ./shop --out ./public --bundle`. That mode includes both panels in `admin.js`. CLI 0.23.0 already produces four files and does not accept `--bundle`. The current hosts still accept those builds. Use a fresh directory for each build.
 
 ## Preview an order note
 

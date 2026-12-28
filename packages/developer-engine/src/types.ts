@@ -1,4 +1,5 @@
 import type {
+  SrijikaLibraryConfig,
   ResolvedSrijikaBrownfieldAdoptionConfig,
   ResolvedSrijikaFrameworkConfig,
   SrijikaArchitectureConfig,
@@ -26,7 +27,9 @@ export interface SrijikaProjectMetadata {
   architecture?: Partial<SrijikaArchitectureConfig>;
   adoption?: ResolvedSrijikaBrownfieldAdoptionConfig;
   framework?: ResolvedSrijikaFrameworkConfig;
+  libraries?: SrijikaLibraryConfig;
   aliases?: Readonly<Record<string, string>>;
+  baseUrl?: string;
   viteProject: boolean;
   nextProject: boolean;
   warnings: readonly string[];

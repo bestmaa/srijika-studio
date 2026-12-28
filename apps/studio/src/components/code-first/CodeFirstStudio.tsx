@@ -55,7 +55,7 @@ import {
 import {
   analyzeCodeProjectFileMap,
   architectureConfigFromFileMap,
-  frameworkComponentsFromFileMap,
+  previewConfigFromFileMap,
   type CodeProjectArchitectureConfig,
   type CodeProjectArchitectureDiagnostic,
 } from '../../lib/architecture-diagnostics';
@@ -770,7 +770,8 @@ export function CodeFirstStudio() {
     const resolvedArchitecture = architectureConfigFromFileMap(nextFiles);
     setArchitectureRoots(resolvedArchitecture);
     setArchitectureAnalysis(analyzeCodeProjectFileMap(nextFiles));
-    setProjectComponents(frameworkComponentsFromFileMap(nextFiles));
+    const preview = previewConfigFromFileMap(nextFiles);
+    setProjectComponents(preview.components, preview.libraries, preview.aliases);
     setResolvedTypeModules(
       resolvedCodeProjectTypeModules({
         fileName,
@@ -952,7 +953,8 @@ export function CodeFirstStudio() {
             setArchitectureAnalysis(
               analyzeCodeProjectFileMap(architectureFiles, loadedArchitecture.path),
             );
-            setProjectComponents(frameworkComponentsFromFileMap(architectureFiles));
+            const preview = previewConfigFromFileMap(architectureFiles);
+            setProjectComponents(preview.components, preview.libraries, preview.aliases);
             const resolvedArchitecture = architectureConfigFromFileMap(architectureFiles);
             setArchitectureRoots(resolvedArchitecture);
             if (latest.sourcePath) {

@@ -134,6 +134,7 @@ export function parseSrijikaArguments(args: readonly string[], command?: string)
       command === 'module' ||
       command === 'wasm' ||
       command === 'sdk' ||
+      command === 'library' ||
       (command === 'workspace' &&
         ['build', 'dev', 'bind', 'contracts', 'graph', 'check', 'inspect'].includes(
           positionals[0] ?? '',

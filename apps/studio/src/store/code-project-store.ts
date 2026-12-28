@@ -40,6 +40,8 @@ export interface CompileCodeProjectSourceInput {
   lastValidFramework?: SrijikaFrameworkCompileMetadata;
   resolvedTypeModules?: readonly SrijikaResolvedTypeModule[];
   projectComponents?: CompileSrijikaTsxOptions['projectComponents'];
+  libraries?: CompileSrijikaTsxOptions['libraries'];
+  libraryAliases?: CompileSrijikaTsxOptions['libraryAliases'];
 }
 
 export interface CompileCodeProjectSourceResult {
@@ -73,6 +75,8 @@ export interface CodeProjectState {
   selectedArchitectureDiagnosticIndex: number | null;
   resolvedTypeModules: readonly SrijikaResolvedTypeModule[];
   projectComponents: NonNullable<CompileSrijikaTsxOptions['projectComponents']>;
+  libraries: CompileSrijikaTsxOptions['libraries'];
+  libraryAliases: CompileSrijikaTsxOptions['libraryAliases'];
   loadSource: (input: LoadCodeProjectSourceInput) => void;
   clearSource: () => void;
   updateSource: (source: string) => void;
@@ -84,6 +88,8 @@ export interface CodeProjectState {
   setResolvedTypeModules: (modules: readonly SrijikaResolvedTypeModule[]) => void;
   setProjectComponents: (
     components: NonNullable<CompileSrijikaTsxOptions['projectComponents']>,
+    libraries?: CompileSrijikaTsxOptions['libraries'],
+    libraryAliases?: CompileSrijikaTsxOptions['libraryAliases'],
   ) => void;
   applyQuickFix: (fix: SrijikaQuickFix) => boolean;
 }
@@ -185,6 +191,8 @@ export function compileCodeProjectSource(
       revision: studio.document.revision + 1,
       ...(input.resolvedTypeModules ? { resolvedTypeModules: input.resolvedTypeModules } : {}),
       ...(input.projectComponents ? { projectComponents: input.projectComponents } : {}),
+      ...(input.libraries ? { libraries: input.libraries } : {}),
+      ...(input.libraryAliases ? { libraryAliases: input.libraryAliases } : {}),
     },
   );
   const previousDocument = input.lastValidDocument ?? null;
@@ -302,6 +310,8 @@ export const useCodeProjectStore = create<CodeProjectState>((set, get) => ({
   selectedArchitectureDiagnosticIndex: null,
   resolvedTypeModules: [],
   projectComponents: [],
+  libraries: undefined,
+  libraryAliases: undefined,
 
   loadSource: (input) => {
     const current = get();
@@ -318,6 +328,8 @@ export const useCodeProjectStore = create<CodeProjectState>((set, get) => ({
       lastValidFramework: isSameSource ? current.framework : EMPTY_FRAMEWORK_METADATA,
       resolvedTypeModules: isSameSource ? current.resolvedTypeModules : [],
       projectComponents: current.projectComponents,
+      libraries: current.libraries,
+      libraryAliases: current.libraryAliases,
     });
     set({
       hasLoadedSource: true,
@@ -353,6 +365,8 @@ export const useCodeProjectStore = create<CodeProjectState>((set, get) => ({
       selectedArchitectureDiagnosticIndex: null,
       resolvedTypeModules: [],
       projectComponents: [],
+      libraries: undefined,
+      libraryAliases: undefined,
     }),
 
   updateSource: (source) => {
@@ -367,6 +381,8 @@ export const useCodeProjectStore = create<CodeProjectState>((set, get) => ({
       lastValidFramework: current.framework,
       resolvedTypeModules: current.resolvedTypeModules,
       projectComponents: current.projectComponents,
+      libraries: current.libraries,
+      libraryAliases: current.libraryAliases,
     });
     set({
       hasLoadedSource: true,
@@ -412,15 +428,17 @@ export const useCodeProjectStore = create<CodeProjectState>((set, get) => ({
       lastValidFramework: current.framework,
       resolvedTypeModules,
       projectComponents: current.projectComponents,
+      libraries: current.libraries,
+      libraryAliases: current.libraryAliases,
     });
     set({ resolvedTypeModules, ...compilation, selectedDiagnosticIndex: null });
   },
 
-  setProjectComponents: (components) => {
+  setProjectComponents: (components, libraries, libraryAliases) => {
     const current = get();
     const projectComponents = Object.freeze([...components]);
     if (!current.hasLoadedSource) {
-      set({ projectComponents });
+      set({ projectComponents, libraries, libraryAliases });
       return;
     }
     const compilation = compileCodeProjectSource({
@@ -432,8 +450,16 @@ export const useCodeProjectStore = create<CodeProjectState>((set, get) => ({
       lastValidFramework: current.framework,
       resolvedTypeModules: current.resolvedTypeModules,
       projectComponents,
+      libraries,
+      libraryAliases,
     });
-    set({ projectComponents, ...compilation, selectedDiagnosticIndex: null });
+    set({
+      projectComponents,
+      libraries,
+      libraryAliases,
+      ...compilation,
+      selectedDiagnosticIndex: null,
+    });
   },
 
   setArchitectureAnalysis: (analysis) =>

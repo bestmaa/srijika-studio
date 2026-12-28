@@ -179,11 +179,16 @@ describe('portable architecture validator', () => {
       'src/features/home/Home.ui.tsx': 'export function HomeUI() { return <main />; }',
       'src/features/home/Home.connector.tsx': [
         "import { loadHome } from '@app/features/home/home.api';",
+        "import { OtherUI } from 'features/other/Other.ui';",
+        "import { Legacy } from 'components/Legacy';",
         "import missing from '#missing';",
         "const requested = './home.api';",
         'void import(requested); void loadHome; void missing;',
       ].join('\n'),
       'src/features/home/home.api.ts': 'export const loadHome = () => null;',
+      'src/features/other/Other.ui.tsx': 'export function OtherUI() { return <main />; }',
+      'src/features/other/Other.connector.tsx':
+        "import { OtherUI } from './Other.ui';\nexport function OtherConnector() { return <OtherUI />; }",
     };
     for (const [relativePath, source] of Object.entries(sources)) {
       const destination = path.join(project, relativePath);
@@ -192,7 +197,7 @@ describe('portable architecture validator', () => {
     }
     const tsconfigSource = `{
       // JSONC must match the editor contract
-      "compilerOptions": { "baseUrl": ".", "paths": { "@app/*": ["src/*"] } }
+      "compilerOptions": { "baseUrl": "./src", "paths": { "@app/*": ["./*"] } }
     }`;
     await writeFile(path.join(project, 'tsconfig.json'), tsconfigSource);
     await writeFile(
@@ -208,7 +213,15 @@ describe('portable architecture validator', () => {
       'dir',
     );
 
-    const aliases = parseSrijikaTypeScriptPathAliases(tsconfigSource);
+    await mkdir(path.join(project, 'src/components'));
+    await writeFile(
+      path.join(project, 'src/components/Legacy.tsx'),
+      'export function Legacy(){return <main/>;}',
+    );
+    const aliases = parseSrijikaTypeScriptPathAliases(tsconfigSource, [
+      ...Object.keys(sources),
+      'src/components/Legacy.tsx',
+    ]);
     const browserCodes = validateSrijikaArchitecture(
       Object.entries(sources).map(([relativePath, source]) => ({
         fileName: path.join(project, relativePath),
@@ -219,7 +232,12 @@ describe('portable architecture validator', () => {
     const result = spawnSync(process.execPath, [script], { cwd: project, encoding: 'utf8' });
     const portableCodes = [...result.stderr.matchAll(/SRIJIKA\d{4}/g)].map(([code]) => code);
 
-    expect(browserCodes.sort()).toEqual(['SRIJIKA4119', 'SRIJIKA4120']);
+    expect(browserCodes.sort()).toEqual([
+      'SRIJIKA4116',
+      'SRIJIKA4119',
+      'SRIJIKA4120',
+      'SRIJIKA4120',
+    ]);
     expect(result.status).toBe(1);
     expect(portableCodes.sort()).toEqual(browserCodes.sort());
     expect(result.stderr).toContain('SRIJIKA-ARCH-UNPROVABLE-DYNAMIC-IMPORT');

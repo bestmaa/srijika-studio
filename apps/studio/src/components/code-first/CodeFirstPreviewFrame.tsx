@@ -41,6 +41,42 @@ body {
   margin: 0;
 }
 
+/* Synthetic labels exist only in the derived editor document. */
+[data-srijika-node]:has(> .srijika-inline-node[data-srijika-node$='_library_label']) {
+  box-sizing: border-box;
+  margin: 12px 8px;
+  padding: 14px;
+  border: 1px dashed #95a9cd;
+  border-radius: 9px;
+  background: #f1f5fc;
+  color: #293c60;
+  font: 500 14px/1.5 system-ui, sans-serif;
+}
+
+.srijika-inline-node[data-srijika-node$='_library_label'] {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 6px;
+  width: fit-content;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font: 600 13px/1.6 system-ui, sans-serif;
+  color: #27447c;
+  cursor: pointer;
+}
+
+.srijika-inline-node[data-srijika-node$='_library_label']::before {
+  content: '';
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #506faa;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 2px #f1f5fc;
+  background: #88a7e4;
+}
+
 [data-srijika-selected='true'] {
   outline: 2px solid #6366f1 !important;
   outline-offset: 2px;

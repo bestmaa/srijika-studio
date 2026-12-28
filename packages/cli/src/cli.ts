@@ -118,6 +118,7 @@ import { runQuery } from './query.js';
 import { runClaims } from './claims.js';
 import { runWorktrees } from './worktrees.js';
 import { runSdk } from './sdk.js';
+import { runLibrary } from './library.js';
 import { runUsage } from './usage.js';
 import { runWorkspaceSync } from './workspace-sync.js';
 import { runExplorer } from './explorer/command.js';
@@ -150,7 +151,7 @@ import {
   SRIJIKA_VSCODE_EXTENSION_ID,
 } from './vscode.js';
 
-export const SRIJIKA_CLI_VERSION = '0.24.0';
+export const SRIJIKA_CLI_VERSION = '0.25.0';
 
 const HELP = `Srijika CLI ${SRIJIKA_CLI_VERSION}
 
@@ -220,6 +221,10 @@ ${moduleHelp}
   srijika worktrees create <goal> --owner <name> --claim <id> --revision <hash> --commit <commit> [--approve <review>] [--project <root>]
   srijika worktrees status <id> [--project <root>]
   srijika worktrees remove|detach|reconcile <id> [--approve <review>] [--project <root>]
+  srijika library graph [directory] [--package <name>] [--json]
+  srijika library impact [directory] --package <name> [--json]
+  srijika library context [directory] --package <name> [--tokens <n>] [--json]
+  srijika library types [directory] [--json]
   srijika sdk generate [api] --language go|rust|python [--target typescript|go|rust|python | --contract contract.json] [--json]
   srijika usage [enable|disable|status] [--project <root>] [--json]
   srijika usage [show|record|clear] [--project <root>] [--format html|json|text] [--task <name>] [--json]
@@ -1888,6 +1893,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runClaims(parsed);
     case 'worktrees':
       return runWorktrees(parsed);
+    case 'library':
+      return runLibrary(parsed);
     case 'sdk':
       return runSdk(parsed);
     case 'usage':

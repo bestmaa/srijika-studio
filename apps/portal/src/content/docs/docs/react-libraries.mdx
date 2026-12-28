@@ -1,0 +1,93 @@
+---
+title: Use React libraries
+description: Render external React components in a strict UI, connect SDK methods and check an upgrade.
+---
+
+A map SDK can provide your component while Srijika checks ownership, project
+policy and the visual structure. React renders the actual map in your app.
+Studio uses a read-only label so the preview can open without running the SDK.
+
+## Start with a working example
+
+The [venue example](https://github.com/bestmaa/srijika-studio/tree/main/examples/react-libraries)
+uses a Radix toggle, a Lucide icon and a local map package. From the Studio
+repository root, install the workspace and run the example.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm --filter venue-library-example dev
+```
+
+Click **Upper floor**. The toggle calls a hook that switches the map to
+floor 2. Click again to return to floor 1. The example runs without service
+credentials.
+
+## Connect a package
+
+1. Import the React component by name, default, alias or namespace from its
+   public package path. Install its types in your app.
+2. Pass the view typed callback and ref props from its connector. Keep SDK
+   method calls, subscriptions and cleanup in the owning hook.
+3. Keep **Srijika: Choose Check Profile** set to **all** in VS Code. Hover
+   the tag to see how Studio represents it. For a policy warning, open the
+   project's configuration through **Quick Fix**.
+
+This excerpt uses the example's package. Substitute the public interface of
+your installed library.
+
+```tsx
+import { IndoorMap, type MapHandle } from '@example/venue-map';
+
+interface VenueProps {
+  attach: (instance: MapHandle | null) => void;
+  onReady: () => void;
+}
+
+export function VenueUI(props: VenueProps) {
+  return <IndoorMap venue="Gallery" mapRef={props.attach} onReady={props.onReady} />;
+}
+```
+
+## Choose who can appear in the preview
+
+`auto` works without registration. Use `registered` for exact package and
+export pairs with declarative previews. For an exact list of permitted JSX
+imports, merge this section into `srijika.config.json`.
+
+```json
+{
+  "libraries": {
+    "externalComponents": "restricted",
+    "allowedImports": ["@example/venue-map", "lucide-react", "radix-ui/toggle"]
+  }
+}
+```
+
+The policy applies to visual checks on external tags. It does not restrict
+dependency installation or runtime access. See the
+[adapter example and troubleshooting guide](/reference/react_libraries/)
+for preview labels, permitted syntax and diagnostics.
+
+## Verify an upgrade
+
+Run these commands inside your trusted application folder with its dependencies
+installed. Use your actual package name for the last two commands.
+
+```sh
+srijika check --all
+srijika library types --json
+srijika library impact --package @example/venue-map --json
+srijika library context --package @example/venue-map --tokens 500 --json
+```
+
+The first command checks structure and preview support. The second checks the
+installed TypeScript declarations, including required props and callbacks.
+Forward typed SDK callbacks directly, even when they take multiple arguments
+or return a value. Use a separate handler for DOM events. Local files resolved
+through `baseUrl` or `paths` still follow project ownership rules.
+If the type checker reads an excluded file, diagnostics for that TypeScript
+project omit message details to protect inferred values. Check them locally.
+
+Use the [dependency report](/reference/library_graph/) to choose tests,
+check for missing relationships, then exercise the SDK in your app. Keep
+existing ReactNode slots for runtime-only patterns such as render functions.

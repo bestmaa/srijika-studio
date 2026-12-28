@@ -1,6 +1,6 @@
 # Measure a slow page and enforce a regression budget
 
-Install `@srijika/cli@0.24.0` and run `srijika --help` to check for the performance commands. For a project-local installation, use `npx srijika` in place of `srijika`. In a source checkout, run `pnpm cli:build` and substitute `node packages/cli/dist/cli.mjs` for `srijika`. Existing projects can adopt the checks without changing their framework, service, schema or generated files.
+Install `@srijika/cli@0.25.0` and run `srijika --help` to check for the performance commands. For a project-local installation, use `npx srijika` in place of `srijika`. In a source checkout, run `pnpm cli:build` and substitute `node packages/cli/dist/cli.mjs` for `srijika`. Existing projects can adopt the checks without changing their framework, service, schema or generated files.
 
 ## Start with a local read
 

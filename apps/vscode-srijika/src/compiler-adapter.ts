@@ -6,21 +6,21 @@ import {
   compileSrijikaTsx,
   srijikaTypeOnlyModuleSpecifiers,
   type AnalyzeSrijikaNextBoundaryResult,
-  type CompileSrijikaTsxOptions,
   type CompileSrijikaTsxResult,
   type SrijikaResolvedTypeModule,
 } from '@srijika/tsx-compiler';
+
+import type { PreviewOptions } from './library-preview';
 
 export interface SrijikaUiSource {
   fileName: string;
   source: string;
 }
 
-export interface SrijikaUiCompileContext {
+export interface SrijikaUiCompileContext extends PreviewOptions {
   uiSuffix?: string;
   typesSuffix?: string;
   sourceByFileName?: ReadonlyMap<string, string>;
-  projectComponents?: CompileSrijikaTsxOptions['projectComponents'];
 }
 
 function normalizedKey(fileName: string): string {
@@ -69,6 +69,8 @@ export function compileUiSource(
     documentKind: 'component',
     resolvedTypeModules: resolvedUiTypeModules(input, context),
     ...(context.projectComponents ? { projectComponents: context.projectComponents } : {}),
+    ...(context.libraries ? { libraries: context.libraries } : {}),
+    ...(context.libraryAliases ? { libraryAliases: context.libraryAliases } : {}),
   });
 }
 

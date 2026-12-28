@@ -86,7 +86,7 @@ A registered package can be a graph dependency without exposing HTTP routes.
 
 ## Trace a request to storage
 
-Use CLI 0.24.0 or later. This workflow reads saved
+Use CLI 0.25.0 or later. This workflow reads saved
 declarations and source. It never opens a database or reads live rows.
 Use a scratch directory with copies of the [Rust orders](../examples/rust-orders)
 and [Python orders](../examples/python-orders) examples named `north` and

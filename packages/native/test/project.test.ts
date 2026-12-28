@@ -92,6 +92,16 @@ describe('Native scaffold and ownership checks', () => {
     expect(lockfile).not.toContain('  plist@3.1.1:');
   });
 
+  it('pins the certificate dependency for both native toolchains', async () => {
+    const root = await project();
+    const workspace = await readFile(join(root, 'pnpm-workspace.yaml'), 'utf8');
+    const lockfile = await readFile(join(root, 'pnpm-lock.yaml'), 'utf8');
+    expect(workspace).toContain("'node-forge@<1.5.0': 1.5.0");
+    expect(lockfile).toContain('node-forge@<1.5.0: 1.5.0');
+    expect(lockfile.match(/^ {6}node-forge: 1\.5\.0$/gm)).toHaveLength(2);
+    expect(lockfile).not.toContain('node-forge@1.4.4');
+  });
+
   it('accepts the shipped lockfile and scoped overrides in a frozen install plan', async () => {
     const cwd = await project();
     const cli = process.env['npm_execpath'];

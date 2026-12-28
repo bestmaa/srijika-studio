@@ -1,0 +1,16 @@
+{
+  "sourceOfTruth": "tsx",
+  "entry": "src/features/venue/Venue.ui.tsx",
+  "libraries": {
+    "externalComponents": "restricted",
+    "allowedImports": ["@example/venue-map", "lucide-react", "radix-ui/toggle"],
+    "adapters": [
+      {
+        "moduleSpecifier": "@example/venue-map",
+        "exportName": "IndoorMap",
+        "displayName": "Indoor map",
+        "preview": "container"
+      }
+    ]
+  }
+}

@@ -1,8 +1,13 @@
+export { isSrijikaLibrarySpecifier, parseSrijikaLibraries } from './libraries';
+export type { SrijikaLibraryConfig, SrijikaLibraryAdapter } from './libraries';
 export {
   DEFAULT_SRIJIKA_ARCHITECTURE,
   parseSrijikaProjectArchitectureConfig,
   parseSrijikaProjectConfig,
   parseSrijikaTypeScriptPathAliases,
+  matchingProjectAlias,
+  parseSrijikaTypeScriptPathConfig,
+  srijikaProjectAliases,
   resolveSrijikaArchitectureConfig,
 } from './config';
 export {

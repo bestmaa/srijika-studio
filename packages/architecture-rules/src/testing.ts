@@ -1,6 +1,6 @@
 import ts from 'typescript';
 
-import { resolveSrijikaArchitectureConfig } from './config';
+import { matchingProjectAlias, resolveSrijikaArchitectureConfig } from './config';
 import { canonicalSrijikaOwnerName } from './creation';
 import type {
   SrijikaArchitectureCapability,
@@ -156,11 +156,7 @@ function resolveImportTarget(
   if (specifier.startsWith('.')) {
     candidate = joinPath(directoryName(originFileName), specifier);
   } else {
-    const alias = Object.entries(aliases)
-      .sort(([left], [right]) => right.length - left.length)
-      .find(([prefix]) =>
-        prefix.endsWith('/') ? specifier.startsWith(prefix) : specifier === prefix,
-      );
+    const alias = matchingProjectAlias(specifier, aliases);
     if (alias) {
       const [prefix, targetRoot] = alias;
       candidate = joinPath(projectRoot, targetRoot, specifier.slice(prefix.length));

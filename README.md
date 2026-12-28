@@ -9,13 +9,22 @@ Srijika Studio is a code-first toolkit for frontend and backend applications. It
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/) · [Logo and installer assets](docs/BRANDING.md)
 
+[Use React libraries](docs/REACT_LIBRARIES.md) with typed props and a safe preview.
+[Trace an SDK upgrade](docs/LIBRARY_GRAPH.md) to its consumers and related tests.
+
 [Measure a slow request](docs/PERFORMANCE.md) with local traces, query evidence and optional regression budgets.
 
 [Plan a change](docs/TASKS.md) with `srijika task orders/field/note`. [Find an application](docs/WORKSPACE-DISCOVERY.md) in an existing repository, [inspect matching lines](docs/CONTEXT.md) or [preview a feature recipe](docs/FEATURE-RECIPES.md). [Trace a field to its callers and tests](docs/WORKSPACE-VIEW.md) using `srijika workspace view .` and check [local task activity](docs/TASK_DASHBOARD_DATA.md). See the [workspace and SDK roadmap](https://github.com/bestmaa/srijika-studio/issues/423).
 
-Use matching 0.24.0 builds of the CLI, VS Code extension and MCP server for all four backends. If you have a 0.11.0 or 0.12.0 TypeScript project, [test the upgrade on a copy](docs/BACKEND_UPGRADE.md) first.
+Use matching 0.25.0 builds of the CLI, VS Code extension and MCP server for all four backends. If you have a 0.11.0 or 0.12.0 TypeScript project, [test the upgrade on a copy](docs/BACKEND_UPGRADE.md) first.
 
-## Measure a slow page in 0.24.0
+## React libraries in 0.25.0
+
+Use imported components directly in a UI and keep SDK methods in the owning hook.
+Run `srijika check --all` and `srijika library types` to check structure, preview
+support and installed contracts. Try the [venue example](examples/react-libraries).
+
+## Measure a slow page
 
 [Capture a local baseline](https://srijika.com/docs/performance/) before changing a service. Run `srijika performance inspect` on a saved trace and `srijika performance check --strict` against your project budget. [Open a finding in VS Code](docs/VSCODE_PERFORMANCE.md) to see the source location when available.
 
@@ -48,7 +57,7 @@ Read each app's diagnostics first. In a trusted checkout, run [strict checks](do
 
 ## Try the faster development workflow
 
-Install `@srijika/cli@0.24.0` to use the new commands. Start with the
+Install `@srijika/cli@0.25.0` to use the new commands. Start with the
 [measured walkthrough](docs/INSPECTION.md) and
 [strict workspace examples](docs/STRICT-VERIFICATION.md). Review
 [feature selections](docs/FEATURE-SETS.md) and generate a
@@ -57,9 +66,9 @@ before changing a database.
 
 ## Choose a backend
 
-TypeScript and Hono remain the default. The [0.24.0 walkthrough](docs/BACKEND_PATHS.md) covers Go and Rust starters, custom hosts and a static admin. For Python 3.11+, [check an existing package, run a worker or switch HTTP hosts](docs/BACKEND_PYTHON_PATHS.md). FastAPI is optional.
+TypeScript and Hono remain the default. The [0.25.0 walkthrough](docs/BACKEND_PATHS.md) covers Go and Rust starters, custom hosts and a static admin. For Python 3.11+, [check an existing package, run a worker or switch HTTP hosts](docs/BACKEND_PYTHON_PATHS.md). FastAPI is optional.
 
-[Install the CLI](docs/BACKEND_PATHS.md#install-from-npm) or try `npx --yes @srijika/cli@0.24.0 backend workspace options`. Node.js runs the CLI and the TypeScript server. Compiled Go and Rust servers can serve the static admin without Node.js.
+[Install the CLI](docs/BACKEND_PATHS.md#install-from-npm) or try `npx --yes @srijika/cli@0.25.0 backend workspace options`. Node.js runs the CLI and the TypeScript server. Compiled Go and Rust servers can serve the static admin without Node.js.
 
 | Target     | Starter           | Other host options                            | Managed storage            |
 | ---------- | ----------------- | --------------------------------------------- | -------------------------- |
@@ -79,7 +88,7 @@ Run `pnpm test:backend-guides` with the documented toolchains to check a clean i
 
 ## Build an API and optional dashboards
 
-These TypeScript commands work with the 0.11.0 baseline and the 0.24.0 CLI. Use Node.js 22.23.4 or newer. For a new PostgreSQL project, provision a database and supply its connection URL. Review the SQL before applying it.
+These TypeScript commands work with the 0.11.0 baseline and the 0.25.0 CLI. Use Node.js 22.23.4 or newer. For a new PostgreSQL project, provision a database and supply its connection URL. Review the SQL before applying it.
 
 ```sh
 export DATABASE_URL='postgresql://shop_owner:PASSWORD@HOST:5432/shop'

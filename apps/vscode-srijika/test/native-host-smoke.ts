@@ -18,6 +18,85 @@ function findings(uri: vscode.Uri): readonly vscode.Diagnostic[] {
     .filter((diagnostic) => diagnostic.source?.startsWith('Srijika'));
 }
 
+async function replaceBuffer(document: vscode.TextDocument, source: string): Promise<void> {
+  const edit = new vscode.WorkspaceEdit();
+  const end = document.positionAt(document.getText().length);
+  edit.replace(document.uri, new vscode.Range(new vscode.Position(0, 0), end), source);
+  assert.equal(await vscode.workspace.applyEdit(edit), true);
+}
+
+async function checkLibraryPreview(root: vscode.Uri, webDocument: vscode.TextDocument) {
+  const webUri = webDocument.uri;
+  const config = await vscode.workspace.openTextDocument(
+    vscode.Uri.joinPath(root, 'srijika.config.json'),
+  );
+  const savedConfig = config.getText();
+  const savedSource = webDocument.getText();
+  const source = `import { IndoorMap } from '@example/maps/react';
+export function HomeUI() { return <IndoorMap />; }
+`;
+  const problem = () => findings(webUri).find((d) => d.code === 'SRIJIKA2006');
+  const profile = vscode.workspace.getConfiguration('srijika', webUri);
+  try {
+    await replaceBuffer(webDocument, source);
+    await vscode.commands.executeCommand('srijika.checkArchitecture');
+    assert.equal(findings(webUri).length, 0);
+    const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+      'vscode.executeHoverProvider',
+      webUri,
+      webDocument.positionAt(source.indexOf('<IndoorMap') + 2),
+    );
+    assert.ok(
+      hovers.some((hover) =>
+        hover.contents.some(
+          (item) => typeof item === 'object' && item.value.includes('placeholder'),
+        ),
+      ),
+    );
+    await replaceBuffer(
+      config,
+      JSON.stringify({
+        sourceOfTruth: 'tsx',
+        entry: 'src/features/home/Home.ui.tsx',
+        libraries: { externalComponents: 'restricted', allowedImports: ['@example/maps'] },
+      }),
+    );
+    await vscode.commands.executeCommand('srijika.checkArchitecture');
+    await waitFor(() => Boolean(problem()), 'unsaved library policy');
+    const blocked = problem();
+    assert.ok(blocked);
+    assert.equal(webDocument.getText(blocked.range), 'IndoorMap');
+    const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>(
+      'vscode.executeCodeActionProvider',
+      webUri,
+      blocked.range,
+    );
+    const review = actions.find((a) => a.title === 'Review library policy in srijika.config.json');
+    assert.ok(review);
+    assert.equal(review.edit, undefined);
+    assert.ok(review.command);
+    const before = config.getText();
+    const values: readonly unknown[] = review.command.arguments ?? [];
+    await vscode.commands.executeCommand(review.command.command, ...values);
+    await waitFor(
+      () => vscode.window.activeTextEditor?.document.uri.toString() === config.uri.toString(),
+      'library policy navigation',
+    );
+    assert.equal(config.getText(), before);
+    await profile.update('checkProfile', 'code', vscode.ConfigurationTarget.WorkspaceFolder);
+    await waitFor(() => !problem(), 'code profile hides library preview diagnostics');
+    await profile.update('checkProfile', 'all', vscode.ConfigurationTarget.WorkspaceFolder);
+    await waitFor(() => Boolean(problem()), 'all profile restores the library policy');
+    await replaceBuffer(config, savedConfig);
+    await vscode.commands.executeCommand('srijika.checkArchitecture');
+    await waitFor(() => !problem(), 'restored library policy');
+  } finally {
+    await profile.update('checkProfile', undefined, vscode.ConfigurationTarget.WorkspaceFolder);
+    await replaceBuffer(config, savedConfig);
+    await replaceBuffer(webDocument, savedSource);
+  }
+}
+
 /** Runs in the real VS Code Extension Development Host, not under Vitest. */
 export async function run(): Promise<void> {
   const folder = (name: string): vscode.WorkspaceFolder => {
@@ -126,6 +205,7 @@ export async function run(): Promise<void> {
   await vscode.window.showTextDocument(webDocument);
   await vscode.commands.executeCommand('srijika.checkCurrentFile');
   assert.equal(findings(webUri).length, 0, 'React source regressed');
+  await checkLibraryPreview(folder('web').uri, webDocument);
   const nextUri = vscode.Uri.joinPath(folder('next').uri, 'app/page.tsx');
   const nextDocument = await vscode.workspace.openTextDocument(nextUri);
   await vscode.window.showTextDocument(nextDocument);
@@ -165,6 +245,7 @@ export async function run(): Promise<void> {
       'unsaved Native Logic diagnostics',
       'invalid Native profile isolation',
       'React compiler',
+      'React library hover, unsaved policy and navigation',
       'Next server boundary',
       'Context and module command registration',
       'Folder-specific profile switching',
