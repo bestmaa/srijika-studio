@@ -1,3 +1,5 @@
+export { libraryGraph, libraryImpact, type LibraryGraph } from './library-graph.js';
+export { libraryContext } from './library-context.js';
 export {
   createGoalWorktree,
   goalWorktreeStatus,
