@@ -57,6 +57,7 @@ export default defineConfig({
             { label: 'Performance checks', slug: 'docs/performance' },
             { label: 'VS Code workflow', slug: 'docs/vscode' },
             { label: 'Browser apps and games', slug: 'docs/browser-games' },
+            { label: 'React libraries', slug: 'docs/react-libraries' },
             { label: 'Code-first guide', slug: 'docs/code-first-plan' },
             { label: 'React Native + Expo', slug: 'docs/react-native' },
             { label: 'Monorepo workflow', slug: 'docs/monorepo' },

@@ -20,6 +20,9 @@ const pages = [
   '/docs/cli-runtime/',
   '/docs/react-native/',
   '/docs/typed-consumers/',
+  '/docs/react-libraries/',
+  '/reference/react_libraries/',
+  '/reference/library_graph/',
   '/docs/using-studio/',
   '/reference/backend_adapters/',
   '/reference/backend_adapter_tests/',
@@ -200,6 +203,11 @@ try {
     if (path === '/reference/backend_static_admin/') {
       assert(local.includes('--bundle'), 'Missing compatibility flag');
       assert(local.includes('team.js') && local.includes('graph.js'), 'Missing optional panels');
+    }
+    if (path === '/docs/react-libraries/') {
+      assert(local.includes('srijika library types'), 'Missing type check');
+      assert(local.includes('/reference/library_graph/'), 'Missing dependency guide');
+      assert(local.includes('/reference/react_libraries/'), 'Missing preview guide');
     }
     if (path === '/docs/performance/') {
       for (const link of [

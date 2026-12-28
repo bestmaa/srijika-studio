@@ -220,6 +220,15 @@ escapes fail closed. Root JSONC `tsconfig.json` is the alias authority:
 or slash-delimited terminal `/*` paths are accepted. The authoritative entry is validated and
 counted even outside ownership roots.
 
+## Check a third-party React component
+
+From the app directory, run `srijika check --all` for ownership and preview
+compatibility, then `srijika library types` for the installed TypeScript contracts.
+For an upgrade, run `srijika library impact --package lucide-react --json`.
+Use `srijika library graph` for the full graph or
+`srijika library context --package lucide-react --tokens 500 --json`
+for a bounded report. See the [React library guide](https://srijika.com/docs/react-libraries/).
+
 ## Choose a project check
 
 Run these commands from a React project with a CLI that lists the mode flags in `srijika help`.

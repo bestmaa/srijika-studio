@@ -12,6 +12,12 @@ Every visual component is authored in a file ending in the resolved UI suffix (c
 
 If compilation fails, diagnostics update immediately and Studio continues to show the last successful document with a **last valid preview** label. Fixing the source re-enters the same pipeline.
 
+## Imported React components
+
+[Use a third-party React component](REACT_LIBRARIES.md) with typed props and
+a safe preview. Project library settings apply to the visual check.
+The [dependency graph](LIBRARY_GRAPH.md) traces imports to their owners.
+
 ## Generated project layout
 
 `@srijika/project-scaffold` creates a complete React project without overwriting an existing directory:
@@ -86,7 +92,7 @@ Crossing any maximum produces a compiler error while preserving the safely deriv
 document for inspection. The same `SRIJIKA3001`–`SRIJIKA3003` diagnostics appear in
 Studio and the Srijika VS Code extension because both consume `@srijika/tsx-compiler`.
 
-The intrinsic set includes `main`, `div`, `header`, `nav`, `section`, `footer`, `article`, `aside`, `form`, `figure`, lists, `label`, `span`, `p`, headings, `img`, `button`, and typed `input` controls. The Studio Components panel emits only this compiler-supported subset. A click inserts into the selected (or nearest ancestor) container; drag/drop can target UI Nodes, the derived canvas, or a bridge-enabled live project. Every insertion is an AST-validated TSX edit and is compiled again before the derived document is published. Spread attributes, inline event logic, native event forwarding, and arbitrary custom components are rejected rather than executed. Prop contracts may use valid TypeScript types including primitives, `unknown`, arrays, tuples, literal unions, nested objects, local aliases/interfaces, and imported/custom type references. Inspector preserves and displays the exact authored type text; structurally understood types also produce precise `ValueShape` metadata, while unresolved project types safely derive as `unknown`. `any` remains usable TypeScript but produces a Srijika safety warning. Events and ReactNode slots remain separate contract categories.
+The intrinsic set includes `main`, `div`, `header`, `nav`, `section`, `footer`, `article`, `aside`, `form`, `figure`, lists, `label`, `span`, `p`, headings, `img`, `button`, and typed `input` controls. The Studio Components panel emits only this compiler-supported subset. A click inserts into the selected (or nearest ancestor) container; drag/drop can target UI Nodes, the derived canvas, or a bridge-enabled live project. Every insertion is an AST-validated TSX edit and is compiled again before the derived document is published. Spread attributes, inline event logic, native event forwarding, and unresolved custom tags produce diagnostics. Imported library components use source-only placeholders. Prop contracts may use valid TypeScript types including primitives, `unknown`, arrays, tuples, literal unions, nested objects, local aliases/interfaces, and imported/custom type references. Inspector preserves and displays the exact authored type text; structurally understood types also produce precise `ValueShape` metadata, while unresolved project types safely derive as `unknown`. `any` remains usable TypeScript but produces a Srijika safety warning. Events and ReactNode slots remain separate contract categories.
 
 Example:
 
