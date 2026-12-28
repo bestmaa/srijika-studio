@@ -1,6 +1,7 @@
 import {
   classifySrijikaPayloadServerModule,
   isSrijikaLibrarySpecifier,
+  matchingProjectAlias,
 } from '@srijika/architecture-rules';
 import typescript from 'typescript';
 
@@ -35,9 +36,7 @@ function canPreview(specifier: string, options: CompileSrijikaTsxOptions): boole
     return false;
   if (options.projectComponents?.some((component) => component.moduleSpecifier === specifier))
     return false;
-  return !Object.keys(options.libraryAliases ?? {}).some((prefix) =>
-    prefix.endsWith('/') ? specifier.startsWith(prefix) : specifier === prefix,
-  );
+  return !options.libraryAliases || !matchingProjectAlias(specifier, options.libraryAliases);
 }
 
 export function readLibraryImports(

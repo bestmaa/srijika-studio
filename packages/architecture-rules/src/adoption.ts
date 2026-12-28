@@ -5,7 +5,7 @@ import {
   normalizeSrijikaRelativePath,
   srijikaFolderName,
 } from './creation';
-import { resolveSrijikaArchitectureConfig } from './config';
+import { matchingProjectAlias, resolveSrijikaArchitectureConfig } from './config';
 import { classifySrijikaArchitecturePath } from './validator';
 import type {
   ResolvedSrijikaBrownfieldAdoptionConfig,
@@ -317,11 +317,7 @@ function resolveImport(
   if (specifier.startsWith('.')) {
     unresolved = normalizeJoinedPath(posixDirectory(origin), specifier);
   } else {
-    const alias = Object.entries(aliases)
-      .sort(([left], [right]) => right.length - left.length)
-      .find(([prefix]) =>
-        prefix.endsWith('/') ? specifier.startsWith(prefix) : specifier === prefix,
-      );
+    const alias = matchingProjectAlias(specifier, aliases);
     if (alias) {
       unresolved = normalizeJoinedPath(alias[1], specifier.slice(alias[0].length));
     } else if (specifier.startsWith('src/')) unresolved = normalizeJoinedPath('', specifier);

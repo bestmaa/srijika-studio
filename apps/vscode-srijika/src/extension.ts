@@ -1,9 +1,11 @@
 import { randomBytes } from 'node:crypto';
 
 import * as vscode from 'vscode';
+import { discoverSrijikaProjectAliases } from '@srijika/developer-engine';
 
 import {
   parseSrijikaTypeScriptPathAliases,
+  parseSrijikaTypeScriptPathConfig,
   resolveSrijikaArchitectureConfig,
   resolveSrijikaStructureOwner,
   type SrijikaStructureCreationAction,
@@ -287,6 +289,7 @@ export function activate(context: vscode.ExtensionContext): void {
       let authoritativeEntry: string | undefined;
       let adoption: ResolvedSrijikaBrownfieldAdoptionConfig | undefined;
       let preview: PreviewOptions;
+      let sourcePaths: Set<string>;
       let hasConfig = false;
       let aliases: Readonly<Record<string, string>> = {};
       let fileSystem: Awaited<ReturnType<typeof openSafeSrijikaWorkspace>>;
@@ -315,9 +318,13 @@ export function activate(context: vscode.ExtensionContext): void {
           authoritativeEntry,
           SRIJIKA_ARCHITECTURE_SCAN_LIMITS.maxBytesPerFile,
         );
+        const discovered = await discoverSafeSrijikaSources(fileSystem, architecture, adoption);
+        sourcePaths = new Set(discovered.map((file) => file.relativePath));
+        sourcePaths.add(authoritativeEntry);
         if (await fileSystem.isRegularFile('tsconfig.json')) {
-          aliases = parseSrijikaTypeScriptPathAliases(
-            await readConfig('tsconfig.json', MAX_TSCONFIG_BYTES),
+          aliases = await discoverSrijikaProjectAliases(
+            fileSystem,
+            parseSrijikaTypeScriptPathConfig(await readConfig('tsconfig.json', MAX_TSCONFIG_BYTES)),
           );
         }
         preview = previewOptions(projectConfig, aliases);
@@ -355,28 +362,9 @@ export function activate(context: vscode.ExtensionContext): void {
       previewByWorkspace.set(folder.uri.toString(), preview);
       configuredWorkspaces += 1;
 
-      let uris: readonly vscode.Uri[];
-      try {
-        const discovered = await discoverSafeSrijikaSources(fileSystem, architecture, adoption);
-        uris = discovered.map(({ relativePath }) =>
-          vscode.Uri.joinPath(folder.uri, ...relativePath.split('/')),
-        );
-        if (authoritativeEntry) {
-          const entryUri = vscode.Uri.joinPath(folder.uri, ...authoritativeEntry.split('/'));
-          if (!uris.some((uri) => uri.toString() === entryUri.toString())) {
-            uris = [...uris, entryUri];
-          }
-        }
-      } catch (error) {
-        skippedWorkspaces += 1;
-        configuredWorkspaces -= 1;
-        statusLines.push(
-          `${folder.name}: architecture check failed closed; ${error instanceof Error ? error.message : String(error)}`,
-        );
-        continue;
-      }
-      if (run !== architectureRun) return;
-      uris = [...uris].sort((left, right) => left.fsPath.localeCompare(right.fsPath));
+      const uris = [...sourcePaths]
+        .map((relativePath) => vscode.Uri.joinPath(folder.uri, ...relativePath.split('/')))
+        .sort((left, right) => left.fsPath.localeCompare(right.fsPath));
       const openDocuments = new Map(
         vscode.workspace.textDocuments.map((document) => [document.uri.toString(), document]),
       );
@@ -948,6 +936,7 @@ export function activate(context: vscode.ExtensionContext): void {
     const aliases = (await fileSystem.isRegularFile('tsconfig.json'))
       ? parseSrijikaTypeScriptPathAliases(
           (await fileSystem.readText('tsconfig.json', MAX_TSCONFIG_BYTES)).source,
+          paths,
         )
       : {};
     return { paths, sources, aliases };

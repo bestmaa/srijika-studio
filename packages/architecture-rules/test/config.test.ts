@@ -138,6 +138,32 @@ describe('Srijika architecture config safety', () => {
     ).toThrow(/exclude paths must not overlap/);
   });
 
+  it('resolves only known baseUrl files and keeps explicit paths authoritative', () => {
+    const paths = [
+      'src/features/venue/Venue.ui.tsx',
+      'src/widgets/index.ts',
+      'src\\shared\\Logo.tsx',
+      'src/maps/Icon.tsx',
+      'src2/extra.ts',
+      'src/node_modules/sdk/index.ts',
+    ];
+    const aliases = parseSrijikaTypeScriptPathAliases(
+      JSON.stringify({ compilerOptions: { baseUrl: './src', paths: { 'maps/*': ['shared/*'] } } }),
+      paths,
+    );
+    expect(aliases).toMatchObject({
+      'features/venue/Venue.ui': paths[0],
+      'features/venue/Venue.ui.js': paths[0],
+      'features/venue/Venue.ui.tsx': paths[0],
+      widgets: paths[1],
+      'shared/Logo': 'src/shared/Logo.tsx',
+      'maps/': 'src/shared',
+    });
+    for (const name of ['maps/Icon', 'extra', 'node_modules/sdk', 'features/no-match', 'react'])
+      expect(aliases[name]).toBeUndefined();
+    expect(parseSrijikaTypeScriptPathAliases('{}', paths)).toEqual({});
+  });
+
   it('parses deterministic JSONC TypeScript path aliases inside the project', () => {
     expect(
       parseSrijikaTypeScriptPathAliases(`{

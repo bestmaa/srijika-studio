@@ -20580,7 +20580,7 @@ var require_typescript = __commonJS({
         isJSXTagName: () => isJSXTagName,
         isJsonEqual: () => isJsonEqual,
         isJsonSourceFile: () => isJsonSourceFile,
-        isJsxAttribute: () => isJsxAttribute3,
+        isJsxAttribute: () => isJsxAttribute4,
         isJsxAttributeLike: () => isJsxAttributeLike,
         isJsxAttributeName: () => isJsxAttributeName,
         isJsxAttributes: () => isJsxAttributes,
@@ -51876,7 +51876,7 @@ ${lanes.join("\n")}
       function isJsxClosingFragment(node4) {
         return node4.kind === 291;
       }
-      function isJsxAttribute3(node4) {
+      function isJsxAttribute4(node4) {
         return node4.kind === 292;
       }
       function isJsxAttributes(node4) {
@@ -84268,7 +84268,7 @@ ${lanes.join("\n")}
               );
             }
           }
-          if (isJsxAttribute3(declaration)) {
+          if (isJsxAttribute4(declaration)) {
             return trueType;
           }
           if (isBindingPattern(declaration.name)) {
@@ -84844,7 +84844,7 @@ ${lanes.join("\n")}
             type4 = isBinaryExpression2(declaration.parent) ? getWidenedTypeForAssignmentDeclaration(symbol) : tryGetTypeFromEffectiveTypeNode(declaration) || anyType2;
           } else if (isPropertyAssignment3(declaration)) {
             type4 = tryGetTypeFromEffectiveTypeNode(declaration) || checkPropertyAssignment(declaration);
-          } else if (isJsxAttribute3(declaration)) {
+          } else if (isJsxAttribute4(declaration)) {
             type4 = tryGetTypeFromEffectiveTypeNode(declaration) || checkJsxAttribute(declaration);
           } else if (isShorthandPropertyAssignment(declaration)) {
             type4 = tryGetTypeFromEffectiveTypeNode(declaration) || checkExpressionForMutableLocation(
@@ -94005,7 +94005,7 @@ ${lanes.join("\n")}
                     const errorTarget = filterType(reducedTarget, isExcessPropertyCheckTarget);
                     if (!errorNode) return Debug.fail();
                     if (isJsxAttributes(errorNode) || isJsxOpeningLikeElement(errorNode) || isJsxOpeningLikeElement(errorNode.parent)) {
-                      if (prop.valueDeclaration && isJsxAttribute3(prop.valueDeclaration) && getSourceFileOfNode(errorNode) === getSourceFileOfNode(prop.valueDeclaration.name)) {
+                      if (prop.valueDeclaration && isJsxAttribute4(prop.valueDeclaration) && getSourceFileOfNode(errorNode) === getSourceFileOfNode(prop.valueDeclaration.name)) {
                         errorNode = prop.valueDeclaration.name;
                       }
                       const propName = symbolToString(prop);
@@ -102526,7 +102526,7 @@ ${lanes.join("\n")}
           return isJsxAttributeLike(exprParent) ? getContextualType2(node4, contextFlags) : isJsxElement4(exprParent) ? getContextualTypeForChildJsxExpression(exprParent, node4, contextFlags) : void 0;
         }
         function getContextualTypeForJsxAttribute(attribute, contextFlags) {
-          if (isJsxAttribute3(attribute)) {
+          if (isJsxAttribute4(attribute)) {
             const attributesType = getApparentTypeOfContextualType(attribute.parent, contextFlags);
             if (!attributesType || isTypeAny(attributesType)) {
               return void 0;
@@ -103652,7 +103652,7 @@ ${lanes.join("\n")}
             );
             for (const attributeDecl of attributes.properties) {
               const member = attributeDecl.symbol;
-              if (isJsxAttribute3(attributeDecl)) {
+              if (isJsxAttribute4(attributeDecl)) {
                 const exprType = checkJsxAttribute(attributeDecl, checkMode);
                 objectFlags |= getObjectFlags(exprType) & 458752;
                 const attributeSymbol = createSymbol(4 | member.flags, member.escapedName);
@@ -135932,7 +135932,7 @@ ${lanes.join("\n")}
           for (const elem of node4.attributes.properties) {
             if (isJsxSpreadAttribute3(elem) && (!isObjectLiteralExpression3(elem.expression) || elem.expression.properties.some(isSpreadAssignment))) {
               spread = true;
-            } else if (spread && isJsxAttribute3(elem) && isIdentifier4(elem.name) && elem.name.escapedText === "key") {
+            } else if (spread && isJsxAttribute4(elem) && isIdentifier4(elem.name) && elem.name.escapedText === "key") {
               return true;
             }
           }
@@ -180900,7 +180900,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const unmodifiedNode = isReadonlyArray(targetRange.range) ? first(targetRange.range) : targetRange.range;
         const inGenericContext = isInGenericContext(unmodifiedNode);
         collectUsages(target2);
-        if (inGenericContext && !isReadonlyArray(targetRange.range) && !isJsxAttribute3(targetRange.range)) {
+        if (inGenericContext && !isReadonlyArray(targetRange.range) && !isJsxAttribute4(targetRange.range)) {
           const contextualType = checker.getContextualType(targetRange.range);
           recordTypeParameterUsages(contextualType);
         }
@@ -181164,7 +181164,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         return isStringLiteralJsxAttribute(node4) || (isJsxElement4(node4) || isJsxSelfClosingElement4(node4) || isJsxFragment2(node4)) && (isJsxElement4(node4.parent) || isJsxFragment2(node4.parent));
       }
       function isStringLiteralJsxAttribute(node4) {
-        return isStringLiteral4(node4) && node4.parent && isJsxAttribute3(node4.parent);
+        return isStringLiteral4(node4) && node4.parent && isJsxAttribute4(node4.parent);
       }
       var ts_refactor_generateGetAccessorAndSetAccessor_exports = {};
       var actionName = "Generate 'get' and 'set' accessors";
@@ -190456,7 +190456,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function getInfo8(sourceFile4, pos, context, errorCode) {
         const node4 = getTokenAtPosition(sourceFile4, pos);
         const parent22 = node4.parent;
-        if ((errorCode === Diagnostics.No_overload_matches_this_call.code || errorCode === Diagnostics.Type_0_is_not_assignable_to_type_1.code) && !isJsxAttribute3(parent22)) return void 0;
+        if ((errorCode === Diagnostics.No_overload_matches_this_call.code || errorCode === Diagnostics.Type_0_is_not_assignable_to_type_1.code) && !isJsxAttribute4(parent22)) return void 0;
         const checker = context.program.getTypeChecker();
         let suggestedSymbol;
         if (isPropertyAccessExpression3(parent22) && parent22.name === node4) {
@@ -190481,7 +190481,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           if (resolvedSourceFile && resolvedSourceFile.symbol) {
             suggestedSymbol = checker.getSuggestedSymbolForNonexistentModule(node4, resolvedSourceFile.symbol);
           }
-        } else if (isJsxAttribute3(parent22) && parent22.name === node4) {
+        } else if (isJsxAttribute4(parent22) && parent22.name === node4) {
           Debug.assertNode(node4, isIdentifier4, "Expected an identifier for JSX attribute");
           const tag2 = findAncestor(node4, isJsxOpeningLikeElement);
           const props = checker.getContextualTypeForArgumentAtIndex(tag2, 0);
@@ -190711,7 +190711,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               true
             );
           case Diagnostics.Type_0_is_not_assignable_to_type_1.code:
-            if (!isDeclarationName(node4) || !isVariableLike(node4.parent) && !isJsxAttribute3(node4.parent)) return void 0;
+            if (!isDeclarationName(node4) || !isVariableLike(node4.parent) && !isJsxAttribute4(node4.parent)) return void 0;
             const initializer3 = getVariableLikeInitializer(node4.parent);
             if (!initializer3 || !isFunctionLikeDeclaration(initializer3) || !initializer3.body) return void 0;
             return getFixInfo(
@@ -191401,7 +191401,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         if (!length2(targetProps)) return emptyArray;
         const seenNames = /* @__PURE__ */ new Set();
         for (const sourceProp of source.attributes.properties) {
-          if (isJsxAttribute3(sourceProp)) {
+          if (isJsxAttribute4(sourceProp)) {
             seenNames.add(getEscapedTextOfJsxAttributeName(sourceProp.name));
           }
           if (isJsxSpreadAttribute3(sourceProp)) {
@@ -198049,7 +198049,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           source = "ObjectLiteralMethodSnippet/";
           sortText = SortText.SortBelow(sortText);
         }
-        if (isJsxIdentifierExpected && !isRightOfOpenTag && preferences.includeCompletionsWithSnippetText && preferences.jsxAttributeCompletionStyle && preferences.jsxAttributeCompletionStyle !== "none" && !(isJsxAttribute3(location6.parent) && location6.parent.initializer)) {
+        if (isJsxIdentifierExpected && !isRightOfOpenTag && preferences.includeCompletionsWithSnippetText && preferences.jsxAttributeCompletionStyle && preferences.jsxAttributeCompletionStyle !== "none" && !(isJsxAttribute4(location6.parent) && location6.parent.initializer)) {
           let useBraces2 = preferences.jsxAttributeCompletionStyle === "braces";
           const type4 = typeChecker.getTypeOfSymbolAtLocation(symbol, location6);
           if (preferences.jsxAttributeCompletionStyle === "auto" && !(type4.flags & 8448) && !(type4.flags & 134217728 && find(type4.types, (type22) => !!(type22.flags & 8448)))) {
@@ -200451,7 +200451,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               return true;
             }
           }
-          return isDeclarationName(contextToken2) && !isShorthandPropertyAssignment(contextToken2.parent) && !isJsxAttribute3(contextToken2.parent) && !((isClassLike(contextToken2.parent) || isInterfaceDeclaration4(contextToken2.parent) || isTypeParameterDeclaration(contextToken2.parent)) && (contextToken2 !== previousToken || position6 > previousToken.end));
+          return isDeclarationName(contextToken2) && !isShorthandPropertyAssignment(contextToken2.parent) && !isJsxAttribute4(contextToken2.parent) && !((isClassLike(contextToken2.parent) || isInterfaceDeclaration4(contextToken2.parent) || isTypeParameterDeclaration(contextToken2.parent)) && (contextToken2 !== previousToken || position6 > previousToken.end));
         }
         function isPreviousPropertyDeclarationTerminated(contextToken2, position22) {
           return contextToken2.kind !== 64 && (contextToken2.kind === 27 || !positionsAreOnSameLine(contextToken2.end, position22, sourceFile4));
@@ -201570,7 +201570,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       function getStringLiteralCompletionsFromSignature(call, arg, argumentInfo, checker) {
         let isNewIdentifier = false;
         const uniques = /* @__PURE__ */ new Set();
-        const editingArgument = isJsxOpeningLikeElement(call) ? Debug.checkDefined(findAncestor(arg.parent, isJsxAttribute3)) : arg;
+        const editingArgument = isJsxOpeningLikeElement(call) ? Debug.checkDefined(findAncestor(arg.parent, isJsxAttribute4)) : arg;
         const candidates2 = checker.getCandidateSignaturesForStringLiteralCompletions(call, editingArgument);
         const types = flatMap(candidates2, (candidate) => {
           if (!signatureHasRestParameter(candidate) && argumentInfo.argumentCount > candidate.parameters.length) return;
@@ -211522,7 +211522,7 @@ ${options.prefix}` : "\n" : options.prefix
           return container.kind === 17 || container.kind === 18;
         }
         function shouldRescanJsxAttributeValue(node4) {
-          return node4.parent && isJsxAttribute3(node4.parent) && node4.parent.initializer === node4;
+          return node4.parent && isJsxAttribute4(node4.parent) && node4.parent.initializer === node4;
         }
         function startsWithSlashToken(t2) {
           return t2 === 44 || t2 === 69;
@@ -216837,7 +216837,7 @@ ${options.prefix}` : "\n" : options.prefix
         isJSXTagName: () => isJSXTagName,
         isJsonEqual: () => isJsonEqual,
         isJsonSourceFile: () => isJsonSourceFile,
-        isJsxAttribute: () => isJsxAttribute3,
+        isJsxAttribute: () => isJsxAttribute4,
         isJsxAttributeLike: () => isJsxAttributeLike,
         isJsxAttributeName: () => isJsxAttributeName,
         isJsxAttributes: () => isJsxAttributes,
@@ -231370,7 +231370,42 @@ function normalizedTsconfigPath(value, field4, allowEmpty = false) {
   if (!allowEmpty && !result) throw new Error(`${field4} must be nonempty.`);
   return result;
 }
-function parseSrijikaTypeScriptPathAliases(source) {
+function srijikaProjectAliases(config7, files4) {
+  const { baseUrl, aliases = Object.freeze({}) } = config7;
+  if (baseUrl === void 0 || !files4) return aliases;
+  const prefix = baseUrl ? baseUrl + "/" : "";
+  const local = /* @__PURE__ */ new Map();
+  for (const input4 of files4) {
+    const file5 = input4.replaceAll("\\", "/").replace(/^\.\//, "");
+    if (!file5.startsWith(prefix) || /(?:^|\/)(?:\.{1,2}|node_modules)(?:\/|$)/.test(file5)) continue;
+    const id7 = file5.slice(prefix.length);
+    const extension = /\.[cm]?[jt]sx?$/i.exec(id7)?.[0];
+    if (!extension || /\.d\.[cm]?ts$/i.test(id7)) continue;
+    const stem = id7.slice(0, -extension.length);
+    const add = (name12, fallback = false) => {
+      if (!name12 || matchingProjectAlias(name12, aliases) || fallback && local.has(name12)) return;
+      local.set(name12, file5);
+    };
+    add(id7);
+    add(stem);
+    if (stem.endsWith("/index")) add(stem.slice(0, -6), true);
+    if (extension.includes("t")) {
+      add(stem + extension.replace("t", "j"));
+      if (extension === ".tsx") add(stem + ".js");
+    }
+  }
+  return Object.freeze({ ...aliases, ...Object.fromEntries(local) });
+}
+function matchingProjectAlias(specifier, aliases) {
+  if (Object.hasOwn(aliases, specifier)) return [specifier, aliases[specifier]];
+  for (let i = specifier.lastIndexOf("/"); i >= 0; i = specifier.lastIndexOf("/", i - 1)) {
+    const prefix = specifier.slice(0, i + 1);
+    if (Object.hasOwn(aliases, prefix)) return [prefix, aliases[prefix]];
+    if (i === 0) break;
+  }
+  return void 0;
+}
+function parseSrijikaTypeScriptPathConfig(source) {
   const parsed = import_typescript7.default.parseConfigFileTextToJson("tsconfig.json", source);
   if (parsed.error) {
     throw new Error(
@@ -231413,8 +231448,7 @@ function parseSrijikaTypeScriptPathAliases(source) {
     "tsconfig.json compilerOptions.baseUrl",
     true
   );
-  const paths = options["paths"];
-  if (paths === void 0) return Object.freeze({});
+  const paths = options["paths"] === void 0 ? {} : options["paths"];
   if (!paths || typeof paths !== "object" || Array.isArray(paths)) {
     throw new Error("tsconfig.json compilerOptions.paths must be an object.");
   }
@@ -231445,7 +231479,10 @@ function parseSrijikaTypeScriptPathAliases(source) {
     );
     aliases.push([alias, target2]);
   }
-  return Object.freeze(Object.fromEntries(aliases));
+  return {
+    aliases: Object.freeze(Object.fromEntries(aliases)),
+    ...baseUrlValue !== void 0 ? { baseUrl } : {}
+  };
 }
 var import_typescript7, DEFAULT_SRIJIKA_ARCHITECTURE, MAX_ARCHITECTURE_ROOT_SEGMENTS, MAX_BROWNFIELD_PATHS, MAX_FRAMEWORK_COMPONENTS, MAX_FRAMEWORK_COMPONENT_PROPS, frameworkIdentifierPattern, frameworkComponentIdPattern, PROJECT_ARCHITECTURE_STRING_FIELDS;
 var init_config = __esm({
@@ -232016,6 +232053,7 @@ var init_portable = __esm({
         if (!allowEmpty && !result) throw new Error(`${field4} must be nonempty.`);
         return result;
       }
+      let explicitBaseUrl;
       function parseTypeScriptAliases(source) {
         const parsed = ts49.parseConfigFileTextToJson("tsconfig.json", source);
         if (parsed.error) {
@@ -232054,6 +232092,7 @@ var init_portable = __esm({
           "tsconfig.json compilerOptions.baseUrl",
           true
         );
+        if (baseUrlValue !== void 0) explicitBaseUrl = baseUrl;
         const pathsValue = compilerOptions["paths"];
         if (pathsValue === void 0) return {};
         const paths = record10(pathsValue);
@@ -232127,7 +232166,11 @@ var init_portable = __esm({
       let visitedEntries = 0;
       let visitedDirectories = 0;
       let totalSourceBytes = 0;
-      async function collect(directory4, depth) {
+      const localPaths = /* @__PURE__ */ new Map();
+      let inventoryCount = 0;
+      async function collect(directory4, depth, inventory5 = false) {
+        if (inventory5 && sourceRoots.some((root2) => directory4 === root2 || directory4.startsWith(root2 + path7.sep)))
+          return;
         if (depth > MAX_SCAN_DEPTH3) {
           throw new Error(`Architecture scan exceeds the ${MAX_SCAN_DEPTH3}-directory depth limit.`);
         }
@@ -232162,13 +232205,14 @@ var init_portable = __esm({
         entries.sort((left, right) => left.name.localeCompare(right.name));
         for (const entry4 of entries) {
           const absolute2 = path7.join(directory4, entry4.name);
+          if (inventory5 && ignored3.has(entry4.name)) continue;
           if (entry4.isSymbolicLink()) {
             throw new Error(
               `${path7.relative(projectRoot, absolute2).replaceAll("\\", "/")} must not be a symbolic link.`
             );
           }
           if (ignored3.has(entry4.name)) continue;
-          if (entry4.isDirectory()) await collect(absolute2, depth + 1);
+          if (entry4.isDirectory()) await collect(absolute2, depth + 1, inventory5);
           else if (!entry4.isFile()) {
             throw new Error(
               `${path7.relative(projectRoot, absolute2).replaceAll("\\", "/")} must be a regular file or directory.`
@@ -232176,6 +232220,15 @@ var init_portable = __esm({
           } else if (/\.(?:[cm]?[jt]s|[jt]sx)$/.test(entry4.name.toLowerCase()) && !/\.d\.(?:ts|tsx|mts|cts)$/.test(entry4.name.toLowerCase())) {
             const normalized2 = absolute2.replaceAll("\\", "/");
             if (collectedFiles.has(normalized2)) continue;
+            if (inventory5) {
+              if (++inventoryCount > MAX_SOURCE_FILES2)
+                throw new Error("Too many local TypeScript paths.");
+              localPaths.set(normalized2, normalized2);
+              localPaths.set(stripExtension(normalized2), normalized2);
+              if (stripExtension(normalized2).endsWith("/index"))
+                localPaths.set(stripExtension(normalized2).slice(0, -6), normalized2);
+              continue;
+            }
             collectedFiles.add(normalized2);
             if (collectedFiles.size > MAX_SOURCE_FILES2) {
               throw new Error(`Architecture scan exceeds the ${MAX_SOURCE_FILES2}-file safety limit.`);
@@ -232209,6 +232262,8 @@ var init_portable = __esm({
           files4.push({ fileName: normalizedEntry, source });
         }
       }
+      if (explicitBaseUrl !== void 0)
+        await collect(path7.resolve(projectRoot, explicitBaseUrl), 1, true);
       files4.sort((left, right) => left.fileName.localeCompare(right.fileName));
       const fileMap = /* @__PURE__ */ new Map();
       function stripExtension(value) {
@@ -232544,6 +232599,11 @@ var init_portable = __esm({
           if (alias) {
             const [prefix, target2] = alias;
             candidate = clean(path7.resolve(projectRoot, target2, specifier.slice(prefix.length)));
+          } else if (explicitBaseUrl !== void 0) {
+            const local = clean(path7.resolve(projectRoot, explicitBaseUrl, specifier));
+            const match2 = fileMap.get(local) ?? fileMap.get(stripExtension(local));
+            if (match2) return match2;
+            if (specifier.startsWith("src/")) candidate = clean(path7.resolve(projectRoot, specifier));
           } else if (specifier.startsWith("src/")) {
             candidate = clean(path7.resolve(projectRoot, specifier));
           }
@@ -232552,9 +232612,13 @@ var init_portable = __esm({
         return fileMap.get(candidate) ?? fileMap.get(stripExtension(candidate)) ?? candidate;
       }
       function matchingAlias(specifier) {
-        return Object.entries(aliases).sort(([left], [right]) => right.length - left.length).find(
+        const declared = Object.entries(aliases).sort(([left], [right]) => right.length - left.length).find(
           ([prefix]) => prefix.endsWith("/") ? specifier.startsWith(prefix) : specifier === prefix
         );
+        if (declared || explicitBaseUrl === void 0) return declared;
+        const file5 = clean(path7.resolve(projectRoot, explicitBaseUrl, specifier));
+        const target2 = localPaths.get(file5) ?? localPaths.get(stripExtension(file5));
+        return target2 ? [specifier, path7.relative(projectRoot, target2)] : void 0;
       }
       function isReservedProjectAlias2(specifier) {
         return specifier.startsWith("~/") || specifier.startsWith("#") || /^@(?:app|src)(?:\/|$)/.test(specifier);
@@ -238420,9 +238484,7 @@ function resolveImportTarget(originFileName, specifier, fileLookup, projectRoot,
   if (specifier.startsWith(".")) {
     unresolved = normalizedJoin(posixDirname(normalizePath(originFileName)), specifier);
   } else {
-    const alias = Object.entries(aliases).sort(([left], [right]) => right.length - left.length).find(
-      ([prefix]) => prefix.endsWith("/") ? specifier.startsWith(prefix) : specifier === prefix
-    );
+    const alias = matchingProjectAlias(specifier, aliases);
     if (alias) {
       const [prefix, targetRoot] = alias;
       unresolved = normalizedJoin(projectRoot, targetRoot, specifier.slice(prefix.length));
@@ -238432,11 +238494,6 @@ function resolveImportTarget(originFileName, specifier, fileLookup, projectRoot,
   }
   if (!unresolved) return null;
   return fileLookup.get(unresolved) ?? fileLookup.get(stripSourceExtension(unresolved)) ?? unresolved;
-}
-function matchingProjectAlias(specifier, aliases) {
-  return Object.entries(aliases).sort(([left], [right]) => right.length - left.length).find(
-    ([prefix]) => prefix.endsWith("/") ? specifier.startsWith(prefix) : specifier === prefix
-  );
 }
 function isReservedProjectAlias(specifier) {
   return specifier.startsWith("~/") || specifier.startsWith("#") || /^@(?:app|src)(?:\/|$)/.test(specifier);
@@ -240050,9 +240107,7 @@ function resolveImportTarget2(originFileName, specifier, fileLookup, projectRoot
   if (specifier.startsWith(".")) {
     candidate = joinPath(directoryName(originFileName), specifier);
   } else {
-    const alias = Object.entries(aliases).sort(([left], [right]) => right.length - left.length).find(
-      ([prefix]) => prefix.endsWith("/") ? specifier.startsWith(prefix) : specifier === prefix
-    );
+    const alias = matchingProjectAlias(specifier, aliases);
     if (alias) {
       const [prefix, targetRoot] = alias;
       candidate = joinPath(projectRoot, targetRoot, specifier.slice(prefix.length));
@@ -240492,9 +240547,7 @@ function resolveImport(origin, specifier, lookup2, aliases) {
   if (specifier.startsWith(".")) {
     unresolved = normalizeJoinedPath(posixDirectory(origin), specifier);
   } else {
-    const alias = Object.entries(aliases).sort(([left], [right]) => right.length - left.length).find(
-      ([prefix]) => prefix.endsWith("/") ? specifier.startsWith(prefix) : specifier === prefix
-    );
+    const alias = matchingProjectAlias(specifier, aliases);
     if (alias) {
       unresolved = normalizeJoinedPath(alias[1], specifier.slice(alias[0].length));
     } else if (specifier.startsWith("src/")) unresolved = normalizeJoinedPath("", specifier);
@@ -243053,6 +243106,22 @@ async function findSrijikaProjectRoot(startDirectory = process.cwd()) {
   }
   throw new Error(`No Srijika project was found from ${resolve7(startDirectory)}.`);
 }
+async function discoverSrijikaProjectAliases(fileSystem, config7) {
+  if (config7.baseUrl === void 0) return config7.aliases ?? {};
+  const files4 = await fileSystem.walkFiles([config7.baseUrl], {
+    maximumFiles: 4096,
+    maximumEntries: 32768,
+    maximumDirectories: 4096,
+    maximumDepth: 32,
+    ignoredDirectoryNames: SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
+    allowIgnoredDirectorySymlinks: true,
+    acceptFile: (name12) => /\.[cm]?[jt]sx?$/i.test(name12) && !/\.d\.[cm]?ts$/i.test(name12)
+  });
+  return srijikaProjectAliases(
+    config7,
+    files4.map((file5) => file5.relativePath)
+  );
+}
 async function inspectSrijikaProject(projectRoot) {
   const root2 = await findSrijikaProjectRoot(projectRoot);
   const fileSystem = await SrijikaProjectFileSystem.open(root2);
@@ -243089,7 +243158,7 @@ async function inspectSrijikaProject(projectRoot) {
   }
   const projectConfig = parseSrijikaProjectConfig(configSource);
   await fileSystem.readText(projectConfig.entry, MAX_ENTRY_SOURCE_BYTES);
-  const aliases = await fileSystem.isRegularFile("tsconfig.json") ? parseSrijikaTypeScriptPathAliases(
+  const paths = await fileSystem.isRegularFile("tsconfig.json") ? parseSrijikaTypeScriptPathConfig(
     (await fileSystem.readText("tsconfig.json", MAX_TSCONFIG_BYTES)).source
   ) : {};
   return Object.freeze({
@@ -243106,7 +243175,8 @@ async function inspectSrijikaProject(projectRoot) {
     ...projectConfig.adoption ? { adoption: projectConfig.adoption } : {},
     ...projectConfig.libraries ? { libraries: projectConfig.libraries } : {},
     ...projectConfig.framework ? { framework: projectConfig.framework } : {},
-    aliases,
+    aliases: await discoverSrijikaProjectAliases(fileSystem, paths),
+    ...paths.baseUrl !== void 0 ? { baseUrl: paths.baseUrl } : {},
     viteProject: typeof dependencies2["vite"] === "string" || /^vite(?:\s|$)/.test(scripts["dev"] ?? ""),
     nextProject: typeof dependencies2["next"] === "string" || /^next(?:\s|$)/.test(scripts["dev"] ?? ""),
     warnings: Object.freeze(warnings)
@@ -243271,9 +243341,7 @@ function canPreview(specifier, options) {
     return false;
   if (options.projectComponents?.some((component) => component.moduleSpecifier === specifier))
     return false;
-  return !Object.keys(options.libraryAliases ?? {}).some(
-    (prefix) => prefix.endsWith("/") ? specifier.startsWith(prefix) : specifier === prefix
-  );
+  return !options.libraryAliases || !matchingProjectAlias(specifier, options.libraryAliases);
 }
 function readLibraryImports(source, options) {
   const imports2 = /* @__PURE__ */ new Map();
@@ -243803,6 +243871,7 @@ var init_compiler = __esm({
       #resolvedTypeModules = /* @__PURE__ */ new Map();
       #libraryImports;
       #libraryUses = [];
+      #forwardedCallbacks = /* @__PURE__ */ new Set();
       #frameworkRegistry;
       #frameworkImports = /* @__PURE__ */ new Map();
       #frameworkUses = [];
@@ -244107,7 +244176,7 @@ var init_compiler = __esm({
         const symbols = {};
         const publicProps = {};
         for (const entry4 of this.#contract.values()) {
-          if (entry4.slot) continue;
+          if (entry4.slot || this.#forwardedCallbacks.has(entry4.name)) continue;
           const isEvent = entry4.eventSignature !== null;
           const symbolId = `${isEvent ? "event" : "prop"}_${sanitizeIdentifier(entry4.name, "value")}`;
           const valueType = isEvent ? "event" : shapeValueType(entry4.shape);
@@ -244240,7 +244309,7 @@ var init_compiler = __esm({
             continue;
           }
           const slot = member.type ? this.#isReactNodeType(member.type) : false;
-          const eventSignature = member.type ? this.#eventSignature(member.type) : null;
+          const eventSignature = member.type ? this.#eventSignature(member.type, name12) : null;
           const shape5 = member.type && !slot && !eventSignature ? this.#parseType(member.type) : { kind: "unknown" };
           const entry4 = {
             name: name12,
@@ -244338,10 +244407,41 @@ var init_compiler = __esm({
         }
         return { declaration, module };
       }
-      #eventSignature(node4) {
+      // A library callback can have a richer signature because the preview never invokes it.
+      // Every use must be a direct attribute binding, including uses in conditional branches.
+      #onlyForwardedToLibraries(name12) {
+        const body2 = this.#component?.body;
+        if (!body2 || !this.#libraryImports.size) return false;
+        let found = false;
+        const invalid9 = (node4) => {
+          if (ts17.isPropertyAccessExpression(node4) && node4.name.text === name12 && ts17.isIdentifier(node4.expression) && node4.expression.text === this.#propsName) {
+            const expression = node4.parent;
+            if (!ts17.isJsxExpression(expression) || expression.expression !== node4 || !ts17.isJsxAttribute(expression.parent))
+              return true;
+            const opening = expression.parent.parent.parent;
+            const binding4 = libraryTag(
+              opening.tagName,
+              this.#libraryImports,
+              this.#propsName,
+              this.#options
+            );
+            if (!binding4 || "error" in binding4) return true;
+            found = true;
+          }
+          return ts17.forEachChild(node4, invalid9) ?? false;
+        };
+        return !invalid9(body2) && found;
+      }
+      #eventSignature(node4, name12) {
         let type4 = node4;
         while (ts17.isParenthesizedTypeNode(type4)) type4 = type4.type;
         if (!ts17.isFunctionTypeNode(type4)) return null;
+        if ((type4.parameters.length > 1 || type4.type.kind !== ts17.SyntaxKind.VoidKeyword || type4.parameters.some((parameter2) => !ts17.isIdentifier(parameter2.name))) && type4.parameters.every(
+          (parameter2) => parameter2.type && parameter2.type.kind !== ts17.SyntaxKind.AnyKeyword
+        ) && type4.type.kind !== ts17.SyntaxKind.AnyKeyword && this.#onlyForwardedToLibraries(name12)) {
+          this.#forwardedCallbacks.add(name12);
+          return null;
+        }
         if (type4.parameters.length > 1) {
           this.#addDiagnostic(
             "SRIJIKA1005",
@@ -246039,9 +246139,7 @@ function resolvedRouteUiComponents(routePath2, source, compiledByPath, aliases =
     if (/^\.\.?\//.test(specifier)) {
       unresolved = posix8.normalize(posix8.join(posix8.dirname(routePath2), specifier));
     } else {
-      const alias = Object.entries(aliases).sort(([left], [right]) => right.length - left.length || left.localeCompare(right)).find(
-        ([prefix]) => prefix.endsWith("/") ? specifier.startsWith(prefix) : specifier === prefix
-      );
+      const alias = matchingProjectAlias(specifier, aliases);
       if (alias) {
         const [prefix, target2] = alias;
         unresolved = prefix.endsWith("/") ? posix8.normalize(posix8.join(target2, specifier.slice(prefix.length))) : posix8.normalize(target2);
@@ -246085,6 +246183,7 @@ async function assertSrijikaUiWritesValid(projectRoot, writes) {
     if (!await fileSystem.isRegularFile(relativePath)) return void 0;
     return (await fileSystem.readText(relativePath, MAX_UI_BYTES)).source;
   };
+  const aliases = srijikaProjectAliases(project2, prospective.keys());
   const diagnostics = (await Promise.all(
     writes.filter((write) => isUiPath(write.relativePath, architecture.uiSuffix)).map(
       (write) => compileUi(
@@ -246095,7 +246194,7 @@ async function assertSrijikaUiWritesValid(projectRoot, writes) {
         readSource,
         project2.framework?.components,
         project2.libraries,
-        project2.aliases
+        aliases
       ).then((result) => result.diagnostics)
     )
   )).flat();
@@ -246162,6 +246261,7 @@ async function checkSrijikaUiDiagnostics(projectRoot) {
   };
   const diagnostics = [];
   const compiledByPath = /* @__PURE__ */ new Map();
+  const aliases = project2.aliases;
   for (const path7 of uiPaths.sort((left, right) => left.localeCompare(right))) {
     const read = await fileSystem.readText(path7, MAX_UI_BYTES);
     const source = chargeSource(path7, read.source, read.size);
@@ -246174,7 +246274,7 @@ async function checkSrijikaUiDiagnostics(projectRoot) {
       readSource,
       project2.framework?.components,
       project2.libraries,
-      project2.aliases
+      aliases
     );
     compiledByPath.set(displayPath, compiled);
     diagnostics.push(...compiled.diagnostics);
@@ -246184,12 +246284,7 @@ async function checkSrijikaUiDiagnostics(projectRoot) {
     const source = chargeSource(path7, read.source, read.size);
     diagnostics.push(
       ...analyzeSrijikaNextBoundary(path7, source, {
-        resolvedUiComponents: resolvedRouteUiComponents(
-          path7,
-          source,
-          compiledByPath,
-          project2.aliases
-        )
+        resolvedUiComponents: resolvedRouteUiComponents(path7, source, compiledByPath, aliases)
       }).diagnostics
     );
   }

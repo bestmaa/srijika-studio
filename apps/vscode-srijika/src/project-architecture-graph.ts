@@ -3,6 +3,7 @@ import ts from 'typescript';
 import {
   classifySrijikaArchitectureCapability,
   classifySrijikaArchitecturePath,
+  matchingProjectAlias,
   type ResolvedSrijikaArchitectureConfig,
   type SrijikaArchitectureCapability,
   type SrijikaArchitectureDiagnostic,
@@ -340,11 +341,7 @@ function resolveWorkspaceImport(
   if (specifier.startsWith('.')) {
     requested = posixJoin(posixDirectory(importer), specifier);
   } else {
-    const alias = Object.entries(aliases)
-      .sort(([left], [right]) => right.length - left.length)
-      .find(([pattern]) =>
-        pattern.endsWith('/') ? specifier.startsWith(pattern) : specifier === pattern,
-      );
+    const alias = matchingProjectAlias(specifier, aliases);
     if (alias) requested = posixJoin(alias[1], specifier.slice(alias[0].length));
   }
   if (requested === undefined) {

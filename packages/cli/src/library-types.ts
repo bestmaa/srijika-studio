@@ -2,6 +2,8 @@ import { discloseDiagnostic, disclosurePolicy } from '@srijika/developer-engine'
 import { isAbsolute, relative, resolve } from 'node:path';
 import ts from 'typescript';
 
+type DisclosurePolicy = Awaited<ReturnType<typeof disclosurePolicy>>;
+
 interface TypeFinding {
   file: string;
   line: number;
@@ -11,7 +13,7 @@ interface TypeFinding {
 }
 
 /** TypeScript reads declarations and project references. No build, plugin or application is run. */
-export function checkLibraryTypes(directory: string) {
+export function checkLibraryTypes(directory: string, policy?: DisclosurePolicy) {
   const root = ts.sys.realpath?.(resolve(directory)) ?? resolve(directory);
   const visited = new Set<string>();
   const checked = new Set<string>();
@@ -19,9 +21,12 @@ export function checkLibraryTypes(directory: string) {
   const local = (file: string) => relative(root, file).replaceAll('\\', '/');
   const add = (finding: TypeFinding) => findings.set(JSON.stringify(finding), finding);
 
-  function inRoot(file: string) {
-    const name = local(ts.sys.realpath?.(file) ?? file);
+  function withinRoot(name: string) {
     return !isAbsolute(name) && name !== '..' && !name.startsWith('../');
+  }
+
+  function inRoot(file: string) {
+    return withinRoot(local(ts.sys.realpath?.(file) ?? file));
   }
 
   let blocked = false;
@@ -41,6 +46,18 @@ export function checkLibraryTypes(directory: string) {
     const key = ts.sys.realpath?.(path) ?? path;
     if (visited.has(key)) return;
     visited.add(key);
+    let withholdDetails = false;
+    function readFile(file: string) {
+      const text = ts.sys.readFile(file);
+      if (policy && text !== undefined && !withholdDetails) {
+        // Type diagnostics can include inferred values or types from a different file.
+        const allowed = (name: string) =>
+          withinRoot(name) ? policy.allowsPath(name) : policy.allowsText(name);
+        withholdDetails = !allowed(local(file)) || !allowed(local(ts.sys.realpath?.(file) ?? file));
+      }
+      return text;
+    }
+
     function diagnostic(item: ts.Diagnostic) {
       const position = item.file?.getLineAndCharacterOfPosition(item.start ?? 0);
       const hint =
@@ -52,9 +69,12 @@ export function checkLibraryTypes(directory: string) {
         line: (position?.line ?? 0) + 1,
         column: (position?.character ?? 0) + 1,
         code: 'TS' + item.code,
-        message: ts.flattenDiagnosticMessageText(item.messageText, ' ') + hint,
+        message: withholdDetails
+          ? 'Details withheld. Inspect the finding locally.'
+          : ts.flattenDiagnosticMessageText(item.messageText, ' ') + hint,
       });
     }
+    const configDiagnostics: ts.Diagnostic[] = [];
     const parsed = ts.getParsedCommandLineOfConfigFile(
       path,
       {
@@ -66,8 +86,13 @@ export function checkLibraryTypes(directory: string) {
         noCheck: false,
         disableSourceOfProjectReferenceRedirect: false,
       },
-      { ...ts.sys, onUnRecoverableConfigFileDiagnostic: diagnostic },
+      {
+        ...ts.sys,
+        readFile,
+        onUnRecoverableConfigFileDiagnostic: (item) => configDiagnostics.push(item),
+      },
     );
+    for (const item of configDiagnostics) diagnostic(item);
     if (!parsed) return;
     parsed.errors.forEach(diagnostic);
     for (const ref of parsed.projectReferences ?? [])
@@ -85,10 +110,10 @@ export function checkLibraryTypes(directory: string) {
     }
     if (!parsed.fileNames.length) return;
     // Consumers must see current sources even if the previous build left stale declarations.
-    const host = {
-      ...ts.createCompilerHost(parsed.options),
+    const host = Object.assign(ts.createCompilerHost(parsed.options), {
+      readFile,
       useSourceOfProjectReferenceRedirect: () => true,
-    };
+    });
     const program = ts.createProgram({
       host,
       rootNames: parsed.fileNames,
@@ -134,7 +159,7 @@ export function checkLibraryTypes(directory: string) {
 
 export async function runLibraryTypes(directory: string, json: boolean): Promise<number> {
   const policy = await disclosurePolicy(directory);
-  const report = checkLibraryTypes(directory);
+  const report = checkLibraryTypes(directory, policy);
   report.diagnostics = report.diagnostics.map((row) => discloseDiagnostic(row, policy));
   if (json) console.log(JSON.stringify(report));
   else {

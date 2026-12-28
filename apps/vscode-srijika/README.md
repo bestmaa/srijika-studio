@@ -59,7 +59,10 @@ the allowed imports. A package root does not implicitly approve its subpaths.
 For `SRIJIKA2007`, replace spreads or inline behavior with explicit props.
 Keep the **all** check profile to see both ownership and visual findings.
 The extension rechecks open files when you edit the configuration, including
-unsaved changes. TypeScript path aliases still refer to project files.
+unsaved changes. TypeScript path aliases and imports that resolve to scanned
+files under `compilerOptions.baseUrl` still follow project ownership rules.
+For example, with `baseUrl` set to `./src`, `features/two/Two.ui` resolves to
+`src/features/two/Two.ui.tsx` when that file exists in the scanned project.
 
 ## Next.js projects
 

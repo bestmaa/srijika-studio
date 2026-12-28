@@ -92,7 +92,9 @@ function architectureAliasesFromProject(
   const tsconfigEntry = Object.entries(sourceByPath).find(
     ([path]) => normalizePath(path) === 'tsconfig.json',
   );
-  return tsconfigEntry ? parseSrijikaTypeScriptPathAliases(tsconfigEntry[1]) : {};
+  if (!tsconfigEntry) return {};
+  const paths = Object.keys(sourceByPath).map(normalizePath).filter(isArchitectureSource);
+  return parseSrijikaTypeScriptPathAliases(tsconfigEntry[1], paths);
 }
 
 /**

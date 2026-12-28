@@ -390,6 +390,7 @@ class SrijikaTsxCompiler {
   readonly #resolvedTypeModules = new Map<string, ResolvedTypeModuleSource>();
   readonly #libraryImports: ReturnType<typeof readLibraryImports>;
   readonly #libraryUses: SrijikaFrameworkPrimitiveUse[] = [];
+  readonly #forwardedCallbacks = new Set<string>();
   readonly #frameworkRegistry: FrameworkComponentRegistry;
   readonly #frameworkImports = new Map<string, FrameworkImportBinding>();
   readonly #frameworkUses: Array<{
@@ -754,7 +755,7 @@ class SrijikaTsxCompiler {
     const symbols: Record<string, SymbolDeclaration> = {};
     const publicProps: Record<string, PublicProp> = {};
     for (const entry of this.#contract.values()) {
-      if (entry.slot) continue;
+      if (entry.slot || this.#forwardedCallbacks.has(entry.name)) continue;
       const isEvent = entry.eventSignature !== null;
       const symbolId = `${isEvent ? 'event' : 'prop'}_${sanitizeIdentifier(entry.name, 'value')}`;
       const valueType = isEvent ? 'event' : shapeValueType(entry.shape);
@@ -899,7 +900,7 @@ class SrijikaTsxCompiler {
         continue;
       }
       const slot = member.type ? this.#isReactNodeType(member.type) : false;
-      const eventSignature = member.type ? this.#eventSignature(member.type) : null;
+      const eventSignature = member.type ? this.#eventSignature(member.type, name) : null;
       const shape =
         member.type && !slot && !eventSignature
           ? this.#parseType(member.type)
@@ -1022,10 +1023,58 @@ class SrijikaTsxCompiler {
     return { declaration, module };
   }
 
-  #eventSignature(node: ts.TypeNode): EventSignature | null {
+  // A library callback can have a richer signature because the preview never invokes it.
+  // Every use must be a direct attribute binding, including uses in conditional branches.
+  #onlyForwardedToLibraries(name: string): boolean {
+    const body = this.#component?.body;
+    if (!body || !this.#libraryImports.size) return false;
+    let found = false;
+    const invalid = (node: ts.Node): boolean => {
+      if (
+        ts.isPropertyAccessExpression(node) &&
+        node.name.text === name &&
+        ts.isIdentifier(node.expression) &&
+        node.expression.text === this.#propsName
+      ) {
+        const expression = node.parent;
+        if (
+          !ts.isJsxExpression(expression) ||
+          expression.expression !== node ||
+          !ts.isJsxAttribute(expression.parent)
+        )
+          return true;
+        const opening = expression.parent.parent.parent;
+        const binding = libraryTag(
+          opening.tagName,
+          this.#libraryImports,
+          this.#propsName,
+          this.#options,
+        );
+        if (!binding || 'error' in binding) return true;
+        found = true;
+      }
+      return ts.forEachChild(node, invalid) ?? false;
+    };
+    return !invalid(body) && found;
+  }
+
+  #eventSignature(node: ts.TypeNode, name: string): EventSignature | null {
     let type = node;
     while (ts.isParenthesizedTypeNode(type)) type = type.type;
     if (!ts.isFunctionTypeNode(type)) return null;
+    if (
+      (type.parameters.length > 1 ||
+        type.type.kind !== ts.SyntaxKind.VoidKeyword ||
+        type.parameters.some((parameter) => !ts.isIdentifier(parameter.name))) &&
+      type.parameters.every(
+        (parameter) => parameter.type && parameter.type.kind !== ts.SyntaxKind.AnyKeyword,
+      ) &&
+      type.type.kind !== ts.SyntaxKind.AnyKeyword &&
+      this.#onlyForwardedToLibraries(name)
+    ) {
+      this.#forwardedCallbacks.add(name);
+      return null;
+    }
     if (type.parameters.length > 1) {
       this.#addDiagnostic(
         'SRIJIKA1005',

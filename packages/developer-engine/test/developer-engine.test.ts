@@ -1134,6 +1134,57 @@ export function HomeUI(props: HomeProps) { return <Card title={props.title}>Home
     await expect(checkSrijikaUiDiagnostics(root)).resolves.toMatchObject({ diagnostics: [] });
   });
 
+  it('keeps baseUrl siblings private while allowing genuine library components', async () => {
+    const root = await createProject();
+    await writeFile(join(root, 'tsconfig.json'), '{"compilerOptions":{"baseUrl":"./src"}}');
+    await mkdir(join(root, 'src/features/other'));
+    await writeFile(
+      join(root, 'src/features/other/Other.ui.tsx'),
+      'export function OtherUI() { return <main />; }',
+    );
+    await writeFile(
+      join(root, 'src/features/other/Other.connector.tsx'),
+      "import { OtherUI } from './Other.ui';\nexport function OtherConnector() { return <OtherUI />; }",
+    );
+    const home = join(root, 'src/features/home/Home.ui.tsx');
+    const index = new SrijikaArchitectureIndex();
+    for (const specifier of ['features/other/Other.ui', 'features/other/Other.ui.js']) {
+      await writeFile(
+        home,
+        "import { OtherUI } from '" +
+          specifier +
+          "';\nexport function HomeUI() { return <OtherUI />; }",
+      );
+      expect((await index.check(root)).diagnostics).toContainEqual(
+        expect.objectContaining({ code: 'SRIJIKA4116' }),
+      );
+      expect((await checkSrijikaUiDiagnostics(root)).diagnostics).toContainEqual(
+        expect.objectContaining({ code: 'SRIJIKA2001' }),
+      );
+    }
+    await mkdir(join(root, 'src/components'));
+    await writeFile(
+      join(root, 'src/components/Legacy.tsx'),
+      'export function Legacy() { return <main />; }',
+    );
+    await writeFile(
+      home,
+      "import { Legacy } from 'components/Legacy';\nexport function HomeUI() { return <Legacy />; }",
+    );
+    expect((await index.check(root)).diagnostics).toContainEqual(
+      expect.objectContaining({ code: 'SRIJIKA4120' }),
+    );
+    expect((await checkSrijikaUiDiagnostics(root)).diagnostics).toContainEqual(
+      expect.objectContaining({ code: 'SRIJIKA2001' }),
+    );
+    await writeFile(
+      home,
+      "import { Pin } from 'map-sdk/react';\nexport function HomeUI() { return <Pin />; }",
+    );
+    expect((await index.check(root)).diagnostics).toEqual([]);
+    expect((await checkSrijikaUiDiagnostics(root)).diagnostics).toEqual([]);
+  });
+
   it('plans shell-free owner verification commands from project metadata', async () => {
     const root = await createProject();
     const project = await inspectSrijikaProject(root);

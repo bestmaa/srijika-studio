@@ -5,6 +5,9 @@ export {
   parseSrijikaProjectArchitectureConfig,
   parseSrijikaProjectConfig,
   parseSrijikaTypeScriptPathAliases,
+  matchingProjectAlias,
+  parseSrijikaTypeScriptPathConfig,
+  srijikaProjectAliases,
   resolveSrijikaArchitectureConfig,
 } from './config';
 export {

@@ -42,7 +42,7 @@ jobs:
 
       - name: Verify source quality
         env:
-          NODE_OPTIONS: --max-old-space-size=4096
+          NODE_OPTIONS: --max-old-space-size=6144
         run: pnpm verify:fast
 
       - name: Check the standalone Go Orders prototype
@@ -365,7 +365,8 @@ jobs:
 
   macos-runtime:
     name: macOS managed preview contracts
-    runs-on: macos-latest
+    # Keep the managed preview suite available during hosted arm64 capacity constraints.
+    runs-on: macos-26-intel
     timeout-minutes: 30
     env:
       # macOS exposes its default temporary directory through a system path alias.

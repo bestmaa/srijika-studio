@@ -82,6 +82,12 @@ srijika library context --package @example/venue-map --tokens 500 --json
 
 The first command checks structure and preview support. The second checks the
 installed TypeScript declarations, including required props and callbacks.
+Forward typed SDK callbacks directly, even when they take multiple arguments
+or return a value. Use a separate handler for DOM events. Local files resolved
+through `baseUrl` or `paths` still follow project ownership rules.
+If the type checker reads an excluded file, diagnostics for that TypeScript
+project omit message details to protect inferred values. Check them locally.
+
 Use the [dependency report](/reference/library_graph/) to choose tests,
 check for missing relationships, then exercise the SDK in your app. Keep
 existing ReactNode slots for runtime-only patterns such as render functions.

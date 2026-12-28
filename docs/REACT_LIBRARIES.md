@@ -123,10 +123,27 @@ srijika library context --package @example/venue-map --tokens 500 --json
 3. The type check follows up to 64 in-root projects and 16 reference levels,
    reading current sources. Run it only on trusted checkouts. TypeScript also
    resolves configuration inheritance, declarations and dependencies.
-   The separate architecture scanner retains its existing alias rules.
-   Project disclosure rules filter the diagnostic output.
+   When a TypeScript project reads a path excluded by disclosure policy, its
+   diagnostics can contain inferred values from that file. Srijika withholds
+   message details for that project in both text and JSON. Visible locations,
+   codes and the exit status remain usable. Inspect details locally with TypeScript.
 4. Use the [library graph](LIBRARY_GRAPH.md) to select files and tests.
    Run the app to verify behavior, accessibility, subscriptions and cleanup.
+
+### Local imports and SDK callbacks
+
+An explicit TypeScript `baseUrl` can make a local import look like a package.
+For example, with `baseUrl: "./src"`, importing `features/other/Other.ui`
+still resolves to the governed sibling file `src/features/other/Other.ui.tsx`.
+Use its public boundary. An adapter cannot turn a private file into a library.
+Explicit TypeScript `paths` mappings take precedence. The architecture scan
+requires directly declared, bounded paths in the project configuration.
+
+A library callback such as `(index: number, name: string) => boolean` can
+pass straight through an attribute like `onSelect={props.onSelect}`. Keep its
+implementation in a hook or connector. The placeholder never calls it.
+Do not reuse that prop as an intrinsic DOM event handler. Give the DOM
+event its own supported signature.
 
 ## Troubleshoot the editor
 

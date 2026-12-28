@@ -2,7 +2,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { CodeFirstInspectorPanel } from '../src/components/code-first/CodeFirstInspectorPanel';
-import { previewConfigFromFileMap } from '../src/lib/architecture-diagnostics';
+import {
+  analyzeCodeProjectFileMap,
+  previewConfigFromFileMap,
+} from '../src/lib/architecture-diagnostics';
 import { useCodeProjectStore } from '../src/store/code-project-store';
 
 const fileName = 'src/features/map/Map.ui.tsx';
@@ -23,6 +26,29 @@ function configure(libraries: unknown, paths?: Record<string, string[]>) {
 
 describe('library preview in Studio', () => {
   afterEach(() => useCodeProjectStore.getState().clearSource());
+
+  it('checks imported local UI with baseUrl before allowing a library preview', () => {
+    const local =
+      "import { TwoUI } from 'features/two/Two.ui'; export function MapUI() { return <TwoUI />; }";
+    const files = {
+      'srijika.config.json': JSON.stringify({ sourceOfTruth: 'tsx', entry: fileName }),
+      'tsconfig.json': JSON.stringify({ compilerOptions: { baseUrl: './src' } }),
+      [fileName]: local,
+      'src/features/map/Map.connector.tsx': 'export {};',
+      'src/features/two/Two.ui.tsx': 'export function TwoUI() { return <div />; }',
+      'src/features/two/Two.connector.tsx': 'export {};',
+    };
+    const store = useCodeProjectStore.getState;
+    const preview = previewConfigFromFileMap(files);
+    store().setProjectComponents(preview.components, preview.libraries, preview.aliases);
+    store().loadSource({ fileName, source: local });
+    expect(store().diagnostics).toContainEqual(expect.objectContaining({ code: 'SRIJIKA2001' }));
+    expect(analyzeCodeProjectFileMap(files, '/project').diagnostics).toContainEqual(
+      expect.objectContaining({ code: 'SRIJIKA4116' }),
+    );
+    store().updateSource(source);
+    expect(store().compileStatus).toBe('valid');
+  });
 
   it('keeps the preview policy during source edits, type changes and recovery', () => {
     const store = useCodeProjectStore.getState;

@@ -167,3 +167,64 @@ it('withholds inferred values when an input reaches a sibling by relative import
   expect(report.diagnostics[0]?.code).toBe('OUTSIDE_ROOT');
   expect(JSON.stringify(report)).not.toContain('sibling-private-value');
 });
+
+it('withholds diagnostics derived from an excluded dependency in both output formats', async () => {
+  const root = await project();
+  for (const name of ['app', 'public']) {
+    const directory = join(root, name);
+    await mkdir(directory);
+    await writeFile(
+      join(directory, 'tsconfig.json'),
+      '{"files":["entry.ts"],"compilerOptions":{"types":[],"skipLibCheck":true}}',
+    );
+  }
+  await writeFile(
+    join(root, 'tsconfig.json'),
+    JSON.stringify({ files: [], references: [{ path: './app' }, { path: './public' }] }),
+  );
+  await writeFile(
+    join(root, 'srijika.disclosure.json'),
+    JSON.stringify({ version: 1, excludePaths: ['app/model.ts'] }),
+  );
+  await writeFile(join(root, 'app/model.ts'), 'export const state = "hidden-fixture-value";');
+  await writeFile(
+    join(root, 'app/entry.ts'),
+    'import { state } from "./model"; export const key: "active" = state;',
+  );
+  await writeFile(join(root, 'public/entry.ts'), 'export const key: "active" = "visible";');
+
+  const out = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+  try {
+    expect(await runLibraryTypes(root, true)).toBe(1);
+    const json = out.mock.calls[0]?.[0] as string;
+    expect(json).not.toContain('hidden-fixture-value');
+    const report = JSON.parse(json) as ReturnType<typeof checkLibraryTypes>;
+    expect(report).toMatchObject({
+      ok: false,
+      checkedFiles: 3,
+      diagnostics: [
+        {
+          file: 'app/entry.ts',
+          line: 1,
+          code: 'TS2322',
+          message: 'Details withheld. Inspect the finding locally.',
+        },
+        {
+          file: 'public/entry.ts',
+          line: 1,
+          code: 'TS2322',
+        },
+      ],
+    });
+    expect(report.diagnostics[1]?.message).toContain('visible');
+
+    out.mockClear();
+    expect(await runLibraryTypes(root, false)).toBe(1);
+    const text = out.mock.calls.flat().join('\n');
+    expect(text).not.toContain('hidden-fixture-value');
+    expect(text).toMatch(/app\/entry\.ts:1:\d+ TS2322 Details withheld\./u);
+    expect(text).toMatch(/public\/entry\.ts:1:\d+ TS2322 .+visible/u);
+  } finally {
+    out.mockRestore();
+  }
+}, 20000);

@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 
 import * as vscode from 'vscode';
+import { discoverSrijikaProjectAliases } from '@srijika/developer-engine';
 
 import { type SrijikaArchitectureSourceFile } from '@srijika/architecture-rules';
 
@@ -253,7 +254,7 @@ export class SrijikaProjectArchitecturePanel implements vscode.Disposable {
   ): Promise<SrijikaProjectArchitectureGraphModel> {
     const fileSystem = await openSafeSrijikaWorkspace(project.projectRoot);
     const profile = await readSrijikaEditorProject(fileSystem);
-    const { config, aliases } = profile;
+    const { config } = profile;
     const discovered =
       profile.kind === 'native'
         ? await discoverSafeSrijikaNativeSources(fileSystem)
@@ -266,6 +267,7 @@ export class SrijikaProjectArchitecturePanel implements vscode.Disposable {
         absolutePath: fileSystem.resolve(config.entry),
       });
     }
+    const aliases = await discoverSrijikaProjectAliases(fileSystem, profile);
     const candidates = [];
     const openSources = new Map(
       vscode.workspace.textDocuments

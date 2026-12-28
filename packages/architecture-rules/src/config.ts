@@ -791,7 +791,61 @@ function normalizedTsconfigPath(value: string, field: string, allowEmpty = false
  */
 export function parseSrijikaTypeScriptPathAliases(
   source: string,
+  files?: Iterable<string>,
 ): Readonly<Record<string, string>> {
+  return srijikaProjectAliases(parseSrijikaTypeScriptPathConfig(source), files);
+}
+
+interface ProjectPaths {
+  aliases?: Readonly<Record<string, string>>;
+  baseUrl?: string;
+}
+
+/** Only project sources below an explicit baseUrl can shadow a bare package import. */
+export function srijikaProjectAliases(
+  config: ProjectPaths,
+  files?: Iterable<string>,
+): Readonly<Record<string, string>> {
+  const { baseUrl, aliases = Object.freeze({}) } = config;
+  if (baseUrl === undefined || !files) return aliases;
+  const prefix = baseUrl ? baseUrl + '/' : '';
+  const local = new Map<string, string>();
+  for (const input of files) {
+    const file = input.replaceAll('\\', '/').replace(/^\.\//, '');
+    if (!file.startsWith(prefix) || /(?:^|\/)(?:\.{1,2}|node_modules)(?:\/|$)/.test(file)) continue;
+    const id = file.slice(prefix.length);
+    const extension = /\.[cm]?[jt]sx?$/i.exec(id)?.[0];
+    if (!extension || /\.d\.[cm]?ts$/i.test(id)) continue;
+    const stem = id.slice(0, -extension.length);
+    const add = (name: string, fallback = false) => {
+      if (!name || matchingProjectAlias(name, aliases) || (fallback && local.has(name))) return;
+      local.set(name, file);
+    };
+    add(id);
+    add(stem);
+    if (stem.endsWith('/index')) add(stem.slice(0, -6), true);
+    if (extension.includes('t')) {
+      add(stem + extension.replace('t', 'j'));
+      if (extension === '.tsx') add(stem + '.js');
+    }
+  }
+  return Object.freeze({ ...aliases, ...Object.fromEntries(local) });
+}
+
+export function matchingProjectAlias(
+  specifier: string,
+  aliases: Readonly<Record<string, string>>,
+): readonly [string, string] | undefined {
+  if (Object.hasOwn(aliases, specifier)) return [specifier, aliases[specifier]!];
+  for (let i = specifier.lastIndexOf('/'); i >= 0; i = specifier.lastIndexOf('/', i - 1)) {
+    const prefix = specifier.slice(0, i + 1);
+    if (Object.hasOwn(aliases, prefix)) return [prefix, aliases[prefix]!];
+    if (i === 0) break;
+  }
+  return undefined;
+}
+
+export function parseSrijikaTypeScriptPathConfig(source: string): ProjectPaths {
   const parsed = ts.parseConfigFileTextToJson('tsconfig.json', source);
   if (parsed.error) {
     throw new Error(
@@ -834,8 +888,7 @@ export function parseSrijikaTypeScriptPathAliases(
     'tsconfig.json compilerOptions.baseUrl',
     true,
   );
-  const paths = options['paths'];
-  if (paths === undefined) return Object.freeze({});
+  const paths = options['paths'] === undefined ? {} : options['paths'];
   if (!paths || typeof paths !== 'object' || Array.isArray(paths)) {
     throw new Error('tsconfig.json compilerOptions.paths must be an object.');
   }
@@ -881,5 +934,8 @@ export function parseSrijikaTypeScriptPathAliases(
     );
     aliases.push([alias, target]);
   }
-  return Object.freeze(Object.fromEntries(aliases));
+  return {
+    aliases: Object.freeze(Object.fromEntries(aliases)),
+    ...(baseUrlValue !== undefined ? { baseUrl } : {}),
+  };
 }

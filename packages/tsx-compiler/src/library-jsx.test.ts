@@ -255,3 +255,48 @@ describe('library policy', () => {
     expect(result.framework.primitives.map((p) => p.localName)).toEqual(['Button']);
   });
 });
+
+describe('forwarded library callbacks', () => {
+  const signature = '(index: number, name: string) => boolean';
+  function view(jsx: string, type = signature) {
+    return compileSrijikaTsx(
+      'Picker.ui.tsx',
+      `import { Picker } from 'widgets';
+interface Props { accept: ${type}; }
+export function PickerUI(props: Props) { return <div>${jsx}</div>; }`,
+    );
+  }
+
+  it('keeps typed SDK signatures in the source contract without creating runtime event bindings', () => {
+    const result = view('<Picker onSelect={props.accept} /><Picker filter={props.accept} />');
+    expect(result.diagnostics).toEqual([]);
+    expect(result.componentContract).toMatchObject([{ name: 'accept', typeSource: signature }]);
+    expect(result.document?.publicProps).not.toHaveProperty('accept');
+    expect(result.document?.symbols).toEqual({});
+    expect(validateUiDocument(result.document).valid).toBe(true);
+  });
+
+  it.each([
+    '<button onClick={props.accept}>Pick</button>',
+    '<Picker onSelect={props.accept} /><button onClick={props.accept}>Pick</button>',
+    '<Picker onSelect={props.accept} /><span>{props.accept}</span>',
+    '<Picker options={{filter: props.accept}} />',
+    '<Picker />',
+  ])('retains normalized event restrictions outside direct library attributes: %s', (jsx) => {
+    expect(view(jsx).diagnostics.map((item) => item.code)).toContain('SRIJIKA1005');
+  });
+
+  it('rejects implicit callback parameters and inline handler logic', () => {
+    expect(
+      view(
+        '<Picker onSelect={props.accept} />',
+        '(index, name: string) => boolean',
+      ).diagnostics.map((item) => item.code),
+    ).toContain('SRIJIKA1005');
+    expect(
+      view('<Picker onSelect={() => props.accept(1, "name")} />').diagnostics.map(
+        (item) => item.code,
+      ),
+    ).toContain('SRIJIKA2007');
+  });
+});

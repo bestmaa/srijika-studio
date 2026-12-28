@@ -98,7 +98,7 @@ describe('Native scaffold and ownership checks', () => {
     const lockfile = await readFile(join(root, 'pnpm-lock.yaml'), 'utf8');
     expect(workspace).toContain("'node-forge@<1.5.0': 1.5.0");
     expect(lockfile).toContain('node-forge@<1.5.0: 1.5.0');
-    expect(lockfile.match(/^      node-forge: 1\.5\.0$/gm)).toHaveLength(2);
+    expect(lockfile.match(/^ {6}node-forge: 1\.5\.0$/gm)).toHaveLength(2);
     expect(lockfile).not.toContain('node-forge@1.4.4');
   });
 

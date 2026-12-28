@@ -29,6 +29,7 @@ export interface SrijikaProjectMetadata {
   framework?: ResolvedSrijikaFrameworkConfig;
   libraries?: SrijikaLibraryConfig;
   aliases?: Readonly<Record<string, string>>;
+  baseUrl?: string;
   viteProject: boolean;
   nextProject: boolean;
   warnings: readonly string[];
