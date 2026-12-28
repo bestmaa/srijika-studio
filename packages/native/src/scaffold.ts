@@ -78,6 +78,7 @@ overrides:
   '@expo/ngrok>uuid': 11.1.1
   '@expo/fingerprint>minimatch': 11.0.11
   'simple-plist@1.3.1>plist': 5.0.1
+  'node-forge@<1.5.0': 1.5.0
 `,
     'srijika.config.json': json({
       sourceOfTruth: 'tsx',
