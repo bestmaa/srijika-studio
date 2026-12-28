@@ -13500,17 +13500,18 @@ if (ready) /import\('\.\/old'\)/.test(value);
         .expect("write dependency state");
         let core = StudioCore::default();
 
+        // Exercise normal startup. The separate stalled-server case owns the timeout contract.
         let error = core
-            .start_code_project_with_timeout(
-                StartCodeProjectRequest {
-                    path: project.to_string_lossy().into_owned(),
-                    port: None,
-                },
-                Duration::from_secs(3),
-            )
+            .start_code_project(StartCodeProjectRequest {
+                path: project.to_string_lossy().into_owned(),
+                port: None,
+            })
             .expect_err("a failed compiler process must fail Run App");
         assert_eq!(error.code(), "project_app_start_failed");
-        assert!(error.to_string().contains("srijika-project-compile-failed"));
+        assert!(
+            error.to_string().contains("srijika-project-compile-failed"),
+            "expected the child process error, got {error}"
+        );
 
         let status = core
             .get_project_runtime_status(ProjectRuntimeStatusRequest {
