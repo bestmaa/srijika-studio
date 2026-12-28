@@ -1094,6 +1094,7 @@ export function CodeFirstInspectorPanel({
   const selectedFrameworkPrimitive = selectedNodeId
     ? framework?.primitives.find((primitive) => primitive.nodeIds.includes(selectedNodeId))
     : undefined;
+  const libraryPreview = selectedFrameworkPrimitive?.adapterId === 'srijika.react-library';
   const publicProps = Object.values(document.publicProps).sort((left, right) =>
     left.name.localeCompare(right.name),
   );
@@ -1188,12 +1189,21 @@ export function CodeFirstInspectorPanel({
             }
             fileName={fileName}
             span={sourceMap?.nodes[selectedNode.id]}
-            actions={selectedNodeActions}
+            actions={libraryPreview ? null : selectedNodeActions}
             frameworkPrimitive={selectedFrameworkPrimitive}
             onRevealSource={onRevealSource}
           />
 
-          {selectedNode.kind === 'element' && (
+          {libraryPreview && (
+            <section className="code-first-inspector-card" aria-label="Library preview">
+              <h3>Read-only library preview</h3>
+              <p className="code-first-inspector-help">
+                Edit this component in the TSX source. Run the app to see its interactive behavior.
+                Studio does not load the package or run its callbacks.
+              </p>
+            </section>
+          )}
+          {!libraryPreview && selectedNode.kind === 'element' && (
             <>
               <section className="code-first-inspector-card code-first-inspector-edit-mode">
                 <p className="code-first-inspector-eyebrow">Edit selected element</p>

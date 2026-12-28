@@ -9,7 +9,6 @@ import {
   type SrijikaStructureCreationAction,
   type SrijikaStructureOwnerContext,
   type ResolvedSrijikaBrownfieldAdoptionConfig,
-  type SrijikaProjectFrameworkComponentConfig,
 } from '@srijika/architecture-rules';
 import { type SrijikaComponentContractEntry, type SrijikaDiagnostic } from '@srijika/tsx-compiler';
 
@@ -25,6 +24,12 @@ import {
   SRIJIKA_ARCHITECTURE_SCAN_LIMITS,
 } from './architecture-scan-budget';
 import { analyzeNextSource, compileUiSource } from './compiler-adapter';
+import {
+  libraryHints,
+  previewOptions,
+  type LibraryHint,
+  type PreviewOptions,
+} from './library-preview';
 import { extractCssClassNames, srijikaJsxCompletions } from './completion-model';
 import { SRIJIKA_CREATION_ACTION_LABELS } from './creation-presentation';
 import {
@@ -80,6 +85,7 @@ interface CachedCompilation {
   documentVersion: number;
   diagnostics: readonly SrijikaDiagnostic[];
   componentContract: readonly SrijikaComponentContractEntry[];
+  libraryHints: readonly LibraryHint[];
 }
 
 function isSrijikaUiDocument(document: vscode.TextDocument, uiSuffix = UI_FILE_SUFFIX): boolean {
@@ -194,10 +200,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const typesSuffixByWorkspace = new Map<string, string>();
   const sourceByFileNameByWorkspace = new Map<string, ReadonlyMap<string, string>>();
   const adoptionByWorkspace = new Map<string, ResolvedSrijikaBrownfieldAdoptionConfig>();
-  const frameworkComponentsByWorkspace = new Map<
-    string,
-    readonly SrijikaProjectFrameworkComponentConfig[]
-  >();
+  const previewByWorkspace = new Map<string, PreviewOptions>();
   const entryByWorkspace = new Map<string, string>();
   const structureProvider = new SrijikaStructureTreeProvider();
   const structureView = vscode.window.createTreeView('srijika.structure', {
@@ -283,31 +286,50 @@ export function activate(context: vscode.ExtensionContext): void {
       let architecture;
       let authoritativeEntry: string | undefined;
       let adoption: ResolvedSrijikaBrownfieldAdoptionConfig | undefined;
-      let frameworkComponents: readonly SrijikaProjectFrameworkComponentConfig[] | undefined;
+      let preview: PreviewOptions;
+      let hasConfig = false;
       let aliases: Readonly<Record<string, string>> = {};
       let fileSystem: Awaited<ReturnType<typeof openSafeSrijikaWorkspace>>;
       try {
         fileSystem = await openSafeSrijikaWorkspace(folder.uri.fsPath);
-        const config = await fileSystem.readText(
-          'srijika.config.json',
-          MAX_ARCHITECTURE_CONFIG_BYTES,
-        );
+        const readConfig = async (name: string, limit: number): Promise<string> => {
+          const disk = await fileSystem.readText(name, limit);
+          const uri = vscode.Uri.joinPath(folder.uri, name).toString();
+          const buffer = vscode.workspace.textDocuments.find(
+            (document) => document.isDirty && document.uri.toString() === uri,
+          );
+          if (!buffer) return disk.source;
+          const current = buffer.getText();
+          if (Buffer.byteLength(current, 'utf8') > limit)
+            throw new Error(`${name} exceeds its size limit.`);
+          return current;
+        };
+        const config = await readConfig('srijika.config.json', MAX_ARCHITECTURE_CONFIG_BYTES);
         if (run !== architectureRun) return;
-        const projectConfig = parseSrijikaCodeProjectConfig(config.source);
+        hasConfig = true;
+        const projectConfig = parseSrijikaCodeProjectConfig(config);
         architecture = projectConfig.architecture;
         authoritativeEntry = projectConfig.entry;
         adoption = projectConfig.adoption;
-        frameworkComponents = projectConfig.framework?.components;
         await fileSystem.readText(
           authoritativeEntry,
           SRIJIKA_ARCHITECTURE_SCAN_LIMITS.maxBytesPerFile,
         );
         if (await fileSystem.isRegularFile('tsconfig.json')) {
           aliases = parseSrijikaTypeScriptPathAliases(
-            (await fileSystem.readText('tsconfig.json', MAX_TSCONFIG_BYTES)).source,
+            await readConfig('tsconfig.json', MAX_TSCONFIG_BYTES),
           );
         }
+        preview = previewOptions(projectConfig, aliases);
       } catch (error) {
+        if (run !== architectureRun) return;
+        const key = folder.uri.toString();
+        if (!hasConfig && isFileNotFoundError(error)) previewByWorkspace.delete(key);
+        else {
+          previewByWorkspace.set(key, {
+            libraries: { externalComponents: 'restricted', allowedImports: [], adapters: [] },
+          });
+        }
         skippedWorkspaces += 1;
         statusLines.push(
           isFileNotFoundError(error)
@@ -316,6 +338,7 @@ export function activate(context: vscode.ExtensionContext): void {
         );
         continue;
       }
+      if (run !== architectureRun) return;
       if (!architecture) {
         skippedWorkspaces += 1;
         statusLines.push(
@@ -329,11 +352,7 @@ export function activate(context: vscode.ExtensionContext): void {
       entryByWorkspace.set(folder.uri.toString(), authoritativeEntry);
       if (adoption) adoptionByWorkspace.set(folder.uri.toString(), adoption);
       else adoptionByWorkspace.delete(folder.uri.toString());
-      if (frameworkComponents) {
-        frameworkComponentsByWorkspace.set(folder.uri.toString(), frameworkComponents);
-      } else {
-        frameworkComponentsByWorkspace.delete(folder.uri.toString());
-      }
+      previewByWorkspace.set(folder.uri.toString(), preview);
       configuredWorkspaces += 1;
 
       let uris: readonly vscode.Uri[];
@@ -544,16 +563,14 @@ export function activate(context: vscode.ExtensionContext): void {
             uiSuffix: architecture.uiSuffix,
             typesSuffix: architecture.typesSuffix,
             sourceByFileName,
-            ...(frameworkComponents ? { projectComponents: frameworkComponents } : {}),
+            ...preview,
           },
         );
         issueCount += compiled.diagnostics.length;
+        // Live buffers are published by compileDocument below, including unsaved edits.
+        if (sourceFile.document) continue;
         for (const compilerDiagnostic of compiled.diagnostics) {
-          const model = diagnosticToEditorDiagnostic(
-            sourceFile.source,
-            compilerDiagnostic,
-            sourceFile.document ? positionResolverFor(sourceFile.document) : undefined,
-          );
+          const model = diagnosticToEditorDiagnostic(sourceFile.source, compilerDiagnostic);
           const diagnostic = new vscode.Diagnostic(
             toVscodeRange(model.range),
             model.message,
@@ -693,9 +710,7 @@ export function activate(context: vscode.ExtensionContext): void {
                   ...(sourceByFileNameByWorkspace.get(workspaceKey)
                     ? { sourceByFileName: sourceByFileNameByWorkspace.get(workspaceKey)! }
                     : {}),
-                  ...(frameworkComponentsByWorkspace.get(workspaceKey)
-                    ? { projectComponents: frameworkComponentsByWorkspace.get(workspaceKey)! }
-                    : {}),
+                  ...previewByWorkspace.get(workspaceKey),
                 }
               : {},
           )
@@ -718,6 +733,7 @@ export function activate(context: vscode.ExtensionContext): void {
         documentVersion: document.version,
         diagnostics: result.diagnostics,
         componentContract: 'componentContract' in result ? result.componentContract : [],
+        libraryHints: 'componentContract' in result ? libraryHints(result, source) : [],
       };
       compilations.set(document.uri.toString(), compilation);
       return compilation;
@@ -1508,6 +1524,30 @@ export function activate(context: vscode.ExtensionContext): void {
     "'",
   );
 
+  const libraryHover = vscode.languages.registerHoverProvider(
+    { language: 'typescriptreact', pattern: '**/*.tsx' },
+    {
+      async provideHover(document, position) {
+        await nativeProjectsReady;
+        if (
+          !selectedChecks(document.uri).visual ||
+          nativeController.ownsFile(document.fileName) ||
+          !isConfiguredSrijikaUiDocument(document)
+        )
+          return undefined;
+        const offset = document.offsetAt(position);
+        const hint = compilationFor(document)?.libraryHints.find(
+          ({ start, end }) => start <= offset && offset < end,
+        );
+        if (!hint) return undefined;
+        return new vscode.Hover(
+          new vscode.MarkdownString().appendText(hint.message),
+          new vscode.Range(document.positionAt(hint.start), document.positionAt(hint.end)),
+        );
+      },
+    },
+  );
+
   const codeActions = vscode.languages.registerCodeActionsProvider(
     { language: 'typescriptreact', pattern: '**/*.tsx' },
     {
@@ -1523,7 +1563,8 @@ export function activate(context: vscode.ExtensionContext): void {
         const actions: vscode.CodeAction[] = [];
 
         for (const compilerDiagnostic of compilation.diagnostics) {
-          if (!compilerDiagnostic.quickFixes?.length) continue;
+          if (!compilerDiagnostic.quickFixes?.length && compilerDiagnostic.code !== 'SRIJIKA2006')
+            continue;
           const diagnosticModel = diagnosticToEditorDiagnostic(
             source,
             compilerDiagnostic,
@@ -1536,6 +1577,21 @@ export function activate(context: vscode.ExtensionContext): void {
               rangesMatch(diagnostic.range, diagnosticModel.range),
           );
           if (!matchingDiagnostic) continue;
+
+          if (compilerDiagnostic.code === 'SRIJIKA2006') {
+            const folder = vscode.workspace.getWorkspaceFolder(document.uri);
+            if (folder && previewByWorkspace.has(folder.uri.toString())) {
+              const title = 'Review library policy in srijika.config.json';
+              const action = new vscode.CodeAction(title, vscode.CodeActionKind.QuickFix);
+              action.command = {
+                command: 'vscode.open',
+                title,
+                arguments: [vscode.Uri.joinPath(folder.uri, 'srijika.config.json')],
+              };
+              action.diagnostics = [matchingDiagnostic];
+              actions.push(action);
+            }
+          }
 
           for (const quickFix of diagnosticModel.quickFixes) {
             if (quickFix.edits.length === 0) continue;
@@ -1722,6 +1778,9 @@ export function activate(context: vscode.ExtensionContext): void {
   });
   const closeSubscription = vscode.workspace.onDidCloseTextDocument((document) => {
     nativeController.closeDocument(document.uri);
+    if (/(?:^|[\\/])(?:srijika\.config|tsconfig)\.json$/i.test(document.fileName)) {
+      scheduleArchitectureCheck(0);
+    }
     collection.delete(document.uri);
     compilations.delete(document.uri.toString());
   });
@@ -1791,6 +1850,7 @@ export function activate(context: vscode.ExtensionContext): void {
     verifyOwnerTests,
     runtimeController,
     completions,
+    libraryHover,
     codeActions,
     architectureCodeActions,
     architectureConfigWatcher,

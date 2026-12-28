@@ -13,7 +13,6 @@ import {
   type ResolvedSrijikaBrownfieldAdoptionConfig,
   type SrijikaBrownfieldAdoptionPlan,
   type SrijikaProjectConfig,
-  type SrijikaProjectFrameworkComponentConfig,
 } from '@srijika/architecture-rules';
 
 export type CodeProjectArchitectureConfig = ResolvedSrijikaArchitectureConfig;
@@ -78,10 +77,13 @@ function projectConfigFromFileMap(
   return configEntry ? parseSrijikaProjectConfig(configEntry[1]) : undefined;
 }
 
-export function frameworkComponentsFromFileMap(
-  files: Readonly<Record<string, string>>,
-): readonly SrijikaProjectFrameworkComponentConfig[] {
-  return projectConfigFromFileMap(files)?.framework?.components ?? [];
+export function previewConfigFromFileMap(files: Readonly<Record<string, string>>) {
+  const config = projectConfigFromFileMap(files);
+  return {
+    components: config?.framework?.components ?? [],
+    libraries: config?.libraries,
+    aliases: architectureAliasesFromProject(files),
+  };
 }
 
 function architectureAliasesFromProject(
