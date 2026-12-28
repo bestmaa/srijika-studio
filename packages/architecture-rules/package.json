@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./libraries": "./src/libraries.ts",
     "./creation": "./src/creation.ts",
     "./payload-next": "./src/payload-next.ts",
     "./portable": "./src/portable.ts"

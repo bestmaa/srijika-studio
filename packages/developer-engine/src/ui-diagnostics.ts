@@ -96,6 +96,8 @@ async function compileUi(
   typesSuffix: string,
   readSource: (relativePath: string) => Promise<string | undefined>,
   projectComponents?: CompileSrijikaTsxOptions['projectComponents'],
+  libraries?: CompileSrijikaTsxOptions['libraries'],
+  libraryAliases?: Readonly<Record<string, string>>,
 ): Promise<CompileSrijikaTsxResult> {
   return compileSrijikaTsx(fileName, source, {
     documentKind: 'component',
@@ -106,6 +108,8 @@ async function compileUi(
       typesSuffix,
       readSource,
     ),
+    ...(libraries ? { libraries } : {}),
+    ...(libraryAliases ? { libraryAliases } : {}),
     ...(projectComponents ? { projectComponents } : {}),
   });
 }
@@ -225,6 +229,8 @@ export async function assertSrijikaUiWritesValid(
             architecture.typesSuffix,
             readSource,
             project.framework?.components,
+            project.libraries,
+            project.aliases,
           ).then((result) => result.diagnostics),
         ),
     )
@@ -325,6 +331,8 @@ export async function checkSrijikaUiDiagnostics(
       architecture.typesSuffix,
       readSource,
       project.framework?.components,
+      project.libraries,
+      project.aliases,
     );
     compiledByPath.set(displayPath, compiled);
     diagnostics.push(...compiled.diagnostics);

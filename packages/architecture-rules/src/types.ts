@@ -1,3 +1,5 @@
+import type { SrijikaLibraryConfig } from './libraries';
+
 export const SRIJIKA_ARCHITECTURE_PROFILE = 'feature-slot-part-v1' as const;
 export const SRIJIKA_BROWNFIELD_ADOPTION_PROFILE = 'brownfield-ownership-v1' as const;
 export const SRIJIKA_NEXT_FRAMEWORK_PROFILE = 'next-app-router-v1' as const;
@@ -109,6 +111,7 @@ export interface SrijikaProjectConfig {
   architecture: ResolvedSrijikaArchitectureConfig;
   adoption?: ResolvedSrijikaBrownfieldAdoptionConfig;
   framework?: ResolvedSrijikaFrameworkConfig;
+  libraries?: SrijikaLibraryConfig;
 }
 
 export interface SrijikaArchitectureSourceFile {

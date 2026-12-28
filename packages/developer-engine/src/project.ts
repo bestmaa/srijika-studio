@@ -140,6 +140,7 @@ export async function inspectSrijikaProject(projectRoot: string): Promise<Srijik
     scripts: Object.freeze(scripts),
     architecture: projectConfig.architecture,
     ...(projectConfig.adoption ? { adoption: projectConfig.adoption } : {}),
+    ...(projectConfig.libraries ? { libraries: projectConfig.libraries } : {}),
     ...(projectConfig.framework ? { framework: projectConfig.framework } : {}),
     aliases,
     viteProject:

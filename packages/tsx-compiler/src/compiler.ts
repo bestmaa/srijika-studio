@@ -31,10 +31,17 @@ import type {
   SrijikaComponentContractEntry,
   SrijikaDiagnostic,
   SrijikaDiagnosticCode,
+  SrijikaFrameworkPrimitiveUse,
   SrijikaQuickFix,
   SrijikaSourceMap,
   SrijikaSourceSpan,
 } from './types';
+import {
+  libraryTag,
+  readLibraryImports,
+  validateLibraryProps,
+  type LibraryTag,
+} from './library-jsx';
 import { srijikaIntrinsicAttribute } from './intrinsics';
 import { countMeaningfulLines, SRIJIKA_UI_COMPLEXITY_POLICY } from './policy';
 
@@ -357,6 +364,16 @@ function unwrapExpression(expression: ts.Expression): ts.Expression {
   return current;
 }
 
+// Source trivia between the segments must not become part of a label, diagnostic or node ID.
+function previewTagName(tag: ts.JsxTagNameExpression): string {
+  if (ts.isIdentifier(tag)) return tag.text;
+  if (ts.isPropertyAccessExpression(tag) && ts.isIdentifier(tag.expression)) {
+    return tag.expression.text + '.' + tag.name.text;
+  }
+  if (ts.isJsxNamespacedName(tag)) return tag.namespace.text + ':' + tag.name.text;
+  return 'unsupported member';
+}
+
 function isJsxRenderable(node: ts.Node): node is JsxRenderable {
   return ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node) || ts.isJsxFragment(node);
 }
@@ -371,6 +388,8 @@ class SrijikaTsxCompiler {
   readonly #contract = new Map<string, ContractEntry>();
   readonly #missingTypes: MissingTypeEntry[] = [];
   readonly #resolvedTypeModules = new Map<string, ResolvedTypeModuleSource>();
+  readonly #libraryImports: ReturnType<typeof readLibraryImports>;
+  readonly #libraryUses: SrijikaFrameworkPrimitiveUse[] = [];
   readonly #frameworkRegistry: FrameworkComponentRegistry;
   readonly #frameworkImports = new Map<string, FrameworkImportBinding>();
   readonly #frameworkUses: Array<{
@@ -395,6 +414,7 @@ class SrijikaTsxCompiler {
       ts.ScriptKind.TSX,
     );
     this.#options = options;
+    this.#libraryImports = readLibraryImports(this.#sourceFile, options);
     this.#frameworkRegistry = createFrameworkComponentRegistry(options.projectComponents);
     for (const module of options.resolvedTypeModules ?? []) {
       if (this.#resolvedTypeModules.has(module.specifier)) continue;
@@ -656,6 +676,9 @@ class SrijikaTsxCompiler {
       fileName: this.#sourceFile.fileName,
       component: this.#component ? this.#span(this.#component) : null,
       nodes: { ...this.#nodeSpans },
+      ...(this.#libraryUses.length
+        ? { readOnlyNodes: Object.freeze(this.#libraryUses.flatMap((use) => use.nodeIds)) }
+        : {}),
       props: { ...this.#propSpans },
     };
     return {
@@ -668,8 +691,8 @@ class SrijikaTsxCompiler {
       framework: {
         boundary: this.#directives.includes('use client') ? 'client' : 'server',
         directives: Object.freeze([...this.#directives]),
-        primitives: Object.freeze(
-          this.#frameworkUses.map(({ binding, nodeIds }) => ({
+        primitives: Object.freeze([
+          ...this.#frameworkUses.map(({ binding, nodeIds }) => ({
             adapterId:
               binding.manifest.source === 'framework'
                 ? SRIJIKA_NEXT_FRAMEWORK_ADAPTER
@@ -682,7 +705,8 @@ class SrijikaTsxCompiler {
             nodeIds: Object.freeze([...nodeIds]),
             importSpan: this.#span(binding.declaration),
           })),
-        ),
+          ...this.#libraryUses,
+        ]),
       },
     };
   }
@@ -1227,16 +1251,29 @@ class SrijikaTsxCompiler {
     }
 
     const opening = ts.isJsxElement(renderable) ? renderable.openingElement : renderable;
-    const tag = opening.tagName.getText(this.#sourceFile);
-    const definition = tagDefinitions[tag];
+    const tag = previewTagName(opening.tagName);
+    const definition = Object.hasOwn(tagDefinitions, tag) ? tagDefinitions[tag] : undefined;
+    const library = libraryTag(
+      opening.tagName,
+      this.#libraryImports,
+      this.#propsName,
+      this.#options,
+    );
+    if (library && 'error' in library) {
+      this.#addDiagnostic('SRIJIKA2006', library.error, opening.tagName);
+      return [];
+    }
     const frameworkBinding = this.#frameworkImports.get(tag);
     if (frameworkBinding) {
       return this.#compileFrameworkRenderable(renderable, requestedId, frameworkBinding);
     }
+    if (library) return this.#compileLibraryRenderable(renderable, requestedId, library);
     if (!definition) {
       this.#addDiagnostic(
         'SRIJIKA2001',
-        `Unsupported JSX component <${tag}>. Srijika TSX v1 supports: ${intrinsicTags}.`,
+        /^[a-z]/u.test(tag) && !tag.includes('.')
+          ? `Unsupported JSX tag <${tag}>. Supported intrinsic tags: ${intrinsicTags}.`
+          : `Unsupported JSX component <${tag}>. Use a static library import, a registered framework component or a ReactNode slot supplied by the Connector.`,
         opening.tagName,
       );
       return [];
@@ -1247,6 +1284,74 @@ class SrijikaTsxCompiler {
     const node = this.#createElement(id, tag, definition, children);
     this.#compileAttributes(node, tag, definition, opening.attributes);
     this.#recordNode(node, renderable);
+    return [id];
+  }
+
+  #compileLibraryRenderable(
+    renderable: Exclude<JsxRenderable, ts.JsxFragment>,
+    requestedId: string,
+    binding: LibraryTag,
+  ): string[] {
+    const id = stableNodeId(requestedId);
+    const opening = ts.isJsxElement(renderable) ? renderable.openingElement : renderable;
+    const localName = previewTagName(opening.tagName);
+    const { adapter, moduleSpecifier, exportName, declaration } = binding;
+    const title = adapter?.displayName ?? localName;
+    validateLibraryProps(
+      opening.attributes,
+      (expression) => {
+        const path = this.#referencePath(expression);
+        if (!path?.[0]) return false;
+        const entry = this.#contract.get(path[0]);
+        this.#ensureContractPath(path, entry?.eventSignature ? 'event' : 'unknown', expression);
+        return true;
+      },
+      (message, node) => this.#addDiagnostic('SRIJIKA2007', message, node),
+    );
+
+    const children = ts.isJsxElement(renderable)
+      ? this.#compileChildren(renderable.children, id)
+      : [];
+    const nodeIds = [id];
+    if (adapter?.preview === 'text' && children.length === 0) {
+      this.#recordNode(
+        createElementNode(id, 'srijika.text', title, {
+          props: { text: literal(title) },
+          slots: {},
+        }),
+        renderable,
+      );
+    } else {
+      // The label is synthetic. Only real children have independently editable source spans.
+      const labelId = stableNodeId(id + '_library_label');
+      nodeIds.push(labelId);
+      this.#recordNode(
+        {
+          kind: 'text',
+          id: labelId,
+          name: 'External component',
+          value: literal(title + ' · ' + moduleSpecifier),
+        },
+        opening.tagName,
+      );
+      this.#recordNode(
+        createElementNode(id, 'srijika.container', title, {
+          props: { as: literal('div'), ariaLabel: literal(title) },
+          slots: { children: [labelId, ...children] },
+        }),
+        renderable,
+      );
+    }
+    this.#libraryUses.push({
+      adapterId: 'srijika.react-library',
+      adapterVersion: 1,
+      componentId: moduleSpecifier + '#' + exportName,
+      moduleSpecifier,
+      exportName,
+      localName,
+      nodeIds: Object.freeze(nodeIds),
+      importSpan: this.#span(declaration),
+    });
     return [id];
   }
 
@@ -2381,7 +2486,7 @@ class SrijikaTsxCompiler {
   #renderableName(renderable: JsxRenderable): string {
     if (ts.isJsxFragment(renderable)) return 'fragment';
     const opening = ts.isJsxElement(renderable) ? renderable.openingElement : renderable;
-    return opening.tagName.getText(this.#sourceFile).toLowerCase();
+    return previewTagName(opening.tagName).toLowerCase();
   }
 
   #recordNode(node: UiNode, source: ts.Node): void {

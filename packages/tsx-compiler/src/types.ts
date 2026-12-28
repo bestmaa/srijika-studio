@@ -1,3 +1,4 @@
+import type { SrijikaLibraryConfig } from '@srijika/architecture-rules';
 import type { EventSignature, UiDocument, ValueShape, ValueType } from '@srijika/contracts';
 import type { FrameworkComponentManifest } from '@srijika/component-registry';
 
@@ -57,6 +58,8 @@ export type SrijikaDiagnosticCode =
   | 'SRIJIKA2003'
   | 'SRIJIKA2004'
   | 'SRIJIKA2005'
+  | 'SRIJIKA2006'
+  | 'SRIJIKA2007'
   | 'SRIJIKA3001'
   | 'SRIJIKA3002'
   | 'SRIJIKA3003'
@@ -81,6 +84,8 @@ export interface SrijikaSourceMap {
   component: SrijikaSourceSpan | null;
   /** Stable, deterministic UiDocument node ID to TSX source span. */
   nodes: Readonly<Record<string, SrijikaSourceSpan>>;
+  /** Derived library previews are selectable but cannot be written back as ordinary JSX. */
+  readOnlyNodes?: readonly string[];
   /** Public prop path (`user.name`) to its declaration or first use. */
   props: Readonly<Record<string, SrijikaSourceSpan>>;
 }
@@ -96,6 +101,10 @@ export interface CompileSrijikaTsxOptions {
   resolvedTypeModules?: readonly SrijikaResolvedTypeModule[];
   /** Explicit, non-executing project component manifests merged with built-in adapters. */
   projectComponents?: readonly FrameworkComponentManifest[];
+  /** Project library policy. Unconfigured external React imports use automatic previews. */
+  libraries?: SrijikaLibraryConfig;
+  /** Resolved tsconfig aliases always refer to project source, never to libraries. */
+  libraryAliases?: Readonly<Record<string, string>>;
 }
 
 export type SrijikaNextBoundary = 'server' | 'client';
@@ -195,7 +204,7 @@ export interface AnalyzeSrijikaNextBoundaryResult {
 }
 
 export type ReplaceSrijikaTextNodeFailureReason =
-  'unknown-node' | 'invalid-source' | 'stale-source-map' | 'not-plain-text';
+  'read-only-node' | 'unknown-node' | 'invalid-source' | 'stale-source-map' | 'not-plain-text';
 
 export type ReplaceSrijikaTextNodeResult =
   | {
@@ -266,7 +275,12 @@ export type InsertSrijikaContractMemberResult =
     };
 
 export type ReplaceSrijikaNodePropFailureReason =
-  'unknown-node' | 'invalid-source' | 'stale-source-map' | 'unknown-prop' | 'not-literal-prop';
+  | 'read-only-node'
+  | 'unknown-node'
+  | 'invalid-source'
+  | 'stale-source-map'
+  | 'unknown-prop'
+  | 'not-literal-prop';
 
 export type ReplaceSrijikaNodePropResult =
   | {
@@ -283,6 +297,7 @@ export type ReplaceSrijikaNodePropResult =
     };
 
 export type InsertSrijikaNodeAttributeFailureReason =
+  | 'read-only-node'
   | 'unknown-node'
   | 'invalid-source'
   | 'stale-source-map'
@@ -313,6 +328,7 @@ export interface InsertSrijikaJsxElementInput {
 }
 
 export type InsertSrijikaJsxElementFailureReason =
+  | 'read-only-node'
   | 'unknown-node'
   | 'invalid-source'
   | 'stale-source-map'

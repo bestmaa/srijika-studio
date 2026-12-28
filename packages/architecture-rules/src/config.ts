@@ -1,4 +1,5 @@
 import ts from 'typescript';
+import { parseSrijikaLibraries } from './libraries';
 
 import {
   SRIJIKA_ARCHITECTURE_PROFILE,
@@ -753,6 +754,9 @@ export function parseSrijikaProjectConfig(source: string): SrijikaProjectConfig 
     architecture,
     ...(adoption ? { adoption } : {}),
     ...(framework ? { framework } : {}),
+    ...(Object.hasOwn(root, 'libraries')
+      ? { libraries: parseSrijikaLibraries(root['libraries']) }
+      : {}),
   });
 }
 

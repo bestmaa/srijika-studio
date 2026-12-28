@@ -19,6 +19,12 @@ import type {
 import { srijikaIntrinsicAttribute } from './intrinsics';
 import { SRIJIKA_UI_COMPLEXITY_POLICY } from './policy';
 
+const readOnlyPreview = {
+  ok: false,
+  reason: 'read-only-node',
+  message: 'This preview represents an external component. Edit its original JSX in source.',
+} as const;
+
 function escapeJsxText(value: string): string {
   return value
     .replaceAll('&', '&amp;')
@@ -549,6 +555,7 @@ export function replaceSrijikaTextNode(
   nodeId: string,
   newText: string,
 ): ReplaceSrijikaTextNodeResult {
+  if (sourceMap.readOnlyNodes?.includes(nodeId)) return readOnlyPreview;
   const span = sourceMap.nodes[nodeId];
   if (!span) {
     return {
@@ -617,6 +624,7 @@ export function replaceSrijikaNodeProp(
   propName: string,
   newValue: SrijikaEditablePropValue,
 ): ReplaceSrijikaNodePropResult {
+  if (sourceMap.readOnlyNodes?.includes(nodeId)) return readOnlyPreview;
   const span = sourceMap.nodes[nodeId];
   if (!span) {
     return {
@@ -698,6 +706,7 @@ export function insertSrijikaNodeProp(
   propName: string,
   value: SrijikaEditablePropValue,
 ): InsertSrijikaNodeAttributeResult {
+  if (sourceMap.readOnlyNodes?.includes(nodeId)) return readOnlyPreview;
   const span = sourceMap.nodes[nodeId];
   if (!span) {
     return { ok: false, reason: 'unknown-node', message: `Node ${nodeId} is not mapped.` };
@@ -766,6 +775,7 @@ export function insertSrijikaJsxElement(
   parentNodeId: string,
   input: InsertSrijikaJsxElementInput,
 ): InsertSrijikaJsxElementResult {
+  if (sourceMap.readOnlyNodes?.includes(parentNodeId)) return readOnlyPreview;
   const span = sourceMap.nodes[parentNodeId];
   if (!span) {
     return { ok: false, reason: 'unknown-node', message: `Node ${parentNodeId} is not mapped.` };
@@ -857,6 +867,7 @@ export function bindSrijikaNodeEvent(
   eventName: string,
   callbackPropName: string,
 ): InsertSrijikaNodeAttributeResult {
+  if (sourceMap.readOnlyNodes?.includes(nodeId)) return readOnlyPreview;
   const span = sourceMap.nodes[nodeId];
   if (!span) {
     return { ok: false, reason: 'unknown-node', message: `Node ${nodeId} is not mapped.` };
