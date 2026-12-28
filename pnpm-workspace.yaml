@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - examples/react-libraries
 linkWorkspacePackages: true
 overrides:
   'domutils@>=4.0.0 <4.1.2': 4.1.2

@@ -161,6 +161,9 @@ jobs:
           pnpm cli:build
           node --experimental-strip-types tests/e2e/rust-owner.ts "$CARGO_TARGET_DIR/release/srijika-orders"
 
+      - name: Check external React components, types and SDK lifecycle
+        run: pnpm test:react-libraries
+
       - name: Verify the performance trace contract with four local runtimes
         run: bash examples/performance/verify.sh
 
