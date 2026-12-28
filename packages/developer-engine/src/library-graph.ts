@@ -1,6 +1,6 @@
 import { isBuiltin } from 'node:module';
 import { posix } from 'node:path';
-import ts from 'typescript';
+import typescript from 'typescript';
 import {
   collectImportReferences,
   collectUnprovenDynamicModuleReferences,
@@ -130,7 +130,7 @@ export async function libraryGraph(directory: string, selector?: string) {
   };
   let count = 0;
   for await (const { path, text } of readBatches([...readable].sort(compareText), read)) {
-    const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+    const source = typescript.createSourceFile(path, text, typescript.ScriptTarget.Latest, true);
     gaps.dynamic += collectUnprovenDynamicModuleReferences(source).length;
     for (const ref of collectImportReferences(source)) {
       if (++count > 32768)

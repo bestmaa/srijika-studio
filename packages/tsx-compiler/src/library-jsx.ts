@@ -2,13 +2,13 @@ import {
   classifySrijikaPayloadServerModule,
   isSrijikaLibrarySpecifier,
 } from '@srijika/architecture-rules';
-import * as ts from 'typescript';
+import typescript from 'typescript';
 
 import type { CompileSrijikaTsxOptions } from './types';
 
 interface ImportedComponent {
   moduleSpecifier: string;
-  declaration: ts.ImportDeclaration;
+  declaration: typescript.ImportDeclaration;
   /** A namespace needs the member name at its point of use. */
   exportName: string | null;
 }
@@ -41,7 +41,7 @@ function canPreview(specifier: string, options: CompileSrijikaTsxOptions): boole
 }
 
 export function readLibraryImports(
-  source: ts.SourceFile,
+  source: typescript.SourceFile,
   options: CompileSrijikaTsxOptions,
 ): LibraryImports {
   const imports = new Map<string, ImportedComponent | null>();
@@ -52,25 +52,28 @@ export function readLibraryImports(
     } else if (binding) imports.set(name, binding);
     occupied.add(name);
   }
-  function claimBinding(name: ts.BindingName) {
-    if (ts.isIdentifier(name)) return claim(name.text);
+  function claimBinding(name: typescript.BindingName) {
+    if (typescript.isIdentifier(name)) return claim(name.text);
     for (const element of name.elements) {
-      if (ts.isBindingElement(element)) claimBinding(element.name);
+      if (typescript.isBindingElement(element)) claimBinding(element.name);
     }
   }
   for (const statement of source.statements) {
-    if (ts.isVariableStatement(statement)) {
+    if (typescript.isVariableStatement(statement)) {
       for (const entry of statement.declarationList.declarations) claimBinding(entry.name);
     }
     if (
-      ts.isClassDeclaration(statement) ||
-      ts.isFunctionDeclaration(statement) ||
-      ts.isEnumDeclaration(statement) ||
-      ts.isImportEqualsDeclaration(statement)
+      typescript.isClassDeclaration(statement) ||
+      typescript.isFunctionDeclaration(statement) ||
+      typescript.isEnumDeclaration(statement) ||
+      typescript.isImportEqualsDeclaration(statement)
     ) {
       if (statement.name) claim(statement.name.text);
     }
-    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier))
+    if (
+      !typescript.isImportDeclaration(statement) ||
+      !typescript.isStringLiteral(statement.moduleSpecifier)
+    )
       continue;
     const clause = statement.importClause;
     if (!clause) continue;
@@ -84,7 +87,7 @@ export function readLibraryImports(
     if (clause.name) remember(clause.name.text, 'default');
     const bindings = clause.namedBindings;
     if (!bindings) continue;
-    if (ts.isNamespaceImport(bindings)) {
+    if (typescript.isNamespaceImport(bindings)) {
       remember(bindings.name.text, null);
       continue;
     }
@@ -96,18 +99,18 @@ export function readLibraryImports(
 }
 
 export function libraryTag(
-  tag: ts.JsxTagNameExpression,
+  tag: typescript.JsxTagNameExpression,
   imports: LibraryImports,
   propsName: string | null,
   { libraries }: CompileSrijikaTsxOptions,
 ) {
-  const base = ts.isPropertyAccessExpression(tag) ? tag.expression : tag;
-  if (!ts.isIdentifier(base) || base.text === propsName) return;
+  const base = typescript.isPropertyAccessExpression(tag) ? tag.expression : tag;
+  if (!typescript.isIdentifier(base) || base.text === propsName) return;
   const imported = imports.get(base.text);
   if (imported === undefined) return;
   if (imported === null)
     return { error: 'Ambiguous library binding. Use one unique static import for this component.' };
-  const member = ts.isPropertyAccessExpression(tag) ? tag.name.text : null;
+  const member = typescript.isPropertyAccessExpression(tag) ? tag.name.text : null;
   // A single member is valid only for a namespace. Named and default bindings stand alone.
   if (member && imported.exportName) return;
   const exportName = imported.exportName ?? member;
@@ -134,64 +137,78 @@ export function libraryTag(
 
 export type LibraryTag = Exclude<ReturnType<typeof libraryTag>, undefined | { error: string }>;
 
-const unsafe = new Set(['constructor', '__proto__', 'prototype', 'dangerouslySetInnerHTML']);
+const unsafeLibraryAttributes = new Set([
+  'constructor',
+  '__proto__',
+  'prototype',
+  'dangerouslySetInnerHTML',
+]);
 
 /** Inspect syntax only. In particular, never copy a literal, ref, or handler into the preview. */
 export function validateLibraryProps(
-  attributes: ts.JsxAttributes,
-  reference: (expression: ts.Expression) => boolean,
-  reject: (message: string, node: ts.Node) => void,
+  attributes: typescript.JsxAttributes,
+  reference: (expression: typescript.Expression) => boolean,
+  reject: (message: string, node: typescript.Node) => void,
 ): void {
   const seen = new Set<string>();
   let remaining = 256;
-  function data(node: ts.Expression, depth: number): boolean {
+  function data(node: typescript.Expression, depth: number): boolean {
     if (--remaining < 0 || depth > 8) return false;
     if (
       reference(node) ||
-      ts.isStringLiteralLike(node) ||
-      ts.isNumericLiteral(node) ||
-      node.kind === ts.SyntaxKind.TrueKeyword ||
-      node.kind === ts.SyntaxKind.FalseKeyword ||
-      node.kind === ts.SyntaxKind.NullKeyword
+      typescript.isStringLiteralLike(node) ||
+      typescript.isNumericLiteral(node) ||
+      node.kind === typescript.SyntaxKind.TrueKeyword ||
+      node.kind === typescript.SyntaxKind.FalseKeyword ||
+      node.kind === typescript.SyntaxKind.NullKeyword
     )
       return true;
-    if (ts.isPrefixUnaryExpression(node))
-      return node.operator === ts.SyntaxKind.MinusToken && ts.isNumericLiteral(node.operand);
-    if (ts.isParenthesizedExpression(node)) return data(node.expression, depth + 1);
-    if (ts.isArrayLiteralExpression(node))
+    if (typescript.isPrefixUnaryExpression(node))
+      return (
+        node.operator === typescript.SyntaxKind.MinusToken &&
+        typescript.isNumericLiteral(node.operand)
+      );
+    if (typescript.isParenthesizedExpression(node)) return data(node.expression, depth + 1);
+    if (typescript.isArrayLiteralExpression(node))
       return node.elements.every((value) => data(value, depth + 1));
-    if (!ts.isObjectLiteralExpression(node)) return false;
+    if (!typescript.isObjectLiteralExpression(node)) return false;
     return node.properties.every(
       (entry) =>
-        ts.isPropertyAssignment(entry) &&
-        (ts.isIdentifier(entry.name) || ts.isStringLiteralLike(entry.name)) &&
-        !unsafe.has(entry.name.text) &&
+        typescript.isPropertyAssignment(entry) &&
+        (typescript.isIdentifier(entry.name) || typescript.isStringLiteralLike(entry.name)) &&
+        !unsafeLibraryAttributes.has(entry.name.text) &&
         data(entry.initializer, depth + 1),
     );
   }
   for (const attribute of attributes.properties) {
-    if (ts.isJsxSpreadAttribute(attribute)) {
+    if (typescript.isJsxSpreadAttribute(attribute)) {
       reject('Pass explicit library props so each binding can be checked.', attribute);
       continue;
     }
-    const name = ts.isIdentifier(attribute.name)
+    const name = typescript.isIdentifier(attribute.name)
       ? attribute.name.text
       : attribute.name.namespace.text + ':' + attribute.name.name.text;
-    if (unsafe.has(name) || seen.has(name)) {
+    if (unsafeLibraryAttributes.has(name) || seen.has(name)) {
       reject('Use unique, safe library attributes. Raw HTML is unsupported.', attribute.name);
       continue;
     }
     seen.add(name);
     const value = attribute.initializer;
     const expression =
-      value && ts.isJsxExpression(value) && !value.dotDotDotToken ? value.expression : undefined;
+      value && typescript.isJsxExpression(value) && !value.dotDotDotToken
+        ? value.expression
+        : undefined;
     if (/^on[A-Z]/u.test(name) || name === 'ref') {
       if (!expression || !reference(expression))
         reject(
           'Pass a typed callback or ref from props. Move SDK behavior to the owning Hook or Connector.',
           attribute,
         );
-    } else if (value && !ts.isStringLiteral(value) && (!expression || !data(expression, 0))) {
+    } else if (
+      value &&
+      !typescript.isStringLiteral(value) &&
+      (!expression || !data(expression, 0))
+    ) {
       reject(
         'Pass bounded literal data or a typed prop. Move computed library values to the Connector.',
         attribute,

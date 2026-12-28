@@ -24,7 +24,7 @@ export function isSrijikaLibrarySpecifier(value: string): boolean {
   });
 }
 
-function fields(value: unknown, path: string, names: string[]): Record<string, unknown> {
+function libraryFields(value: unknown, path: string, names: string[]): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value))
     throw new Error(`srijika.config.json libraries${path} must be an object.`);
   for (const key of Object.keys(value)) {
@@ -34,14 +34,14 @@ function fields(value: unknown, path: string, names: string[]): Record<string, u
   return value as Record<string, unknown>;
 }
 
-function entries(value: unknown, key: string): readonly unknown[] {
+function libraryEntries(value: unknown, key: string): readonly unknown[] {
   if (value === undefined) return [];
   if (!Array.isArray(value) || value.length > 128)
     throw new Error(`libraries.${key} must be an array of at most 128 entries.`);
   return value;
 }
 
-function specifier(value: unknown, field: string): string {
+function libraryImport(value: unknown, field: string): string {
   if (
     typeof value !== 'string' ||
     !isSrijikaLibrarySpecifier(value) ||
@@ -52,28 +52,28 @@ function specifier(value: unknown, field: string): string {
 }
 
 export function parseSrijikaLibraries(value: unknown): SrijikaLibraryConfig {
-  const config = fields(value, '', ['externalComponents', 'allowedImports', 'adapters']);
+  const config = libraryFields(value, '', ['externalComponents', 'allowedImports', 'adapters']);
   const mode = config['externalComponents'] === undefined ? 'auto' : config['externalComponents'];
   if (mode !== 'auto' && mode !== 'registered' && mode !== 'restricted')
     throw new Error('libraries.externalComponents must be auto, registered or restricted.');
-  const allowedImports = entries(config['allowedImports'], 'allowedImports').map((entry, i) =>
-    specifier(entry, `allowedImports[${i}]`),
+  const allowedImports = libraryEntries(config['allowedImports'], 'allowedImports').map(
+    (entry, i) => libraryImport(entry, `allowedImports[${i}]`),
   );
   if (allowedImports.length && mode !== 'restricted')
     throw new Error('libraries.allowedImports requires restricted mode.');
   if (new Set(allowedImports).size !== allowedImports.length)
     throw new Error('Duplicate libraries.allowedImports entry.');
   const seen = new Set<string>();
-  const adapters = entries(config['adapters'], 'adapters').map(
+  const adapters = libraryEntries(config['adapters'], 'adapters').map(
     (entry, i): SrijikaLibraryAdapter => {
       const path = `adapters[${i}]`;
-      const adapter = fields(entry, '.' + path, [
+      const adapter = libraryFields(entry, '.' + path, [
         'moduleSpecifier',
         'exportName',
         'displayName',
         'preview',
       ]);
-      const moduleSpecifier = specifier(adapter['moduleSpecifier'], path + '.moduleSpecifier');
+      const moduleSpecifier = libraryImport(adapter['moduleSpecifier'], path + '.moduleSpecifier');
       if (mode === 'restricted' && !allowedImports.includes(moduleSpecifier))
         throw new Error(`libraries.${path} must also be in allowedImports.`);
       const exportName = adapter['exportName'];

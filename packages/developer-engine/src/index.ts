@@ -1,5 +1,3 @@
-export { libraryGraph, libraryImpact, type LibraryGraph } from './library-graph.js';
-export { libraryContext } from './library-context.js';
 export {
   createGoalWorktree,
   goalWorktreeStatus,
@@ -521,3 +519,5 @@ export {
   applyBundledUpgrade,
   type BundledUpgradeOptions,
 } from './backend/modules/upgrade.js';
+export { libraryGraph, libraryImpact, type LibraryGraph } from './library-graph.js';
+export { libraryContext } from './library-context.js';
