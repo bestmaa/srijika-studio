@@ -188,6 +188,7 @@ for (const home of await load('/')) {
   );
   assert(home.includes('/docs/modules/#inspect-an-installation'), 'Missing module guide');
   assert(home.includes('/reference/local-module-archives/'), 'Missing archive guide');
+  assert(home.includes('/docs/react-libraries/'), 'Missing React library guide');
   assert(home.includes('/docs/performance/'), 'Missing performance guide');
   assert(home.includes('/docs/vscode/#inspect-a-performance-trace'), 'Missing editor trace guide');
 

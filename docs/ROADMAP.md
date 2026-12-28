@@ -1,5 +1,13 @@
 # Roadmap and deliberate limits
 
+## What changed in 0.25.0
+
+The [React library roadmap](https://github.com/bestmaa/srijika-studio/issues/519) connects the compiler, editor and CLI.
+
+1. [Use external components](REACT_LIBRARIES.md) in a typed UI and keep SDK methods and cleanup in the owning hook.
+2. Preview a package as a read-only label. Require exact registrations or restrict external JSX imports when needed.
+3. [Inspect dependency impact](LIBRARY_GRAPH.md), check installed types and request compact context for one package.
+
 ## What changed in 0.24.0
 
 The [performance roadmap](https://github.com/bestmaa/srijika-studio/issues/493) follows a slow request from measurement to a repeatable check.
@@ -47,7 +55,7 @@ Follow the [code-first tracker](https://github.com/bestmaa/srijika-studio/issues
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
 
-The [0.24.0 release](https://srijika.com/reference/backend_paths/) keeps TypeScript and Hono as the default and supports Go, Rust and Python. For an existing 0.11.0 API, [rehearse the upgrade](https://srijika.com/reference/backend_upgrade/) on a copy first.
+The [0.25.0 release](https://srijika.com/reference/backend_paths/) keeps TypeScript and Hono as the default and supports Go, Rust and Python. For an existing 0.11.0 API, [rehearse the upgrade](https://srijika.com/reference/backend_upgrade/) on a copy first.
 
 The [project creation and inspection roadmap](https://github.com/bestmaa/srijika-studio/issues/285) covers [strict setup and reviewed generation](INSPECTION.md), [project summaries](PROJECT-SUMMARY.md), [affected tests](AFFECTED-TESTS.md) and [local usage reports](USAGE.md).
 

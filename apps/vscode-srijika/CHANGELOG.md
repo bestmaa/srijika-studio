@@ -2,6 +2,12 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## 0.25.0
+
+- Preview statically imported React components without running the package. Hover a tag to identify its module, then use the policy Quick Fix to review the exact import.
+- Use typed refs and callbacks alongside architecture checks. Project policies update as the configuration changes.
+- [Connect a React library](https://srijika.com/docs/react-libraries/) and [review an SDK upgrade](https://srijika.com/reference/library_graph/).
+
 ## 0.24.0
 
 - Run **Srijika: Inspect Performance** in a trusted local folder to review a saved trace. Set `srijika.performanceCli` in User Settings to the absolute path of CLI 0.24.0.
