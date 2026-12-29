@@ -1,10 +1,12 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { guideImages } from './scripts/guide-images.mjs';
 import brand from './src/brand.json' with { type: 'json' };
 
 export default defineConfig({
   site: 'https://srijika.com',
   integrations: [
+    guideImages,
     starlight({
       title: 'Srijika Studio',
       description:

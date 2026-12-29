@@ -1,5 +1,5 @@
 ---
-import "../styles/home.css";
+import LandingStyles from "../components/LandingStyles.astro";
 import brand from "../brand.json";
 
 const principles = [
@@ -56,7 +56,7 @@ const currentStatus: { title: string; body: string; status: string; href?: strin
   {
     title: "Bounded project work",
     body: "Preview a goal file, review the exact plan, and approve it before running. Check status and gather verification evidence for delivery.",
-    status: "v0.31.0",
+    status: "v0.31.1",
     href: "/docs/product-workflow/#plan-bounded-project-work",
   },
   {
@@ -86,7 +86,7 @@ const currentStatus: { title: string; body: string; status: string; href?: strin
   {
     title: "React Native + Expo beta",
     body: "Create a separate mobile project, use Native diagnostics and Structure Graph in VS Code, and preview on a physical phone with Expo Go. See the Native guide for release downloads and current limits.",
-    status: "0.31.0 beta",
+    status: "0.31.1 beta",
   },
   {
     title: "Public CLI and npm launcher",
@@ -161,6 +161,7 @@ export function HomeUI(props: HomeUIProps) {
     <link rel="canonical" href="https://srijika.com/" />
     <link rel="icon" type="image/png" href={brand.icon} />
     <link rel="apple-touch-icon" href={brand.touch} />
+    <LandingStyles />
     <title>Srijika Studio — Start with the CLI</title>
   </head>
   <body>
@@ -177,7 +178,7 @@ export function HomeUI(props: HomeUIProps) {
           <a href="/docs/cli-runtime/">CLI guide</a>
           <a href="/docs/react-native/">React Native</a>
           <a class="game-link" href="/game-studio/">Game Studio</a>
-          <a class="nav-status" href="/docs/product-status/">v0.31.0 · Public beta</a>
+          <a class="nav-status" href="/docs/product-status/">v0.31.1 · Public beta</a>
         </div>
       </nav>
     </header>
@@ -400,7 +401,7 @@ npx @srijika/cli studio</code></pre>
             <h2>What you can build today</h2>
           </div>
           <p>
-            In <a href="https://github.com/bestmaa/srijika-studio/releases/tag/v0.31.0">v0.31.0</a>,
+            In <a href="https://github.com/bestmaa/srijika-studio/releases/tag/v0.31.1">v0.31.1</a>,
             <a href="/docs/product-workflow/">preview a tested app or browser game</a>, inspect the
             source that matters, and review exactly what a change will write before applying it.
           </p>

@@ -9,7 +9,7 @@
   "scripts": {
     "sync:docs": "node scripts/sync-docs.mjs",
     "dev": "node scripts/sync-docs.mjs && astro dev --host 0.0.0.0",
-    "build": "node scripts/sync-docs.mjs && astro check && astro build",
+    "build": "node scripts/sync-docs.mjs && astro check && astro build && node scripts/delivery.mjs",
     "preview": "astro preview --host 0.0.0.0",
     "typecheck": "node scripts/sync-docs.mjs && astro check"
   },

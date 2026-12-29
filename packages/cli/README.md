@@ -8,7 +8,7 @@ The Srijika CLI is the fast, scriptable adapter for the same Feature â†’ Slot â†
 
 [Upgrade an existing workspace](https://srijika.com/docs/workspace-upgrade/) without moving your applications. In a version 3 registry run `srijika workspace view .` to open a local dependency map. Select **Activity** or run `srijika goals dashboard --project . --storage --json` for project progress.
 
-Try the [product workflow](https://srijika.com/docs/product-workflow/) with CLI 0.31.0. Preview a game with `srijika create harbor --blueprint game --json` or a service with `srijika create bistro --blueprint restaurant --json`. Review the destination and repeat with `--apply` and the returned plan ID. Use `srijika policy . --json` to inspect the rules in a project.
+Try the [product workflow](https://srijika.com/docs/product-workflow/) with CLI 0.31.1. Preview a game with `srijika create harbor --blueprint game --json` or a service with `srijika create bistro --blueprint restaurant --json`. Review the destination and repeat with `--apply` and the returned plan ID. Use `srijika policy . --json` to inspect the rules in a project.
 
 For several steps, [review a work goal](https://github.com/bestmaa/srijika-studio/blob/main/docs/WORK-RUNNER.md) and run independent checks in parallel. Learn about [whole-pack changes](https://github.com/bestmaa/srijika-studio/blob/main/docs/PACK-LIFECYCLE.md), [level generation](https://github.com/bestmaa/srijika-studio/blob/main/docs/LEVEL-WORKFLOW.md) and [local inspection sessions](https://github.com/bestmaa/srijika-studio/blob/main/docs/LIVE-INSPECTION.md).
 
@@ -22,9 +22,9 @@ Run `srijika workspace compare ./baseline ./candidate` to [review public changes
 
 For repeated local Go architecture checks, run `srijika backend check . --architecture-only --target go --incremental`. The first run checks the whole build. Later runs recheck edited packages and their direct and indirect importers while preserving other diagnostics. See [Go cache contents and limits](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_GO_ARCHITECTURE.md#recheck-changed-go-packages).
 
-The [0.31.0 backend quickstarts](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PATHS.md) cover architecture checks, managed resources, hybrid actions and a custom adapter. Use the matching VS Code extension and MCP server for native projects. [Rehearse the upgrade from 0.11.0](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_UPGRADE.md) on a staging copy.
+The [0.31.1 backend quickstarts](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PATHS.md) cover architecture checks, managed resources, hybrid actions and a custom adapter. Use the matching VS Code extension and MCP server for native projects. [Rehearse the upgrade from 0.11.0](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_UPGRADE.md) on a staging copy.
 
-Run `npm install --save-exact @srijika/cli@0.31.0` in your project. Check `./node_modules/.bin/srijika --version`. Keep the package available at runtime for a TypeScript service using its server or adapter. Go and Rust use the CLI at build time and run as compiled executables. A [Python API](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PYTHON_PATHS.md) runs on Python 3.11+ with only the dependencies of your chosen host and database.
+Run `npm install --save-exact @srijika/cli@0.31.1` in your project. Check `./node_modules/.bin/srijika --version`. Keep the package available at runtime for a TypeScript service using its server or adapter. Go and Rust use the CLI at build time and run as compiled executables. A [Python API](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_PYTHON_PATHS.md) runs on Python 3.11+ with only the dependencies of your chosen host and database.
 
 See the [inspection walkthrough](https://srijika.com/reference/inspection/) for compact context, workspace checks and feature plans. The [installation guide](https://srijika.com/reference/branding/) explains where the Studio logo appears.
 
@@ -98,11 +98,11 @@ For a starter with built-in accounts, run `srijika backend admin build shop --ou
 
 Use [scoped data access](https://srijika.com/reference/backend_data_access/) from `@srijika/cli/data` for request-level reuse, batched reads and changes since a revision. Keep authorization on the server and invalidate affected entries after writes.
 
-CLI 0.31.0 exposes `openQueue` and `createWorker` from `@srijika/cli/queue`. See the [background job guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_QUEUES.md) for a restart example, delivery guarantees and how to connect the notifications module.
+CLI 0.31.1 exposes `openQueue` and `createWorker` from `@srijika/cli/queue`. See the [background job guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_QUEUES.md) for a restart example, delivery guarantees and how to connect the notifications module.
 
 ### Cache an authorized read
 
-CLI 0.31.0 exposes `memoryCache` and `slotCache` from `@srijika/cli/cache`. Caching is off by default. The [cache guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_CACHE.md) compares both providers with uncached reads and checks access after revocation.
+CLI 0.31.1 exposes `memoryCache` and `slotCache` from `@srijika/cli/cache`. Caching is off by default. The [cache guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_CACHE.md) compares both providers with uncached reads and checks access after revocation.
 
 ### Share a PostgreSQL history
 
@@ -126,7 +126,7 @@ For a [Rust service](https://github.com/bestmaa/srijika-studio/blob/main/docs/BA
 
 Run `srijika backend bindings [directory] [--target typescript|rust|go|python] [--json]` to inspect [named implementations and route ownership](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_BINDINGS.md). Use the same `--target` with `backend ir` to validate that mapping and emit the portable model. Both commands default to TypeScript and read sources without starting a server.
 
-CLI 0.31.0 exposes adapter v1 via `@srijika/cli/adapter` for declared resource operations. Import `RuntimeBindings` as a type from `@srijika/cli/backend`. The 0.11.0 release predates the adapter entry point. See the [adapter author guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ADAPTERS.md) for a standalone example and capability checks.
+CLI 0.31.1 exposes adapter v1 via `@srijika/cli/adapter` for declared resource operations. Import `RuntimeBindings` as a type from `@srijika/cli/backend`. The 0.11.0 release predates the adapter entry point. See the [adapter author guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ADAPTERS.md) for a standalone example and capability checks.
 
 Use [`@srijika/cli/adapter-test`](https://github.com/bestmaa/srijika-studio/blob/main/docs/BACKEND_ADAPTER_TESTS.md) to test a custom host locally or in CI and produce a versioned JSON report.
 

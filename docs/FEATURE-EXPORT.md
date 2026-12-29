@@ -1,6 +1,6 @@
 # Review a feature for reuse
 
-Run CLI 0.31.0 from a marked project. Choose one directory under
+Run CLI 0.31.1 from a marked project. Choose one directory under
 the configured React feature root, `src/features` for a backend, or
 `public/src/features` for a browser project. In a service or version 3 mixed
 workspace, include the registered app directory in the path.

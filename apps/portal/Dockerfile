@@ -14,6 +14,7 @@ RUN cd apps/portal && pnpm build
 
 FROM nginx:1.29.5-alpine AS runtime
 COPY apps/portal/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /workspace/apps/portal/.astro/portal-hints.map /etc/nginx/portal-hints.map
 COPY --from=build /workspace/apps/portal/dist /usr/share/nginx/html
 EXPOSE 80
 

@@ -11,7 +11,7 @@ Run Srijika Studio on the API port with TypeScript, Go, Rust or [Python](BACKEND
 
 ## Build a local example
 
-On Linux or WSL, [install CLI 0.31.0](BACKEND_PATHS.md#install-from-npm) or build it from a [source checkout](DEVELOPMENT.md). The default build includes two optional panels. Use `--bundle` if your API host only serves the original four files. If you already set `cli` in the installation shell, skip the first two lines. The [native SQLite guide](BACKEND_NATIVE_SQLITE.md) lists the additional compilers for Go and Rust.
+On Linux or WSL, [install CLI 0.31.1](BACKEND_PATHS.md#install-from-npm) or build it from a [source checkout](DEVELOPMENT.md). The default build includes two optional panels. Use `--bundle` if your API host only serves the original four files. If you already set `cli` in the installation shell, skip the first two lines. The [native SQLite guide](BACKEND_NATIVE_SQLITE.md) lists the additional compilers for Go and Rust.
 
 Choose `target=go`, `target=rust` or `target=typescript`. Run these Bash commands in one shell to create a disposable workspace for one API process. For a source build, start at the repository root.
 
@@ -53,6 +53,8 @@ Choose a new output directory each time. Deploy the complete build together.
 | CLI 0.23.0 with either host                                     | Deploy the four original files. CLI 0.23.0 does not accept `--bundle`.                              |
 
 The build leaves the Next.js application in place. It does not copy its custom components.
+
+To check startup, reload the admin with the browser network panel open. The browser should request `admin.json` and `/api/_modules/auth/me` in parallel. It waits for the mount and session checks before it displays a form or a workspace. Only signed-out visitors need `auth/status`. Signed-in users go straight to the permissions check. The default build loads the team and graph panels on demand.
 
 - The default mount is `/admin`. Each path segment accepts lowercase letters, digits and hyphens. Use up to 160 characters, without a trailing slash. Keep `/api` and `/readyz` and their descendants reserved for the server.
 - The default brand is `Srijika Studio`. Choose a visible name of up to 120 characters. Anyone who opens the page can see it.

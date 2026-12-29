@@ -1,13 +1,13 @@
 import {
   capabilities,
   current,
-  request,
+  openAdmin,
   HttpError,
   unavailable,
   type Access,
   type User,
 } from './api.js';
-import { identify, denied, monitor } from './auth.js';
+import { showSignIn, denied, monitor } from './auth.js';
 import { mount, root, el, link, logo, button, setBrand } from './dom.js';
 import { directory } from './directory.js';
 import { loadTeam, loadGraph, PanelUnavailable } from './panels.js';
@@ -112,11 +112,9 @@ function display(access: Access, user: User) {
 }
 
 async function start() {
-  const config = await request<{ brand: string; mount: string }>(mount + '/admin.json');
-  if (config.mount !== mount) throw new Error('Check admin configuration.');
-  setBrand(config.brand);
-  const user = await identify();
-  if (!user) return;
+  const { brand, user } = await openAdmin(mount);
+  setBrand(brand);
+  if (!user) return showSignIn();
   display(await capabilities(), user);
 }
 void start().catch((e: unknown) => {
