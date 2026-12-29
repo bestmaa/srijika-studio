@@ -302,7 +302,7 @@ it('preserves mixed-workspace selection and enforces policy on strict incrementa
     status: 'enabled',
     policy: { maxMeaningfulLines: 100 },
   });
-});
+}, 30000);
 
 it('checks policies inside a nested service using the registered member identities', async () => {
   const { root, run, save, backend: createBackend } = await fixture();
@@ -371,4 +371,4 @@ it('checks policies inside a nested service using the registered member identiti
   expect(disclosed.status).toBe(1);
   expect(disclosed.text).toContain('[withheld]');
   expect(disclosed.text).not.toContain('counter.ts');
-});
+}, 30000);

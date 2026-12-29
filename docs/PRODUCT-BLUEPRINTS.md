@@ -86,9 +86,8 @@ to 32 distinct items. Use lowercase kebab-case app and owner names up to
 
 ## Portable references
 
-A local manifest can carry a pinned `reference`. This example is shared
-with the Hub fixture in `fixtures/blueprint-v1.json`. Its copy in this
-repository is in `packages/developer-engine/test/fixtures/blueprint-v1.json`.
+A local manifest can carry a pinned `reference`. Find a complete example
+in `packages/developer-engine/test/fixtures/blueprint-v1.json`.
 
 ```json
 {

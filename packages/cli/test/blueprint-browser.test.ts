@@ -69,7 +69,7 @@ it.each(combinations)(
       timeout: 15000,
     });
     for (const owner of plan.ownerOrder)
-      expect(stdout.replaceAll('\\', '/')).toContain('tests/owners/' + owner + '/');
+      expect(stdout.replace(/[\\/]+/gu, '/')).toContain('tests/owners/' + owner + '/');
     const pkg = await readFile(join(root, 'package.json'), 'utf8');
     if (plan.blueprint.engine === 'vanilla') expect(pkg).not.toContain('dependencies');
     else {
