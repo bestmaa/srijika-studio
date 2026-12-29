@@ -1,6 +1,6 @@
 # Inspect, remove or take ownership of a module
 
-Run `srijika module --help` with CLI 0.31.0. The [SQLite quickstart](MODULE-COMMANDS.md) covers installation. Run the examples from an initialized project. In a workspace, add `--app api` on every command and run from the workspace root.
+Run `srijika module --help` with CLI 0.31.1. The [SQLite quickstart](MODULE-COMMANDS.md) covers installation. Run the examples from an initialized project. In a workspace, add `--app api` on every command and run from the workspace root.
 
 ## Read an existing installation
 

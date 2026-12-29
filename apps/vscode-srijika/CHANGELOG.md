@@ -2,6 +2,10 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## 0.31.1
+
+- Keep the extension aligned with CLI 0.31.1 and its faster generated admin sign-in. Editor commands and settings are unchanged.
+
 ## 0.31.0
 
 - Review findings from version 2 product rules in the Problems panel. The extension follows saved policy and ownership changes in the selected project.

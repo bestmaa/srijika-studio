@@ -6,6 +6,8 @@ For a native host, follow the browser setup and session guide for [Go](BACKEND_G
 
 This guide uses the hosted Next.js admin. To serve the same API with a browser build on one port, see [static admin setup, branding and hosting](BACKEND_STATIC_ADMIN.md).
 
+The hosted admin checks the configured host before contacting the API. For a visitor without a built-in session, it checks admin permissions and owner setup status in parallel. An independently disabled admin API still returns a 404. An existing session checks permissions first and requests setup status only if access is denied. Custom authentication skips built-in setup entirely. These checks run afresh on each visit.
+
 ## Create the first owner
 
 This example uses SQLite. For PGlite or PostgreSQL, choose the driver and follow the [database setup guide](BACKEND_DATABASE_SETUP.md). If the API already exists, skip workspace creation and check [how to upgrade](#upgrade-a-customized-admin) first.
@@ -100,11 +102,13 @@ On a phone, open the menu in the header to navigate or sign out. The theme butto
 
 ### Upgrade a customized admin
 
-Updating the CLI leaves existing workspaces intact. Commit or back up the admin first. Generate a separate reference workspace from a directory outside your project. The command below recreates the 0.11.0 baseline. To compare with [0.31.0](BACKEND_PATHS.md#install-from-npm), repeat it with `node "$cli"` in place of `npx --yes @srijika/cli@0.11.0` and use a different workspace name.
+Updating the CLI leaves existing workspaces intact. Commit or back up the admin first. Generate a separate reference workspace from a directory outside your project. The command below recreates the 0.11.0 baseline. To compare with [0.31.1](BACKEND_PATHS.md#install-from-npm), repeat it with `node "$cli"` in place of `npx --yes @srijika/cli@0.11.0` and use a different workspace name.
 
 ```sh
 npx --yes @srijika/cli@0.11.0 backend workspace create admin-reference --database sqlite --apps admin
 ```
+
+For the faster sign-in path, compare `apps/admin/lib/admin-entry.ts` and `apps/admin/app/[[...segments]]/page.tsx` with the new reference. Keep your host checks and authentication settings. Verify that a disabled API still hides the admin page.
 
 For a visual update only, generate the reference with `--auth custom` if you already use token login. Compare the two `apps/admin` folders. Keep project routes, `components/Customize.jsx`, sign-in logic and API bindings. Pass project links through the `extra` prop on `Workspace`.
 

@@ -70,6 +70,14 @@ export async function current() {
     throw e;
   }
 }
+export async function openAdmin(mount: string) {
+  const [config, user] = await Promise.all([
+    request<{ brand: string; mount: string }>(mount + '/admin.json'),
+    current(),
+  ]);
+  if (config.mount !== mount) throw new Error('Check admin configuration.');
+  return { brand: config.brand, user };
+}
 export function unavailable() {
   return new HttpError(403, 'You do not have permission to open this page.');
 }

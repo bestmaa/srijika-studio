@@ -86,12 +86,9 @@ function credentials(mode: 'sign-in' | 'bootstrap' | 'recover') {
     ...alternate,
   );
 }
-export async function identify() {
-  const user = await current();
-  if (user) return user;
+export async function showSignIn() {
   const state = await service<{ setup: boolean }>('auth/status');
   credentials(state.setup ? 'bootstrap' : 'sign-in');
-  return null;
 }
 export function monitor(id: string) {
   let checking = false;

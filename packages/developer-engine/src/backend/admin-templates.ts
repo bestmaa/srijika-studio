@@ -78,6 +78,23 @@ export async function session(credential?: string) {
   return { client, capabilities, graph,canManage:()=>management,canExploreGraph:()=>canExplore, authenticated: Boolean(auth) };
 }
 `,
+  'lib/admin-entry.ts': String.raw`export async function openAdmin<T>(
+  builtin: boolean,
+  authenticated: boolean,
+  capabilities: () => Promise<T | null>,
+  status: () => Promise<{ setup: boolean } | null>,
+) {
+  // An independently disabled API still needs to reject this page before a form can render.
+  const [resources, initial] = await Promise.all([
+    capabilities(),
+    builtin && !authenticated ? status() : undefined,
+  ]);
+  if (resources || !builtin) return { resources, account: null };
+  const account = authenticated ? await status() : initial;
+  if (typeof account?.setup !== 'boolean') throw new Error('Account setup unavailable. Check the database migration.');
+  return { resources, account };
+}
+`,
   'lib/record-input.ts': String.raw`import type { Cell, Fields, Row } from './contracts';
 export function operationArgs(name: string, id: string | undefined, input: unknown) {
   if (name === 'create') return { input };
@@ -235,6 +252,7 @@ import { Mark, title } from '../../components/Symbol';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { session, moduleData } from '../../lib/session';
+import { openAdmin } from '../../lib/admin-entry';
 import { builtin } from '../../lib/mode';
 import Account from '../../components/Account';
 import { login } from '../../lib/actions';
@@ -248,12 +266,10 @@ export default async function Admin({ params, searchParams }: { params: Promise<
   if (rest.length) notFound();
   const { client, capabilities, authenticated, canManage, canExploreGraph } =
     await session();
-  const resources = await capabilities(resource, id);
-  if (!resources && builtin) {
-    const state=await moduleData('auth/status');
-    if (!state) throw new Error('Account setup unavailable. Check the database migration.');
-    return <Account setup={state.setup} />;
-  }
+  const { resources, account } = await openAdmin(
+    builtin, authenticated, () => capabilities(resource, id), () => moduleData('auth/status'),
+  );
+  if (account) return <Account setup={account.setup} />;
   if (!resources)
     return (
       <main className="auth">

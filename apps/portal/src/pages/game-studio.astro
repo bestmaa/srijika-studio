@@ -1,5 +1,5 @@
 ---
-import "../styles/home.css";
+import LandingStyles from "../components/LandingStyles.astro";
 import brand from "../brand.json";
 
 const description =
@@ -39,6 +39,7 @@ const steps = [
     <link rel="canonical" href="https://srijika.com/game-studio/" />
     <link rel="icon" type="image/png" href={brand.icon} />
     <link rel="apple-touch-icon" href={brand.touch} />
+    <LandingStyles />
     <title>Srijika Game Studio — Level design and playtesting</title>
   </head>
   <body>
