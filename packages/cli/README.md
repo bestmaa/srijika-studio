@@ -323,3 +323,7 @@ In React, keep the existing marker. Place plain JavaScript in an owner's
 `js/` directory and call it from a connector or hook. Use `allowJs`,
 `checkJs` and JSDoc with strict TypeScript. The CLI and portable checker
 enforce the 28-line limit on these modules.
+
+## Repeated project reads
+
+Run `srijika live serve` in a marked project, then `srijika live read file:src/App.tsx` from a second terminal. Stop with `srijika live stop`. For an unknown selector try `srijika focus "order status" --tokens 900`. See the [live inspection guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/LIVE-INSPECTION.md) and [focused search](https://github.com/bestmaa/srijika-studio/blob/main/docs/FOCUSED-SEARCH.md).

@@ -31,6 +31,7 @@ const BOOLEAN_OPTIONS = new Set([
   'graph',
   'record',
   'no-record',
+  'require-live',
   'working-tree',
   'untracked',
   'quality',
@@ -129,6 +130,8 @@ export function parseSrijikaArguments(args: readonly string[], command?: string)
       command === 'memory' ||
       command === 'goals' ||
       command === 'claims' ||
+      command === 'live' ||
+      command === 'focus' ||
       command === 'worktrees' ||
       command === 'artifacts' ||
       command === 'module' ||

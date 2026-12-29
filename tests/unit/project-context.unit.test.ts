@@ -813,3 +813,72 @@ it('applies both endpoint policies to the reason on a cross-project connection',
   expect(view.graph.edges).toEqual([]);
   expect(view.restricted).toBe(true);
 });
+
+it('uses the same compact answer across a live CLI and multiple inspection clients', async () => {
+  const { startLiveInspection, readLiveContext, contextAcknowledgement, stopLiveInspection } =
+    await import('../../packages/developer-engine/src');
+  vi.stubEnv('XDG_CACHE_HOME', parent);
+  try {
+    await mkdir(root);
+    const file = (name: string) => join(root, name);
+    await writeFile(file('srijika.config.json'), '{}');
+    await writeFile(file('menu.ts'), "import './price';");
+    await writeFile(file('price.ts'), 'export const price = 1;');
+    const [a, b] = await Promise.all([connect(), connect()]);
+    const selector = 'file:menu.ts';
+    const options = { selector, live: true };
+    const service = await startLiveInspection(root);
+    try {
+      await expect(startLiveInspection(root)).rejects.toThrow('already running');
+      const [first, second, terminal] = await Promise.all([
+        a.result('srijika_context', options),
+        b.result('srijika_context', options),
+        cli('live', 'read', selector, '--project', root),
+      ]);
+      expect(first).toEqual(second);
+      expect(terminal).toEqual(
+        await cli('context', selector, '--compact-v2', '--cache', 'off', '--project', root),
+      );
+      expect(terminal).toEqual(first);
+      const current = await readLiveContext(root, { selector }, { required: true });
+      if ('session' in current) throw new Error('Expected the first page.');
+      const ack = contextAcknowledgement(current);
+      expect(await a.result('srijika_context', { ...options, ack })).toEqual({
+        session: 'unchanged',
+        base: ack,
+      });
+      expect((await a.call('srijika_context', { ...options, evidence: true })).isError).toBe(true);
+      await writeFile(
+        file('srijika.disclosure.json'),
+        JSON.stringify({ version: 1, excludePaths: ['price.ts'] }),
+      );
+      const updated = await b.result('srijika_context', { ...options, ack });
+      expect(updated['revision']).not.toEqual(first['revision']);
+      expect(JSON.stringify(updated)).not.toContain('price.ts');
+      await expect(
+        readLiveContext(root, { selector, revision: current.revision }),
+      ).rejects.toThrow();
+      await stopLiveInspection(root);
+      await service.stopped;
+      await expect(readLiveContext(root, { selector }, { required: true })).rejects.toThrow(
+        'No live session',
+      );
+      expect(await readLiveContext(root, { selector })).toEqual(updated);
+    } finally {
+      await service.stop();
+    }
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+it('keeps focused goal results equivalent on the command line and read-only connection', async () => {
+  await createServiceWorkspace(root, 'sqlite', ['seller']);
+  const { call, result } = await connect(root, { profile: 'context' });
+  const goal = 'edit order status';
+  const remote = await result('srijika_focus', { goal, tokens: 600 });
+  expect(remote).toEqual(await cli('focus', goal, '--project', root, '--tokens', '600'));
+  expect(JSON.stringify(remote)).toContain('orders');
+  expect(Buffer.byteLength(JSON.stringify(remote))).toBeLessThanOrEqual(1800);
+  expect((await call('srijika_focus', { goal, tokens: 100, write: true })).isError).toBe(true);
+});

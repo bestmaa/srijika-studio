@@ -24,9 +24,11 @@ srijika context orders --project ./shop --cache clear --stats
 Every inspection enumerates project files and checks their contents. A matching
 source digest, project root, relative file, target, application layout and
 relevant path configuration allow reuse of a JavaScript or TypeScript summary.
-Import targets are resolved again against current files. Changes to declarations,
-connections or routes are reflected in the rebuilt graph. Continuation requests
-still require the original revision.
+In memory mode, the [incremental graph](INCREMENTAL-GRAPH.md) also reuses
+resolved connections when their inputs still match. Disk mode resolves imports
+again against current files. Changes to declarations, connections or routes
+are reflected in the rebuilt graph. Continuation requests still require the
+original revision.
 
 `parsed` counts fresh script summaries. `reused` counts those reconstructed
 from matching facts. Request, route and client call expressions and escaped

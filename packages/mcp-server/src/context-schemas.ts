@@ -24,6 +24,10 @@ export const sessionInput = {
   ack: z.string().max(64).optional(),
 };
 export const contextInput = z.strictObject({
+  live: z
+    .boolean()
+    .optional()
+    .describe('Use the shared local inspection session for a Compact V2 page.'),
   ...page,
   ...sessionInput,
   target: backendTargetInput.optional(),

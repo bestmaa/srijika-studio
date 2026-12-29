@@ -6,6 +6,7 @@ import {
   focusImpact,
   planAffectedTests,
   loadProjectImpact,
+  readLiveContext,
   moduleNames,
   planModules,
   serviceWorkspaceAt,
@@ -184,8 +185,29 @@ export async function focusContext() {
   draw(graph);
 }
 
+export async function openLiveContext() {
+  const fs = await selectRoot();
+  if (!fs) return;
+  const selector = await vscode.window.showInputBox({
+    title: 'Read compact change context',
+    prompt: 'Enter a file path, route or resource ID',
+    placeHolder: 'file:src/App.tsx',
+  });
+  if (!selector?.trim()) return;
+  const page = await readLiveContext(fs.root, { selector: selector.trim() });
+  const doc = await vscode.workspace.openTextDocument({
+    language: 'json',
+    content: JSON.stringify(page, null, 2),
+  });
+  await vscode.window.showTextDocument(doc, {
+    preview: true,
+    viewColumn: vscode.ViewColumn.Beside,
+  });
+}
+
 export function registerProjectContext() {
   return vscode.Disposable.from(
+    vscode.commands.registerCommand('srijika.liveContext', () => openLiveContext().catch(report)),
     vscode.commands.registerCommand('srijika.focusContext', () => focusContext().catch(report)),
     vscode.commands.registerCommand('srijika.previewModule', () => previewModule().catch(report)),
   );

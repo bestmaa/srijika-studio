@@ -1,5 +1,10 @@
 import { join } from 'node:path';
 import { disclosurePolicy } from '../disclosure.js';
+import {
+  incrementalGraph,
+  type GraphSnapshot,
+  type IncrementalGraphStats,
+} from './incremental-graph.js';
 import { reserveSummaries } from './impact-lease.js';
 import { clearSessions } from './session-storage.js';
 import type { RequestVariant } from './context-requests.js';
@@ -31,6 +36,7 @@ export interface ImpactCacheStats {
     bytes: number;
   };
   analysis?: BackendAnalysisStats;
+  incremental?: IncrementalGraphStats;
 }
 
 export interface SourceLink {
@@ -106,7 +112,27 @@ function unpack(
   return { links, properties };
 }
 
-const memory = new Map<string, CacheRecords>();
+interface MemoryEntry {
+  records?: CacheRecords;
+  graph?: GraphSnapshot | undefined;
+}
+const memory = new Map<string, MemoryEntry>();
+
+function reserveEntry(project: string) {
+  const entry = { ...memory.get(project) };
+  memory.delete(project);
+  memory.set(project, entry);
+  if (memory.size > 4) memory.delete(memory.keys().next().value!);
+  return entry;
+}
+
+async function policyScope(root: string, roots: string[]) {
+  const revisions = [];
+  for (const app of ['', ...roots])
+    revisions.push((await disclosurePolicy(join(root, app))).revision);
+  return digest(JSON.stringify(revisions));
+}
+
 const maxUnits = 90000;
 type Disk = Awaited<ReturnType<typeof cacheFile>>;
 
@@ -139,13 +165,16 @@ export async function openImpactCache(root: string, options: ImpactCacheOptions,
   }
   let sharing: ImpactCacheStats['sharing'];
   let scope = '';
-  let previous = mode === 'memory' ? memory.get(project) : undefined;
+  const entry = mode === 'memory' ? reserveEntry(project) : undefined;
+  let previous = entry?.records;
+  let graph: ReturnType<typeof incrementalGraph> | undefined;
   const next: CacheRecords = new Map();
   let parsed = 0,
     reused = 0,
     units = 0;
   return {
     async analyze(roots: string[], run: () => Promise<void>) {
+      if (entry) scope = await policyScope(root, roots);
       if (mode !== 'disk') return run();
       const begin = performance.now();
       let unavailable = false;
@@ -161,10 +190,7 @@ export async function openImpactCache(root: string, options: ImpactCacheOptions,
       persistence = 'unavailable';
       if (!lock) return run();
       try {
-        const revisions = [];
-        for (const app of ['', ...roots])
-          revisions.push((await disclosurePolicy(join(root, app))).revision);
-        scope = digest(JSON.stringify(revisions));
+        scope = await policyScope(root, roots);
         disk = await cacheFile(project, false).catch(() => undefined);
         if (!disk) sharing.state = 'unavailable';
         previous = disk?.records;
@@ -194,14 +220,19 @@ export async function openImpactCache(root: string, options: ImpactCacheOptions,
           if (units <= maxUnits) next.set(key, record);
         }
       }
-      options.onSource?.(file, text, summary.links);
+      options.onSource?.(file, text, structuredClone(summary.links));
       return summary;
     },
+    graph(configuration: string, hashes: Map<string, string>, references: number) {
+      if (!entry) return;
+      graph = incrementalGraph(entry.graph, configuration, scope, hashes, references);
+      return graph;
+    },
     finish(analysis?: BackendAnalysisStats) {
-      if (mode === 'memory') {
-        memory.delete(project);
-        memory.set(project, next);
-        if (memory.size > 4) memory.delete(memory.keys().next().value!);
+      // A newer scan or a clear may have replaced the entry while we were reading.
+      if (entry && memory.get(project) === entry) {
+        entry.records = next;
+        entry.graph = graph?.snapshot();
       }
 
       options.onStats?.({
@@ -211,6 +242,7 @@ export async function openImpactCache(root: string, options: ImpactCacheOptions,
         persistence,
         elapsedMs: performance.now() - start,
         ...(analysis && { analysis }),
+        ...(graph && { incremental: graph.stats }),
         ...(sharing && { sharing }),
       });
     },

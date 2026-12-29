@@ -73,6 +73,7 @@
     "workspaceContains:srijika.workspace.json",
     "onCommand:srijika.chooseCheckProfile",
     "onCommand:srijika.focusContext",
+    "onCommand:srijika.liveContext",
     "onCommand:srijika.previewModule",
     "onView:srijika.modules"
   ],
@@ -252,6 +253,11 @@
       {
         "command": "srijika.chooseCheckProfile",
         "title": "Srijika: Choose Check Profile",
+        "category": "Srijika"
+      },
+      {
+        "command": "srijika.liveContext",
+        "title": "Srijika: Read Live Context",
         "category": "Srijika"
       },
       {

@@ -10,7 +10,13 @@ import {
 import { serverArguments } from '../../packages/mcp-server/src/profiles';
 
 const projectRoot = fileURLToPath(new URL('../../examples/native-gateways/', import.meta.url));
-const context = ['srijika_task', 'srijika_context', 'srijika_project_checks', 'srijika_preview'];
+const context = [
+  'srijika_task',
+  'srijika_focus',
+  'srijika_context',
+  'srijika_project_checks',
+  'srijika_preview',
+];
 const loader = 'srijika_load_tools';
 const size = (definitions: unknown) => Buffer.byteLength(JSON.stringify(definitions), 'utf8');
 
@@ -34,7 +40,7 @@ async function connect(options: SrijikaMcpServerOptions) {
 it('keeps the default surface and reduces serialized definitions for read-only use', async () => {
   const defaults = await (await connect({})).list();
   expect(defaults).toEqual(await (await connect({ profile: 'full' })).list());
-  expect(defaults).toHaveLength(40);
+  expect(defaults).toHaveLength(41);
   const read = await connect({ profile: 'context' });
   const tools = await read.list();
   expect(tools.map(({ name }) => name)).toEqual(context);

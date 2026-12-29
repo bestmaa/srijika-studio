@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import {
+  readLiveContext,
   readContextPage,
   readContextPath,
   readContextLayer,
@@ -26,6 +27,7 @@ import {
 } from './context-schemas';
 import { inspectGraph, inspectionFailure, validSelection } from './backend-inspection.js';
 import { scopedChecks, preview, type Kind } from './project-checks';
+import { registerFocusTool } from './focus.js';
 import { registerTaskTool } from './task-tool.js';
 
 const annotations = {
@@ -70,6 +72,7 @@ export function registerContextTools(server: McpServer, root: string) {
 
   const connection = randomUUID();
   registerTaskTool(server, backend, run, connection);
+  registerFocusTool(server, backend, run);
 
   server.registerTool(
     'srijika_context',
@@ -112,6 +115,36 @@ export function registerContextTools(server: McpServer, root: string) {
         const inspectBackend = selected
           ? selected.kind === 'api' || selected.kind === 'service'
           : backend;
+        if (request.live) {
+          if (
+            target ||
+            request.session !== undefined ||
+            layer !== undefined ||
+            expand !== undefined ||
+            estimate !== undefined ||
+            deepDepth !== undefined ||
+            delta !== undefined ||
+            compact ||
+            quality ||
+            evidence ||
+            budget !== undefined ||
+            depth !== 8 ||
+            bytes !== 16384 ||
+            offset !== 0 ||
+            rank !== 'relevance' ||
+            selected?.kind === 'package'
+          )
+            throw new Error(
+              'Use live with a compact selector, limit, tokens, revision and optional ack only.',
+            );
+          return readLiveContext(root, {
+            selector,
+            ...(revision !== undefined && { revision }),
+            ...(tokens !== undefined && { tokens }),
+            ...(limit !== undefined && { limit }),
+            ...(request.ack !== undefined && { ack: request.ack }),
+          });
+        }
         const session = {
           session: request.session,
           ack: request.ack,

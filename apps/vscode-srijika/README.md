@@ -655,3 +655,7 @@ The extension reads the local `@srijika/cli` package metadata under
 `node_modules` without executing project scripts. A global CLI is not detected.
 
 See [the illustrated guide](https://srijika.com/docs/context/) for example views.
+
+## Reuse a local inspection
+
+Start `srijika live serve` from a marked project in the integrated terminal. Run **Srijika: Read Live Context** with a selector such as `file:src/App.tsx`. The compact answer opens in an unsaved JSON document. A missing session falls back to an independent inspection. Save source changes before reading again. Stop the session with Ctrl+C or `srijika live stop`.
