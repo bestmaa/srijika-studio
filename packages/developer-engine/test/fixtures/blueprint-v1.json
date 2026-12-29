@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "blueprint": "restaurant",
+  "target": "typescript",
+  "bindings": [],
+  "modules": [{ "name": "@shop/inventory", "version": "1.0.0" }]
+}

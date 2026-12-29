@@ -118,6 +118,7 @@ import { runPerformance } from './performance/index.js';
 import { runAffectedTests } from './affected-tests.js';
 import { runSummary } from './summary.js';
 import { runWorkflow } from './workflow.js';
+import { runBlueprintCreation } from './blueprint-create.js';
 import { runFeatures } from './features.js';
 import { moduleHelp, runModuleCommand } from './modules/command.js';
 import { runWorkspaceSymbols } from './workspace-symbols.js';
@@ -199,6 +200,7 @@ Usage:
   srijika backend migrate inspect [directory]
   srijika backend migrate apply [directory] [--review <reviewId>]
   srijika backend migrate verify [directory] [--target typescript|rust|go|python]
+  srijika create <directory> --blueprint <restaurant|commerce|crm|saas|game|custom|file.json> [--apply <planId>] [--json]
   srijika create <directory> --template <vanilla|three|phaser> [--bundle] [--json]
   srijika add level <id> [--project directory] [--dry-run] [--json]
   srijika create [directory] [--name package-name] [--display-name "App Name"]
@@ -1984,6 +1986,12 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return result.model && productPolicy?.status !== 'failed' ? 0 : 1;
     }
     case 'create':
+      if (parsed.options.has('blueprint'))
+        return runBlueprintCreation(
+          parsed,
+          await resolveCreationDirectory(parsed),
+          SRIJIKA_CLI_VERSION,
+        );
       if (parsed.options.has('template'))
         return createBrowser(parsed, await resolveCreationDirectory(parsed));
       return runCreate(parsed);

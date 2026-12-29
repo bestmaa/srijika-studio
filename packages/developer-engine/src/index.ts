@@ -530,3 +530,4 @@ export { libraryContext } from './library-context.js';
 
 export * from './product-rules/index.js';
 export * from './product-findings.js';
+export * from './blueprints/index.js';

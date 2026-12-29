@@ -121,6 +121,7 @@ export function parseSrijikaArguments(args: readonly string[], command?: string)
     duplicate &&
     ((positionals[0] === 'workspace' && positionals[1] === 'create') ||
       positionals[0] === 'sync' ||
+      (command === 'create' && options.has('blueprint')) ||
       command === 'performance' ||
       command === 'context' ||
       command === 'expand' ||

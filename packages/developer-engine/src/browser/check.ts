@@ -20,6 +20,7 @@ export async function profile(fs: SrijikaProjectFileSystem) {
 const entry = 'public/src/main.js';
 const ownerPath =
   /^public\/src\/(features|shared)\/[a-z][a-z0-9-]*(?:\/slots\/[a-z][a-z0-9-]*(?:\/parts\/[a-z][a-z0-9-]*)?)?\/[a-z][a-z0-9.-]*\.m?js$/;
+const ownerTest = /^tests\/owners\/([a-z][a-z0-9-]*)\/[a-z][a-z0-9.-]*\.test\.m?js$/;
 const script = /\.(?:[mc]?[jt]sx?)$/i;
 
 function imports(
@@ -135,6 +136,7 @@ export function validate(
       file !== 'tools/vendor.mjs' &&
       !(config.bundled && file === 'tools/build.mjs') &&
       !ownerPath.test(file) &&
+      !ownerTest.test(file) &&
       !/^tests\/[a-z][a-z0-9.-]*\.test\.m?js$/.test(file)
     )
       diagnostics.push({
@@ -161,6 +163,7 @@ export function validate(
       });
     }
     if (file === 'tools/vendor.mjs' || file === 'tools/build.mjs') continue;
+    const testOwner = ownerTest.exec(file)?.[1];
     const edges: string[] = [];
     for (const { target, line } of imports(file, source, diagnostics, resolve, assets.call)) {
       graph.push({
@@ -172,6 +175,12 @@ export function validate(
       if (target.startsWith('npm:') || target.startsWith('https://')) edges.push(target);
       else if (!files.has(target) && !config.vendor.has(target))
         diagnostics.push({ file, line, message: 'Missing module ' + target });
+      else if (
+        testOwner &&
+        target.startsWith('public/src/features/') &&
+        !target.startsWith('public/src/features/' + testOwner + '/')
+      )
+        diagnostics.push({ file, line, message: 'Private owner import ' + target });
       else if (!(file.startsWith('tests/') && ownerPath.test(target)) && !allowed(file, target))
         diagnostics.push({ file, line, message: 'Private owner import ' + target });
       else edges.push(target);

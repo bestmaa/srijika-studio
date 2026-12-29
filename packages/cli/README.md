@@ -327,3 +327,9 @@ enforce the 28-line limit on these modules.
 ## Repeated project reads
 
 Run `srijika live serve` in a marked project, then `srijika live read file:src/App.tsx` from a second terminal. Stop with `srijika live stop`. For an unknown selector try `srijika focus "order status" --tokens 900`. See the [live inspection guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/LIVE-INSPECTION.md) and [focused search](https://github.com/bestmaa/srijika-studio/blob/main/docs/FOCUSED-SEARCH.md).
+
+## Start with a reviewed product
+
+Run `srijika create shop --blueprint restaurant --json` from the parent directory. Review the destination, module versions and verification steps. Repeat with `--apply <planId>` using the destination-specific approval. Preview does not create a directory. Creation checks the staged sources before making the project visible and refuses an existing destination. A changed manifest, directory or generator version needs another preview.
+
+Choose `restaurant`, `commerce`, `crm`, `saas`, `game`, `custom` or a path to a version 1 JSON file. Start from the generated `srijika.blueprint.json` to plan a separate project. The lock records the initial selection and checks. Installation, external packages and migrations remain separate steps. For examples see [product blueprints](https://github.com/bestmaa/srijika-studio/blob/main/docs/PRODUCT-BLUEPRINTS.md).
