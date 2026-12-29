@@ -264,7 +264,7 @@ export const checkOutput = {
         code: text,
         severity: z.enum(['error', 'warning']),
         message: text,
-        group: z.enum(['code', 'visual', 'backend', 'browser']),
+        group: z.enum(['code', 'visual', 'backend', 'browser', 'product']),
       }),
     ),
   }),

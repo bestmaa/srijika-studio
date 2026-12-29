@@ -882,3 +882,71 @@ it('keeps focused goal results equivalent on the command line and read-only conn
   expect(Buffer.byteLength(JSON.stringify(remote))).toBeLessThanOrEqual(1800);
   expect((await call('srijika_focus', { goal, tokens: 100, write: true })).isError).toBe(true);
 });
+
+it('scopes product diagnostics to the checked project, applies nested disclosure and expires old pages', async () => {
+  await writeSrijikaProject(root, { projectName: 'shop', displayName: 'Shop' });
+  const name = 'srijika_project_checks';
+  const marker = join(root, 'srijika.rules.json');
+  const policy = {
+    version: 2,
+    profile: 'custom',
+    ownersRoot: 'src/features',
+    maxMeaningfulLines: 1,
+    tests: false,
+  };
+  const file = 'src/features/home/Home.ui.tsx';
+  const { result, call } = await connect();
+  await writeFile(marker, JSON.stringify(policy));
+  const first = await result(name, { profile: 'code', file });
+  expect(first).toMatchObject({
+    items: [
+      {
+        group: 'product',
+        file,
+        code: 'product/line-limit',
+        line: 3,
+        message: 'File exceeds 1 meaningful line. Extract a smaller module inside this owner.',
+      },
+    ],
+  });
+  expect(await result(name, { profile: 'visual', file })).toMatchObject({ total: 0 });
+  await writeFile(
+    join(root, 'src/features/srijika.disclosure.json'),
+    JSON.stringify({ version: 1, excludePaths: ['home'] }),
+  );
+  expect((await call(name, { profile: 'code', file, revision: first['revision'] })).isError).toBe(
+    true,
+  );
+  const masked = await result(name, { profile: 'code', file });
+  expect(masked).toMatchObject({ items: [{ group: 'product', file: '[withheld]' }] });
+  expect(JSON.stringify(masked)).not.toContain('Extract a smaller module');
+  await writeFile(marker, '{}');
+  expect(await result(name, { profile: 'code', file })).toMatchObject({
+    blocked: true,
+    items: [{ group: 'product', file: 'srijika.rules.json', code: 'product/config' }],
+  });
+  await rm(marker);
+  expect(await result(name, { profile: 'code', file })).toMatchObject({ blocked: false, total: 0 });
+});
+
+it('keeps service policy findings inside the selected API even when backend configuration fails', async () => {
+  await createServiceWorkspace(root, 'sqlite', ['seller']);
+  const file = 'apps/api/src/features/orders/orders.resource.ts';
+  const marker = join(root, 'apps/api/srijika.rules.json');
+  const { result, call } = await connect();
+  const name = 'srijika_project_checks';
+  await writeFile(
+    marker,
+    JSON.stringify({ version: 2, profile: 'api', maxMeaningfulLines: 1, tests: false }),
+  );
+  const response = await result(name, { app: 'api', file });
+  expect(response['items']).toContainEqual(
+    expect.objectContaining({ group: 'product', code: 'product/line-limit', file }),
+  );
+  await writeFile(marker, '{}');
+  expect(await result(name, { app: 'api', file })).toMatchObject({
+    blocked: true,
+    items: [{ group: 'product', code: 'product/config', file: 'apps/api/srijika.rules.json' }],
+  });
+  expect((await call(name, { app: 'api', file: 'apps/seller/package.json' })).isError).toBe(true);
+});

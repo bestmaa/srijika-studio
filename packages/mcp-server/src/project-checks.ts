@@ -9,6 +9,8 @@ import {
   inspectBrowserProject,
   inspectBackendSetup,
   planModules,
+  productFindings,
+  visibleProductFindings,
   type BackendDiagnostic,
   type SrijikaProjectFileSystem,
 } from '@srijika/developer-engine';
@@ -21,7 +23,7 @@ export const documentation = 'https://srijika.com/docs/context/';
 export type Kind = 'react' | 'browser' | 'api' | 'workspace';
 type Scope = { fs: SrijikaProjectFileSystem; kind: Kind };
 type Finding = {
-  group: 'visual' | 'code' | 'backend' | 'browser';
+  group: 'visual' | 'code' | 'backend' | 'browser' | 'product';
   file: string;
   id?: string;
   start?: number;
@@ -98,6 +100,7 @@ async function backendChecks(
   fs: SrijikaProjectFileSystem,
   backend: BackendScope,
   selected?: string,
+  policyFailure = false,
 ) {
   const { apiRoot, target, mode, prefix } = backend;
   if (selected) {
@@ -119,7 +122,7 @@ async function backendChecks(
   const reports = await Promise.allSettled(checks);
   const blocked = reports.some((r) => r.status === 'rejected');
   const diagnostics = reports.flatMap((r) => (r.status === 'fulfilled' ? r.value.diagnostics : []));
-  if (blocked && !diagnostics.length)
+  if (blocked && !diagnostics.length && !policyFailure)
     throw new Error(
       'Could not inspect this API. Check source paths and the selected target manifests.',
     );
@@ -182,6 +185,8 @@ export async function scopedChecks(scope: Scope, request: z.infer<typeof checkIn
   if (!backend && (app || request.target))
     throw new Error('Remove app and target for this project.');
   if (!backend && file) await fs.inspectRegularFile(file);
+  const root = backend?.apiRoot ?? fs.root;
+  const product = profile === 'visual' ? undefined : await productFindings(root);
   let blocked = false;
   if (kind === 'browser') {
     const report = await inspectBrowserProject(fs.root);
@@ -218,14 +223,43 @@ export async function scopedChecks(scope: Scope, request: z.infer<typeof checkIn
       }
     }
   } else if (backend) {
-    const report = await backendChecks(fs, backend, file);
+    const report = await backendChecks(
+      fs,
+      backend,
+      file,
+      !!product && !product.policy && !product.ok,
+    );
     blocked = report.blocked;
     for (const item of report.items) results.push(item);
+  }
+  if (product) {
+    blocked ||= product.truncated || (!product.policy && !product.ok);
+    const scoped = product.diagnostics.filter(
+      (d) => !file || d.file === 'srijika.rules.json' || (backend?.prefix ?? '') + d.file === file,
+    );
+    for (const {
+      file: path,
+      line,
+      column,
+      code,
+      message,
+      remediation,
+    } of await visibleProductFindings(root, scoped)) {
+      results.push({
+        group: 'product',
+        file: path === '[withheld]' ? path : (backend?.prefix ?? '') + path,
+        line,
+        column,
+        code,
+        severity: 'error',
+        message: message + ' ' + remediation,
+      });
+    }
   }
   const selection = backend ? { target: backend.target, mode: backend.mode } : {};
   const policy = await disclosurePolicy(backend?.apiRoot ?? fs.root);
   const matches = results
-    .filter((row) => !file || row.file === file)
+    .filter((row) => row.group === 'product' || !file || row.file === file)
     .map((row) => discloseDiagnostic(row, policy))
     .map((row) => ({ ...row, message: row.message.replaceAll(fs.root, '.').slice(0, 1024) }));
   const revision = digest([
@@ -235,6 +269,7 @@ export async function scopedChecks(scope: Scope, request: z.infer<typeof checkIn
     file,
     blocked,
     ...(backend ? [selection] : []),
+    ...(product?.policy ? [product.policy, product.truncated] : []),
     matches,
   ]);
   if (request.revision && revision !== request.revision)

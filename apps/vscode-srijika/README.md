@@ -659,3 +659,9 @@ See [the illustrated guide](https://srijika.com/docs/context/) for example views
 ## Reuse a local inspection
 
 Start `srijika live serve` from a marked project in the integrated terminal. Run **Srijika: Read Live Context** with a selector such as `file:src/App.tsx`. The compact answer opens in an unsaved JSON document. A missing session falls back to an independent inspection. Save source changes before reading again. Stop the session with Ctrl+C or `srijika live stop`.
+
+### Product policy diagnostics
+
+Open a folder containing a version 2 `srijika.rules.json`. **Problems** lists each saved violation under **Srijika Product**, with its code, source location and a suggested fix. Saving the policy or changing a source, test or owner folder reruns the check. Removing the policy clears its diagnostics. Nested projects have separate problem collections. The existing backend line limit remains independent.
+
+Try `srijika policy . --json` to inspect effective rules. The [profile guide](https://github.com/bestmaa/srijika-studio/blob/main/docs/PRODUCT-PROFILES.md) describes the seven presets and custom layout. Source checks do not execute project scripts or run the tests.

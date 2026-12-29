@@ -7,9 +7,10 @@ import { digest, type BackendImpactGraph, type ImpactLocation } from './backend/
 import { compareChecks, type CheckHistoryMode } from './check-history.js';
 import { disclosurePolicy, discloseGraph } from './disclosure.js';
 import { SrijikaProjectFileSystem, type SrijikaSafeTextFile } from './project-filesystem.js';
+import type { ProductRuleDiagnostic } from './product-rules/index.js';
 
 export interface CheckObservation extends ImpactLocation {
-  layer: 'code' | 'visual' | 'backend' | 'test';
+  layer: 'code' | 'visual' | 'backend' | 'test' | 'product-policy';
   code: string;
   related?: string;
   test?: string;
@@ -27,12 +28,21 @@ export interface TestOutcome {
   success: boolean;
 }
 
+export interface CheckReportProductPolicy {
+  status: 'passed' | 'failed';
+  enabled: boolean;
+  checkedFiles: number;
+  diagnostics: readonly ProductRuleDiagnostic[];
+  truncated: boolean;
+}
+
 interface CheckInput {
   profile: 'code' | 'visual' | 'all' | 'backend' | 'tests';
   status: 'passed' | 'failed' | 'incomplete';
   checked: number;
   counts: Record<string, number>;
   observations: CheckObservation[];
+  productPolicy?: CheckReportProductPolicy;
   uncollected?: number;
   sources?: Map<string, string> | undefined;
   graph?: BackendImpactGraph;
@@ -76,10 +86,25 @@ export async function checkReport(root: string, input: CheckInput, options: Chec
     const source = sourceProperties(node);
     if (source && path(node.location.file)) files?.set(node.location.file, source.hash);
   }
-  const { profile, status, counts, checked } = input;
-  const rows = input.observations.flatMap(
+  const { profile, checked, productPolicy } = input;
+  const status = productPolicy?.status === 'failed' ? 'failed' : input.status;
+  const counts = productPolicy?.enabled
+    ? { ...input.counts, productPolicy: productPolicy.diagnostics.length }
+    : input.counts;
+  const findings: CheckObservation[] = [
+    ...input.observations,
+    ...(productPolicy?.diagnostics.map(({ code, file, line, column }) => ({
+      layer: 'product-policy' as const,
+      code,
+      file,
+      line,
+      column,
+    })) ?? []),
+  ];
+  const rows = findings.flatMap(
     ({ file: rawFile, layer, code, line, column, start, end, related, test }) => {
-      const file = path(rawFile);
+      const file =
+        layer === 'product-policy' && rawFile === '[withheld]' ? undefined : path(rawFile);
       if (!file || code.length > 100 || !policy.allowsText(code) || (test && !path(test)))
         return [];
       return [
@@ -159,10 +184,18 @@ export async function checkReport(root: string, input: CheckInput, options: Chec
       counts,
       ...(input.execution && { execution: input.execution }),
       ...(input.investigation && { investigation: input.investigation }),
+      ...(productPolicy && {
+        productPolicy: {
+          status: productPolicy.status,
+          enabled: productPolicy.enabled,
+          checkedFiles: productPolicy.checkedFiles,
+          truncated: productPolicy.truncated,
+        },
+      }),
       observations,
       possibleCauses,
       history,
-      withheld: input.observations.length - rows.length,
+      withheld: findings.length - rows.length,
       omitted: rows.length - observations.length + (input.uncollected ?? 0),
       followUp: followUp(profile),
     };
@@ -172,7 +205,11 @@ export async function checkReport(root: string, input: CheckInput, options: Chec
   return report();
 }
 
-export async function backendCheckReport(root: string, options: CheckReportOptions) {
+export async function backendCheckReport(
+  root: string,
+  options: CheckReportOptions,
+  productPolicy?: CheckReportProductPolicy,
+) {
   const sources = new Map<string, SrijikaSafeTextFile>();
   const snapshot = await inspectBackendProject(
     root,
@@ -189,6 +226,7 @@ export async function backendCheckReport(root: string, options: CheckReportOptio
       status: errors.length ? 'failed' : snapshot?.result.model ? 'passed' : 'incomplete',
       checked: sources.size,
       counts: { errors: errors.length },
+      ...(productPolicy && { productPolicy }),
       sources: snapshot
         ? new Map([...sources].map(([path, { source }]) => [path, digest(source)]))
         : undefined,

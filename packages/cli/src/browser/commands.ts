@@ -10,6 +10,7 @@ import {
   type ParsedArguments,
 } from '../arguments.js';
 import { browserFiles } from './templates.js';
+import { checkProjectPolicy, printProjectPolicy } from '../project-policy.js';
 import {
   parseBrowserProfile as parseProfile,
   browserTemplateName as templateName,
@@ -112,8 +113,14 @@ export async function checkBrowser(parsed: ParsedArguments, root: string) {
   const scan = async () => {
     const config = await profile(fs);
     config.checkJs ||= booleanOption(parsed, 'check-js');
-    const report = await inspectBrowser(fs, config);
-    if (json) console.log(JSON.stringify({ architecture: report, ui: null }));
+    const [report, productPolicy] = await Promise.all([
+      inspectBrowser(fs, config),
+      checkProjectPolicy(fs.root),
+    ]);
+    if (json)
+      console.log(
+        JSON.stringify({ architecture: report, ui: null, ...(productPolicy && { productPolicy }) }),
+      );
     else {
       for (const issue of report.diagnostics)
         console.log(issue.file + ':' + issue.line + ' [' + issue.owner + '] ' + issue.message);
@@ -124,8 +131,9 @@ export async function checkBrowser(parsed: ParsedArguments, root: string) {
           report.diagnostics.length +
           ' errors. Visual editing unavailable.',
       );
+      printProjectPolicy(productPolicy);
     }
-    return report.diagnostics.length ? 1 : 0;
+    return report.diagnostics.length || productPolicy?.status === 'failed' ? 1 : 0;
   };
   if (!booleanOption(parsed, 'watch')) return scan();
   await new Promise<void>((done, reject) => {

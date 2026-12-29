@@ -4,6 +4,7 @@ import {
   inspectBackend,
   inspectBackendArchitecture,
   inspectPythonTypes,
+  productFindings,
   SrijikaProjectFileSystem,
   type BackendDiagnostic,
   type BackendTarget,
@@ -140,25 +141,56 @@ async function problemRanges(root: string, marker: string, results: Promise<Back
   return problems;
 }
 
+async function productProblems(root: string) {
+  const report = await productFindings(root);
+  const problems = new Map<string, vscode.Diagnostic[]>();
+  const publish = (file: string, line: number, column: number, code: string, message: string) => {
+    const path = join(root, file);
+    const item = new vscode.Diagnostic(
+      new vscode.Range(line - 1, column - 1, line - 1, column),
+      message,
+      vscode.DiagnosticSeverity.Error,
+    );
+    item.source = 'Srijika Product';
+    item.code = code;
+    const existing = problems.get(path) ?? [];
+    existing.push(item);
+    problems.set(path, existing);
+  };
+  for (const d of report.diagnostics)
+    publish(d.file, d.line, d.column, d.code, d.message + ' ' + d.remediation);
+  if (report.truncated)
+    publish(
+      'srijika.rules.json',
+      1,
+      1,
+      'product/truncated',
+      'Additional findings omitted. Resolve the listed problems and check again.',
+    );
+  return problems;
+}
+
 function watchBackend(
   root: string,
   output: vscode.OutputChannel,
   marker: string,
 ): vscode.Disposable {
   const browser = marker === 'srijika.browser.json';
-  const label = browser ? 'Browser' : 'Backend';
+  const product = marker === 'srijika.rules.json';
+  const label = browser ? 'Browser' : product ? 'Product' : 'Backend';
   const collection = vscode.languages.createDiagnosticCollection();
   const watcher = vscode.workspace.createFileSystemWatcher(
     new vscode.RelativePattern(
       root,
-      browser ? '**/*' : '{src,src/**,srijika.gateways.json,gateways,gateways/**}',
+      browser || product ? '**/*' : '{src,src/**,srijika.gateways.json,gateways,gateways/**}',
     ),
   );
   let revision = 0;
   let timer: NodeJS.Timeout | undefined;
   const refresh = async (current: number) => {
     try {
-      const problems = await (browser ? browserProblems : backendProblems)(root);
+      const inspect = browser ? browserProblems : product ? productProblems : backendProblems;
+      const problems = await inspect(root);
       if (revision !== current) return;
       collection.clear();
       for (const [file, diagnostics] of problems)

@@ -12,6 +12,7 @@ import {
 import { backendLayers, layer, languageLayer, skipped, type Check } from './workspace-checks.js';
 import { checkRoot, safeMessage, type mixedWorkspace } from './workspace-mixed.js';
 import { languageDiagnostics } from './workspace-language.js';
+import { workspacePolicyLayers } from './project-policy-workspace.js';
 
 type Registry = NonNullable<Awaited<ReturnType<typeof mixedWorkspace>>>;
 type NestedChecks = (
@@ -57,6 +58,7 @@ export async function mixedStrict(
     : undefined;
   const policy = await disclosurePolicy(fs.root);
   const results: Check[] = [];
+  const policyRoots: MixedApp[] = [];
   let usesChecker = false;
 
   async function run(app: MixedApp, root: string): Promise<Check[]> {
@@ -136,6 +138,7 @@ export async function mixedStrict(
       results.push(skipped(app.id, 'selection', 'Outside --project-id and declared dependencies.'));
       continue;
     }
+    if (app.kind !== 'service') policyRoots.push(app);
     const rows = await run(app, root).catch((error: unknown): Check[] => [
       { app: app.id, layer: 'validation', status: 'failed', details: [safeMessage(error)] },
       skipped(app.id, 'compilers', 'Root validation failed.'),
@@ -150,5 +153,5 @@ export async function mixedStrict(
     }
   }
   if (checker && !usesChecker) throw new Error('--checker requires a selected Python root.');
-  return results;
+  return [...results, ...(await workspacePolicyLayers(fs.root, policyRoots))];
 }

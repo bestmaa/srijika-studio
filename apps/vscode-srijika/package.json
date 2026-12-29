@@ -70,6 +70,7 @@
     "onCommand:srijika.openBackendImpact",
     "onCommand:srijika.editBackendOperation",
     "workspaceContains:**/srijika.browser.json",
+    "workspaceContains:**/srijika.rules.json",
     "workspaceContains:srijika.workspace.json",
     "onCommand:srijika.chooseCheckProfile",
     "onCommand:srijika.focusContext",

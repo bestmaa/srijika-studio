@@ -527,3 +527,6 @@ export { libraryGraph, libraryImpact, type LibraryGraph } from './library-graph.
 export * from './backend/focus.js';
 export * from './backend/live.js';
 export { libraryContext } from './library-context.js';
+
+export * from './product-rules/index.js';
+export * from './product-findings.js';
