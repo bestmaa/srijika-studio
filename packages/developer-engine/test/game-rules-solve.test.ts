@@ -178,3 +178,24 @@ it('distinguishes exhaustion from impossibility and blocks progression after a f
   expect(() => solveGameLevel(puzzle, { maxStates: 250001 })).toThrow(/limit/);
   expect(() => solveGameLevel(puzzle, { algorithm: 'unknown' as 'bfs' })).toThrow(/bfs or astar/);
 });
+
+it('solves legacy source with original placement and asset rules while enforcing grid-v2 ownership', () => {
+  const legacy = {
+    id: 'harbor',
+    start: 0,
+    goal: 14,
+    walls: [],
+    lights: [5],
+    assets: ['assets/palette.json'],
+    next: null,
+  };
+  expect(solveGameManifest(JSON.stringify([legacy])).ok).toBe(true);
+  const full = { ...legacy, lights: Array.from({ length: 13 }, (_, index) => index + 1) };
+  expect(solveGameManifest(JSON.stringify([full]), { algorithm: 'astar' }).ok).toBe(true);
+  expect(() =>
+    solveGameManifest(JSON.stringify([{ ...legacy, assets: ['../palette.json'] }])),
+  ).toThrow(/local assets/);
+  const strict = { version: 2 as const, levels: [{ ...puzzle, assets: legacy.assets }] };
+  expect(() => solveGameManifest(strict)).toThrow(/shared assets/);
+  expect(() => solveGameManifest(JSON.stringify(strict))).toThrow(/shared assets/);
+});

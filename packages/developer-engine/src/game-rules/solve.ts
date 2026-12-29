@@ -1,4 +1,5 @@
 import {
+  readGameManifest,
   validateGameLevel,
   validateGameManifest,
   type GameLevel,
@@ -42,8 +43,13 @@ export function solveGameLevel(level: GameLevel, options: GameSearchOptions = {}
   return solve(checked, settings(options));
 }
 
-export function solveGameManifest(manifest: GameManifest, options: GameSearchOptions = {}) {
-  const checked = validateGameManifest(manifest);
+export function solveGameManifest(
+  manifest: GameManifest | string,
+  options: GameSearchOptions = {},
+) {
+  // An array source has already passed grid-v1's own layout and asset checks.
+  const checked =
+    typeof manifest === 'string' ? readGameManifest(manifest) : validateGameManifest(manifest);
   const { algorithm, maxStates } = settings(options);
   let remaining = 1000000,
     visited = 0,

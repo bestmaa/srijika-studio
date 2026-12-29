@@ -105,3 +105,29 @@ it('allows a custom registry with layout-only and limits undo to the last review
   expect(await read('public/levels.json')).not.toContain('cherry');
   await expect(run('game', 'undo')).rejects.toThrow(/No previous/);
 }, 20000);
+
+it('checks an existing grid-v1 campaign with a legacy asset name without rewriting it', async () => {
+  const { root, run, read } = await setup();
+  const source = JSON.stringify([
+    {
+      id: 'first',
+      start: 0,
+      goal: 14,
+      lights: [5],
+      walls: [],
+      next: null,
+      assets: ['assets/palette.json'],
+    },
+  ]);
+  await writeFile(
+    join(root, 'srijika.browser.json'),
+    JSON.stringify({ version: 1, levels: 'grid-v1' }),
+  );
+  await writeFile(join(root, 'public/assets/palette.json'), '{}');
+  await writeFile(join(root, 'public/levels.json'), source);
+  expect(await run('game', 'check')).toMatchObject({
+    ok: true,
+    levels: [{ id: 'first', status: 'solved' }],
+  });
+  expect(await read('public/levels.json')).toBe(source);
+});

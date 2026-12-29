@@ -6,6 +6,7 @@ import ts from 'typescript';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
 import { gameLevelEdges } from '../game-rules/graph.js';
 import { levelEdges } from './levels.js';
+import { browserFileLimit, previewLimits } from './preview.js';
 import { libraries, parseProfile, withoutMaps, type BrowserProfile } from './libraries.js';
 
 export const browserConfig = 'srijika.browser.json';
@@ -244,7 +245,9 @@ export async function inspectBrowser(
 ) {
   const acceptFile = (file: string) =>
     script.test(file) || /\.(html?|css)$/i.test(file) || file === 'levels.json';
-  const entries = await fs.readDirectory('', { maximumEntries: 2500 });
+  const entries = await fs.readDirectory('', { maximumEntries: browserFileLimit });
+  const preview = options?.preview;
+  const limits = await previewLimits(fs, entries.length, preview);
   const roots = entries
     .filter(
       (item) =>
@@ -255,18 +258,25 @@ export async function inspectBrowser(
     )
     .map((item) => item.name);
   const paths = await fs.walkFiles(roots, {
-    maximumFiles: 2500,
-    maximumEntries: 20000,
+    maximumFiles: browserFileLimit,
+    ...limits,
     ignoredDirectoryNames: new Set(['node_modules', '.git']),
   });
   const files = new Map<string, string>([[browserConfig, config.source ?? '']]);
+  const rootFile = (name: string) => name === 'package.json' || acceptFile(name);
+  const top = new Set(
+    entries.filter((item) => item.isFile() && rootFile(item.name)).map((item) => item.name),
+  );
+  const nested = new Set(paths.map((item) => item.relativePath));
+  for (const [file, source] of preview ?? []) {
+    const selected = file.includes('/') ? nested : top;
+    if (source === null) selected.delete(file);
+    else if (selected === nested || rootFile(file)) selected.add(file);
+  }
+  if (nested.size > browserFileLimit)
+    throw new Error('Browser preview exceeds the 2500-file safety limit.');
   let remaining = 16 * 1024 * 1024;
-  for (const path of [
-    ...entries
-      .filter((item) => item.isFile() && (item.name === 'package.json' || acceptFile(item.name)))
-      .map((item) => item.name),
-    ...paths.map((item) => item.relativePath),
-  ].sort()) {
+  for (const path of [...top, ...nested].sort()) {
     if (path.endsWith('/srijika.browser.json') || path.endsWith('/srijika.config.json'))
       throw new Error('Nested project ' + path + '. Check each app from its own root.');
     if (
@@ -277,16 +287,20 @@ export async function inspectBrowser(
       files.set(path, '');
       continue;
     }
-    const data = await fs.readText(
-      path,
-      Math.min(config.vendor.has(path) ? 12582912 : 262144, remaining),
-    );
-    remaining -= data.size;
-    files.set(path, data.source);
-  }
-  for (const [file, value] of options?.preview ?? []) {
-    if (value === null) files.delete(file);
-    else files.set(file, value);
+    const limit = config.vendor.has(path) ? 12582912 : 262144;
+    const proposed = preview?.get(path);
+    if (remaining <= 0) throw new Error('Browser source exceeds 16 MiB.');
+    if (proposed !== undefined && proposed !== null) {
+      const size = Buffer.byteLength(proposed);
+      if (size > limit) throw new Error(path + ' exceeds the ' + limit + '-byte read limit.');
+      if (size > remaining) throw new Error('Browser preview exceeds 16 MiB of source.');
+      remaining -= size;
+      files.set(path, proposed);
+    } else {
+      const data = await fs.readText(path, Math.min(limit, remaining));
+      remaining -= data.size;
+      files.set(path, data.source);
+    }
   }
   return validate(files, config, options);
 }

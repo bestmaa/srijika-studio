@@ -53,7 +53,17 @@ function registryIfNeeded(levels: GameLevel[], layoutOnly: boolean, starter: boo
 }
 
 function recovery(text: string, current: string) {
-  const row: unknown = JSON.parse(text);
+  const stale = () =>
+    new Error(
+      'Recovery record changed or stale. Keep local edits and review the level files. ' +
+        'To retain manual changes, back up the project, move srijika.levels.last.json outside it and preview again. This retires the previous undo.',
+    );
+  let row: unknown;
+  try {
+    row = JSON.parse(text);
+  } catch {
+    throw stale();
+  }
   if (
     !row ||
     typeof row !== 'object' ||
@@ -77,9 +87,7 @@ function recovery(text: string, current: string) {
         starter: row.starter,
       })
   )
-    throw new Error(
-      'Recovery record changed or stale. Keep local edits and review the level files.',
-    );
+    throw stale();
   const previous = readGameManifest(row.before);
   const batch = readGameManifest(current).levels.slice(previous.levels.length);
   const replay = edits(row.before, batch, row.layoutOnly, row.starter);
@@ -143,13 +151,6 @@ export async function reviewLevelBatch(
     throw new Error(
       'Fix the project before adding levels: ' + beforeReport.diagnostics[0]!.message,
     );
-  const preview = new Map(actions.map((item) => [item.path, item.after]));
-  const check = await inspectBrowser(fs, config, { preview });
-  if (check.diagnostics.length)
-    throw new Error('Level preview failed: ' + check.diagnostics[0]!.message);
-  const solution = solveGameManifest(next, { algorithm: 'astar' });
-  if (!solution.ok)
-    throw new Error('Could not verify progression. Review the level rules and search budget.');
   actions.push({
     path: receipt,
     before: record ?? null,
@@ -157,6 +158,13 @@ export async function reviewLevelBatch(
       ? null
       : json({ version: 1, before: source, after: digest(json(next)), layoutOnly, starter }),
   });
+  const preview = new Map(actions.map((item) => [item.path, item.after]));
+  const check = await inspectBrowser(fs, config, { preview });
+  if (check.diagnostics.length)
+    throw new Error('Level preview failed: ' + check.diagnostics[0]!.message);
+  const solution = solveGameManifest(next, { algorithm: 'astar' });
+  if (!solution.ok)
+    throw new Error('Could not verify progression. Review the level rules and search budget.');
   const files = await changes(fs, actions);
   const planId = digest(JSON.stringify([fs.root, beforeReport.revision, check.revision, files]));
   const ids = new Set([previous, ...batch.map((l) => l.id)]);

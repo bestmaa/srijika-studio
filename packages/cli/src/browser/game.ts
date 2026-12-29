@@ -61,8 +61,8 @@ export async function runGame(parsed: ParsedArguments) {
     const checked = await inspectBrowser(fs, config);
     if (checked.diagnostics.length)
       throw new Error('Resolve the project check first: ' + checked.diagnostics[0]!.message);
-    const game = readGameManifest((await fs.readText(browserManifest, 262144)).source);
-    const result = solveGameManifest(game, {
+    const { source } = await fs.readText(browserManifest, 262144);
+    const result = solveGameManifest(source, {
       algorithm,
       maxStates: number(parsed, 'max-states', 100000),
     });

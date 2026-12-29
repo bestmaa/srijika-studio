@@ -11,7 +11,7 @@ import {
 } from '@srijika/developer-engine';
 
 const game = readGameManifest(source);
-const report = solveGameManifest(game, { algorithm: 'astar', maxStates: 100000 });
+const report = solveGameManifest(source, { algorithm: 'astar', maxStates: 100000 });
 for (const [index, result] of report.levels.entries()) {
   if (result.status === 'solved') {
     const board = game.levels[index]!;
@@ -24,6 +24,8 @@ for (const [index, result] of report.levels.entries()) {
 ```
 
 The harbor example takes eight moves. The route changes direction four times and uses four moves beyond the direct Manhattan distance. Compare these three measurements across levels to review the difficulty curve. They depend on the chosen shortest route and do not predict player skill.
+
+Pass the original JSON text to `solveGameManifest` for either grid version. This preserves the five-column layout and legacy asset names when checking a grid-v1 array. Object inputs use the stricter grid-v2 schema and ownership rules.
 
 ## Report semantics
 
