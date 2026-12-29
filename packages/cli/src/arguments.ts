@@ -59,6 +59,7 @@ const BOOLEAN_OPTIONS = new Set([
   'full',
   'check-js',
   'bundle',
+  'layout-only',
   'code',
   'visual',
   'all',
@@ -122,6 +123,8 @@ export function parseSrijikaArguments(args: readonly string[], command?: string)
     ((positionals[0] === 'workspace' && positionals[1] === 'create') ||
       positionals[0] === 'sync' ||
       (command === 'create' && options.has('blueprint')) ||
+      command === 'game' ||
+      (command === 'add' && positionals[0] === 'level') ||
       command === 'performance' ||
       command === 'context' ||
       command === 'expand' ||

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { posix } from 'node:path';
 import ts from 'typescript';
 import { SrijikaProjectFileSystem } from '../project-filesystem.js';
+import { gameLevelEdges } from '../game-rules/graph.js';
 import { levelEdges } from './levels.js';
 import { libraries, parseProfile, withoutMaps, type BrowserProfile } from './libraries.js';
 
@@ -77,6 +78,7 @@ function allowed(from: string, to: string) {
 
 interface BrowserCheckOptions {
   rejectNoCheck?: boolean;
+  preview?: ReadonlyMap<string, string | null>;
 }
 
 export function validate(
@@ -85,7 +87,14 @@ export function validate(
   options: BrowserCheckOptions = {},
 ) {
   const revision = createHash('sha256');
-  revision.update(JSON.stringify([config.checkJs, config.bundled, config.grid, ...config.vendor]));
+  revision.update(
+    JSON.stringify([
+      config.checkJs,
+      config.bundled,
+      config.gridVersion ?? config.grid,
+      ...config.vendor,
+    ]),
+  );
   if (options.rejectNoCheck) revision.update('reject-no-check');
   for (const file of [...files.keys()].sort())
     revision.update(JSON.stringify([file, files.get(file)]));
@@ -102,7 +111,13 @@ export function validate(
     assets.document(file, source);
     if (file === manifest && config.grid) {
       try {
-        levelEdges(source, file, files, graph, diagnostics);
+        (config.gridVersion === 2 ? gameLevelEdges : levelEdges)(
+          source,
+          file,
+          files,
+          graph,
+          diagnostics,
+        );
       } catch (error) {
         diagnostics.push({ file, line: 1, message: String(error) });
       }
@@ -268,6 +283,10 @@ export async function inspectBrowser(
     );
     remaining -= data.size;
     files.set(path, data.source);
+  }
+  for (const [file, value] of options?.preview ?? []) {
+    if (value === null) files.delete(file);
+    else files.set(file, value);
   }
   return validate(files, config, options);
 }

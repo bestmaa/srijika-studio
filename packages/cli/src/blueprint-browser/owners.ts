@@ -1,19 +1,5 @@
 import type { ProductBlueprintPlan } from '@srijika/developer-engine';
 
-const trail = `import { start, advance, status } from '../../../public/src/features/trail/session.js';
-const level = { start: 0, goal: 2, lights: [6], walls: [5] };
-const state = start(level);
-advance(state, 'ArrowDown');
-advance(state, 'ArrowLeft');
-if (state.moves || state.cell) throw new Error('Ignored wall or edge.');
-for (const key of ['ArrowRight', 'ArrowRight']) advance(state, key);
-if (state.won) throw new Error('Gate opened with a light left.');
-for (const key of ['ArrowLeft', 'ArrowDown', 'ArrowUp', 'ArrowRight']) advance(state, key);
-if (!state.won || status(state) !== 'Trail complete!') throw new Error('Gate stayed closed.');
-advance(state, 'ArrowDown');
-if (state.cell !== 2 || state.moves !== 6) throw new Error('Moved after finishing.');
-if (start(level).lights.size !== 1) throw new Error('Restart lost the light.');`;
-
 const lantern = `import { lantern } from '../../../public/src/features/lantern/lantern.js';
 const button = new EventTarget(), output = {};
 const stop = lantern(button, output);
@@ -37,7 +23,8 @@ export function addOwners(files: Record<string, string>, plan: ProductBlueprintP
   const primary = plan.primaryOwner;
   if (primary !== 'trail' && primary !== 'lantern' && primary !== 'sculpture')
     throw new Error('Expected a browser owner.');
-  files['tests/owners/' + primary + '/flow.test.mjs'] = { trail, lantern, sculpture }[primary];
+  if (primary !== 'trail')
+    files['tests/owners/' + primary + '/flow.test.mjs'] = { lantern, sculpture }[primary];
   for (const owner of plan.ownerOrder) {
     if (owner === primary) continue;
     if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/u.test(owner) || owner.length > 40)

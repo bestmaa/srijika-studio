@@ -4,7 +4,7 @@ export function guide(name: string, plan: ProductBlueprintPlan) {
   const { engine, libraries, profile } = plan.blueprint;
   const puzzle = plan.primaryOwner === 'trail';
   const task = puzzle
-    ? 'Use the arrow keys or direction buttons. Collect every gold light and move to the mint gate. The level menu remembers unlocked stages in this browser. Restart resets the current level.'
+    ? 'Use the arrow keys or direction buttons. Collect every gold light and move to the mint gate. On Summit, take the violet key, collect bright lights in order, and avoid red spikes. The level menu remembers unlocked stages in this browser. Restart resets the current level.'
     : engine === 'three'
       ? 'The local canvas draws a knot. Pause rotation and use Turn to change the view.'
       : 'Select Add a light five times, then choose Start over. Edit the count and the example in the lantern owner together.';
@@ -19,9 +19,9 @@ The initial page uses the local ${puzzle ? 'tile board' : 'canvas'}. To try the 
 Open <http://127.0.0.1:8080/?engine=${engine}> after setup.${engine === 'three' ? ' The full scene needs WebGL 2.' : ''} Remove the query to switch back. If loading fails, check the copied files and repeat the project check.
 `;
   const edit = puzzle
-    ? `Edit \`public/levels.json\`. The grid has five columns and three rows, with cells 0 to 14 in row order. Each level needs distinct start, goal, lights and wall cells. Set next to another level ID or null at the end. Try \`srijika add level dusk --dry-run\` to preview another level.
+    ? `Edit \`public/levels.json\`. The grid-v2 file holds an ordered level chain. Width and height can each range from 2 to 32, with cells numbered from zero in row order. Keep start, goal, lights, walls and entities on distinct cells. Set next to another level ID or null at the end. Doors reference a key ID from the same level. A key opens all matching doors. Hazards block entry. Try \`srijika add level dusk --dry-run\` to preview another level.
 
-The trail owner keeps movement in rules.js, state in session.js, input in input.js and progress in progress.js. Both renderers use play.js. Edit public/assets/harbor.json to change the light color. Register local behavior in prepare.js. Avoid reusing a level ID for a different saved stage.`
+The trail owner keeps movement in rules.js, state in session.js, input in input.js and progress in progress.js. Both renderers use play.js. Edit public/assets/harbor.json to change the light color. Register local behavior in behaviors.js using static imports. Keep a renamed stage’s old ID in legacyIds. Completed IDs are stored per project name, site and path. Earlier grid-v1 saves stay with their original projects.`
     : engine === 'three'
       ? 'Edit curve.js and preview.js to change the local projection. The optional scene lives in view.js and orbit.js.'
       : 'Edit lantern.js to change the interaction. The optional list adapter in public/src/shared/items stays idle until you wire it to a reviewed local endpoint.';

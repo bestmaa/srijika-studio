@@ -9,6 +9,7 @@ import {
   stringOption,
   type ParsedArguments,
 } from '../arguments.js';
+import { runGame } from './game.js';
 import { browserFiles } from './templates.js';
 import { checkProjectPolicy, printProjectPolicy } from '../project-policy.js';
 import {
@@ -56,11 +57,12 @@ export async function createBrowser(parsed: ParsedArguments, directory: string) 
 }
 
 export async function addLevel(parsed: ParsedArguments) {
-  assertKnownOptions(parsed, ['project', 'json', 'dry-run']);
   const [, id, ...extra] = parsed.positionals;
   if (!id || extra.length) throw new Error('Provide exactly one level ID.');
   const fs = await SrijikaProjectFileSystem.open(stringOption(parsed, 'project') ?? process.cwd());
   const config = await profile(fs);
+  if (config.gridVersion === 2) return runGame(parsed);
+  assertKnownOptions(parsed, ['project', 'json', 'dry-run']);
   if (!config.grid) throw new Error('Expected a grid-v1 level manifest.');
   const read = async () => (await fs.readText(manifest, 262144)).source;
   const before = await read();

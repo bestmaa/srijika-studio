@@ -531,3 +531,7 @@ export { libraryContext } from './library-context.js';
 export * from './product-rules/index.js';
 export * from './product-findings.js';
 export * from './blueprints/index.js';
+export * from './game-rules/index.js';
+export * from './game-adapters/index.js';
+export * from './game-workflow/index.js';
+export * from './game-generation/index.js';

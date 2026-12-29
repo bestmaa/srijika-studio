@@ -92,7 +92,7 @@ export function planProductBlueprint(input: unknown, expectedId?: string) {
   };
   if (Buffer.byteLength(JSON.stringify(blueprint, null, 2)) + 1 > 64 * 1024)
     throw new Error('Expanded blueprint exceeds 64 KiB.');
-  const levels = id === 'game' || engine === 'phaser' ? ('grid-v1' as const) : null;
+  const levels = id === 'game' || engine === 'phaser' ? ('grid-v2' as const) : null;
   const contracts = {
     version: 1 as const,
     productRules: 2 as const,

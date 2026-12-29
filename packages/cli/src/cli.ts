@@ -118,6 +118,7 @@ import { runPerformance } from './performance/index.js';
 import { runAffectedTests } from './affected-tests.js';
 import { runSummary } from './summary.js';
 import { runWorkflow } from './workflow.js';
+import { runGame } from './browser/game.js';
 import { runBlueprintCreation } from './blueprint-create.js';
 import { runFeatures } from './features.js';
 import { moduleHelp, runModuleCommand } from './modules/command.js';
@@ -202,7 +203,11 @@ Usage:
   srijika backend migrate verify [directory] [--target typescript|rust|go|python]
   srijika create <directory> --blueprint <restaurant|commerce|crm|saas|game|custom|file.json> [--apply <planId>] [--json]
   srijika create <directory> --template <vanilla|three|phaser> [--bundle] [--json]
-  srijika add level <id> [--project directory] [--dry-run] [--json]
+  srijika add level <id> [--project directory] [--dry-run] [--apply <planId>] [--json]
+  srijika game generate <id> [--project directory] [--seed value] [--count n] [--width n] [--height n]
+                         [--difficulty easy|normal|hard] [--layout-only] [--apply <planId>] [--json]
+  srijika game check [--project directory] [--algorithm bfs|astar] [--max-states n] [--json]
+  srijika game undo [--project directory] [--apply <planId>] [--json]
   srijika create [directory] [--name package-name] [--display-name "App Name"]
                  [--mcp-profile discover|context|full] [--react-query] [--no-install] [--no-vscode] [--no-extension] [--no-studio]
   srijika init [directory] [--name package-name] [--display-name "App Name"] [--react-query] [--mcp-profile discover|context|full] [--install]
@@ -2037,6 +2042,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runMemory(parsed);
     case 'expand':
       return runExpand(parsed);
+    case 'game':
+      return runGame(parsed);
     case 'live':
       return runLive(parsed);
     case 'focus':

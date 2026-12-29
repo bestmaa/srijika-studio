@@ -5,10 +5,10 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { expect, it, onTestFinished } from 'vitest';
 import {
-  appendBrowserLevel,
   checkProductRules,
   inspectBrowserProject,
   planProductBlueprint,
+  readGameManifest,
   type ProductBlueprintInput,
 } from '@srijika/developer-engine';
 import { writeBrowserBlueprint } from '../src/blueprint-browser/index.js';
@@ -82,8 +82,10 @@ it.each(combinations)(
         expect.objectContaining({ from: 'tests/harbor.test.mjs', to: 'level:harbor' }),
       );
       const levels = join(root, 'public/levels.json');
-      await writeFile(levels, appendBrowserLevel(await readFile(levels, 'utf8'), 'dusk'));
-      expect((await inspectBrowserProject(root)).diagnostics).toEqual([]);
+      const source = await readFile(levels, 'utf8');
+      expect(plan.contracts.levels).toBe('grid-v2');
+      const manifest = readGameManifest(source);
+      expect(manifest.levels.map((level) => level.id)).toEqual(['harbor', 'summit']);
     }
     await writeFile(join(root, 'README.md'), 'My notes');
     await expect(writeBrowserBlueprint(root, 'sample', plan)).rejects.toMatchObject({

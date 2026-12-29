@@ -9,6 +9,7 @@ import {
 } from '@srijika/developer-engine';
 import { browserFiles } from '../browser/templates.js';
 import { game } from './game.js';
+import { grid } from './grid.js';
 import { guide } from './guide.js';
 import { addOwners } from './owners.js';
 import { sculpture } from './sculpture.js';
@@ -23,7 +24,10 @@ export async function writeBrowserBlueprint(
     throw new Error('Choose a game or custom browser blueprint.');
   const { profile, engine } = blueprint;
   const files = browserFiles(contracts.levels ? 'phaser' : engine);
-  if (contracts.levels) game(files, engine === 'phaser');
+  if (contracts.levels) {
+    game(files, engine === 'phaser');
+    grid(files, name, engine === 'phaser');
+  }
   if (engine === 'three') sculpture(files);
   addOwners(files, plan);
   const json = (value: unknown) => JSON.stringify(value, null, 2);

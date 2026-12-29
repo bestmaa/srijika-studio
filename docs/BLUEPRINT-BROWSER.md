@@ -21,20 +21,35 @@ the generated tests.
 ## Play and edit
 
 Move with the arrow keys or the four direction buttons. On Harbor, go up,
-right four times, then down. Collect the two lights on Summit and reach the
-mint gate. Use Restart to reset the current stage. The level menu remembers
+right four times, then down. On Summit, go down twice, then up twice,
+right four times and down twice. The violet key opens the matching lock.
+Collect the bright light before the outlined one. Red spikes block entry. Use Restart to reset the current stage. The level menu remembers
 unlocked IDs in this browser when local storage is available.
 
-Edit `public/levels.json`. The starter uses the five-by-three `grid-v1` format.
-Change the walls, lights or goal, then repeat the checks. Preview another
+Edit `public/levels.json`. The starter uses a `grid-v2` object with two
+five-by-three examples. Use 2 to 32 rows and columns. Cell numbers start at
+zero and increase across each row. Keep the start, goal, walls, lights and
+entities on distinct cells. Change the walls, lights or goal, then repeat
+the checks. Preview another
 level with `srijika add level dusk --dry-run`. Check that each next link,
 behavior and asset still points at its intended level. To change Harbor's
-light color, edit `public/assets/harbor.json`.
+light color, edit `public/assets/harbor.json`. Register level behaviors in
+`public/src/features/trail/behaviors.js` using static imports. The sample
+uses JSON palettes. Other binary assets reach a registered behavior as
+array buffers. Supply your own drawing code for custom art.
+
+Completed IDs are saved by project name, site and path. Keep old IDs in
+`legacyIds` when renaming a stage. The next chain and prerequisites still
+apply when restoring progress. Storage failures leave play available in
+memory. Classic grid-v1 projects keep their earlier files and saves. New
+projects leave the unscoped grid-v1 save data untouched.
 
 Under `public/src/features/trail/`, rules and session state are separate
 from input, saved progress and drawing. Both the native browser board and
 optional Phaser scene use `play.js`. Use the generated owner test to check
 walls, movement, completion and restart before trying a new renderer.
+See [Game profiles](GAME-ADAPTERS.md) for platform, racing, turn-based and
+3D integrations, capability checks and saved replays.
 
 ## Choose a custom app
 

@@ -1,48 +1,5 @@
 const trail = 'public/src/features/trail/';
 
-const session = `import { move, message } from './rules.js';
-
-export function start(level) {
-  return { level, cell: level.start, lights: new Set(level.lights), moves: 0, won: false };
-}
-
-export function advance(state, key) {
-  if (state.won) return;
-  move(state, key);
-  state.won = !state.lights.size && state.cell === state.level.goal;
-}
-
-export function status(state) {
-  return state.won ? 'Trail complete!' : message(state);
-}`;
-
-const play = `import { start, advance, status } from './session.js';
-import { controls } from './input.js';
-import { restore, unlock } from './progress.js';
-
-export function play(levels, draw) {
-  const progress = { levels, unlocked: restore(levels) };
-  let state;
-  function show() {
-    draw(state);
-    document.querySelector('#status').textContent = status(state);
-  }
-  function begin(id) {
-    const level = levels.find(item => item.id === id);
-    if (!level) throw new Error('Missing level ' + id);
-    state = start(level);
-    unlock(progress, id);
-    show();
-  }
-  function step(key) {
-    advance(state, key);
-    if (state.won && state.level.next) return begin(state.level.next);
-    show();
-  }
-  begin(levels[0].id);
-  return controls({ begin, step });
-}`;
-
 const controls = `export function controls({ begin, step }) {
   const events = new AbortController();
   const options = { signal: events.signal };
@@ -58,27 +15,6 @@ const controls = `export function controls({ begin, step }) {
   menu.addEventListener('change', () => { menu.blur(); begin(menu.value); }, options);
   document.querySelector('#restart').addEventListener('click', () => begin(menu.value), options);
   return () => events.abort();
-}`;
-
-const tiles = `import { play } from './play.js';
-
-export function mount(levels) {
-  const stage = document.querySelector('#stage');
-  const tiles = Array.from({ length: 15 }, () => document.createElement('span'));
-  stage.replaceChildren(...tiles);
-  stage.classList.add('tiles');
-  const stop = play(levels, state => {
-    const color = state.level.style?.light ?? 0xffcb63;
-    stage.style.setProperty('--light', '#' + color.toString(16).padStart(6, '0'));
-    tiles.forEach((tile, i) => {
-      const blocked = state.level.walls.includes(i);
-      tile.className = blocked ? 'wall' : i === state.level.goal ? 'gate' : '';
-      tile.classList.toggle('orb', state.cell === i);
-      tile.classList.toggle('light', state.lights.has(i));
-      tile.textContent = blocked ? '×' : '';
-    });
-  });
-  addEventListener('pagehide', e => { if (!e.persisted) stop(); });
 }`;
 
 const phaser = `import { play } from './play.js';
@@ -127,10 +63,7 @@ export function game(files: Record<string, string>, withPhaser: boolean) {
     '',
   ).replace('PHASER / PUZZLE', 'LUMEN / PUZZLE');
   files['public/style.css'] += styles;
-  files[trail + 'session.js'] = session;
-  files[trail + 'play.js'] = play;
   files[trail + 'input.js'] = controls;
-  files[trail + 'tiles.js'] = tiles;
   if (withPhaser) files[trail + 'scene.js'] = phaser;
   else {
     delete files[trail + 'scene.js'];
@@ -144,7 +77,7 @@ import { mount } from './features/trail/tiles.js';
 async function start() {
   const response = await fetch('./levels.json');
   if (!response.ok) throw new Error('Missing level manifest.');
-  const levels = await response.json();
+  const { levels } = await response.json();
   await prepare(levels);
 ${
   withPhaser

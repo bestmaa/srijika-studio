@@ -90,7 +90,7 @@ it.each([
     owners: [owner, 'hud'],
     dependencies: { hud: [owner] },
   });
-  const levels = engine === 'phaser' || id === 'game' ? 'grid-v1' : null;
+  const levels = engine === 'phaser' || id === 'game' ? 'grid-v2' : null;
   expect(result.blueprint).toMatchObject({
     apps: [],
     modules: [],

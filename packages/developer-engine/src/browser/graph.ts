@@ -5,7 +5,17 @@ export interface BrowserEdge {
   from: string;
   to: string;
   line: number;
-  kind: 'import' | 'entry' | 'asset' | 'event' | 'level' | 'behavior' | 'next' | 'test' | 'request';
+  kind:
+    | 'import'
+    | 'entry'
+    | 'asset'
+    | 'event'
+    | 'level'
+    | 'behavior'
+    | 'next'
+    | 'test'
+    | 'request'
+    | 'requires';
 }
 
 export interface Issue {
