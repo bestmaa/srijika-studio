@@ -538,3 +538,7 @@ export * from './game-generation/index.js';
 export * from './product-packs/index.js';
 export * from './pack-lifecycle/index.js';
 export * from './pack-lifecycle/device.js';
+export * from './work-planner/index.js';
+export * from './work-policy/index.js';
+export * from './work-verify/index.js';
+export * from './work-runner/index.js';

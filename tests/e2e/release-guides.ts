@@ -13,6 +13,28 @@ assert(
 const localOnly = mode === 'candidate';
 const pages = [
   '/docs/',
+  '/docs/product-workflow/',
+  '/reference/focused-search/',
+  '/reference/live-inspection/',
+  '/reference/live-benchmark/',
+  '/reference/product-profiles/',
+  '/reference/product-policy-checks/',
+  '/reference/product-blueprints/',
+  '/reference/blueprint-business/',
+  '/reference/blueprint-browser/',
+  '/reference/game-rules/',
+  '/reference/level-workflow/',
+  '/reference/game-generation/',
+  '/reference/game-solutions/',
+  '/reference/game-adapters/',
+  '/reference/application-game-services/',
+  '/reference/product-packs/',
+  '/reference/pack-lifecycle/',
+  '/reference/product-work/',
+  '/reference/work-policy/',
+  '/reference/work-runner/',
+  '/reference/work-verify/',
+  '/reference/product-rehearsal/',
   '/docs/context/',
   '/docs/workspace-upgrade/',
   '/docs/backend-setup/',
@@ -181,6 +203,7 @@ async function load(path: string) {
 }
 
 for (const home of await load('/')) {
+  assert(home.includes('/docs/product-workflow/'), 'Missing product workflow guide');
   assert(home.includes('/docs/workspace-upgrade/'), 'The homepage must link to workspace upgrades');
   assert(
     home.includes('/docs/context/#open-another-layer-only-when-needed'),
@@ -201,6 +224,42 @@ try {
   await page.route('**/*', (r) => r.abort());
   for (const path of pages) {
     const [local, live] = await load(path);
+    if (path === '/docs/' || path === '/docs/product-status/')
+      assert(local.includes('href="/docs/product-workflow/"'), 'Missing product workflow link');
+    if (path === '/docs/product-workflow/') {
+      const guide = await page.evaluate(
+        (html) =>
+          new DOMParser().parseFromString(html, 'text/html').querySelector('.sl-markdown-content')
+            ?.textContent ?? '',
+        local,
+      );
+      for (const command of [
+        'srijika focus',
+        'srijika live serve',
+        'srijika policy',
+        'srijika create shop',
+        'srijika game generate',
+        'srijika features leaderboard',
+        'srijika pack install',
+        'srijika work run',
+      ])
+        assert(guide.includes(command), 'Missing product command ' + command);
+      for (const link of [
+        '/reference/focused-search/',
+        '/reference/live-inspection/',
+        '/reference/product-policy-checks/',
+        '/reference/product-blueprints/',
+        '/reference/level-workflow/',
+        '/reference/application-game-services/',
+        '/reference/pack-lifecycle/',
+        '/reference/work-runner/',
+        '/reference/product-rehearsal/',
+        '/reference/delivery/',
+      ])
+        assert(local.includes('href="' + link + '"'), 'Missing product reference ' + link);
+      assert(guide.includes('--apply'), 'Missing explicit plan approval');
+      assert(guide.includes('--migration-consent'), 'Missing separate migration consent');
+    }
     if (path === '/reference/backend_static_admin/') {
       assert(local.includes('--bundle'), 'Missing compatibility flag');
       assert(local.includes('team.js') && local.includes('graph.js'), 'Missing optional panels');

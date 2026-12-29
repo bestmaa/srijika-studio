@@ -135,6 +135,8 @@ for (const directory of ['docs', 'apps/portal/src/content/docs/docs']) {
 }
 if (previous !== version) {
   for (const guide of guides) {
+    // Rehearsal measurements identify the exact archived build that produced them.
+    if (guide === 'docs/PRODUCT-REHEARSAL.md') continue;
     const file = resolve(root, guide);
     const source = await readFile(file, 'utf8');
     const updated = source

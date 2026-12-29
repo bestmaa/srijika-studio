@@ -5,18 +5,17 @@ description: What the Srijika Studio public beta supports, how to install it and
 
 ## Current stage
 
-[React library support](/docs/react-libraries/) includes automatic import recognition,
-safe placeholders, optional project policies and upgrade reports. Use the running app
-to test real SDK behavior.
+**Current release · 0.31.0** applies to the CLI, project launcher, MCP server,
+Native starter, and VS Code extension. The
+[product workflow](/docs/product-workflow/) walks through saved-source
+inspection, business and game starters, verified packs, and bounded work.
 
-**Current release · 0.25.0** applies to the CLI, project launcher, MCP server, Native starter and VS Code extension. [Plan one change](/docs/context/#plan-one-change) or [install the CLI](/docs/code-first-plan/#choose-your-version).
-
-Srijika Studio is a **code-first React application studio**. The **public beta**
-covers the CLI, project launcher, MCP server and VS Code extension. You can
-create, validate and run projects without Desktop Studio.
+The public beta covers React applications, backend workspaces, and standalone
+browser projects. Use the CLI to create, check, and run supported projects.
+Desktop Studio provides an optional visual workbench for supported React source.
 
 For an existing project, pin the package versions, review the
-[release notes](https://github.com/bestmaa/srijika-studio/releases/tag/v0.25.0)
+[release notes](https://github.com/bestmaa/srijika-studio/releases/tag/v0.31.0)
 and run your project's tests before upgrading. Beta workflows may change
 between releases.
 
@@ -71,14 +70,19 @@ architecture, migration, runtime, and owner-test workflows directly in VS Code.
 
 Releases are verified in GitHub Actions and published through npm Trusted
 Publishing with provenance. See the
-[`v0.25.0` release](https://github.com/bestmaa/srijika-studio/releases/tag/v0.25.0)
+[`v0.31.0` release](https://github.com/bestmaa/srijika-studio/releases/tag/v0.31.0)
 for the matching artifacts.
 
 ## Highlights
 
+- [Plan and run bounded project work](/docs/product-workflow/#plan-bounded-project-work) with an exact approval, observable status, and static verification evidence. Use the [delivery guide](/reference/delivery/) to review issue and pull request evidence on the tested commit.
+- [Find the owner, contracts, callers, and tests](/docs/product-workflow/#find-and-inspect-a-change) with focused search. Use a private local session for repeat inspection.
+- [Inspect a product policy](/docs/product-workflow/#check-a-product-profile) and validate the saved code alongside normal project checks.
+- [Preview a business or browser starter](/docs/product-workflow/#preview-a-product-blueprint). Run the generated CRM tests or [generate and verify a seeded game campaign](/docs/product-workflow/#build-a-game-campaign).
+- [Install local application and game services](/docs/product-workflow/#add-application-and-game-services) or [review, upgrade, and recover a pinned pack](/docs/product-workflow/#review-and-apply-a-pack).
+- [Use React libraries](/docs/react-libraries/) with typed imports, safe placeholders, and upgrade reports. Test SDK behavior in the running app.
 - [Measure a slow page](/docs/performance/) and compare repeat requests against a budget. [Inspect a saved trace](/reference/vscode_performance/) in a trusted local folder.
 - [Load admin panels on demand](/reference/admin_navigation/), [share scoped reads](/reference/backend_data_access/) in Node and see how long work waits for a database connection.
-
 - [Inspect installed modules](/docs/modules/#inspect-an-installation) and local edits. Review a change in [VS Code](/docs/vscode/#manage-local-modules) or inspect a plan through [read-only project queries](/reference/project-queries/#inspect-local-modules).
 - [Move a feature between projects](/reference/local-module-archives/) with a local archive. Review dependencies, permissions and files before installation. [Recover source after an upgrade](/reference/module-commands/#recover-a-completed-or-interrupted-upgrade) independently of database changes.
 - [Verify registry downloads](/reference/module-registry/) and [pair a checkout](/reference/module-connections/) when you need a project connection. A queued request requires [a fresh local review](/reference/module-intents/).
@@ -131,10 +135,9 @@ The [0.20.0 roadmap](https://github.com/bestmaa/srijika-studio/issues/386) intro
 
 Rust is already used in the Tauri desktop boundary and core project services. It validates filesystem access, persistence rules, process management, and stable document envelopes.
 
-The [0.25.0 CLI](/reference/backend_paths/) includes TypeScript, Rust, Go and Python backends. Select a starter or keep an existing host. Deploy each server with its own runtime dependencies. The planned visual API workflow and unified deployment are separate roadmap items.
+The [0.31.0 CLI](/reference/backend_paths/) includes TypeScript, Rust, Go and Python backends. Select a starter or keep an existing host. Deploy each server with its own runtime dependencies. The planned visual API workflow and unified deployment are separate roadmap items.
 
 ## Product scope
 
-The current release is a code-first React application studio. Use the CLI
-for backend work. Follow the [roadmap](/docs/roadmap/) for visual API
-editing and unified deployment.
+Use the CLI for backend work, product packs, and standalone browser projects.
+Follow the [roadmap](/docs/roadmap/) for visual API editing and unified deployment.

@@ -171,6 +171,12 @@ it('contains paths and refuses hard-linked or symlinked inputs', async () => {
     await expect(resolveProductPack(root, path, { bindings })).rejects.toThrow(/relative/);
   await link(join(root, 'pack.json'), join(root, 'alias.json'));
   await expect(resolve(root)).rejects.toThrow(/unlinked/);
-  await symlink(join(root, 'pack.json'), join(root, 'outside.json'), 'file');
-  await expect(resolveProductPack(root, 'outside.json', { bindings })).rejects.toThrow();
+  const external = await temporary();
+  await save(external);
+  await symlink(external, join(root, 'outside'), 'junction');
+  await expect(resolveProductPack(root, 'outside/pack.json', { bindings })).rejects.toThrow();
+  if (process.platform !== 'win32') {
+    await symlink(join(external, 'pack.json'), join(root, 'outside.json'), 'file');
+    await expect(resolveProductPack(root, 'outside.json', { bindings })).rejects.toThrow();
+  }
 });

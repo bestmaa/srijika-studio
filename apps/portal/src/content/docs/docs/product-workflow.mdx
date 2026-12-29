@@ -1,0 +1,252 @@
+---
+title: Plan, build, and verify a product
+description: Inspect an existing project, create an app or game, review pack changes, and collect evidence for delivery with Srijika Studio.
+---
+
+Use the Srijika CLI to find the source that matters, preview changes, and verify
+the resulting project. These examples assume the matching CLI is on your
+`PATH`. See [CLI setup](/docs/cli-runtime/) and
+[workspace upgrades](/docs/workspace-upgrade/) before using a new release in an
+existing project. Each `PLAN_ID` below means the top-level `planId` returned by the
+corresponding preview. Read the proposed changes before applying that ID.
+
+| I want to…                                     | Start here                                                                                            |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Find the relevant owner, callers, or tests     | [Find and inspect a change](#find-and-inspect-a-change)                                               |
+| Apply a project-specific code policy           | [Check a product profile](#check-a-product-profile)                                                   |
+| Create a working app or browser game           | [Preview a product blueprint](#preview-a-product-blueprint)                                           |
+| Extend a game or add service capabilities      | [Build a game campaign](#build-a-game-campaign) or [add services](#add-application-and-game-services) |
+| Update a reviewed set of portable modules      | [Review and apply a pack](#review-and-apply-a-pack)                                                   |
+| Run bounded work and prepare delivery evidence | [Plan bounded project work](#plan-bounded-project-work)                                               |
+
+## Find and inspect a change
+
+Describe the task when you are unsure which file to open. Focused search ranks
+visible identifiers, paths, and owners. It follows relationships to callers,
+dependencies, contracts, and tests. The first response is a compact list.
+
+```sh
+srijika focus 'Find lead qualification and the tests that protect it' --project ./shop --tokens 900 --limit 12
+```
+
+Check coverage and omission counts before drawing conclusions from the result.
+The minimum token estimate is 256 and the maximum is 16,384. Search can return
+up to 100 rows. The estimate uses JSON bytes and depends on the consuming
+tokenizer. Reuse the exact query, selected app, row ID, and `revision` with
+`--expand` and `--layer 2` for ownership and relationship details. Use
+`--layer 3` for permitted evidence or `--layer 4` for surrounding dependencies.
+Run the search again after changing source or disclosure. See
+[focused search limits and layers](/reference/focused-search/).
+
+When you have a selector and will inspect the same marked project repeatedly,
+start a local session. In a business starter, use the workspace root and the
+file path from that root.
+
+```sh
+srijika live serve --project ./shop
+```
+
+In another terminal, read the same project and stop the session when finished.
+
+```sh
+srijika live read file:apps/api/src/features/leads/leads.resource.ts --project ./shop --tokens 900 --limit 12 --require-live
+srijika live stop --project ./shop
+```
+
+The session uses a private local socket or Windows named pipe. It samples
+saved files, applies disclosure policy, and serves read-only queries.
+Use **Srijika: Read Live Context** in VS Code or set `live: true` on
+`srijika_context` in the MCP context profile. Ordinary one-off reads remain
+available through [layered context](/docs/context/). See
+[live inspection](/reference/live-inspection/) and its
+[measurement procedure](/reference/live-benchmark/).
+
+## Check a product profile
+
+Place a version 2 `srijika.rules.json` in the marked app or service root.
+For a standalone e-commerce project, this policy checks owners under
+`src/domains` and matches their tests to the corresponding owner.
+
+```json
+{
+  "version": 2,
+  "profile": "e-commerce"
+}
+```
+
+```sh
+srijika policy ./storefront --json
+srijika check ./storefront --code
+```
+
+Profiles cover game, SaaS, e-commerce, restaurant, healthcare, CRM, API, and
+project-defined ownership. They default to 28 meaningful lines per file, with
+configurable roots, test ownership, and library rules. For a member, pass
+its project directory, for example `srijika policy ./shop/apps/api --json`.
+A strict workspace check evaluates configured policies alongside compiler or
+architecture checks. Test ownership is a static check. Run the actual tests
+for behavior. See [profiles and overrides](/reference/product-profiles/) and
+[policy checks](/reference/product-policy-checks/).
+
+## Preview a product blueprint
+
+Start in an existing parent directory and choose a new project directory.
+Review the owner order, modules, contracts, verification steps, and target path.
+
+```sh
+srijika create shop --blueprint crm --json
+srijika create shop --blueprint crm --apply "$PLAN_ID"
+```
+
+Restaurant, commerce, CRM, and SaaS starters generate a managed TypeScript
+API with SQLite, admin pages, and a tested workflow. For the CRM example, use
+`/admin/product` after first-owner setup to create and qualify a lead. The
+generated test verifies the agreed behavior and write denial for guests and
+read-only accounts. From the new workspace, install dependencies and review
+database setup separately. Here `SETUP_PLAN_ID` comes from the setup preview.
+
+```sh
+cd shop
+pnpm install
+pnpm --filter api exec srijika backend setup . --json
+pnpm --filter api exec srijika backend setup . --apply "$SETUP_PLAN_ID"
+pnpm --filter api test:product
+srijika workspace check . --strict
+```
+
+Use the [business starter guide](/reference/blueprint-business/) to run the API
+and admin. The `game` and `custom` presets create standalone browser projects.
+Save a version 1 blueprint manifest to select extra owners, dashboards, or
+modules where supported. A manifest is limited to 64 KiB and its dependency
+graph must be acyclic. Edit an input or change the destination and you'll need
+a fresh preview. See [blueprint choices and manifest fields](/reference/product-blueprints/).
+
+## Build a game campaign
+
+Preview and apply the game starter. The generated puzzle runs from its
+`public` directory over local HTTP. Use the offline starter with the browser
+renderer or vendor the pinned Phaser renderer as described in the
+[browser starter guide](/reference/blueprint-browser/).
+
+```sh
+srijika create light-trail --blueprint game --json
+srijika create light-trail --blueprint game --apply "$CREATE_PLAN_ID"
+cd light-trail
+srijika game generate dawn --count 6 --seed lake --width 7 --height 5 --json
+srijika game generate dawn --count 6 --seed lake --width 7 --height 5 --apply "$CAMPAIGN_PLAN_ID"
+srijika game check --algorithm astar --json
+node --test
+```
+
+Use the creation and campaign preview IDs for `CREATE_PLAN_ID` and
+`CAMPAIGN_PLAN_ID`. Grid-v2 levels use 2–32 rows and columns and can include
+keys, hazards, ordered lights, and unlocks. Seeded generation checks each
+board and produces a linked sequence. Read the affected files and tests before
+applying. The solver checks whether the configured objectives can be reached
+under its search budget. Play the result to check rendering, timing, and
+controls. Preview `srijika game undo --json` to restore the latest batch,
+then run `srijika game undo --apply "$UNDO_PLAN_ID"` with that preview's ID.
+Current files must still match the batch. See
+[levels and recovery](/reference/level-workflow/),
+[generation limits](/reference/game-generation/), and
+[solver results](/reference/game-solutions/). The
+[game adapter examples](/reference/game-adapters/) cover puzzle, platformer,
+racing, strategy, and 3D simulations for integration with your own host.
+
+## Add application and game services
+
+From an initialized TypeScript API, preview local payments, messaging, and
+subscriptions, or preview leaderboard, rewards, and lobby. In a workspace,
+add `--project ./shop --app api` to select the service explicitly.
+
+```sh
+srijika features leaderboard rewards lobby --json
+srijika features leaderboard rewards lobby --plan-id "$PLAN_ID"
+```
+
+These modules use existing signed-in sessions and ship typed clients. Review
+permissions, registration, and schema setup separately. The local application
+adapters simulate payment and subscription events and store inbox messages.
+Game services store scores and rewards and manage short-lived room membership.
+Your product verifies scores and rewards before owner submission and owns
+any live game-state transport or external provider connection. See
+[service endpoints and limits](/reference/application-game-services/).
+
+## Review and apply a pack
+
+A product pack groups exact portable module versions and SHA-256 archive
+digests in a version 1 manifest. Keep its pinned archives beside the manifest.
+Use a trusted pack digest for review. The resolver checks compatibility and
+the full dependency graph before applying files.
+
+```sh
+srijika pack inspect packs/shop-v1/pack.json --bindings builtin --sha256 "$PACK_DIGEST" --json
+srijika pack install packs/shop-v1/pack.json --bindings builtin --sha256 "$PACK_DIGEST" --json
+srijika pack install packs/shop-v1/pack.json --bindings builtin --sha256 "$PACK_DIGEST" --apply "$PLAN_ID"
+```
+
+Review file ownership, permissions, contracts, and recovery before applying.
+If the plan reports a `migrationDigest`, pass the matching digest with
+`--migration-consent` as a separate acknowledgement. Apply database
+migrations through your normal reviewed procedure. Upgrade using the newer pin
+and preview rollback using the saved previous pin. Rollback restores managed
+source. Keep separate backups for data and external services.
+
+Complete local packs work offline. For authorized downloads, use a pinned
+registry origin, ID and public key, with a paired checkout or a
+registry credential scoped to that origin. A paired request goes through local
+preview, approval of the exact project revision and plan, and a result receipt.
+See the [pack format and limits](/reference/product-packs/) and
+[install, upgrade, and recovery commands](/reference/pack-lifecycle/).
+
+## Plan bounded project work
+
+Save a version 1 goal as `work.json`. For an existing CRM workspace, start
+with a read-only goal.
+
+```json
+{
+  "version": 1,
+  "project": "existing",
+  "mode": "balanced",
+  "requirements": [{ "id": "review-leads", "capability": "inspect" }]
+}
+```
+
+```sh
+srijika work plan work.json --project ./shop --json
+srijika work run work.json --project ./shop --apply "$PLAN_ID" --jobs 2 --json
+srijika work status --project ./shop --json
+```
+
+Review the ordered tasks, dependency checks, unresolved work, and any proposed
+writes. The approval binds the goal, checkout, current source, and proposed
+change. Economy permits inspection, verification, and reviewed creation.
+Balanced and Deep also support a reviewed repair for a missing local browser
+import extension. The runner schedules up to eight independent steps and
+executes each write on its own. It records local checkpoints. Inspect status
+before resuming and review again after a change.
+To stop an active run, use `srijika work cancel --project ./shop --apply "$PLAN_ID"`
+with its active ID. Review the local diff before retrying interrupted writes.
+
+The planner accepts up to 64 tasks. Economy, Balanced, and Deep bound the
+estimated context per step at 2,048, 8,192, and 32,768 tokens respectively.
+Managed policy can track separate project and task allowances. Static proofs
+identify affected test files, with a full check when impact is uncertain.
+`testsExecuted: false` means the proof covers static verification only. Run
+the indicated tests, applicable language type checks, runtime checks, and
+visual checks before delivery. Review the
+[goal format](/reference/product-work/), [policy limits](/reference/work-policy/),
+[runner commands](/reference/work-runner/),
+[verification evidence](/reference/work-verify/), and the
+[local product rehearsal](/reference/product-rehearsal/).
+
+## Prepare delivery evidence
+
+Review your diff and run the product checks. Match each acceptance criterion
+to a test or manual observation on the exact reviewed commit. For an optional
+issue and pull request workflow, a trusted host can prepare a local draft and
+review repository evidence. Creating a remote draft and retrying an eligible
+interrupted check are separate approved operations. Confirm required checks,
+reviews, and the actual merge result before closing the issue.
+See [delivery review](/reference/delivery/).

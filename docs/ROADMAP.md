@@ -1,5 +1,20 @@
 # Roadmap and deliberate limits
 
+## What changed in 0.31.0
+
+The [combined roadmap](https://github.com/bestmaa/srijika-studio/issues/553) grouped the work into six milestones. The first five mark development phases. Install 0.31.0 to use them together.
+
+| Milestone | What to try                                                                                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0.26      | [Reuse inspection results](LIVE-INSPECTION.md), [rank task files](FOCUSED-SEARCH.md) and [measure repeated reads](LIVE-BENCHMARK.md)                          |
+| 0.27      | Choose [project rules](PRODUCT-PROFILES.md) and [check saved code](PRODUCT-POLICY-CHECKS.md)                                                                  |
+| 0.28      | Review an editable [service](BLUEPRINT-BUSINESS.md) or [browser product](BLUEPRINT-BROWSER.md)                                                                |
+| 0.29      | Configure [game rules](GAME-RULES.md), [generate levels](GAME-GENERATION.md), [verify routes](GAME-SOLUTIONS.md) and [replace the renderer](GAME-ADAPTERS.md) |
+| 0.30      | [Review a pack](PRODUCT-PACKS.md), [upgrade or restore it](PACK-LIFECYCLE.md) and [try six additional services](APPLICATION-GAME-SERVICES.md)                 |
+| 0.31      | [Describe a goal](PRODUCT-WORK.md), [review work budgets](WORK-POLICY.md), [run it](WORK-RUNNER.md) and [verify a repair](WORK-VERIFY.md)                     |
+
+See the [restaurant and game rehearsal](PRODUCT-REHEARSAL.md) for measured examples, failures and recovery. Existing projects keep their current behavior until they opt into the new workflows. Keep the CLI, launcher, MCP server, Native starter and editor on matching versions.
+
 ## What changed in 0.25.0
 
 The [React library roadmap](https://github.com/bestmaa/srijika-studio/issues/519) connects the compiler, editor and CLI.
@@ -55,7 +70,7 @@ Follow the [code-first tracker](https://github.com/bestmaa/srijika-studio/issues
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
 
-The [0.25.0 release](https://srijika.com/reference/backend_paths/) keeps TypeScript and Hono as the default and supports Go, Rust and Python. For an existing 0.11.0 API, [rehearse the upgrade](https://srijika.com/reference/backend_upgrade/) on a copy first.
+The [0.31.0 release](https://srijika.com/reference/backend_paths/) keeps TypeScript and Hono as the default and supports Go, Rust and Python. For an existing 0.11.0 API, [rehearse the upgrade](https://srijika.com/reference/backend_upgrade/) on a copy first.
 
 The [project creation and inspection roadmap](https://github.com/bestmaa/srijika-studio/issues/285) covers [strict setup and reviewed generation](INSPECTION.md), [project summaries](PROJECT-SUMMARY.md), [affected tests](AFFECTED-TESTS.md) and [local usage reports](USAGE.md).
 

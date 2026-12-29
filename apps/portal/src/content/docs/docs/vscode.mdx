@@ -12,7 +12,7 @@ real Vite runtime, and MCP all work without it.
 ## Inspect a performance trace
 
 1. In a trusted project, [capture a local baseline](/docs/performance/#record-a-baseline) and save a new capture as `srijika.trace.json`. Keep it out of source control.
-2. In **User Settings**, set `srijika.performanceCli` to the absolute path of the trusted CLI 0.25.0 executable or its `cli.mjs` file. On Windows, use the JavaScript file.
+2. In **User Settings**, set `srijika.performanceCli` to the absolute path of the trusted CLI 0.31.0 executable or its `cli.mjs` file. On Windows, use the JavaScript file.
 3. Run **Srijika: Inspect Performance**. Compare cold and warm measurements under **Output → Srijika Performance**. Open **Problems** to follow a finding. Editing a related file clears stale results.
 
 [Try a local example](/reference/vscode_performance/#try-a-local-example) without starting a service.
@@ -400,7 +400,7 @@ Changing runtime never changes the project's package manager or lockfile.
 
 ## Connect an MCP client
 
-New 0.25.0 projects pin `@srijika/mcp-server@0.25.0` in `.vscode/mcp.json`
+New 0.31.0 projects pin `@srijika/mcp-server@0.31.0` in `.vscode/mcp.json`
 with `${workspaceFolder}` as the project. For an existing workspace,
 [update the server configuration](/docs/studio-bridge/#update-a-project-connection).
 The MCP server can inspect, validate, preview scaffold plans, and atomically

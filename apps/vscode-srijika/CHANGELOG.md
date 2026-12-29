@@ -2,6 +2,12 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## 0.31.0
+
+- Review findings from version 2 product rules in the Problems panel. The extension follows saved policy and ownership changes in the selected project.
+- Pair the editor with CLI 0.31.0. Inspect effective rules, find task files and [create an application or game](https://srijika.com/docs/product-workflow/) from the integrated terminal.
+- Existing projects can keep their previous configuration. No intermediate version is needed.
+
 ## 0.25.0
 
 - Preview statically imported React components without running the package. Hover a tag to identify its module, then use the policy Quick Fix to review the exact import.

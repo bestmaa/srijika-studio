@@ -1,14 +1,18 @@
 ---
 title: Srijika Documentation
-description: Create and govern code-first React applications from CLI, VS Code, MCP, or optional Desktop Studio.
+description: Create, inspect, and verify applications and games from the Srijika CLI, VS Code, MCP, or Desktop Studio.
 ---
 
 import { Card, CardGrid, LinkButton } from '@astrojs/starlight/components';
 
-**Current version · 0.25.0** · [Upgrade a workspace](/docs/workspace-upgrade/) · [Plan a change](/docs/context/#plan-one-change) · [Release highlights](/docs/product-status/#highlights) · [Measure a slow page](/docs/performance/)
+**Current version · 0.31.0** · [Product workflow](/docs/product-workflow/) · [Upgrade a workspace](/docs/workspace-upgrade/) · [Release highlights](/docs/product-status/#highlights)
 
-Srijika is a **CLI-first toolchain for a code-first React application studio**.
-Create a project from npm. Use a terminal, VS Code, an [MCP client](/docs/studio-bridge/) or the optional desktop app with the same source and architecture rules.
+Srijika is a CLI-first toolchain for creating, inspecting, and verifying
+applications and games. Create a React project from npm or preview a
+[product blueprint](/docs/product-workflow/#preview-a-product-blueprint) for a
+business workspace or browser game. Use the terminal, VS Code, an
+[MCP client](/docs/studio-bridge/), or the optional desktop app with the same
+source and architecture rules where supported.
 
 ```bash
 npm create srijika@latest my-app
@@ -26,10 +30,25 @@ default starter remains minimal, with TanStack Query available only through the
 explicit `--react-query` create option.
 
 :::note[Public beta]
-[CLI 0.25.0](/docs/code-first-plan/#choose-your-version) adds [performance budgets](/docs/performance/) and [editor reports](/reference/vscode_performance/). It supports [compact context queries](/docs/context/#start-with-a-smaller-result) and [strict workspace checks](/reference/strict-workspaces/). TypeScript and Hono are the default for APIs. [Choose a backend](/reference/backend_paths/) to start with Go, Rust or Python. [Python backends](/docs/python/) support plain packages, custom hosts and optional web frameworks. A unified visual workflow for API deployment remains on the roadmap.
+[CLI 0.31.0](/docs/code-first-plan/#choose-your-version) can preview and run a
+[bounded work plan](/docs/product-workflow/#plan-bounded-project-work).
+[Focused search and live inspection](/docs/product-workflow/#find-and-inspect-a-change)
+help find relevant source before a change. Use
+[product profiles](/docs/product-workflow/#check-a-product-profile) and
+[strict workspace checks](/reference/strict-workspaces/) for saved files.
+TypeScript and Hono are the default for APIs. [Choose a backend](/reference/backend_paths/)
+for Go, Rust, or Python.
 :::
 
 <CardGrid>
+  <Card title="Build an app or game" icon="terminal">
+    [Preview a business or browser starter](/docs/product-workflow/#preview-a-product-blueprint),
+    then review the plan before creating files.
+  </Card>
+  <Card title="Update and verify a project" icon="document">
+    [Review a pack](/docs/product-workflow/#review-and-apply-a-pack) or [plan scoped project
+    work](/docs/product-workflow/#plan-bounded-project-work).
+  </Card>
   <Card title="Start with product status" icon="information">
     Understand what is implemented today, what remains deliberately limited, and what the roadmap
     promises.
@@ -80,14 +99,15 @@ Visual tooling must never silently replace developer-owned code with a hidden fo
 
 1. Follow [Getting started](/docs/getting-started/) to create the first project from npm.
 2. Use the [CLI-first workflow](/docs/cli-runtime/) for terminal creation and runtime commands.
-3. Follow the [VS Code workflow](/docs/vscode/) for Structure, context creation, diagnostics, tasks, and MCP.
-4. Use the [Monorepo workflow](/docs/monorepo/) when one repository contains multiple applications.
-5. Read [Product status](/docs/product-status/) to establish the current boundary.
-6. Follow [React migration](/docs/react-migration/) to convert an existing app into a separate target.
-7. Follow [Using Srijika Studio](/docs/using-studio/) only when you want the optional visual workbench.
-8. Learn [Project anatomy](/docs/project-anatomy/) and the ownership rules.
-9. Study the [Authoring model](/docs/authoring-model/) for `.ui.tsx` and connectors.
-10. Read [Architecture](/docs/architecture/) before extending the compiler or native boundary.
+3. Follow the [product workflow](/docs/product-workflow/) for focused inspection, product policies, business and game starters, packs, and bounded work.
+4. Follow the [VS Code workflow](/docs/vscode/) for Structure, context creation, diagnostics, tasks, and MCP.
+5. Use the [Monorepo workflow](/docs/monorepo/) when one repository contains multiple applications.
+6. Read [Product status](/docs/product-status/) to establish the current boundary.
+7. Follow [React migration](/docs/react-migration/) to convert an existing app into a separate target.
+8. Follow [Using Srijika Studio](/docs/using-studio/) when you want the optional visual workbench.
+9. Learn [Project anatomy](/docs/project-anatomy/) and the ownership rules.
+10. Study the [Authoring model](/docs/authoring-model/) for `.ui.tsx` and connectors.
+11. Read [Architecture](/docs/architecture/) before extending the compiler or native boundary.
 
 <LinkButton href="/docs/getting-started/">Create your first project</LinkButton>
 <LinkButton href="https://www.npmjs.com/package/create-srijika" variant="minimal">
