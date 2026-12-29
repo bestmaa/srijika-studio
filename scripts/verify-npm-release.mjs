@@ -29,6 +29,7 @@ const releasePackages = [
     binPath: 'dist/cli.mjs',
     files: [
       'dist/cli.mjs',
+      'dist/cli-main.mjs',
       'dist/backend.d.ts',
       'dist/starter-typescript.json',
       'dist/starter-rust.json',

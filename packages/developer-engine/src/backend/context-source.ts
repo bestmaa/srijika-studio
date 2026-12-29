@@ -23,6 +23,7 @@ import {
 import type { BackendModel } from './model.js';
 import type { ServiceApp } from './workspace.js';
 
+import type { SourcePart, SourceRoute as Route } from './incremental-graph.js';
 import type { PropertySpan } from './impact-cache-storage.js';
 import type { ImpactCache, SourceLink as Link, SourceSummary as Summary } from './impact-cache.js';
 
@@ -262,12 +263,6 @@ export async function projectImportResolver(fs: SrijikaProjectFileSystem, prefix
   return importResolver([...local, ...(await readAliases(fs, '', []))]);
 }
 
-interface Route {
-  id: string;
-  method: string;
-  path: string;
-  staticAssets?: boolean;
-}
 export function samePath(path: string, route: Route) {
   if (route.staticAssets)
     return (
@@ -318,6 +313,7 @@ export async function sourceImpact(
   if (paths.length > 8192) throw new Error('Source graph exceeds 8192 files.');
   const context = digest(JSON.stringify(['imports-v3', hashes, apps]));
   const files = new Map<string, Summary>();
+  const content = new Map<string, string>();
   let budget = 32 * 1024 * 1024,
     links = 0;
   const read = async (file: string) => {
@@ -342,6 +338,7 @@ export async function sourceImpact(
         for (const link of summary.links) links += link.variants?.length ?? 1;
         if (links > 65536) throw new Error('Source graph exceeds 65536 references.');
         files.set(file, summary);
+        content.set(file, hash);
         part.nodes.push({
           id: 'file/' + file,
           kind: nativeReader(file) ? 'contract' : sourceKind(file),
@@ -411,7 +408,28 @@ export async function sourceImpact(
   const resolvers = new Map<string, ReturnType<typeof typeScriptResolver>>();
   for (const [root, local] of aliases)
     resolvers.set(root, importResolver(root ? [...local, ...aliases.get('')!] : local));
+  const incremental = cache.graph(
+    digest(JSON.stringify([context, standaloneReact, [...clients]])),
+    content,
+    links,
+  );
+  const routeFiles = new Map<string, string>();
   for (const [file, summary] of files) {
+    const build = () => resolveSourcePart(file, summary);
+    const resolved = incremental?.read(file, build) ?? build();
+    for (const node of resolved.nodes) part.nodes.push(node);
+    for (const item of resolved.edges) part.edges.push(item);
+    for (const route of resolved.routes) {
+      routes.push(route);
+      if (incremental) routeFiles.set(route.id, file);
+    }
+    for (const request of resolved.requests) requests.push(request);
+  }
+
+  function resolveSourcePart(file: string, summary: Summary): SourcePart {
+    const local: SourcePart = { nodes: [], edges: [], requests: [], routes: [] };
+    const connect = (from: string, to: string, reason: string, location: ImpactLocation) =>
+      local.edges.push({ from, to, reason, location });
     const app = appOf(file),
       from = 'file/' + file;
     const resolve = resolvers.get(app?.root ?? '')!;
@@ -420,7 +438,8 @@ export async function sourceImpact(
       const { kind, at, target, method } = link;
       if (kind === 'import') {
         const resolved = target ? resolve(file, target, indexed) : undefined;
-        if (resolved?.kind === 'local') edge(from, 'file/' + resolved.path, 'Imports module', at);
+        if (resolved?.kind === 'local')
+          connect(from, 'file/' + resolved.path, 'Imports module', at);
         else if (
           !target ||
           resolved?.kind === 'ambiguous' ||
@@ -430,7 +449,7 @@ export async function sourceImpact(
         ) {
           const id =
             'uncertain/import/' + digest(file + ':' + at.line + ':' + at.column).slice(0, 24);
-          part.nodes.push({
+          local.nodes.push({
             id,
             kind: 'uncertain',
             label: !target
@@ -440,7 +459,7 @@ export async function sourceImpact(
                 : 'Unresolved local import',
             location: at,
           });
-          edge(from, id, 'Declare an explicit connection', at);
+          connect(from, id, 'Declare an explicit connection', at);
         }
         continue;
       }
@@ -448,16 +467,16 @@ export async function sourceImpact(
         if (!clients.has(target)) continue;
         if (app && app.kind !== 'api') {
           const id = 'screen/' + app.id + '/' + file;
-          part.nodes.push({
+          local.nodes.push({
             id,
             kind: 'screen',
             app: app.id,
             label: app.id + ' · ' + file,
             location: at,
           });
-          edge(id, target, 'Calls typed client method', at);
-          edge(from, id, 'Contains client call', at);
-        } else edge(from, target, 'Calls typed client method', at);
+          connect(id, target, 'Calls typed client method', at);
+          connect(from, id, 'Contains client call', at);
+        } else connect(from, target, 'Calls typed client method', at);
         continue;
       }
       if (kind !== 'route' && kind !== 'request') continue;
@@ -470,17 +489,19 @@ export async function sourceImpact(
           : link.variants
             ? link.variants.length + ' local request variants'
             : 'Dynamic ' + kind;
-      part.nodes.push({ id, kind, label, location: at, ...(app && { app: app.id }) });
+      local.nodes.push({ id, kind, label, location: at, ...(app && { app: app.id }) });
       if (kind === 'route') {
-        edge(id, from, 'Registered in module', at);
+        connect(id, from, 'Registered in module', at);
         if (target && method && (!wildcard || staticAssets))
-          routes.push({ id, method, path: target, ...(staticAssets && { staticAssets }) });
+          local.routes.push({ id, method, path: target, ...(staticAssets && { staticAssets }) });
       } else {
-        edge(from, id, 'Makes Fetch request', at);
-        requests.push({ id, link });
+        connect(from, id, 'Makes Fetch request', at);
+        local.requests.push({ id, link });
       }
     }
+    return local;
   }
+
   const candidates = requests.reduce((total, { link }) => total + (link.variants?.length ?? 1), 0);
   if (routes.length * candidates > 4000000)
     throw new Error('Too many possible request and route combinations.');
@@ -494,7 +515,11 @@ export async function sourceImpact(
       if (hits.length === 1) matches.add(hits[0]!.id);
       else uncertain = hits.length ? 'Ambiguous route' : 'Unresolved request';
     }
-    for (const route of matches) edge(id, route, 'Matches local route', at);
+    for (const route of matches) {
+      edge(id, route, 'Matches local route', at);
+      const provider = routeFiles.get(route);
+      if (provider) incremental?.depend(at.file, provider);
+    }
     if (uncertain) {
       const unresolved = 'uncertain/' + id;
       part.nodes.push({

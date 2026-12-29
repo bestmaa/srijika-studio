@@ -1,3 +1,4 @@
+import manifest from '../package.json' with { type: 'json' };
 import { chmod, copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
@@ -23,7 +24,7 @@ await copyFile(
 );
 await build({
   entryPoints: [`${packageRoot}src/cli.ts`],
-  outfile: outputFile,
+  outfile: outputDirectory + 'cli-main.mjs',
   define: { __SRIJIKA_PACKAGED__: 'true', __SRIJIKA_ADMIN__: JSON.stringify(await bundleAdmin()) },
   bundle: true,
   platform: 'node',
@@ -41,6 +42,17 @@ await build({
   banner: { js: '#!/usr/bin/env node' },
   sourcemap: true,
   minify: false,
+});
+await build({
+  entryPoints: [packageRoot + 'src/launcher.ts'],
+  outfile: outputFile,
+  define: { __SRIJIKA_VERSION__: JSON.stringify(manifest.version) },
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node22',
+  banner: { js: '#!/usr/bin/env node' },
+  sourcemap: true,
 });
 await chmod(outputFile, 0o755);
 

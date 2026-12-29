@@ -132,6 +132,8 @@ import { runScene } from './scene.js';
 import { runProvider } from './provider.js';
 import { runGoals } from './goals.js';
 import { runTask, runMemory } from './task.js';
+import { runLive } from './live.js';
+import { runFocus } from './focus.js';
 import { runContext } from './context.js';
 import { runExpand } from './expand.js';
 import { isModule, runModules } from './modules/index.js';
@@ -248,6 +250,9 @@ ${moduleHelp}
   srijika memory compact|rollback|export <id> [--approve <review>] [--project <root>] [--json]
   srijika memory forget <id> [--project <root>] [--json]
   srijika expand <item-id> --layer 2|3|4 (--page <file|-> | --from <selector> --revision <hash>) [--estimate] [--tokens <n>] [--bytes <n>] [--deep-depth <n>] [--offset <n>] [--limit <n>] [--project <root>] [--app <name>] [--cache memory|disk|off] [--stats]
+  srijika live serve|stop [--project <root>]
+  srijika live read <selector> [--require-live] [--tokens <n>] [--limit <n>] [--revision <hash>] [--ack <hash>] [--project <root>]
+  srijika focus <goal> [--project <root>] [--app <id>] [--target <language>] [--tokens <n>] [--limit <n>] [--layer 2|3|4 --expand <id> --revision <hash> [--offset <n>]] [--json]
   srijika context <selector> [--layer 1 [--estimate]] [--app <name>] [--evidence] [--quality] [--expand <item-id> --revision <hash>] [--compact-v2] [--delta new|<receipt> | --session <name> [--ack <hash>]] [--budget small|medium|large|auto] [--record|--no-record] [--cache memory|disk|off|clear] [--stats] [--rank relevance|distance] [--compact] [--tokens <n>] [--project <root>] [--depth <n>] [--bytes <n>] [--offset <n>] [--limit <n>] [--revision <hash>] [--format json|text] [--json]
   srijika context --graph [--app <name>] [--record|--no-record] [--cache memory|disk|off|clear] [--stats] [--format markdown|json] [--project <root>] [--check <file>]
   srijika add --list [--json]
@@ -1911,6 +1916,10 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runMemory(parsed);
     case 'expand':
       return runExpand(parsed);
+    case 'live':
+      return runLive(parsed);
+    case 'focus':
+      return runFocus(parsed);
     case 'context':
       return runContext(parsed);
     case 'add':

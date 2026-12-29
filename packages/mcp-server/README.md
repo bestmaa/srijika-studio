@@ -296,3 +296,7 @@ still need applying to the selected database.
 - Apply only through the corresponding reviewed CLI workflow, then rerun
   checks and related tests. These preview IDs cannot authorize resource edits
   through `srijika_backend_apply`.
+
+## Focused search and live context
+
+On a marked project call `srijika_focus` with `{"goal":"order status","tokens":900}`. Use a returned identifier and the same revision for a focused expansion. On a known selector, `srijika_context` accepts `{"selector":"orders","live":true}` for a shared compact read. The optional local service is started separately with `srijika live serve`. A missing service falls back to an independent read. See [live inspection](https://github.com/bestmaa/srijika-studio/blob/main/docs/LIVE-INSPECTION.md).

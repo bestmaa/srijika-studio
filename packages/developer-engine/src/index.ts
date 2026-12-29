@@ -524,4 +524,6 @@ export {
   type BundledUpgradeOptions,
 } from './backend/modules/upgrade.js';
 export { libraryGraph, libraryImpact, type LibraryGraph } from './library-graph.js';
+export * from './backend/focus.js';
+export * from './backend/live.js';
 export { libraryContext } from './library-context.js';

@@ -12,7 +12,7 @@
   "license": "Apache-2.0",
   "type": "module",
   "exports": {
-    ".": "./dist/cli.mjs",
+    ".": "./dist/cli-main.mjs",
     "./usage": {
       "types": "./dist/usage.d.ts",
       "import": "./dist/usage.mjs"
