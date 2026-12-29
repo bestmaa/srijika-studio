@@ -14,6 +14,7 @@ export async function moduleMigration(
   files: PlannedFile[],
   prefix: string,
   resources: string[],
+  removed: string[] = [],
 ) {
   const changes = new Map<string, string>();
   for (const file of files) {
@@ -24,7 +25,18 @@ export async function moduleMigration(
     )
       changes.set(file.path.slice(prefix.length), file.source);
   }
-  const { result, gateways } = await inspectBackendProject(directory, target, changes);
+  const { result, gateways } = await inspectBackendProject(
+    directory,
+    target,
+    changes,
+    undefined,
+    undefined,
+    new Set(
+      removed
+        .filter((file) => file.startsWith(prefix + 'src/'))
+        .map((file) => file.slice(prefix.length)),
+    ),
+  );
   if (!result.model)
     throw new Error(
       'Resolve backend diagnostics before installing modules: ' + result.diagnostics[0]?.message,

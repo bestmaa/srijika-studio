@@ -124,6 +124,7 @@ export async function inspectBackendProject(
   proposed: ReadonlyMap<string, string> = new Map(),
   index?: BackendAnalysisIndex,
   snapshot?: Map<string, SrijikaSafeTextFile>,
+  omitted?: ReadonlySet<string>,
 ) {
   const fs = await SrijikaProjectFileSystem.open(root);
   await fs.inspectDirectory('src/features');
@@ -132,7 +133,7 @@ export async function inspectBackendProject(
     acceptFile: (name: string) => name.endsWith('.ts') || !!nativeReader(name),
   };
   async function* inputs() {
-    if (!proposed.size) {
+    if (!proposed.size && !omitted?.size) {
       for await (const { path, file } of fs.walkText(['src'], walk, 256 * 1024)) {
         snapshot?.set(path, file);
         yield { path, source: file.source };
@@ -141,6 +142,7 @@ export async function inspectBackendProject(
     }
     const files = await fs.walkFiles(['src'], walk);
     const paths = new Set([...files.map((file) => file.relativePath), ...proposed.keys()]);
+    for (const removed of omitted ?? []) paths.delete(removed);
     if (paths.size > 2048) throw new Error('Too many backend sources.');
     for (const path of paths)
       yield { path, source: proposed.get(path) ?? (await fs.readText(path, 256 * 1024)).source };

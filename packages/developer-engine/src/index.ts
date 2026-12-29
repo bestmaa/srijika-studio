@@ -535,3 +535,6 @@ export * from './game-rules/index.js';
 export * from './game-adapters/index.js';
 export * from './game-workflow/index.js';
 export * from './game-generation/index.js';
+export * from './product-packs/index.js';
+export * from './pack-lifecycle/index.js';
+export * from './pack-lifecycle/device.js';

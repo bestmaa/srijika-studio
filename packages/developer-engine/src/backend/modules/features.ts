@@ -23,6 +23,12 @@ const access: Record<string, string[]> = {
   inventory: ['inventory.read', 'inventory.write', 'owner catalog'],
   billing: ['owner'],
   payroll: ['owner'],
+  payments: ['owner simulation', 'own payments'],
+  messaging: ['signed-in sender', 'own inbox'],
+  subscriptions: ['owner changes', 'own subscription'],
+  leaderboard: ['owner scores', 'signed-in standings'],
+  rewards: ['owner grants', 'own claims'],
+  lobby: ['signed-in host', 'own room session'],
 };
 
 /** Machine-readable grants for the managed TypeScript routes. */
@@ -61,6 +67,8 @@ async function review(root: string, names: readonly string[], options: AddOption
     if (implementation.kind === 'unsupported')
       blockers.push('Unsupported ' + target + ' module: ' + name + '.');
     if (target === 'typescript') {
+      if (['payments', 'messaging', 'subscriptions'].includes(name))
+        providers.push(name + ' uses a local simulation. No external provider is connected.');
       if (name === 'file-upload')
         providers.push('File storage needs useProvider or SRIJIKA_FILE_ROOT at runtime.');
       if (name === 'notifications')

@@ -143,6 +143,26 @@ export function registry(names: string[]) {
   );
   const entries = names.map((name, i) => JSON.stringify(name) + ':r' + i);
   const include = (name: string, s: string) => (names.includes(name) ? [s] : []);
+  const defaults = [
+    ...include('auth', 'identity'),
+    ...include('roles', 'authorize'),
+    ...include('audit', 'record'),
+    '...options',
+  ];
+  // Preserve locked registries from the original catalog while keeping larger ones within 28 lines.
+  const factory =
+    names.length > 10
+      ? [
+          'export const createModules = (options: Options = {}) =>',
+          '  router({' + entries.join(', ') + '}, { ' + defaults.join(', ') + ' });',
+        ]
+      : [
+          'export function createModules(options: Options = {}) {',
+          '  return router({' + entries.join(', ') + '}, {',
+          ...defaults.map((entry) => '    ' + entry + ','),
+          '  });',
+          '}',
+        ];
   return [
     "import type { Options } from './types.ts';",
     "import { router } from './dispatch.ts';",
@@ -150,14 +170,7 @@ export function registry(names: string[]) {
     ...include('auth', "import { identity } from './auth/session.ts';"),
     ...include('roles', "import { authorize } from './roles/policy.ts';"),
     ...include('audit', "import { record } from './audit/events.ts';"),
-    'export function createModules(options: Options = {}) {',
-    '  return router({' + entries.join(', ') + '}, {',
-    ...include('auth', '    identity,'),
-    ...include('roles', '    authorize,'),
-    ...include('audit', '    record,'),
-    '    ...options,',
-    '  });',
-    '}',
+    ...factory,
     'export const modules = createModules();',
     "export type { Identity, Options, DB } from './types.ts';",
     "export { ensure } from './input.ts';",

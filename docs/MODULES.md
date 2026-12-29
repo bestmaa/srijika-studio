@@ -2,6 +2,8 @@
 
 Use the [local module workflow](MODULE-COMMANDS.md) in CLI 0.25.0 to inspect an installation, [pause routes](MODULE-ACTIVATION.md), [remove a module or take ownership](MODULE-LIFECYCLE.md). [Portable manifests](PORTABLE-MODULES.md) describe packages for offline checks. The existing `srijika add` installation workflow remains available.
 
+The development catalog includes [application and game services](APPLICATION-GAME-SERVICES.md) with editable clients, local simulations, verified score entry, reward claims and multiplayer rooms. Check `srijika add --list` for support in your installed version.
+
 See [feature selections](FEATURE-SETS.md) for a combined preview and installation, including local billing and payroll starters.
 
 Run `srijika add --list` with [CLI 0.25.0](https://srijika.com/reference/backend_paths/#install-from-npm) to see which modules support each target.
@@ -13,7 +15,7 @@ A new `backend workspace create` project with `--auth builtin --apps admin` alre
 
 ## Module support by target
 
-Run `srijika add --list --json` from any directory with CLI 0.25.0. Each item in `modules` includes `name`, `version`, `depends` and four entries in `targets`. Read `targets.go.kind`, `targets.go.requires` and `targets.go.ui` for Go, or use the `rust`, `python` or `typescript` key. See [Python modules and providers](BACKEND_PYTHON_MODULES.md) for supported operations, binding examples and the upgrade check.
+Run `srijika add --list --json` from any directory. Each item in `modules` includes `name`, `version`, `depends` and four entries in `targets`. Read `targets.go.kind`, `targets.go.requires` and `targets.go.ui` for Go, or use the `rust`, `python` or `typescript` key. See [Python modules and providers](BACKEND_PYTHON_MODULES.md) for supported operations, binding examples and the upgrade check.
 
 | Module          | Version | Depends on | TypeScript           | Go and Rust                               | Extra native binding |
 | --------------- | ------- | ---------- | -------------------- | ----------------------------------------- | -------------------- |
@@ -27,6 +29,12 @@ Run `srijika add --list --json` from any directory with CLI 0.25.0. Each item in
 | `inventory`     | 1       | `roles`    | Routes               | Read balances and record signed movements | —                    |
 | `billing`       | 1       | `auth`     | Owner ledger routes  | Unsupported                               | —                    |
 | `payroll`       | 1       | `auth`     | Owner payroll routes | Unsupported                               | —                    |
+| `payments`      | 1       | `auth`     | Routes and client    | Unsupported                               | —                    |
+| `messaging`     | 1       | `auth`     | Routes and client    | Unsupported                               | —                    |
+| `subscriptions` | 1       | `auth`     | Routes and client    | Unsupported                               | —                    |
+| `leaderboard`   | 1       | `auth`     | Routes and client    | Unsupported                               | —                    |
+| `rewards`       | 1       | `auth`     | Routes and client    | Unsupported                               | —                    |
+| `lobby`         | 1       | `auth`     | Routes and client    | Unsupported                               | —                    |
 
 TypeScript installs editable handlers (`routes`). The `ui` flag identifies modules with an optional page for an existing dashboard. Go and Rust require a managed or hybrid workspace with `--auth builtin --apps admin`. These targets reuse the existing identity, roles and audit implementation (`builtin`). Other native modules install callable functions (`operations`). They start private. The application decides whether to expose them through a command, a route or an existing action. A target marked `unsupported` cannot be installed. On TypeScript, `--ui` skips the page for modules with `ui: false`. The HTTP examples later in this guide describe the TypeScript router.
 

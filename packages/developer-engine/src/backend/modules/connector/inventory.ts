@@ -3,30 +3,39 @@ import {
   SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
   type SrijikaProjectFileSystem,
 } from '../../../project-filesystem.js';
+import {
+  checkProjectedSources,
+  sourceLimits,
+  sourceFile,
+  sourceFileLimit,
+  sourceByteLimit,
+  type SourceProjection,
+} from './projection.js';
 import { protectedModules } from '../activation/state.js';
 import { modulePermissionIds } from '../features.js';
 import { inspectInstalledModules } from '../lifecycle/inspection.js';
 import { moduleSupport } from '../support.js';
 import { acknowledge, verifiedConnection, withCurrentConnection } from './session.js';
 
-export async function sourceRevision(fs: SrijikaProjectFileSystem) {
+export async function sourceRevision(fs: SrijikaProjectFileSystem, projection?: SourceProjection) {
   const inputs = await fs.walkFiles(['.'], {
-    maximumFiles: 4096,
+    ...(await sourceLimits(fs, projection)),
     ignoredDirectoryNames: SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
     allowIgnoredDirectorySymlinks: true,
-    acceptFile: (name) =>
-      /\.(?:[mc]?[jt]sx?|go|rs|py|sql|css|toml)$|^(?:srijika\..+\.json|package\.json|go\.mod)$/i.test(
-        name,
-      ),
+    acceptFile: sourceFile,
   });
   const hash = createHash('sha256');
-  let remaining = 32 * 1024 * 1024;
+  let remaining = sourceByteLimit;
+  const sizes = new Map<string, number>();
   for (const { relativePath } of inputs) {
-    const { data } = await fs.readBytes(relativePath, 1024 * 1024);
+    const { data } = await fs.readBytes(relativePath, sourceFileLimit);
+    // Keep the existing './' spelling in the revision hash, while matching project-relative writes.
+    if (projection) sizes.set(relativePath.replace(/^\.\//u, ''), data.length);
     remaining -= data.length;
     if (remaining < 0) throw new Error('Connection source scan exceeds 32 MiB.');
     hash.update(JSON.stringify([relativePath, data.length])).update(data);
   }
+  if (projection) checkProjectedSources(sizes, projection);
   return hash.digest('hex');
 }
 
