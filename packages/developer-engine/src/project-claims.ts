@@ -1,6 +1,11 @@
 import { randomUUID } from 'node:crypto';
+import { homedir } from 'node:os';
+import { dirname, relative, isAbsolute, resolve, sep } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { digest } from './backend/impact.js';
+import { exists } from './artifact-store.js';
+import { disclosurePolicy } from './disclosure.js';
+import { SrijikaProjectFileSystem as FS } from './project-filesystem.js';
 import {
   claimProject,
   claimScope,
@@ -17,6 +22,7 @@ import { readJournal, recordCheckpoint } from './work-journal.js';
 type Claim = {
   id: string;
   checkout: string;
+  product?: true;
   owner: string;
   goal: string;
   base: string;
@@ -38,6 +44,7 @@ function validate(claim: Claim) {
   if (
     !hash(claim.id) ||
     !hash(claim.checkout) ||
+    (claim.product !== undefined && claim.product !== true) ||
     !hash(claim.base) ||
     !name(claim.owner) ||
     !name(claim.goal) ||
@@ -187,6 +194,71 @@ export async function acquireClaim(root: string, request: ClaimRequest) {
   });
 }
 
+// A plain parent (often the home directory) may contain private state. It has
+// no claim ledger in that case. A repository or workspace must still enforce its ledger.
+async function standaloneParent(fs: FS) {
+  const state = relative(
+    fs.root,
+    resolve(process.env['XDG_STATE_HOME'] || homedir(), '.srijika-claims-v1'),
+  );
+  if (isAbsolute(state) || state === '..' || state.startsWith('..' + sep)) return false;
+  let dir = fs;
+  for (;;) {
+    if ((await exists(dir, '.git')) || (await exists(dir, 'srijika.workspace.json'))) return false;
+    if (dirname(dir.root) === dir.root) return true;
+    dir = await FS.open(dirname(dir.root));
+  }
+}
+
+export async function withProductWriteClaim<T>(
+  root: string,
+  path: string,
+  generated: boolean,
+  planId: string,
+  action: () => Promise<T>,
+): Promise<T> {
+  if (!hash(planId) || !safeClaimPath(path) || (generated && path.includes('/')))
+    throw new Error('Choose an approved project write and a safe relative path.');
+  if (generated) {
+    const parent = await FS.open(root);
+    if (await exists(parent, path)) throw new Error('Choose a vacant project destination.');
+    if (await standaloneParent(parent)) {
+      if (!(await disclosurePolicy(root)).allowsPath(path)) throw new Error('Output path denied.');
+      return action();
+    }
+  }
+  const owner = 'product-work';
+  const id = await transaction(root, async (p, claims, save) => {
+    const scope = await claimScope(p, path, generated);
+    if (claims.some((entry) => overlap(scope, entry.scope)))
+      throw new Error('An active project claim conflicts with this write. Review claims first.');
+    if (claims.length >= 128) throw new Error('At most 128 active claims per repository.');
+    if (generated ? await exists(p.fs, path) : !(await p.fs.isRegularFile(path)))
+      throw new Error('Project write target changed.');
+    const created = Date.now();
+    const add: Claim = {
+      id: digest(randomUUID()),
+      checkout: p.checkout,
+      owner,
+      goal: owner,
+      product: true,
+      base: planId,
+      scope,
+      mode: 'write',
+      created,
+      expires: created + 900_000,
+    };
+    await save({ add });
+    return add.id;
+  });
+  // Only the claim transaction can retry. Never replay the approved write.
+  try {
+    return await action();
+  } finally {
+    await releaseClaim(root, id, owner);
+  }
+}
+
 export async function listClaims(root: string) {
   return transaction(root, async (p, claims) => {
     const { revision, goals } = await goalSnapshot(p.fs.root);
@@ -196,7 +268,7 @@ export async function listClaims(root: string) {
         claims.map(async (c) => ({
           ...(await summary(p, c)),
           stale:
-            c.checkout !== p.checkout
+            c.product || c.checkout !== p.checkout
               ? null
               : c.base !== revision ||
                 !goals.some(

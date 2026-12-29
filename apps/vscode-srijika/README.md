@@ -501,6 +501,14 @@ Connector needs a new Hook boundary, Srijika preserves its behavior and inserts
 only the required Hook import and call. The sidebar and Explorer command both
 use the same scaffold engine as the strict project contract.
 
+## Product rules in 0.31.0
+
+Open a project with a version 2 `srijika.rules.json`. Save the file and
+review the findings in **Problems**. From the integrated terminal, run
+`srijika policy . --json` to see effective ownership and line limits.
+[Review the available profiles](https://srijika.com/reference/product-profiles/)
+or [start a new project](https://srijika.com/docs/product-workflow/).
+
 ## Complexity policy
 
 The shared Srijika compiler reports editor diagnostics when a file ending in

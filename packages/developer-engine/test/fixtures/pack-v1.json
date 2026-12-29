@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "name": "@shop/starter",
+  "version": "1.2.0",
+  "modules": [
+    {
+      "name": "@shop/catalog",
+      "version": "2.0.0",
+      "digest": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "name": "@shop/core",
+      "version": "1.0.0",
+      "digest": "2222222222222222222222222222222222222222222222222222222222222222"
+    }
+  ],
+  "blueprint": {
+    "schemaVersion": 1,
+    "blueprint": "commerce",
+    "target": "typescript",
+    "bindings": ["builtin"],
+    "modules": [{ "name": "@shop/catalog", "version": "2.0.0" }]
+  }
+}

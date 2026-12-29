@@ -52,20 +52,45 @@ const layers = [
   },
 ];
 
-const currentStatus = [
+const currentStatus: { title: string; body: string; status: string; href?: string }[] = [
+  {
+    title: "Bounded project work",
+    body: "Preview a goal file, review the exact plan, and approve it before running. Check status and gather verification evidence for delivery.",
+    status: "v0.31.0",
+    href: "/docs/product-workflow/#plan-bounded-project-work",
+  },
+  {
+    title: "Product blueprints and profiles",
+    body: "Preview a CRM with a tested lead-qualification flow, or check the owner and test policy for an existing project.",
+    status: "Applications",
+    href: "/docs/product-workflow/#preview-a-product-blueprint",
+  },
+  {
+    title: "Browser game campaigns",
+    body: "Create an offline grid puzzle, generate a seeded level batch, and verify the objective for each level before playtesting it.",
+    status: "Games",
+    href: "/docs/product-workflow/#build-a-game-campaign",
+  },
+  {
+    title: "Focused search and live inspection",
+    body: "Find relevant owners, callers, contracts, and tests within a budget. Use a private local session to inspect the same project repeatedly.",
+    status: "Inspection",
+    href: "/docs/product-workflow/#find-and-inspect-a-change",
+  },
+  {
+    title: "Packs and local services",
+    body: "Review, upgrade, and recover pinned module releases. Add local application or game services to a managed TypeScript API.",
+    status: "Dependencies",
+    href: "/docs/product-workflow/#review-and-apply-a-pack",
+  },
   {
     title: "React Native + Expo beta",
     body: "Create a separate mobile project, use Native diagnostics and Structure Graph in VS Code, and preview on a physical phone with Expo Go. See the Native guide for release downloads and current limits.",
-    status: "0.25.0 beta",
+    status: "0.31.0 beta",
   },
   {
     title: "Public CLI and npm launcher",
     body: "Create a complete pinned Srijika project with npm create srijika@latest, then validate, run, and extend it from any terminal.",
-    status: "Available now",
-  },
-  {
-    title: "Optional MCP integration",
-    body: "Connect an MCP client to a generated React project to inspect owners, preview changes and scaffold files without opening the desktop app.",
     status: "Available now",
   },
   {
@@ -79,18 +104,8 @@ const currentStatus = [
     status: "Available now",
   },
   {
-    title: "Shared language intelligence",
-    body: "Srijika Studio and the VS Code extension use the same compiler diagnostics and machine-readable corrections.",
-    status: "Available now",
-  },
-  {
     title: "TypeScript, Go, Rust and Python APIs",
     body: "Start with TypeScript and Hono, choose Go or Rust, or build a Python API with your preferred HTTP library.",
-    status: "Available now",
-  },
-  {
-    title: "Portable modules",
-    body: "Review changes to installed modules, move a feature between projects offline and recover source after an upgrade.",
     status: "Available now",
   },
   {
@@ -101,7 +116,7 @@ const currentStatus = [
   {
     title: "React libraries",
     body: "Use external components with typed callbacks. Preview the layout safely and trace an SDK change to affected files.",
-    status: "New in v0.25.0",
+    status: "Available now",
   },
 ];
 
@@ -129,7 +144,7 @@ export function HomeUI(props: HomeUIProps) {
     <meta name="viewport" content="width=device-width" />
     <meta
       name="description"
-      content="Create a code-first Srijika React app from the CLI, work in VS Code or MCP, and add Desktop Studio when you want a visual workbench."
+      content="Create, inspect, and verify applications and browser games with the Srijika CLI. Work in VS Code, MCP, or Desktop Studio."
     />
     <meta name="theme-color" content="#0b0b0e" />
     <meta name="robots" content="index, follow" />
@@ -138,7 +153,7 @@ export function HomeUI(props: HomeUIProps) {
     <meta property="og:title" content="Srijika Studio — Start with the CLI" />
     <meta
       property="og:description"
-      content="Create from npm, work in VS Code or MCP, and use Desktop Studio as an optional visual layer."
+      content="Create applications and browser games, review local changes, and verify delivery from the terminal."
     />
     <meta property="og:image" content={brand.social} />
     <meta name="twitter:card" content="summary_large_image" />
@@ -162,7 +177,7 @@ export function HomeUI(props: HomeUIProps) {
           <a href="/docs/cli-runtime/">CLI guide</a>
           <a href="/docs/react-native/">React Native</a>
           <a class="game-link" href="/game-studio/">Game Studio</a>
-          <a class="nav-status" href="/docs/product-status/">v0.25.0 · Public beta</a>
+          <a class="nav-status" href="/docs/product-status/">v0.31.0 · Public beta</a>
         </div>
       </nav>
     </header>
@@ -170,7 +185,7 @@ export function HomeUI(props: HomeUIProps) {
     <main>
       <section class="hero shell">
         <div>
-          <p class="eyebrow">CLI-first React application system</p>
+          <p class="eyebrow">CLI-first tools for applications and games</p>
           <h1>Start in the terminal. <span>Add Studio when you want it.</span></h1>
           <p class="hero-copy">
             Create a project from npm and edit it in VS Code. An optional MCP client can inspect the
@@ -182,7 +197,7 @@ export function HomeUI(props: HomeUIProps) {
           </div>
           <div class="actions">
             <a class="button button--primary" href="/docs/cli-runtime/">Start with the CLI <span>→</span></a>
-            <a class="button" href="/docs/">Explore all documentation</a>
+            <a class="button" href="/docs/product-workflow/">Plan, build, and verify a product</a>
           </div>
           <div class="hero-facts" aria-label="Technology overview">
             <span>npm create</span>
@@ -385,24 +400,31 @@ npx @srijika/cli studio</code></pre>
             <h2>What you can build today</h2>
           </div>
           <p>
-            In <a href="https://github.com/bestmaa/srijika-studio/releases/tag/v0.25.0">v0.25.0</a>,
-            <a href="/docs/react-libraries/">connect a React library</a>,
-            <a href="/docs/performance/">measure a slow page</a> and
-            <a href="/docs/vscode/#inspect-a-performance-trace">inspect the trace in VS Code</a>.
-            You can also <a href="/docs/modules/#inspect-an-installation">review installed modules</a> and
-            <a href="/reference/local-module-archives/">reuse a feature offline</a>.
-            When you <a href="/docs/workspace-upgrade/">upgrade a workspace</a>,
-            <a href="/docs/context/#open-another-layer-only-when-needed">trace one dependency at a time</a>.
+            In <a href="https://github.com/bestmaa/srijika-studio/releases/tag/v0.31.0">v0.31.0</a>,
+            <a href="/docs/product-workflow/">preview a tested app or browser game</a>, inspect the
+            source that matters, and review exactly what a change will write before applying it.
           </p>
         </div>
         <div class="status-grid">
           {currentStatus.map((item) => (
             <article class="status-card">
               <small>{item.status}</small>
-              <h3>{item.title}</h3>
+              <h3>{item.href ? <a href={item.href}>{item.title}</a> : item.title}</h3>
               <p>{item.body}</p>
             </article>
           ))}
+        </div>
+        <div class="section-heading">
+          <h3>Existing project guides</h3>
+          <p>
+            <a href="/docs/react-libraries/">Connect a React library</a>,
+            <a href="/docs/performance/">measure a slow page</a>,
+            <a href="/docs/vscode/#inspect-a-performance-trace">inspect a trace in VS Code</a>,
+            <a href="/docs/modules/#inspect-an-installation">review installed modules</a>, or
+            <a href="/reference/local-module-archives/">reuse a feature offline</a>.
+            When you <a href="/docs/workspace-upgrade/">upgrade a workspace</a>,
+            <a href="/docs/context/#open-another-layer-only-when-needed">trace one dependency at a time</a>.
+          </p>
         </div>
       </section>
 

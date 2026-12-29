@@ -118,6 +118,8 @@ import { runPerformance } from './performance/index.js';
 import { runAffectedTests } from './affected-tests.js';
 import { runSummary } from './summary.js';
 import { runWorkflow } from './workflow.js';
+import { runWork, workHelp } from './product-work.js';
+import { runPack, packHelp } from './product-pack.js';
 import { runGame } from './browser/game.js';
 import { runBlueprintCreation } from './blueprint-create.js';
 import { runFeatures } from './features.js';
@@ -164,7 +166,7 @@ import {
   SRIJIKA_VSCODE_EXTENSION_ID,
 } from './vscode.js';
 
-export const SRIJIKA_CLI_VERSION = '0.25.0';
+export const SRIJIKA_CLI_VERSION = '0.31.0';
 
 const HELP = `Srijika CLI ${SRIJIKA_CLI_VERSION}
 
@@ -222,6 +224,8 @@ Usage:
   srijika affected-tests --all [--project <root>] [--runner node [--report [--investigate]]] [--json]
   srijika summary refresh|check [--project <root>] [--watch] [--json]
 ${moduleHelp}
+${packHelp}
+${workHelp}
   srijika features --list [--json]
   srijika features restaurant|<recipe>|<module> [module...] [--project <dir>] [--app api] [--ui <app>] [--dry-run | --plan-id <id>] [--json]
   srijika wasm snapshot [directory] [--json]
@@ -2042,6 +2046,10 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runMemory(parsed);
     case 'expand':
       return runExpand(parsed);
+    case 'work':
+      return runWork(parsed, SRIJIKA_CLI_VERSION);
+    case 'pack':
+      return runPack(parsed);
     case 'game':
       return runGame(parsed);
     case 'live':

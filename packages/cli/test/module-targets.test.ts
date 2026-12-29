@@ -47,6 +47,12 @@ it('publishes the module matrix without selecting a project or installing files'
     ['inventory', 1, ['roles'], native('operations')],
     ['billing', 1, ['auth'], unsupported],
     ['payroll', 1, ['auth'], unsupported],
+    ['payments', 1, ['auth'], unsupported],
+    ['messaging', 1, ['auth'], unsupported],
+    ['subscriptions', 1, ['auth'], unsupported],
+    ['leaderboard', 1, ['auth'], unsupported],
+    ['rewards', 1, ['auth'], unsupported],
+    ['lobby', 1, ['auth'], unsupported],
   ] as const;
   const modules = catalog.map(([name, version, depends, target]) => ({
     name,
@@ -56,7 +62,7 @@ it('publishes the module matrix without selecting a project or installing files'
       typescript: {
         kind: 'routes',
         requires: [],
-        ui: !['inventory', 'file-upload', 'billing', 'payroll'].includes(name),
+        ui: ['auth', 'roles', 'audit', 'settings', 'notifications', 'reporting'].includes(name),
       },
       go: target,
       rust: target,

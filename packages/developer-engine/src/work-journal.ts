@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from 'node:timers/promises';
 import { randomUUID } from 'node:crypto';
 import { link, open, unlink } from 'node:fs/promises';
 import { homedir } from 'node:os';
@@ -6,7 +7,7 @@ import { projectIdentity, prepareDirectory, missing } from './artifact-store.js'
 import { SrijikaProjectFileSystem as FS } from './project-filesystem.js';
 import { digest } from './backend/impact.js';
 
-type JournalNamespace = 'goals' | 'claims' | 'handoffs' | 'github';
+type JournalNamespace = 'goals' | 'claims' | 'handoffs' | 'github' | 'policy' | 'runs';
 const pattern = /^([0-9]{8})\.json$/u;
 const maxSize = 128 * 1024;
 
@@ -23,7 +24,11 @@ async function directory(fs: FS, create: boolean, namespace: JournalNamespace) {
         ? '.srijika-handoffs-v1'
         : namespace === 'github'
           ? '.srijika-github-v1'
-          : '.srijika-work-v1';
+          : namespace === 'policy'
+            ? '.srijika-policy-v1'
+            : namespace === 'runs'
+              ? '.srijika-runs-v1'
+              : '.srijika-work-v1';
   const root = process.env['XDG_STATE_HOME'] || homedir();
   if (!isAbsolute(root)) throw new Error('Choose an absolute private state directory.');
   const parent = await FS.open(root);
@@ -49,6 +54,22 @@ function parts(value: unknown) {
 
 // Sequence numbers act as compare-and-swap slots. A crashed writer can only leave a private temporary file.
 export async function readJournal(fs: FS, namespace: JournalNamespace = 'goals') {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await readOnce(fs, namespace);
+    } catch (error) {
+      if (
+        (namespace !== 'runs' && namespace !== 'policy') ||
+        attempt >= 12 ||
+        !(error instanceof Error) ||
+        !/changed while Srijika was (?:scanning|reading|opening)/.test(error.message)
+      )
+        throw error;
+      await sleep(Math.min(100, (attempt + 1) * 8));
+    }
+  }
+}
+async function readOnce(fs: FS, namespace: JournalNamespace) {
   const dir = await directory(fs, false, namespace);
   const changes: unknown[] = [];
   let sequence = 0,

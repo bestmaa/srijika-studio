@@ -3,6 +3,8 @@ import { SrijikaProjectFileSystem } from '../../../../project-filesystem.js';
 import { discoverWorkspaceApps } from '../../../../workspace-discovery.js';
 import { readReceipt } from './installed.js';
 
+export const portableReceiptLimit = 8 * 1024 * 1024;
+
 /** Read ownership records without opening module source or running the project. */
 export async function inspectPortableModuleReceipts(root: string) {
   const fs = await SrijikaProjectFileSystem.open(root);
@@ -16,7 +18,7 @@ export async function inspectPortableModuleReceipts(root: string) {
       : [{ id: app.root === '.' ? 'project' : app.id, root: app.root }],
   );
   const entries = [];
-  let remaining = 8 * 1024 * 1024;
+  let remaining = portableReceiptLimit;
   for (const app of apps) {
     const directory = posix.join(app.root, 'srijika.portable');
     const records = await fs.readDirectory(directory, { allowMissing: true, maximumEntries: 128 });

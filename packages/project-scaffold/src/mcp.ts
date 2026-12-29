@@ -13,7 +13,7 @@ export function projectMcpArguments(
   const choice = projectMcpProfile(profile);
   return [
     '-y',
-    '@srijika/mcp-server@0.25.0',
+    '@srijika/mcp-server@0.31.0',
     '--project',
     root,
     '--profile',
