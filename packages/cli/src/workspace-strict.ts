@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import {
   checkSrijikaWorkspace,
   incrementalWorkspaceChecks,
@@ -13,6 +13,7 @@ import {
 import { backendLayers, skipped, languageLayer, type Check } from './workspace-checks.js';
 import { mixedWorkspace } from './workspace-mixed.js';
 import { mixedStrict } from './workspace-mixed-strict.js';
+import { workspacePolicyLayers } from './project-policy-workspace.js';
 
 async function legacyChecks(
   root: string,
@@ -47,7 +48,14 @@ async function legacyChecks(
         await languageLayer(project.id, project.root, verify?.(project.root), false, uiMaxLines),
       );
     }
-    return results;
+    const policy = await workspacePolicyLayers(
+      report.root,
+      report.projects.map(({ id, root }) => ({
+        id,
+        root: relative(report.root, root).replaceAll('\\', '/'),
+      })),
+    );
+    return [...results, ...policy];
   }
   const { workspace, choice } = service;
   if (projectId && !workspace.apps.some((app) => app.id === projectId))
@@ -83,7 +91,11 @@ async function legacyChecks(
         : await languageLayer(app.id, frontend, verify?.(frontend)),
     );
   }
-  return results;
+  const policy = await workspacePolicyLayers(
+    service.root,
+    workspace.apps.filter(({ id, kind }) => kind === 'api' || !projectId || id === projectId),
+  );
+  return [...results, ...policy];
 }
 
 function coverage(layers: readonly Check[]) {

@@ -3,7 +3,7 @@ import { reportFlags, reportOptions, reactCheckReport } from './check-report.js'
 import { backendCheckSummary } from './backend-summary.js';
 import { constants, existsSync, realpathSync, watch } from 'node:fs';
 import { lstat, open } from 'node:fs/promises';
-import { basename, resolve } from 'node:path';
+import { basename, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
 import { pathToFileURL } from 'node:url';
@@ -104,11 +104,22 @@ import { runOwner } from './owner.js';
 import { runBackendTools } from './backend-tools.js';
 import { runMixedWorkspace } from './workspace-mixed.js';
 import { runStrictWorkspace } from './workspace-strict.js';
+import {
+  checkProjectPolicy,
+  printProjectPolicy,
+  productPolicyReadFailure,
+  projectPolicyFile,
+  runProjectPolicy,
+  summarizeProjectPolicy,
+} from './project-policy.js';
+import { printWorkspacePolicy, workspacePolicyLayers } from './project-policy-workspace.js';
 import { runChangeContext, runVerificationPlan } from './change-context.js';
 import { runPerformance } from './performance/index.js';
 import { runAffectedTests } from './affected-tests.js';
 import { runSummary } from './summary.js';
 import { runWorkflow } from './workflow.js';
+import { runGame } from './browser/game.js';
+import { runBlueprintCreation } from './blueprint-create.js';
 import { runFeatures } from './features.js';
 import { moduleHelp, runModuleCommand } from './modules/command.js';
 import { runWorkspaceSymbols } from './workspace-symbols.js';
@@ -190,8 +201,13 @@ Usage:
   srijika backend migrate inspect [directory]
   srijika backend migrate apply [directory] [--review <reviewId>]
   srijika backend migrate verify [directory] [--target typescript|rust|go|python]
+  srijika create <directory> --blueprint <restaurant|commerce|crm|saas|game|custom|file.json> [--apply <planId>] [--json]
   srijika create <directory> --template <vanilla|three|phaser> [--bundle] [--json]
-  srijika add level <id> [--project directory] [--dry-run] [--json]
+  srijika add level <id> [--project directory] [--dry-run] [--apply <planId>] [--json]
+  srijika game generate <id> [--project directory] [--seed value] [--count n] [--width n] [--height n]
+                         [--difficulty easy|normal|hard] [--layout-only] [--apply <planId>] [--json]
+  srijika game check [--project directory] [--algorithm bfs|astar] [--max-states n] [--json]
+  srijika game undo [--project directory] [--apply <planId>] [--json]
   srijika create [directory] [--name package-name] [--display-name "App Name"]
                  [--mcp-profile discover|context|full] [--react-query] [--no-install] [--no-vscode] [--no-extension] [--no-studio]
   srijika init [directory] [--name package-name] [--display-name "App Name"] [--react-query] [--mcp-profile discover|context|full] [--install]
@@ -272,6 +288,7 @@ ${moduleHelp}
     --code     Check architecture and ownership only. Run tsc separately.
     --visual   Check visual TSX v1 compatibility only.
     --all      Check both layers (default).
+  srijika policy [directory] [--app <id>] [--json]
   srijika adoption plan [project] [--json]
   srijika tests sync [project] [--framework vite|next] [--dry-run] [--port 4174] [--json]
   srijika tests evidence [project] [--framework vite|next] [--json]
@@ -764,42 +781,90 @@ async function runWorkspace(parsed: ParsedArguments): Promise<number> {
     if (service) {
       const selected = service.workspace.apps.filter((app) => !projectId || app.id === projectId);
       if (!selected.length) throw new Error('Unknown app in service workspace.');
+      const productPolicy =
+        operation === 'check'
+          ? await workspacePolicyLayers(
+              service.root,
+              service.workspace.apps.filter((app) => app.kind === 'api' || selected.includes(app)),
+            )
+          : [];
+      const blocked = productPolicy.some(({ status }) => status === 'failed');
       const diagnostics =
-        operation === 'check' ? (await checkServiceWorkspace(root)).diagnostics : [];
+        operation === 'check'
+          ? await checkServiceWorkspace(root)
+              .then(({ diagnostics }) => diagnostics)
+              .catch((error: unknown) => {
+                if (!blocked || !productPolicyReadFailure(error)) throw error;
+                return [];
+              })
+          : [];
       if (json)
-        console.log(JSON.stringify({ root: service.root, apps: selected, diagnostics }, null, 2));
+        console.log(
+          JSON.stringify(
+            {
+              root: service.root,
+              apps: selected,
+              diagnostics,
+              ...(productPolicy.length && { productPolicy }),
+            },
+            null,
+            2,
+          ),
+        );
       else {
         for (const app of selected)
           console.log(app.id + ' ' + app.root + ' ' + app.host + app.mount);
         for (const d of diagnostics) console.error(d.file + ':' + d.line + ' ' + d.message);
+        printWorkspacePolicy(productPolicy);
       }
-      return diagnostics.length ? 1 : 0;
+      return diagnostics.length || blocked ? 1 : 0;
     }
-    const result =
-      operation === 'inspect'
-        ? await inspectSrijikaWorkspace(root)
-        : await checkSrijikaWorkspace({ workspace: root, ...(projectId ? { projectId } : {}) });
-    if (json) console.log(JSON.stringify(result, null, 2));
-    else if (operation === 'inspect') {
-      const inspected = result as Awaited<ReturnType<typeof inspectSrijikaWorkspace>>;
-      console.log(
-        `✓ Srijika workspace: ${inspected.projects.length} project(s), ${inspected.packageManager}, ${inspected.lockfile}`,
-      );
-      for (const project of inspected.projects) {
-        console.log(`· ${project.id}: ${project.relativeRoot} (${project.framework})`);
+    if (operation === 'inspect') {
+      const inspected = await inspectSrijikaWorkspace(root);
+      if (json) console.log(JSON.stringify(inspected, null, 2));
+      else {
+        console.log(
+          `✓ Srijika workspace: ${inspected.projects.length} project(s), ${inspected.packageManager}, ${inspected.lockfile}`,
+        );
+        for (const project of inspected.projects)
+          console.log(`· ${project.id}: ${project.relativeRoot} (${project.framework})`);
       }
-    } else {
-      const checked = result as Awaited<ReturnType<typeof checkSrijikaWorkspace>>;
+      return 0;
+    }
+    const checked = await checkSrijikaWorkspace({
+      workspace: root,
+      ...(projectId ? { projectId } : {}),
+    });
+    const productPolicy = await workspacePolicyLayers(
+      checked.root,
+      checked.projects.map(({ id, root }) => ({
+        id,
+        root: relative(checked.root, root).replaceAll('\\', '/'),
+      })),
+    );
+    const status = productPolicy.some((layer) => layer.status === 'failed')
+      ? 'failed'
+      : checked.status;
+    if (json)
       console.log(
-        `${checked.status === 'passed' ? '✓' : checked.status === 'partial' ? '·' : '✗'} Workspace architecture: ${checked.status}`,
+        JSON.stringify(
+          { ...checked, status, ...(productPolicy.length && { productPolicy }) },
+          null,
+          2,
+        ),
+      );
+    else {
+      console.log(
+        `${status === 'passed' ? '✓' : status === 'partial' ? '·' : '✗'} Workspace architecture: ${status}`,
       );
       for (const project of checked.projects) {
         console.log(
           `· ${project.id}: ${project.errors} error(s), ${project.checkedFiles} architecture file(s), ${project.uiFiles} UI file(s)`,
         );
       }
+      printWorkspacePolicy(productPolicy);
     }
-    return operation === 'check' && 'status' in result && result.status === 'failed' ? 1 : 0;
+    return status === 'failed' ? 1 : 0;
   }
   if (operation === 'tests') {
     assertKnownOptions(parsed, ['project-id', 'dry-run', 'skip-install', 'json']);
@@ -919,6 +984,7 @@ export function isSrijikaArchitectureWatchPath(
   const normalized = relativePath.replaceAll('\\', '/').replace(/^\.\//, '');
   const normalizedKey = normalized.toLowerCase();
   if (normalizedKey === 'srijika.config.json' || normalizedKey === 'tsconfig.json') return true;
+  if (normalizedKey === projectPolicyFile) return true;
   if (normalizedKey === entry.toLowerCase()) return true;
   const resolved = resolveSrijikaArchitectureConfig(architecture ?? {});
   const roots = adoption?.managedRoots ?? [resolved.featuresRoot, resolved.sharedRoot];
@@ -946,6 +1012,7 @@ async function runCheck(parsed: ParsedArguments): Promise<number> {
 
   const report = reportOptions(parsed);
   if (report && watching) throw new Error('Use --report without --watch.');
+  let watchPolicyChanges = false;
   const checkProject = async (root: string, index?: SrijikaArchitectureIndex) => {
     const [architecture, ui] = await Promise.all([
       mode === 'visual' ? null : index ? index.check(root) : checkSrijikaArchitecture(root),
@@ -955,14 +1022,28 @@ async function runCheck(parsed: ParsedArguments): Promise<number> {
       architecture?.diagnostics.filter((d) => d.severity === 'error').length ?? 0;
     const visualErrors = ui?.diagnostics.length ?? 0;
     const blocked = architecture?.adoption?.status === 'blocked';
+    const productPolicy = architecture ? await checkProjectPolicy(architecture.root) : undefined;
+    watchPolicyChanges = productPolicy?.enabled === true;
     if (report) {
       console.log(
         JSON.stringify(
-          await reactCheckReport(architecture?.root ?? ui!.root, architecture, ui, report),
+          await reactCheckReport(
+            architecture?.root ?? ui!.root,
+            architecture,
+            ui,
+            report,
+            productPolicy,
+          ),
         ),
       );
     } else if (json) {
-      console.log(JSON.stringify({ architecture, ui }, null, watching ? undefined : 2));
+      console.log(
+        JSON.stringify(
+          { architecture, ui, ...(productPolicy && { productPolicy }) },
+          null,
+          watching ? undefined : 2,
+        ),
+      );
     } else {
       for (const diagnostic of ui?.diagnostics ?? []) {
         console.log(`✗ ${formatSrijikaUiDiagnostic(diagnostic)}`);
@@ -988,8 +1069,11 @@ async function runCheck(parsed: ParsedArguments): Promise<number> {
           ? `${visualErrors ? '✗' : '✓'} Visual compatibility (TSX v1): ${visualErrors} errors in ${ui.checkedFiles} UI files.`
           : 'Visual check skipped (--code).',
       );
+      printProjectPolicy(productPolicy);
     }
-    return architectureErrors || visualErrors || blocked ? 1 : 0;
+    return architectureErrors || visualErrors || blocked || productPolicy?.status === 'failed'
+      ? 1
+      : 0;
   };
   if (!watching) return checkProject(projectArgument);
   let project = await inspectSrijikaProject(projectArgument);
@@ -1001,6 +1085,7 @@ async function runCheck(parsed: ParsedArguments): Promise<number> {
     const watcher = watch(project.root, { recursive: true }, (_eventType, fileName) => {
       const relativePath = fileName?.toString();
       if (
+        !watchPolicyChanges &&
         !watchAllUntilProjectIsValid &&
         !isSrijikaArchitectureWatchPath(
           relativePath,
@@ -1012,7 +1097,7 @@ async function runCheck(parsed: ParsedArguments): Promise<number> {
         return;
       }
       if (
-        watchAllUntilProjectIsValid &&
+        (watchPolicyChanges || watchAllUntilProjectIsValid) &&
         relativePath
           ?.replaceAll('\\', '/')
           .toLowerCase()
@@ -1804,16 +1889,36 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
           target !== 'python'
         )
           throw new Error('Choose typescript, rust, go or python for --architecture-only.');
-        const partial = scoped ? await inspectGoPackages(root) : undefined;
-        const cached = incremental ? await inspectGoIncremental(root) : undefined;
-        const rawReport = partial ?? cached ?? (await inspectBackendArchitecture(root, target));
+        const productPolicy = await checkProjectPolicy(root);
+        const analysis = await (async () => {
+          const partial = scoped ? await inspectGoPackages(root) : undefined;
+          const cached = incremental ? await inspectGoIncremental(root) : undefined;
+          const rawReport = partial ?? cached ?? (await inspectBackendArchitecture(root, target));
+          return { partial, cached, rawReport };
+        })().catch((error: unknown) => {
+          if (productPolicy?.status !== 'failed' || !productPolicyReadFailure(error)) throw error;
+          return null;
+        });
+        if (!analysis) {
+          if (booleanOption(parsed, 'json'))
+            console.log(JSON.stringify({ productPolicy }, null, 2));
+          else printProjectPolicy(productPolicy);
+          return 1;
+        }
+        const { partial, cached, rawReport } = analysis;
         const policy = await disclosurePolicy(root);
         const report = {
           ...rawReport,
           diagnostics: rawReport.diagnostics.map((d) => discloseDiagnostic(d, policy)),
         };
         if (booleanOption(parsed, 'json'))
-          console.log(JSON.stringify(diagnosticExport(report, policy), null, 2));
+          console.log(
+            JSON.stringify(
+              diagnosticExport({ ...report, ...(productPolicy && { productPolicy }) }, policy),
+              null,
+              2,
+            ),
+          );
         else {
           if (cached) {
             const { checkedPackages, reusedPackages, persistence } = cached.incremental;
@@ -1837,19 +1942,21 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
             `Architecture only · Files checked: ${report.files.length} · Dependencies: ${report.dependencies.length}`,
           );
           reportBackendDiagnostics(report.diagnostics);
+          printProjectPolicy(productPolicy);
         }
-        return report.diagnostics.length ? 1 : 0;
+        return report.diagnostics.length || productPolicy?.status === 'failed' ? 1 : 0;
       }
       if (parsed.options.has('target')) throw new Error('Use --target with --architecture-only.');
+      const productPolicy = await checkProjectPolicy(root);
       if (report) {
-        const result = await backendCheckReport(root, report);
+        const result = await backendCheckReport(root, report, productPolicy);
         console.log(JSON.stringify(result));
         return result.status === 'passed' ? 0 : 1;
       }
       if (summary) {
         const result = await inspectBackend(root).catch(() => null);
         const policy = result && (await disclosurePolicy(root));
-        const report = backendCheckSummary(
+        const summary = backendCheckSummary(
           result && policy
             ? {
                 ...result,
@@ -1857,6 +1964,13 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
               }
             : null,
         );
+        const report = productPolicy
+          ? {
+              ...summary,
+              status: productPolicy.status === 'failed' ? 'failed' : summary.status,
+              productPolicy: summarizeProjectPolicy(productPolicy),
+            }
+          : summary;
         console.log(JSON.stringify(report));
         return report.status === 'passed' ? 0 : 1;
       }
@@ -1865,12 +1979,24 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
         const policy = await disclosurePolicy(root);
         result.diagnostics = result.diagnostics.map((d) => discloseDiagnostic(d, policy));
       }
-      if (booleanOption(parsed, 'json')) console.log(JSON.stringify(result, null, 2));
-      else if (result.model) console.log('Backend resources: ' + result.model.resources.length);
-      else reportBackendDiagnostics(result.diagnostics);
-      return result.model ? 0 : 1;
+      if (booleanOption(parsed, 'json'))
+        console.log(
+          JSON.stringify({ ...result, ...(productPolicy && { productPolicy }) }, null, 2),
+        );
+      else {
+        if (result.model) console.log('Backend resources: ' + result.model.resources.length);
+        else reportBackendDiagnostics(result.diagnostics);
+        printProjectPolicy(productPolicy);
+      }
+      return result.model && productPolicy?.status !== 'failed' ? 0 : 1;
     }
     case 'create':
+      if (parsed.options.has('blueprint'))
+        return runBlueprintCreation(
+          parsed,
+          await resolveCreationDirectory(parsed),
+          SRIJIKA_CLI_VERSION,
+        );
       if (parsed.options.has('template'))
         return createBrowser(parsed, await resolveCreationDirectory(parsed));
       return runCreate(parsed);
@@ -1916,6 +2042,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runMemory(parsed);
     case 'expand':
       return runExpand(parsed);
+    case 'game':
+      return runGame(parsed);
     case 'live':
       return runLive(parsed);
     case 'focus':
@@ -1931,6 +2059,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       if (existsSync(resolve(root, browserConfig))) return checkBrowser(parsed, root);
       return runCheck(parsed);
     }
+    case 'policy':
+      return runProjectPolicy(parsed);
     case 'adoption':
       return runAdoption(parsed);
     case 'doctor':

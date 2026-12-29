@@ -1783,6 +1783,7 @@ export function activate(context: vscode.ExtensionContext): void {
     architectureCollection,
     backends,
     registerBackendDiagnostics(output, 'srijika.browser.json'),
+    registerBackendDiagnostics(output, 'srijika.rules.json'),
     registerProjectContext(),
     registerPerformance(),
     registerModules(),

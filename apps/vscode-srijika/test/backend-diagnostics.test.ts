@@ -122,3 +122,56 @@ it('publishes saved compiler ranges for nested and standalone APIs and clears re
     await rm(parent, { recursive: true, force: true });
   }
 });
+
+it('refreshes product owner guidance after source, policy and folder changes', async () => {
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'srijika-product-')));
+  const folder = join(root, 'src/features/orders');
+  const marker = join(root, 'srijika.rules.json');
+  const file = join(folder, 'index.ts');
+  let controller: vscode.Disposable | undefined;
+  try {
+    editor.root = root;
+    editor.markers = [vscode.Uri.file(marker)];
+    await mkdir(folder, { recursive: true });
+    await writeFile(file, 'export const x = 1;\nexport const y = 2;');
+    await writeFile(
+      marker,
+      JSON.stringify({
+        version: 2,
+        profile: 'custom',
+        ownersRoot: 'src/features',
+        maxMeaningfulLines: 1,
+        tests: false,
+      }),
+    );
+    controller = registerBackendDiagnostics(
+      { appendLine: vi.fn() } as unknown as vscode.OutputChannel,
+      'srijika.rules.json',
+    );
+    await vi.waitFor(() =>
+      expect(editor.problems.get(file)?.[0]).toMatchObject({
+        code: 'product/line-limit',
+        range: { start: { line: 1, character: 0 } },
+        message: 'File exceeds 1 meaningful line. Extract a smaller module inside this owner.',
+      }),
+    );
+    await writeFile(file, 'export const x = 1;');
+    editor.change.get(root)!();
+    await vi.waitFor(() => expect(editor.problems.has(file)).toBe(false));
+    await rm(folder, { recursive: true });
+    editor.remove.get(root)!(vscode.Uri.file(folder));
+    await vi.waitFor(() =>
+      expect(editor.problems.get(marker)?.[0]?.code).toBe('product/owner-layout'),
+    );
+    await writeFile(marker, '{}');
+    editor.change.get(root)!();
+    await vi.waitFor(() => expect(editor.problems.get(marker)?.[0]?.code).toBe('product/config'));
+    await rm(marker);
+    editor.markers = [];
+    editor.remove.get('workspace')!(vscode.Uri.file(marker));
+    await vi.waitFor(() => expect(editor.problems.has(marker)).toBe(false));
+  } finally {
+    controller?.dispose();
+    await rm(root, { recursive: true, force: true });
+  }
+});

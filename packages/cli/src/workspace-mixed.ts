@@ -16,6 +16,7 @@ import {
   type MixedApp,
 } from '@srijika/developer-engine';
 import { messages } from './workspace-language.js';
+import { printWorkspacePolicy, workspacePolicyLayers } from './project-policy-workspace.js';
 
 export async function mixedWorkspace(start: string, selected?: string) {
   const fs = await SrijikaProjectFileSystem.open(await findSrijikaWorkspaceRoot(start));
@@ -116,6 +117,7 @@ export async function runMixedWorkspace(
     const policy = await disclosurePolicy(fs.root);
     const visibleIDs = await visibleMixedApps(fs, mixed.registry.apps);
     const rows: Array<MixedApp & Partial<RootCheck> & { status?: string }> = [];
+    const policyRoots: { id: string; root: string }[] = [];
     let passed = true;
     for (const {
       id,
@@ -163,6 +165,10 @@ export async function runMixedWorkspace(
         rows.push(base);
         continue;
       }
+      policyRoots.push({ id, root });
+      for (const member of members.get(id) ?? []) {
+        policyRoots.push({ id: id + '::' + member.id, root: root + '/' + member.root });
+      }
       let report: RootCheck;
       try {
         report = await checkRoot(base, fs.resolve(root));
@@ -176,11 +182,15 @@ export async function runMixedWorkspace(
       );
       rows.push({ ...base, ...report, diagnostics, status });
     }
+    const productPolicy =
+      operation === 'check' ? await workspacePolicyLayers(fs.root, policyRoots) : [];
+    if (productPolicy.some(({ status }) => status === 'failed')) passed = false;
     const result = {
       version: 3,
       source: 'mixed',
       status: passed ? 'passed' : 'failed',
       apps: rows,
+      ...(productPolicy.length && { productPolicy }),
     };
     if (json) console.log(JSON.stringify(result, null, 2));
     else
@@ -203,6 +213,7 @@ export async function runMixedWorkspace(
         if (row.diagnostics)
           for (const diagnostic of row.diagnostics) console.log('  ' + diagnostic);
       }
+    if (!json) printWorkspacePolicy(productPolicy);
     return passed ? 0 : 1;
   } catch (error) {
     if (!json) throw error;

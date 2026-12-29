@@ -300,3 +300,9 @@ still need applying to the selected database.
 ## Focused search and live context
 
 On a marked project call `srijika_focus` with `{"goal":"order status","tokens":900}`. Use a returned identifier and the same revision for a focused expansion. On a known selector, `srijika_context` accepts `{"selector":"orders","live":true}` for a shared compact read. The optional local service is started separately with `srijika live serve`. A missing service falls back to an independent read. See [live inspection](https://github.com/bestmaa/srijika-studio/blob/main/docs/LIVE-INSPECTION.md).
+
+### Inspect product rules
+
+Call `srijika_project_checks` with `profile: "code"` or `"all"`. A version 2 policy adds findings in group `product`. Each includes a rule code, line, column and a suggested fix. In a service workspace select `app: "api"` and use paths relative to the workspace. A file filter still includes configuration failures. Visual-only requests omit product checks.
+
+Save changes before calling the tool. Reuse the returned revision for the next page and start again if the revision changes. A blocked or truncated check needs local review. A withheld finding retains its code but hides its path and guidance. The local editor shows the saved diagnostic. See [product profiles](../../docs/PRODUCT-PROFILES.md) for policy fields and [project checks](../../docs/PRODUCT-POLICY-CHECKS.md) for CLI examples.

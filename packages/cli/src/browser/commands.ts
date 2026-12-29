@@ -9,7 +9,9 @@ import {
   stringOption,
   type ParsedArguments,
 } from '../arguments.js';
+import { runGame } from './game.js';
 import { browserFiles } from './templates.js';
+import { checkProjectPolicy, printProjectPolicy } from '../project-policy.js';
 import {
   parseBrowserProfile as parseProfile,
   browserTemplateName as templateName,
@@ -55,11 +57,12 @@ export async function createBrowser(parsed: ParsedArguments, directory: string) 
 }
 
 export async function addLevel(parsed: ParsedArguments) {
-  assertKnownOptions(parsed, ['project', 'json', 'dry-run']);
   const [, id, ...extra] = parsed.positionals;
   if (!id || extra.length) throw new Error('Provide exactly one level ID.');
   const fs = await SrijikaProjectFileSystem.open(stringOption(parsed, 'project') ?? process.cwd());
   const config = await profile(fs);
+  if (config.gridVersion === 2) return runGame(parsed);
+  assertKnownOptions(parsed, ['project', 'json', 'dry-run']);
   if (!config.grid) throw new Error('Expected a grid-v1 level manifest.');
   const read = async () => (await fs.readText(manifest, 262144)).source;
   const before = await read();
@@ -112,8 +115,14 @@ export async function checkBrowser(parsed: ParsedArguments, root: string) {
   const scan = async () => {
     const config = await profile(fs);
     config.checkJs ||= booleanOption(parsed, 'check-js');
-    const report = await inspectBrowser(fs, config);
-    if (json) console.log(JSON.stringify({ architecture: report, ui: null }));
+    const [report, productPolicy] = await Promise.all([
+      inspectBrowser(fs, config),
+      checkProjectPolicy(fs.root),
+    ]);
+    if (json)
+      console.log(
+        JSON.stringify({ architecture: report, ui: null, ...(productPolicy && { productPolicy }) }),
+      );
     else {
       for (const issue of report.diagnostics)
         console.log(issue.file + ':' + issue.line + ' [' + issue.owner + '] ' + issue.message);
@@ -124,8 +133,9 @@ export async function checkBrowser(parsed: ParsedArguments, root: string) {
           report.diagnostics.length +
           ' errors. Visual editing unavailable.',
       );
+      printProjectPolicy(productPolicy);
     }
-    return report.diagnostics.length ? 1 : 0;
+    return report.diagnostics.length || productPolicy?.status === 'failed' ? 1 : 0;
   };
   if (!booleanOption(parsed, 'watch')) return scan();
   await new Promise<void>((done, reject) => {

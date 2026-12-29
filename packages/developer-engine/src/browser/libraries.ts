@@ -4,6 +4,7 @@ import { starterProfile, templateName } from './presets.js';
 export interface BrowserProfile {
   vendor: Map<string, string>;
   grid: boolean;
+  gridVersion?: 2;
   checkJs: boolean;
   bundled: boolean;
   source?: string;
@@ -21,7 +22,11 @@ export function parseProfile(source: string): BrowserProfile {
     raw['template'] === undefined
       ? raw
       : { ...starterProfile(templateName(raw['template'])), ...raw };
-  if (config['levels'] !== undefined && config['levels'] !== 'grid-v1')
+  if (
+    config['levels'] !== undefined &&
+    config['levels'] !== 'grid-v1' &&
+    config['levels'] !== 'grid-v2'
+  )
     throw new Error('Unknown level format.');
   const vendor = new Map<string, string>();
   const files = config['vendor'] ?? {};
@@ -40,7 +45,8 @@ export function parseProfile(source: string): BrowserProfile {
       throw new Error('Expected a boolean for ' + name + '.');
   return {
     vendor,
-    grid: config['levels'] === 'grid-v1',
+    grid: config['levels'] === 'grid-v1' || config['levels'] === 'grid-v2',
+    ...(config['levels'] === 'grid-v2' && { gridVersion: 2 as const }),
     checkJs: config['checkJs'] === true,
     bundled: config['bundle'] === true,
   };
