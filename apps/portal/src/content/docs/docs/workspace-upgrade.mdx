@@ -3,31 +3,31 @@ title: Upgrade and explore a workspace
 description: Upgrade an existing project, connect separate apps, trace a change and inspect local task progress.
 ---
 
-Upgrade to 0.24.0 without moving your apps or changing your database. If you already use a version 3 registry, [check its roots](#check-a-rust-api-and-react-site) after updating the CLI. The [0.24.0 roadmap](https://github.com/bestmaa/srijika-studio/issues/493) covers performance checks and scoped reads. The [mixed workspace roadmap](https://github.com/bestmaa/srijika-studio/issues/423) covers service contracts, clients and measured usage.
+Upgrade to 0.32.0 without moving your apps or changing your database. Existing build scripts keep working. Try [Srijika Guard](/reference/guard/) in observe mode before adding strict verification to a build. If you already use a version 3 registry, [check its roots](#check-a-rust-api-and-react-site) after updating the CLI. The [0.24.0 roadmap](https://github.com/bestmaa/srijika-studio/issues/493) covers performance checks and scoped reads. The [mixed workspace roadmap](https://github.com/bestmaa/srijika-studio/issues/423) covers service contracts, clients and measured usage.
 
 ## Update your tools
 
-Before changing your service, [capture a local baseline](/docs/performance/#record-a-baseline) with CLI 0.31.1. Keep the same route and permissions for the follow-up check.
+Before changing your service, [capture a local baseline](/docs/performance/#record-a-baseline) with CLI 0.32.0. Keep the same route and permissions for the follow-up check.
 
-If your API serves the generated admin, deploy the [complete six-file build](/reference/backend_static_admin/#build-the-public-files) together. To keep a 0.23.0 host, add `--bundle` to the 0.31.1 admin build command. Save the old output directory for rollback. The new performance commands require no database migration.
+If your API serves the generated admin, deploy the [complete six-file build](/reference/backend_static_admin/#build-the-public-files) together. To keep a 0.23.0 host, add `--bundle` to the 0.32.0 admin build command. Save the old output directory for rollback. The new performance commands require no database migration.
 
 Save a clean revision of your project, including the lockfile and your current workspace and MCP configuration. Keep local credentials out of version control. Record the versions you use today. In a terminal with Node.js 22.23.4 or newer, try the CLI before changing a dependency.
 
 ```sh
-npx --yes @srijika/cli@0.31.1 --version
-npx --yes @srijika/cli@0.31.1 workspace discover . --json
+npx --yes @srijika/cli@0.32.0 --version
+npx --yes @srijika/cli@0.32.0 workspace discover . --json
 ```
 
-- **Existing project.** In the package that owns the CLI, use your package manager to pin `@srijika/cli@0.31.1`. For npm, run `npm install --save-exact @srijika/cli@0.31.1`. Keep a runtime dependency if your service imports it. Run local commands below with `npx srijika` if the binary is not on your path.
-- **New project.** From an empty parent directory, run `npm create srijika@0.31.1 my-app`. For a separate mobile project use the [Native setup](/docs/react-native/).
-- **Editor.** Install or update [Srijika Language Support](https://marketplace.visualstudio.com/items?itemName=srijika.srijika-language-support) to 0.31.1. Reload the editor. Check the version in the Extensions view. The workspace explorer runs from the CLI in a local browser.
-- **Project connection.** Follow the [connection guide](/docs/studio-bridge/#update-a-project-connection). Change the package argument to `@srijika/mcp-server@0.31.1`, keep your existing project path and access choices, then reconnect. [List available operations](/reference/project-queries/) before requesting a tool.
+- **Existing project.** In the package that owns the CLI, use your package manager to pin `@srijika/cli@0.32.0`. For npm, run `npm install --save-exact @srijika/cli@0.32.0`. Keep a runtime dependency if your service imports it. Run local commands below with `npx srijika` if the binary is not on your path.
+- **New project.** From an empty parent directory, run `npm create srijika@0.32.0 my-app`. For a separate mobile project use the [Native setup](/docs/react-native/).
+- **Editor.** Install or update [Srijika Language Support](https://marketplace.visualstudio.com/items?itemName=srijika.srijika-language-support) to 0.32.0. Reload the editor. Check the version in the Extensions view. The workspace explorer runs from the CLI in a local browser.
+- **Project connection.** Follow the [connection guide](/docs/studio-bridge/#update-a-project-connection). Change the package argument to `@srijika/mcp-server@0.32.0`, keep your existing project path and access choices, then reconnect. [List available operations](/reference/project-queries/) before requesting a tool.
 
 Updating these packages does not migrate a database. If you also plan to change storage, follow the separate [database setup guide](/docs/backend-setup/) and test a backup first.
 
 ## Keep module source and locks together
 
-[Inspect installed modules](/docs/modules/#inspect-an-installation) before changing ownership or activation. CLI 0.31.1 reads the previous version 1 module lock. The first lifecycle change writes a version 2 lock that older installers reject. Update development and CI together. To return to an older CLI after a change, restore the matching source and module lock from the same revision. See [compatibility and recovery](/reference/module-lifecycle/#compatibility-and-recovery).
+[Inspect installed modules](/docs/modules/#inspect-an-installation) before changing ownership or activation. CLI 0.32.0 reads the previous version 1 module lock. The first lifecycle change writes a version 2 lock that older installers reject. Update development and CI together. To return to an older CLI after a change, restore the matching source and module lock from the same revision. See [compatibility and recovery](/reference/module-lifecycle/#compatibility-and-recovery).
 
 ## Register independent apps
 
@@ -114,7 +114,7 @@ Check the source locations and certainty on each edge. The PostgreSQL link comes
 
 ### Review a commit
 
-Open the Git checkout containing the registry. Use CLI 0.31.1 or later.
+Open the Git checkout containing the registry. Use CLI 0.32.0 or later.
 Use a saved path from your change for the third command.
 
 ```sh

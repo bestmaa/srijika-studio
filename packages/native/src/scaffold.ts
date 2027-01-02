@@ -76,7 +76,10 @@ allowBuilds:
   '@expo/ngrok-bin': true
 overrides:
   '@expo/ngrok>uuid': 11.1.1
-  '@expo/fingerprint>minimatch': 11.0.11
+  '@expo/fingerprint>minimatch': 11.0.33
+  'glob@^14.0.3': 15.0.21
+  'ws@>=7.0.0 <7.5.16': 7.5.16
+  'ws@>=8.0.0 <8.23.4': 8.23.4
   'simple-plist@1.3.1>plist': 5.0.1
   'node-forge@<1.5.0': 1.5.0
 `,

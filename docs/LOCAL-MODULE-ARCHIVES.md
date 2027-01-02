@@ -1,6 +1,6 @@
 # Move a reviewed feature between projects offline
 
-Run `srijika module --help` with CLI 0.31.1. These commands use local
+Run `srijika module --help` with CLI 0.32.0. These commands use local
 files and require no account, network connection or package manager. Stop
 concurrent writers and save both projects in version control first.
 

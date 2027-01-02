@@ -4,6 +4,7 @@ packages:
   - examples/react-libraries
 linkWorkspacePackages: true
 overrides:
+  'minimatch@>=11.0.0 <11.0.25': 11.0.25
   'domutils@>=4.0.0 <4.1.2': 4.1.2
   'parse5@<8.1.1': 8.1.1
   'semver@>=6.0.0 <6.3.2': 6.3.2

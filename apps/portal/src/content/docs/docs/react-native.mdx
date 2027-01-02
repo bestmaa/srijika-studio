@@ -21,8 +21,8 @@ pnpm start:tunnel
 ```
 
 `@latest` selects the published version. For the matching archive, see the
-[`v0.31.1` assets](https://github.com/bestmaa/srijika-studio/releases/tag/v0.31.1)
-and look for `srijika-native-0.31.1.tgz`.
+[`v0.32.0` assets](https://github.com/bestmaa/srijika-studio/releases/tag/v0.32.0)
+and look for `srijika-native-0.32.0.tgz`.
 
 Node.js 22.13 or newer and pnpm 11.18.0 are required. The generated application
 pins Expo, React Native and its own lockfile. Its standalone validator does not
@@ -35,6 +35,25 @@ Replace `assets/srijika.png` with your icon, or pass `--display-name "My Shop"` 
 Install Expo Go on your phone and scan the terminal QR code. Preview uses Metro
 and Expo Go; **Android Studio, Android SDK, JDK and an emulator are unnecessary**.
 The phone's Expo Go version must support the scaffold's Expo SDK.
+
+## Update an existing mobile project
+
+Version 0.32.0 refreshes the dependency pins in **new** Expo starters.
+Updating the Native CLI or the editor leaves existing project files alone.
+To compare a clean starter with your app, run this in a separate directory.
+
+```sh
+npm exec --yes --package=@srijika/native@0.32.0 -- srijika-native create mobile-review
+```
+
+Review `package.json`, the overrides in `pnpm-workspace.yaml` and
+`pnpm-lock.yaml` side by side. Keep your own dependencies and app settings.
+For the matching Expo SDK, merge the relevant overrides, regenerate the lockfile
+with `pnpm install --lockfile-only`, and inspect its diff. For another SDK, check
+its package requirements first. Run `pnpm install --frozen-lockfile`, `pnpm audit`
+and `pnpm verify` in the updated project. Try a local preview before adopting the
+change. To roll back, restore the previous manifest, workspace file and lockfile
+together and reinstall with the frozen lockfile.
 
 ## Use VS Code
 

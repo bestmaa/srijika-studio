@@ -52,10 +52,10 @@ Install the stable Native CLI from npm without a repository checkout:
 npm exec --yes --package=@srijika/native@latest -- srijika-native create my-mobile
 ```
 
-Once the GitHub release includes `srijika-native-0.31.1.tgz`, you can use that archive directly.
+Once the GitHub release includes `srijika-native-0.32.0.tgz`, you can use that archive directly.
 
 ```bash
-npm exec --yes --package=https://github.com/bestmaa/srijika-studio/releases/download/v0.31.1/srijika-native-0.31.1.tgz -- srijika-native create my-mobile
+npm exec --yes --package=https://github.com/bestmaa/srijika-studio/releases/download/v0.32.0/srijika-native-0.32.0.tgz -- srijika-native create my-mobile
 ```
 
 Generated apps include a self-contained
@@ -132,15 +132,21 @@ entries into its existing `pnpm-workspace.yaml`.
 ```yaml
 overrides:
   '@expo/ngrok>uuid': 11.1.1
-  '@expo/fingerprint>minimatch': 11.0.11
+  '@expo/fingerprint>minimatch': 11.0.33
+  'glob@^14.0.3': 15.0.21
+  'ws@>=7.0.0 <7.5.16': 7.5.16
+  'ws@>=8.0.0 <8.23.4': 8.23.4
   'simple-plist@1.3.1>plist': 5.0.1
+  'node-forge@<1.5.0': 1.5.0
 ```
 
-The first two overrides update UUID and glob matching for the Expo tools.
-The third pins the XML reader used by `xcode` through `simple-plist@1.3.1`.
-It goes beyond the declared `plist` 3.x range. Use Node.js 22.13.0 or later
-so CommonJS can load the new module. Recheck the override when upgrading
-`simple-plist`. Expo's separate `@expo/plist` package stays unchanged.
+The glob override moves Expo's file discovery from glob 14 to 15. The scaffold's
+Expo CLI 57.0.35 uses file discovery APIs available in glob 15. When updating
+the CLI in this scaffold, check its glob calls and build both mobile bundles.
+The WebSocket overrides patch each major version used by Expo and React Native.
+The plist override updates the XML reader used by `xcode` through
+`simple-plist@1.3.1`. Use Node.js 22.13.0 or later so CommonJS can load the new
+plist module. Recheck the plist override when upgrading `simple-plist`.
 
 From the app directory, update the affected transitive dependencies and verify
 the resulting lockfile.

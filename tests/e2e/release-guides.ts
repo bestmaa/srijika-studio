@@ -34,6 +34,9 @@ const pages = [
   '/reference/work-policy/',
   '/reference/work-runner/',
   '/reference/work-verify/',
+  '/reference/guard/',
+  '/reference/guard-memory/',
+  '/reference/guard-tests/',
   '/reference/product-rehearsal/',
   '/docs/context/',
   '/docs/workspace-upgrade/',
@@ -226,6 +229,24 @@ try {
     const [local, live] = await load(path);
     if (path === '/docs/' || path === '/docs/product-status/')
       assert(local.includes('href="/docs/product-workflow/"'), 'Missing product workflow link');
+    if (path === '/reference/guard/') {
+      const text = await page.evaluate(
+        (html) =>
+          new DOMParser().parseFromString(html, 'text/html').querySelector('.sl-markdown-content')
+            ?.textContent ?? '',
+        local,
+      );
+      for (const example of [
+        'guard policy',
+        'guard plan',
+        'guard verify --apply',
+        'guard finish',
+        'guard wire',
+      ]) {
+        assert(text.includes(example), 'Missing Guard example ' + example);
+      }
+      assert(text.includes('@srijika/cli@' + version), 'Guard guide must use the release CLI');
+    }
     if (path === '/docs/product-workflow/') {
       const guide = await page.evaluate(
         (html) =>

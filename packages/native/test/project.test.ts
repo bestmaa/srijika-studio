@@ -102,6 +102,23 @@ describe('Native scaffold and ownership checks', () => {
     expect(lockfile).not.toContain('node-forge@1.4.4');
   });
 
+  it('ships patched glob matching and WebSocket dependencies', async () => {
+    const root = await project();
+    const lockfile = await readFile(join(root, 'pnpm-lock.yaml'), 'utf8');
+    const [packages] = lockfile.split('\nsnapshots:\n');
+    // Recheck Expo's glob API usage when updating the CLI against glob 15.
+    expect(packages).toContain("  '@expo/cli@57.0.35':");
+    expect(
+      packages?.match(/^ {2}(?:glob|ws|minimatch|'@isaacs\/nonrecursive-glob-match)@[^:\n]+:$/gm),
+    ).toEqual([
+      "  '@isaacs/nonrecursive-glob-match@1.1.15':",
+      '  glob@15.0.21:',
+      '  minimatch@11.0.33:',
+      '  ws@7.5.16:',
+      '  ws@8.23.4:',
+    ]);
+  });
+
   it('accepts the shipped lockfile and scoped overrides in a frozen install plan', async () => {
     const cwd = await project();
     const cli = process.env['npm_execpath'];
