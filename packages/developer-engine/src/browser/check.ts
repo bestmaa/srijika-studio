@@ -23,6 +23,7 @@ const entry = 'public/src/main.js';
 const ownerPath =
   /^public\/src\/(features|shared)\/[a-z][a-z0-9-]*(?:\/slots\/[a-z][a-z0-9-]*(?:\/parts\/[a-z][a-z0-9-]*)?)?\/[a-z][a-z0-9.-]*\.m?js$/;
 const ownerTest = /^tests\/owners\/([a-z][a-z0-9-]*)\/[a-z][a-z0-9.-]*\.test\.m?js$/;
+const projectTest = /^tests\/[a-z][a-z0-9.-]*\.test\.m?js$/;
 const script = /\.(?:[mc]?[jt]sx?)$/i;
 
 function imports(
@@ -33,6 +34,7 @@ function imports(
   call: ReturnType<typeof assetGraph>['call'],
 ) {
   const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+  const test = ownerTest.test(path) || projectTest.test(path);
   const deps: { target: string; line: number }[] = [];
   function visit(node: ts.Node) {
     call(file, node);
@@ -46,7 +48,7 @@ function imports(
       const line = file.getLineAndCharacterOfPosition(spec.getStart(file)).line + 1;
       if (!ts.isStringLiteralLike(spec) || spec.text.includes('\\')) {
         issues.push({ file: path, line, message: 'Use a literal ES module specifier.' });
-      } else {
+      } else if (!test || (spec.text !== 'node:test' && spec.text !== 'node:assert/strict')) {
         const target = resolve(spec.text, path);
         if (target) deps.push({ target, line });
         else
@@ -153,7 +155,7 @@ export function validate(
       !(config.bundled && file === 'tools/build.mjs') &&
       !ownerPath.test(file) &&
       !ownerTest.test(file) &&
-      !/^tests\/[a-z][a-z0-9.-]*\.test\.m?js$/.test(file)
+      !projectTest.test(file)
     )
       diagnostics.push({
         file,

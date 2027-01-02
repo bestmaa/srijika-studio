@@ -18,6 +18,10 @@ Srijika Studio is a code-first toolkit for frontend and backend applications. It
 
 Use matching 0.31.1 builds of the CLI, VS Code extension and MCP server for all four backends. If you have a 0.11.0 or 0.12.0 TypeScript project, [test the upgrade on a copy](docs/BACKEND_UPGRADE.md) first.
 
+## Verify a change with Guard
+
+The [0.32.0 Guard guide](docs/GUARD.md) covers live edit checks, verified module requirements and a build that waits for current test evidence. Use the source checkout for this workflow until publication.
+
 ## Build an application or game
 
 Start locally with a [product blueprint](docs/PRODUCT-BLUEPRINTS.md). Pick `restaurant`, `commerce`, `crm`, `saas`, `game` or `custom`. Preview the destination and modules before passing its plan ID to the same command.

@@ -20,7 +20,7 @@ const pin = Type.Object(
   { path: Type.String({ maxLength: 512 }), digest: Type.String({ pattern: '^[a-f0-9]{64}$' }) },
   exact,
 );
-const lock = Type.Object(
+export const packLock = Type.Object(
   {
     version: Type.Literal(1),
     active: Type.Boolean(),
@@ -45,12 +45,12 @@ export async function selection(
   const raw: unknown = source === undefined ? null : JSON.parse(source);
   if (
     source !== undefined &&
-    (!Value.Check(lock, raw) ||
+    (!Value.Check(packLock, raw) ||
       json(raw) !== source ||
       (await fs.inspectRegularFile(record)).nlink !== 1)
   )
     throw new Error('Invalid product pack lock.');
-  const saved = Value.Check(lock, raw) ? raw : null;
+  const saved = Value.Check(packLock, raw) ? raw : null;
   if ((saved === null) !== (action === 'install'))
     throw new Error(
       saved ? 'This pack is already installed.' : 'Install the pack before changing it.',

@@ -542,3 +542,7 @@ export * from './work-planner/index.js';
 export * from './work-policy/index.js';
 export * from './work-verify/index.js';
 export * from './work-runner/index.js';
+export * from './guard/memory.js';
+export * from './guard/policy.js';
+export * from './guard/gate.js';
+export * from './guard/wiring.js';

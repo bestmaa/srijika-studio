@@ -18,9 +18,12 @@ export const gameFiles = {
   if (!/^#[0-9a-f]{6}$/i.test(palette?.light)) throw new Error('Expected a six-digit light color.');
   return { light: parseInt(palette.light.slice(1), 16) };
 }`,
-  'tests/harbor.test.mjs': `import { customize } from '../public/src/features/trail/slots/harbor/behavior.js';
-const { light } = customize([{ light: '#ffcb63' }]);
-if (light !== 0xffcb63) throw new Error('Unexpected Harbor light.');`,
+  'tests/harbor.test.mjs': `import test from 'node:test';
+import { customize } from '../public/src/features/trail/slots/harbor/behavior.js';
+test('converts the Harbor light color', () => {
+  const { light } = customize([{ light: '#ffcb63' }]);
+  if (light !== 0xffcb63) throw new Error('Unexpected Harbor light.');
+});`,
   'public/src/features/trail/prepare.js': `import { customize } from './slots/harbor/behavior.js';
 
 const behaviors = new Map([['src/features/trail/slots/harbor/behavior.js', customize]]);

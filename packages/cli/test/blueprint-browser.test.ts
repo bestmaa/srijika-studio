@@ -64,12 +64,14 @@ it.each(combinations)(
     expect(policy.policy?.profile).toBe(plan.blueprint.profile);
     const guide = await readFile(join(root, 'README.md'), 'utf8');
     for (const name of plan.blueprint.libraries) expect(guide).toContain(name);
-    const { stdout } = await promisify(execFile)(process.execPath, ['--test'], {
+    await promisify(execFile)(process.execPath, ['--test'], {
       cwd: root,
       timeout: 15000,
     });
     for (const owner of plan.ownerOrder)
-      expect(stdout.replace(/[\\/]+/gu, '/')).toContain('tests/owners/' + owner + '/');
+      expect(await readdir(join(root, 'tests/owners', owner))).toContain(
+        owner === plan.primaryOwner ? 'flow.test.mjs' : 'progress.test.mjs',
+      );
     const pkg = await readFile(join(root, 'package.json'), 'utf8');
     if (plan.blueprint.engine === 'vanilla') expect(pkg).not.toContain('dependencies');
     else {
