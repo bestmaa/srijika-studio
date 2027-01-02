@@ -1087,52 +1087,52 @@ var require_util = __commonJS({
       return hash14;
     }
     exports.toHash = toHash;
-    function alwaysValidSchema(it, schema8) {
-      if (typeof schema8 == "boolean")
-        return schema8;
-      if (Object.keys(schema8).length === 0)
+    function alwaysValidSchema(it, schema9) {
+      if (typeof schema9 == "boolean")
+        return schema9;
+      if (Object.keys(schema9).length === 0)
         return true;
-      checkUnknownRules(it, schema8);
-      return !schemaHasRules(schema8, it.self.RULES.all);
+      checkUnknownRules(it, schema9);
+      return !schemaHasRules(schema9, it.self.RULES.all);
     }
     exports.alwaysValidSchema = alwaysValidSchema;
-    function checkUnknownRules(it, schema8 = it.schema) {
+    function checkUnknownRules(it, schema9 = it.schema) {
       const { opts, self } = it;
       if (!opts.strictSchema)
         return;
-      if (typeof schema8 === "boolean")
+      if (typeof schema9 === "boolean")
         return;
       const rules = self.RULES.keywords;
-      for (const key3 in schema8) {
+      for (const key3 in schema9) {
         if (!rules[key3])
           checkStrictMode(it, `unknown keyword: "${key3}"`);
       }
     }
     exports.checkUnknownRules = checkUnknownRules;
-    function schemaHasRules(schema8, rules) {
-      if (typeof schema8 == "boolean")
-        return !schema8;
-      for (const key3 in schema8)
+    function schemaHasRules(schema9, rules) {
+      if (typeof schema9 == "boolean")
+        return !schema9;
+      for (const key3 in schema9)
         if (rules[key3])
           return true;
       return false;
     }
     exports.schemaHasRules = schemaHasRules;
-    function schemaHasRulesButRef(schema8, RULES) {
-      if (typeof schema8 == "boolean")
-        return !schema8;
-      for (const key3 in schema8)
+    function schemaHasRulesButRef(schema9, RULES) {
+      if (typeof schema9 == "boolean")
+        return !schema9;
+      for (const key3 in schema9)
         if (key3 !== "$ref" && RULES.all[key3])
           return true;
       return false;
     }
     exports.schemaHasRulesButRef = schemaHasRulesButRef;
-    function schemaRefOrVal({ topSchemaRef, schemaPath }, schema8, keyword2, $data) {
+    function schemaRefOrVal({ topSchemaRef, schemaPath }, schema9, keyword2, $data) {
       if (!$data) {
-        if (typeof schema8 == "number" || typeof schema8 == "boolean")
-          return schema8;
-        if (typeof schema8 == "string")
-          return (0, codegen_1._)`${schema8}`;
+        if (typeof schema9 == "number" || typeof schema9 == "boolean")
+          return schema9;
+        if (typeof schema9 == "string")
+          return (0, codegen_1._)`${schema9}`;
       }
       return (0, codegen_1._)`${topSchemaRef}${schemaPath}${(0, codegen_1.getProperty)(keyword2)}`;
     }
@@ -1227,11 +1227,11 @@ var require_util = __commonJS({
       return jsPropertySyntax ? (0, codegen_1.getProperty)(dataProp).toString() : "/" + escapeJsonPointer(dataProp);
     }
     exports.getErrorPath = getErrorPath;
-    function checkStrictMode(it, msg, mode = it.opts.strictSchema) {
-      if (!mode)
+    function checkStrictMode(it, msg, mode2 = it.opts.strictSchema) {
+      if (!mode2)
         return;
       msg = `strict mode: ${msg}`;
-      if (mode === true)
+      if (mode2 === true)
         throw new Error(msg);
       it.self.logger.warn(msg);
     }
@@ -1413,10 +1413,10 @@ var require_boolSchema = __commonJS({
       message: "boolean schema is false"
     };
     function topBoolOrEmptySchema(it) {
-      const { gen, schema: schema8, validateName } = it;
-      if (schema8 === false) {
+      const { gen, schema: schema9, validateName } = it;
+      if (schema9 === false) {
         falseSchemaError(it, false);
-      } else if (typeof schema8 == "object" && schema8.$async === true) {
+      } else if (typeof schema9 == "object" && schema9.$async === true) {
         gen.return(names_1.default.data);
       } else {
         gen.assign((0, codegen_1._)`${validateName}.errors`, null);
@@ -1425,8 +1425,8 @@ var require_boolSchema = __commonJS({
     }
     exports.topBoolOrEmptySchema = topBoolOrEmptySchema;
     function boolOrEmptySchema(it, valid6) {
-      const { gen, schema: schema8 } = it;
-      if (schema8 === false) {
+      const { gen, schema: schema9 } = it;
+      if (schema9 === false) {
         gen.var(valid6, false);
         falseSchemaError(it);
       } else {
@@ -1488,18 +1488,18 @@ var require_applicability = __commonJS({
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.shouldUseRule = exports.shouldUseGroup = exports.schemaHasRulesForType = void 0;
-    function schemaHasRulesForType({ schema: schema8, self }, type4) {
+    function schemaHasRulesForType({ schema: schema9, self }, type4) {
       const group = self.RULES.types[type4];
-      return group && group !== true && shouldUseGroup(schema8, group);
+      return group && group !== true && shouldUseGroup(schema9, group);
     }
     exports.schemaHasRulesForType = schemaHasRulesForType;
-    function shouldUseGroup(schema8, group) {
-      return group.rules.some((rule) => shouldUseRule(schema8, rule));
+    function shouldUseGroup(schema9, group) {
+      return group.rules.some((rule) => shouldUseRule(schema9, rule));
     }
     exports.shouldUseGroup = shouldUseGroup;
-    function shouldUseRule(schema8, rule) {
+    function shouldUseRule(schema9, rule) {
       var _a3;
-      return schema8[rule.keyword] !== void 0 || ((_a3 = rule.definition.implements) === null || _a3 === void 0 ? void 0 : _a3.some((kwd) => schema8[kwd] !== void 0));
+      return schema9[rule.keyword] !== void 0 || ((_a3 = rule.definition.implements) === null || _a3 === void 0 ? void 0 : _a3.some((kwd) => schema9[kwd] !== void 0));
     }
     exports.shouldUseRule = shouldUseRule;
   }
@@ -1521,17 +1521,17 @@ var require_dataType = __commonJS({
       DataType2[DataType2["Correct"] = 0] = "Correct";
       DataType2[DataType2["Wrong"] = 1] = "Wrong";
     })(DataType || (exports.DataType = DataType = {}));
-    function getSchemaTypes(schema8) {
-      const types = getJSONTypes(schema8.type);
+    function getSchemaTypes(schema9) {
+      const types = getJSONTypes(schema9.type);
       const hasNull = types.includes("null");
       if (hasNull) {
-        if (schema8.nullable === false)
+        if (schema9.nullable === false)
           throw new Error("type: null contradicts nullable: false");
       } else {
-        if (!types.length && schema8.nullable !== void 0) {
+        if (!types.length && schema9.nullable !== void 0) {
           throw new Error('"nullable" cannot be used without "type"');
         }
-        if (schema8.nullable === true)
+        if (schema9.nullable === true)
           types.push("null");
       }
       return types;
@@ -1663,8 +1663,8 @@ var require_dataType = __commonJS({
     }
     exports.checkDataTypes = checkDataTypes;
     var typeError = {
-      message: ({ schema: schema8 }) => `must be ${schema8}`,
-      params: ({ schema: schema8, schemaValue }) => typeof schema8 == "string" ? (0, codegen_1._)`{type: ${schema8}}` : (0, codegen_1._)`{type: ${schemaValue}}`
+      message: ({ schema: schema9 }) => `must be ${schema9}`,
+      params: ({ schema: schema9, schemaValue }) => typeof schema9 == "string" ? (0, codegen_1._)`{type: ${schema9}}` : (0, codegen_1._)`{type: ${schemaValue}}`
     };
     function reportTypeError(it) {
       const cxt = getTypeErrorContext(it);
@@ -1672,16 +1672,16 @@ var require_dataType = __commonJS({
     }
     exports.reportTypeError = reportTypeError;
     function getTypeErrorContext(it) {
-      const { gen, data, schema: schema8 } = it;
-      const schemaCode = (0, util_1.schemaRefOrVal)(it, schema8, "type");
+      const { gen, data, schema: schema9 } = it;
+      const schemaCode = (0, util_1.schemaRefOrVal)(it, schema9, "type");
       return {
         gen,
         keyword: "type",
         data,
-        schema: schema8.type,
+        schema: schema9.type,
         schemaCode,
         schemaValue: schemaCode,
-        parentSchema: schema8,
+        parentSchema: schema9,
         params: {},
         it
       };
@@ -1834,15 +1834,15 @@ var require_code2 = __commonJS({
     }
     exports.validateArray = validateArray;
     function validateUnion(cxt) {
-      const { gen, schema: schema8, keyword: keyword2, it } = cxt;
-      if (!Array.isArray(schema8))
+      const { gen, schema: schema9, keyword: keyword2, it } = cxt;
+      if (!Array.isArray(schema9))
         throw new Error("ajv implementation error");
-      const alwaysValid = schema8.some((sch) => (0, util_1.alwaysValidSchema)(it, sch));
+      const alwaysValid = schema9.some((sch) => (0, util_1.alwaysValidSchema)(it, sch));
       if (alwaysValid && !it.opts.unevaluated)
         return;
       const valid6 = gen.let("valid", false);
       const schValid = gen.name("_valid");
-      gen.block(() => schema8.forEach((_sch, i) => {
+      gen.block(() => schema9.forEach((_sch, i) => {
         const schCxt = cxt.subschema({
           keyword: keyword2,
           schemaProp: i,
@@ -1870,8 +1870,8 @@ var require_keyword = __commonJS({
     var code_1 = require_code2();
     var errors_1 = require_errors();
     function macroKeywordCode(cxt, def) {
-      const { gen, keyword: keyword2, schema: schema8, parentSchema, it } = cxt;
-      const macroSchema = def.macro.call(it.self, schema8, parentSchema, it);
+      const { gen, keyword: keyword2, schema: schema9, parentSchema, it } = cxt;
+      const macroSchema = def.macro.call(it.self, schema9, parentSchema, it);
       const schemaRef = useKeyword(gen, keyword2, macroSchema);
       if (it.opts.validateSchema !== false)
         it.self.validateSchema(macroSchema, true);
@@ -1888,9 +1888,9 @@ var require_keyword = __commonJS({
     exports.macroKeywordCode = macroKeywordCode;
     function funcKeywordCode(cxt, def) {
       var _a3;
-      const { gen, keyword: keyword2, schema: schema8, parentSchema, $data, it } = cxt;
+      const { gen, keyword: keyword2, schema: schema9, parentSchema, $data, it } = cxt;
       checkAsyncKeyword(it, def);
-      const validate4 = !$data && def.compile ? def.compile.call(it.self, schema8, parentSchema, it) : def.validate;
+      const validate4 = !$data && def.compile ? def.compile.call(it.self, schema9, parentSchema, it) : def.validate;
       const validateRef = useKeyword(gen, keyword2, validate4);
       const valid6 = gen.let("valid");
       cxt.block$data(valid6, validateKeyword);
@@ -1950,20 +1950,20 @@ var require_keyword = __commonJS({
         throw new Error(`keyword "${keyword2}" failed to compile`);
       return gen.scopeValue("keyword", typeof result == "function" ? { ref: result } : { ref: result, code: (0, codegen_1.stringify)(result) });
     }
-    function validSchemaType(schema8, schemaType, allowUndefined = false) {
-      return !schemaType.length || schemaType.some((st) => st === "array" ? Array.isArray(schema8) : st === "object" ? schema8 && typeof schema8 == "object" && !Array.isArray(schema8) : typeof schema8 == st || allowUndefined && typeof schema8 == "undefined");
+    function validSchemaType(schema9, schemaType, allowUndefined = false) {
+      return !schemaType.length || schemaType.some((st) => st === "array" ? Array.isArray(schema9) : st === "object" ? schema9 && typeof schema9 == "object" && !Array.isArray(schema9) : typeof schema9 == st || allowUndefined && typeof schema9 == "undefined");
     }
     exports.validSchemaType = validSchemaType;
-    function validateKeywordUsage({ schema: schema8, opts, self, errSchemaPath }, def, keyword2) {
+    function validateKeywordUsage({ schema: schema9, opts, self, errSchemaPath }, def, keyword2) {
       if (Array.isArray(def.keyword) ? !def.keyword.includes(keyword2) : def.keyword !== keyword2) {
         throw new Error("ajv implementation error");
       }
       const deps = def.dependencies;
-      if (deps === null || deps === void 0 ? void 0 : deps.some((kwd) => !Object.prototype.hasOwnProperty.call(schema8, kwd))) {
+      if (deps === null || deps === void 0 ? void 0 : deps.some((kwd) => !Object.prototype.hasOwnProperty.call(schema9, kwd))) {
         throw new Error(`parent schema must have dependencies of ${keyword2}: ${deps.join(",")}`);
       }
       if (def.validateSchema) {
-        const valid6 = def.validateSchema(schema8[keyword2]);
+        const valid6 = def.validateSchema(schema9[keyword2]);
         if (!valid6) {
           const msg = `keyword "${keyword2}" value is invalid at path "${errSchemaPath}": ` + self.errorsText(def.validateSchema.errors);
           if (opts.validateSchema === "log")
@@ -1985,8 +1985,8 @@ var require_subschema = __commonJS({
     exports.extendSubschemaMode = exports.extendSubschemaData = exports.getSubschema = void 0;
     var codegen_1 = require_codegen();
     var util_1 = require_util();
-    function getSubschema(it, { keyword: keyword2, schemaProp, schema: schema8, schemaPath, errSchemaPath, topSchemaRef }) {
-      if (keyword2 !== void 0 && schema8 !== void 0) {
+    function getSubschema(it, { keyword: keyword2, schemaProp, schema: schema9, schemaPath, errSchemaPath, topSchemaRef }) {
+      if (keyword2 !== void 0 && schema9 !== void 0) {
         throw new Error('both "keyword" and "schema" passed, only one allowed');
       }
       if (keyword2 !== void 0) {
@@ -2001,12 +2001,12 @@ var require_subschema = __commonJS({
           errSchemaPath: `${it.errSchemaPath}/${keyword2}/${(0, util_1.escapeFragment)(schemaProp)}`
         };
       }
-      if (schema8 !== void 0) {
+      if (schema9 !== void 0) {
         if (schemaPath === void 0 || errSchemaPath === void 0 || topSchemaRef === void 0) {
           throw new Error('"schemaPath", "errSchemaPath" and "topSchemaRef" are required with "schema"');
         }
         return {
-          schema: schema8,
+          schema: schema9,
           schemaPath,
           topSchemaRef,
           errSchemaPath
@@ -2099,7 +2099,7 @@ var require_fast_deep_equal = __commonJS({
 var require_json_schema_traverse = __commonJS({
   "node_modules/.pnpm/json-schema-traverse@1.0.0/node_modules/json-schema-traverse/index.js"(exports, module) {
     "use strict";
-    var traverse = module.exports = function(schema8, opts, cb) {
+    var traverse = module.exports = function(schema9, opts, cb) {
       if (typeof opts == "function") {
         cb = opts;
         opts = {};
@@ -2109,7 +2109,7 @@ var require_json_schema_traverse = __commonJS({
       };
       var post2 = cb.post || function() {
       };
-      _traverse(opts, pre, post2, schema8, "", schema8);
+      _traverse(opts, pre, post2, schema9, "", schema9);
     };
     traverse.keywords = {
       additionalItems: true,
@@ -2155,26 +2155,26 @@ var require_json_schema_traverse = __commonJS({
       maxProperties: true,
       minProperties: true
     };
-    function _traverse(opts, pre, post2, schema8, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex) {
-      if (schema8 && typeof schema8 == "object" && !Array.isArray(schema8)) {
-        pre(schema8, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex);
-        for (var key3 in schema8) {
-          var sch = schema8[key3];
+    function _traverse(opts, pre, post2, schema9, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex) {
+      if (schema9 && typeof schema9 == "object" && !Array.isArray(schema9)) {
+        pre(schema9, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex);
+        for (var key3 in schema9) {
+          var sch = schema9[key3];
           if (Array.isArray(sch)) {
             if (key3 in traverse.arrayKeywords) {
               for (var i = 0; i < sch.length; i++)
-                _traverse(opts, pre, post2, sch[i], jsonPtr + "/" + key3 + "/" + i, rootSchema, jsonPtr, key3, schema8, i);
+                _traverse(opts, pre, post2, sch[i], jsonPtr + "/" + key3 + "/" + i, rootSchema, jsonPtr, key3, schema9, i);
             }
           } else if (key3 in traverse.propsKeywords) {
             if (sch && typeof sch == "object") {
               for (var prop in sch)
-                _traverse(opts, pre, post2, sch[prop], jsonPtr + "/" + key3 + "/" + escapeJsonPtr(prop), rootSchema, jsonPtr, key3, schema8, prop);
+                _traverse(opts, pre, post2, sch[prop], jsonPtr + "/" + key3 + "/" + escapeJsonPtr(prop), rootSchema, jsonPtr, key3, schema9, prop);
             }
           } else if (key3 in traverse.keywords || opts.allKeys && !(key3 in traverse.skipKeywords)) {
-            _traverse(opts, pre, post2, sch, jsonPtr + "/" + key3, rootSchema, jsonPtr, key3, schema8);
+            _traverse(opts, pre, post2, sch, jsonPtr + "/" + key3, rootSchema, jsonPtr, key3, schema9);
           }
         }
-        post2(schema8, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex);
+        post2(schema9, jsonPtr, rootSchema, parentJsonPtr, parentKeyword, parentSchema, keyIndex);
       }
     }
     function escapeJsonPtr(str) {
@@ -2210,14 +2210,14 @@ var require_resolve = __commonJS({
       "enum",
       "const"
     ]);
-    function inlineRef(schema8, limit10 = true) {
-      if (typeof schema8 == "boolean")
+    function inlineRef(schema9, limit10 = true) {
+      if (typeof schema9 == "boolean")
         return true;
       if (limit10 === true)
-        return !hasRef(schema8);
+        return !hasRef(schema9);
       if (!limit10)
         return false;
-      return countKeys(schema8) <= limit10;
+      return countKeys(schema9) <= limit10;
     }
     exports.inlineRef = inlineRef;
     var REF_KEYWORDS = /* @__PURE__ */ new Set([
@@ -2227,11 +2227,11 @@ var require_resolve = __commonJS({
       "$dynamicRef",
       "$dynamicAnchor"
     ]);
-    function hasRef(schema8) {
-      for (const key3 in schema8) {
+    function hasRef(schema9) {
+      for (const key3 in schema9) {
         if (REF_KEYWORDS.has(key3))
           return true;
-        const sch = schema8[key3];
+        const sch = schema9[key3];
         if (Array.isArray(sch) && sch.some(hasRef))
           return true;
         if (typeof sch == "object" && hasRef(sch))
@@ -2239,16 +2239,16 @@ var require_resolve = __commonJS({
       }
       return false;
     }
-    function countKeys(schema8) {
+    function countKeys(schema9) {
       let count7 = 0;
-      for (const key3 in schema8) {
+      for (const key3 in schema9) {
         if (key3 === "$ref")
           return Infinity;
         count7++;
         if (SIMPLE_INLINED.has(key3))
           continue;
-        if (typeof schema8[key3] == "object") {
-          (0, util_1.eachItem)(schema8[key3], (sch) => count7 += countKeys(sch));
+        if (typeof schema9[key3] == "object") {
+          (0, util_1.eachItem)(schema9[key3], (sch) => count7 += countKeys(sch));
         }
         if (count7 === Infinity)
           return Infinity;
@@ -2278,16 +2278,16 @@ var require_resolve = __commonJS({
     }
     exports.resolveUrl = resolveUrl;
     var ANCHOR = /^[a-z_][-a-z0-9._]*$/i;
-    function getSchemaRefs(schema8, baseId) {
-      if (typeof schema8 == "boolean")
+    function getSchemaRefs(schema9, baseId) {
+      if (typeof schema9 == "boolean")
         return {};
       const { schemaId, uriResolver } = this.opts;
-      const schId = normalizeId(schema8[schemaId] || baseId);
+      const schId = normalizeId(schema9[schemaId] || baseId);
       const baseIds = { "": schId };
       const pathPrefix = getFullPath(uriResolver, schId, false);
       const localRefs = {};
       const schemaRefs = /* @__PURE__ */ new Set();
-      traverse(schema8, { allKeys: true }, (sch, jsonPtr, _, parentJsonPtr) => {
+      traverse(schema9, { allKeys: true }, (sch, jsonPtr, _, parentJsonPtr) => {
         if (parentJsonPtr === void 0)
           return;
         const fullPath = pathPrefix + jsonPtr;
@@ -2368,15 +2368,15 @@ var require_validate = __commonJS({
       validateFunction(it, () => (0, boolSchema_1.topBoolOrEmptySchema)(it));
     }
     exports.validateFunctionCode = validateFunctionCode;
-    function validateFunction({ gen, validateName, schema: schema8, schemaEnv, opts }, body2) {
+    function validateFunction({ gen, validateName, schema: schema9, schemaEnv, opts }, body2) {
       if (opts.code.es5) {
         gen.func(validateName, (0, codegen_1._)`${names_1.default.data}, ${names_1.default.valCxt}`, schemaEnv.$async, () => {
-          gen.code((0, codegen_1._)`"use strict"; ${funcSourceUrl(schema8, opts)}`);
+          gen.code((0, codegen_1._)`"use strict"; ${funcSourceUrl(schema9, opts)}`);
           destructureValCxtES5(gen, opts);
           gen.code(body2);
         });
       } else {
-        gen.func(validateName, (0, codegen_1._)`${names_1.default.data}, ${destructureValCxt(opts)}`, schemaEnv.$async, () => gen.code(funcSourceUrl(schema8, opts)).code(body2));
+        gen.func(validateName, (0, codegen_1._)`${names_1.default.data}, ${destructureValCxt(opts)}`, schemaEnv.$async, () => gen.code(funcSourceUrl(schema9, opts)).code(body2));
       }
     }
     function destructureValCxt(opts) {
@@ -2400,9 +2400,9 @@ var require_validate = __commonJS({
       });
     }
     function topSchemaObjCode(it) {
-      const { schema: schema8, opts, gen } = it;
+      const { schema: schema9, opts, gen } = it;
       validateFunction(it, () => {
-        if (opts.$comment && schema8.$comment)
+        if (opts.$comment && schema9.$comment)
           commentKeyword(it);
         checkNoDefault(it);
         gen.let(names_1.default.vErrors, null);
@@ -2420,8 +2420,8 @@ var require_validate = __commonJS({
       gen.if((0, codegen_1._)`${it.evaluated}.dynamicProps`, () => gen.assign((0, codegen_1._)`${it.evaluated}.props`, (0, codegen_1._)`undefined`));
       gen.if((0, codegen_1._)`${it.evaluated}.dynamicItems`, () => gen.assign((0, codegen_1._)`${it.evaluated}.items`, (0, codegen_1._)`undefined`));
     }
-    function funcSourceUrl(schema8, opts) {
-      const schId = typeof schema8 == "object" && schema8[opts.schemaId];
+    function funcSourceUrl(schema9, opts) {
+      const schId = typeof schema9 == "object" && schema9[opts.schemaId];
       return schId && (opts.code.source || opts.code.process) ? (0, codegen_1._)`/*# sourceURL=${schId} */` : codegen_1.nil;
     }
     function subschemaCode(it, valid6) {
@@ -2434,10 +2434,10 @@ var require_validate = __commonJS({
       }
       (0, boolSchema_1.boolOrEmptySchema)(it, valid6);
     }
-    function schemaCxtHasRules({ schema: schema8, self }) {
-      if (typeof schema8 == "boolean")
-        return !schema8;
-      for (const key3 in schema8)
+    function schemaCxtHasRules({ schema: schema9, self }) {
+      if (typeof schema9 == "boolean")
+        return !schema9;
+      for (const key3 in schema9)
         if (self.RULES.all[key3])
           return true;
       return false;
@@ -2446,8 +2446,8 @@ var require_validate = __commonJS({
       return typeof it.schema != "boolean";
     }
     function subSchemaObjCode(it, valid6) {
-      const { schema: schema8, gen, opts } = it;
-      if (opts.$comment && schema8.$comment)
+      const { schema: schema9, gen, opts } = it;
+      if (opts.$comment && schema9.$comment)
         commentKeyword(it);
       updateContext(it);
       checkAsyncSchema(it);
@@ -2467,14 +2467,14 @@ var require_validate = __commonJS({
       schemaKeywords(it, types, !checkedTypes, errsCount);
     }
     function checkRefsAndKeywords(it) {
-      const { schema: schema8, errSchemaPath, opts, self } = it;
-      if (schema8.$ref && opts.ignoreKeywordsWithRef && (0, util_1.schemaHasRulesButRef)(schema8, self.RULES)) {
+      const { schema: schema9, errSchemaPath, opts, self } = it;
+      if (schema9.$ref && opts.ignoreKeywordsWithRef && (0, util_1.schemaHasRulesButRef)(schema9, self.RULES)) {
         self.logger.warn(`$ref: keywords ignored in schema at path "${errSchemaPath}"`);
       }
     }
     function checkNoDefault(it) {
-      const { schema: schema8, opts } = it;
-      if (schema8.default !== void 0 && opts.useDefaults && opts.strictSchema) {
+      const { schema: schema9, opts } = it;
+      if (schema9.default !== void 0 && opts.useDefaults && opts.strictSchema) {
         (0, util_1.checkStrictMode)(it, "default is ignored in the schema root");
       }
     }
@@ -2487,8 +2487,8 @@ var require_validate = __commonJS({
       if (it.schema.$async && !it.schemaEnv.$async)
         throw new Error("async schema in sync schema");
     }
-    function commentKeyword({ gen, schemaEnv, schema: schema8, errSchemaPath, opts }) {
-      const msg = schema8.$comment;
+    function commentKeyword({ gen, schemaEnv, schema: schema9, errSchemaPath, opts }) {
+      const msg = schema9.$comment;
       if (opts.$comment === true) {
         gen.code((0, codegen_1._)`${names_1.default.self}.logger.log(${msg})`);
       } else if (typeof opts.$comment == "function") {
@@ -2515,9 +2515,9 @@ var require_validate = __commonJS({
         gen.assign((0, codegen_1._)`${evaluated}.items`, items);
     }
     function schemaKeywords(it, types, typeErrors, errsCount) {
-      const { gen, schema: schema8, data, allErrors, opts, self } = it;
+      const { gen, schema: schema9, data, allErrors, opts, self } = it;
       const { RULES } = self;
-      if (schema8.$ref && (opts.ignoreKeywordsWithRef || !(0, util_1.schemaHasRulesButRef)(schema8, RULES))) {
+      if (schema9.$ref && (opts.ignoreKeywordsWithRef || !(0, util_1.schemaHasRulesButRef)(schema9, RULES))) {
         gen.block(() => keywordCode(it, "$ref", RULES.all.$ref.definition));
         return;
       }
@@ -2529,7 +2529,7 @@ var require_validate = __commonJS({
         groupKeywords(RULES.post);
       });
       function groupKeywords(group) {
-        if (!(0, applicability_1.shouldUseGroup)(schema8, group))
+        if (!(0, applicability_1.shouldUseGroup)(schema9, group))
           return;
         if (group.type) {
           gen.if((0, dataType_2.checkDataType)(group.type, data, opts.strictNumbers));
@@ -2547,12 +2547,12 @@ var require_validate = __commonJS({
       }
     }
     function iterateKeywords(it, group) {
-      const { gen, schema: schema8, opts: { useDefaults } } = it;
+      const { gen, schema: schema9, opts: { useDefaults } } = it;
       if (useDefaults)
         (0, defaults_1.assignDefaults)(it, group.type);
       gen.block(() => {
         for (const rule of group.rules) {
-          if ((0, applicability_1.shouldUseRule)(schema8, rule)) {
+          if ((0, applicability_1.shouldUseRule)(schema9, rule)) {
             keywordCode(it, rule.keyword, rule.definition, group.type);
           }
         }
@@ -2897,17 +2897,17 @@ var require_compile = __commonJS({
         var _a3;
         this.refs = {};
         this.dynamicAnchors = {};
-        let schema8;
+        let schema9;
         if (typeof env.schema == "object")
-          schema8 = env.schema;
+          schema9 = env.schema;
         this.schema = env.schema;
         this.schemaId = env.schemaId;
         this.root = env.root || this;
-        this.baseId = (_a3 = env.baseId) !== null && _a3 !== void 0 ? _a3 : (0, resolve_1.normalizeId)(schema8 === null || schema8 === void 0 ? void 0 : schema8[env.schemaId || "$id"]);
+        this.baseId = (_a3 = env.baseId) !== null && _a3 !== void 0 ? _a3 : (0, resolve_1.normalizeId)(schema9 === null || schema9 === void 0 ? void 0 : schema9[env.schemaId || "$id"]);
         this.schemaPath = env.schemaPath;
         this.localRefs = env.localRefs;
         this.meta = env.meta;
-        this.$async = schema8 === null || schema8 === void 0 ? void 0 : schema8.$async;
+        this.$async = schema9 === null || schema9 === void 0 ? void 0 : schema9.$async;
         this.refs = {};
       }
     };
@@ -3006,10 +3006,10 @@ var require_compile = __commonJS({
         return schOrFunc;
       let _sch = resolve23.call(this, root3, ref2);
       if (_sch === void 0) {
-        const schema8 = (_a3 = root3.localRefs) === null || _a3 === void 0 ? void 0 : _a3[ref2];
+        const schema9 = (_a3 = root3.localRefs) === null || _a3 === void 0 ? void 0 : _a3[ref2];
         const { schemaId } = this.opts;
-        if (schema8)
-          _sch = new SchemaEnv({ schema: schema8, schemaId, root: root3, baseId });
+        if (schema9)
+          _sch = new SchemaEnv({ schema: schema9, schemaId, root: root3, baseId });
       }
       if (_sch === void 0)
         return;
@@ -3057,12 +3057,12 @@ var require_compile = __commonJS({
       if (!schOrRef.validate)
         compileSchema.call(this, schOrRef);
       if (id10 === (0, resolve_1.normalizeId)(ref2)) {
-        const { schema: schema8 } = schOrRef;
+        const { schema: schema9 } = schOrRef;
         const { schemaId } = this.opts;
-        const schId = schema8[schemaId];
+        const schId = schema9[schemaId];
         if (schId)
           baseId = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, schId);
-        return new SchemaEnv({ schema: schema8, schemaId, root: root3, baseId });
+        return new SchemaEnv({ schema: schema9, schemaId, root: root3, baseId });
       }
       return getJsonPointer.call(this, p, schOrRef);
     }
@@ -3074,29 +3074,29 @@ var require_compile = __commonJS({
       "dependencies",
       "definitions"
     ]);
-    function getJsonPointer(parsedRef, { baseId, schema: schema8, root: root3 }) {
+    function getJsonPointer(parsedRef, { baseId, schema: schema9, root: root3 }) {
       var _a3;
       if (((_a3 = parsedRef.fragment) === null || _a3 === void 0 ? void 0 : _a3[0]) !== "/")
         return;
       for (const part of parsedRef.fragment.slice(1).split("/")) {
-        if (typeof schema8 === "boolean")
+        if (typeof schema9 === "boolean")
           return;
-        const partSchema = schema8[(0, util_1.unescapeFragment)(part)];
+        const partSchema = schema9[(0, util_1.unescapeFragment)(part)];
         if (partSchema === void 0)
           return;
-        schema8 = partSchema;
-        const schId = typeof schema8 === "object" && schema8[this.opts.schemaId];
+        schema9 = partSchema;
+        const schId = typeof schema9 === "object" && schema9[this.opts.schemaId];
         if (!PREVENT_SCOPE_CHANGE.has(part) && schId) {
           baseId = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, schId);
         }
       }
       let env;
-      if (typeof schema8 != "boolean" && schema8.$ref && !(0, util_1.schemaHasRulesButRef)(schema8, this.RULES)) {
-        const $ref = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, schema8.$ref);
+      if (typeof schema9 != "boolean" && schema9.$ref && !(0, util_1.schemaHasRulesButRef)(schema9, this.RULES)) {
+        const $ref = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, schema9.$ref);
         env = resolveSchema.call(this, root3, $ref);
       }
       const { schemaId } = this.opts;
-      env = env || new SchemaEnv({ schema: schema8, schemaId, root: root3, baseId });
+      env = env || new SchemaEnv({ schema: schema9, schemaId, root: root3, baseId });
       if (env.schema !== env.root.schema)
         return env;
       return void 0;
@@ -4478,16 +4478,16 @@ var require_core = __commonJS({
           this.errors = v.errors;
         return valid6;
       }
-      compile(schema8, _meta) {
-        const sch = this._addSchema(schema8, _meta);
+      compile(schema9, _meta) {
+        const sch = this._addSchema(schema9, _meta);
         return sch.validate || this._compileSchemaEnv(sch);
       }
-      compileAsync(schema8, meta3) {
+      compileAsync(schema9, meta3) {
         if (typeof this.opts.loadSchema != "function") {
           throw new Error("options.loadSchema should be a function");
         }
         const { loadSchema } = this.opts;
-        return runCompileAsync.call(this, schema8, meta3);
+        return runCompileAsync.call(this, schema9, meta3);
         async function runCompileAsync(_schema, _meta) {
           await loadMetaSchema.call(this, _schema.$schema);
           const sch = this._addSchema(_schema, _meta);
@@ -4533,37 +4533,37 @@ var require_core = __commonJS({
         }
       }
       // Adds schema to the instance
-      addSchema(schema8, key3, _meta, _validateSchema = this.opts.validateSchema) {
-        if (Array.isArray(schema8)) {
-          for (const sch of schema8)
+      addSchema(schema9, key3, _meta, _validateSchema = this.opts.validateSchema) {
+        if (Array.isArray(schema9)) {
+          for (const sch of schema9)
             this.addSchema(sch, void 0, _meta, _validateSchema);
           return this;
         }
         let id10;
-        if (typeof schema8 === "object") {
+        if (typeof schema9 === "object") {
           const { schemaId } = this.opts;
-          id10 = schema8[schemaId];
+          id10 = schema9[schemaId];
           if (id10 !== void 0 && typeof id10 != "string") {
             throw new Error(`schema ${schemaId} must be string`);
           }
         }
         key3 = (0, resolve_1.normalizeId)(key3 || id10);
         this._checkUnique(key3);
-        this.schemas[key3] = this._addSchema(schema8, _meta, key3, _validateSchema, true);
+        this.schemas[key3] = this._addSchema(schema9, _meta, key3, _validateSchema, true);
         return this;
       }
       // Add schema that will be used to validate other schemas
       // options in META_IGNORE_OPTIONS are alway set to false
-      addMetaSchema(schema8, key3, _validateSchema = this.opts.validateSchema) {
-        this.addSchema(schema8, key3, true, _validateSchema);
+      addMetaSchema(schema9, key3, _validateSchema = this.opts.validateSchema) {
+        this.addSchema(schema9, key3, true, _validateSchema);
         return this;
       }
       //  Validate schema against its meta-schema
-      validateSchema(schema8, throwOrLogError) {
-        if (typeof schema8 == "boolean")
+      validateSchema(schema9, throwOrLogError) {
+        if (typeof schema9 == "boolean")
           return true;
         let $schema;
-        $schema = schema8.$schema;
+        $schema = schema9.$schema;
         if ($schema !== void 0 && typeof $schema != "string") {
           throw new Error("$schema must be a string");
         }
@@ -4573,7 +4573,7 @@ var require_core = __commonJS({
           this.errors = null;
           return true;
         }
-        const valid6 = this.validate($schema, schema8);
+        const valid6 = this.validate($schema, schema9);
         if (!valid6 && throwOrLogError) {
           const message2 = "schema is invalid: " + this.errorsText();
           if (this.opts.validateSchema === "log")
@@ -4667,12 +4667,12 @@ var require_core = __commonJS({
           return this;
         }
         keywordMetaschema.call(this, def);
-        const definition12 = {
+        const definition13 = {
           ...def,
           type: (0, dataType_1.getJSONTypes)(def.type),
           schemaType: (0, dataType_1.getJSONTypes)(def.schemaType)
         };
-        (0, util_1.eachItem)(keyword2, definition12.type.length === 0 ? (k) => addRule.call(this, k, definition12) : (k) => definition12.type.forEach((t2) => addRule.call(this, k, definition12, t2)));
+        (0, util_1.eachItem)(keyword2, definition13.type.length === 0 ? (k) => addRule.call(this, k, definition13) : (k) => definition13.type.forEach((t2) => addRule.call(this, k, definition13, t2)));
         return this;
       }
       getKeyword(keyword2) {
@@ -4716,9 +4716,9 @@ var require_core = __commonJS({
             if (typeof rule != "object")
               continue;
             const { $data } = rule.definition;
-            const schema8 = keywords4[key3];
-            if ($data && schema8)
-              keywords4[key3] = schemaOrData(schema8);
+            const schema9 = keywords4[key3];
+            if ($data && schema9)
+              keywords4[key3] = schemaOrData(schema9);
           }
         }
         return metaSchema;
@@ -4736,23 +4736,23 @@ var require_core = __commonJS({
           }
         }
       }
-      _addSchema(schema8, meta3, baseId, validateSchema = this.opts.validateSchema, addSchema = this.opts.addUsedSchema) {
+      _addSchema(schema9, meta3, baseId, validateSchema = this.opts.validateSchema, addSchema = this.opts.addUsedSchema) {
         let id10;
         const { schemaId } = this.opts;
-        if (typeof schema8 == "object") {
-          id10 = schema8[schemaId];
+        if (typeof schema9 == "object") {
+          id10 = schema9[schemaId];
         } else {
           if (this.opts.jtd)
             throw new Error("schema must be object");
-          else if (typeof schema8 != "boolean")
+          else if (typeof schema9 != "boolean")
             throw new Error("schema must be object or boolean");
         }
-        let sch = this._cache.get(schema8);
+        let sch = this._cache.get(schema9);
         if (sch !== void 0)
           return sch;
         baseId = (0, resolve_1.normalizeId)(id10 || baseId);
-        const localRefs = resolve_1.getSchemaRefs.call(this, schema8, baseId);
-        sch = new compile_1.SchemaEnv({ schema: schema8, schemaId, meta: meta3, baseId, localRefs });
+        const localRefs = resolve_1.getSchemaRefs.call(this, schema9, baseId);
+        sch = new compile_1.SchemaEnv({ schema: schema9, schemaId, meta: meta3, baseId, localRefs });
         this._cache.set(sch.schema, sch);
         if (addSchema && !baseId.startsWith("#")) {
           if (baseId)
@@ -4760,7 +4760,7 @@ var require_core = __commonJS({
           this.refs[baseId] = sch;
         }
         if (validateSchema)
-          this.validateSchema(schema8, true);
+          this.validateSchema(schema9, true);
         return sch;
       }
       _checkUnique(id10) {
@@ -4865,9 +4865,9 @@ var require_core = __commonJS({
         throw new Error('$data keyword must have "code" or "validate" function');
       }
     }
-    function addRule(keyword2, definition12, dataType) {
+    function addRule(keyword2, definition13, dataType) {
       var _a3;
-      const post2 = definition12 === null || definition12 === void 0 ? void 0 : definition12.post;
+      const post2 = definition13 === null || definition13 === void 0 ? void 0 : definition13.post;
       if (dataType && post2)
         throw new Error('keyword with "post" flag cannot have "type"');
       const { RULES } = this;
@@ -4877,22 +4877,22 @@ var require_core = __commonJS({
         RULES.rules.push(ruleGroup);
       }
       RULES.keywords[keyword2] = true;
-      if (!definition12)
+      if (!definition13)
         return;
       const rule = {
         keyword: keyword2,
         definition: {
-          ...definition12,
-          type: (0, dataType_1.getJSONTypes)(definition12.type),
-          schemaType: (0, dataType_1.getJSONTypes)(definition12.schemaType)
+          ...definition13,
+          type: (0, dataType_1.getJSONTypes)(definition13.type),
+          schemaType: (0, dataType_1.getJSONTypes)(definition13.schemaType)
         }
       };
-      if (definition12.before)
-        addBeforeRule.call(this, ruleGroup, rule, definition12.before);
+      if (definition13.before)
+        addBeforeRule.call(this, ruleGroup, rule, definition13.before);
       else
         ruleGroup.rules.push(rule);
       RULES.all[keyword2] = rule;
-      (_a3 = definition12.implements) === null || _a3 === void 0 ? void 0 : _a3.forEach((kwd) => this.addKeyword(kwd));
+      (_a3 = definition13.implements) === null || _a3 === void 0 ? void 0 : _a3.forEach((kwd) => this.addKeyword(kwd));
     }
     function addBeforeRule(ruleGroup, rule, before) {
       const i = ruleGroup.rules.findIndex((_rule) => _rule.keyword === before);
@@ -4914,8 +4914,8 @@ var require_core = __commonJS({
     var $dataRef = {
       $ref: "https://raw.githubusercontent.com/ajv-validator/ajv/master/lib/refs/data.json#"
     };
-    function schemaOrData(schema8) {
-      return { anyOf: [schema8, $dataRef] };
+    function schemaOrData(schema9) {
+      return { anyOf: [schema9, $dataRef] };
     }
   }
 });
@@ -5215,7 +5215,7 @@ var require_pattern = __commonJS({
       $data: true,
       error: error2,
       code(cxt) {
-        const { gen, data, $data, schema: schema8, schemaCode, it } = cxt;
+        const { gen, data, $data, schema: schema9, schemaCode, it } = cxt;
         const u = it.opts.unicodeRegExp ? "u" : "";
         if ($data) {
           const { regExp } = it.opts.code;
@@ -5224,7 +5224,7 @@ var require_pattern = __commonJS({
           gen.try(() => gen.assign(valid6, (0, codegen_1._)`${regExpCode}(${schemaCode}, ${u}).test(${data})`), () => gen.assign(valid6, false));
           cxt.fail$data((0, codegen_1._)`!${valid6}`);
         } else {
-          const regExp = (0, code_1.usePattern)(cxt, schema8);
+          const regExp = (0, code_1.usePattern)(cxt, schema9);
           cxt.fail$data((0, codegen_1._)`!${regExp}.test(${data})`);
         }
       }
@@ -5281,11 +5281,11 @@ var require_required = __commonJS({
       $data: true,
       error: error2,
       code(cxt) {
-        const { gen, schema: schema8, schemaCode, data, $data, it } = cxt;
+        const { gen, schema: schema9, schemaCode, data, $data, it } = cxt;
         const { opts } = it;
-        if (!$data && schema8.length === 0)
+        if (!$data && schema9.length === 0)
           return;
-        const useLoop = schema8.length >= opts.loopRequired;
+        const useLoop = schema9.length >= opts.loopRequired;
         if (it.allErrors)
           allErrorsMode();
         else
@@ -5293,7 +5293,7 @@ var require_required = __commonJS({
         if (opts.strictRequired) {
           const props = cxt.parentSchema.properties;
           const { definedProperties } = cxt.it;
-          for (const requiredKey of schema8) {
+          for (const requiredKey of schema9) {
             if ((props === null || props === void 0 ? void 0 : props[requiredKey]) === void 0 && !definedProperties.has(requiredKey)) {
               const schemaPath = it.schemaEnv.baseId + it.errSchemaPath;
               const msg = `required property "${requiredKey}" is not defined at "${schemaPath}" (strictRequired)`;
@@ -5305,7 +5305,7 @@ var require_required = __commonJS({
           if (useLoop || $data) {
             cxt.block$data(codegen_1.nil, loopAllRequired);
           } else {
-            for (const prop of schema8) {
+            for (const prop of schema9) {
               (0, code_1.checkReportMissingProp)(cxt, prop);
             }
           }
@@ -5317,7 +5317,7 @@ var require_required = __commonJS({
             cxt.block$data(valid6, () => loopUntilMissing(missing3, valid6));
             cxt.ok(valid6);
           } else {
-            gen.if((0, code_1.checkMissingProp)(cxt, schema8, missing3));
+            gen.if((0, code_1.checkMissingProp)(cxt, schema9, missing3));
             (0, code_1.reportMissingProp)(cxt, missing3);
             gen.else();
           }
@@ -5404,8 +5404,8 @@ var require_uniqueItems = __commonJS({
       $data: true,
       error: error2,
       code(cxt) {
-        const { gen, data, $data, schema: schema8, parentSchema, schemaCode, it } = cxt;
-        if (!$data && !schema8)
+        const { gen, data, $data, schema: schema9, parentSchema, schemaCode, it } = cxt;
+        if (!$data && !schema9)
           return;
         const valid6 = gen.let("valid");
         const itemTypes = parentSchema.items ? (0, dataType_1.getSchemaTypes)(parentSchema.items) : [];
@@ -5468,11 +5468,11 @@ var require_const = __commonJS({
       $data: true,
       error: error2,
       code(cxt) {
-        const { gen, data, $data, schemaCode, schema: schema8 } = cxt;
-        if ($data || schema8 && typeof schema8 == "object") {
+        const { gen, data, $data, schemaCode, schema: schema9 } = cxt;
+        if ($data || schema9 && typeof schema9 == "object") {
           cxt.fail$data((0, codegen_1._)`!${(0, util_1.useFunc)(gen, equal_1.default)}(${data}, ${schemaCode})`);
         } else {
-          cxt.fail((0, codegen_1._)`${schema8} !== ${data}`);
+          cxt.fail((0, codegen_1._)`${schema9} !== ${data}`);
         }
       }
     };
@@ -5498,10 +5498,10 @@ var require_enum = __commonJS({
       $data: true,
       error: error2,
       code(cxt) {
-        const { gen, data, $data, schema: schema8, schemaCode, it } = cxt;
-        if (!$data && schema8.length === 0)
+        const { gen, data, $data, schema: schema9, schemaCode, it } = cxt;
+        if (!$data && schema9.length === 0)
           throw new Error("enum must have non-empty array");
-        const useLoop = schema8.length >= it.opts.loopEnum;
+        const useLoop = schema9.length >= it.opts.loopEnum;
         let eql;
         const getEql = () => eql !== null && eql !== void 0 ? eql : eql = (0, util_1.useFunc)(gen, equal_1.default);
         let valid6;
@@ -5509,10 +5509,10 @@ var require_enum = __commonJS({
           valid6 = gen.let("valid");
           cxt.block$data(valid6, loopEnum);
         } else {
-          if (!Array.isArray(schema8))
+          if (!Array.isArray(schema9))
             throw new Error("ajv implementation error");
           const vSchema = gen.const("vSchema", schemaCode);
-          valid6 = (0, codegen_1.or)(...schema8.map((_x, i) => equalCode(vSchema, i)));
+          valid6 = (0, codegen_1.or)(...schema9.map((_x, i) => equalCode(vSchema, i)));
         }
         cxt.pass(valid6);
         function loopEnum() {
@@ -5520,7 +5520,7 @@ var require_enum = __commonJS({
           gen.forOf("v", schemaCode, (v) => gen.if((0, codegen_1._)`${getEql()}(${data}, ${v})`, () => gen.assign(valid6, true).break()));
         }
         function equalCode(vSchema, i) {
-          const sch = schema8[i];
+          const sch = schema9[i];
           return typeof sch === "object" && sch !== null ? (0, codegen_1._)`${getEql()}(${data}, ${vSchema}[${i}])` : (0, codegen_1._)`${data} === ${sch}`;
         }
       }
@@ -5596,13 +5596,13 @@ var require_additionalItems = __commonJS({
       }
     };
     function validateAdditionalItems(cxt, items) {
-      const { gen, schema: schema8, data, keyword: keyword2, it } = cxt;
+      const { gen, schema: schema9, data, keyword: keyword2, it } = cxt;
       it.items = true;
       const len = gen.const("len", (0, codegen_1._)`${data}.length`);
-      if (schema8 === false) {
+      if (schema9 === false) {
         cxt.setParams({ len: items.length });
         cxt.pass((0, codegen_1._)`${len} <= ${items.length}`);
-      } else if (typeof schema8 == "object" && !(0, util_1.alwaysValidSchema)(it, schema8)) {
+      } else if (typeof schema9 == "object" && !(0, util_1.alwaysValidSchema)(it, schema9)) {
         const valid6 = gen.var("valid", (0, codegen_1._)`${len} <= ${items.length}`);
         gen.if((0, codegen_1.not)(valid6), () => validateItems(valid6));
         cxt.ok(valid6);
@@ -5635,11 +5635,11 @@ var require_items = __commonJS({
       schemaType: ["object", "array", "boolean"],
       before: "uniqueItems",
       code(cxt) {
-        const { schema: schema8, it } = cxt;
-        if (Array.isArray(schema8))
-          return validateTuple(cxt, "additionalItems", schema8);
+        const { schema: schema9, it } = cxt;
+        if (Array.isArray(schema9))
+          return validateTuple(cxt, "additionalItems", schema9);
         it.items = true;
-        if ((0, util_1.alwaysValidSchema)(it, schema8))
+        if ((0, util_1.alwaysValidSchema)(it, schema9))
           return;
         cxt.ok((0, code_1.validateArray)(cxt));
       }
@@ -5714,10 +5714,10 @@ var require_items2020 = __commonJS({
       before: "uniqueItems",
       error: error2,
       code(cxt) {
-        const { schema: schema8, parentSchema, it } = cxt;
+        const { schema: schema9, parentSchema, it } = cxt;
         const { prefixItems } = parentSchema;
         it.items = true;
-        if ((0, util_1.alwaysValidSchema)(it, schema8))
+        if ((0, util_1.alwaysValidSchema)(it, schema9))
           return;
         if (prefixItems)
           (0, additionalItems_1.validateAdditionalItems)(cxt, prefixItems);
@@ -5748,7 +5748,7 @@ var require_contains = __commonJS({
       trackErrors: true,
       error: error2,
       code(cxt) {
-        const { gen, schema: schema8, parentSchema, data, it } = cxt;
+        const { gen, schema: schema9, parentSchema, data, it } = cxt;
         let min;
         let max2;
         const { minContains, maxContains } = parentSchema;
@@ -5769,7 +5769,7 @@ var require_contains = __commonJS({
           cxt.fail();
           return;
         }
-        if ((0, util_1.alwaysValidSchema)(it, schema8)) {
+        if ((0, util_1.alwaysValidSchema)(it, schema9)) {
           let cond = (0, codegen_1._)`${len} >= ${min}`;
           if (max2 !== void 0)
             cond = (0, codegen_1._)`${cond} && ${len} <= ${max2}`;
@@ -5854,14 +5854,14 @@ var require_dependencies = __commonJS({
         validateSchemaDeps(cxt, schDeps);
       }
     };
-    function splitDependencies({ schema: schema8 }) {
+    function splitDependencies({ schema: schema9 }) {
       const propertyDeps = {};
       const schemaDeps = {};
-      for (const key3 in schema8) {
+      for (const key3 in schema9) {
         if (key3 === "__proto__")
           continue;
-        const deps = Array.isArray(schema8[key3]) ? propertyDeps : schemaDeps;
-        deps[key3] = schema8[key3];
+        const deps = Array.isArray(schema9[key3]) ? propertyDeps : schemaDeps;
+        deps[key3] = schema9[key3];
       }
       return [propertyDeps, schemaDeps];
     }
@@ -5934,8 +5934,8 @@ var require_propertyNames = __commonJS({
       schemaType: ["object", "boolean"],
       error: error2,
       code(cxt) {
-        const { gen, schema: schema8, data, it } = cxt;
-        if ((0, util_1.alwaysValidSchema)(it, schema8))
+        const { gen, schema: schema9, data, it } = cxt;
+        if ((0, util_1.alwaysValidSchema)(it, schema9))
           return;
         const valid6 = gen.name("valid");
         gen.forIn("key", data, (key3) => {
@@ -5981,12 +5981,12 @@ var require_additionalProperties = __commonJS({
       trackErrors: true,
       error: error2,
       code(cxt) {
-        const { gen, schema: schema8, parentSchema, data, errsCount, it } = cxt;
+        const { gen, schema: schema9, parentSchema, data, errsCount, it } = cxt;
         if (!errsCount)
           throw new Error("ajv implementation error");
         const { allErrors, opts } = it;
         it.props = true;
-        if (opts.removeAdditional !== "all" && (0, util_1.alwaysValidSchema)(it, schema8))
+        if (opts.removeAdditional !== "all" && (0, util_1.alwaysValidSchema)(it, schema9))
           return;
         const props = (0, code_1.allSchemaProperties)(parentSchema.properties);
         const patProps = (0, code_1.allSchemaProperties)(parentSchema.patternProperties);
@@ -6019,18 +6019,18 @@ var require_additionalProperties = __commonJS({
           gen.code((0, codegen_1._)`delete ${data}[${key3}]`);
         }
         function additionalPropertyCode(key3) {
-          if (opts.removeAdditional === "all" || opts.removeAdditional && schema8 === false) {
+          if (opts.removeAdditional === "all" || opts.removeAdditional && schema9 === false) {
             deleteAdditional(key3);
             return;
           }
-          if (schema8 === false) {
+          if (schema9 === false) {
             cxt.setParams({ additionalProperty: key3 });
             cxt.error();
             if (!allErrors)
               gen.break();
             return;
           }
-          if (typeof schema8 == "object" && !(0, util_1.alwaysValidSchema)(it, schema8)) {
+          if (typeof schema9 == "object" && !(0, util_1.alwaysValidSchema)(it, schema9)) {
             const valid6 = gen.name("valid");
             if (opts.removeAdditional === "failing") {
               applyAdditionalSchema(key3, valid6, false);
@@ -6080,18 +6080,18 @@ var require_properties = __commonJS({
       type: "object",
       schemaType: "object",
       code(cxt) {
-        const { gen, schema: schema8, parentSchema, data, it } = cxt;
+        const { gen, schema: schema9, parentSchema, data, it } = cxt;
         if (it.opts.removeAdditional === "all" && parentSchema.additionalProperties === void 0) {
           additionalProperties_1.default.code(new validate_1.KeywordCxt(it, additionalProperties_1.default, "additionalProperties"));
         }
-        const allProps = (0, code_1.allSchemaProperties)(schema8);
+        const allProps = (0, code_1.allSchemaProperties)(schema9);
         for (const prop of allProps) {
           it.definedProperties.add(prop);
         }
         if (it.opts.unevaluated && allProps.length && it.props !== true) {
           it.props = util_1.mergeEvaluated.props(gen, (0, util_1.toHash)(allProps), it.props);
         }
-        const properties = allProps.filter((p) => !(0, util_1.alwaysValidSchema)(it, schema8[p]));
+        const properties = allProps.filter((p) => !(0, util_1.alwaysValidSchema)(it, schema9[p]));
         if (properties.length === 0)
           return;
         const valid6 = gen.name("valid");
@@ -6109,7 +6109,7 @@ var require_properties = __commonJS({
           cxt.ok(valid6);
         }
         function hasDefault(prop) {
-          return it.opts.useDefaults && !it.compositeRule && schema8[prop].default !== void 0;
+          return it.opts.useDefaults && !it.compositeRule && schema9[prop].default !== void 0;
         }
         function applyPropertySchema(prop) {
           cxt.subschema({
@@ -6138,10 +6138,10 @@ var require_patternProperties = __commonJS({
       type: "object",
       schemaType: "object",
       code(cxt) {
-        const { gen, schema: schema8, data, parentSchema, it } = cxt;
+        const { gen, schema: schema9, data, parentSchema, it } = cxt;
         const { opts } = it;
-        const patterns = (0, code_1.allSchemaProperties)(schema8);
-        const alwaysValidPatterns = patterns.filter((p) => (0, util_1.alwaysValidSchema)(it, schema8[p]));
+        const patterns = (0, code_1.allSchemaProperties)(schema9);
+        const alwaysValidPatterns = patterns.filter((p) => (0, util_1.alwaysValidSchema)(it, schema9[p]));
         if (patterns.length === 0 || alwaysValidPatterns.length === patterns.length && (!it.opts.unevaluated || it.props === true)) {
           return;
         }
@@ -6209,8 +6209,8 @@ var require_not = __commonJS({
       schemaType: ["object", "boolean"],
       trackErrors: true,
       code(cxt) {
-        const { gen, schema: schema8, it } = cxt;
-        if ((0, util_1.alwaysValidSchema)(it, schema8)) {
+        const { gen, schema: schema9, it } = cxt;
+        if ((0, util_1.alwaysValidSchema)(it, schema9)) {
           cxt.fail();
           return;
         }
@@ -6263,12 +6263,12 @@ var require_oneOf = __commonJS({
       trackErrors: true,
       error: error2,
       code(cxt) {
-        const { gen, schema: schema8, parentSchema, it } = cxt;
-        if (!Array.isArray(schema8))
+        const { gen, schema: schema9, parentSchema, it } = cxt;
+        if (!Array.isArray(schema9))
           throw new Error("ajv implementation error");
         if (it.opts.discriminator && parentSchema.discriminator)
           return;
-        const schArr = schema8;
+        const schArr = schema9;
         const valid6 = gen.let("valid", false);
         const passing = gen.let("passing", null);
         const schValid = gen.name("_valid");
@@ -6314,11 +6314,11 @@ var require_allOf = __commonJS({
       keyword: "allOf",
       schemaType: "array",
       code(cxt) {
-        const { gen, schema: schema8, it } = cxt;
-        if (!Array.isArray(schema8))
+        const { gen, schema: schema9, it } = cxt;
+        if (!Array.isArray(schema9))
           throw new Error("ajv implementation error");
         const valid6 = gen.name("valid");
-        schema8.forEach((sch, i) => {
+        schema9.forEach((sch, i) => {
           if ((0, util_1.alwaysValidSchema)(it, sch))
             return;
           const schCxt = cxt.subschema({ keyword: "allOf", schemaProp: i }, valid6);
@@ -6393,8 +6393,8 @@ var require_if = __commonJS({
       }
     };
     function hasSchema(it, keyword2) {
-      const schema8 = it.schema[keyword2];
-      return schema8 !== void 0 && !(0, util_1.alwaysValidSchema)(it, schema8);
+      const schema9 = it.schema[keyword2];
+      return schema9 !== void 0 && !(0, util_1.alwaysValidSchema)(it, schema9);
     }
     exports.default = def;
   }
@@ -6483,7 +6483,7 @@ var require_format = __commonJS({
       $data: true,
       error: error2,
       code(cxt, ruleType) {
-        const { gen, data, $data, schema: schema8, schemaCode, it } = cxt;
+        const { gen, data, $data, schema: schema9, schemaCode, it } = cxt;
         const { opts, errSchemaPath, schemaEnv, self } = it;
         if (!opts.validateFormats)
           return;
@@ -6513,7 +6513,7 @@ var require_format = __commonJS({
           }
         }
         function validateFormat() {
-          const formatDef = self.formats[schema8];
+          const formatDef = self.formats[schema9];
           if (!formatDef) {
             unknownFormat();
             return;
@@ -6530,12 +6530,12 @@ var require_format = __commonJS({
             }
             throw new Error(unknownMsg());
             function unknownMsg() {
-              return `unknown format "${schema8}" ignored in schema at path "${errSchemaPath}"`;
+              return `unknown format "${schema9}" ignored in schema at path "${errSchemaPath}"`;
             }
           }
           function getFormat(fmtDef) {
-            const code = fmtDef instanceof RegExp ? (0, codegen_1.regexpCode)(fmtDef) : opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(schema8)}` : void 0;
-            const fmt = gen.scopeValue("formats", { key: schema8, ref: fmtDef, code });
+            const code = fmtDef instanceof RegExp ? (0, codegen_1.regexpCode)(fmtDef) : opts.code.formats ? (0, codegen_1._)`${opts.code.formats}${(0, codegen_1.getProperty)(schema9)}` : void 0;
+            const fmt = gen.scopeValue("formats", { key: schema9, ref: fmtDef, code });
             if (typeof fmtDef == "object" && !(fmtDef instanceof RegExp)) {
               return [fmtDef.type || "string", fmtDef.validate, (0, codegen_1._)`${fmt}.validate`];
             }
@@ -6646,15 +6646,15 @@ var require_discriminator = __commonJS({
       schemaType: "object",
       error: error2,
       code(cxt) {
-        const { gen, data, schema: schema8, parentSchema, it } = cxt;
+        const { gen, data, schema: schema9, parentSchema, it } = cxt;
         const { oneOf } = parentSchema;
         if (!it.opts.discriminator) {
           throw new Error("discriminator: requires discriminator option");
         }
-        const tagName = schema8.propertyName;
+        const tagName = schema9.propertyName;
         if (typeof tagName != "string")
           throw new Error("discriminator: requires propertyName");
-        if (schema8.mapping)
+        if (schema9.mapping)
           throw new Error("discriminator: mapping is not supported");
         if (!oneOf)
           throw new Error("discriminator: requires oneOf keyword");
@@ -7255,8 +7255,8 @@ var require_dist = __commonJS({
         (0, limit_1.default)(ajv);
       return ajv;
     };
-    formatsPlugin.get = (name12, mode = "full") => {
-      const formats = mode === "fast" ? formats_1.fastFormats : formats_1.fullFormats;
+    formatsPlugin.get = (name12, mode2 = "full") => {
+      const formats = mode2 === "fast" ? formats_1.fastFormats : formats_1.fullFormats;
       const f = formats[name12];
       if (!f)
         throw new Error(`Unknown format "${name12}"`);
@@ -7384,8 +7384,8 @@ var init_value2 = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/clone/type.mjs
-function CloneType(schema8, options) {
-  return options === void 0 ? Clone(schema8) : Clone({ ...options, ...schema8 });
+function CloneType(schema9, options) {
+  return options === void 0 ? Clone(schema9) : Clone({ ...options, ...schema9 });
 }
 var init_type = __esm({
   "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/clone/type.mjs"() {
@@ -7550,8 +7550,8 @@ var init_immutable = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/create/type.mjs
-function CreateType(schema8, options) {
-  const result = options !== void 0 ? { ...options, ...schema8 } : schema8;
+function CreateType(schema9, options) {
+  const result = options !== void 0 ? { ...options, ...schema9 } : schema9;
   switch (TypeSystemPolicy.InstanceMode) {
     case "freeze":
       return Immutable(result);
@@ -7874,16 +7874,16 @@ function IsBoolean4(value) {
   return IsKindOf2(value, "Boolean") && value.type === "boolean" && IsOptionalString(value.$id);
 }
 function IsComputed2(value) {
-  return IsKindOf2(value, "Computed") && IsString(value.target) && IsArray(value.parameters) && value.parameters.every((schema8) => IsSchema2(schema8));
+  return IsKindOf2(value, "Computed") && IsString(value.target) && IsArray(value.parameters) && value.parameters.every((schema9) => IsSchema2(schema9));
 }
 function IsConstructor2(value) {
-  return IsKindOf2(value, "Constructor") && value.type === "Constructor" && IsOptionalString(value.$id) && IsArray(value.parameters) && value.parameters.every((schema8) => IsSchema2(schema8)) && IsSchema2(value.returns);
+  return IsKindOf2(value, "Constructor") && value.type === "Constructor" && IsOptionalString(value.$id) && IsArray(value.parameters) && value.parameters.every((schema9) => IsSchema2(schema9)) && IsSchema2(value.returns);
 }
 function IsDate4(value) {
   return IsKindOf2(value, "Date") && value.type === "Date" && IsOptionalString(value.$id) && IsOptionalNumber(value.exclusiveMaximumTimestamp) && IsOptionalNumber(value.exclusiveMinimumTimestamp) && IsOptionalNumber(value.maximumTimestamp) && IsOptionalNumber(value.minimumTimestamp) && IsOptionalNumber(value.multipleOfTimestamp);
 }
 function IsFunction4(value) {
-  return IsKindOf2(value, "Function") && value.type === "Function" && IsOptionalString(value.$id) && IsArray(value.parameters) && value.parameters.every((schema8) => IsSchema2(schema8)) && IsSchema2(value.returns);
+  return IsKindOf2(value, "Function") && value.type === "Function" && IsOptionalString(value.$id) && IsArray(value.parameters) && value.parameters.every((schema9) => IsSchema2(schema9)) && IsSchema2(value.returns);
 }
 function IsImport(value) {
   return IsKindOf2(value, "Import") && HasPropertyKey(value, "$defs") && IsObject(value.$defs) && IsProperties(value.$defs) && HasPropertyKey(value, "$ref") && IsString(value.$ref) && value.$ref in value.$defs;
@@ -7892,10 +7892,10 @@ function IsInteger3(value) {
   return IsKindOf2(value, "Integer") && value.type === "integer" && IsOptionalString(value.$id) && IsOptionalNumber(value.exclusiveMaximum) && IsOptionalNumber(value.exclusiveMinimum) && IsOptionalNumber(value.maximum) && IsOptionalNumber(value.minimum) && IsOptionalNumber(value.multipleOf);
 }
 function IsProperties(value) {
-  return IsObject(value) && Object.entries(value).every(([key3, schema8]) => IsControlCharacterFree(key3) && IsSchema2(schema8));
+  return IsObject(value) && Object.entries(value).every(([key3, schema9]) => IsControlCharacterFree(key3) && IsSchema2(schema9));
 }
 function IsIntersect2(value) {
-  return IsKindOf2(value, "Intersect") && (IsString(value.type) && value.type !== "object" ? false : true) && IsArray(value.allOf) && value.allOf.every((schema8) => IsSchema2(schema8) && !IsTransform2(schema8)) && IsOptionalString(value.type) && (IsOptionalBoolean(value.unevaluatedProperties) || IsOptionalSchema(value.unevaluatedProperties)) && IsOptionalString(value.$id);
+  return IsKindOf2(value, "Intersect") && (IsString(value.type) && value.type !== "object" ? false : true) && IsArray(value.allOf) && value.allOf.every((schema9) => IsSchema2(schema9) && !IsTransform2(schema9)) && IsOptionalString(value.type) && (IsOptionalBoolean(value.unevaluatedProperties) || IsOptionalSchema(value.unevaluatedProperties)) && IsOptionalString(value.$id);
 }
 function IsIterator4(value) {
   return IsKindOf2(value, "Iterator") && value.type === "Iterator" && IsOptionalString(value.$id) && IsSchema2(value.items);
@@ -7943,9 +7943,9 @@ function IsPromise3(value) {
   return IsKindOf2(value, "Promise") && value.type === "Promise" && IsOptionalString(value.$id) && IsSchema2(value.item);
 }
 function IsRecord2(value) {
-  return IsKindOf2(value, "Record") && value.type === "object" && IsOptionalString(value.$id) && IsAdditionalProperties(value.additionalProperties) && IsObject(value.patternProperties) && ((schema8) => {
-    const keys4 = Object.getOwnPropertyNames(schema8.patternProperties);
-    return keys4.length === 1 && IsPattern(keys4[0]) && IsObject(schema8.patternProperties) && IsSchema2(schema8.patternProperties[keys4[0]]);
+  return IsKindOf2(value, "Record") && value.type === "object" && IsOptionalString(value.$id) && IsAdditionalProperties(value.additionalProperties) && IsObject(value.patternProperties) && ((schema9) => {
+    const keys4 = Object.getOwnPropertyNames(schema9.patternProperties);
+    return keys4.length === 1 && IsPattern(keys4[0]) && IsObject(schema9.patternProperties) && IsSchema2(schema9.patternProperties[keys4[0]]);
   })(value);
 }
 function IsRecursive(value) {
@@ -7974,16 +7974,16 @@ function IsTransform2(value) {
 }
 function IsTuple2(value) {
   return IsKindOf2(value, "Tuple") && value.type === "array" && IsOptionalString(value.$id) && IsNumber(value.minItems) && IsNumber(value.maxItems) && value.minItems === value.maxItems && // empty
-  (IsUndefined(value.items) && IsUndefined(value.additionalItems) && value.minItems === 0 || IsArray(value.items) && value.items.every((schema8) => IsSchema2(schema8)));
+  (IsUndefined(value.items) && IsUndefined(value.additionalItems) && value.minItems === 0 || IsArray(value.items) && value.items.every((schema9) => IsSchema2(schema9)));
 }
 function IsUndefined4(value) {
   return IsKindOf2(value, "Undefined") && value.type === "undefined" && IsOptionalString(value.$id);
 }
 function IsUnionLiteral(value) {
-  return IsUnion2(value) && value.anyOf.every((schema8) => IsLiteralString(schema8) || IsLiteralNumber(schema8));
+  return IsUnion2(value) && value.anyOf.every((schema9) => IsLiteralString(schema9) || IsLiteralNumber(schema9));
 }
 function IsUnion2(value) {
-  return IsKindOf2(value, "Union") && IsOptionalString(value.$id) && IsObject(value) && IsArray(value.anyOf) && value.anyOf.every((schema8) => IsSchema2(schema8));
+  return IsKindOf2(value, "Union") && IsOptionalString(value.$id) && IsObject(value) && IsArray(value.anyOf) && value.anyOf.every((schema9) => IsSchema2(schema9));
 }
 function IsUint8Array4(value) {
   return IsKindOf2(value, "Uint8Array") && value.type === "Uint8Array" && IsOptionalString(value.$id) && IsOptionalNumber(value.minByteLength) && IsOptionalNumber(value.maxByteLength);
@@ -8605,8 +8605,8 @@ function IsTemplateLiteralExpressionFinite(expression) {
     throw new TemplateLiteralFiniteError(`Unknown expression type`);
   })();
 }
-function IsTemplateLiteralFinite(schema8) {
-  const expression = TemplateLiteralParseExact(schema8.pattern);
+function IsTemplateLiteralFinite(schema9) {
+  const expression = TemplateLiteralParseExact(schema9.pattern);
   return IsTemplateLiteralExpressionFinite(expression);
 }
 var TemplateLiteralFiniteError;
@@ -8644,8 +8644,8 @@ function* TemplateLiteralExpressionGenerate(expression) {
     throw new TemplateLiteralGenerateError("Unknown expression");
   })();
 }
-function TemplateLiteralGenerate(schema8) {
-  const expression = TemplateLiteralParseExact(schema8.pattern);
+function TemplateLiteralGenerate(schema9) {
+  const expression = TemplateLiteralParseExact(schema9.pattern);
   return IsTemplateLiteralExpressionFinite(expression) ? [...TemplateLiteralExpressionGenerate(expression)] : [];
 }
 var TemplateLiteralGenerateError;
@@ -8805,13 +8805,13 @@ var init_syntax = __esm({
 function Escape(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
-function Visit2(schema8, acc) {
-  return IsTemplateLiteral(schema8) ? schema8.pattern.slice(1, schema8.pattern.length - 1) : IsUnion(schema8) ? `(${schema8.anyOf.map((schema9) => Visit2(schema9, acc)).join("|")})` : IsNumber3(schema8) ? `${acc}${PatternNumber}` : IsInteger2(schema8) ? `${acc}${PatternNumber}` : IsBigInt3(schema8) ? `${acc}${PatternNumber}` : IsString3(schema8) ? `${acc}${PatternString}` : IsLiteral(schema8) ? `${acc}${Escape(schema8.const.toString())}` : IsBoolean3(schema8) ? `${acc}${PatternBoolean}` : (() => {
-    throw new TemplateLiteralPatternError(`Unexpected Kind '${schema8[Kind]}'`);
+function Visit2(schema9, acc) {
+  return IsTemplateLiteral(schema9) ? schema9.pattern.slice(1, schema9.pattern.length - 1) : IsUnion(schema9) ? `(${schema9.anyOf.map((schema10) => Visit2(schema10, acc)).join("|")})` : IsNumber3(schema9) ? `${acc}${PatternNumber}` : IsInteger2(schema9) ? `${acc}${PatternNumber}` : IsBigInt3(schema9) ? `${acc}${PatternNumber}` : IsString3(schema9) ? `${acc}${PatternString}` : IsLiteral(schema9) ? `${acc}${Escape(schema9.const.toString())}` : IsBoolean3(schema9) ? `${acc}${PatternBoolean}` : (() => {
+    throw new TemplateLiteralPatternError(`Unexpected Kind '${schema9[Kind]}'`);
   })();
 }
 function TemplateLiteralPattern(kinds3) {
-  return `^${kinds3.map((schema8) => Visit2(schema8, "")).join("")}$`;
+  return `^${kinds3.map((schema9) => Visit2(schema9, "")).join("")}$`;
 }
 var TemplateLiteralPatternError;
 var init_pattern = __esm({
@@ -8826,8 +8826,8 @@ var init_pattern = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/template-literal/union.mjs
-function TemplateLiteralToUnion(schema8) {
-  const R = TemplateLiteralGenerate(schema8);
+function TemplateLiteralToUnion(schema9) {
+  const R = TemplateLiteralGenerate(schema9);
   const L = R.map((S) => Literal(S));
   return UnionEvaluated(L);
 }
@@ -9034,8 +9034,8 @@ function RequiredArray(properties) {
 }
 function _Object_(properties, options) {
   const required3 = RequiredArray(properties);
-  const schema8 = required3.length > 0 ? { [Kind]: "Object", type: "object", required: required3, properties } : { [Kind]: "Object", type: "object", properties };
-  return CreateType(schema8, options);
+  const schema9 = required3.length > 0 ? { [Kind]: "Object", type: "object", required: required3, properties } : { [Kind]: "Object", type: "object", properties };
+  return CreateType(schema9, options);
 }
 var Object2;
 var init_object = __esm({
@@ -9073,18 +9073,18 @@ var init_promise2 = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly/readonly.mjs
-function RemoveReadonly(schema8) {
-  return CreateType(Discard(schema8, [ReadonlyKind]));
+function RemoveReadonly(schema9) {
+  return CreateType(Discard(schema9, [ReadonlyKind]));
 }
-function AddReadonly(schema8) {
-  return CreateType({ ...schema8, [ReadonlyKind]: "Readonly" });
+function AddReadonly(schema9) {
+  return CreateType({ ...schema9, [ReadonlyKind]: "Readonly" });
 }
-function ReadonlyWithFlag(schema8, F) {
-  return F === false ? RemoveReadonly(schema8) : AddReadonly(schema8);
+function ReadonlyWithFlag(schema9, F) {
+  return F === false ? RemoveReadonly(schema9) : AddReadonly(schema9);
 }
-function Readonly(schema8, enable) {
+function Readonly(schema9, enable) {
   const F = enable ?? true;
-  return IsMappedResult(schema8) ? ReadonlyFromMappedResult(schema8, F) : ReadonlyWithFlag(schema8, F);
+  return IsMappedResult(schema9) ? ReadonlyFromMappedResult(schema9, F) : ReadonlyWithFlag(schema9, F);
 }
 var init_readonly = __esm({
   "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly/readonly.mjs"() {
@@ -9231,18 +9231,18 @@ var init_mapped2 = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/optional/optional.mjs
-function RemoveOptional(schema8) {
-  return CreateType(Discard(schema8, [OptionalKind]));
+function RemoveOptional(schema9) {
+  return CreateType(Discard(schema9, [OptionalKind]));
 }
-function AddOptional(schema8) {
-  return CreateType({ ...schema8, [OptionalKind]: "Optional" });
+function AddOptional(schema9) {
+  return CreateType({ ...schema9, [OptionalKind]: "Optional" });
 }
-function OptionalWithFlag(schema8, F) {
-  return F === false ? RemoveOptional(schema8) : AddOptional(schema8);
+function OptionalWithFlag(schema9, F) {
+  return F === false ? RemoveOptional(schema9) : AddOptional(schema9);
 }
-function Optional(schema8, enable) {
+function Optional(schema9, enable) {
   const F = enable ?? true;
-  return IsMappedResult(schema8) ? OptionalFromMappedResult(schema8, F) : OptionalWithFlag(schema8, F);
+  return IsMappedResult(schema9) ? OptionalFromMappedResult(schema9, F) : OptionalWithFlag(schema9, F);
 }
 var init_optional = __esm({
   "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/optional/optional.mjs"() {
@@ -9285,7 +9285,7 @@ var init_optional2 = __esm({
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/intersect/intersect-create.mjs
 function IntersectCreate(T, options = {}) {
-  const allObjects = T.every((schema8) => IsObject3(schema8));
+  const allObjects = T.every((schema9) => IsObject3(schema9));
   const clonedUnevaluatedProperties = IsSchema(options.unevaluatedProperties) ? { unevaluatedProperties: options.unevaluatedProperties } : {};
   return CreateType(options.unevaluatedProperties === false || IsSchema(options.unevaluatedProperties) || allObjects ? { ...clonedUnevaluatedProperties, [Kind]: "Intersect", type: "object", allOf: T } : { ...clonedUnevaluatedProperties, [Kind]: "Intersect", allOf: T }, options);
 }
@@ -9315,7 +9315,7 @@ function IntersectEvaluated(types, options = {}) {
     return CreateType(types[0], options);
   if (types.length === 0)
     return Never(options);
-  if (types.some((schema8) => IsTransform(schema8)))
+  if (types.some((schema9) => IsTransform(schema9)))
     throw new Error("Cannot intersect transform types");
   return ResolveIntersect(types, options);
 }
@@ -9343,7 +9343,7 @@ function Intersect(types, options) {
     return CreateType(types[0], options);
   if (types.length === 0)
     return Never(options);
-  if (types.some((schema8) => IsTransform(schema8)))
+  if (types.some((schema9) => IsTransform(schema9)))
     throw new Error("Cannot intersect transform types");
   return IntersectCreate(types, options);
 }
@@ -9464,9 +9464,9 @@ function FromPatternProperties(patternProperties) {
 function KeyOfPropertyKeys(type4) {
   return IsIntersect(type4) ? FromIntersect3(type4.allOf) : IsUnion(type4) ? FromUnion5(type4.anyOf) : IsTuple(type4) ? FromTuple2(type4.items ?? []) : IsArray3(type4) ? FromArray2(type4.items) : IsObject3(type4) ? FromProperties5(type4.properties) : IsRecord(type4) ? FromPatternProperties(type4.patternProperties) : [];
 }
-function KeyOfPattern(schema8) {
+function KeyOfPattern(schema9) {
   includePatternProperties = true;
-  const keys4 = KeyOfPropertyKeys(schema8);
+  const keys4 = KeyOfPropertyKeys(schema9);
   includePatternProperties = false;
   const pattern2 = keys4.map((key3) => `(${key3})`);
   return `^(${pattern2.join("|")})$`;
@@ -9536,9 +9536,9 @@ var init_keyof_from_mapped_result = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/keyof/keyof-property-entries.mjs
-function KeyOfPropertyEntries(schema8) {
-  const keys4 = KeyOfPropertyKeys(schema8);
-  const schemas = IndexFromPropertyKeys(schema8, keys4);
+function KeyOfPropertyEntries(schema9) {
+  const keys4 = KeyOfPropertyKeys(schema9);
+  const schemas = IndexFromPropertyKeys(schema9, keys4);
   return keys4.map((_, index) => [keys4[index], schemas[index]]);
 }
 var init_keyof_property_entries = __esm({
@@ -9760,8 +9760,8 @@ var init_const2 = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/constructor-parameters/constructor-parameters.mjs
-function ConstructorParameters(schema8, options) {
-  return IsConstructor(schema8) ? Tuple(schema8.parameters, options) : Never(options);
+function ConstructorParameters(schema9, options) {
+  return IsConstructor(schema9) ? Tuple(schema9.parameters, options) : Never(options);
 }
 var init_constructor_parameters = __esm({
   "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/constructor-parameters/constructor-parameters.mjs"() {
@@ -9820,7 +9820,7 @@ function FromAnyRight(left, right) {
   return ExtendsResult.True;
 }
 function FromAny(left, right) {
-  return type_exports.IsIntersect(right) ? FromIntersectRight(left, right) : type_exports.IsUnion(right) && right.anyOf.some((schema8) => type_exports.IsAny(schema8) || type_exports.IsUnknown(schema8)) ? ExtendsResult.True : type_exports.IsUnion(right) ? ExtendsResult.Union : type_exports.IsUnknown(right) ? ExtendsResult.True : type_exports.IsAny(right) ? ExtendsResult.True : ExtendsResult.Union;
+  return type_exports.IsIntersect(right) ? FromIntersectRight(left, right) : type_exports.IsUnion(right) && right.anyOf.some((schema9) => type_exports.IsAny(schema9) || type_exports.IsUnknown(schema9)) ? ExtendsResult.True : type_exports.IsUnion(right) ? ExtendsResult.Union : type_exports.IsUnknown(right) ? ExtendsResult.True : type_exports.IsAny(right) ? ExtendsResult.True : ExtendsResult.Union;
 }
 function FromArrayRight(left, right) {
   return type_exports.IsUnknown(left) ? ExtendsResult.False : type_exports.IsAny(left) ? ExtendsResult.Union : type_exports.IsNever(left) ? ExtendsResult.True : ExtendsResult.False;
@@ -9841,13 +9841,13 @@ function FromBoolean(left, right) {
   return IsStructuralRight(right) ? StructuralRight(left, right) : type_exports.IsObject(right) ? FromObjectRight(left, right) : type_exports.IsRecord(right) ? FromRecordRight(left, right) : type_exports.IsBoolean(right) ? ExtendsResult.True : ExtendsResult.False;
 }
 function FromConstructor(left, right) {
-  return IsStructuralRight(right) ? StructuralRight(left, right) : type_exports.IsObject(right) ? FromObjectRight(left, right) : !type_exports.IsConstructor(right) ? ExtendsResult.False : left.parameters.length > right.parameters.length ? ExtendsResult.False : !left.parameters.every((schema8, index) => IntoBooleanResult(Visit3(right.parameters[index], schema8)) === ExtendsResult.True) ? ExtendsResult.False : IntoBooleanResult(Visit3(left.returns, right.returns));
+  return IsStructuralRight(right) ? StructuralRight(left, right) : type_exports.IsObject(right) ? FromObjectRight(left, right) : !type_exports.IsConstructor(right) ? ExtendsResult.False : left.parameters.length > right.parameters.length ? ExtendsResult.False : !left.parameters.every((schema9, index) => IntoBooleanResult(Visit3(right.parameters[index], schema9)) === ExtendsResult.True) ? ExtendsResult.False : IntoBooleanResult(Visit3(left.returns, right.returns));
 }
 function FromDate(left, right) {
   return IsStructuralRight(right) ? StructuralRight(left, right) : type_exports.IsObject(right) ? FromObjectRight(left, right) : type_exports.IsRecord(right) ? FromRecordRight(left, right) : type_exports.IsDate(right) ? ExtendsResult.True : ExtendsResult.False;
 }
 function FromFunction(left, right) {
-  return IsStructuralRight(right) ? StructuralRight(left, right) : type_exports.IsObject(right) ? FromObjectRight(left, right) : !type_exports.IsFunction(right) ? ExtendsResult.False : left.parameters.length > right.parameters.length ? ExtendsResult.False : !left.parameters.every((schema8, index) => IntoBooleanResult(Visit3(right.parameters[index], schema8)) === ExtendsResult.True) ? ExtendsResult.False : IntoBooleanResult(Visit3(left.returns, right.returns));
+  return IsStructuralRight(right) ? StructuralRight(left, right) : type_exports.IsObject(right) ? FromObjectRight(left, right) : !type_exports.IsFunction(right) ? ExtendsResult.False : left.parameters.length > right.parameters.length ? ExtendsResult.False : !left.parameters.every((schema9, index) => IntoBooleanResult(Visit3(right.parameters[index], schema9)) === ExtendsResult.True) ? ExtendsResult.False : IntoBooleanResult(Visit3(left.returns, right.returns));
 }
 function FromIntegerRight(left, right) {
   return type_exports.IsLiteral(left) && value_exports.IsNumber(left.const) ? ExtendsResult.True : type_exports.IsNumber(left) || type_exports.IsInteger(left) ? ExtendsResult.True : ExtendsResult.False;
@@ -9856,10 +9856,10 @@ function FromInteger(left, right) {
   return type_exports.IsInteger(right) || type_exports.IsNumber(right) ? ExtendsResult.True : IsStructuralRight(right) ? StructuralRight(left, right) : type_exports.IsObject(right) ? FromObjectRight(left, right) : type_exports.IsRecord(right) ? FromRecordRight(left, right) : ExtendsResult.False;
 }
 function FromIntersectRight(left, right) {
-  return right.allOf.every((schema8) => Visit3(left, schema8) === ExtendsResult.True) ? ExtendsResult.True : ExtendsResult.False;
+  return right.allOf.every((schema9) => Visit3(left, schema9) === ExtendsResult.True) ? ExtendsResult.True : ExtendsResult.False;
 }
 function FromIntersect4(left, right) {
-  return left.allOf.some((schema8) => Visit3(schema8, right) === ExtendsResult.True) ? ExtendsResult.True : ExtendsResult.False;
+  return left.allOf.some((schema9) => Visit3(schema9, right) === ExtendsResult.True) ? ExtendsResult.True : ExtendsResult.False;
 }
 function FromIterator(left, right) {
   return IsStructuralRight(right) ? StructuralRight(left, right) : !type_exports.IsIterator(right) ? ExtendsResult.False : IntoBooleanResult(Visit3(left.items, right.items));
@@ -9873,8 +9873,8 @@ function FromNeverRight(left, right) {
 function FromNever(left, right) {
   return ExtendsResult.True;
 }
-function UnwrapTNot(schema8) {
-  let [current, depth] = [schema8, 0];
+function UnwrapTNot(schema9) {
+  let [current, depth] = [schema9, 0];
   while (true) {
     if (!type_exports.IsNot(current))
       break;
@@ -9895,44 +9895,44 @@ function FromNumberRight(left, right) {
 function FromNumber(left, right) {
   return IsStructuralRight(right) ? StructuralRight(left, right) : type_exports.IsObject(right) ? FromObjectRight(left, right) : type_exports.IsRecord(right) ? FromRecordRight(left, right) : type_exports.IsInteger(right) || type_exports.IsNumber(right) ? ExtendsResult.True : ExtendsResult.False;
 }
-function IsObjectPropertyCount(schema8, count7) {
-  return Object.getOwnPropertyNames(schema8.properties).length === count7;
+function IsObjectPropertyCount(schema9, count7) {
+  return Object.getOwnPropertyNames(schema9.properties).length === count7;
 }
-function IsObjectStringLike(schema8) {
-  return IsObjectArrayLike(schema8);
+function IsObjectStringLike(schema9) {
+  return IsObjectArrayLike(schema9);
 }
-function IsObjectSymbolLike(schema8) {
-  return IsObjectPropertyCount(schema8, 0) || IsObjectPropertyCount(schema8, 1) && "description" in schema8.properties && type_exports.IsUnion(schema8.properties.description) && schema8.properties.description.anyOf.length === 2 && (type_exports.IsString(schema8.properties.description.anyOf[0]) && type_exports.IsUndefined(schema8.properties.description.anyOf[1]) || type_exports.IsString(schema8.properties.description.anyOf[1]) && type_exports.IsUndefined(schema8.properties.description.anyOf[0]));
+function IsObjectSymbolLike(schema9) {
+  return IsObjectPropertyCount(schema9, 0) || IsObjectPropertyCount(schema9, 1) && "description" in schema9.properties && type_exports.IsUnion(schema9.properties.description) && schema9.properties.description.anyOf.length === 2 && (type_exports.IsString(schema9.properties.description.anyOf[0]) && type_exports.IsUndefined(schema9.properties.description.anyOf[1]) || type_exports.IsString(schema9.properties.description.anyOf[1]) && type_exports.IsUndefined(schema9.properties.description.anyOf[0]));
 }
-function IsObjectNumberLike(schema8) {
-  return IsObjectPropertyCount(schema8, 0);
+function IsObjectNumberLike(schema9) {
+  return IsObjectPropertyCount(schema9, 0);
 }
-function IsObjectBooleanLike(schema8) {
-  return IsObjectPropertyCount(schema8, 0);
+function IsObjectBooleanLike(schema9) {
+  return IsObjectPropertyCount(schema9, 0);
 }
-function IsObjectBigIntLike(schema8) {
-  return IsObjectPropertyCount(schema8, 0);
+function IsObjectBigIntLike(schema9) {
+  return IsObjectPropertyCount(schema9, 0);
 }
-function IsObjectDateLike(schema8) {
-  return IsObjectPropertyCount(schema8, 0);
+function IsObjectDateLike(schema9) {
+  return IsObjectPropertyCount(schema9, 0);
 }
-function IsObjectUint8ArrayLike(schema8) {
-  return IsObjectArrayLike(schema8);
+function IsObjectUint8ArrayLike(schema9) {
+  return IsObjectArrayLike(schema9);
 }
-function IsObjectFunctionLike(schema8) {
+function IsObjectFunctionLike(schema9) {
   const length2 = Number2();
-  return IsObjectPropertyCount(schema8, 0) || IsObjectPropertyCount(schema8, 1) && "length" in schema8.properties && IntoBooleanResult(Visit3(schema8.properties["length"], length2)) === ExtendsResult.True;
+  return IsObjectPropertyCount(schema9, 0) || IsObjectPropertyCount(schema9, 1) && "length" in schema9.properties && IntoBooleanResult(Visit3(schema9.properties["length"], length2)) === ExtendsResult.True;
 }
-function IsObjectConstructorLike(schema8) {
-  return IsObjectPropertyCount(schema8, 0);
+function IsObjectConstructorLike(schema9) {
+  return IsObjectPropertyCount(schema9, 0);
 }
-function IsObjectArrayLike(schema8) {
+function IsObjectArrayLike(schema9) {
   const length2 = Number2();
-  return IsObjectPropertyCount(schema8, 0) || IsObjectPropertyCount(schema8, 1) && "length" in schema8.properties && IntoBooleanResult(Visit3(schema8.properties["length"], length2)) === ExtendsResult.True;
+  return IsObjectPropertyCount(schema9, 0) || IsObjectPropertyCount(schema9, 1) && "length" in schema9.properties && IntoBooleanResult(Visit3(schema9.properties["length"], length2)) === ExtendsResult.True;
 }
-function IsObjectPromiseLike(schema8) {
+function IsObjectPromiseLike(schema9) {
   const then = Function2([Any()], Any());
-  return IsObjectPropertyCount(schema8, 0) || IsObjectPropertyCount(schema8, 1) && "then" in schema8.properties && IntoBooleanResult(Visit3(schema8.properties["then"], then)) === ExtendsResult.True;
+  return IsObjectPropertyCount(schema9, 0) || IsObjectPropertyCount(schema9, 1) && "then" in schema9.properties && IntoBooleanResult(Visit3(schema9.properties["then"], then)) === ExtendsResult.True;
 }
 function Property(left, right) {
   return Visit3(left, right) === ExtendsResult.False ? ExtendsResult.False : type_exports.IsOptional(left) && !type_exports.IsOptional(right) ? ExtendsResult.False : ExtendsResult.True;
@@ -9963,11 +9963,11 @@ function FromObject(left, right) {
 function FromPromise2(left, right) {
   return IsStructuralRight(right) ? StructuralRight(left, right) : type_exports.IsObject(right) && IsObjectPromiseLike(right) ? ExtendsResult.True : !type_exports.IsPromise(right) ? ExtendsResult.False : IntoBooleanResult(Visit3(left.item, right.item));
 }
-function RecordKey(schema8) {
-  return PatternNumberExact in schema8.patternProperties ? Number2() : PatternStringExact in schema8.patternProperties ? String2() : Throw("Unknown record key pattern");
+function RecordKey(schema9) {
+  return PatternNumberExact in schema9.patternProperties ? Number2() : PatternStringExact in schema9.patternProperties ? String2() : Throw("Unknown record key pattern");
 }
-function RecordValue(schema8) {
-  return PatternNumberExact in schema8.patternProperties ? schema8.patternProperties[PatternNumberExact] : PatternStringExact in schema8.patternProperties ? schema8.patternProperties[PatternStringExact] : Throw("Unable to get record value schema");
+function RecordValue(schema9) {
+  return PatternNumberExact in schema9.patternProperties ? schema9.patternProperties[PatternNumberExact] : PatternStringExact in schema9.patternProperties ? schema9.patternProperties[PatternStringExact] : Throw("Unable to get record value schema");
 }
 function FromRecordRight(left, right) {
   const [Key, Value] = [RecordKey(right), RecordValue(right)];
@@ -10001,13 +10001,13 @@ function FromTemplateLiteral2(left, right) {
   return type_exports.IsTemplateLiteral(left) ? Visit3(TemplateLiteralToUnion(left), right) : type_exports.IsTemplateLiteral(right) ? Visit3(left, TemplateLiteralToUnion(right)) : Throw("Invalid fallthrough for TemplateLiteral");
 }
 function IsArrayOfTuple(left, right) {
-  return type_exports.IsArray(right) && left.items !== void 0 && left.items.every((schema8) => Visit3(schema8, right.items) === ExtendsResult.True);
+  return type_exports.IsArray(right) && left.items !== void 0 && left.items.every((schema9) => Visit3(schema9, right.items) === ExtendsResult.True);
 }
 function FromTupleRight(left, right) {
   return type_exports.IsNever(left) ? ExtendsResult.True : type_exports.IsUnknown(left) ? ExtendsResult.False : type_exports.IsAny(left) ? ExtendsResult.Union : ExtendsResult.False;
 }
 function FromTuple3(left, right) {
-  return IsStructuralRight(right) ? StructuralRight(left, right) : type_exports.IsObject(right) && IsObjectArrayLike(right) ? ExtendsResult.True : type_exports.IsArray(right) && IsArrayOfTuple(left, right) ? ExtendsResult.True : !type_exports.IsTuple(right) ? ExtendsResult.False : value_exports.IsUndefined(left.items) && !value_exports.IsUndefined(right.items) || !value_exports.IsUndefined(left.items) && value_exports.IsUndefined(right.items) ? ExtendsResult.False : value_exports.IsUndefined(left.items) && !value_exports.IsUndefined(right.items) ? ExtendsResult.True : left.items.every((schema8, index) => Visit3(schema8, right.items[index]) === ExtendsResult.True) ? ExtendsResult.True : ExtendsResult.False;
+  return IsStructuralRight(right) ? StructuralRight(left, right) : type_exports.IsObject(right) && IsObjectArrayLike(right) ? ExtendsResult.True : type_exports.IsArray(right) && IsArrayOfTuple(left, right) ? ExtendsResult.True : !type_exports.IsTuple(right) ? ExtendsResult.False : value_exports.IsUndefined(left.items) && !value_exports.IsUndefined(right.items) || !value_exports.IsUndefined(left.items) && value_exports.IsUndefined(right.items) ? ExtendsResult.False : value_exports.IsUndefined(left.items) && !value_exports.IsUndefined(right.items) ? ExtendsResult.True : left.items.every((schema9, index) => Visit3(schema9, right.items[index]) === ExtendsResult.True) ? ExtendsResult.True : ExtendsResult.False;
 }
 function FromUint8Array(left, right) {
   return IsStructuralRight(right) ? StructuralRight(left, right) : type_exports.IsObject(right) ? FromObjectRight(left, right) : type_exports.IsRecord(right) ? FromRecordRight(left, right) : type_exports.IsUint8Array(right) ? ExtendsResult.True : ExtendsResult.False;
@@ -10016,10 +10016,10 @@ function FromUndefined(left, right) {
   return IsStructuralRight(right) ? StructuralRight(left, right) : type_exports.IsObject(right) ? FromObjectRight(left, right) : type_exports.IsRecord(right) ? FromRecordRight(left, right) : type_exports.IsVoid(right) ? FromVoidRight(left, right) : type_exports.IsUndefined(right) ? ExtendsResult.True : ExtendsResult.False;
 }
 function FromUnionRight(left, right) {
-  return right.anyOf.some((schema8) => Visit3(left, schema8) === ExtendsResult.True) ? ExtendsResult.True : ExtendsResult.False;
+  return right.anyOf.some((schema9) => Visit3(left, schema9) === ExtendsResult.True) ? ExtendsResult.True : ExtendsResult.False;
 }
 function FromUnion6(left, right) {
-  return left.anyOf.every((schema8) => Visit3(schema8, right) === ExtendsResult.True) ? ExtendsResult.True : ExtendsResult.False;
+  return left.anyOf.every((schema9) => Visit3(schema9, right) === ExtendsResult.True) ? ExtendsResult.True : ExtendsResult.False;
 }
 function FromUnknownRight(left, right) {
   return ExtendsResult.True;
@@ -10137,17 +10137,17 @@ var init_extends_from_mapped_key = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends-undefined.mjs
-function Intersect2(schema8) {
-  return schema8.allOf.every((schema9) => ExtendsUndefinedCheck(schema9));
+function Intersect2(schema9) {
+  return schema9.allOf.every((schema10) => ExtendsUndefinedCheck(schema10));
 }
-function Union2(schema8) {
-  return schema8.anyOf.some((schema9) => ExtendsUndefinedCheck(schema9));
+function Union2(schema9) {
+  return schema9.anyOf.some((schema10) => ExtendsUndefinedCheck(schema10));
 }
-function Not(schema8) {
-  return !ExtendsUndefinedCheck(schema8.not);
+function Not(schema9) {
+  return !ExtendsUndefinedCheck(schema9.not);
 }
-function ExtendsUndefinedCheck(schema8) {
-  return schema8[Kind] === "Intersect" ? Intersect2(schema8) : schema8[Kind] === "Union" ? Union2(schema8) : schema8[Kind] === "Not" ? Not(schema8) : schema8[Kind] === "Undefined" ? true : false;
+function ExtendsUndefinedCheck(schema9) {
+  return schema9[Kind] === "Intersect" ? Intersect2(schema9) : schema9[Kind] === "Union" ? Union2(schema9) : schema9[Kind] === "Not" ? Not(schema9) : schema9[Kind] === "Undefined" ? true : false;
 }
 var init_extends_undefined = __esm({
   "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/extends/extends-undefined.mjs"() {
@@ -10297,8 +10297,8 @@ var init_extract2 = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/instance-type/instance-type.mjs
-function InstanceType(schema8, options) {
-  return IsConstructor(schema8) ? CreateType(schema8.returns, options) : Never(options);
+function InstanceType(schema9, options) {
+  return IsConstructor(schema9) ? CreateType(schema9.returns, options) : Never(options);
 }
 var init_instance_type = __esm({
   "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/instance-type/instance-type.mjs"() {
@@ -10316,8 +10316,8 @@ var init_instance_type2 = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly-optional/readonly-optional.mjs
-function ReadonlyOptional(schema8) {
-  return Readonly(Optional(schema8));
+function ReadonlyOptional(schema9) {
+  return Readonly(Optional(schema9));
 }
 var init_readonly_optional = __esm({
   "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/readonly-optional/readonly-optional.mjs"() {
@@ -10567,31 +10567,31 @@ function ApplyUppercase(value) {
 function ApplyLowercase(value) {
   return value.toLowerCase();
 }
-function FromTemplateLiteral3(schema8, mode, options) {
-  const expression = TemplateLiteralParseExact(schema8.pattern);
+function FromTemplateLiteral3(schema9, mode2, options) {
+  const expression = TemplateLiteralParseExact(schema9.pattern);
   const finite = IsTemplateLiteralExpressionFinite(expression);
   if (!finite)
-    return { ...schema8, pattern: FromLiteralValue(schema8.pattern, mode) };
+    return { ...schema9, pattern: FromLiteralValue(schema9.pattern, mode2) };
   const strings2 = [...TemplateLiteralExpressionGenerate(expression)];
   const literals = strings2.map((value) => Literal(value));
-  const mapped = FromRest5(literals, mode);
+  const mapped = FromRest5(literals, mode2);
   const union2 = Union(mapped);
   return TemplateLiteral([union2], options);
 }
-function FromLiteralValue(value, mode) {
-  return typeof value === "string" ? mode === "Uncapitalize" ? ApplyUncapitalize(value) : mode === "Capitalize" ? ApplyCapitalize(value) : mode === "Uppercase" ? ApplyUppercase(value) : mode === "Lowercase" ? ApplyLowercase(value) : value : value.toString();
+function FromLiteralValue(value, mode2) {
+  return typeof value === "string" ? mode2 === "Uncapitalize" ? ApplyUncapitalize(value) : mode2 === "Capitalize" ? ApplyCapitalize(value) : mode2 === "Uppercase" ? ApplyUppercase(value) : mode2 === "Lowercase" ? ApplyLowercase(value) : value : value.toString();
 }
 function FromRest5(T, M) {
   return T.map((L) => Intrinsic(L, M));
 }
-function Intrinsic(schema8, mode, options = {}) {
+function Intrinsic(schema9, mode2, options = {}) {
   return (
     // Intrinsic-Mapped-Inference
-    IsMappedKey(schema8) ? IntrinsicFromMappedKey(schema8, mode, options) : (
+    IsMappedKey(schema9) ? IntrinsicFromMappedKey(schema9, mode2, options) : (
       // Standard-Inference
-      IsTemplateLiteral(schema8) ? FromTemplateLiteral3(schema8, mode, options) : IsUnion(schema8) ? Union(FromRest5(schema8.anyOf, mode), options) : IsLiteral(schema8) ? Literal(FromLiteralValue(schema8.const, mode), options) : (
+      IsTemplateLiteral(schema9) ? FromTemplateLiteral3(schema9, mode2, options) : IsUnion(schema9) ? Union(FromRest5(schema9.anyOf, mode2), options) : IsLiteral(schema9) ? Literal(FromLiteralValue(schema9.const, mode2), options) : (
         // Default Type
-        CreateType(schema8, options)
+        CreateType(schema9, options)
       )
     )
   );
@@ -11223,8 +11223,8 @@ var init_not2 = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/parameters/parameters.mjs
-function Parameters(schema8, options) {
-  return IsFunction3(schema8) ? Tuple(schema8.parameters, options) : Never();
+function Parameters(schema9, options) {
+  return IsFunction3(schema9) ? Tuple(schema9.parameters, options) : Never();
 }
 var init_parameters = __esm({
   "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/parameters/parameters.mjs"() {
@@ -11308,8 +11308,8 @@ var init_rest2 = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/return-type/return-type.mjs
-function ReturnType(schema8, options) {
-  return IsFunction3(schema8) ? CreateType(schema8.returns, options) : Never(options);
+function ReturnType(schema9, options) {
+  return IsFunction3(schema9) ? CreateType(schema9.returns, options) : Never(options);
 }
 var init_return_type = __esm({
   "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/return-type/return-type.mjs"() {
@@ -11360,8 +11360,8 @@ var init_static2 = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/type/transform/transform.mjs
-function Transform(schema8) {
-  return new TransformDecodeBuilder(schema8);
+function Transform(schema9) {
+  return new TransformDecodeBuilder(schema9);
 }
 var TransformDecodeBuilder, TransformEncodeBuilder;
 var init_transform = __esm({
@@ -11369,27 +11369,27 @@ var init_transform = __esm({
     init_symbols2();
     init_kind();
     TransformDecodeBuilder = class {
-      constructor(schema8) {
-        this.schema = schema8;
+      constructor(schema9) {
+        this.schema = schema9;
       }
       Decode(decode7) {
         return new TransformEncodeBuilder(this.schema, decode7);
       }
     };
     TransformEncodeBuilder = class {
-      constructor(schema8, decode7) {
-        this.schema = schema8;
+      constructor(schema9, decode7) {
+        this.schema = schema9;
         this.decode = decode7;
       }
-      EncodeTransform(encode5, schema8) {
-        const Encode2 = (value) => schema8[TransformKind].Encode(encode5(value));
-        const Decode2 = (value) => this.decode(schema8[TransformKind].Decode(value));
+      EncodeTransform(encode5, schema9) {
+        const Encode2 = (value) => schema9[TransformKind].Encode(encode5(value));
+        const Decode2 = (value) => this.decode(schema9[TransformKind].Decode(value));
         const Codec = { Encode: Encode2, Decode: Decode2 };
-        return { ...schema8, [TransformKind]: Codec };
+        return { ...schema9, [TransformKind]: Codec };
       }
-      EncodeSchema(encode5, schema8) {
+      EncodeSchema(encode5, schema9) {
         const Codec = { Decode: this.decode, Encode: encode5 };
-        return { ...schema8, [TransformKind]: Codec };
+        return { ...schema9, [TransformKind]: Codec };
       }
       Encode(encode5) {
         return IsTransform(this.schema) ? this.EncodeTransform(encode5, this.schema) : this.EncodeSchema(encode5, this.schema);
@@ -12632,20 +12632,20 @@ var init_function3 = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/deref/deref.mjs
-function Resolve(schema8, references3) {
-  const target3 = references3.find((target4) => target4.$id === schema8.$ref);
+function Resolve(schema9, references3) {
+  const target3 = references3.find((target4) => target4.$id === schema9.$ref);
   if (target3 === void 0)
-    throw new TypeDereferenceError(schema8);
+    throw new TypeDereferenceError(schema9);
   return Deref(target3, references3);
 }
-function Pushref(schema8, references3) {
-  if (!IsString2(schema8.$id) || references3.some((target3) => target3.$id === schema8.$id))
+function Pushref(schema9, references3) {
+  if (!IsString2(schema9.$id) || references3.some((target3) => target3.$id === schema9.$id))
     return references3;
-  references3.push(schema8);
+  references3.push(schema9);
   return references3;
 }
-function Deref(schema8, references3) {
-  return schema8[Kind] === "This" || schema8[Kind] === "Ref" ? Resolve(schema8, references3) : schema8;
+function Deref(schema9, references3) {
+  return schema9[Kind] === "This" || schema9[Kind] === "Ref" ? Resolve(schema9, references3) : schema9;
 }
 var TypeDereferenceError;
 var init_deref = __esm({
@@ -12654,9 +12654,9 @@ var init_deref = __esm({
     init_symbols2();
     init_guard();
     TypeDereferenceError = class extends TypeBoxError {
-      constructor(schema8) {
-        super(`Unable to dereference schema with $id '${schema8.$ref}'`);
-        this.schema = schema8;
+      constructor(schema9) {
+        super(`Unable to dereference schema with $id '${schema9.$ref}'`);
+        this.schema = schema9;
       }
     };
   }
@@ -12813,32 +12813,32 @@ var init_hash2 = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/check/check.mjs
-function IsAnyOrUnknown(schema8) {
-  return schema8[Kind] === "Any" || schema8[Kind] === "Unknown";
+function IsAnyOrUnknown(schema9) {
+  return schema9[Kind] === "Any" || schema9[Kind] === "Unknown";
 }
 function IsDefined(value) {
   return value !== void 0;
 }
-function FromAny2(schema8, references3, value) {
+function FromAny2(schema9, references3, value) {
   return true;
 }
-function FromArgument2(schema8, references3, value) {
+function FromArgument2(schema9, references3, value) {
   return true;
 }
-function FromArray7(schema8, references3, value) {
+function FromArray7(schema9, references3, value) {
   if (!IsArray2(value))
     return false;
-  if (IsDefined(schema8.minItems) && !(value.length >= schema8.minItems)) {
+  if (IsDefined(schema9.minItems) && !(value.length >= schema9.minItems)) {
     return false;
   }
-  if (IsDefined(schema8.maxItems) && !(value.length <= schema8.maxItems)) {
+  if (IsDefined(schema9.maxItems) && !(value.length <= schema9.maxItems)) {
     return false;
   }
   for (const element of value) {
-    if (!Visit5(schema8.items, references3, element))
+    if (!Visit5(schema9.items, references3, element))
       return false;
   }
-  if (schema8.uniqueItems === true && !(function() {
+  if (schema9.uniqueItems === true && !(function() {
     const set = /* @__PURE__ */ new Set();
     for (const element of value) {
       const hashed = Hash(element);
@@ -12852,162 +12852,162 @@ function FromArray7(schema8, references3, value) {
   })()) {
     return false;
   }
-  if (!(IsDefined(schema8.contains) || IsNumber2(schema8.minContains) || IsNumber2(schema8.maxContains))) {
+  if (!(IsDefined(schema9.contains) || IsNumber2(schema9.minContains) || IsNumber2(schema9.maxContains))) {
     return true;
   }
-  const containsSchema = IsDefined(schema8.contains) ? schema8.contains : Never();
+  const containsSchema = IsDefined(schema9.contains) ? schema9.contains : Never();
   const containsCount = value.reduce((acc, value2) => Visit5(containsSchema, references3, value2) ? acc + 1 : acc, 0);
   if (containsCount === 0) {
     return false;
   }
-  if (IsNumber2(schema8.minContains) && containsCount < schema8.minContains) {
+  if (IsNumber2(schema9.minContains) && containsCount < schema9.minContains) {
     return false;
   }
-  if (IsNumber2(schema8.maxContains) && containsCount > schema8.maxContains) {
+  if (IsNumber2(schema9.maxContains) && containsCount > schema9.maxContains) {
     return false;
   }
   return true;
 }
-function FromAsyncIterator4(schema8, references3, value) {
+function FromAsyncIterator4(schema9, references3, value) {
   return IsAsyncIterator2(value);
 }
-function FromBigInt2(schema8, references3, value) {
+function FromBigInt2(schema9, references3, value) {
   if (!IsBigInt2(value))
     return false;
-  if (IsDefined(schema8.exclusiveMaximum) && !(value < schema8.exclusiveMaximum)) {
+  if (IsDefined(schema9.exclusiveMaximum) && !(value < schema9.exclusiveMaximum)) {
     return false;
   }
-  if (IsDefined(schema8.exclusiveMinimum) && !(value > schema8.exclusiveMinimum)) {
+  if (IsDefined(schema9.exclusiveMinimum) && !(value > schema9.exclusiveMinimum)) {
     return false;
   }
-  if (IsDefined(schema8.maximum) && !(value <= schema8.maximum)) {
+  if (IsDefined(schema9.maximum) && !(value <= schema9.maximum)) {
     return false;
   }
-  if (IsDefined(schema8.minimum) && !(value >= schema8.minimum)) {
+  if (IsDefined(schema9.minimum) && !(value >= schema9.minimum)) {
     return false;
   }
-  if (IsDefined(schema8.multipleOf) && !(value % schema8.multipleOf === BigInt(0))) {
+  if (IsDefined(schema9.multipleOf) && !(value % schema9.multipleOf === BigInt(0))) {
     return false;
   }
   return true;
 }
-function FromBoolean2(schema8, references3, value) {
+function FromBoolean2(schema9, references3, value) {
   return IsBoolean2(value);
 }
-function FromConstructor4(schema8, references3, value) {
-  return Visit5(schema8.returns, references3, value.prototype);
+function FromConstructor4(schema9, references3, value) {
+  return Visit5(schema9.returns, references3, value.prototype);
 }
-function FromDate2(schema8, references3, value) {
+function FromDate2(schema9, references3, value) {
   if (!IsDate2(value))
     return false;
-  if (IsDefined(schema8.exclusiveMaximumTimestamp) && !(value.getTime() < schema8.exclusiveMaximumTimestamp)) {
+  if (IsDefined(schema9.exclusiveMaximumTimestamp) && !(value.getTime() < schema9.exclusiveMaximumTimestamp)) {
     return false;
   }
-  if (IsDefined(schema8.exclusiveMinimumTimestamp) && !(value.getTime() > schema8.exclusiveMinimumTimestamp)) {
+  if (IsDefined(schema9.exclusiveMinimumTimestamp) && !(value.getTime() > schema9.exclusiveMinimumTimestamp)) {
     return false;
   }
-  if (IsDefined(schema8.maximumTimestamp) && !(value.getTime() <= schema8.maximumTimestamp)) {
+  if (IsDefined(schema9.maximumTimestamp) && !(value.getTime() <= schema9.maximumTimestamp)) {
     return false;
   }
-  if (IsDefined(schema8.minimumTimestamp) && !(value.getTime() >= schema8.minimumTimestamp)) {
+  if (IsDefined(schema9.minimumTimestamp) && !(value.getTime() >= schema9.minimumTimestamp)) {
     return false;
   }
-  if (IsDefined(schema8.multipleOfTimestamp) && !(value.getTime() % schema8.multipleOfTimestamp === 0)) {
+  if (IsDefined(schema9.multipleOfTimestamp) && !(value.getTime() % schema9.multipleOfTimestamp === 0)) {
     return false;
   }
   return true;
 }
-function FromFunction4(schema8, references3, value) {
+function FromFunction4(schema9, references3, value) {
   return IsFunction2(value);
 }
-function FromImport(schema8, references3, value) {
-  const definitions = globalThis.Object.values(schema8.$defs);
-  const target3 = schema8.$defs[schema8.$ref];
+function FromImport(schema9, references3, value) {
+  const definitions = globalThis.Object.values(schema9.$defs);
+  const target3 = schema9.$defs[schema9.$ref];
   return Visit5(target3, [...references3, ...definitions], value);
 }
-function FromInteger2(schema8, references3, value) {
+function FromInteger2(schema9, references3, value) {
   if (!IsInteger(value)) {
     return false;
   }
-  if (IsDefined(schema8.exclusiveMaximum) && !(value < schema8.exclusiveMaximum)) {
+  if (IsDefined(schema9.exclusiveMaximum) && !(value < schema9.exclusiveMaximum)) {
     return false;
   }
-  if (IsDefined(schema8.exclusiveMinimum) && !(value > schema8.exclusiveMinimum)) {
+  if (IsDefined(schema9.exclusiveMinimum) && !(value > schema9.exclusiveMinimum)) {
     return false;
   }
-  if (IsDefined(schema8.maximum) && !(value <= schema8.maximum)) {
+  if (IsDefined(schema9.maximum) && !(value <= schema9.maximum)) {
     return false;
   }
-  if (IsDefined(schema8.minimum) && !(value >= schema8.minimum)) {
+  if (IsDefined(schema9.minimum) && !(value >= schema9.minimum)) {
     return false;
   }
-  if (IsDefined(schema8.multipleOf) && !(value % schema8.multipleOf === 0)) {
+  if (IsDefined(schema9.multipleOf) && !(value % schema9.multipleOf === 0)) {
     return false;
   }
   return true;
 }
-function FromIntersect9(schema8, references3, value) {
-  const check1 = schema8.allOf.every((schema9) => Visit5(schema9, references3, value));
-  if (schema8.unevaluatedProperties === false) {
-    const keyPattern = new RegExp(KeyOfPattern(schema8));
+function FromIntersect9(schema9, references3, value) {
+  const check1 = schema9.allOf.every((schema10) => Visit5(schema10, references3, value));
+  if (schema9.unevaluatedProperties === false) {
+    const keyPattern = new RegExp(KeyOfPattern(schema9));
     const check2 = Object.getOwnPropertyNames(value).every((key3) => keyPattern.test(key3));
     return check1 && check2;
-  } else if (IsSchema(schema8.unevaluatedProperties)) {
-    const keyCheck = new RegExp(KeyOfPattern(schema8));
-    const check2 = Object.getOwnPropertyNames(value).every((key3) => keyCheck.test(key3) || Visit5(schema8.unevaluatedProperties, references3, value[key3]));
+  } else if (IsSchema(schema9.unevaluatedProperties)) {
+    const keyCheck = new RegExp(KeyOfPattern(schema9));
+    const check2 = Object.getOwnPropertyNames(value).every((key3) => keyCheck.test(key3) || Visit5(schema9.unevaluatedProperties, references3, value[key3]));
     return check1 && check2;
   } else {
     return check1;
   }
 }
-function FromIterator4(schema8, references3, value) {
+function FromIterator4(schema9, references3, value) {
   return IsIterator2(value);
 }
-function FromLiteral3(schema8, references3, value) {
-  return value === schema8.const;
+function FromLiteral3(schema9, references3, value) {
+  return value === schema9.const;
 }
-function FromNever2(schema8, references3, value) {
+function FromNever2(schema9, references3, value) {
   return false;
 }
-function FromNot2(schema8, references3, value) {
-  return !Visit5(schema8.not, references3, value);
+function FromNot2(schema9, references3, value) {
+  return !Visit5(schema9.not, references3, value);
 }
-function FromNull2(schema8, references3, value) {
+function FromNull2(schema9, references3, value) {
   return IsNull2(value);
 }
-function FromNumber2(schema8, references3, value) {
+function FromNumber2(schema9, references3, value) {
   if (!TypeSystemPolicy.IsNumberLike(value))
     return false;
-  if (IsDefined(schema8.exclusiveMaximum) && !(value < schema8.exclusiveMaximum)) {
+  if (IsDefined(schema9.exclusiveMaximum) && !(value < schema9.exclusiveMaximum)) {
     return false;
   }
-  if (IsDefined(schema8.exclusiveMinimum) && !(value > schema8.exclusiveMinimum)) {
+  if (IsDefined(schema9.exclusiveMinimum) && !(value > schema9.exclusiveMinimum)) {
     return false;
   }
-  if (IsDefined(schema8.minimum) && !(value >= schema8.minimum)) {
+  if (IsDefined(schema9.minimum) && !(value >= schema9.minimum)) {
     return false;
   }
-  if (IsDefined(schema8.maximum) && !(value <= schema8.maximum)) {
+  if (IsDefined(schema9.maximum) && !(value <= schema9.maximum)) {
     return false;
   }
-  if (IsDefined(schema8.multipleOf) && !(value % schema8.multipleOf === 0)) {
+  if (IsDefined(schema9.multipleOf) && !(value % schema9.multipleOf === 0)) {
     return false;
   }
   return true;
 }
-function FromObject8(schema8, references3, value) {
+function FromObject8(schema9, references3, value) {
   if (!TypeSystemPolicy.IsObjectLike(value))
     return false;
-  if (IsDefined(schema8.minProperties) && !(Object.getOwnPropertyNames(value).length >= schema8.minProperties)) {
+  if (IsDefined(schema9.minProperties) && !(Object.getOwnPropertyNames(value).length >= schema9.minProperties)) {
     return false;
   }
-  if (IsDefined(schema8.maxProperties) && !(Object.getOwnPropertyNames(value).length <= schema8.maxProperties)) {
+  if (IsDefined(schema9.maxProperties) && !(Object.getOwnPropertyNames(value).length <= schema9.maxProperties)) {
     return false;
   }
-  const knownKeys = Object.getOwnPropertyNames(schema8.properties);
+  const knownKeys = Object.getOwnPropertyNames(schema9.properties);
   for (const knownKey of knownKeys) {
-    const property = schema8.properties[knownKey];
-    if (schema8.required && schema8.required.includes(knownKey)) {
+    const property = schema9.properties[knownKey];
+    if (schema9.required && schema9.required.includes(knownKey)) {
       if (!Visit5(property, references3, value[knownKey])) {
         return false;
       }
@@ -13020,147 +13020,147 @@ function FromObject8(schema8, references3, value) {
       }
     }
   }
-  if (schema8.additionalProperties === false) {
+  if (schema9.additionalProperties === false) {
     const valueKeys = Object.getOwnPropertyNames(value);
-    if (schema8.required && schema8.required.length === knownKeys.length && valueKeys.length === knownKeys.length) {
+    if (schema9.required && schema9.required.length === knownKeys.length && valueKeys.length === knownKeys.length) {
       return true;
     } else {
       return valueKeys.every((valueKey) => knownKeys.includes(valueKey));
     }
-  } else if (typeof schema8.additionalProperties === "object") {
+  } else if (typeof schema9.additionalProperties === "object") {
     const valueKeys = Object.getOwnPropertyNames(value);
-    return valueKeys.every((key3) => knownKeys.includes(key3) || Visit5(schema8.additionalProperties, references3, value[key3]));
+    return valueKeys.every((key3) => knownKeys.includes(key3) || Visit5(schema9.additionalProperties, references3, value[key3]));
   } else {
     return true;
   }
 }
-function FromPromise4(schema8, references3, value) {
+function FromPromise4(schema9, references3, value) {
   return IsPromise(value);
 }
-function FromRecord4(schema8, references3, value) {
+function FromRecord4(schema9, references3, value) {
   if (!TypeSystemPolicy.IsRecordLike(value)) {
     return false;
   }
-  if (IsDefined(schema8.minProperties) && !(Object.getOwnPropertyNames(value).length >= schema8.minProperties)) {
+  if (IsDefined(schema9.minProperties) && !(Object.getOwnPropertyNames(value).length >= schema9.minProperties)) {
     return false;
   }
-  if (IsDefined(schema8.maxProperties) && !(Object.getOwnPropertyNames(value).length <= schema8.maxProperties)) {
+  if (IsDefined(schema9.maxProperties) && !(Object.getOwnPropertyNames(value).length <= schema9.maxProperties)) {
     return false;
   }
-  const [patternKey, patternSchema] = Object.entries(schema8.patternProperties)[0];
+  const [patternKey, patternSchema] = Object.entries(schema9.patternProperties)[0];
   const regex = new RegExp(patternKey);
   const check1 = Object.entries(value).every(([key3, value2]) => {
     return regex.test(key3) ? Visit5(patternSchema, references3, value2) : true;
   });
-  const check2 = typeof schema8.additionalProperties === "object" ? Object.entries(value).every(([key3, value2]) => {
-    return !regex.test(key3) ? Visit5(schema8.additionalProperties, references3, value2) : true;
+  const check2 = typeof schema9.additionalProperties === "object" ? Object.entries(value).every(([key3, value2]) => {
+    return !regex.test(key3) ? Visit5(schema9.additionalProperties, references3, value2) : true;
   }) : true;
-  const check3 = schema8.additionalProperties === false ? Object.getOwnPropertyNames(value).every((key3) => {
+  const check3 = schema9.additionalProperties === false ? Object.getOwnPropertyNames(value).every((key3) => {
     return regex.test(key3);
   }) : true;
   return check1 && check2 && check3;
 }
-function FromRef5(schema8, references3, value) {
-  return Visit5(Deref(schema8, references3), references3, value);
+function FromRef5(schema9, references3, value) {
+  return Visit5(Deref(schema9, references3), references3, value);
 }
-function FromRegExp2(schema8, references3, value) {
-  const regex = new RegExp(schema8.source, schema8.flags);
-  if (IsDefined(schema8.minLength)) {
-    if (!(value.length >= schema8.minLength))
+function FromRegExp2(schema9, references3, value) {
+  const regex = new RegExp(schema9.source, schema9.flags);
+  if (IsDefined(schema9.minLength)) {
+    if (!(value.length >= schema9.minLength))
       return false;
   }
-  if (IsDefined(schema8.maxLength)) {
-    if (!(value.length <= schema8.maxLength))
+  if (IsDefined(schema9.maxLength)) {
+    if (!(value.length <= schema9.maxLength))
       return false;
   }
   return regex.test(value);
 }
-function FromString2(schema8, references3, value) {
+function FromString2(schema9, references3, value) {
   if (!IsString2(value)) {
     return false;
   }
-  if (IsDefined(schema8.minLength)) {
-    if (!(value.length >= schema8.minLength))
+  if (IsDefined(schema9.minLength)) {
+    if (!(value.length >= schema9.minLength))
       return false;
   }
-  if (IsDefined(schema8.maxLength)) {
-    if (!(value.length <= schema8.maxLength))
+  if (IsDefined(schema9.maxLength)) {
+    if (!(value.length <= schema9.maxLength))
       return false;
   }
-  if (IsDefined(schema8.pattern)) {
-    const regex = new RegExp(schema8.pattern);
+  if (IsDefined(schema9.pattern)) {
+    const regex = new RegExp(schema9.pattern);
     if (!regex.test(value))
       return false;
   }
-  if (IsDefined(schema8.format)) {
-    if (!format_exports.Has(schema8.format))
+  if (IsDefined(schema9.format)) {
+    if (!format_exports.Has(schema9.format))
       return false;
-    const func = format_exports.Get(schema8.format);
+    const func = format_exports.Get(schema9.format);
     return func(value);
   }
   return true;
 }
-function FromSymbol2(schema8, references3, value) {
+function FromSymbol2(schema9, references3, value) {
   return IsSymbol2(value);
 }
-function FromTemplateLiteral4(schema8, references3, value) {
-  return IsString2(value) && new RegExp(schema8.pattern).test(value);
+function FromTemplateLiteral4(schema9, references3, value) {
+  return IsString2(value) && new RegExp(schema9.pattern).test(value);
 }
-function FromThis(schema8, references3, value) {
-  return Visit5(Deref(schema8, references3), references3, value);
+function FromThis(schema9, references3, value) {
+  return Visit5(Deref(schema9, references3), references3, value);
 }
-function FromTuple6(schema8, references3, value) {
+function FromTuple6(schema9, references3, value) {
   if (!IsArray2(value)) {
     return false;
   }
-  if (schema8.items === void 0 && !(value.length === 0)) {
+  if (schema9.items === void 0 && !(value.length === 0)) {
     return false;
   }
-  if (!(value.length === schema8.maxItems)) {
+  if (!(value.length === schema9.maxItems)) {
     return false;
   }
-  if (!schema8.items) {
+  if (!schema9.items) {
     return true;
   }
-  for (let i = 0; i < schema8.items.length; i++) {
-    if (!Visit5(schema8.items[i], references3, value[i]))
+  for (let i = 0; i < schema9.items.length; i++) {
+    if (!Visit5(schema9.items[i], references3, value[i]))
       return false;
   }
   return true;
 }
-function FromUndefined2(schema8, references3, value) {
+function FromUndefined2(schema9, references3, value) {
   return IsUndefined2(value);
 }
-function FromUnion11(schema8, references3, value) {
-  return schema8.anyOf.some((inner) => Visit5(inner, references3, value));
+function FromUnion11(schema9, references3, value) {
+  return schema9.anyOf.some((inner) => Visit5(inner, references3, value));
 }
-function FromUint8Array2(schema8, references3, value) {
+function FromUint8Array2(schema9, references3, value) {
   if (!IsUint8Array2(value)) {
     return false;
   }
-  if (IsDefined(schema8.maxByteLength) && !(value.length <= schema8.maxByteLength)) {
+  if (IsDefined(schema9.maxByteLength) && !(value.length <= schema9.maxByteLength)) {
     return false;
   }
-  if (IsDefined(schema8.minByteLength) && !(value.length >= schema8.minByteLength)) {
+  if (IsDefined(schema9.minByteLength) && !(value.length >= schema9.minByteLength)) {
     return false;
   }
   return true;
 }
-function FromUnknown2(schema8, references3, value) {
+function FromUnknown2(schema9, references3, value) {
   return true;
 }
-function FromVoid2(schema8, references3, value) {
+function FromVoid2(schema9, references3, value) {
   return TypeSystemPolicy.IsVoidLike(value);
 }
-function FromKind(schema8, references3, value) {
-  if (!type_exports2.Has(schema8[Kind]))
+function FromKind(schema9, references3, value) {
+  if (!type_exports2.Has(schema9[Kind]))
     return false;
-  const func = type_exports2.Get(schema8[Kind]);
-  return func(schema8, value);
+  const func = type_exports2.Get(schema9[Kind]);
+  return func(schema9, value);
 }
-function Visit5(schema8, references3, value) {
-  const references_ = IsDefined(schema8.$id) ? Pushref(schema8, references3) : references3;
-  const schema_ = schema8;
+function Visit5(schema9, references3, value) {
+  const references_ = IsDefined(schema9.$id) ? Pushref(schema9, references3) : references3;
+  const schema_ = schema9;
   switch (schema_[Kind]) {
     case "Any":
       return FromAny2(schema_, references_, value);
@@ -13252,9 +13252,9 @@ var init_check = __esm({
     init_guard2();
     init_kind();
     ValueCheckUnknownTypeError = class extends TypeBoxError {
-      constructor(schema8) {
+      constructor(schema9) {
         super(`Unknown type`);
-        this.schema = schema8;
+        this.schema = schema9;
       }
     };
   }
@@ -13274,34 +13274,34 @@ function EscapeKey(key3) {
 function IsDefined2(value) {
   return value !== void 0;
 }
-function Create(errorType, schema8, path7, value, errors2 = []) {
+function Create(errorType, schema9, path7, value, errors2 = []) {
   return {
     type: errorType,
-    schema: schema8,
+    schema: schema9,
     path: path7,
     value,
-    message: GetErrorFunction()({ errorType, path: path7, schema: schema8, value, errors: errors2 }),
+    message: GetErrorFunction()({ errorType, path: path7, schema: schema9, value, errors: errors2 }),
     errors: errors2
   };
 }
-function* FromAny3(schema8, references3, path7, value) {
+function* FromAny3(schema9, references3, path7, value) {
 }
-function* FromArgument3(schema8, references3, path7, value) {
+function* FromArgument3(schema9, references3, path7, value) {
 }
-function* FromArray8(schema8, references3, path7, value) {
+function* FromArray8(schema9, references3, path7, value) {
   if (!IsArray2(value)) {
-    return yield Create(ValueErrorType.Array, schema8, path7, value);
+    return yield Create(ValueErrorType.Array, schema9, path7, value);
   }
-  if (IsDefined2(schema8.minItems) && !(value.length >= schema8.minItems)) {
-    yield Create(ValueErrorType.ArrayMinItems, schema8, path7, value);
+  if (IsDefined2(schema9.minItems) && !(value.length >= schema9.minItems)) {
+    yield Create(ValueErrorType.ArrayMinItems, schema9, path7, value);
   }
-  if (IsDefined2(schema8.maxItems) && !(value.length <= schema8.maxItems)) {
-    yield Create(ValueErrorType.ArrayMaxItems, schema8, path7, value);
+  if (IsDefined2(schema9.maxItems) && !(value.length <= schema9.maxItems)) {
+    yield Create(ValueErrorType.ArrayMaxItems, schema9, path7, value);
   }
   for (let i = 0; i < value.length; i++) {
-    yield* Visit6(schema8.items, references3, `${path7}/${i}`, value[i]);
+    yield* Visit6(schema9.items, references3, `${path7}/${i}`, value[i]);
   }
-  if (schema8.uniqueItems === true && !(function() {
+  if (schema9.uniqueItems === true && !(function() {
     const set = /* @__PURE__ */ new Set();
     for (const element of value) {
       const hashed = Hash(element);
@@ -13313,204 +13313,204 @@ function* FromArray8(schema8, references3, path7, value) {
     }
     return true;
   })()) {
-    yield Create(ValueErrorType.ArrayUniqueItems, schema8, path7, value);
+    yield Create(ValueErrorType.ArrayUniqueItems, schema9, path7, value);
   }
-  if (!(IsDefined2(schema8.contains) || IsDefined2(schema8.minContains) || IsDefined2(schema8.maxContains))) {
+  if (!(IsDefined2(schema9.contains) || IsDefined2(schema9.minContains) || IsDefined2(schema9.maxContains))) {
     return;
   }
-  const containsSchema = IsDefined2(schema8.contains) ? schema8.contains : Never();
+  const containsSchema = IsDefined2(schema9.contains) ? schema9.contains : Never();
   const containsCount = value.reduce((acc, value2, index) => Visit6(containsSchema, references3, `${path7}${index}`, value2).next().done === true ? acc + 1 : acc, 0);
   if (containsCount === 0) {
-    yield Create(ValueErrorType.ArrayContains, schema8, path7, value);
+    yield Create(ValueErrorType.ArrayContains, schema9, path7, value);
   }
-  if (IsNumber2(schema8.minContains) && containsCount < schema8.minContains) {
-    yield Create(ValueErrorType.ArrayMinContains, schema8, path7, value);
+  if (IsNumber2(schema9.minContains) && containsCount < schema9.minContains) {
+    yield Create(ValueErrorType.ArrayMinContains, schema9, path7, value);
   }
-  if (IsNumber2(schema8.maxContains) && containsCount > schema8.maxContains) {
-    yield Create(ValueErrorType.ArrayMaxContains, schema8, path7, value);
+  if (IsNumber2(schema9.maxContains) && containsCount > schema9.maxContains) {
+    yield Create(ValueErrorType.ArrayMaxContains, schema9, path7, value);
   }
 }
-function* FromAsyncIterator5(schema8, references3, path7, value) {
+function* FromAsyncIterator5(schema9, references3, path7, value) {
   if (!IsAsyncIterator2(value))
-    yield Create(ValueErrorType.AsyncIterator, schema8, path7, value);
+    yield Create(ValueErrorType.AsyncIterator, schema9, path7, value);
 }
-function* FromBigInt3(schema8, references3, path7, value) {
+function* FromBigInt3(schema9, references3, path7, value) {
   if (!IsBigInt2(value))
-    return yield Create(ValueErrorType.BigInt, schema8, path7, value);
-  if (IsDefined2(schema8.exclusiveMaximum) && !(value < schema8.exclusiveMaximum)) {
-    yield Create(ValueErrorType.BigIntExclusiveMaximum, schema8, path7, value);
+    return yield Create(ValueErrorType.BigInt, schema9, path7, value);
+  if (IsDefined2(schema9.exclusiveMaximum) && !(value < schema9.exclusiveMaximum)) {
+    yield Create(ValueErrorType.BigIntExclusiveMaximum, schema9, path7, value);
   }
-  if (IsDefined2(schema8.exclusiveMinimum) && !(value > schema8.exclusiveMinimum)) {
-    yield Create(ValueErrorType.BigIntExclusiveMinimum, schema8, path7, value);
+  if (IsDefined2(schema9.exclusiveMinimum) && !(value > schema9.exclusiveMinimum)) {
+    yield Create(ValueErrorType.BigIntExclusiveMinimum, schema9, path7, value);
   }
-  if (IsDefined2(schema8.maximum) && !(value <= schema8.maximum)) {
-    yield Create(ValueErrorType.BigIntMaximum, schema8, path7, value);
+  if (IsDefined2(schema9.maximum) && !(value <= schema9.maximum)) {
+    yield Create(ValueErrorType.BigIntMaximum, schema9, path7, value);
   }
-  if (IsDefined2(schema8.minimum) && !(value >= schema8.minimum)) {
-    yield Create(ValueErrorType.BigIntMinimum, schema8, path7, value);
+  if (IsDefined2(schema9.minimum) && !(value >= schema9.minimum)) {
+    yield Create(ValueErrorType.BigIntMinimum, schema9, path7, value);
   }
-  if (IsDefined2(schema8.multipleOf) && !(value % schema8.multipleOf === BigInt(0))) {
-    yield Create(ValueErrorType.BigIntMultipleOf, schema8, path7, value);
+  if (IsDefined2(schema9.multipleOf) && !(value % schema9.multipleOf === BigInt(0))) {
+    yield Create(ValueErrorType.BigIntMultipleOf, schema9, path7, value);
   }
 }
-function* FromBoolean3(schema8, references3, path7, value) {
+function* FromBoolean3(schema9, references3, path7, value) {
   if (!IsBoolean2(value))
-    yield Create(ValueErrorType.Boolean, schema8, path7, value);
+    yield Create(ValueErrorType.Boolean, schema9, path7, value);
 }
-function* FromConstructor5(schema8, references3, path7, value) {
-  yield* Visit6(schema8.returns, references3, path7, value.prototype);
+function* FromConstructor5(schema9, references3, path7, value) {
+  yield* Visit6(schema9.returns, references3, path7, value.prototype);
 }
-function* FromDate3(schema8, references3, path7, value) {
+function* FromDate3(schema9, references3, path7, value) {
   if (!IsDate2(value))
-    return yield Create(ValueErrorType.Date, schema8, path7, value);
-  if (IsDefined2(schema8.exclusiveMaximumTimestamp) && !(value.getTime() < schema8.exclusiveMaximumTimestamp)) {
-    yield Create(ValueErrorType.DateExclusiveMaximumTimestamp, schema8, path7, value);
+    return yield Create(ValueErrorType.Date, schema9, path7, value);
+  if (IsDefined2(schema9.exclusiveMaximumTimestamp) && !(value.getTime() < schema9.exclusiveMaximumTimestamp)) {
+    yield Create(ValueErrorType.DateExclusiveMaximumTimestamp, schema9, path7, value);
   }
-  if (IsDefined2(schema8.exclusiveMinimumTimestamp) && !(value.getTime() > schema8.exclusiveMinimumTimestamp)) {
-    yield Create(ValueErrorType.DateExclusiveMinimumTimestamp, schema8, path7, value);
+  if (IsDefined2(schema9.exclusiveMinimumTimestamp) && !(value.getTime() > schema9.exclusiveMinimumTimestamp)) {
+    yield Create(ValueErrorType.DateExclusiveMinimumTimestamp, schema9, path7, value);
   }
-  if (IsDefined2(schema8.maximumTimestamp) && !(value.getTime() <= schema8.maximumTimestamp)) {
-    yield Create(ValueErrorType.DateMaximumTimestamp, schema8, path7, value);
+  if (IsDefined2(schema9.maximumTimestamp) && !(value.getTime() <= schema9.maximumTimestamp)) {
+    yield Create(ValueErrorType.DateMaximumTimestamp, schema9, path7, value);
   }
-  if (IsDefined2(schema8.minimumTimestamp) && !(value.getTime() >= schema8.minimumTimestamp)) {
-    yield Create(ValueErrorType.DateMinimumTimestamp, schema8, path7, value);
+  if (IsDefined2(schema9.minimumTimestamp) && !(value.getTime() >= schema9.minimumTimestamp)) {
+    yield Create(ValueErrorType.DateMinimumTimestamp, schema9, path7, value);
   }
-  if (IsDefined2(schema8.multipleOfTimestamp) && !(value.getTime() % schema8.multipleOfTimestamp === 0)) {
-    yield Create(ValueErrorType.DateMultipleOfTimestamp, schema8, path7, value);
+  if (IsDefined2(schema9.multipleOfTimestamp) && !(value.getTime() % schema9.multipleOfTimestamp === 0)) {
+    yield Create(ValueErrorType.DateMultipleOfTimestamp, schema9, path7, value);
   }
 }
-function* FromFunction5(schema8, references3, path7, value) {
+function* FromFunction5(schema9, references3, path7, value) {
   if (!IsFunction2(value))
-    yield Create(ValueErrorType.Function, schema8, path7, value);
+    yield Create(ValueErrorType.Function, schema9, path7, value);
 }
-function* FromImport2(schema8, references3, path7, value) {
-  const definitions = globalThis.Object.values(schema8.$defs);
-  const target3 = schema8.$defs[schema8.$ref];
+function* FromImport2(schema9, references3, path7, value) {
+  const definitions = globalThis.Object.values(schema9.$defs);
+  const target3 = schema9.$defs[schema9.$ref];
   yield* Visit6(target3, [...references3, ...definitions], path7, value);
 }
-function* FromInteger3(schema8, references3, path7, value) {
+function* FromInteger3(schema9, references3, path7, value) {
   if (!IsInteger(value))
-    return yield Create(ValueErrorType.Integer, schema8, path7, value);
-  if (IsDefined2(schema8.exclusiveMaximum) && !(value < schema8.exclusiveMaximum)) {
-    yield Create(ValueErrorType.IntegerExclusiveMaximum, schema8, path7, value);
+    return yield Create(ValueErrorType.Integer, schema9, path7, value);
+  if (IsDefined2(schema9.exclusiveMaximum) && !(value < schema9.exclusiveMaximum)) {
+    yield Create(ValueErrorType.IntegerExclusiveMaximum, schema9, path7, value);
   }
-  if (IsDefined2(schema8.exclusiveMinimum) && !(value > schema8.exclusiveMinimum)) {
-    yield Create(ValueErrorType.IntegerExclusiveMinimum, schema8, path7, value);
+  if (IsDefined2(schema9.exclusiveMinimum) && !(value > schema9.exclusiveMinimum)) {
+    yield Create(ValueErrorType.IntegerExclusiveMinimum, schema9, path7, value);
   }
-  if (IsDefined2(schema8.maximum) && !(value <= schema8.maximum)) {
-    yield Create(ValueErrorType.IntegerMaximum, schema8, path7, value);
+  if (IsDefined2(schema9.maximum) && !(value <= schema9.maximum)) {
+    yield Create(ValueErrorType.IntegerMaximum, schema9, path7, value);
   }
-  if (IsDefined2(schema8.minimum) && !(value >= schema8.minimum)) {
-    yield Create(ValueErrorType.IntegerMinimum, schema8, path7, value);
+  if (IsDefined2(schema9.minimum) && !(value >= schema9.minimum)) {
+    yield Create(ValueErrorType.IntegerMinimum, schema9, path7, value);
   }
-  if (IsDefined2(schema8.multipleOf) && !(value % schema8.multipleOf === 0)) {
-    yield Create(ValueErrorType.IntegerMultipleOf, schema8, path7, value);
+  if (IsDefined2(schema9.multipleOf) && !(value % schema9.multipleOf === 0)) {
+    yield Create(ValueErrorType.IntegerMultipleOf, schema9, path7, value);
   }
 }
-function* FromIntersect10(schema8, references3, path7, value) {
+function* FromIntersect10(schema9, references3, path7, value) {
   let hasError = false;
-  for (const inner of schema8.allOf) {
+  for (const inner of schema9.allOf) {
     for (const error2 of Visit6(inner, references3, path7, value)) {
       hasError = true;
       yield error2;
     }
   }
   if (hasError) {
-    return yield Create(ValueErrorType.Intersect, schema8, path7, value);
+    return yield Create(ValueErrorType.Intersect, schema9, path7, value);
   }
-  if (schema8.unevaluatedProperties === false) {
-    const keyCheck = new RegExp(KeyOfPattern(schema8));
+  if (schema9.unevaluatedProperties === false) {
+    const keyCheck = new RegExp(KeyOfPattern(schema9));
     for (const valueKey of Object.getOwnPropertyNames(value)) {
       if (!keyCheck.test(valueKey)) {
-        yield Create(ValueErrorType.IntersectUnevaluatedProperties, schema8, `${path7}/${valueKey}`, value);
+        yield Create(ValueErrorType.IntersectUnevaluatedProperties, schema9, `${path7}/${valueKey}`, value);
       }
     }
   }
-  if (typeof schema8.unevaluatedProperties === "object") {
-    const keyCheck = new RegExp(KeyOfPattern(schema8));
+  if (typeof schema9.unevaluatedProperties === "object") {
+    const keyCheck = new RegExp(KeyOfPattern(schema9));
     for (const valueKey of Object.getOwnPropertyNames(value)) {
       if (!keyCheck.test(valueKey)) {
-        const next = Visit6(schema8.unevaluatedProperties, references3, `${path7}/${valueKey}`, value[valueKey]).next();
+        const next = Visit6(schema9.unevaluatedProperties, references3, `${path7}/${valueKey}`, value[valueKey]).next();
         if (!next.done)
           yield next.value;
       }
     }
   }
 }
-function* FromIterator5(schema8, references3, path7, value) {
+function* FromIterator5(schema9, references3, path7, value) {
   if (!IsIterator2(value))
-    yield Create(ValueErrorType.Iterator, schema8, path7, value);
+    yield Create(ValueErrorType.Iterator, schema9, path7, value);
 }
-function* FromLiteral4(schema8, references3, path7, value) {
-  if (!(value === schema8.const))
-    yield Create(ValueErrorType.Literal, schema8, path7, value);
+function* FromLiteral4(schema9, references3, path7, value) {
+  if (!(value === schema9.const))
+    yield Create(ValueErrorType.Literal, schema9, path7, value);
 }
-function* FromNever3(schema8, references3, path7, value) {
-  yield Create(ValueErrorType.Never, schema8, path7, value);
+function* FromNever3(schema9, references3, path7, value) {
+  yield Create(ValueErrorType.Never, schema9, path7, value);
 }
-function* FromNot3(schema8, references3, path7, value) {
-  if (Visit6(schema8.not, references3, path7, value).next().done === true)
-    yield Create(ValueErrorType.Not, schema8, path7, value);
+function* FromNot3(schema9, references3, path7, value) {
+  if (Visit6(schema9.not, references3, path7, value).next().done === true)
+    yield Create(ValueErrorType.Not, schema9, path7, value);
 }
-function* FromNull3(schema8, references3, path7, value) {
+function* FromNull3(schema9, references3, path7, value) {
   if (!IsNull2(value))
-    yield Create(ValueErrorType.Null, schema8, path7, value);
+    yield Create(ValueErrorType.Null, schema9, path7, value);
 }
-function* FromNumber3(schema8, references3, path7, value) {
+function* FromNumber3(schema9, references3, path7, value) {
   if (!TypeSystemPolicy.IsNumberLike(value))
-    return yield Create(ValueErrorType.Number, schema8, path7, value);
-  if (IsDefined2(schema8.exclusiveMaximum) && !(value < schema8.exclusiveMaximum)) {
-    yield Create(ValueErrorType.NumberExclusiveMaximum, schema8, path7, value);
+    return yield Create(ValueErrorType.Number, schema9, path7, value);
+  if (IsDefined2(schema9.exclusiveMaximum) && !(value < schema9.exclusiveMaximum)) {
+    yield Create(ValueErrorType.NumberExclusiveMaximum, schema9, path7, value);
   }
-  if (IsDefined2(schema8.exclusiveMinimum) && !(value > schema8.exclusiveMinimum)) {
-    yield Create(ValueErrorType.NumberExclusiveMinimum, schema8, path7, value);
+  if (IsDefined2(schema9.exclusiveMinimum) && !(value > schema9.exclusiveMinimum)) {
+    yield Create(ValueErrorType.NumberExclusiveMinimum, schema9, path7, value);
   }
-  if (IsDefined2(schema8.maximum) && !(value <= schema8.maximum)) {
-    yield Create(ValueErrorType.NumberMaximum, schema8, path7, value);
+  if (IsDefined2(schema9.maximum) && !(value <= schema9.maximum)) {
+    yield Create(ValueErrorType.NumberMaximum, schema9, path7, value);
   }
-  if (IsDefined2(schema8.minimum) && !(value >= schema8.minimum)) {
-    yield Create(ValueErrorType.NumberMinimum, schema8, path7, value);
+  if (IsDefined2(schema9.minimum) && !(value >= schema9.minimum)) {
+    yield Create(ValueErrorType.NumberMinimum, schema9, path7, value);
   }
-  if (IsDefined2(schema8.multipleOf) && !(value % schema8.multipleOf === 0)) {
-    yield Create(ValueErrorType.NumberMultipleOf, schema8, path7, value);
+  if (IsDefined2(schema9.multipleOf) && !(value % schema9.multipleOf === 0)) {
+    yield Create(ValueErrorType.NumberMultipleOf, schema9, path7, value);
   }
 }
-function* FromObject9(schema8, references3, path7, value) {
+function* FromObject9(schema9, references3, path7, value) {
   if (!TypeSystemPolicy.IsObjectLike(value))
-    return yield Create(ValueErrorType.Object, schema8, path7, value);
-  if (IsDefined2(schema8.minProperties) && !(Object.getOwnPropertyNames(value).length >= schema8.minProperties)) {
-    yield Create(ValueErrorType.ObjectMinProperties, schema8, path7, value);
+    return yield Create(ValueErrorType.Object, schema9, path7, value);
+  if (IsDefined2(schema9.minProperties) && !(Object.getOwnPropertyNames(value).length >= schema9.minProperties)) {
+    yield Create(ValueErrorType.ObjectMinProperties, schema9, path7, value);
   }
-  if (IsDefined2(schema8.maxProperties) && !(Object.getOwnPropertyNames(value).length <= schema8.maxProperties)) {
-    yield Create(ValueErrorType.ObjectMaxProperties, schema8, path7, value);
+  if (IsDefined2(schema9.maxProperties) && !(Object.getOwnPropertyNames(value).length <= schema9.maxProperties)) {
+    yield Create(ValueErrorType.ObjectMaxProperties, schema9, path7, value);
   }
-  const requiredKeys = Array.isArray(schema8.required) ? schema8.required : [];
-  const knownKeys = Object.getOwnPropertyNames(schema8.properties);
+  const requiredKeys = Array.isArray(schema9.required) ? schema9.required : [];
+  const knownKeys = Object.getOwnPropertyNames(schema9.properties);
   const unknownKeys = Object.getOwnPropertyNames(value);
   for (const requiredKey of requiredKeys) {
     if (unknownKeys.includes(requiredKey))
       continue;
-    yield Create(ValueErrorType.ObjectRequiredProperty, schema8.properties[requiredKey], `${path7}/${EscapeKey(requiredKey)}`, void 0);
+    yield Create(ValueErrorType.ObjectRequiredProperty, schema9.properties[requiredKey], `${path7}/${EscapeKey(requiredKey)}`, void 0);
   }
-  if (schema8.additionalProperties === false) {
+  if (schema9.additionalProperties === false) {
     for (const valueKey of unknownKeys) {
       if (!knownKeys.includes(valueKey)) {
-        yield Create(ValueErrorType.ObjectAdditionalProperties, schema8, `${path7}/${EscapeKey(valueKey)}`, value[valueKey]);
+        yield Create(ValueErrorType.ObjectAdditionalProperties, schema9, `${path7}/${EscapeKey(valueKey)}`, value[valueKey]);
       }
     }
   }
-  if (typeof schema8.additionalProperties === "object") {
+  if (typeof schema9.additionalProperties === "object") {
     for (const valueKey of unknownKeys) {
       if (knownKeys.includes(valueKey))
         continue;
-      yield* Visit6(schema8.additionalProperties, references3, `${path7}/${EscapeKey(valueKey)}`, value[valueKey]);
+      yield* Visit6(schema9.additionalProperties, references3, `${path7}/${EscapeKey(valueKey)}`, value[valueKey]);
     }
   }
   for (const knownKey of knownKeys) {
-    const property = schema8.properties[knownKey];
-    if (schema8.required && schema8.required.includes(knownKey)) {
+    const property = schema9.properties[knownKey];
+    if (schema9.required && schema9.required.includes(knownKey)) {
       yield* Visit6(property, references3, `${path7}/${EscapeKey(knownKey)}`, value[knownKey]);
-      if (ExtendsUndefinedCheck(schema8) && !(knownKey in value)) {
+      if (ExtendsUndefinedCheck(schema9) && !(knownKey in value)) {
         yield Create(ValueErrorType.ObjectRequiredProperty, property, `${path7}/${EscapeKey(knownKey)}`, void 0);
       }
     } else {
@@ -13520,147 +13520,147 @@ function* FromObject9(schema8, references3, path7, value) {
     }
   }
 }
-function* FromPromise5(schema8, references3, path7, value) {
+function* FromPromise5(schema9, references3, path7, value) {
   if (!IsPromise(value))
-    yield Create(ValueErrorType.Promise, schema8, path7, value);
+    yield Create(ValueErrorType.Promise, schema9, path7, value);
 }
-function* FromRecord5(schema8, references3, path7, value) {
+function* FromRecord5(schema9, references3, path7, value) {
   if (!TypeSystemPolicy.IsRecordLike(value))
-    return yield Create(ValueErrorType.Object, schema8, path7, value);
-  if (IsDefined2(schema8.minProperties) && !(Object.getOwnPropertyNames(value).length >= schema8.minProperties)) {
-    yield Create(ValueErrorType.ObjectMinProperties, schema8, path7, value);
+    return yield Create(ValueErrorType.Object, schema9, path7, value);
+  if (IsDefined2(schema9.minProperties) && !(Object.getOwnPropertyNames(value).length >= schema9.minProperties)) {
+    yield Create(ValueErrorType.ObjectMinProperties, schema9, path7, value);
   }
-  if (IsDefined2(schema8.maxProperties) && !(Object.getOwnPropertyNames(value).length <= schema8.maxProperties)) {
-    yield Create(ValueErrorType.ObjectMaxProperties, schema8, path7, value);
+  if (IsDefined2(schema9.maxProperties) && !(Object.getOwnPropertyNames(value).length <= schema9.maxProperties)) {
+    yield Create(ValueErrorType.ObjectMaxProperties, schema9, path7, value);
   }
-  const [patternKey, patternSchema] = Object.entries(schema8.patternProperties)[0];
+  const [patternKey, patternSchema] = Object.entries(schema9.patternProperties)[0];
   const regex = new RegExp(patternKey);
   for (const [propertyKey, propertyValue] of Object.entries(value)) {
     if (regex.test(propertyKey))
       yield* Visit6(patternSchema, references3, `${path7}/${EscapeKey(propertyKey)}`, propertyValue);
   }
-  if (typeof schema8.additionalProperties === "object") {
+  if (typeof schema9.additionalProperties === "object") {
     for (const [propertyKey, propertyValue] of Object.entries(value)) {
       if (!regex.test(propertyKey))
-        yield* Visit6(schema8.additionalProperties, references3, `${path7}/${EscapeKey(propertyKey)}`, propertyValue);
+        yield* Visit6(schema9.additionalProperties, references3, `${path7}/${EscapeKey(propertyKey)}`, propertyValue);
     }
   }
-  if (schema8.additionalProperties === false) {
+  if (schema9.additionalProperties === false) {
     for (const [propertyKey, propertyValue] of Object.entries(value)) {
       if (regex.test(propertyKey))
         continue;
-      return yield Create(ValueErrorType.ObjectAdditionalProperties, schema8, `${path7}/${EscapeKey(propertyKey)}`, propertyValue);
+      return yield Create(ValueErrorType.ObjectAdditionalProperties, schema9, `${path7}/${EscapeKey(propertyKey)}`, propertyValue);
     }
   }
 }
-function* FromRef6(schema8, references3, path7, value) {
-  yield* Visit6(Deref(schema8, references3), references3, path7, value);
+function* FromRef6(schema9, references3, path7, value) {
+  yield* Visit6(Deref(schema9, references3), references3, path7, value);
 }
-function* FromRegExp3(schema8, references3, path7, value) {
+function* FromRegExp3(schema9, references3, path7, value) {
   if (!IsString2(value))
-    return yield Create(ValueErrorType.String, schema8, path7, value);
-  if (IsDefined2(schema8.minLength) && !(value.length >= schema8.minLength)) {
-    yield Create(ValueErrorType.StringMinLength, schema8, path7, value);
+    return yield Create(ValueErrorType.String, schema9, path7, value);
+  if (IsDefined2(schema9.minLength) && !(value.length >= schema9.minLength)) {
+    yield Create(ValueErrorType.StringMinLength, schema9, path7, value);
   }
-  if (IsDefined2(schema8.maxLength) && !(value.length <= schema8.maxLength)) {
-    yield Create(ValueErrorType.StringMaxLength, schema8, path7, value);
+  if (IsDefined2(schema9.maxLength) && !(value.length <= schema9.maxLength)) {
+    yield Create(ValueErrorType.StringMaxLength, schema9, path7, value);
   }
-  const regex = new RegExp(schema8.source, schema8.flags);
+  const regex = new RegExp(schema9.source, schema9.flags);
   if (!regex.test(value)) {
-    return yield Create(ValueErrorType.RegExp, schema8, path7, value);
+    return yield Create(ValueErrorType.RegExp, schema9, path7, value);
   }
 }
-function* FromString3(schema8, references3, path7, value) {
+function* FromString3(schema9, references3, path7, value) {
   if (!IsString2(value))
-    return yield Create(ValueErrorType.String, schema8, path7, value);
-  if (IsDefined2(schema8.minLength) && !(value.length >= schema8.minLength)) {
-    yield Create(ValueErrorType.StringMinLength, schema8, path7, value);
+    return yield Create(ValueErrorType.String, schema9, path7, value);
+  if (IsDefined2(schema9.minLength) && !(value.length >= schema9.minLength)) {
+    yield Create(ValueErrorType.StringMinLength, schema9, path7, value);
   }
-  if (IsDefined2(schema8.maxLength) && !(value.length <= schema8.maxLength)) {
-    yield Create(ValueErrorType.StringMaxLength, schema8, path7, value);
+  if (IsDefined2(schema9.maxLength) && !(value.length <= schema9.maxLength)) {
+    yield Create(ValueErrorType.StringMaxLength, schema9, path7, value);
   }
-  if (IsString2(schema8.pattern)) {
-    const regex = new RegExp(schema8.pattern);
+  if (IsString2(schema9.pattern)) {
+    const regex = new RegExp(schema9.pattern);
     if (!regex.test(value)) {
-      yield Create(ValueErrorType.StringPattern, schema8, path7, value);
+      yield Create(ValueErrorType.StringPattern, schema9, path7, value);
     }
   }
-  if (IsString2(schema8.format)) {
-    if (!format_exports.Has(schema8.format)) {
-      yield Create(ValueErrorType.StringFormatUnknown, schema8, path7, value);
+  if (IsString2(schema9.format)) {
+    if (!format_exports.Has(schema9.format)) {
+      yield Create(ValueErrorType.StringFormatUnknown, schema9, path7, value);
     } else {
-      const format = format_exports.Get(schema8.format);
+      const format = format_exports.Get(schema9.format);
       if (!format(value)) {
-        yield Create(ValueErrorType.StringFormat, schema8, path7, value);
+        yield Create(ValueErrorType.StringFormat, schema9, path7, value);
       }
     }
   }
 }
-function* FromSymbol3(schema8, references3, path7, value) {
+function* FromSymbol3(schema9, references3, path7, value) {
   if (!IsSymbol2(value))
-    yield Create(ValueErrorType.Symbol, schema8, path7, value);
+    yield Create(ValueErrorType.Symbol, schema9, path7, value);
 }
-function* FromTemplateLiteral5(schema8, references3, path7, value) {
+function* FromTemplateLiteral5(schema9, references3, path7, value) {
   if (!IsString2(value))
-    return yield Create(ValueErrorType.String, schema8, path7, value);
-  const regex = new RegExp(schema8.pattern);
+    return yield Create(ValueErrorType.String, schema9, path7, value);
+  const regex = new RegExp(schema9.pattern);
   if (!regex.test(value)) {
-    yield Create(ValueErrorType.StringPattern, schema8, path7, value);
+    yield Create(ValueErrorType.StringPattern, schema9, path7, value);
   }
 }
-function* FromThis2(schema8, references3, path7, value) {
-  yield* Visit6(Deref(schema8, references3), references3, path7, value);
+function* FromThis2(schema9, references3, path7, value) {
+  yield* Visit6(Deref(schema9, references3), references3, path7, value);
 }
-function* FromTuple7(schema8, references3, path7, value) {
+function* FromTuple7(schema9, references3, path7, value) {
   if (!IsArray2(value))
-    return yield Create(ValueErrorType.Tuple, schema8, path7, value);
-  if (schema8.items === void 0 && !(value.length === 0)) {
-    return yield Create(ValueErrorType.TupleLength, schema8, path7, value);
+    return yield Create(ValueErrorType.Tuple, schema9, path7, value);
+  if (schema9.items === void 0 && !(value.length === 0)) {
+    return yield Create(ValueErrorType.TupleLength, schema9, path7, value);
   }
-  if (!(value.length === schema8.maxItems)) {
-    return yield Create(ValueErrorType.TupleLength, schema8, path7, value);
+  if (!(value.length === schema9.maxItems)) {
+    return yield Create(ValueErrorType.TupleLength, schema9, path7, value);
   }
-  if (!schema8.items) {
+  if (!schema9.items) {
     return;
   }
-  for (let i = 0; i < schema8.items.length; i++) {
-    yield* Visit6(schema8.items[i], references3, `${path7}/${i}`, value[i]);
+  for (let i = 0; i < schema9.items.length; i++) {
+    yield* Visit6(schema9.items[i], references3, `${path7}/${i}`, value[i]);
   }
 }
-function* FromUndefined3(schema8, references3, path7, value) {
+function* FromUndefined3(schema9, references3, path7, value) {
   if (!IsUndefined2(value))
-    yield Create(ValueErrorType.Undefined, schema8, path7, value);
+    yield Create(ValueErrorType.Undefined, schema9, path7, value);
 }
-function* FromUnion12(schema8, references3, path7, value) {
-  if (Check(schema8, references3, value))
+function* FromUnion12(schema9, references3, path7, value) {
+  if (Check(schema9, references3, value))
     return;
-  const errors2 = schema8.anyOf.map((variant2) => new ValueErrorIterator(Visit6(variant2, references3, path7, value)));
-  yield Create(ValueErrorType.Union, schema8, path7, value, errors2);
+  const errors2 = schema9.anyOf.map((variant2) => new ValueErrorIterator(Visit6(variant2, references3, path7, value)));
+  yield Create(ValueErrorType.Union, schema9, path7, value, errors2);
 }
-function* FromUint8Array3(schema8, references3, path7, value) {
+function* FromUint8Array3(schema9, references3, path7, value) {
   if (!IsUint8Array2(value))
-    return yield Create(ValueErrorType.Uint8Array, schema8, path7, value);
-  if (IsDefined2(schema8.maxByteLength) && !(value.length <= schema8.maxByteLength)) {
-    yield Create(ValueErrorType.Uint8ArrayMaxByteLength, schema8, path7, value);
+    return yield Create(ValueErrorType.Uint8Array, schema9, path7, value);
+  if (IsDefined2(schema9.maxByteLength) && !(value.length <= schema9.maxByteLength)) {
+    yield Create(ValueErrorType.Uint8ArrayMaxByteLength, schema9, path7, value);
   }
-  if (IsDefined2(schema8.minByteLength) && !(value.length >= schema8.minByteLength)) {
-    yield Create(ValueErrorType.Uint8ArrayMinByteLength, schema8, path7, value);
+  if (IsDefined2(schema9.minByteLength) && !(value.length >= schema9.minByteLength)) {
+    yield Create(ValueErrorType.Uint8ArrayMinByteLength, schema9, path7, value);
   }
 }
-function* FromUnknown3(schema8, references3, path7, value) {
+function* FromUnknown3(schema9, references3, path7, value) {
 }
-function* FromVoid3(schema8, references3, path7, value) {
+function* FromVoid3(schema9, references3, path7, value) {
   if (!TypeSystemPolicy.IsVoidLike(value))
-    yield Create(ValueErrorType.Void, schema8, path7, value);
+    yield Create(ValueErrorType.Void, schema9, path7, value);
 }
-function* FromKind2(schema8, references3, path7, value) {
-  const check = type_exports2.Get(schema8[Kind]);
-  if (!check(schema8, value))
-    yield Create(ValueErrorType.Kind, schema8, path7, value);
+function* FromKind2(schema9, references3, path7, value) {
+  const check = type_exports2.Get(schema9[Kind]);
+  if (!check(schema9, value))
+    yield Create(ValueErrorType.Kind, schema9, path7, value);
 }
-function* Visit6(schema8, references3, path7, value) {
-  const references_ = IsDefined2(schema8.$id) ? [...references3, schema8] : references3;
-  const schema_ = schema8;
+function* Visit6(schema9, references3, path7, value) {
+  const references_ = IsDefined2(schema9.$id) ? [...references3, schema9] : references3;
+  const schema_ = schema9;
   switch (schema_[Kind]) {
     case "Any":
       return yield* FromAny3(schema_, references_, path7, value);
@@ -13730,7 +13730,7 @@ function* Visit6(schema8, references3, path7, value) {
       return yield* FromVoid3(schema_, references_, path7, value);
     default:
       if (!type_exports2.Has(schema_[Kind]))
-        throw new ValueErrorsUnknownTypeError(schema8);
+        throw new ValueErrorsUnknownTypeError(schema9);
       return yield* FromKind2(schema_, references_, path7, value);
   }
 }
@@ -13820,9 +13820,9 @@ var init_errors = __esm({
       ValueErrorType2[ValueErrorType2["Void"] = 63] = "Void";
     })(ValueErrorType || (ValueErrorType = {}));
     ValueErrorsUnknownTypeError = class extends TypeBoxError {
-      constructor(schema8) {
+      constructor(schema9) {
         super("Unknown type");
-        this.schema = schema8;
+        this.schema = schema9;
       }
     };
     ValueErrorIterator = class {
@@ -13850,10 +13850,10 @@ var init_errors2 = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/assert/assert.mjs
-function AssertValue(schema8, references3, value) {
-  if (Check(schema8, references3, value))
+function AssertValue(schema9, references3, value) {
+  if (Check(schema9, references3, value))
     return;
-  throw new AssertError(Errors(schema8, references3, value));
+  throw new AssertError(Errors(schema9, references3, value));
 }
 function Assert(...args) {
   return args.length === 3 ? AssertValue(args[0], args[1], args[2]) : AssertValue(args[0], [], args[1]);
@@ -13967,58 +13967,58 @@ var init_clone3 = __esm({
 function FromDefault(value) {
   return IsFunction2(value) ? value() : Clone2(value);
 }
-function FromAny4(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromAny4(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
     return {};
   }
 }
-function FromArgument4(schema8, references3) {
+function FromArgument4(schema9, references3) {
   return {};
 }
-function FromArray10(schema8, references3) {
-  if (schema8.uniqueItems === true && !HasPropertyKey2(schema8, "default")) {
-    throw new ValueCreateError(schema8, "Array with the uniqueItems constraint requires a default value");
-  } else if ("contains" in schema8 && !HasPropertyKey2(schema8, "default")) {
-    throw new ValueCreateError(schema8, "Array with the contains constraint requires a default value");
-  } else if ("default" in schema8) {
-    return FromDefault(schema8.default);
-  } else if (schema8.minItems !== void 0) {
-    return Array.from({ length: schema8.minItems }).map((item) => {
-      return Visit7(schema8.items, references3);
+function FromArray10(schema9, references3) {
+  if (schema9.uniqueItems === true && !HasPropertyKey2(schema9, "default")) {
+    throw new ValueCreateError(schema9, "Array with the uniqueItems constraint requires a default value");
+  } else if ("contains" in schema9 && !HasPropertyKey2(schema9, "default")) {
+    throw new ValueCreateError(schema9, "Array with the contains constraint requires a default value");
+  } else if ("default" in schema9) {
+    return FromDefault(schema9.default);
+  } else if (schema9.minItems !== void 0) {
+    return Array.from({ length: schema9.minItems }).map((item) => {
+      return Visit7(schema9.items, references3);
     });
   } else {
     return [];
   }
 }
-function FromAsyncIterator6(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromAsyncIterator6(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
     return (async function* () {
     })();
   }
 }
-function FromBigInt4(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromBigInt4(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
     return BigInt(0);
   }
 }
-function FromBoolean4(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromBoolean4(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
     return false;
   }
 }
-function FromConstructor6(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromConstructor6(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
-    const value = Visit7(schema8.returns, references3);
+    const value = Visit7(schema9.returns, references3);
     if (typeof value === "object" && !Array.isArray(value)) {
       return class {
         constructor() {
@@ -14034,101 +14034,101 @@ function FromConstructor6(schema8, references3) {
     }
   }
 }
-function FromDate5(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
-  } else if (schema8.minimumTimestamp !== void 0) {
-    return new Date(schema8.minimumTimestamp);
+function FromDate5(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
+  } else if (schema9.minimumTimestamp !== void 0) {
+    return new Date(schema9.minimumTimestamp);
   } else {
     return /* @__PURE__ */ new Date();
   }
 }
-function FromFunction6(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromFunction6(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
-    return () => Visit7(schema8.returns, references3);
+    return () => Visit7(schema9.returns, references3);
   }
 }
-function FromImport3(schema8, references3) {
-  const definitions = globalThis.Object.values(schema8.$defs);
-  const target3 = schema8.$defs[schema8.$ref];
+function FromImport3(schema9, references3) {
+  const definitions = globalThis.Object.values(schema9.$defs);
+  const target3 = schema9.$defs[schema9.$ref];
   return Visit7(target3, [...references3, ...definitions]);
 }
-function FromInteger4(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
-  } else if (schema8.minimum !== void 0) {
-    return schema8.minimum;
+function FromInteger4(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
+  } else if (schema9.minimum !== void 0) {
+    return schema9.minimum;
   } else {
     return 0;
   }
 }
-function FromIntersect11(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromIntersect11(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
-    const value = schema8.allOf.reduce((acc, schema9) => {
-      const next = Visit7(schema9, references3);
+    const value = schema9.allOf.reduce((acc, schema10) => {
+      const next = Visit7(schema10, references3);
       return typeof next === "object" ? { ...acc, ...next } : next;
     }, {});
-    if (!Check(schema8, references3, value))
-      throw new ValueCreateError(schema8, "Intersect produced invalid value. Consider using a default value.");
+    if (!Check(schema9, references3, value))
+      throw new ValueCreateError(schema9, "Intersect produced invalid value. Consider using a default value.");
     return value;
   }
 }
-function FromIterator6(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromIterator6(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
     return (function* () {
     })();
   }
 }
-function FromLiteral5(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromLiteral5(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
-    return schema8.const;
+    return schema9.const;
   }
 }
-function FromNever4(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromNever4(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
-    throw new ValueCreateError(schema8, "Never types cannot be created. Consider using a default value.");
+    throw new ValueCreateError(schema9, "Never types cannot be created. Consider using a default value.");
   }
 }
-function FromNot4(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromNot4(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
-    throw new ValueCreateError(schema8, "Not types must have a default value");
+    throw new ValueCreateError(schema9, "Not types must have a default value");
   }
 }
-function FromNull4(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromNull4(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
     return null;
   }
 }
-function FromNumber4(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
-  } else if (schema8.minimum !== void 0) {
-    return schema8.minimum;
+function FromNumber4(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
+  } else if (schema9.minimum !== void 0) {
+    return schema9.minimum;
   } else {
     return 0;
   }
 }
-function FromObject11(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromObject11(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
-    const required3 = new Set(schema8.required);
+    const required3 = new Set(schema9.required);
     const Acc = {};
-    for (const [key3, subschema] of Object.entries(schema8.properties)) {
+    for (const [key3, subschema] of Object.entries(schema9.properties)) {
       if (!required3.has(key3))
         continue;
       Acc[key3] = Visit7(subschema, references3);
@@ -14136,143 +14136,143 @@ function FromObject11(schema8, references3) {
     return Acc;
   }
 }
-function FromPromise6(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromPromise6(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
-    return Promise.resolve(Visit7(schema8.item, references3));
+    return Promise.resolve(Visit7(schema9.item, references3));
   }
 }
-function FromRecord6(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromRecord6(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
     return {};
   }
 }
-function FromRef7(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromRef7(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
-    return Visit7(Deref(schema8, references3), references3);
+    return Visit7(Deref(schema9, references3), references3);
   }
 }
-function FromRegExp4(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromRegExp4(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
-    throw new ValueCreateError(schema8, "RegExp types cannot be created. Consider using a default value.");
+    throw new ValueCreateError(schema9, "RegExp types cannot be created. Consider using a default value.");
   }
 }
-function FromString4(schema8, references3) {
-  if (schema8.pattern !== void 0) {
-    if (!HasPropertyKey2(schema8, "default")) {
-      throw new ValueCreateError(schema8, "String types with patterns must specify a default value");
+function FromString4(schema9, references3) {
+  if (schema9.pattern !== void 0) {
+    if (!HasPropertyKey2(schema9, "default")) {
+      throw new ValueCreateError(schema9, "String types with patterns must specify a default value");
     } else {
-      return FromDefault(schema8.default);
+      return FromDefault(schema9.default);
     }
-  } else if (schema8.format !== void 0) {
-    if (!HasPropertyKey2(schema8, "default")) {
-      throw new ValueCreateError(schema8, "String types with formats must specify a default value");
+  } else if (schema9.format !== void 0) {
+    if (!HasPropertyKey2(schema9, "default")) {
+      throw new ValueCreateError(schema9, "String types with formats must specify a default value");
     } else {
-      return FromDefault(schema8.default);
+      return FromDefault(schema9.default);
     }
   } else {
-    if (HasPropertyKey2(schema8, "default")) {
-      return FromDefault(schema8.default);
-    } else if (schema8.minLength !== void 0) {
-      return Array.from({ length: schema8.minLength }).map(() => " ").join("");
+    if (HasPropertyKey2(schema9, "default")) {
+      return FromDefault(schema9.default);
+    } else if (schema9.minLength !== void 0) {
+      return Array.from({ length: schema9.minLength }).map(() => " ").join("");
     } else {
       return "";
     }
   }
 }
-function FromSymbol4(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
-  } else if ("value" in schema8) {
-    return Symbol.for(schema8.value);
+function FromSymbol4(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
+  } else if ("value" in schema9) {
+    return Symbol.for(schema9.value);
   } else {
     return /* @__PURE__ */ Symbol();
   }
 }
-function FromTemplateLiteral6(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromTemplateLiteral6(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   }
-  if (!IsTemplateLiteralFinite(schema8))
-    throw new ValueCreateError(schema8, "Can only create template literals that produce a finite variants. Consider using a default value.");
-  const generated = TemplateLiteralGenerate(schema8);
+  if (!IsTemplateLiteralFinite(schema9))
+    throw new ValueCreateError(schema9, "Can only create template literals that produce a finite variants. Consider using a default value.");
+  const generated = TemplateLiteralGenerate(schema9);
   return generated[0];
 }
-function FromThis3(schema8, references3) {
+function FromThis3(schema9, references3) {
   if (recursiveDepth++ > recursiveMaxDepth)
-    throw new ValueCreateError(schema8, "Cannot create recursive type as it appears possibly infinite. Consider using a default.");
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+    throw new ValueCreateError(schema9, "Cannot create recursive type as it appears possibly infinite. Consider using a default.");
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
-    return Visit7(Deref(schema8, references3), references3);
+    return Visit7(Deref(schema9, references3), references3);
   }
 }
-function FromTuple8(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromTuple8(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   }
-  if (schema8.items === void 0) {
+  if (schema9.items === void 0) {
     return [];
   } else {
-    return Array.from({ length: schema8.minItems }).map((_, index) => Visit7(schema8.items[index], references3));
+    return Array.from({ length: schema9.minItems }).map((_, index) => Visit7(schema9.items[index], references3));
   }
 }
-function FromUndefined4(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromUndefined4(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
     return void 0;
   }
 }
-function FromUnion13(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
-  } else if (schema8.anyOf.length === 0) {
+function FromUnion13(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
+  } else if (schema9.anyOf.length === 0) {
     throw new Error("ValueCreate.Union: Cannot create Union with zero variants");
   } else {
-    return Visit7(schema8.anyOf[0], references3);
+    return Visit7(schema9.anyOf[0], references3);
   }
 }
-function FromUint8Array4(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
-  } else if (schema8.minByteLength !== void 0) {
-    return new Uint8Array(schema8.minByteLength);
+function FromUint8Array4(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
+  } else if (schema9.minByteLength !== void 0) {
+    return new Uint8Array(schema9.minByteLength);
   } else {
     return new Uint8Array(0);
   }
 }
-function FromUnknown4(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromUnknown4(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
     return {};
   }
 }
-function FromVoid4(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromVoid4(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
     return void 0;
   }
 }
-function FromKind3(schema8, references3) {
-  if (HasPropertyKey2(schema8, "default")) {
-    return FromDefault(schema8.default);
+function FromKind3(schema9, references3) {
+  if (HasPropertyKey2(schema9, "default")) {
+    return FromDefault(schema9.default);
   } else {
     throw new Error("User defined types must specify a default value");
   }
 }
-function Visit7(schema8, references3) {
-  const references_ = Pushref(schema8, references3);
-  const schema_ = schema8;
+function Visit7(schema9, references3) {
+  const references_ = Pushref(schema9, references3);
+  const schema_ = schema9;
   switch (schema_[Kind]) {
     case "Any":
       return FromAny4(schema_, references_);
@@ -14363,9 +14363,9 @@ var init_create2 = __esm({
     init_error2();
     init_guard();
     ValueCreateError = class extends TypeBoxError {
-      constructor(schema8, message2) {
+      constructor(schema9, message2) {
         super(message2);
-        this.schema = schema8;
+        this.schema = schema9;
       }
     };
     recursiveMaxDepth = 512;
@@ -14381,32 +14381,32 @@ var init_create3 = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/cast/cast.mjs
-function ScoreUnion(schema8, references3, value) {
-  if (schema8[Kind] === "Object" && typeof value === "object" && !IsNull2(value)) {
-    const object10 = schema8;
+function ScoreUnion(schema9, references3, value) {
+  if (schema9[Kind] === "Object" && typeof value === "object" && !IsNull2(value)) {
+    const object10 = schema9;
     const keys4 = Object.getOwnPropertyNames(value);
     const entries = Object.entries(object10.properties);
-    return entries.reduce((acc, [key3, schema9]) => {
-      const literal6 = schema9[Kind] === "Literal" && schema9.const === value[key3] ? 100 : 0;
-      const checks = Check(schema9, references3, value[key3]) ? 10 : 0;
+    return entries.reduce((acc, [key3, schema10]) => {
+      const literal6 = schema10[Kind] === "Literal" && schema10.const === value[key3] ? 100 : 0;
+      const checks = Check(schema10, references3, value[key3]) ? 10 : 0;
       const exists2 = keys4.includes(key3) ? 1 : 0;
       return acc + (literal6 + checks + exists2);
     }, 0);
-  } else if (schema8[Kind] === "Union") {
-    const schemas = schema8.anyOf.map((schema9) => Deref(schema9, references3));
-    const scores2 = schemas.map((schema9) => ScoreUnion(schema9, references3, value));
+  } else if (schema9[Kind] === "Union") {
+    const schemas = schema9.anyOf.map((schema10) => Deref(schema10, references3));
+    const scores2 = schemas.map((schema10) => ScoreUnion(schema10, references3, value));
     return Math.max(...scores2);
   } else {
-    return Check(schema8, references3, value) ? 1 : 0;
+    return Check(schema9, references3, value) ? 1 : 0;
   }
 }
 function SelectUnion(union2, references3, value) {
-  const schemas = union2.anyOf.map((schema8) => Deref(schema8, references3));
+  const schemas = union2.anyOf.map((schema9) => Deref(schema9, references3));
   let [select3, best] = [schemas[0], 0];
-  for (const schema8 of schemas) {
-    const score = ScoreUnion(schema8, references3, value);
+  for (const schema9 of schemas) {
+    const score = ScoreUnion(schema9, references3, value);
     if (score > best) {
-      select3 = schema8;
+      select3 = schema9;
       best = score;
     }
   }
@@ -14416,46 +14416,46 @@ function CastUnion(union2, references3, value) {
   if ("default" in union2) {
     return typeof value === "function" ? union2.default : Clone2(union2.default);
   } else {
-    const schema8 = SelectUnion(union2, references3, value);
-    return Cast(schema8, references3, value);
+    const schema9 = SelectUnion(union2, references3, value);
+    return Cast(schema9, references3, value);
   }
 }
-function DefaultClone(schema8, references3, value) {
-  return Check(schema8, references3, value) ? Clone2(value) : Create2(schema8, references3);
+function DefaultClone(schema9, references3, value) {
+  return Check(schema9, references3, value) ? Clone2(value) : Create2(schema9, references3);
 }
-function Default(schema8, references3, value) {
-  return Check(schema8, references3, value) ? value : Create2(schema8, references3);
+function Default(schema9, references3, value) {
+  return Check(schema9, references3, value) ? value : Create2(schema9, references3);
 }
-function FromArray11(schema8, references3, value) {
-  if (Check(schema8, references3, value))
+function FromArray11(schema9, references3, value) {
+  if (Check(schema9, references3, value))
     return Clone2(value);
-  const created = IsArray2(value) ? Clone2(value) : Create2(schema8, references3);
-  const minimum2 = IsNumber2(schema8.minItems) && created.length < schema8.minItems ? [...created, ...Array.from({ length: schema8.minItems - created.length }, () => null)] : created;
-  const maximum = IsNumber2(schema8.maxItems) && minimum2.length > schema8.maxItems ? minimum2.slice(0, schema8.maxItems) : minimum2;
-  const casted = maximum.map((value2) => Visit8(schema8.items, references3, value2));
-  if (schema8.uniqueItems !== true)
+  const created = IsArray2(value) ? Clone2(value) : Create2(schema9, references3);
+  const minimum2 = IsNumber2(schema9.minItems) && created.length < schema9.minItems ? [...created, ...Array.from({ length: schema9.minItems - created.length }, () => null)] : created;
+  const maximum = IsNumber2(schema9.maxItems) && minimum2.length > schema9.maxItems ? minimum2.slice(0, schema9.maxItems) : minimum2;
+  const casted = maximum.map((value2) => Visit8(schema9.items, references3, value2));
+  if (schema9.uniqueItems !== true)
     return casted;
   const unique2 = [...new Set(casted)];
-  if (!Check(schema8, references3, unique2))
-    throw new ValueCastError(schema8, "Array cast produced invalid data due to uniqueItems constraint");
+  if (!Check(schema9, references3, unique2))
+    throw new ValueCastError(schema9, "Array cast produced invalid data due to uniqueItems constraint");
   return unique2;
 }
-function FromConstructor7(schema8, references3, value) {
-  if (Check(schema8, references3, value))
-    return Create2(schema8, references3);
-  const required3 = new Set(schema8.returns.required || []);
+function FromConstructor7(schema9, references3, value) {
+  if (Check(schema9, references3, value))
+    return Create2(schema9, references3);
+  const required3 = new Set(schema9.returns.required || []);
   const result = function() {
   };
-  for (const [key3, property] of Object.entries(schema8.returns.properties)) {
+  for (const [key3, property] of Object.entries(schema9.returns.properties)) {
     if (!required3.has(key3) && value.prototype[key3] === void 0)
       continue;
     result.prototype[key3] = Visit8(property, references3, value.prototype[key3]);
   }
   return result;
 }
-function FromImport4(schema8, references3, value) {
-  const definitions = globalThis.Object.values(schema8.$defs);
-  const target3 = schema8.$defs[schema8.$ref];
+function FromImport4(schema9, references3, value) {
+  const definitions = globalThis.Object.values(schema9.$defs);
+  const target3 = schema9.$defs[schema9.$ref];
   return Visit8(target3, [...references3, ...definitions], value);
 }
 function IntersectAssign(correct, value) {
@@ -14468,73 +14468,73 @@ function IntersectAssign(correct, value) {
     return { ...result, [key3]: property };
   }, {});
 }
-function FromIntersect12(schema8, references3, value) {
-  if (Check(schema8, references3, value))
+function FromIntersect12(schema9, references3, value) {
+  if (Check(schema9, references3, value))
     return value;
-  const correct = Create2(schema8, references3);
+  const correct = Create2(schema9, references3);
   const assigned = IntersectAssign(correct, value);
-  return Check(schema8, references3, assigned) ? assigned : correct;
+  return Check(schema9, references3, assigned) ? assigned : correct;
 }
-function FromNever5(schema8, references3, value) {
-  throw new ValueCastError(schema8, "Never types cannot be cast");
+function FromNever5(schema9, references3, value) {
+  throw new ValueCastError(schema9, "Never types cannot be cast");
 }
-function FromObject12(schema8, references3, value) {
-  if (Check(schema8, references3, value))
+function FromObject12(schema9, references3, value) {
+  if (Check(schema9, references3, value))
     return value;
   if (value === null || typeof value !== "object")
-    return Create2(schema8, references3);
-  const required3 = new Set(schema8.required || []);
+    return Create2(schema9, references3);
+  const required3 = new Set(schema9.required || []);
   const result = {};
-  for (const [key3, property] of Object.entries(schema8.properties)) {
+  for (const [key3, property] of Object.entries(schema9.properties)) {
     if (!required3.has(key3) && value[key3] === void 0)
       continue;
     result[key3] = Visit8(property, references3, value[key3]);
   }
-  if (typeof schema8.additionalProperties === "object") {
-    const propertyNames = Object.getOwnPropertyNames(schema8.properties);
+  if (typeof schema9.additionalProperties === "object") {
+    const propertyNames = Object.getOwnPropertyNames(schema9.properties);
     for (const propertyName3 of Object.getOwnPropertyNames(value)) {
       if (propertyNames.includes(propertyName3))
         continue;
-      result[propertyName3] = Visit8(schema8.additionalProperties, references3, value[propertyName3]);
+      result[propertyName3] = Visit8(schema9.additionalProperties, references3, value[propertyName3]);
     }
   }
   return result;
 }
-function FromRecord7(schema8, references3, value) {
-  if (Check(schema8, references3, value))
+function FromRecord7(schema9, references3, value) {
+  if (Check(schema9, references3, value))
     return Clone2(value);
   if (value === null || typeof value !== "object" || Array.isArray(value) || value instanceof Date)
-    return Create2(schema8, references3);
-  const subschemaPropertyName = Object.getOwnPropertyNames(schema8.patternProperties)[0];
-  const subschema = schema8.patternProperties[subschemaPropertyName];
+    return Create2(schema9, references3);
+  const subschemaPropertyName = Object.getOwnPropertyNames(schema9.patternProperties)[0];
+  const subschema = schema9.patternProperties[subschemaPropertyName];
   const result = {};
   for (const [propKey, propValue] of Object.entries(value)) {
     result[propKey] = Visit8(subschema, references3, propValue);
   }
   return result;
 }
-function FromRef8(schema8, references3, value) {
-  return Visit8(Deref(schema8, references3), references3, value);
+function FromRef8(schema9, references3, value) {
+  return Visit8(Deref(schema9, references3), references3, value);
 }
-function FromThis4(schema8, references3, value) {
-  return Visit8(Deref(schema8, references3), references3, value);
+function FromThis4(schema9, references3, value) {
+  return Visit8(Deref(schema9, references3), references3, value);
 }
-function FromTuple9(schema8, references3, value) {
-  if (Check(schema8, references3, value))
+function FromTuple9(schema9, references3, value) {
+  if (Check(schema9, references3, value))
     return Clone2(value);
   if (!IsArray2(value))
-    return Create2(schema8, references3);
-  if (schema8.items === void 0)
+    return Create2(schema9, references3);
+  if (schema9.items === void 0)
     return [];
-  return schema8.items.map((schema9, index) => Visit8(schema9, references3, value[index]));
+  return schema9.items.map((schema10, index) => Visit8(schema10, references3, value[index]));
 }
-function FromUnion14(schema8, references3, value) {
-  return Check(schema8, references3, value) ? Clone2(value) : CastUnion(schema8, references3, value);
+function FromUnion14(schema9, references3, value) {
+  return Check(schema9, references3, value) ? Clone2(value) : CastUnion(schema9, references3, value);
 }
-function Visit8(schema8, references3, value) {
-  const references_ = IsString2(schema8.$id) ? Pushref(schema8, references3) : references3;
-  const schema_ = schema8;
-  switch (schema8[Kind]) {
+function Visit8(schema9, references3, value) {
+  const references_ = IsString2(schema9.$id) ? Pushref(schema9, references3) : references3;
+  const schema_ = schema9;
+  switch (schema9[Kind]) {
     // --------------------------------------------------------------
     // Structural
     // --------------------------------------------------------------
@@ -14566,7 +14566,7 @@ function Visit8(schema8, references3, value) {
     case "Date":
     case "Symbol":
     case "Uint8Array":
-      return DefaultClone(schema8, references3, value);
+      return DefaultClone(schema9, references3, value);
     // --------------------------------------------------------------
     // Default
     // --------------------------------------------------------------
@@ -14588,9 +14588,9 @@ var init_cast = __esm({
     init_clone3();
     init_deref2();
     ValueCastError = class extends TypeBoxError {
-      constructor(schema8, message2) {
+      constructor(schema9, message2) {
         super(message2);
-        this.schema = schema8;
+        this.schema = schema9;
       }
     };
   }
@@ -14604,26 +14604,26 @@ var init_cast2 = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/clean/clean.mjs
-function IsCheckable(schema8) {
-  return IsKind(schema8) && schema8[Kind] !== "Unsafe";
+function IsCheckable(schema9) {
+  return IsKind(schema9) && schema9[Kind] !== "Unsafe";
 }
-function FromArray12(schema8, references3, value) {
+function FromArray12(schema9, references3, value) {
   if (!IsArray2(value))
     return value;
-  return value.map((value2) => Visit9(schema8.items, references3, value2));
+  return value.map((value2) => Visit9(schema9.items, references3, value2));
 }
-function FromImport5(schema8, references3, value) {
-  const definitions = globalThis.Object.values(schema8.$defs);
-  const target3 = schema8.$defs[schema8.$ref];
+function FromImport5(schema9, references3, value) {
+  const definitions = globalThis.Object.values(schema9.$defs);
+  const target3 = schema9.$defs[schema9.$ref];
   return Visit9(target3, [...references3, ...definitions], value);
 }
-function FromIntersect13(schema8, references3, value) {
-  const unevaluatedProperties = schema8.unevaluatedProperties;
-  const intersections = schema8.allOf.map((schema9) => Visit9(schema9, references3, Clone2(value)));
+function FromIntersect13(schema9, references3, value) {
+  const unevaluatedProperties = schema9.unevaluatedProperties;
+  const intersections = schema9.allOf.map((schema10) => Visit9(schema10, references3, Clone2(value)));
   const composite = intersections.reduce((acc, value2) => IsObject2(value2) ? { ...acc, ...value2 } : value2, {});
   if (!IsObject2(value) || !IsObject2(composite) || !IsKind(unevaluatedProperties))
     return composite;
-  const knownkeys = KeyOfPropertyKeys(schema8);
+  const knownkeys = KeyOfPropertyKeys(schema9);
   for (const key3 of Object.getOwnPropertyNames(value)) {
     if (knownkeys.includes(key3))
       continue;
@@ -14633,13 +14633,13 @@ function FromIntersect13(schema8, references3, value) {
   }
   return composite;
 }
-function FromObject13(schema8, references3, value) {
+function FromObject13(schema9, references3, value) {
   if (!IsObject2(value) || IsArray2(value))
     return value;
-  const additionalProperties = schema8.additionalProperties;
+  const additionalProperties = schema9.additionalProperties;
   for (const key3 of Object.getOwnPropertyNames(value)) {
-    if (HasPropertyKey2(schema8.properties, key3)) {
-      value[key3] = Visit9(schema8.properties[key3], references3, value[key3]);
+    if (HasPropertyKey2(schema9.properties, key3)) {
+      value[key3] = Visit9(schema9.properties[key3], references3, value[key3]);
       continue;
     }
     if (IsKind(additionalProperties) && Check(additionalProperties, references3, value[key3])) {
@@ -14650,12 +14650,12 @@ function FromObject13(schema8, references3, value) {
   }
   return value;
 }
-function FromRecord8(schema8, references3, value) {
+function FromRecord8(schema9, references3, value) {
   if (!IsObject2(value))
     return value;
-  const additionalProperties = schema8.additionalProperties;
+  const additionalProperties = schema9.additionalProperties;
   const propertyKeys = Object.getOwnPropertyNames(value);
-  const [propertyKey, propertySchema] = Object.entries(schema8.patternProperties)[0];
+  const [propertyKey, propertySchema] = Object.entries(schema9.patternProperties)[0];
   const propertyKeyTest = new RegExp(propertyKey);
   for (const key3 of propertyKeys) {
     if (propertyKeyTest.test(key3)) {
@@ -14670,34 +14670,34 @@ function FromRecord8(schema8, references3, value) {
   }
   return value;
 }
-function FromRef9(schema8, references3, value) {
-  return Visit9(Deref(schema8, references3), references3, value);
+function FromRef9(schema9, references3, value) {
+  return Visit9(Deref(schema9, references3), references3, value);
 }
-function FromThis5(schema8, references3, value) {
-  return Visit9(Deref(schema8, references3), references3, value);
+function FromThis5(schema9, references3, value) {
+  return Visit9(Deref(schema9, references3), references3, value);
 }
-function FromTuple10(schema8, references3, value) {
+function FromTuple10(schema9, references3, value) {
   if (!IsArray2(value))
     return value;
-  if (IsUndefined2(schema8.items))
+  if (IsUndefined2(schema9.items))
     return [];
-  const length2 = Math.min(value.length, schema8.items.length);
+  const length2 = Math.min(value.length, schema9.items.length);
   for (let i = 0; i < length2; i++) {
-    value[i] = Visit9(schema8.items[i], references3, value[i]);
+    value[i] = Visit9(schema9.items[i], references3, value[i]);
   }
   return value.length > length2 ? value.slice(0, length2) : value;
 }
-function FromUnion15(schema8, references3, value) {
-  for (const inner of schema8.anyOf) {
+function FromUnion15(schema9, references3, value) {
+  for (const inner of schema9.anyOf) {
     if (IsCheckable(inner) && Check(inner, references3, value)) {
       return Visit9(inner, references3, value);
     }
   }
   return value;
 }
-function Visit9(schema8, references3, value) {
-  const references_ = IsString2(schema8.$id) ? Pushref(schema8, references3) : references3;
-  const schema_ = schema8;
+function Visit9(schema9, references3, value) {
+  const references_ = IsString2(schema9.$id) ? Pushref(schema9, references3) : references3;
+  const schema_ = schema9;
   switch (schema_[Kind]) {
     case "Array":
       return FromArray12(schema_, references_, value);
@@ -14783,8 +14783,8 @@ function TryConvertLiteralBoolean(value, target3) {
   const conversion = TryConvertBoolean(value);
   return conversion === target3 ? conversion : value;
 }
-function TryConvertLiteral(schema8, value) {
-  return IsString2(schema8.const) ? TryConvertLiteralString(value, schema8.const) : IsNumber2(schema8.const) ? TryConvertLiteralNumber(value, schema8.const) : IsBoolean2(schema8.const) ? TryConvertLiteralBoolean(value, schema8.const) : value;
+function TryConvertLiteral(schema9, value) {
+  return IsString2(schema9.const) ? TryConvertLiteralString(value, schema9.const) : IsNumber2(schema9.const) ? TryConvertLiteralNumber(value, schema9.const) : IsBoolean2(schema9.const) ? TryConvertLiteralBoolean(value, schema9.const) : value;
 }
 function TryConvertBoolean(value) {
   return IsValueTrue(value) ? true : IsValueFalse(value) ? false : value;
@@ -14814,90 +14814,90 @@ function TryConvertDate(value) {
 function Default2(value) {
   return value;
 }
-function FromArray13(schema8, references3, value) {
+function FromArray13(schema9, references3, value) {
   const elements = IsArray2(value) ? value : [value];
-  return elements.map((element) => Visit10(schema8.items, references3, element));
+  return elements.map((element) => Visit10(schema9.items, references3, element));
 }
-function FromBigInt5(schema8, references3, value) {
+function FromBigInt5(schema9, references3, value) {
   return TryConvertBigInt(value);
 }
-function FromBoolean5(schema8, references3, value) {
+function FromBoolean5(schema9, references3, value) {
   return TryConvertBoolean(value);
 }
-function FromDate6(schema8, references3, value) {
+function FromDate6(schema9, references3, value) {
   return TryConvertDate(value);
 }
-function FromImport6(schema8, references3, value) {
-  const definitions = globalThis.Object.values(schema8.$defs);
-  const target3 = schema8.$defs[schema8.$ref];
+function FromImport6(schema9, references3, value) {
+  const definitions = globalThis.Object.values(schema9.$defs);
+  const target3 = schema9.$defs[schema9.$ref];
   return Visit10(target3, [...references3, ...definitions], value);
 }
-function FromInteger5(schema8, references3, value) {
+function FromInteger5(schema9, references3, value) {
   return TryConvertInteger(value);
 }
-function FromIntersect14(schema8, references3, value) {
-  return schema8.allOf.reduce((value2, schema9) => Visit10(schema9, references3, value2), value);
+function FromIntersect14(schema9, references3, value) {
+  return schema9.allOf.reduce((value2, schema10) => Visit10(schema10, references3, value2), value);
 }
-function FromLiteral6(schema8, references3, value) {
-  return TryConvertLiteral(schema8, value);
+function FromLiteral6(schema9, references3, value) {
+  return TryConvertLiteral(schema9, value);
 }
-function FromNull5(schema8, references3, value) {
+function FromNull5(schema9, references3, value) {
   return TryConvertNull(value);
 }
-function FromNumber5(schema8, references3, value) {
+function FromNumber5(schema9, references3, value) {
   return TryConvertNumber(value);
 }
-function FromObject14(schema8, references3, value) {
+function FromObject14(schema9, references3, value) {
   if (!IsObject2(value) || IsArray2(value))
     return value;
-  for (const propertyKey of Object.getOwnPropertyNames(schema8.properties)) {
+  for (const propertyKey of Object.getOwnPropertyNames(schema9.properties)) {
     if (!HasPropertyKey2(value, propertyKey))
       continue;
-    value[propertyKey] = Visit10(schema8.properties[propertyKey], references3, value[propertyKey]);
+    value[propertyKey] = Visit10(schema9.properties[propertyKey], references3, value[propertyKey]);
   }
   return value;
 }
-function FromRecord9(schema8, references3, value) {
+function FromRecord9(schema9, references3, value) {
   const isConvertable = IsObject2(value) && !IsArray2(value);
   if (!isConvertable)
     return value;
-  const propertyKey = Object.getOwnPropertyNames(schema8.patternProperties)[0];
-  const property = schema8.patternProperties[propertyKey];
+  const propertyKey = Object.getOwnPropertyNames(schema9.patternProperties)[0];
+  const property = schema9.patternProperties[propertyKey];
   for (const [propKey, propValue] of Object.entries(value)) {
     value[propKey] = Visit10(property, references3, propValue);
   }
   return value;
 }
-function FromRef10(schema8, references3, value) {
-  return Visit10(Deref(schema8, references3), references3, value);
+function FromRef10(schema9, references3, value) {
+  return Visit10(Deref(schema9, references3), references3, value);
 }
-function FromString5(schema8, references3, value) {
+function FromString5(schema9, references3, value) {
   return TryConvertString(value);
 }
-function FromSymbol5(schema8, references3, value) {
+function FromSymbol5(schema9, references3, value) {
   return IsString2(value) || IsNumber2(value) ? Symbol(value) : value;
 }
-function FromThis6(schema8, references3, value) {
-  return Visit10(Deref(schema8, references3), references3, value);
+function FromThis6(schema9, references3, value) {
+  return Visit10(Deref(schema9, references3), references3, value);
 }
-function FromTuple11(schema8, references3, value) {
-  const isConvertable = IsArray2(value) && !IsUndefined2(schema8.items);
+function FromTuple11(schema9, references3, value) {
+  const isConvertable = IsArray2(value) && !IsUndefined2(schema9.items);
   if (!isConvertable)
     return value;
   return value.map((value2, index) => {
-    return index < schema8.items.length ? Visit10(schema8.items[index], references3, value2) : value2;
+    return index < schema9.items.length ? Visit10(schema9.items[index], references3, value2) : value2;
   });
 }
-function FromUndefined5(schema8, references3, value) {
+function FromUndefined5(schema9, references3, value) {
   return TryConvertUndefined(value);
 }
-function FromUnion16(schema8, references3, value) {
-  for (const subschema of schema8.anyOf) {
+function FromUnion16(schema9, references3, value) {
+  for (const subschema of schema9.anyOf) {
     if (Check(subschema, references3, value)) {
       return value;
     }
   }
-  for (const subschema of schema8.anyOf) {
+  for (const subschema of schema9.anyOf) {
     const converted = Visit10(subschema, references3, Clone2(value));
     if (!Check(subschema, references3, converted))
       continue;
@@ -14905,10 +14905,10 @@ function FromUnion16(schema8, references3, value) {
   }
   return value;
 }
-function Visit10(schema8, references3, value) {
-  const references_ = Pushref(schema8, references3);
-  const schema_ = schema8;
-  switch (schema8[Kind]) {
+function Visit10(schema9, references3, value) {
+  const references_ = Pushref(schema9, references3);
+  const schema_ = schema9;
+  switch (schema9[Kind]) {
     case "Array":
       return FromArray13(schema_, references_, value);
     case "BigInt":
@@ -14972,117 +14972,117 @@ var init_convert2 = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/transform/decode.mjs
-function Default3(schema8, path7, value) {
+function Default3(schema9, path7, value) {
   try {
-    return IsTransform(schema8) ? schema8[TransformKind].Decode(value) : value;
+    return IsTransform(schema9) ? schema9[TransformKind].Decode(value) : value;
   } catch (error2) {
-    throw new TransformDecodeError(schema8, path7, value, error2);
+    throw new TransformDecodeError(schema9, path7, value, error2);
   }
 }
-function FromArray14(schema8, references3, path7, value) {
-  return IsArray2(value) ? Default3(schema8, path7, value.map((value2, index) => Visit11(schema8.items, references3, `${path7}/${index}`, value2))) : Default3(schema8, path7, value);
+function FromArray14(schema9, references3, path7, value) {
+  return IsArray2(value) ? Default3(schema9, path7, value.map((value2, index) => Visit11(schema9.items, references3, `${path7}/${index}`, value2))) : Default3(schema9, path7, value);
 }
-function FromIntersect15(schema8, references3, path7, value) {
+function FromIntersect15(schema9, references3, path7, value) {
   if (!IsObject2(value) || IsValueType(value))
-    return Default3(schema8, path7, value);
-  const knownEntries = KeyOfPropertyEntries(schema8);
+    return Default3(schema9, path7, value);
+  const knownEntries = KeyOfPropertyEntries(schema9);
   const knownKeys = knownEntries.map((entry4) => entry4[0]);
   const knownProperties = { ...value };
   for (const [knownKey, knownSchema] of knownEntries)
     if (knownKey in knownProperties) {
       knownProperties[knownKey] = Visit11(knownSchema, references3, `${path7}/${knownKey}`, knownProperties[knownKey]);
     }
-  if (!IsTransform(schema8.unevaluatedProperties)) {
-    return Default3(schema8, path7, knownProperties);
+  if (!IsTransform(schema9.unevaluatedProperties)) {
+    return Default3(schema9, path7, knownProperties);
   }
   const unknownKeys = Object.getOwnPropertyNames(knownProperties);
-  const unevaluatedProperties = schema8.unevaluatedProperties;
+  const unevaluatedProperties = schema9.unevaluatedProperties;
   const unknownProperties = { ...knownProperties };
   for (const key3 of unknownKeys)
     if (!knownKeys.includes(key3)) {
       unknownProperties[key3] = Default3(unevaluatedProperties, `${path7}/${key3}`, unknownProperties[key3]);
     }
-  return Default3(schema8, path7, unknownProperties);
+  return Default3(schema9, path7, unknownProperties);
 }
-function FromImport7(schema8, references3, path7, value) {
-  const additional = globalThis.Object.values(schema8.$defs);
-  const target3 = schema8.$defs[schema8.$ref];
+function FromImport7(schema9, references3, path7, value) {
+  const additional = globalThis.Object.values(schema9.$defs);
+  const target3 = schema9.$defs[schema9.$ref];
   const result = Visit11(target3, [...references3, ...additional], path7, value);
-  return Default3(schema8, path7, result);
+  return Default3(schema9, path7, result);
 }
-function FromNot5(schema8, references3, path7, value) {
-  return Default3(schema8, path7, Visit11(schema8.not, references3, path7, value));
+function FromNot5(schema9, references3, path7, value) {
+  return Default3(schema9, path7, Visit11(schema9.not, references3, path7, value));
 }
-function FromObject15(schema8, references3, path7, value) {
+function FromObject15(schema9, references3, path7, value) {
   if (!IsObject2(value))
-    return Default3(schema8, path7, value);
-  const knownKeys = KeyOfPropertyKeys(schema8);
+    return Default3(schema9, path7, value);
+  const knownKeys = KeyOfPropertyKeys(schema9);
   const knownProperties = { ...value };
   for (const key3 of knownKeys) {
     if (!HasPropertyKey2(knownProperties, key3))
       continue;
-    if (IsUndefined2(knownProperties[key3]) && (!IsUndefined3(schema8.properties[key3]) || TypeSystemPolicy.IsExactOptionalProperty(knownProperties, key3)))
+    if (IsUndefined2(knownProperties[key3]) && (!IsUndefined3(schema9.properties[key3]) || TypeSystemPolicy.IsExactOptionalProperty(knownProperties, key3)))
       continue;
-    knownProperties[key3] = Visit11(schema8.properties[key3], references3, `${path7}/${key3}`, knownProperties[key3]);
+    knownProperties[key3] = Visit11(schema9.properties[key3], references3, `${path7}/${key3}`, knownProperties[key3]);
   }
-  if (!IsSchema(schema8.additionalProperties)) {
-    return Default3(schema8, path7, knownProperties);
+  if (!IsSchema(schema9.additionalProperties)) {
+    return Default3(schema9, path7, knownProperties);
   }
   const unknownKeys = Object.getOwnPropertyNames(knownProperties);
-  const additionalProperties = schema8.additionalProperties;
+  const additionalProperties = schema9.additionalProperties;
   const unknownProperties = { ...knownProperties };
   for (const key3 of unknownKeys)
     if (!knownKeys.includes(key3)) {
       unknownProperties[key3] = Default3(additionalProperties, `${path7}/${key3}`, unknownProperties[key3]);
     }
-  return Default3(schema8, path7, unknownProperties);
+  return Default3(schema9, path7, unknownProperties);
 }
-function FromRecord10(schema8, references3, path7, value) {
+function FromRecord10(schema9, references3, path7, value) {
   if (!IsObject2(value))
-    return Default3(schema8, path7, value);
-  const pattern2 = Object.getOwnPropertyNames(schema8.patternProperties)[0];
+    return Default3(schema9, path7, value);
+  const pattern2 = Object.getOwnPropertyNames(schema9.patternProperties)[0];
   const knownKeys = new RegExp(pattern2);
   const knownProperties = { ...value };
   for (const key3 of Object.getOwnPropertyNames(value))
     if (knownKeys.test(key3)) {
-      knownProperties[key3] = Visit11(schema8.patternProperties[pattern2], references3, `${path7}/${key3}`, knownProperties[key3]);
+      knownProperties[key3] = Visit11(schema9.patternProperties[pattern2], references3, `${path7}/${key3}`, knownProperties[key3]);
     }
-  if (!IsSchema(schema8.additionalProperties)) {
-    return Default3(schema8, path7, knownProperties);
+  if (!IsSchema(schema9.additionalProperties)) {
+    return Default3(schema9, path7, knownProperties);
   }
   const unknownKeys = Object.getOwnPropertyNames(knownProperties);
-  const additionalProperties = schema8.additionalProperties;
+  const additionalProperties = schema9.additionalProperties;
   const unknownProperties = { ...knownProperties };
   for (const key3 of unknownKeys)
     if (!knownKeys.test(key3)) {
       unknownProperties[key3] = Default3(additionalProperties, `${path7}/${key3}`, unknownProperties[key3]);
     }
-  return Default3(schema8, path7, unknownProperties);
+  return Default3(schema9, path7, unknownProperties);
 }
-function FromRef11(schema8, references3, path7, value) {
-  const target3 = Deref(schema8, references3);
-  return Default3(schema8, path7, Visit11(target3, references3, path7, value));
+function FromRef11(schema9, references3, path7, value) {
+  const target3 = Deref(schema9, references3);
+  return Default3(schema9, path7, Visit11(target3, references3, path7, value));
 }
-function FromThis7(schema8, references3, path7, value) {
-  const target3 = Deref(schema8, references3);
-  return Default3(schema8, path7, Visit11(target3, references3, path7, value));
+function FromThis7(schema9, references3, path7, value) {
+  const target3 = Deref(schema9, references3);
+  return Default3(schema9, path7, Visit11(target3, references3, path7, value));
 }
-function FromTuple12(schema8, references3, path7, value) {
-  return IsArray2(value) && IsArray2(schema8.items) ? Default3(schema8, path7, schema8.items.map((schema9, index) => Visit11(schema9, references3, `${path7}/${index}`, value[index]))) : Default3(schema8, path7, value);
+function FromTuple12(schema9, references3, path7, value) {
+  return IsArray2(value) && IsArray2(schema9.items) ? Default3(schema9, path7, schema9.items.map((schema10, index) => Visit11(schema10, references3, `${path7}/${index}`, value[index]))) : Default3(schema9, path7, value);
 }
-function FromUnion17(schema8, references3, path7, value) {
-  for (const subschema of schema8.anyOf) {
+function FromUnion17(schema9, references3, path7, value) {
+  for (const subschema of schema9.anyOf) {
     if (!Check(subschema, references3, value))
       continue;
     const decoded = Visit11(subschema, references3, path7, value);
-    return Default3(schema8, path7, decoded);
+    return Default3(schema9, path7, decoded);
   }
-  return Default3(schema8, path7, value);
+  return Default3(schema9, path7, value);
 }
-function Visit11(schema8, references3, path7, value) {
-  const references_ = Pushref(schema8, references3);
-  const schema_ = schema8;
-  switch (schema8[Kind]) {
+function Visit11(schema9, references3, path7, value) {
+  const references_ = Pushref(schema9, references3);
+  const schema_ = schema9;
+  switch (schema9[Kind]) {
     case "Array":
       return FromArray14(schema_, references_, path7, value);
     case "Import":
@@ -15109,8 +15109,8 @@ function Visit11(schema8, references3, path7, value) {
       return Default3(schema_, path7, value);
   }
 }
-function TransformDecode(schema8, references3, value) {
-  return Visit11(schema8, references3, "", value);
+function TransformDecode(schema9, references3, value) {
+  return Visit11(schema9, references3, "", value);
 }
 var TransformDecodeCheckError, TransformDecodeError;
 var init_decode = __esm({
@@ -15124,17 +15124,17 @@ var init_decode = __esm({
     init_guard2();
     init_kind();
     TransformDecodeCheckError = class extends TypeBoxError {
-      constructor(schema8, value, error2) {
+      constructor(schema9, value, error2) {
         super(`Unable to decode value as it does not match the expected schema`);
-        this.schema = schema8;
+        this.schema = schema9;
         this.value = value;
         this.error = error2;
       }
     };
     TransformDecodeError = class extends TypeBoxError {
-      constructor(schema8, path7, value, error2) {
+      constructor(schema9, path7, value, error2) {
         super(error2 instanceof Error ? error2.message : "Unknown error");
-        this.schema = schema8;
+        this.schema = schema9;
         this.path = path7;
         this.value = value;
         this.error = error2;
@@ -15144,39 +15144,39 @@ var init_decode = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/transform/encode.mjs
-function Default4(schema8, path7, value) {
+function Default4(schema9, path7, value) {
   try {
-    return IsTransform(schema8) ? schema8[TransformKind].Encode(value) : value;
+    return IsTransform(schema9) ? schema9[TransformKind].Encode(value) : value;
   } catch (error2) {
-    throw new TransformEncodeError(schema8, path7, value, error2);
+    throw new TransformEncodeError(schema9, path7, value, error2);
   }
 }
-function FromArray15(schema8, references3, path7, value) {
-  const defaulted = Default4(schema8, path7, value);
-  return IsArray2(defaulted) ? defaulted.map((value2, index) => Visit12(schema8.items, references3, `${path7}/${index}`, value2)) : defaulted;
+function FromArray15(schema9, references3, path7, value) {
+  const defaulted = Default4(schema9, path7, value);
+  return IsArray2(defaulted) ? defaulted.map((value2, index) => Visit12(schema9.items, references3, `${path7}/${index}`, value2)) : defaulted;
 }
-function FromImport8(schema8, references3, path7, value) {
-  const additional = globalThis.Object.values(schema8.$defs);
-  const target3 = schema8.$defs[schema8.$ref];
-  const result = Default4(schema8, path7, value);
+function FromImport8(schema9, references3, path7, value) {
+  const additional = globalThis.Object.values(schema9.$defs);
+  const target3 = schema9.$defs[schema9.$ref];
+  const result = Default4(schema9, path7, value);
   return Visit12(target3, [...references3, ...additional], path7, result);
 }
-function FromIntersect16(schema8, references3, path7, value) {
-  const defaulted = Default4(schema8, path7, value);
+function FromIntersect16(schema9, references3, path7, value) {
+  const defaulted = Default4(schema9, path7, value);
   if (!IsObject2(value) || IsValueType(value))
     return defaulted;
-  const knownEntries = KeyOfPropertyEntries(schema8);
+  const knownEntries = KeyOfPropertyEntries(schema9);
   const knownKeys = knownEntries.map((entry4) => entry4[0]);
   const knownProperties = { ...defaulted };
   for (const [knownKey, knownSchema] of knownEntries)
     if (knownKey in knownProperties) {
       knownProperties[knownKey] = Visit12(knownSchema, references3, `${path7}/${knownKey}`, knownProperties[knownKey]);
     }
-  if (!IsTransform(schema8.unevaluatedProperties)) {
+  if (!IsTransform(schema9.unevaluatedProperties)) {
     return knownProperties;
   }
   const unknownKeys = Object.getOwnPropertyNames(knownProperties);
-  const unevaluatedProperties = schema8.unevaluatedProperties;
+  const unevaluatedProperties = schema9.unevaluatedProperties;
   const properties = { ...knownProperties };
   for (const key3 of unknownKeys)
     if (!knownKeys.includes(key3)) {
@@ -15184,27 +15184,27 @@ function FromIntersect16(schema8, references3, path7, value) {
     }
   return properties;
 }
-function FromNot6(schema8, references3, path7, value) {
-  return Default4(schema8.not, path7, Default4(schema8, path7, value));
+function FromNot6(schema9, references3, path7, value) {
+  return Default4(schema9.not, path7, Default4(schema9, path7, value));
 }
-function FromObject16(schema8, references3, path7, value) {
-  const defaulted = Default4(schema8, path7, value);
+function FromObject16(schema9, references3, path7, value) {
+  const defaulted = Default4(schema9, path7, value);
   if (!IsObject2(defaulted))
     return defaulted;
-  const knownKeys = KeyOfPropertyKeys(schema8);
+  const knownKeys = KeyOfPropertyKeys(schema9);
   const knownProperties = { ...defaulted };
   for (const key3 of knownKeys) {
     if (!HasPropertyKey2(knownProperties, key3))
       continue;
-    if (IsUndefined2(knownProperties[key3]) && (!IsUndefined3(schema8.properties[key3]) || TypeSystemPolicy.IsExactOptionalProperty(knownProperties, key3)))
+    if (IsUndefined2(knownProperties[key3]) && (!IsUndefined3(schema9.properties[key3]) || TypeSystemPolicy.IsExactOptionalProperty(knownProperties, key3)))
       continue;
-    knownProperties[key3] = Visit12(schema8.properties[key3], references3, `${path7}/${key3}`, knownProperties[key3]);
+    knownProperties[key3] = Visit12(schema9.properties[key3], references3, `${path7}/${key3}`, knownProperties[key3]);
   }
-  if (!IsSchema(schema8.additionalProperties)) {
+  if (!IsSchema(schema9.additionalProperties)) {
     return knownProperties;
   }
   const unknownKeys = Object.getOwnPropertyNames(knownProperties);
-  const additionalProperties = schema8.additionalProperties;
+  const additionalProperties = schema9.additionalProperties;
   const properties = { ...knownProperties };
   for (const key3 of unknownKeys)
     if (!knownKeys.includes(key3)) {
@@ -15212,22 +15212,22 @@ function FromObject16(schema8, references3, path7, value) {
     }
   return properties;
 }
-function FromRecord11(schema8, references3, path7, value) {
-  const defaulted = Default4(schema8, path7, value);
+function FromRecord11(schema9, references3, path7, value) {
+  const defaulted = Default4(schema9, path7, value);
   if (!IsObject2(value))
     return defaulted;
-  const pattern2 = Object.getOwnPropertyNames(schema8.patternProperties)[0];
+  const pattern2 = Object.getOwnPropertyNames(schema9.patternProperties)[0];
   const knownKeys = new RegExp(pattern2);
   const knownProperties = { ...defaulted };
   for (const key3 of Object.getOwnPropertyNames(value))
     if (knownKeys.test(key3)) {
-      knownProperties[key3] = Visit12(schema8.patternProperties[pattern2], references3, `${path7}/${key3}`, knownProperties[key3]);
+      knownProperties[key3] = Visit12(schema9.patternProperties[pattern2], references3, `${path7}/${key3}`, knownProperties[key3]);
     }
-  if (!IsSchema(schema8.additionalProperties)) {
+  if (!IsSchema(schema9.additionalProperties)) {
     return knownProperties;
   }
   const unknownKeys = Object.getOwnPropertyNames(knownProperties);
-  const additionalProperties = schema8.additionalProperties;
+  const additionalProperties = schema9.additionalProperties;
   const properties = { ...knownProperties };
   for (const key3 of unknownKeys)
     if (!knownKeys.test(key3)) {
@@ -15235,39 +15235,39 @@ function FromRecord11(schema8, references3, path7, value) {
     }
   return properties;
 }
-function FromRef12(schema8, references3, path7, value) {
-  const target3 = Deref(schema8, references3);
+function FromRef12(schema9, references3, path7, value) {
+  const target3 = Deref(schema9, references3);
   const resolved = Visit12(target3, references3, path7, value);
-  return Default4(schema8, path7, resolved);
+  return Default4(schema9, path7, resolved);
 }
-function FromThis8(schema8, references3, path7, value) {
-  const target3 = Deref(schema8, references3);
+function FromThis8(schema9, references3, path7, value) {
+  const target3 = Deref(schema9, references3);
   const resolved = Visit12(target3, references3, path7, value);
-  return Default4(schema8, path7, resolved);
+  return Default4(schema9, path7, resolved);
 }
-function FromTuple13(schema8, references3, path7, value) {
-  const value1 = Default4(schema8, path7, value);
-  return IsArray2(schema8.items) ? schema8.items.map((schema9, index) => Visit12(schema9, references3, `${path7}/${index}`, value1[index])) : [];
+function FromTuple13(schema9, references3, path7, value) {
+  const value1 = Default4(schema9, path7, value);
+  return IsArray2(schema9.items) ? schema9.items.map((schema10, index) => Visit12(schema10, references3, `${path7}/${index}`, value1[index])) : [];
 }
-function FromUnion18(schema8, references3, path7, value) {
-  for (const subschema of schema8.anyOf) {
+function FromUnion18(schema9, references3, path7, value) {
+  for (const subschema of schema9.anyOf) {
     if (!Check(subschema, references3, value))
       continue;
     const value1 = Visit12(subschema, references3, path7, value);
-    return Default4(schema8, path7, value1);
+    return Default4(schema9, path7, value1);
   }
-  for (const subschema of schema8.anyOf) {
+  for (const subschema of schema9.anyOf) {
     const value1 = Visit12(subschema, references3, path7, value);
-    if (!Check(schema8, references3, value1))
+    if (!Check(schema9, references3, value1))
       continue;
-    return Default4(schema8, path7, value1);
+    return Default4(schema9, path7, value1);
   }
-  return Default4(schema8, path7, value);
+  return Default4(schema9, path7, value);
 }
-function Visit12(schema8, references3, path7, value) {
-  const references_ = Pushref(schema8, references3);
-  const schema_ = schema8;
-  switch (schema8[Kind]) {
+function Visit12(schema9, references3, path7, value) {
+  const references_ = Pushref(schema9, references3);
+  const schema_ = schema9;
+  switch (schema9[Kind]) {
     case "Array":
       return FromArray15(schema_, references_, path7, value);
     case "Import":
@@ -15292,8 +15292,8 @@ function Visit12(schema8, references3, path7, value) {
       return Default4(schema_, path7, value);
   }
 }
-function TransformEncode(schema8, references3, value) {
-  return Visit12(schema8, references3, "", value);
+function TransformEncode(schema9, references3, value) {
+  return Visit12(schema9, references3, "", value);
 }
 var TransformEncodeCheckError, TransformEncodeError;
 var init_encode = __esm({
@@ -15307,17 +15307,17 @@ var init_encode = __esm({
     init_guard2();
     init_kind();
     TransformEncodeCheckError = class extends TypeBoxError {
-      constructor(schema8, value, error2) {
+      constructor(schema9, value, error2) {
         super(`The encoded value does not match the expected schema`);
-        this.schema = schema8;
+        this.schema = schema9;
         this.value = value;
         this.error = error2;
       }
     };
     TransformEncodeError = class extends TypeBoxError {
-      constructor(schema8, path7, value, error2) {
+      constructor(schema9, path7, value, error2) {
         super(`${error2 instanceof Error ? error2.message : "Unknown error"}`);
-        this.schema = schema8;
+        this.schema = schema9;
         this.path = path7;
         this.value = value;
         this.error = error2;
@@ -15327,67 +15327,67 @@ var init_encode = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/transform/has.mjs
-function FromArray16(schema8, references3) {
-  return IsTransform(schema8) || Visit13(schema8.items, references3);
+function FromArray16(schema9, references3) {
+  return IsTransform(schema9) || Visit13(schema9.items, references3);
 }
-function FromAsyncIterator7(schema8, references3) {
-  return IsTransform(schema8) || Visit13(schema8.items, references3);
+function FromAsyncIterator7(schema9, references3) {
+  return IsTransform(schema9) || Visit13(schema9.items, references3);
 }
-function FromConstructor8(schema8, references3) {
-  return IsTransform(schema8) || Visit13(schema8.returns, references3) || schema8.parameters.some((schema9) => Visit13(schema9, references3));
+function FromConstructor8(schema9, references3) {
+  return IsTransform(schema9) || Visit13(schema9.returns, references3) || schema9.parameters.some((schema10) => Visit13(schema10, references3));
 }
-function FromFunction7(schema8, references3) {
-  return IsTransform(schema8) || Visit13(schema8.returns, references3) || schema8.parameters.some((schema9) => Visit13(schema9, references3));
+function FromFunction7(schema9, references3) {
+  return IsTransform(schema9) || Visit13(schema9.returns, references3) || schema9.parameters.some((schema10) => Visit13(schema10, references3));
 }
-function FromIntersect17(schema8, references3) {
-  return IsTransform(schema8) || IsTransform(schema8.unevaluatedProperties) || schema8.allOf.some((schema9) => Visit13(schema9, references3));
+function FromIntersect17(schema9, references3) {
+  return IsTransform(schema9) || IsTransform(schema9.unevaluatedProperties) || schema9.allOf.some((schema10) => Visit13(schema10, references3));
 }
-function FromImport9(schema8, references3) {
-  const additional = globalThis.Object.getOwnPropertyNames(schema8.$defs).reduce((result, key3) => [...result, schema8.$defs[key3]], []);
-  const target3 = schema8.$defs[schema8.$ref];
-  return IsTransform(schema8) || Visit13(target3, [...additional, ...references3]);
+function FromImport9(schema9, references3) {
+  const additional = globalThis.Object.getOwnPropertyNames(schema9.$defs).reduce((result, key3) => [...result, schema9.$defs[key3]], []);
+  const target3 = schema9.$defs[schema9.$ref];
+  return IsTransform(schema9) || Visit13(target3, [...additional, ...references3]);
 }
-function FromIterator7(schema8, references3) {
-  return IsTransform(schema8) || Visit13(schema8.items, references3);
+function FromIterator7(schema9, references3) {
+  return IsTransform(schema9) || Visit13(schema9.items, references3);
 }
-function FromNot7(schema8, references3) {
-  return IsTransform(schema8) || Visit13(schema8.not, references3);
+function FromNot7(schema9, references3) {
+  return IsTransform(schema9) || Visit13(schema9.not, references3);
 }
-function FromObject17(schema8, references3) {
-  return IsTransform(schema8) || Object.values(schema8.properties).some((schema9) => Visit13(schema9, references3)) || IsSchema(schema8.additionalProperties) && Visit13(schema8.additionalProperties, references3);
+function FromObject17(schema9, references3) {
+  return IsTransform(schema9) || Object.values(schema9.properties).some((schema10) => Visit13(schema10, references3)) || IsSchema(schema9.additionalProperties) && Visit13(schema9.additionalProperties, references3);
 }
-function FromPromise7(schema8, references3) {
-  return IsTransform(schema8) || Visit13(schema8.item, references3);
+function FromPromise7(schema9, references3) {
+  return IsTransform(schema9) || Visit13(schema9.item, references3);
 }
-function FromRecord12(schema8, references3) {
-  const pattern2 = Object.getOwnPropertyNames(schema8.patternProperties)[0];
-  const property = schema8.patternProperties[pattern2];
-  return IsTransform(schema8) || Visit13(property, references3) || IsSchema(schema8.additionalProperties) && IsTransform(schema8.additionalProperties);
+function FromRecord12(schema9, references3) {
+  const pattern2 = Object.getOwnPropertyNames(schema9.patternProperties)[0];
+  const property = schema9.patternProperties[pattern2];
+  return IsTransform(schema9) || Visit13(property, references3) || IsSchema(schema9.additionalProperties) && IsTransform(schema9.additionalProperties);
 }
-function FromRef13(schema8, references3) {
-  if (IsTransform(schema8))
+function FromRef13(schema9, references3) {
+  if (IsTransform(schema9))
     return true;
-  return Visit13(Deref(schema8, references3), references3);
+  return Visit13(Deref(schema9, references3), references3);
 }
-function FromThis9(schema8, references3) {
-  if (IsTransform(schema8))
+function FromThis9(schema9, references3) {
+  if (IsTransform(schema9))
     return true;
-  return Visit13(Deref(schema8, references3), references3);
+  return Visit13(Deref(schema9, references3), references3);
 }
-function FromTuple14(schema8, references3) {
-  return IsTransform(schema8) || !IsUndefined2(schema8.items) && schema8.items.some((schema9) => Visit13(schema9, references3));
+function FromTuple14(schema9, references3) {
+  return IsTransform(schema9) || !IsUndefined2(schema9.items) && schema9.items.some((schema10) => Visit13(schema10, references3));
 }
-function FromUnion19(schema8, references3) {
-  return IsTransform(schema8) || schema8.anyOf.some((schema9) => Visit13(schema9, references3));
+function FromUnion19(schema9, references3) {
+  return IsTransform(schema9) || schema9.anyOf.some((schema10) => Visit13(schema10, references3));
 }
-function Visit13(schema8, references3) {
-  const references_ = Pushref(schema8, references3);
-  const schema_ = schema8;
-  if (schema8.$id && visited.has(schema8.$id))
+function Visit13(schema9, references3) {
+  const references_ = Pushref(schema9, references3);
+  const schema_ = schema9;
+  if (schema9.$id && visited.has(schema9.$id))
     return false;
-  if (schema8.$id)
-    visited.add(schema8.$id);
-  switch (schema8[Kind]) {
+  if (schema9.$id)
+    visited.add(schema9.$id);
+  switch (schema9[Kind]) {
     case "Array":
       return FromArray16(schema_, references_);
     case "AsyncIterator":
@@ -15419,12 +15419,12 @@ function Visit13(schema8, references3) {
     case "Union":
       return FromUnion19(schema_, references_);
     default:
-      return IsTransform(schema8);
+      return IsTransform(schema9);
   }
 }
-function HasTransform(schema8, references3) {
+function HasTransform(schema9, references3) {
   visited.clear();
-  return Visit13(schema8, references3);
+  return Visit13(schema9, references3);
 }
 var visited;
 var init_has = __esm({
@@ -15448,10 +15448,10 @@ var init_transform3 = __esm({
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/decode/decode.mjs
 function Decode(...args) {
-  const [schema8, references3, value] = args.length === 3 ? [args[0], args[1], args[2]] : [args[0], [], args[1]];
-  if (!Check(schema8, references3, value))
-    throw new TransformDecodeCheckError(schema8, value, Errors(schema8, references3, value).First());
-  return HasTransform(schema8, references3) ? TransformDecode(schema8, references3, value) : value;
+  const [schema9, references3, value] = args.length === 3 ? [args[0], args[1], args[2]] : [args[0], [], args[1]];
+  if (!Check(schema9, references3, value))
+    throw new TransformDecodeCheckError(schema9, value, Errors(schema9, references3, value).First());
+  return HasTransform(schema9, references3) ? TransformDecode(schema9, references3, value) : value;
 }
 var init_decode2 = __esm({
   "node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/decode/decode.mjs"() {
@@ -15469,70 +15469,70 @@ var init_decode3 = __esm({
 });
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/default/default.mjs
-function ValueOrDefault(schema8, value) {
-  const defaultValue2 = HasPropertyKey2(schema8, "default") ? schema8.default : void 0;
+function ValueOrDefault(schema9, value) {
+  const defaultValue2 = HasPropertyKey2(schema9, "default") ? schema9.default : void 0;
   const clone2 = IsFunction2(defaultValue2) ? defaultValue2() : Clone2(defaultValue2);
   return IsUndefined2(value) ? clone2 : IsObject2(value) && IsObject2(clone2) ? Object.assign(clone2, value) : value;
 }
-function HasDefaultProperty(schema8) {
-  return IsKind(schema8) && "default" in schema8;
+function HasDefaultProperty(schema9) {
+  return IsKind(schema9) && "default" in schema9;
 }
-function FromArray17(schema8, references3, value) {
+function FromArray17(schema9, references3, value) {
   if (IsArray2(value)) {
     for (let i = 0; i < value.length; i++) {
-      value[i] = Visit14(schema8.items, references3, value[i]);
+      value[i] = Visit14(schema9.items, references3, value[i]);
     }
     return value;
   }
-  const defaulted = ValueOrDefault(schema8, value);
+  const defaulted = ValueOrDefault(schema9, value);
   if (!IsArray2(defaulted))
     return defaulted;
   for (let i = 0; i < defaulted.length; i++) {
-    defaulted[i] = Visit14(schema8.items, references3, defaulted[i]);
+    defaulted[i] = Visit14(schema9.items, references3, defaulted[i]);
   }
   return defaulted;
 }
-function FromDate7(schema8, references3, value) {
-  return IsDate2(value) ? value : ValueOrDefault(schema8, value);
+function FromDate7(schema9, references3, value) {
+  return IsDate2(value) ? value : ValueOrDefault(schema9, value);
 }
-function FromImport10(schema8, references3, value) {
-  const definitions = globalThis.Object.values(schema8.$defs);
-  const target3 = schema8.$defs[schema8.$ref];
+function FromImport10(schema9, references3, value) {
+  const definitions = globalThis.Object.values(schema9.$defs);
+  const target3 = schema9.$defs[schema9.$ref];
   return Visit14(target3, [...references3, ...definitions], value);
 }
-function FromIntersect18(schema8, references3, value) {
-  const defaulted = ValueOrDefault(schema8, value);
-  return schema8.allOf.reduce((acc, schema9) => {
-    const next = Visit14(schema9, references3, defaulted);
+function FromIntersect18(schema9, references3, value) {
+  const defaulted = ValueOrDefault(schema9, value);
+  return schema9.allOf.reduce((acc, schema10) => {
+    const next = Visit14(schema10, references3, defaulted);
     return IsObject2(next) ? { ...acc, ...next } : next;
   }, {});
 }
-function FromObject18(schema8, references3, value) {
-  const defaulted = ValueOrDefault(schema8, value);
+function FromObject18(schema9, references3, value) {
+  const defaulted = ValueOrDefault(schema9, value);
   if (!IsObject2(defaulted))
     return defaulted;
-  const knownPropertyKeys = Object.getOwnPropertyNames(schema8.properties);
+  const knownPropertyKeys = Object.getOwnPropertyNames(schema9.properties);
   for (const key3 of knownPropertyKeys) {
-    const propertyValue = Visit14(schema8.properties[key3], references3, defaulted[key3]);
+    const propertyValue = Visit14(schema9.properties[key3], references3, defaulted[key3]);
     if (IsUndefined2(propertyValue))
       continue;
-    defaulted[key3] = Visit14(schema8.properties[key3], references3, defaulted[key3]);
+    defaulted[key3] = Visit14(schema9.properties[key3], references3, defaulted[key3]);
   }
-  if (!HasDefaultProperty(schema8.additionalProperties))
+  if (!HasDefaultProperty(schema9.additionalProperties))
     return defaulted;
   for (const key3 of Object.getOwnPropertyNames(defaulted)) {
     if (knownPropertyKeys.includes(key3))
       continue;
-    defaulted[key3] = Visit14(schema8.additionalProperties, references3, defaulted[key3]);
+    defaulted[key3] = Visit14(schema9.additionalProperties, references3, defaulted[key3]);
   }
   return defaulted;
 }
-function FromRecord13(schema8, references3, value) {
-  const defaulted = ValueOrDefault(schema8, value);
+function FromRecord13(schema9, references3, value) {
+  const defaulted = ValueOrDefault(schema9, value);
   if (!IsObject2(defaulted))
     return defaulted;
-  const additionalPropertiesSchema = schema8.additionalProperties;
-  const [propertyKeyPattern, propertySchema] = Object.entries(schema8.patternProperties)[0];
+  const additionalPropertiesSchema = schema9.additionalProperties;
+  const [propertyKeyPattern, propertySchema] = Object.entries(schema9.patternProperties)[0];
   const knownPropertyKey = new RegExp(propertyKeyPattern);
   for (const key3 of Object.getOwnPropertyNames(defaulted)) {
     if (!(knownPropertyKey.test(key3) && HasDefaultProperty(propertySchema)))
@@ -15548,26 +15548,26 @@ function FromRecord13(schema8, references3, value) {
   }
   return defaulted;
 }
-function FromRef14(schema8, references3, value) {
-  return Visit14(Deref(schema8, references3), references3, ValueOrDefault(schema8, value));
+function FromRef14(schema9, references3, value) {
+  return Visit14(Deref(schema9, references3), references3, ValueOrDefault(schema9, value));
 }
-function FromThis10(schema8, references3, value) {
-  return Visit14(Deref(schema8, references3), references3, value);
+function FromThis10(schema9, references3, value) {
+  return Visit14(Deref(schema9, references3), references3, value);
 }
-function FromTuple15(schema8, references3, value) {
-  const defaulted = ValueOrDefault(schema8, value);
-  if (!IsArray2(defaulted) || IsUndefined2(schema8.items))
+function FromTuple15(schema9, references3, value) {
+  const defaulted = ValueOrDefault(schema9, value);
+  if (!IsArray2(defaulted) || IsUndefined2(schema9.items))
     return defaulted;
-  const [items, max2] = [schema8.items, Math.max(schema8.items.length, defaulted.length)];
+  const [items, max2] = [schema9.items, Math.max(schema9.items.length, defaulted.length)];
   for (let i = 0; i < max2; i++) {
     if (i < items.length)
       defaulted[i] = Visit14(items[i], references3, defaulted[i]);
   }
   return defaulted;
 }
-function FromUnion20(schema8, references3, value) {
-  const defaulted = ValueOrDefault(schema8, value);
-  for (const inner of schema8.anyOf) {
+function FromUnion20(schema9, references3, value) {
+  const defaulted = ValueOrDefault(schema9, value);
+  for (const inner of schema9.anyOf) {
     const result = Visit14(inner, references3, Clone2(defaulted));
     if (Check(inner, references3, result)) {
       return result;
@@ -15575,9 +15575,9 @@ function FromUnion20(schema8, references3, value) {
   }
   return defaulted;
 }
-function Visit14(schema8, references3, value) {
-  const references_ = Pushref(schema8, references3);
-  const schema_ = schema8;
+function Visit14(schema9, references3, value) {
+  const references_ = Pushref(schema9, references3);
+  const schema_ = schema9;
   switch (schema_[Kind]) {
     case "Array":
       return FromArray17(schema_, references_, value);
@@ -15947,10 +15947,10 @@ var init_delta2 = __esm({
 
 // node_modules/.pnpm/@sinclair+typebox@0.34.52/node_modules/@sinclair/typebox/build/esm/value/encode/encode.mjs
 function Encode(...args) {
-  const [schema8, references3, value] = args.length === 3 ? [args[0], args[1], args[2]] : [args[0], [], args[1]];
-  const encoded = HasTransform(schema8, references3) ? TransformEncode(schema8, references3, value) : value;
-  if (!Check(schema8, references3, encoded))
-    throw new TransformEncodeCheckError(schema8, encoded, Errors(schema8, references3, encoded).First());
+  const [schema9, references3, value] = args.length === 3 ? [args[0], args[1], args[2]] : [args[0], [], args[1]];
+  const encoded = HasTransform(schema9, references3) ? TransformEncode(schema9, references3, value) : value;
+  if (!Check(schema9, references3, encoded))
+    throw new TransformEncodeCheckError(schema9, encoded, Errors(schema9, references3, encoded).First());
   return encoded;
 }
 var init_encode2 = __esm({
@@ -16079,10 +16079,10 @@ function ParseValue(operations, type4, references3, value) {
   }, value);
 }
 function Parse(...args) {
-  const [operations, schema8, references3, value] = args.length === 4 ? [args[0], args[1], args[2], args[3]] : args.length === 3 ? IsArray2(args[0]) ? [args[0], args[1], [], args[2]] : [ParseDefault, args[0], args[1], args[2]] : args.length === 2 ? [ParseDefault, args[0], [], args[1]] : (() => {
+  const [operations, schema9, references3, value] = args.length === 4 ? [args[0], args[1], args[2], args[3]] : args.length === 3 ? IsArray2(args[0]) ? [args[0], args[1], [], args[2]] : [ParseDefault, args[0], args[1], args[2]] : args.length === 2 ? [ParseDefault, args[0], [], args[1]] : (() => {
     throw new ParseError("Invalid Arguments");
   })();
-  return ParseValue(operations, schema8, references3, value);
+  return ParseValue(operations, schema9, references3, value);
 }
 var ParseError, ParseRegistry, ParseDefault;
 var init_parse2 = __esm({
@@ -17067,7 +17067,7 @@ var require_util2 = __commonJS({
       var obj = /* @__PURE__ */ Object.create(null);
       return !("__proto__" in obj);
     })();
-    function identity(s) {
+    function identity2(s) {
       return s;
     }
     function toSetString(aStr) {
@@ -17076,14 +17076,14 @@ var require_util2 = __commonJS({
       }
       return aStr;
     }
-    exports.toSetString = supportsNullProto ? identity : toSetString;
+    exports.toSetString = supportsNullProto ? identity2 : toSetString;
     function fromSetString(aStr) {
       if (isProtoString(aStr)) {
         return aStr.slice(1);
       }
       return aStr;
     }
-    exports.fromSetString = supportsNullProto ? identity : fromSetString;
+    exports.fromSetString = supportsNullProto ? identity2 : fromSetString;
     function isProtoString(s) {
       if (!s) {
         return false;
@@ -20212,7 +20212,7 @@ var require_typescript = __commonJS({
         idText: () => idText,
         identifierIsThisKeyword: () => identifierIsThisKeyword,
         identifierToKeywordKind: () => identifierToKeywordKind,
-        identity: () => identity,
+        identity: () => identity2,
         identitySourceMapConsumer: () => identitySourceMapConsumer,
         ignoreSourceNewlines: () => ignoreSourceNewlines,
         ignoredPaths: () => ignoredPaths,
@@ -21853,7 +21853,7 @@ var require_typescript = __commonJS({
           array2.push(insert);
           return true;
         }
-        const insertIndex = binarySearch(array2, insert, identity, compare);
+        const insertIndex = binarySearch(array2, insert, identity2, compare);
         if (insertIndex < 0) {
           if (equalityComparer && !allowDuplicates) {
             const idx = ~insertIndex;
@@ -22178,7 +22178,7 @@ var require_typescript = __commonJS({
         }
         return true;
       }
-      function arrayToMap(array2, makeKey, makeValue = identity) {
+      function arrayToMap(array2, makeKey, makeValue = identity2) {
         const result = /* @__PURE__ */ new Map();
         for (let i = 0; i < array2.length; i++) {
           const value = array2[i];
@@ -22187,7 +22187,7 @@ var require_typescript = __commonJS({
         }
         return result;
       }
-      function arrayToNumericMap(array2, makeKey, makeValue = identity) {
+      function arrayToNumericMap(array2, makeKey, makeValue = identity2) {
         const result = [];
         for (let i = 0; i < array2.length; i++) {
           const value = array2[i];
@@ -22195,7 +22195,7 @@ var require_typescript = __commonJS({
         }
         return result;
       }
-      function arrayToMultiMap(values, makeKey, makeValue = identity) {
+      function arrayToMultiMap(values, makeKey, makeValue = identity2) {
         const result = createMultiMap();
         for (let i = 0; i < values.length; i++) {
           const value = values[i];
@@ -22203,7 +22203,7 @@ var require_typescript = __commonJS({
         }
         return result;
       }
-      function group(values, getGroupId, resultSelector = identity) {
+      function group(values, getGroupId, resultSelector = identity2) {
         return arrayFrom(arrayToMultiMap(values, getGroupId).values(), resultSelector);
       }
       function groupBy(values, keySelector) {
@@ -22447,7 +22447,7 @@ var require_typescript = __commonJS({
       function returnUndefined() {
         return void 0;
       }
-      function identity(x) {
+      function identity2(x) {
         return x;
       }
       function toLowerCase(x) {
@@ -22713,7 +22713,7 @@ var require_typescript = __commonJS({
         return false;
       }
       function createGetCanonicalFileName(useCaseSensitiveFileNames2) {
-        return useCaseSensitiveFileNames2 ? identity : toFileNameLowerCase;
+        return useCaseSensitiveFileNames2 ? identity2 : toFileNameLowerCase;
       }
       function patternText({ prefix, suffix }) {
         return `${prefix}*${suffix}`;
@@ -22741,7 +22741,7 @@ var require_typescript = __commonJS({
       function removePrefix(str, prefix) {
         return startsWith(str, prefix) ? str.substr(prefix.length) : str;
       }
-      function tryRemovePrefix(str, prefix, getCanonicalFileName = identity) {
+      function tryRemovePrefix(str, prefix, getCanonicalFileName = identity2) {
         return startsWith(getCanonicalFileName(str), getCanonicalFileName(prefix)) ? str.substring(prefix.length) : void 0;
       }
       function isPatternMatch({ prefix, suffix }, candidate2) {
@@ -23267,18 +23267,18 @@ Node ${formatSyntaxKind(node4.kind)} was unexpected.`,
           );
         }
         Debug2.formatRelationComparisonResult = formatRelationComparisonResult;
-        function formatCheckMode(mode) {
+        function formatCheckMode(mode2) {
           return formatEnum(
-            mode,
+            mode2,
             CheckMode,
             /*isFlags*/
             true
           );
         }
         Debug2.formatCheckMode = formatCheckMode;
-        function formatSignatureCheckMode(mode) {
+        function formatSignatureCheckMode(mode2) {
           return formatEnum(
-            mode,
+            mode2,
             SignatureCheckMode,
             /*isFlags*/
             true
@@ -24331,7 +24331,7 @@ ${lanes.join("\n")}
         let fs;
         let traceCount = 0;
         let traceFd = 0;
-        let mode;
+        let mode2;
         const typeCatalog = [];
         let legendPath;
         const legend = [];
@@ -24345,7 +24345,7 @@ ${lanes.join("\n")}
 (original error: ${e.message || e})`);
             }
           }
-          mode = tracingMode;
+          mode2 = tracingMode;
           typeCatalog.length = 0;
           if (legendPath === void 0) {
             legendPath = combinePaths(traceDir, "legend.json");
@@ -24353,7 +24353,7 @@ ${lanes.join("\n")}
           if (!fs.existsSync(traceDir)) {
             fs.mkdirSync(traceDir, { recursive: true });
           }
-          const countPart = mode === "build" ? `.${process.pid}-${++traceCount}` : mode === "server" ? `.${process.pid}` : ``;
+          const countPart = mode2 === "build" ? `.${process.pid}-${++traceCount}` : mode2 === "server" ? `.${process.pid}` : ``;
           const tracePath = combinePaths(traceDir, `trace${countPart}.json`);
           const typesPath = combinePaths(traceDir, `types${countPart}.json`);
           legend.push({
@@ -24372,7 +24372,7 @@ ${lanes.join("\n")}
         tracingEnabled2.startTracing = startTracing2;
         function stopTracing() {
           Debug.assert(tracing, "Tracing is not in progress");
-          Debug.assert(!!typeCatalog.length === (mode !== "server"));
+          Debug.assert(!!typeCatalog.length === (mode2 !== "server"));
           fs.writeSync(traceFd, `
 ]
 `);
@@ -24386,7 +24386,7 @@ ${lanes.join("\n")}
         }
         tracingEnabled2.stopTracing = stopTracing;
         function recordType2(type4) {
-          if (mode !== "server") {
+          if (mode2 !== "server") {
             typeCatalog.push(type4);
           }
         }
@@ -24446,7 +24446,7 @@ ${lanes.join("\n")}
           }
         }
         function writeEvent(eventType, phase, name12, args, extras, time3 = 1e3 * timestamp()) {
-          if (mode === "server" && phase === "checkTypes") return;
+          if (mode2 === "server" && phase === "checkTypes") return;
           mark("beginTracing");
           fs.writeSync(traceFd, `,
 {"pid":1,"tid":1,"ph":"${eventType}","cat":"${phase}","ts":${time3},"name":"${name12}"`);
@@ -28501,7 +28501,7 @@ ${lanes.join("\n")}
       }
       function getRelativePathFromDirectory(fromDirectory, to, getCanonicalFileNameOrIgnoreCase) {
         Debug.assert(getRootLength(fromDirectory) > 0 === getRootLength(to) > 0, "Paths must either both be absolute or both be relative");
-        const getCanonicalFileName = typeof getCanonicalFileNameOrIgnoreCase === "function" ? getCanonicalFileNameOrIgnoreCase : identity;
+        const getCanonicalFileName = typeof getCanonicalFileNameOrIgnoreCase === "function" ? getCanonicalFileNameOrIgnoreCase : identity2;
         const ignoreCase = typeof getCanonicalFileNameOrIgnoreCase === "boolean" ? getCanonicalFileNameOrIgnoreCase : false;
         const pathComponents2 = getPathComponentsRelativeTo(fromDirectory, to, ignoreCase ? equateStringsCaseInsensitive : equateStringsCaseSensitive, getCanonicalFileName);
         return getPathFromPathComponents(pathComponents2);
@@ -31129,7 +31129,7 @@ ${lanes.join("\n")}
         };
       }
       function computeLineOfPosition(lineStarts, position6, lowerBound) {
-        let lineNumber = binarySearch(lineStarts, position6, identity, compareValues, lowerBound);
+        let lineNumber = binarySearch(lineStarts, position6, identity2, compareValues, lowerBound);
         if (lineNumber < 0) {
           lineNumber = ~lineNumber - 1;
           Debug.assert(lineNumber !== -1, "position cannot precede the beginning of the file");
@@ -33656,7 +33656,7 @@ ${lanes.join("\n")}
                       error22(Diagnostics.Expected_a_Unicode_property_name);
                     } else if (propertyName3 === void 0) {
                       error22(Diagnostics.Unknown_Unicode_property_name, propertyNameOrValueStart, pos - propertyNameOrValueStart);
-                      const suggestion = getSpellingSuggestion(propertyNameOrValue, nonBinaryUnicodeProperties.keys(), identity);
+                      const suggestion = getSpellingSuggestion(propertyNameOrValue, nonBinaryUnicodeProperties.keys(), identity2);
                       if (suggestion) {
                         error22(Diagnostics.Did_you_mean_0, propertyNameOrValueStart, pos - propertyNameOrValueStart, suggestion);
                       }
@@ -33668,7 +33668,7 @@ ${lanes.join("\n")}
                       error22(Diagnostics.Expected_a_Unicode_property_value);
                     } else if (propertyName3 !== void 0 && !valuesOfNonBinaryUnicodeProperties[propertyName3].has(propertyValue)) {
                       error22(Diagnostics.Unknown_Unicode_property_value, propertyValueStart, pos - propertyValueStart);
-                      const suggestion = getSpellingSuggestion(propertyValue, valuesOfNonBinaryUnicodeProperties[propertyName3], identity);
+                      const suggestion = getSpellingSuggestion(propertyValue, valuesOfNonBinaryUnicodeProperties[propertyName3], identity2);
                       if (suggestion) {
                         error22(Diagnostics.Did_you_mean_0, propertyValueStart, pos - propertyValueStart, suggestion);
                       }
@@ -33686,7 +33686,7 @@ ${lanes.join("\n")}
                       }
                     } else if (!valuesOfNonBinaryUnicodeProperties.General_Category.has(propertyNameOrValue) && !binaryUnicodeProperties.has(propertyNameOrValue)) {
                       error22(Diagnostics.Unknown_Unicode_property_name_or_value, propertyNameOrValueStart, pos - propertyNameOrValueStart);
-                      const suggestion = getSpellingSuggestion(propertyNameOrValue, [...valuesOfNonBinaryUnicodeProperties.General_Category, ...binaryUnicodeProperties, ...binaryUnicodePropertiesOfStrings], identity);
+                      const suggestion = getSpellingSuggestion(propertyNameOrValue, [...valuesOfNonBinaryUnicodeProperties.General_Category, ...binaryUnicodeProperties, ...binaryUnicodePropertiesOfStrings], identity2);
                       if (suggestion) {
                         error22(Diagnostics.Did_you_mean_0, propertyNameOrValueStart, pos - propertyNameOrValueStart, suggestion);
                       }
@@ -33741,7 +33741,7 @@ ${lanes.join("\n")}
             if (!(groupSpecifiers == null ? void 0 : groupSpecifiers.has(reference2.name))) {
               error22(Diagnostics.There_is_no_capturing_group_named_0_in_this_regular_expression, reference2.pos, reference2.end - reference2.pos, reference2.name);
               if (groupSpecifiers) {
-                const suggestion = getSpellingSuggestion(reference2.name, groupSpecifiers, identity);
+                const suggestion = getSpellingSuggestion(reference2.name, groupSpecifiers, identity2);
                 if (suggestion) {
                   error22(Diagnostics.Did_you_mean_0, reference2.pos, reference2.end - reference2.pos, suggestion);
                 }
@@ -35889,9 +35889,9 @@ ${lanes.join("\n")}
       function getResolvedTypeReferenceDirectiveFromResolution(resolution) {
         return resolution.resolvedTypeReferenceDirective;
       }
-      function createModuleNotFoundChain(sourceFile5, host, moduleReference, mode, packageName) {
+      function createModuleNotFoundChain(sourceFile5, host, moduleReference, mode2, packageName) {
         var _a3;
-        const alternateResult = (_a3 = host.getResolvedModule(sourceFile5, moduleReference, mode)) == null ? void 0 : _a3.alternateResult;
+        const alternateResult = (_a3 = host.getResolvedModule(sourceFile5, moduleReference, mode2)) == null ? void 0 : _a3.alternateResult;
         const alternateResultMessage = alternateResult && (getEmitModuleResolutionKind(host.getCompilerOptions()) === 2 ? [Diagnostics.There_are_types_at_0_but_this_result_could_not_be_resolved_under_your_current_moduleResolution_setting_Consider_updating_to_node16_nodenext_or_bundler, [alternateResult]] : [
           Diagnostics.There_are_types_at_0_but_this_result_could_not_be_resolved_when_respecting_package_json_exports_The_1_library_may_need_to_update_its_package_json_or_typings,
           [alternateResult, alternateResult.includes(nodeModulesPathPart + "@types/") ? `@types/${mangleScopedPackageName(packageName)}` : packageName]
@@ -35920,7 +35920,7 @@ ${lanes.join("\n")}
           moduleReference,
           mangleScopedPackageName(packageName)
         );
-        if (result) result.repopulateInfo = () => ({ moduleReference, mode, packageName: packageName === moduleReference ? void 0 : packageName });
+        if (result) result.repopulateInfo = () => ({ moduleReference, mode: mode2, packageName: packageName === moduleReference ? void 0 : packageName });
         return result;
       }
       function createModeMismatchDetails(currentSourceFile) {
@@ -39612,7 +39612,7 @@ ${lanes.join("\n")}
           if (!diagnostics) {
             return void 0;
           }
-          const result = binarySearch(diagnostics, diagnostic2, identity, compareDiagnosticsSkipRelatedInformation);
+          const result = binarySearch(diagnostics, diagnostic2, identity2, compareDiagnosticsSkipRelatedInformation);
           if (result >= 0) {
             return diagnostics[result];
           }
@@ -44545,36 +44545,36 @@ ${lanes.join("\n")}
         }
       }
       var nullParenthesizerRules = {
-        getParenthesizeLeftSideOfBinaryForOperator: (_) => identity,
-        getParenthesizeRightSideOfBinaryForOperator: (_) => identity,
+        getParenthesizeLeftSideOfBinaryForOperator: (_) => identity2,
+        getParenthesizeRightSideOfBinaryForOperator: (_) => identity2,
         parenthesizeLeftSideOfBinary: (_binaryOperator, leftSide) => leftSide,
         parenthesizeRightSideOfBinary: (_binaryOperator, _leftSide, rightSide) => rightSide,
-        parenthesizeExpressionOfComputedPropertyName: identity,
-        parenthesizeConditionOfConditionalExpression: identity,
-        parenthesizeBranchOfConditionalExpression: identity,
-        parenthesizeExpressionOfExportDefault: identity,
+        parenthesizeExpressionOfComputedPropertyName: identity2,
+        parenthesizeConditionOfConditionalExpression: identity2,
+        parenthesizeBranchOfConditionalExpression: identity2,
+        parenthesizeExpressionOfExportDefault: identity2,
         parenthesizeExpressionOfNew: (expression) => cast(expression, isLeftHandSideExpression),
         parenthesizeLeftSideOfAccess: (expression) => cast(expression, isLeftHandSideExpression),
         parenthesizeOperandOfPostfixUnary: (operand) => cast(operand, isLeftHandSideExpression),
         parenthesizeOperandOfPrefixUnary: (operand) => cast(operand, isUnaryExpression),
         parenthesizeExpressionsOfCommaDelimitedList: (nodes) => cast(nodes, isNodeArray),
-        parenthesizeExpressionForDisallowedComma: identity,
-        parenthesizeExpressionOfExpressionStatement: identity,
-        parenthesizeConciseBodyOfArrowFunction: identity,
-        parenthesizeCheckTypeOfConditionalType: identity,
-        parenthesizeExtendsTypeOfConditionalType: identity,
+        parenthesizeExpressionForDisallowedComma: identity2,
+        parenthesizeExpressionOfExpressionStatement: identity2,
+        parenthesizeConciseBodyOfArrowFunction: identity2,
+        parenthesizeCheckTypeOfConditionalType: identity2,
+        parenthesizeExtendsTypeOfConditionalType: identity2,
         parenthesizeConstituentTypesOfUnionType: (nodes) => cast(nodes, isNodeArray),
-        parenthesizeConstituentTypeOfUnionType: identity,
+        parenthesizeConstituentTypeOfUnionType: identity2,
         parenthesizeConstituentTypesOfIntersectionType: (nodes) => cast(nodes, isNodeArray),
-        parenthesizeConstituentTypeOfIntersectionType: identity,
-        parenthesizeOperandOfTypeOperator: identity,
-        parenthesizeOperandOfReadonlyTypeOperator: identity,
-        parenthesizeNonArrayTypeOfPostfixType: identity,
+        parenthesizeConstituentTypeOfIntersectionType: identity2,
+        parenthesizeOperandOfTypeOperator: identity2,
+        parenthesizeOperandOfReadonlyTypeOperator: identity2,
+        parenthesizeNonArrayTypeOfPostfixType: identity2,
         parenthesizeElementTypesOfTupleType: (nodes) => cast(nodes, isNodeArray),
-        parenthesizeElementTypeOfTupleType: identity,
-        parenthesizeTypeOfOptionalType: identity,
+        parenthesizeElementTypeOfTupleType: identity2,
+        parenthesizeTypeOfOptionalType: identity2,
         parenthesizeTypeArguments: (nodes) => nodes && cast(nodes, isNodeArray),
-        parenthesizeLeadingTypeArgument: identity
+        parenthesizeLeadingTypeArgument: identity2
       };
       function createNodeConverters(factory2) {
         return {
@@ -44737,7 +44737,7 @@ ${lanes.join("\n")}
         nodeFactoryPatchers.push(fn);
       }
       function createNodeFactory(flags3, baseFactory2) {
-        const setOriginal = flags3 & 8 ? identity : setOriginalNode;
+        const setOriginal = flags3 & 8 ? identity2 : setOriginalNode;
         const parenthesizerRules = memoize(() => flags3 & 1 ? nullParenthesizerRules : createParenthesizerRules(factory2));
         const converters = memoize(() => flags3 & 2 ? nullNodeConverters : createNodeConverters(factory2));
         const getBinaryCreateFunction = memoizeOne((operator2) => (left, right) => createBinaryExpression(left, operator2, right));
@@ -55163,7 +55163,7 @@ ${lanes.join("\n")}
               );
               return;
           }
-          const suggestion = getSpellingSuggestion(expressionText, viableKeywordSuggestions, identity) ?? getSpaceSuggestion(expressionText);
+          const suggestion = getSpellingSuggestion(expressionText, viableKeywordSuggestions, identity2) ?? getSpaceSuggestion(expressionText);
           if (suggestion) {
             parseErrorAt(pos, node4.end, Diagnostics.Unknown_keyword_or_identifier_Did_you_mean_0, suggestion);
             return;
@@ -62670,14 +62670,14 @@ ${lanes.join("\n")}
         }
         return void 0;
       }
-      function parseResolutionMode(mode, pos, end, reportDiagnostic) {
-        if (!mode) {
+      function parseResolutionMode(mode2, pos, end, reportDiagnostic) {
+        if (!mode2) {
           return void 0;
         }
-        if (mode === "import") {
+        if (mode2 === "import") {
           return 99;
         }
-        if (mode === "require") {
+        if (mode2 === "require") {
           return 1;
         }
         reportDiagnostic(pos, end - pos, Diagnostics.resolution_mode_should_be_either_require_or_import);
@@ -67082,37 +67082,37 @@ ${lanes.join("\n")}
           const path7 = toPath(directoryName2, currentDirectory, getCanonicalFileName);
           return getOrCreateCache(directoryToModuleNameMap, redirectedReference, path7, () => createModeAwareCache());
         }
-        function getFromDirectoryCache(name12, mode, directoryName2, redirectedReference) {
+        function getFromDirectoryCache(name12, mode2, directoryName2, redirectedReference) {
           var _a3, _b2;
           const path7 = toPath(directoryName2, currentDirectory, getCanonicalFileName);
-          return (_b2 = (_a3 = directoryToModuleNameMap.getMapOfCacheRedirects(redirectedReference)) == null ? void 0 : _a3.get(path7)) == null ? void 0 : _b2.get(name12, mode);
+          return (_b2 = (_a3 = directoryToModuleNameMap.getMapOfCacheRedirects(redirectedReference)) == null ? void 0 : _a3.get(path7)) == null ? void 0 : _b2.get(name12, mode2);
         }
       }
-      function createModeAwareCacheKey(specifier, mode) {
-        return mode === void 0 ? specifier : `${mode}|${specifier}`;
+      function createModeAwareCacheKey(specifier, mode2) {
+        return mode2 === void 0 ? specifier : `${mode2}|${specifier}`;
       }
       function createModeAwareCache() {
         const underlying = /* @__PURE__ */ new Map();
         const memoizedReverseKeys = /* @__PURE__ */ new Map();
         const cache = {
-          get(specifier, mode) {
-            return underlying.get(getUnderlyingCacheKey(specifier, mode));
+          get(specifier, mode2) {
+            return underlying.get(getUnderlyingCacheKey(specifier, mode2));
           },
-          set(specifier, mode, value) {
-            underlying.set(getUnderlyingCacheKey(specifier, mode), value);
+          set(specifier, mode2, value) {
+            underlying.set(getUnderlyingCacheKey(specifier, mode2), value);
             return cache;
           },
-          delete(specifier, mode) {
-            underlying.delete(getUnderlyingCacheKey(specifier, mode));
+          delete(specifier, mode2) {
+            underlying.delete(getUnderlyingCacheKey(specifier, mode2));
             return cache;
           },
-          has(specifier, mode) {
-            return underlying.has(getUnderlyingCacheKey(specifier, mode));
+          has(specifier, mode2) {
+            return underlying.has(getUnderlyingCacheKey(specifier, mode2));
           },
           forEach(cb) {
             return underlying.forEach((elem, key3) => {
-              const [specifier, mode] = memoizedReverseKeys.get(key3);
-              return cb(elem, specifier, mode);
+              const [specifier, mode2] = memoizedReverseKeys.get(key3);
+              return cb(elem, specifier, mode2);
             });
           },
           size() {
@@ -67120,9 +67120,9 @@ ${lanes.join("\n")}
           }
         };
         return cache;
-        function getUnderlyingCacheKey(specifier, mode) {
-          const result = createModeAwareCacheKey(specifier, mode);
-          memoizedReverseKeys.set(result, [specifier, mode]);
+        function getUnderlyingCacheKey(specifier, mode2) {
+          const result = createModeAwareCacheKey(specifier, mode2);
+          memoizedReverseKeys.set(result, [specifier, mode2]);
           return result;
         }
       }
@@ -67146,14 +67146,14 @@ ${lanes.join("\n")}
         function update(options2) {
           moduleNameToDirectoryMap.update(options2);
         }
-        function getFromNonRelativeNameCache(nonRelativeModuleName, mode, directoryName2, redirectedReference) {
+        function getFromNonRelativeNameCache(nonRelativeModuleName, mode2, directoryName2, redirectedReference) {
           var _a3, _b2;
           Debug.assert(!isExternalModuleNameRelative(nonRelativeModuleName));
-          return (_b2 = (_a3 = moduleNameToDirectoryMap.getMapOfCacheRedirects(redirectedReference)) == null ? void 0 : _a3.get(createModeAwareCacheKey(nonRelativeModuleName, mode))) == null ? void 0 : _b2.get(directoryName2);
+          return (_b2 = (_a3 = moduleNameToDirectoryMap.getMapOfCacheRedirects(redirectedReference)) == null ? void 0 : _a3.get(createModeAwareCacheKey(nonRelativeModuleName, mode2))) == null ? void 0 : _b2.get(directoryName2);
         }
-        function getOrCreateCacheForNonRelativeName(nonRelativeModuleName, mode, redirectedReference) {
+        function getOrCreateCacheForNonRelativeName(nonRelativeModuleName, mode2, redirectedReference) {
           Debug.assert(!isExternalModuleNameRelative(nonRelativeModuleName));
-          return getOrCreateCache(moduleNameToDirectoryMap, redirectedReference, createModeAwareCacheKey(nonRelativeModuleName, mode), createPerModuleNameCache);
+          return getOrCreateCache(moduleNameToDirectoryMap, redirectedReference, createModeAwareCacheKey(nonRelativeModuleName, mode2), createPerModuleNameCache);
         }
         function createPerModuleNameCache() {
           const directoryPathMap = /* @__PURE__ */ new Map();
@@ -67249,7 +67249,7 @@ ${lanes.join("\n")}
           getOriginalOrResolvedModuleFileName,
           optionsToRedirectsKey
         );
-        result.getOrCreateCacheForModuleName = (nonRelativeName, mode, redirectedReference) => result.getOrCreateCacheForNonRelativeName(nonRelativeName, mode, redirectedReference);
+        result.getOrCreateCacheForModuleName = (nonRelativeName, mode2, redirectedReference) => result.getOrCreateCacheForNonRelativeName(nonRelativeName, mode2, redirectedReference);
         return result;
       }
       function createTypeReferenceDirectiveResolutionCache(currentDirectory, getCanonicalFileName, options, packageJsonInfoCache, optionsToRedirectsKey) {
@@ -67268,11 +67268,11 @@ ${lanes.join("\n")}
       function resolveLibrary(libraryName, resolveFrom, compilerOptions, host, cache) {
         return resolveModuleName(libraryName, resolveFrom, getOptionsForLibraryResolution(compilerOptions), host, cache);
       }
-      function resolveModuleNameFromCache(moduleName3, containingFile, cache, mode) {
+      function resolveModuleNameFromCache(moduleName3, containingFile, cache, mode2) {
         const containingDirectory = getDirectoryPath(containingFile);
         return cache.getFromDirectoryCache(
           moduleName3,
-          mode,
+          mode2,
           containingDirectory,
           /*redirectedReference*/
           void 0
@@ -68771,7 +68771,7 @@ ${lanes.join("\n")}
         );
       }
       function loadModuleFromNearestNodeModulesDirectoryWorker(extensions3, moduleName3, directory4, state4, typesScopeOnly, cache, redirectedReference) {
-        const mode = state4.features === 0 ? void 0 : state4.features & 32 || state4.conditions.includes("import") ? 99 : 1;
+        const mode2 = state4.features === 0 ? void 0 : state4.features & 32 || state4.conditions.includes("import") ? 99 : 1;
         const priorityExtensions = extensions3 & (1 | 4);
         const secondaryExtensions = extensions3 & ~(1 | 4);
         if (priorityExtensions) {
@@ -68789,7 +68789,7 @@ ${lanes.join("\n")}
             normalizeSlashes(directory4),
             (ancestorDirectory) => {
               if (getBaseFileName(ancestorDirectory) !== "node_modules") {
-                const resolutionFromCache = tryFindNonRelativeModuleNameInCache(cache, moduleName3, mode, ancestorDirectory, redirectedReference, state4);
+                const resolutionFromCache = tryFindNonRelativeModuleNameInCache(cache, moduleName3, mode2, ancestorDirectory, redirectedReference, state4);
                 if (resolutionFromCache) {
                   return resolutionFromCache;
                 }
@@ -68945,8 +68945,8 @@ ${lanes.join("\n")}
       function unmangleScopedPackageName(typesPackageName) {
         return typesPackageName.includes(mangledScopedPackageSeparator) ? "@" + typesPackageName.replace(mangledScopedPackageSeparator, directorySeparator) : typesPackageName;
       }
-      function tryFindNonRelativeModuleNameInCache(cache, moduleName3, mode, containingDirectory, redirectedReference, state4) {
-        const result = cache && cache.getFromNonRelativeNameCache(moduleName3, mode, containingDirectory, redirectedReference);
+      function tryFindNonRelativeModuleNameInCache(cache, moduleName3, mode2, containingDirectory, redirectedReference, state4) {
+        const result = cache && cache.getFromNonRelativeNameCache(moduleName3, mode2, containingDirectory, redirectedReference);
         if (result) {
           if (state4.traceEnabled) {
             trace(state4.host, Diagnostics.Resolution_for_module_0_was_found_in_cache_from_location_1, moduleName3, containingDirectory);
@@ -73213,7 +73213,7 @@ ${lanes.join("\n")}
           return ending !== 0 || value === processEnding(relativeToBaseUrl, [ending], compilerOptions, host);
         }
       }
-      function tryGetModuleNameFromExportsOrImports(options, host, targetFilePath, packageDirectory, packageName, exports2, conditions, mode, isImports, preferTsExtension) {
+      function tryGetModuleNameFromExportsOrImports(options, host, targetFilePath, packageDirectory, packageName, exports2, conditions, mode2, isImports, preferTsExtension) {
         if (typeof exports2 === "string") {
           const ignoreCase = !hostUsesCaseSensitiveFileNames(host);
           const getCommonSourceDirectory2 = () => host.getCommonSourceDirectory();
@@ -73226,7 +73226,7 @@ ${lanes.join("\n")}
           );
           const extensionSwappedTarget = hasTSFileExtension(targetFilePath) ? removeFileExtension(targetFilePath) + tryGetJSExtensionForFile(targetFilePath, options) : void 0;
           const canTryTsExtension = preferTsExtension && hasImplementationTSFileExtension(targetFilePath);
-          switch (mode) {
+          switch (mode2) {
             case 0:
               if (extensionSwappedTarget && comparePaths(extensionSwappedTarget, pathOrPattern, ignoreCase) === 0 || comparePaths(targetFilePath, pathOrPattern, ignoreCase) === 0 || outputFile && comparePaths(outputFile, pathOrPattern, ignoreCase) === 0 || declarationFile && comparePaths(declarationFile, pathOrPattern, ignoreCase) === 0) {
                 return { moduleFileToTry: packageName };
@@ -73320,12 +73320,12 @@ ${lanes.join("\n")}
               break;
           }
         } else if (Array.isArray(exports2)) {
-          return forEach(exports2, (e) => tryGetModuleNameFromExportsOrImports(options, host, targetFilePath, packageDirectory, packageName, e, conditions, mode, isImports, preferTsExtension));
+          return forEach(exports2, (e) => tryGetModuleNameFromExportsOrImports(options, host, targetFilePath, packageDirectory, packageName, e, conditions, mode2, isImports, preferTsExtension));
         } else if (typeof exports2 === "object" && exports2 !== null) {
           for (const key3 of getOwnKeys(exports2)) {
             if (key3 === "default" || conditions.indexOf(key3) >= 0 || isApplicableVersionedTypesKey(conditions, key3)) {
               const subTarget = exports2[key3];
-              const result = tryGetModuleNameFromExportsOrImports(options, host, targetFilePath, packageDirectory, packageName, subTarget, conditions, mode, isImports, preferTsExtension);
+              const result = tryGetModuleNameFromExportsOrImports(options, host, targetFilePath, packageDirectory, packageName, subTarget, conditions, mode2, isImports, preferTsExtension);
               if (result) {
                 return result;
               }
@@ -73342,7 +73342,7 @@ ${lanes.join("\n")}
               /*currentDirectory*/
               void 0
             );
-            const mode = endsWith(k, "/") ? 1 : k.includes("*") ? 2 : 0;
+            const mode2 = endsWith(k, "/") ? 1 : k.includes("*") ? 2 : 0;
             return tryGetModuleNameFromExportsOrImports(
               options,
               host,
@@ -73351,7 +73351,7 @@ ${lanes.join("\n")}
               subPackageName,
               exports2[k],
               conditions,
-              mode,
+              mode2,
               /*isImports*/
               false,
               /*preferTsExtension*/
@@ -73396,7 +73396,7 @@ ${lanes.join("\n")}
         const conditions = getConditions(options, importMode);
         return (_c = forEach(getOwnKeys(imports2), (k) => {
           if (!startsWith(k, "#") || k === "#" || startsWith(k, "#/")) return void 0;
-          const mode = endsWith(k, "/") ? 1 : k.includes("*") ? 2 : 0;
+          const mode2 = endsWith(k, "/") ? 1 : k.includes("*") ? 2 : 0;
           return tryGetModuleNameFromExportsOrImports(
             options,
             host,
@@ -73405,7 +73405,7 @@ ${lanes.join("\n")}
             k,
             imports2[k],
             conditions,
-            mode,
+            mode2,
             /*isImports*/
             true,
             preferTsExtension
@@ -77042,9 +77042,9 @@ ${lanes.join("\n")}
           }
           const currentSourceFile = getSourceFileOfNode(location6);
           const contextSpecifier = isStringLiteralLike3(location6) ? location6 : ((_a3 = isModuleDeclaration(location6) ? location6 : location6.parent && isModuleDeclaration(location6.parent) && location6.parent.name === location6 ? location6.parent : void 0) == null ? void 0 : _a3.name) || ((_b2 = isLiteralImportTypeNode(location6) ? location6 : void 0) == null ? void 0 : _b2.argument.literal) || isVariableDeclarationInitializedToBareOrAccessedRequire(location6) && getModuleSpecifierOfBareOrAccessedRequire(location6) || ((_c = findAncestor(location6, isImportCall)) == null ? void 0 : _c.arguments[0]) || ((_d = findAncestor(location6, or(isImportDeclaration4, isJSDocImportTag, isExportDeclaration2))) == null ? void 0 : _d.moduleSpecifier) || ((_e2 = findAncestor(location6, isExternalModuleImportEqualsDeclaration)) == null ? void 0 : _e2.moduleReference.expression);
-          const mode = contextSpecifier && isStringLiteralLike3(contextSpecifier) ? host.getModeForUsageLocation(currentSourceFile, contextSpecifier) : host.getDefaultResolutionModeForFile(currentSourceFile);
+          const mode2 = contextSpecifier && isStringLiteralLike3(contextSpecifier) ? host.getModeForUsageLocation(currentSourceFile, contextSpecifier) : host.getDefaultResolutionModeForFile(currentSourceFile);
           const moduleResolutionKind = getEmitModuleResolutionKind(compilerOptions);
-          const resolvedModule = (_f2 = host.getResolvedModule(currentSourceFile, moduleReference, mode)) == null ? void 0 : _f2.resolvedModule;
+          const resolvedModule = (_f2 = host.getResolvedModule(currentSourceFile, moduleReference, mode2)) == null ? void 0 : _f2.resolvedModule;
           const resolutionDiagnostic = errorNode && resolvedModule && getResolutionDiagnostic(compilerOptions, resolvedModule, currentSourceFile);
           const sourceFile5 = resolvedModule && (!resolutionDiagnostic || resolutionDiagnostic === Diagnostics.Module_0_was_resolved_to_1_but_jsx_is_not_set) && host.getSourceFile(resolvedModule.resolvedFileName);
           if (sourceFile5) {
@@ -77104,7 +77104,7 @@ ${lanes.join("\n")}
                   false,
                   errorNode,
                   currentSourceFile,
-                  mode,
+                  mode2,
                   resolvedModule,
                   moduleReference
                 );
@@ -77160,7 +77160,7 @@ ${lanes.join("\n")}
                 noImplicitAny && !!moduleNotFoundError,
                 errorNode,
                 currentSourceFile,
-                mode,
+                mode2,
                 resolvedModule,
                 moduleReference
               );
@@ -77186,7 +77186,7 @@ ${lanes.join("\n")}
                 /* Json */
               ) && moduleResolutionKind !== 1 && hasJsonModuleEmitEnabled(compilerOptions)) {
                 error22(errorNode, Diagnostics.Cannot_find_module_0_Consider_using_resolveJsonModule_to_import_module_with_json_extension, moduleReference);
-              } else if (mode === 99 && resolutionIsNode16OrNext && isExtensionlessRelativePathImport) {
+              } else if (mode2 === 99 && resolutionIsNode16OrNext && isExtensionlessRelativePathImport) {
                 const absoluteRef = getNormalizedAbsolutePath(moduleReference, getDirectoryPath(currentSourceFile.path));
                 const suggestedExt = (_k = suggestedExtensions.find(([actualExt, _importExt]) => host.fileExists(absoluteRef + actualExt))) == null ? void 0 : _k[1];
                 if (suggestedExt) {
@@ -77195,8 +77195,8 @@ ${lanes.join("\n")}
                   error22(errorNode, Diagnostics.Relative_import_paths_need_explicit_file_extensions_in_ECMAScript_imports_when_moduleResolution_is_node16_or_nodenext_Consider_adding_an_extension_to_the_import_path);
                 }
               } else {
-                if ((_l = host.getResolvedModule(currentSourceFile, moduleReference, mode)) == null ? void 0 : _l.alternateResult) {
-                  const errorInfo = createModuleNotFoundChain(currentSourceFile, host, moduleReference, mode, moduleReference);
+                if ((_l = host.getResolvedModule(currentSourceFile, moduleReference, mode2)) == null ? void 0 : _l.alternateResult) {
+                  const errorInfo = createModuleNotFoundChain(currentSourceFile, host, moduleReference, mode2, moduleReference);
                   errorOrSuggestion(
                     /*isError*/
                     true,
@@ -77212,7 +77212,7 @@ ${lanes.join("\n")}
           return void 0;
           function getSuggestedImportSource(tsExtension) {
             const importSourceWithoutExtension = removeExtension(moduleReference, tsExtension);
-            if (emitModuleKindIsNonNodeESM(moduleKind) || mode === 99) {
+            if (emitModuleKindIsNonNodeESM(moduleKind) || mode2 === 99) {
               const preferTs = isDeclarationFileName(moduleReference) && shouldAllowImportingTsExtension(compilerOptions);
               const ext = tsExtension === ".mts" || tsExtension === ".d.mts" ? preferTs ? ".mts" : ".mjs" : tsExtension === ".cts" || tsExtension === ".d.mts" ? preferTs ? ".cts" : ".cjs" : preferTs ? ".ts" : ".js";
               return importSourceWithoutExtension + ext;
@@ -77220,13 +77220,13 @@ ${lanes.join("\n")}
             return importSourceWithoutExtension;
           }
         }
-        function errorOnImplicitAnyModule(isError, errorNode, sourceFile5, mode, { packageId, resolvedFileName }, moduleReference) {
+        function errorOnImplicitAnyModule(isError, errorNode, sourceFile5, mode2, { packageId, resolvedFileName }, moduleReference) {
           if (isSideEffectImport(errorNode)) {
             return;
           }
           let errorInfo;
           if (!isExternalModuleNameRelative(moduleReference) && packageId) {
-            errorInfo = createModuleNotFoundChain(sourceFile5, host, moduleReference, mode, packageId.name);
+            errorInfo = createModuleNotFoundChain(sourceFile5, host, moduleReference, mode2, packageId.name);
           }
           errorOrSuggestion(
             isError,
@@ -87281,9 +87281,9 @@ ${lanes.join("\n")}
                 return circularConstraintType;
               }
               let result;
-              const identity2 = getRecursionIdentity(t2);
-              if (stack.length < 10 || stack.length < 50 && !contains(stack, identity2)) {
-                stack.push(identity2);
+              const identity22 = getRecursionIdentity(t2);
+              if (stack.length < 10 || stack.length < 50 && !contains(stack, identity22)) {
+                stack.push(identity22);
                 result = computeBaseConstraint(getSimplifiedType(
                   t2,
                   /*writing*/
@@ -89792,10 +89792,10 @@ ${lanes.join("\n")}
           return type4.id;
         }
         function containsType(types, type4) {
-          return stableTypeOrdering ? binarySearch(types, type4, identity, compareTypes) >= 0 : binarySearch(types, type4, getTypeId, compareValues) >= 0;
+          return stableTypeOrdering ? binarySearch(types, type4, identity2, compareTypes) >= 0 : binarySearch(types, type4, getTypeId, compareValues) >= 0;
         }
         function insertType(types, type4) {
-          const index = stableTypeOrdering ? binarySearch(types, type4, identity, compareTypes) : binarySearch(types, type4, getTypeId, compareValues);
+          const index = stableTypeOrdering ? binarySearch(types, type4, identity2, compareTypes) : binarySearch(types, type4, getTypeId, compareValues);
           if (index < 0) {
             types.splice(~index, 0, type4);
             return true;
@@ -89814,7 +89814,7 @@ ${lanes.join("\n")}
               if (!(getObjectFlags(type4) & 65536)) includes |= 2097152;
             } else {
               const len = typeSet.length;
-              const index = stableTypeOrdering ? binarySearch(typeSet, type4, identity, compareTypes) : len && type4.id > typeSet[len - 1].id ? ~len : binarySearch(typeSet, type4, getTypeId, compareValues);
+              const index = stableTypeOrdering ? binarySearch(typeSet, type4, identity2, compareTypes) : len && type4.id > typeSet[len - 1].id ? ~len : binarySearch(typeSet, type4, getTypeId, compareValues);
               if (index < 0) {
                 typeSet.splice(~index, 0, type4);
               }
@@ -96249,12 +96249,12 @@ ${lanes.join("\n")}
             if (type4.flags & 268435456) {
               return some(type4.types, (t2) => isDeeplyNestedType(t2, stack, depth, maxDepth));
             }
-            const identity2 = getRecursionIdentity(type4);
+            const identity22 = getRecursionIdentity(type4);
             let count7 = 0;
             let lastTypeId = 0;
             for (let i = 0; i < depth; i++) {
               const t2 = stack[i];
-              if (hasMatchingRecursionIdentity(t2, identity2)) {
+              if (hasMatchingRecursionIdentity(t2, identity22)) {
                 if (t2.id >= lastTypeId) {
                   count7++;
                   if (count7 >= maxDepth) {
@@ -96274,14 +96274,14 @@ ${lanes.join("\n")}
           }
           return type4;
         }
-        function hasMatchingRecursionIdentity(type4, identity2) {
+        function hasMatchingRecursionIdentity(type4, identity22) {
           if ((getObjectFlags(type4) & 96) === 96) {
             type4 = getMappedTargetWithSymbol(type4);
           }
           if (type4.flags & 268435456) {
-            return some(type4.types, (t2) => hasMatchingRecursionIdentity(t2, identity2));
+            return some(type4.types, (t2) => hasMatchingRecursionIdentity(t2, identity22));
           }
-          return getRecursionIdentity(type4) === identity2;
+          return getRecursionIdentity(type4) === identity22;
         }
         function getRecursionIdentity(type4) {
           if (type4.flags & 1048576 && !isObjectOrArrayLiteralType(type4)) {
@@ -123840,8 +123840,8 @@ ${lanes.join("\n")}
         }
       }
       var identitySourceMapConsumer = {
-        getSourcePosition: identity,
-        getGeneratedPosition: identity
+        getSourcePosition: identity2,
+        getGeneratedPosition: identity2
       };
       function getOriginalNodeId(node4) {
         node4 = getOriginalNode(node4);
@@ -147525,8 +147525,8 @@ ${lanes.join("\n")}
           }
         }
         function tryGetResolutionModeOverride(node4) {
-          const mode = getResolutionModeOverride(node4);
-          return node4 && mode !== void 0 ? node4 : void 0;
+          const mode2 = getResolutionModeOverride(node4);
+          return node4 && mode2 !== void 0 ? node4 : void 0;
         }
         function transformAndReplaceLatePaintedStatements(statements) {
           while (length2(lateMarkedStatements)) {
@@ -152787,17 +152787,17 @@ ${lanes.join("\n")}
             }
             onBeforeEmitNodeArray == null ? void 0 : onBeforeEmitNodeArray(modifiers);
             let lastMode;
-            let mode;
+            let mode2;
             let start = 0;
             let pos = 0;
             let lastModifier;
             while (start < modifiers.length) {
               while (pos < modifiers.length) {
                 lastModifier = modifiers[pos];
-                mode = isDecorator(lastModifier) ? "decorators" : "modifiers";
+                mode2 = isDecorator(lastModifier) ? "decorators" : "modifiers";
                 if (lastMode === void 0) {
-                  lastMode = mode;
-                } else if (mode !== lastMode) {
+                  lastMode = mode2;
+                } else if (mode2 !== lastMode) {
                   break;
                 }
                 pos++;
@@ -152821,7 +152821,7 @@ ${lanes.join("\n")}
                 );
               }
               start = pos;
-              lastMode = mode;
+              lastMode = mode2;
               pos++;
             }
             onAfterEmitNodeArray == null ? void 0 : onAfterEmitNodeArray(modifiers);
@@ -154469,7 +154469,7 @@ ${lanes.join("\n")}
           }
         }
         function hasEntry(entries, name12) {
-          const index = binarySearch(entries, name12, identity, compareStringsCaseSensitive);
+          const index = binarySearch(entries, name12, identity2, compareStringsCaseSensitive);
           return index >= 0;
         }
         function writeFile22(fileName, data, writeByteOrderMark) {
@@ -154609,7 +154609,7 @@ ${lanes.join("\n")}
               parentResult.files.push(baseName2);
             }
           } else {
-            const sortedIndex = binarySearch(canonicalizedFiles, canonicalizedBaseName, identity, compareStringsCaseSensitive);
+            const sortedIndex = binarySearch(canonicalizedFiles, canonicalizedBaseName, identity2, compareStringsCaseSensitive);
             if (sortedIndex >= 0) {
               canonicalizedFiles.splice(sortedIndex, 1);
               const unsortedIndex = parentResult.files.findIndex((entry4) => getCanonicalFileName(entry4) === canonicalizedBaseName);
@@ -155447,11 +155447,11 @@ ${lanes.join("\n")}
         const loader = createLoader(containingFile, redirectedReference, options, host, resolutionCache);
         for (const entry4 of entries) {
           const name12 = loader.nameAndMode.getName(entry4);
-          const mode = loader.nameAndMode.getMode(entry4, containingSourceFile, (redirectedReference == null ? void 0 : redirectedReference.commandLine.options) || options);
-          const key3 = createModeAwareCacheKey(name12, mode);
+          const mode2 = loader.nameAndMode.getMode(entry4, containingSourceFile, (redirectedReference == null ? void 0 : redirectedReference.commandLine.options) || options);
+          const key3 = createModeAwareCacheKey(name12, mode2);
           let result = cache.get(key3);
           if (!result) {
-            cache.set(key3, result = loader.resolve(name12, mode));
+            cache.set(key3, result = loader.resolve(name12, mode2));
           }
           resolutions.push(result);
         }
@@ -156098,18 +156098,18 @@ ${lanes.join("\n")}
         measure3("Program", "beforeProgram", "afterProgram");
         (_p = tracing) == null ? void 0 : _p.pop();
         return program;
-        function getResolvedModule(file4, moduleName3, mode) {
+        function getResolvedModule(file4, moduleName3, mode2) {
           var _a22;
-          return (_a22 = resolvedModules == null ? void 0 : resolvedModules.get(file4.path)) == null ? void 0 : _a22.get(moduleName3, mode);
+          return (_a22 = resolvedModules == null ? void 0 : resolvedModules.get(file4.path)) == null ? void 0 : _a22.get(moduleName3, mode2);
         }
         function getResolvedModuleFromModuleSpecifier(moduleSpecifier, sourceFile5) {
           sourceFile5 ?? (sourceFile5 = getSourceFileOfNode(moduleSpecifier));
           Debug.assertIsDefined(sourceFile5, "`moduleSpecifier` must have a `SourceFile` ancestor. Use `program.getResolvedModule` instead to provide the containing file and resolution mode.");
           return getResolvedModule(sourceFile5, moduleSpecifier.text, getModeForUsageLocation2(sourceFile5, moduleSpecifier));
         }
-        function getResolvedTypeReferenceDirective(file4, typeDirectiveName, mode) {
+        function getResolvedTypeReferenceDirective(file4, typeDirectiveName, mode2) {
           var _a22;
-          return (_a22 = resolvedTypeReferenceDirectiveNames == null ? void 0 : resolvedTypeReferenceDirectiveNames.get(file4.path)) == null ? void 0 : _a22.get(typeDirectiveName, mode);
+          return (_a22 = resolvedTypeReferenceDirectiveNames == null ? void 0 : resolvedTypeReferenceDirectiveNames.get(file4.path)) == null ? void 0 : _a22.get(typeDirectiveName, mode2);
         }
         function getResolvedTypeReferenceDirectiveFromTypeReferenceDirective(typeRef, sourceFile5) {
           return getResolvedTypeReferenceDirective(
@@ -156126,8 +156126,8 @@ ${lanes.join("\n")}
         }
         function forEachResolution(resolutionCache, callback, file4) {
           var _a22;
-          if (file4) (_a22 = resolutionCache == null ? void 0 : resolutionCache.get(file4.path)) == null ? void 0 : _a22.forEach((resolution, name12, mode) => callback(resolution, name12, mode, file4.path));
-          else resolutionCache == null ? void 0 : resolutionCache.forEach((resolutions, filePath) => resolutions.forEach((resolution, name12, mode) => callback(resolution, name12, mode, filePath)));
+          if (file4) (_a22 = resolutionCache == null ? void 0 : resolutionCache.get(file4.path)) == null ? void 0 : _a22.forEach((resolution, name12, mode2) => callback(resolution, name12, mode2, file4.path));
+          else resolutionCache == null ? void 0 : resolutionCache.forEach((resolutions, filePath) => resolutions.forEach((resolution, name12, mode2) => callback(resolution, name12, mode2, filePath)));
         }
         function getPackagesMap() {
           if (packageMap) return packageMap;
@@ -156151,13 +156151,13 @@ ${lanes.join("\n")}
             diagnostics: resolution.resolutionDiagnostics
           });
         }
-        function addResolutionDiagnosticsFromResolutionOrCache(containingFile, name12, resolution, mode) {
+        function addResolutionDiagnosticsFromResolutionOrCache(containingFile, name12, resolution, mode2) {
           if (host.resolveModuleNameLiterals || !host.resolveModuleNames) return addResolutionDiagnostics(resolution);
           if (!moduleResolutionCache || isExternalModuleNameRelative(name12)) return;
           const containingFileName = getNormalizedAbsolutePath(containingFile.originalFileName, currentDirectory);
           const containingDir = getDirectoryPath(containingFileName);
           const redirectedReference = getRedirectReferenceForResolution(containingFile);
-          const fromCache = moduleResolutionCache.getFromNonRelativeNameCache(name12, mode, containingDir, redirectedReference);
+          const fromCache = moduleResolutionCache.getFromNonRelativeNameCache(name12, mode2, containingDir, redirectedReference);
           if (fromCache) addResolutionDiagnostics(fromCache);
         }
         function resolveModuleNamesWorker(moduleNames2, containingFile, reusedNames) {
@@ -156265,7 +156265,7 @@ ${lanes.join("\n")}
             redirectedReference: getRedirectReferenceForResolution(containingFile),
             nameAndModeGetter: moduleResolutionNameAndModeGetter,
             resolutionWorker: resolveModuleNamesWorker,
-            getResolutionFromOldProgram: (name12, mode) => oldProgram == null ? void 0 : oldProgram.getResolvedModule(containingFile, name12, mode),
+            getResolutionFromOldProgram: (name12, mode2) => oldProgram == null ? void 0 : oldProgram.getResolvedModule(containingFile, name12, mode2),
             getResolved: getResolvedModuleFromResolution,
             canReuseResolutionsInFile: () => containingFile === (oldProgram == null ? void 0 : oldProgram.getSourceFile(containingFile.fileName)) && !hasInvalidatedResolutions(containingFile.path),
             resolveToOwnAmbientModule: true
@@ -156280,9 +156280,9 @@ ${lanes.join("\n")}
             redirectedReference: containingSourceFile && getRedirectReferenceForResolution(containingSourceFile),
             nameAndModeGetter: typeReferenceResolutionNameAndModeGetter,
             resolutionWorker: resolveTypeReferenceDirectiveNamesWorker,
-            getResolutionFromOldProgram: (name12, mode) => {
+            getResolutionFromOldProgram: (name12, mode2) => {
               var _a22;
-              return containingSourceFile ? oldProgram == null ? void 0 : oldProgram.getResolvedTypeReferenceDirective(containingSourceFile, name12, mode) : (_a22 = oldProgram == null ? void 0 : oldProgram.getAutomaticTypeDirectiveResolutions()) == null ? void 0 : _a22.get(name12, mode);
+              return containingSourceFile ? oldProgram == null ? void 0 : oldProgram.getResolvedTypeReferenceDirective(containingSourceFile, name12, mode2) : (_a22 = oldProgram == null ? void 0 : oldProgram.getAutomaticTypeDirectiveResolutions()) == null ? void 0 : _a22.get(name12, mode2);
             },
             getResolved: getResolvedTypeReferenceDirectiveFromResolution,
             canReuseResolutionsInFile: () => containingSourceFile ? containingSourceFile === (oldProgram == null ? void 0 : oldProgram.getSourceFile(containingSourceFile.fileName)) && !hasInvalidatedResolutions(containingSourceFile.path) : !hasInvalidatedResolutions(toPath3(containingFile))
@@ -156318,8 +156318,8 @@ ${lanes.join("\n")}
             const entry4 = entries[i];
             if (reuseResolutions) {
               const name12 = nameAndModeGetter.getName(entry4);
-              const mode = nameAndModeGetter.getMode(entry4, containingSourceFile, (redirectedReference == null ? void 0 : redirectedReference.commandLine.options) ?? options);
-              const oldResolution = getResolutionFromOldProgram(name12, mode);
+              const mode2 = nameAndModeGetter.getMode(entry4, containingSourceFile, (redirectedReference == null ? void 0 : redirectedReference.commandLine.options) ?? options);
+              const oldResolution = getResolutionFromOldProgram(name12, mode2);
               const oldResolved = oldResolution && getResolved(oldResolution);
               if (oldResolved) {
                 if (isTraceEnabled(options, host)) {
@@ -157592,22 +157592,22 @@ ${lanes.join("\n")}
             const ref2 = file4.typeReferenceDirectives[index];
             const resolvedTypeReferenceDirective = resolutions[index];
             const fileName = ref2.fileName;
-            const mode = getModeForTypeReferenceDirectiveInFile(ref2, file4);
-            resolutionsInFile.set(fileName, mode, resolvedTypeReferenceDirective);
-            processTypeReferenceDirective(fileName, mode, resolvedTypeReferenceDirective, { kind: 5, file: file4.path, index });
+            const mode2 = getModeForTypeReferenceDirectiveInFile(ref2, file4);
+            resolutionsInFile.set(fileName, mode2, resolvedTypeReferenceDirective);
+            processTypeReferenceDirective(fileName, mode2, resolvedTypeReferenceDirective, { kind: 5, file: file4.path, index });
           }
         }
         function getCompilerOptionsForFile(file4) {
           var _a22;
           return ((_a22 = getRedirectReferenceForResolution(file4)) == null ? void 0 : _a22.commandLine.options) || options;
         }
-        function processTypeReferenceDirective(typeReferenceDirective, mode, resolution, reason) {
+        function processTypeReferenceDirective(typeReferenceDirective, mode2, resolution, reason) {
           var _a22, _b22;
           (_a22 = tracing) == null ? void 0 : _a22.push(tracing.Phase.Program, "processTypeReferenceDirective", { directive: typeReferenceDirective, hasResolved: !!resolution.resolvedTypeReferenceDirective, refKind: reason.kind, refPath: isReferencedFile(reason) ? reason.file : void 0 });
-          processTypeReferenceDirectiveWorker(typeReferenceDirective, mode, resolution, reason);
+          processTypeReferenceDirectiveWorker(typeReferenceDirective, mode2, resolution, reason);
           (_b22 = tracing) == null ? void 0 : _b22.pop();
         }
-        function processTypeReferenceDirectiveWorker(typeReferenceDirective, mode, resolution, reason) {
+        function processTypeReferenceDirectiveWorker(typeReferenceDirective, mode2, resolution, reason) {
           addResolutionDiagnostics(resolution);
           const { resolvedTypeReferenceDirective } = resolution;
           if (resolvedTypeReferenceDirective) {
@@ -157719,9 +157719,9 @@ ${lanes.join("\n")}
             for (let index = 0; index < moduleNames2.length; index++) {
               const resolution = resolutions[index].resolvedModule;
               const moduleName3 = moduleNames2[index].text;
-              const mode = getModeForUsageLocationWorker(file4, moduleNames2[index], optionsForFile);
-              resolutionsInFile.set(moduleName3, mode, resolutions[index]);
-              addResolutionDiagnosticsFromResolutionOrCache(file4, moduleName3, resolutions[index], mode);
+              const mode2 = getModeForUsageLocationWorker(file4, moduleNames2[index], optionsForFile);
+              resolutionsInFile.set(moduleName3, mode2, resolutions[index]);
+              addResolutionDiagnosticsFromResolutionOrCache(file4, moduleName3, resolutions[index], mode2);
               if (!resolution) {
                 continue;
               }
@@ -158525,7 +158525,7 @@ ${lanes.join("\n")}
             _compilerOptionsPropertySyntax = forEachPropertyAssignment(
               getTsConfigObjectLiteralExpression(options.configFile),
               "compilerOptions",
-              identity
+              identity2
             ) || false;
           }
           return _compilerOptionsPropertySyntax || void 0;
@@ -158981,7 +158981,7 @@ ${lanes.join("\n")}
           const libReference = file4.libReferenceDirectives[reason.index];
           const libName = getLibNameFromLibReference(libReference);
           const unqualifiedLibName = removeSuffix(removePrefix(libName, "lib."), ".d.ts");
-          const suggestion = getSpellingSuggestion(unqualifiedLibName, libs, identity);
+          const suggestion = getSpellingSuggestion(unqualifiedLibName, libs, identity2);
           return createFileDiagnostic(
             file4,
             Debug.checkDefined(pos),
@@ -161317,9 +161317,9 @@ ${lanes.join("\n")}
           )
         };
       }
-      function resolveModuleNameUsingGlobalCache(resolutionHost, moduleResolutionCache, moduleName3, containingFile, compilerOptions, redirectedReference, mode) {
+      function resolveModuleNameUsingGlobalCache(resolutionHost, moduleResolutionCache, moduleName3, containingFile, compilerOptions, redirectedReference, mode2) {
         const host = getModuleResolutionHost(resolutionHost);
-        const primaryResult = resolveModuleName(moduleName3, containingFile, compilerOptions, host, moduleResolutionCache, redirectedReference, mode);
+        const primaryResult = resolveModuleName(moduleName3, containingFile, compilerOptions, host, moduleResolutionCache, redirectedReference, mode2);
         if (!resolutionHost.getGlobalTypingsCacheLocation) {
           return primaryResult;
         }
@@ -161601,16 +161601,16 @@ ${lanes.join("\n")}
           const seenNamesInFile = createModeAwareCache();
           for (const entry4 of entries) {
             const name12 = loader.nameAndMode.getName(entry4);
-            const mode = loader.nameAndMode.getMode(entry4, containingSourceFile, (redirectedReference == null ? void 0 : redirectedReference.commandLine.options) || options);
-            let resolution = resolutionsInFile.get(name12, mode);
-            if (!seenNamesInFile.has(name12, mode) && (allModuleAndTypeResolutionsAreInvalidated || unmatchedRedirects || !resolution || resolution.isInvalidated || // If the name is unresolved import that was invalidated, recalculate
+            const mode2 = loader.nameAndMode.getMode(entry4, containingSourceFile, (redirectedReference == null ? void 0 : redirectedReference.commandLine.options) || options);
+            let resolution = resolutionsInFile.get(name12, mode2);
+            if (!seenNamesInFile.has(name12, mode2) && (allModuleAndTypeResolutionsAreInvalidated || unmatchedRedirects || !resolution || resolution.isInvalidated || // If the name is unresolved import that was invalidated, recalculate
             hasInvalidatedNonRelativeUnresolvedImport && !isExternalModuleNameRelative(name12) && shouldRetryResolution(resolution))) {
               const existingResolution = resolution;
-              resolution = loader.resolve(name12, mode);
+              resolution = loader.resolve(name12, mode2);
               if (resolutionHost.onDiscoveredSymlink && resolutionIsSymlink(resolution)) {
                 resolutionHost.onDiscoveredSymlink();
               }
-              resolutionsInFile.set(name12, mode, resolution);
+              resolutionsInFile.set(name12, mode2, resolution);
               if (resolution !== existingResolution && !((_b2 = resolutionHost.skipWatchingFailedLookups) == null ? void 0 : _b2.call(resolutionHost, path7))) {
                 watchFailedLookupLocationsOfExternalModuleResolutions(name12, resolution, path7, getResolutionWithResolvedFileName, deferWatchingNonRelativeResolution);
                 if (existingResolution) {
@@ -161623,7 +161623,7 @@ ${lanes.join("\n")}
               }
             } else {
               const host = getModuleResolutionHost(resolutionHost);
-              if (isTraceEnabled(options, host) && !seenNamesInFile.has(name12, mode)) {
+              if (isTraceEnabled(options, host) && !seenNamesInFile.has(name12, mode2)) {
                 const resolved = getResolutionWithResolvedFileName(resolution);
                 trace(
                   host,
@@ -161636,7 +161636,7 @@ ${lanes.join("\n")}
               }
             }
             Debug.assert(resolution !== void 0 && !resolution.isInvalidated);
-            seenNamesInFile.set(name12, mode, true);
+            seenNamesInFile.set(name12, mode2, true);
             resolvedModules.push(resolution);
           }
           reusedNames == null ? void 0 : reusedNames.forEach(
@@ -161647,13 +161647,13 @@ ${lanes.join("\n")}
             )
           );
           if (resolutionsInFile.size() !== seenNamesInFile.size()) {
-            resolutionsInFile.forEach((resolution, name12, mode) => {
+            resolutionsInFile.forEach((resolution, name12, mode2) => {
               var _a22;
-              if (!seenNamesInFile.has(name12, mode)) {
+              if (!seenNamesInFile.has(name12, mode2)) {
                 if (!((_a22 = resolutionHost.skipWatchingFailedLookups) == null ? void 0 : _a22.call(resolutionHost, path7))) {
                   stopWatchFailedLookupLocationOfResolution(resolution, path7, getResolutionWithResolvedFileName);
                 }
-                resolutionsInFile.delete(name12, mode);
+                resolutionsInFile.delete(name12, mode2);
               }
             });
           }
@@ -164188,7 +164188,7 @@ ${lanes.join("\n")}
           buildOrder,
           getCompilerOptions: () => config7.options,
           getCurrentDirectory: () => state4.compilerHost.getCurrentDirectory(),
-          getBuilderProgram: () => withProgramOrUndefined(identity),
+          getBuilderProgram: () => withProgramOrUndefined(identity2),
           getProgram: () => withProgramOrUndefined(
             (program2) => program2.getProgramOrUndefined()
           ),
@@ -171186,7 +171186,7 @@ ${lanes.join("\n")}
       }
       function findDiagnosticForNode(node4, sortedFileDiagnostics) {
         const span2 = createTextSpanFromNode(node4);
-        const index = binarySearchKey(sortedFileDiagnostics, span2, identity, compareTextSpans);
+        const index = binarySearchKey(sortedFileDiagnostics, span2, identity2, compareTextSpans);
         if (index >= 0) {
           const diagnostic2 = sortedFileDiagnostics[index];
           Debug.assertEqual(diagnostic2.file, node4.getSourceFile(), "Diagnostics proided to 'findDiagnosticForNode' must be from a single SourceFile");
@@ -171229,7 +171229,7 @@ ${lanes.join("\n")}
         });
         return expression;
       }
-      function mapOneOrMany(valueOrArray, f, resultSelector = identity) {
+      function mapOneOrMany(valueOrArray, f, resultSelector = identity2) {
         return valueOrArray ? isArray(valueOrArray) ? resultSelector(map3(valueOrArray, f)) : f(valueOrArray, 0) : void 0;
       }
       function firstOrOnly(valueOrArray) {
@@ -173598,7 +173598,7 @@ ${lanes.join("\n")}
             } else {
               bucketEntry.delete(scriptKind);
               if (bucketEntry.size === 1) {
-                bucket.set(path7, firstDefinedIterator(bucketEntry.values(), identity));
+                bucket.set(path7, firstDefinedIterator(bucketEntry.values(), identity2));
               }
             }
           }
@@ -173619,8 +173619,8 @@ ${lanes.join("\n")}
       function getKeyForCompilationSettings(settings4) {
         return getKeyForCompilerOptions(settings4, sourceFileAffectingCompilerOptions);
       }
-      function getDocumentRegistryBucketKeyWithMode(key3, mode) {
-        return mode ? `${key3}|${mode}` : key3;
+      function getDocumentRegistryBucketKeyWithMode(key3, mode2) {
+        return mode2 ? `${key3}|${mode2}` : key3;
       }
       function getEditsForFileRename(program, oldFileOrDirPath, newFileOrDirPath, host, formatContext, preferences, sourceMapper) {
         const useCaseSensitiveFileNames2 = hostUsesCaseSensitiveFileNames(host);
@@ -173757,8 +173757,8 @@ ${lanes.join("\n")}
           const newFileName = oldToNew(oldFileName);
           return newFileName === void 0 ? { newFileName: oldFileName, updated: false } : { newFileName, updated: true };
         } else {
-          const mode = program.getModeForUsageLocation(importingSourceFile, importLiteral);
-          const resolved = host.resolveModuleNameLiterals || !host.resolveModuleNames ? program.getResolvedModuleFromModuleSpecifier(importLiteral, importingSourceFile) : host.getResolvedModuleWithFailedLookupLocationsFromCache && host.getResolvedModuleWithFailedLookupLocationsFromCache(importLiteral.text, importingSourceFile.fileName, mode);
+          const mode2 = program.getModeForUsageLocation(importingSourceFile, importLiteral);
+          const resolved = host.resolveModuleNameLiterals || !host.resolveModuleNames ? program.getResolvedModuleFromModuleSpecifier(importLiteral, importingSourceFile) : host.getResolvedModuleWithFailedLookupLocationsFromCache && host.getResolvedModuleWithFailedLookupLocationsFromCache(importLiteral.text, importingSourceFile.fileName, mode2);
           return getSourceFileToImportFromResolved(importLiteral, resolved, oldToNew, program.getSourceFiles());
         }
       }
@@ -177804,18 +177804,18 @@ interface Symbol {
           return references3 && { references: references3, declaration: parent22, replacement: parent22.initializer };
         }
         if (tryWithReferenceToken) {
-          let definition12 = checker.resolveName(
+          let definition13 = checker.resolveName(
             token.text,
             token,
             111551,
             /*excludeGlobals*/
             false
           );
-          definition12 = definition12 && checker.getMergedSymbol(definition12);
-          if (((_b2 = definition12 == null ? void 0 : definition12.declarations) == null ? void 0 : _b2.length) !== 1) {
+          definition13 = definition13 && checker.getMergedSymbol(definition13);
+          if (((_b2 = definition13 == null ? void 0 : definition13.declarations) == null ? void 0 : _b2.length) !== 1) {
             return { error: getLocaleSpecificMessage(Diagnostics.Variables_with_multiple_declarations_cannot_be_inlined) };
           }
-          const declaration2 = definition12.declarations[0];
+          const declaration2 = definition13.declarations[0];
           if (!isInitializedVariable(declaration2) || !isVariableDeclarationInVariableStatement(declaration2) || !isIdentifier4(declaration2.name)) {
             return void 0;
           }
@@ -182998,7 +182998,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         }
         function getCompletionsAtPosition2(fileName, position6, options = emptyOptions, formattingSettings) {
           const fullPreferences = {
-            ...identity(options),
+            ...identity2(options),
             // avoid excess property check
             includeCompletionsForModuleExports: options.includeCompletionsForModuleExports || options.includeExternalModuleExports,
             includeCompletionsWithInsertText: options.includeCompletionsWithInsertText || options.includeInsertTextCompletions
@@ -183393,8 +183393,8 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           const sourceFile5 = getValidSourceFile(args.fileName);
           if (containsParseError(sourceFile5)) return emptyArray;
           const formatContext = ts_formatting_exports.getFormatContext(formatOptions, host);
-          const mode = args.mode ?? (args.skipDestructiveCodeActions ? "SortAndCombine" : "All");
-          return ts_OrganizeImports_exports.organizeImports(sourceFile5, formatContext, host, program, preferences, mode);
+          const mode2 = args.mode ?? (args.skipDestructiveCodeActions ? "SortAndCombine" : "All");
+          return ts_OrganizeImports_exports.organizeImports(sourceFile5, formatContext, host, program, preferences, mode2);
         }
         function getEditsForFileRename2(oldFilePath, newFilePath, formatOptions, preferences = emptyOptions) {
           return getEditsForFileRename(getProgram(), oldFilePath, newFilePath, host, ts_formatting_exports.getFormatContext(formatOptions, host), preferences, sourceMapper);
@@ -189149,7 +189149,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
               const exportEquals = checker.resolveExternalModuleSymbol(exportInfo2.moduleSymbol);
               let namespacePrefix;
               if (exportEquals !== exportInfo2.moduleSymbol) {
-                namespacePrefix = forEachNameOfDefaultExport(exportEquals, checker, getEmitScriptTarget(compilerOptions), identity);
+                namespacePrefix = forEachNameOfDefaultExport(exportEquals, checker, getEmitScriptTarget(compilerOptions), identity2);
               }
               namespacePrefix || (namespacePrefix = moduleSymbolToValidIdentifier(
                 exportInfo2.moduleSymbol,
@@ -201639,14 +201639,14 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
       }
       function getStringLiteralCompletionsFromModuleNamesWorker(sourceFile5, node4, program, host, preferences) {
         const literalValue = normalizeSlashes(node4.text);
-        const mode = isStringLiteralLike3(node4) ? program.getModeForUsageLocation(sourceFile5, node4) : void 0;
+        const mode2 = isStringLiteralLike3(node4) ? program.getModeForUsageLocation(sourceFile5, node4) : void 0;
         const scriptPath = sourceFile5.path;
         const scriptDirectory = getDirectoryPath(scriptPath);
         const compilerOptions = program.getCompilerOptions();
         const typeChecker = program.getTypeChecker();
         const moduleSpecifierResolutionHost = createModuleSpecifierResolutionHost(program, host);
-        const extensionOptions = getExtensionOptions(compilerOptions, 1, sourceFile5, typeChecker, preferences, mode);
-        return isPathRelativeToScript(literalValue) || !compilerOptions.baseUrl && !compilerOptions.paths && (isRootedDiskPath(literalValue) || isUrl(literalValue)) ? getCompletionEntriesForRelativeModules(literalValue, scriptDirectory, program, host, moduleSpecifierResolutionHost, scriptPath, extensionOptions) : getCompletionEntriesForNonRelativeModules(literalValue, scriptDirectory, mode, program, host, moduleSpecifierResolutionHost, extensionOptions);
+        const extensionOptions = getExtensionOptions(compilerOptions, 1, sourceFile5, typeChecker, preferences, mode2);
+        return isPathRelativeToScript(literalValue) || !compilerOptions.baseUrl && !compilerOptions.paths && (isRootedDiskPath(literalValue) || isUrl(literalValue)) ? getCompletionEntriesForRelativeModules(literalValue, scriptDirectory, program, host, moduleSpecifierResolutionHost, scriptPath, extensionOptions) : getCompletionEntriesForNonRelativeModules(literalValue, scriptDirectory, mode2, program, host, moduleSpecifierResolutionHost, extensionOptions);
       }
       function getExtensionOptions(compilerOptions, referenceKind, importingSourceFile, typeChecker, preferences, resolutionMode) {
         return {
@@ -201886,7 +201886,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         pathResults.forEach((pathResult) => pathResult.results.forEach((r) => result.add(r)));
         return matchedPath !== void 0;
       }
-      function getCompletionEntriesForNonRelativeModules(fragment, scriptPath, mode, program, host, moduleSpecifierResolutionHost, extensionOptions) {
+      function getCompletionEntriesForNonRelativeModules(fragment, scriptPath, mode2, program, host, moduleSpecifierResolutionHost, extensionOptions) {
         const typeChecker = program.getTypeChecker();
         const compilerOptions = program.getCompilerOptions();
         const { baseUrl, paths } = compilerOptions;
@@ -202026,7 +202026,7 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
             return lookupTable !== void 0;
           }
           const keys4 = getOwnKeys(lookupTable);
-          const conditions = getConditions(compilerOptions, mode);
+          const conditions = getConditions(compilerOptions, mode2);
           addCompletionEntriesFromPathsOrExportsOrImports(
             result,
             isExports,
@@ -203022,10 +203022,10 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
         const checker = program.getTypeChecker();
         const adjustedNode = Core.getAdjustedNode(node4, options);
         const symbol = isDefinitionForReference(adjustedNode) ? checker.getSymbolAtLocation(adjustedNode) : void 0;
-        return !referencedSymbols || !referencedSymbols.length ? void 0 : mapDefined(referencedSymbols, ({ definition: definition12, references: references3 }) => (
+        return !referencedSymbols || !referencedSymbols.length ? void 0 : mapDefined(referencedSymbols, ({ definition: definition13, references: references3 }) => (
           // Only include referenced symbols that have a valid definition.
-          definition12 && {
-            definition: checker.runWithCancellationToken(cancellationToken, (checker2) => definitionToReferencedSymbolDefinitionInfo(definition12, checker2, node4)),
+          definition13 && {
+            definition: checker.runWithCancellationToken(cancellationToken, (checker2) => definitionToReferencedSymbolDefinitionInfo(definition13, checker2, node4)),
             references: references3.map((r) => toReferencedSymbolEntry(r, symbol))
           }
         ));
@@ -204000,15 +204000,15 @@ ${newComment.split("\n").map((c) => ` * ${c}`).join("\n")}
           }
           return exposedByParent ? scope2.getSourceFile() : scope2;
         }
-        function isSymbolReferencedInFile(definition12, checker, sourceFile5, searchContainer = sourceFile5) {
-          return eachSymbolReferenceInFile(definition12, checker, sourceFile5, () => true, searchContainer) || false;
+        function isSymbolReferencedInFile(definition13, checker, sourceFile5, searchContainer = sourceFile5) {
+          return eachSymbolReferenceInFile(definition13, checker, sourceFile5, () => true, searchContainer) || false;
         }
         Core2.isSymbolReferencedInFile = isSymbolReferencedInFile;
-        function eachSymbolReferenceInFile(definition12, checker, sourceFile5, cb, searchContainer = sourceFile5) {
-          const symbol = isParameterPropertyDeclaration(definition12.parent, definition12.parent.parent) ? first2(checker.getSymbolsOfParameterPropertyDeclaration(definition12.parent, definition12.text)) : checker.getSymbolAtLocation(definition12);
+        function eachSymbolReferenceInFile(definition13, checker, sourceFile5, cb, searchContainer = sourceFile5) {
+          const symbol = isParameterPropertyDeclaration(definition13.parent, definition13.parent.parent) ? first2(checker.getSymbolsOfParameterPropertyDeclaration(definition13.parent, definition13.text)) : checker.getSymbolAtLocation(definition13);
           if (!symbol) return void 0;
           for (const token of getPossibleSymbolReferenceNodes(sourceFile5, symbol.name, searchContainer)) {
-            if (!isIdentifier4(token) || token === definition12 || token.escapedText !== definition12.escapedText) continue;
+            if (!isIdentifier4(token) || token === definition13 || token.escapedText !== definition13.escapedText) continue;
             const referenceSymbol = checker.getSymbolAtLocation(token);
             if (referenceSymbol === symbol || checker.getShorthandAssignmentValueSymbol(token.parent) === symbol || isExportSpecifier(token.parent) && getLocalSymbolForExportSpecifier(token, referenceSymbol, token.parent, checker) === symbol) {
               const res = cb(token);
@@ -206940,11 +206940,11 @@ ${content2}
         testCoalesceExports: () => testCoalesceExports,
         testCoalesceImports: () => testCoalesceImports
       });
-      function organizeImports(sourceFile5, formatContext, host, program, preferences, mode) {
+      function organizeImports(sourceFile5, formatContext, host, program, preferences, mode2) {
         const changeTracker = ts_textChanges_exports.ChangeTracker.fromContext({ host, formatContext, preferences });
-        const shouldSort = mode === "SortAndCombine" || mode === "All";
+        const shouldSort = mode2 === "SortAndCombine" || mode2 === "All";
         const shouldCombine = shouldSort;
-        const shouldRemove = mode === "RemoveUnused" || mode === "All";
+        const shouldRemove = mode2 === "RemoveUnused" || mode2 === "All";
         const topLevelImportDecls = sourceFile5.statements.filter(isImportDeclaration4);
         const topLevelImportGroupDecls = groupByNewlineContiguous(sourceFile5, topLevelImportDecls);
         const { comparersToTest, typeOrdersToTest } = getDetectionLists(preferences);
@@ -206966,14 +206966,14 @@ ${content2}
           }
         }
         topLevelImportGroupDecls.forEach((importGroupDecl) => organizeImportsWorker(importGroupDecl, comparer));
-        if (mode !== "RemoveUnused") {
+        if (mode2 !== "RemoveUnused") {
           getTopLevelExportGroups(sourceFile5).forEach((exportGroupDecl) => organizeExportsWorker(exportGroupDecl, comparer.namedImportComparer));
         }
         for (const ambientModule of sourceFile5.statements.filter(isAmbientModule)) {
           if (!ambientModule.body) continue;
           const ambientModuleImportGroupDecls = groupByNewlineContiguous(sourceFile5, ambientModule.body.statements.filter(isImportDeclaration4));
           ambientModuleImportGroupDecls.forEach((importGroupDecl) => organizeImportsWorker(importGroupDecl, comparer));
-          if (mode !== "RemoveUnused") {
+          if (mode2 !== "RemoveUnused") {
             const ambientModuleExportDecls = ambientModule.body.statements.filter(isExportDeclaration2);
             organizeExportsWorker(ambientModuleExportDecls, comparer.namedImportComparer);
           }
@@ -207565,11 +207565,11 @@ ${content2}
         return { specifierComparer, isSorted };
       }
       function getImportDeclarationInsertionIndex(sortedImports, newImport, comparer) {
-        const index = binarySearch(sortedImports, newImport, identity, (a, b) => compareImportsOrRequireStatements(a, b, comparer));
+        const index = binarySearch(sortedImports, newImport, identity2, (a, b) => compareImportsOrRequireStatements(a, b, comparer));
         return index < 0 ? ~index : index;
       }
       function getImportSpecifierInsertionIndex(sortedImports, newImport, comparer) {
-        const index = binarySearch(sortedImports, newImport, identity, comparer);
+        const index = binarySearch(sortedImports, newImport, identity2, comparer);
         return index < 0 ? ~index : index;
       }
       function compareImportsOrRequireStatements(s1, s2, comparer) {
@@ -208577,7 +208577,7 @@ ${content2}
           itemsSeen += item.length;
         }
         Debug.assert(selectedItemIndex !== -1);
-        const help = { items: flatMapToMutable(items, identity), applicableSpan, selectedItemIndex, argumentIndex, argumentCount };
+        const help = { items: flatMapToMutable(items, identity2), applicableSpan, selectedItemIndex, argumentIndex, argumentCount };
         const selected = help.items[selectedItemIndex];
         if (selected.isVariadic) {
           const firstRest = findIndex(selected.parameters, (p) => !!p.isRest);
@@ -216469,7 +216469,7 @@ ${options.prefix}` : "\n" : options.prefix
         idText: () => idText,
         identifierIsThisKeyword: () => identifierIsThisKeyword,
         identifierToKeywordKind: () => identifierToKeywordKind,
-        identity: () => identity,
+        identity: () => identity2,
         identitySourceMapConsumer: () => identitySourceMapConsumer,
         ignoreSourceNewlines: () => ignoreSourceNewlines,
         ignoredPaths: () => ignoredPaths,
@@ -223467,7 +223467,7 @@ ${options.prefix}` : "\n" : options.prefix
             return;
           }
           configFileExistenceInfo.config.projects.set(forProject.canonicalConfigFilePath, false);
-          if (forEachEntry(configFileExistenceInfo.config.projects, identity)) return;
+          if (forEachEntry(configFileExistenceInfo.config.projects, identity2)) return;
           if (configFileExistenceInfo.config.watchedDirectories) {
             clearMap(configFileExistenceInfo.config.watchedDirectories, closeFileWatcherOf);
             configFileExistenceInfo.config.watchedDirectories = void 0;
@@ -225994,16 +225994,16 @@ ${json3}${newLine}`;
         perProjectResults.forEach((projectResults, project2) => {
           for (const referencedSymbol of projectResults) {
             const mappedDefinitionFile = getMappedLocationForProject(documentSpanLocation(referencedSymbol.definition), project2);
-            const definition12 = mappedDefinitionFile === void 0 ? referencedSymbol.definition : {
+            const definition13 = mappedDefinitionFile === void 0 ? referencedSymbol.definition : {
               ...referencedSymbol.definition,
               textSpan: createTextSpan(mappedDefinitionFile.pos, referencedSymbol.definition.textSpan.length),
               // Why would the length be the same in the original?
               fileName: mappedDefinitionFile.fileName,
               contextSpan: getMappedContextSpanForProject(referencedSymbol.definition, project2)
             };
-            let symbolToAddTo = find(results, (o) => documentSpansEqual(o.definition, definition12, useCaseSensitiveFileNames2));
+            let symbolToAddTo = find(results, (o) => documentSpansEqual(o.definition, definition13, useCaseSensitiveFileNames2));
             if (!symbolToAddTo) {
-              symbolToAddTo = { definition: definition12, references: [] };
+              symbolToAddTo = { definition: definition13, references: [] };
               results.push(symbolToAddTo);
             }
             for (const ref2 of referencedSymbol.references) {
@@ -226104,13 +226104,13 @@ ${json3}${newLine}`;
           return projectResults;
         }
       }
-      function mapDefinitionInProjectIfFileInProject(definition12, project2) {
-        if (project2.containsFile(toNormalizedPath(definition12.fileName)) && !isLocationProjectReferenceRedirect(project2, definition12)) {
-          return definition12;
+      function mapDefinitionInProjectIfFileInProject(definition13, project2) {
+        if (project2.containsFile(toNormalizedPath(definition13.fileName)) && !isLocationProjectReferenceRedirect(project2, definition13)) {
+          return definition13;
         }
       }
-      function mapDefinitionInProject(definition12, project2, getGeneratedDefinition, getSourceDefinition) {
-        const result = mapDefinitionInProjectIfFileInProject(definition12, project2);
+      function mapDefinitionInProject(definition13, project2, getGeneratedDefinition, getSourceDefinition) {
+        const result = mapDefinitionInProjectIfFileInProject(definition13, project2);
         if (result) return result;
         const generatedDefinition = getGeneratedDefinition();
         if (generatedDefinition && project2.containsFile(toNormalizedPath(generatedDefinition.fileName))) return generatedDefinition;
@@ -227912,9 +227912,9 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
             }
             return emptyArray2;
           }
-          function tryRefineDefinition(definition12, program, noDtsProgram) {
+          function tryRefineDefinition(definition13, program, noDtsProgram) {
             var _a22;
-            const fileToSearch = noDtsProgram.getSourceFile(definition12.fileName);
+            const fileToSearch = noDtsProgram.getSourceFile(definition13.fileName);
             if (!fileToSearch) {
               return void 0;
             }
@@ -228302,7 +228302,7 @@ Project '${project2.projectName}' (${ProjectKind[project2.projectKind]}) ${count
         mapRenameInfo(info, scriptInfo) {
           if (info.canRename) {
             const { canRename, fileToRename, displayName, fullDisplayName, kind: kind4, kindModifiers, triggerSpan } = info;
-            return identity(
+            return identity2(
               { canRename, fileToRename, displayName, fullDisplayName, kind: kind4, kindModifiers, triggerSpan: toProtocolTextSpan(triggerSpan, scriptInfo) }
             );
           } else {
@@ -230631,7 +230631,7 @@ function projectMcpArguments(root3, profile3, groups3 = "code") {
   const choice = projectMcpProfile(profile3);
   return [
     "-y",
-    "@srijika/mcp-server@0.31.1",
+    "@srijika/mcp-server@0.32.0",
     "--project",
     root3,
     "--profile",
@@ -230688,13 +230688,13 @@ function libraryImport(value, field4) {
 }
 function parseSrijikaLibraries(value) {
   const config7 = libraryFields(value, "", ["externalComponents", "allowedImports", "adapters"]);
-  const mode = config7["externalComponents"] === void 0 ? "auto" : config7["externalComponents"];
-  if (mode !== "auto" && mode !== "registered" && mode !== "restricted")
+  const mode2 = config7["externalComponents"] === void 0 ? "auto" : config7["externalComponents"];
+  if (mode2 !== "auto" && mode2 !== "registered" && mode2 !== "restricted")
     throw new Error("libraries.externalComponents must be auto, registered or restricted.");
   const allowedImports = libraryEntries(config7["allowedImports"], "allowedImports").map(
     (entry4, i) => libraryImport(entry4, `allowedImports[${i}]`)
   );
-  if (allowedImports.length && mode !== "restricted")
+  if (allowedImports.length && mode2 !== "restricted")
     throw new Error("libraries.allowedImports requires restricted mode.");
   if (new Set(allowedImports).size !== allowedImports.length)
     throw new Error("Duplicate libraries.allowedImports entry.");
@@ -230709,7 +230709,7 @@ function parseSrijikaLibraries(value) {
         "preview"
       ]);
       const moduleSpecifier = libraryImport(adapter["moduleSpecifier"], path7 + ".moduleSpecifier");
-      if (mode === "restricted" && !allowedImports.includes(moduleSpecifier))
+      if (mode2 === "restricted" && !allowedImports.includes(moduleSpecifier))
         throw new Error(`libraries.${path7} must also be in allowedImports.`);
       const exportName = adapter["exportName"];
       const displayName = adapter["displayName"];
@@ -230729,7 +230729,7 @@ function parseSrijikaLibraries(value) {
     }
   );
   return Object.freeze({
-    externalComponents: mode,
+    externalComponents: mode2,
     allowedImports: Object.freeze(allowedImports),
     adapters: Object.freeze(adapters3)
   });
@@ -240276,24 +240276,24 @@ function buildSrijikaTestContract(inputFiles, options = {}) {
   const ownerByFile = /* @__PURE__ */ new Map();
   const ownerFiles = /* @__PURE__ */ new Map();
   for (const file4 of files4) {
-    const identity = ownerIdentity(file4.fileName, normalizedOptions);
-    if (!identity) continue;
-    ownerByFile.set(file4.fileName, identity);
-    const canonicalUiPath = `${identity.ownerPath}/${identity.name}${architecture.uiSuffix}`;
+    const identity2 = ownerIdentity(file4.fileName, normalizedOptions);
+    if (!identity2) continue;
+    ownerByFile.set(file4.fileName, identity2);
+    const canonicalUiPath = `${identity2.ownerPath}/${identity2.name}${architecture.uiSuffix}`;
     const role = file4.fileName === canonicalUiPath || file4.fileName.endsWith(`/${canonicalUiPath}`) ? "ui" : classifySrijikaArchitectureCapability(file4.fileName, normalizedOptions) ?? "support";
-    const existing = ownerFiles.get(identity.id) ?? { identity, files: [] };
+    const existing = ownerFiles.get(identity2.id) ?? { identity: identity2, files: [] };
     existing.files.push({ fileName: file4.fileName, role });
-    ownerFiles.set(identity.id, existing);
+    ownerFiles.set(identity2.id, existing);
   }
-  const owners = [...ownerFiles.values()].sort((left, right) => left.identity.id.localeCompare(right.identity.id)).map(({ identity, files: ownedFiles }) => {
+  const owners = [...ownerFiles.values()].sort((left, right) => left.identity.id.localeCompare(right.identity.id)).map(({ identity: identity2, files: ownedFiles }) => {
     const capabilities3 = [
       ...new Set(ownedFiles.flatMap(({ role }) => role === "support" ? [] : [role]))
     ].sort();
     return {
-      ...identity,
+      ...identity2,
       files: ownedFiles.sort((left, right) => left.fileName.localeCompare(right.fileName)),
       capabilities: capabilities3,
-      requirements: requirementsForOwner(identity.id, ownedFiles, new Set(capabilities3))
+      requirements: requirementsForOwner(identity2.id, ownedFiles, new Set(capabilities3))
     };
   });
   const fileLookup = createFileLookup2(files4);
@@ -242404,16 +242404,16 @@ async function applySrijikaTestPackagePlan(projectRoot, plan2) {
       preservedScripts.push(name12);
     }
   }
-  for (const requirement3 of plan2.devDependencies) {
-    const existing = dependencies2[requirement3.name] ?? devDependencies[requirement3.name];
+  for (const requirement4 of plan2.devDependencies) {
+    const existing = dependencies2[requirement4.name] ?? devDependencies[requirement4.name];
     if (existing === void 0) {
-      devDependencies[requirement3.name] = requirement3.version;
-      addedDevDependencies.push(requirement3.name);
+      devDependencies[requirement4.name] = requirement4.version;
+      addedDevDependencies.push(requirement4.name);
     } else {
       if (typeof existing !== "string") {
-        throw new Error(`package.json dependency ${requirement3.name} must be a string.`);
+        throw new Error(`package.json dependency ${requirement4.name} must be a string.`);
       }
-      preservedDevDependencies.push(requirement3.name);
+      preservedDevDependencies.push(requirement4.name);
     }
   }
   const updated = addedScripts.length > 0 || addedDevDependencies.length > 0;
@@ -242981,33 +242981,33 @@ function buildSrijikaTestEvidenceManifest(contract2, adapter, options = {}) {
     ])
   );
   const owners = contract2.owners.map((owner6) => {
-    const requirements3 = owner6.requirements.map((requirement3) => {
-      if (uncovered.has(requirement3.id)) {
-        return { requirementId: requirement3.id, status: "uncovered", messages: [] };
+    const requirements3 = owner6.requirements.map((requirement4) => {
+      if (uncovered.has(requirement4.id)) {
+        return { requirementId: requirement4.id, status: "uncovered", messages: [] };
       }
-      if (requirement3.layer === "architecture" || requirement3.layer === "typecheck") {
-        const passed = requirement3.layer === "architecture" ? options.architecturePassed : options.typecheckPassed;
+      if (requirement4.layer === "architecture" || requirement4.layer === "typecheck") {
+        const passed = requirement4.layer === "architecture" ? options.architecturePassed : options.typecheckPassed;
         return {
-          requirementId: requirement3.id,
+          requirementId: requirement4.id,
           status: passed === void 0 ? "not-run" : passed ? "passed" : "failed",
-          messages: passed === false ? [`${requirement3.layer} gate failed.`] : []
+          messages: passed === false ? [`${requirement4.layer} gate failed.`] : []
         };
       }
       const artifact = adapter.artifacts.find(
-        (candidate2) => candidate2.ownerId === owner6.id && candidate2.requirementIds.includes(requirement3.id)
+        (candidate2) => candidate2.ownerId === owner6.id && candidate2.requirementIds.includes(requirement4.id)
       );
       if (!artifact) {
-        return { requirementId: requirement3.id, status: "not-run", messages: [] };
+        return { requirementId: requirement4.id, status: "not-run", messages: [] };
       }
       const result = artifactResults.get(artifact.relativePath);
       return {
-        requirementId: requirement3.id,
+        requirementId: requirement4.id,
         status: result.status,
         artifact: artifact.relativePath,
         messages: result.messages
       };
     });
-    const status = aggregateStatus(requirements3.map((requirement3) => requirement3.status));
+    const status = aggregateStatus(requirements3.map((requirement4) => requirement4.status));
     const failing = requirements3.filter(
       ({ status: requirementStatus }) => requirementStatus === "failed"
     );
@@ -244647,7 +244647,7 @@ var init_compiler = __esm({
         }
         const opening = ts17.isJsxElement(renderable) ? renderable.openingElement : renderable;
         const tag2 = previewTagName(opening.tagName);
-        const definition12 = Object.hasOwn(tagDefinitions, tag2) ? tagDefinitions[tag2] : void 0;
+        const definition13 = Object.hasOwn(tagDefinitions, tag2) ? tagDefinitions[tag2] : void 0;
         const library = libraryTag(
           opening.tagName,
           this.#libraryImports,
@@ -244663,7 +244663,7 @@ var init_compiler = __esm({
           return this.#compileFrameworkRenderable(renderable, requestedId, frameworkBinding);
         }
         if (library) return this.#compileLibraryRenderable(renderable, requestedId, library);
-        if (!definition12) {
+        if (!definition13) {
           this.#addDiagnostic(
             "SRIJIKA2001",
             /^[a-z]/u.test(tag2) && !tag2.includes(".") ? `Unsupported JSX tag <${tag2}>. Supported intrinsic tags: ${intrinsicTags}.` : `Unsupported JSX component <${tag2}>. Use a static library import, a registered framework component or a ReactNode slot supplied by the Connector.`,
@@ -244673,8 +244673,8 @@ var init_compiler = __esm({
         }
         const id10 = stableNodeId(requestedId);
         const children3 = ts17.isJsxElement(renderable) ? renderable.children : [];
-        const node4 = this.#createElement(id10, tag2, definition12, children3);
-        this.#compileAttributes(node4, tag2, definition12, opening.attributes);
+        const node4 = this.#createElement(id10, tag2, definition13, children3);
+        this.#compileAttributes(node4, tag2, definition13, opening.attributes);
         this.#recordNode(node4, renderable);
         return [id10];
       }
@@ -244864,10 +244864,10 @@ var init_compiler = __esm({
           valueShape: primitiveShape(this.#instanceValueType(spec.type))
         };
       }
-      #createElement(id10, tag2, definition12, children3) {
-        switch (definition12.mode) {
+      #createElement(id10, tag2, definition13, children3) {
+        switch (definition13.mode) {
           case "container": {
-            const node4 = createElementNode(id10, definition12.componentId, definition12.displayName, {
+            const node4 = createElementNode(id10, definition13.componentId, definition13.displayName, {
               props: { as: literal2(tag2) },
               slots: { children: [] }
             });
@@ -244875,19 +244875,19 @@ var init_compiler = __esm({
             return node4;
           }
           case "page": {
-            const node4 = createElementNode(id10, definition12.componentId, definition12.displayName, {
+            const node4 = createElementNode(id10, definition13.componentId, definition13.displayName, {
               slots: { children: [] }
             });
             node4.slots["children"] = this.#compileChildren(children3, id10);
             return node4;
           }
           case "text":
-            return createElementNode(id10, definition12.componentId, definition12.displayName, {
+            return createElementNode(id10, definition13.componentId, definition13.displayName, {
               props: { text: this.#compileLeafContent(children3, "string") },
               slots: {}
             });
           case "heading":
-            return createElementNode(id10, definition12.componentId, definition12.displayName, {
+            return createElementNode(id10, definition13.componentId, definition13.displayName, {
               props: {
                 text: this.#compileLeafContent(children3, "string"),
                 level: literal2(Number(tag2.slice(1)))
@@ -244895,7 +244895,7 @@ var init_compiler = __esm({
               slots: {}
             });
           case "image":
-            return createElementNode(id10, definition12.componentId, definition12.displayName, {
+            return createElementNode(id10, definition13.componentId, definition13.displayName, {
               props: {
                 src: literal2(""),
                 alt: literal2(""),
@@ -244905,7 +244905,7 @@ var init_compiler = __esm({
               slots: {}
             });
           case "button":
-            return createElementNode(id10, definition12.componentId, definition12.displayName, {
+            return createElementNode(id10, definition13.componentId, definition13.displayName, {
               props: {
                 label: this.#compileLeafContent(children3, "string"),
                 variant: literal2("primary"),
@@ -244914,7 +244914,7 @@ var init_compiler = __esm({
               slots: {}
             });
           case "input":
-            return createElementNode(id10, definition12.componentId, definition12.displayName, {
+            return createElementNode(id10, definition13.componentId, definition13.displayName, {
               props: {
                 label: literal2("Input"),
                 placeholder: literal2(""),
@@ -245082,7 +245082,7 @@ var init_compiler = __esm({
         }
         return { kind: "template", parts: merged };
       }
-      #compileAttributes(node4, tag2, definition12, attributes) {
+      #compileAttributes(node4, tag2, definition13, attributes) {
         const instanceProps = {};
         for (const attribute of attributes.properties) {
           if (ts17.isJsxSpreadAttribute(attribute)) {
@@ -245097,12 +245097,12 @@ var init_compiler = __esm({
           const instanceEvent = createInstanceEventSpec(name12);
           if (instanceEvent) {
             node4.events[name12] = this.#compileAttributeValue(attribute, "event");
-            if (!(definition12.mode === "button" && name12 === "onClick")) {
+            if (!(definition13.mode === "button" && name12 === "onClick")) {
               node4.instanceEvents = { ...node4.instanceEvents ?? {}, [name12]: instanceEvent };
             }
             continue;
           }
-          const known = this.#knownAttribute(definition12.mode, name12);
+          const known = this.#knownAttribute(definition13.mode, name12);
           if (known) {
             const expression2 = this.#compileAttributeValue(attribute, known.type);
             node4.props[known.outputName] = expression2;
@@ -245139,22 +245139,22 @@ var init_compiler = __esm({
         }
         if (Object.keys(instanceProps).length > 0) node4.instanceProps = instanceProps;
       }
-      #knownAttribute(mode, name12) {
+      #knownAttribute(mode2, name12) {
         if (name12 === "className") return { outputName: "className", type: "string" };
         if (name12 === "style") return { outputName: "style", type: "object" };
-        if (mode === "container" && (name12 === "aria-label" || name12 === "ariaLabel")) {
+        if (mode2 === "container" && (name12 === "aria-label" || name12 === "ariaLabel")) {
           return { outputName: "ariaLabel", type: "string" };
         }
-        if (mode === "image") {
+        if (mode2 === "image") {
           if (name12 === "src" || name12 === "alt" || name12 === "loading" || name12 === "fit") {
             return { outputName: name12, type: "string" };
           }
         }
-        if (mode === "button") {
+        if (mode2 === "button") {
           if (name12 === "disabled") return { outputName: name12, type: "boolean" };
           if (name12 === "variant") return { outputName: name12, type: "string" };
         }
-        if (mode === "input") {
+        if (mode2 === "input") {
           if (name12 === "type" || name12 === "name" || name12 === "placeholder" || name12 === "defaultValue" || name12 === "autoComplete" || name12 === "aria-label" || name12 === "ariaLabel") {
             return {
               outputName: name12 === "aria-label" || name12 === "ariaLabel" ? "label" : name12,
@@ -253402,7 +253402,7 @@ function assertNotEqual(val) {
   return val;
 }
 function toZod() {
-  return (schema8) => schema8;
+  return (schema9) => schema9;
 }
 function assertIs(_arg) {
 }
@@ -253495,8 +253495,8 @@ function rawShape(def) {
   const desc = Object.getOwnPropertyDescriptor(def, "shape");
   return desc?.get ? desc.get.raw : desc?.value;
 }
-function sourceShape(schema8) {
-  return rawShape(schema8._zod.def) ?? schema8._zod.def.shape;
+function sourceShape(schema9) {
+  return rawShape(schema9._zod.def) ?? schema9._zod.def.shape;
 }
 function deferProp(target3, key3, getter) {
   Object.defineProperty(target3, key3, {
@@ -253549,8 +253549,8 @@ function mergeDefs(...defs) {
   }
   return Object.defineProperties({}, mergedDescriptors);
 }
-function cloneDef(schema8) {
-  return mergeDefs(schema8._zod.def);
+function cloneDef(schema9) {
+  return mergeDefs(schema9._zod.def);
 }
 function getElementAtPath(obj, path7) {
   if (!path7)
@@ -253772,19 +253772,19 @@ var BIGINT_FORMAT_RANGES = {
   int64: [/* @__PURE__ */ BigInt("-9223372036854775808"), /* @__PURE__ */ BigInt("9223372036854775807")],
   uint64: [/* @__PURE__ */ BigInt(0), /* @__PURE__ */ BigInt("18446744073709551615")]
 };
-function pick(schema8, mask) {
-  const currDef = schema8._zod.def;
+function pick(schema9, mask) {
+  const currDef = schema9._zod.def;
   const checks = currDef.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
     throw new Error(".pick() cannot be used on object schemas containing refinements");
   }
   const newShape = {};
-  mirrorShape(newShape, schema8, maskedKeys(schema8, mask));
-  return clone(schema8, mergeDefs(currDef, { shape: newShape, checks: [] }));
+  mirrorShape(newShape, schema9, maskedKeys(schema9, mask));
+  return clone(schema9, mergeDefs(currDef, { shape: newShape, checks: [] }));
 }
-function maskedKeys(schema8, mask) {
-  const raw = sourceShape(schema8);
+function maskedKeys(schema9, mask) {
+  const raw = sourceShape(schema9);
   const keys4 = [];
   for (const key3 of Reflect.ownKeys(mask)) {
     if (!Object.getOwnPropertyDescriptor(raw, key3)?.enumerable) {
@@ -253795,45 +253795,45 @@ function maskedKeys(schema8, mask) {
   }
   return keys4;
 }
-function omit(schema8, mask) {
-  const currDef = schema8._zod.def;
+function omit(schema9, mask) {
+  const currDef = schema9._zod.def;
   const checks = currDef.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
     throw new Error(".omit() cannot be used on object schemas containing refinements");
   }
-  const omitted = new Set(maskedKeys(schema8, mask));
+  const omitted = new Set(maskedKeys(schema9, mask));
   const newShape = {};
-  mirrorShape(newShape, schema8, Reflect.ownKeys(sourceShape(schema8)).filter((key3) => !omitted.has(key3)));
-  return clone(schema8, mergeDefs(currDef, { shape: newShape, checks: [] }));
+  mirrorShape(newShape, schema9, Reflect.ownKeys(sourceShape(schema9)).filter((key3) => !omitted.has(key3)));
+  return clone(schema9, mergeDefs(currDef, { shape: newShape, checks: [] }));
 }
-function extend(schema8, shape5) {
+function extend(schema9, shape5) {
   if (!isPlainObject(shape5)) {
     throw new Error("Invalid input to extend: expected a plain object");
   }
-  const checks = schema8._zod.def.checks;
+  const checks = schema9._zod.def.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
-    const existingShape = sourceShape(schema8);
+    const existingShape = sourceShape(schema9);
     for (const key3 of Reflect.ownKeys(shape5)) {
       if (Object.getOwnPropertyDescriptor(existingShape, key3) !== void 0) {
         throw new Error("Cannot overwrite keys on object schemas containing refinements. Use `.safeExtend()` instead.");
       }
     }
   }
-  return clone(schema8, mergeDefs(schema8._zod.def, { shape: extended(schema8, shape5) }));
+  return clone(schema9, mergeDefs(schema9._zod.def, { shape: extended(schema9, shape5) }));
 }
-function extended(schema8, shape5) {
+function extended(schema9, shape5) {
   const newShape = {};
-  mirrorShape(newShape, schema8, Reflect.ownKeys(sourceShape(schema8)));
+  mirrorShape(newShape, schema9, Reflect.ownKeys(sourceShape(schema9)));
   mirrorProps(newShape, shape5);
   return newShape;
 }
-function safeExtend(schema8, shape5) {
+function safeExtend(schema9, shape5) {
   if (!isPlainObject(shape5)) {
     throw new Error("Invalid input to safeExtend: expected a plain object");
   }
-  return clone(schema8, mergeDefs(schema8._zod.def, { shape: extended(schema8, shape5) }));
+  return clone(schema9, mergeDefs(schema9._zod.def, { shape: extended(schema9, shape5) }));
 }
 function merge(a, b) {
   if (!b?._zod?.def) {
@@ -253854,26 +253854,26 @@ function merge(a, b) {
   });
   return clone(a, def);
 }
-function partial(Class2, schema8, mask, name12 = "partial") {
-  const currDef = schema8._zod.def;
+function partial(Class2, schema9, mask, name12 = "partial") {
+  const currDef = schema9._zod.def;
   const checks = currDef.checks;
   const hasChecks = checks && checks.length > 0;
   if (hasChecks) {
     throw new Error(`.${name12}() cannot be used on object schemas containing refinements`);
   }
-  const selected = mask ? new Set(maskedKeys(schema8, mask)) : void 0;
+  const selected = mask ? new Set(maskedKeys(schema9, mask)) : void 0;
   const newShape = {};
-  mirrorShape(newShape, schema8, Reflect.ownKeys(sourceShape(schema8)), Class2 && ((value, key3) => selected && !selected.has(key3) ? value : new Class2({ type: "optional", innerType: value })));
-  return clone(schema8, mergeDefs(schema8._zod.def, { shape: newShape, checks: [] }));
+  mirrorShape(newShape, schema9, Reflect.ownKeys(sourceShape(schema9)), Class2 && ((value, key3) => selected && !selected.has(key3) ? value : new Class2({ type: "optional", innerType: value })));
+  return clone(schema9, mergeDefs(schema9._zod.def, { shape: newShape, checks: [] }));
 }
-function required(Class2, schema8, mask) {
-  const selected = mask ? new Set(maskedKeys(schema8, mask)) : void 0;
+function required(Class2, schema9, mask) {
+  const selected = mask ? new Set(maskedKeys(schema9, mask)) : void 0;
   const newShape = {};
-  mirrorShape(newShape, schema8, Reflect.ownKeys(sourceShape(schema8)), (value, key3) => (
+  mirrorShape(newShape, schema9, Reflect.ownKeys(sourceShape(schema9)), (value, key3) => (
     // overwrite with non-optional
     selected && !selected.has(key3) ? value : new Class2({ type: "nonoptional", innerType: value })
   ));
-  return clone(schema8, mergeDefs(schema8._zod.def, { shape: newShape }));
+  return clone(schema9, mergeDefs(schema9._zod.def, { shape: newShape }));
 }
 function aborted(x, startIndex = 0) {
   if (x.aborted === true)
@@ -254409,9 +254409,9 @@ function finalizeParams(callee, params) {
   return { callee: params?.callee ?? callee, Err: params?.Err };
 }
 var _parse = (_Err) => {
-  const fn = (schema8, value, _ctx, _params) => {
+  const fn = (schema9, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
-    const result = schema8._zod.run({ value, issues: [] }, ctx);
+    const result = schema9._zod.run({ value, issues: [] }, ctx);
     if (result instanceof Promise) {
       throw new $ZodAsyncError();
     }
@@ -254426,9 +254426,9 @@ var _parse = (_Err) => {
 };
 var parse = /* @__PURE__ */ _parse($ZodRealError);
 var _parseAsync = (_Err) => {
-  const fn = async (schema8, value, _ctx, params) => {
+  const fn = async (schema9, value, _ctx, params) => {
     const ctx = _ctx ? { ..._ctx, async: true } : { async: true };
-    let result = schema8._zod.run({ value, issues: [] }, ctx);
+    let result = schema9._zod.run({ value, issues: [] }, ctx);
     if (result instanceof Promise)
       result = await result;
     if (result.issues.length) {
@@ -254441,9 +254441,9 @@ var _parseAsync = (_Err) => {
   return fn;
 };
 var parseAsync = /* @__PURE__ */ _parseAsync($ZodRealError);
-var _safeParse = (_Err) => (schema8, value, _ctx) => {
+var _safeParse = (_Err) => (schema9, value, _ctx) => {
   const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
-  const result = schema8._zod.run({ value, issues: [] }, ctx);
+  const result = schema9._zod.run({ value, issues: [] }, ctx);
   if (result instanceof Promise) {
     throw new $ZodAsyncError();
   }
@@ -254469,9 +254469,9 @@ function failure(Err, issues, ctx) {
     }
   };
 }
-var _safeParseAsync = (_Err) => async (schema8, value, _ctx) => {
+var _safeParseAsync = (_Err) => async (schema9, value, _ctx) => {
   const ctx = _ctx ? { ..._ctx, async: true } : { async: true };
-  let result = schema8._zod.run({ value, issues: [] }, ctx);
+  let result = schema9._zod.run({ value, issues: [] }, ctx);
   if (result instanceof Promise)
     result = await result;
   return result.issues.length ? failure(_Err, result.issues, ctx) : { success: true, data: result.value };
@@ -254479,81 +254479,81 @@ var _safeParseAsync = (_Err) => async (schema8, value, _ctx) => {
 var safeParseAsync = /* @__PURE__ */ _safeParseAsync($ZodRealError);
 var COMPILE_INVALID = /* @__PURE__ */ Symbol.for("zod.compile.invalid");
 var COMPILE_FALLBACK = /* @__PURE__ */ Symbol.for("zod.compile.fallback");
-var validate = ((schema8, value, _ctx) => {
-  const validator = schema8._zod.bag.validator;
+var validate = ((schema9, value, _ctx) => {
+  const validator = schema9._zod.bag.validator;
   if (validator !== void 0) {
     if (validator(value) !== COMPILE_INVALID)
       return true;
     if (validator.definite === true && _ctx === void 0)
       return false;
   }
-  return validateFallback(schema8, value, _ctx);
+  return validateFallback(schema9, value, _ctx);
 });
-function validateFallback(schema8, value, _ctx) {
+function validateFallback(schema9, value, _ctx) {
   const ctx = _ctx ? { ..._ctx, async: false, abortEarly: true } : { async: false, abortEarly: true };
-  const fallbackRun = schema8._zod.bag.fallbackRun;
+  const fallbackRun = schema9._zod.bag.fallbackRun;
   let result;
   if (fallbackRun) {
     ctx[COMPILE_FALLBACK] = true;
     result = fallbackRun({ value, issues: [] }, ctx);
   } else {
-    result = schema8._zod.run({ value, issues: [] }, ctx);
+    result = schema9._zod.run({ value, issues: [] }, ctx);
   }
   if (result instanceof Promise) {
     throw new $ZodAsyncError();
   }
   return result.issues.length === 0;
 }
-var validateAsync = async (schema8, value, _ctx) => {
+var validateAsync = async (schema9, value, _ctx) => {
   const ctx = _ctx ? { ..._ctx, async: true, abortEarly: true } : { async: true, abortEarly: true };
-  let result = schema8._zod.run({ value, issues: [] }, ctx);
+  let result = schema9._zod.run({ value, issues: [] }, ctx);
   if (result instanceof Promise)
     result = await result;
   return result.issues.length === 0;
 };
 var _encode = (_Err) => {
   const parse9 = _parse(_Err);
-  const fn = (schema8, value, _ctx, _params) => {
+  const fn = (schema9, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-    return parse9(schema8, value, ctx, finalizeParams(fn, _params));
+    return parse9(schema9, value, ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
 var _decode = (_Err) => {
   const parse9 = _parse(_Err);
-  const fn = (schema8, value, _ctx, _params) => {
-    return parse9(schema8, value, _ctx, finalizeParams(fn, _params));
+  const fn = (schema9, value, _ctx, _params) => {
+    return parse9(schema9, value, _ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
 var _encodeAsync = (_Err) => {
   const parseAsync3 = _parseAsync(_Err);
-  const fn = async (schema8, value, _ctx, _params) => {
+  const fn = async (schema9, value, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-    return await parseAsync3(schema8, value, ctx, finalizeParams(fn, _params));
+    return await parseAsync3(schema9, value, ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
 var _decodeAsync = (_Err) => {
   const parseAsync3 = _parseAsync(_Err);
-  const fn = async (schema8, value, _ctx, _params) => {
-    return await parseAsync3(schema8, value, _ctx, finalizeParams(fn, _params));
+  const fn = async (schema9, value, _ctx, _params) => {
+    return await parseAsync3(schema9, value, _ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
-var _safeEncode = (_Err) => (schema8, value, _ctx) => {
+var _safeEncode = (_Err) => (schema9, value, _ctx) => {
   const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-  return _safeParse(_Err)(schema8, value, ctx);
+  return _safeParse(_Err)(schema9, value, ctx);
 };
-var _safeDecode = (_Err) => (schema8, value, _ctx) => {
-  return _safeParse(_Err)(schema8, value, _ctx);
+var _safeDecode = (_Err) => (schema9, value, _ctx) => {
+  return _safeParse(_Err)(schema9, value, _ctx);
 };
-var _safeEncodeAsync = (_Err) => async (schema8, value, _ctx) => {
+var _safeEncodeAsync = (_Err) => async (schema9, value, _ctx) => {
   const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-  return _safeParseAsync(_Err)(schema8, value, ctx);
+  return _safeParseAsync(_Err)(schema9, value, ctx);
 };
-var _safeDecodeAsync = (_Err) => async (schema8, value, _ctx) => {
-  return _safeParseAsync(_Err)(schema8, value, _ctx);
+var _safeDecodeAsync = (_Err) => async (schema9, value, _ctx) => {
+  return _safeParseAsync(_Err)(schema9, value, _ctx);
 };
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js
@@ -254937,11 +254937,11 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/doc.js
 var Doc = class {
-  constructor(args = [], closed13 = {}) {
+  constructor(args = [], closed14 = {}) {
     this.content = [];
     this.indent = 0;
     this.args = args;
-    this.closed = closed13;
+    this.closed = closed14;
   }
   // the compiler catches a child's throw and keeps writing into this doc, so the indent has to unwind with it
   indented(fn) {
@@ -255836,10 +255836,10 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
       const id10 = ids2[key3];
       const k = typeof key3 === "symbol" ? `syms[${syms.indexOf(key3)}]` : esc(key3);
       const isPresent = `${k} in input`;
-      const schema8 = shape5[key3];
-      const optin = schema8?._zod?.optin;
+      const schema9 = shape5[key3];
+      const optin = schema9?._zod?.optin;
       const isOptionalIn = optin !== void 0;
-      const isOptionalOut = schema8?._zod?.optout === "optional";
+      const isOptionalOut = schema9?._zod?.optout === "optional";
       doc.write(`const ${id10} = ${parseStr(k)};`);
       if (isOptionalIn && isOptionalOut) {
         const assign = optin === "optional" ? `${id10}_present` : `${id10}.value !== undefined || ${id10}_present`;
@@ -257196,11 +257196,11 @@ var $ZodRegistry = class {
     this._map = /* @__PURE__ */ new WeakMap();
     this._idmap = /* @__PURE__ */ new Map();
   }
-  add(schema8, ..._meta) {
+  add(schema9, ..._meta) {
     const meta3 = _meta[0];
-    this._map.set(schema8, meta3);
+    this._map.set(schema9, meta3);
     if (meta3 && typeof meta3 === "object" && "id" in meta3) {
-      this._idmap.set(meta3.id, schema8);
+      this._idmap.set(meta3.id, schema9);
     }
     return this;
   }
@@ -257209,26 +257209,26 @@ var $ZodRegistry = class {
     this._idmap = /* @__PURE__ */ new Map();
     return this;
   }
-  remove(schema8) {
-    const meta3 = this._map.get(schema8);
+  remove(schema9) {
+    const meta3 = this._map.get(schema9);
     if (meta3 && typeof meta3 === "object" && "id" in meta3) {
       this._idmap.delete(meta3.id);
     }
-    this._map.delete(schema8);
+    this._map.delete(schema9);
     return this;
   }
-  get(schema8) {
-    const p = schema8._zod.parent;
+  get(schema9) {
+    const p = schema9._zod.parent;
     if (p) {
       const pm = { ...this.get(p) ?? {} };
       delete pm.id;
-      const f = { ...pm, ...this._map.get(schema8) };
+      const f = { ...pm, ...this._map.get(schema9) };
       return Object.keys(f).length ? f : void 0;
     }
-    return this._map.get(schema8);
+    return this._map.get(schema9);
   }
-  has(schema8) {
-    return this._map.has(schema8);
+  has(schema9) {
+    return this._map.has(schema9);
   }
 };
 function registry() {
@@ -257714,23 +257714,23 @@ function _array(Class2, element, params) {
 function _custom(Class2, fn, _params) {
   const norm = normalizeParams(_params);
   norm.abort ?? (norm.abort = true);
-  const schema8 = new Class2({
+  const schema9 = new Class2({
     type: "custom",
     check: "custom",
     fn,
     ...norm
   });
-  return schema8;
+  return schema9;
 }
 // @__NO_SIDE_EFFECTS__
 function _refine(Class2, fn, _params) {
-  const schema8 = new Class2({
+  const schema9 = new Class2({
     type: "custom",
     check: "custom",
     fn,
     ...normalizeParams(_params)
   });
-  return schema8;
+  return schema9;
 }
 // @__NO_SIDE_EFFECTS__
 function _superRefine(fn, params) {
@@ -257800,8 +257800,8 @@ function initializeContext(params) {
     external: params?.external ?? void 0
   };
 }
-function handleUnrepresentable(schema8, ctx, json3, params, message2) {
-  const result = typeof ctx.unrepresentable === "function" ? ctx.unrepresentable({ zodSchema: schema8, path: params.path, message: message2 }) : ctx.unrepresentable;
+function handleUnrepresentable(schema9, ctx, json3, params, message2) {
+  const result = typeof ctx.unrepresentable === "function" ? ctx.unrepresentable({ zodSchema: schema9, path: params.path, message: message2 }) : ctx.unrepresentable;
   if (result === "any")
     return false;
   if (result === void 0 || result === "throw")
@@ -257809,42 +257809,42 @@ function handleUnrepresentable(schema8, ctx, json3, params, message2) {
   Object.assign(json3, result);
   return true;
 }
-function processSchema(schema8, ctx, _params = { path: [], schemaPath: [] }) {
+function processSchema(schema9, ctx, _params = { path: [], schemaPath: [] }) {
   var _a3;
-  const def = schema8._zod.def;
-  const seen = ctx.seen.get(schema8);
+  const def = schema9._zod.def;
+  const seen = ctx.seen.get(schema9);
   if (seen) {
     seen.count++;
-    const isCycle = _params.schemaPath.includes(schema8);
+    const isCycle = _params.schemaPath.includes(schema9);
     if (isCycle) {
       seen.cycle = _params.path;
     }
     return seen.schema;
   }
   const result = { schema: {}, count: 1, cycle: void 0, path: _params.path };
-  ctx.seen.set(schema8, result);
+  ctx.seen.set(schema9, result);
   ctx.sharedDefsExtractedFor = void 0;
   ctx.sharedEmitDoneFor = void 0;
-  const overrideSchema = schema8._zod.toJSONSchema?.();
+  const overrideSchema = schema9._zod.toJSONSchema?.();
   if (overrideSchema) {
     result.schema = overrideSchema;
   } else {
     const params = {
       ..._params,
-      schemaPath: [..._params.schemaPath, schema8],
+      schemaPath: [..._params.schemaPath, schema9],
       path: _params.path
     };
-    if (schema8._zod.processJSONSchema) {
-      schema8._zod.processJSONSchema(ctx, result.schema, params);
+    if (schema9._zod.processJSONSchema) {
+      schema9._zod.processJSONSchema(ctx, result.schema, params);
     } else {
       const _json = result.schema;
       const processor = ctx.processors[def.type];
       if (!processor) {
         throw new Error(`[toJSONSchema]: Non-representable type encountered: ${def.type}`);
       }
-      processor(schema8, ctx, _json, params);
+      processor(schema9, ctx, _json, params);
     }
-    const parent2 = schema8._zod.parent;
+    const parent2 = schema9._zod.parent;
     if (parent2) {
       if (!result.ref)
         result.ref = parent2;
@@ -257852,24 +257852,24 @@ function processSchema(schema8, ctx, _params = { path: [], schemaPath: [] }) {
       ctx.seen.get(parent2).isParent = true;
     }
   }
-  const meta3 = ctx.metadataRegistry.get(schema8);
+  const meta3 = ctx.metadataRegistry.get(schema9);
   if (meta3)
     assignProps(result.schema, meta3);
-  if (ctx.io === "input" && isTransforming(schema8)) {
+  if (ctx.io === "input" && isTransforming(schema9)) {
     delete result.schema.examples;
     delete result.schema.default;
   }
   if (ctx.io === "input" && "_prefault" in result.schema)
     (_a3 = result.schema).default ?? (_a3.default = result.schema._prefault);
   delete result.schema._prefault;
-  const _result = ctx.seen.get(schema8);
+  const _result = ctx.seen.get(schema9);
   return _result.schema;
 }
 function encodeJSONPointerSegment(segment2) {
   return segment2.replace(/~/g, "~0").replace(/\//g, "~1");
 }
-function extractDefs(ctx, schema8) {
-  const root3 = ctx.seen.get(schema8);
+function extractDefs(ctx, schema9) {
+  const root3 = ctx.seen.get(schema9);
   if (!root3)
     throw new Error("Unprocessed schema. This is a bug in Zod.");
   if (ctx.external && ctx.sharedDefsExtractedFor === ctx.external)
@@ -257914,11 +257914,11 @@ function extractDefs(ctx, schema8) {
     seen.def = { ...seen.schema };
     if (defId)
       seen.defId = defId;
-    const schema9 = seen.schema;
-    for (const key3 in schema9) {
-      delete schema9[key3];
+    const schema10 = seen.schema;
+    for (const key3 in schema10) {
+      delete schema10[key3];
     }
-    schema9.$ref = ref2;
+    schema10.$ref = ref2;
   };
   if (ctx.cycles === "throw") {
     for (const entry4 of ctx.seen.entries()) {
@@ -257932,13 +257932,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   for (const entry4 of ctx.seen.entries()) {
     const seen = entry4[1];
-    if (schema8 === entry4[0]) {
+    if (schema9 === entry4[0]) {
       extractToDef(entry4);
       continue;
     }
     if (ctx.external) {
       const ext = ctx.external.registry.get(entry4[0])?.id;
-      if (schema8 !== entry4[0] && ext) {
+      if (schema9 !== entry4[0] && ext) {
         extractToDef(entry4);
         continue;
       }
@@ -257961,9 +257961,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   if (ctx.external)
     ctx.sharedDefsExtractedFor = ctx.external;
 }
-function compactTypeUnion(schema8) {
-  const options = schema8.anyOf;
-  if (!Array.isArray(options) || options.length === 0 || schema8.type !== void 0)
+function compactTypeUnion(schema9) {
+  const options = schema9.anyOf;
+  if (!Array.isArray(options) || options.length === 0 || schema9.type !== void 0)
     return;
   const types = [];
   for (const option of options) {
@@ -257981,8 +257981,8 @@ function compactTypeUnion(schema8) {
         types.push(member);
     }
   }
-  delete schema8.anyOf;
-  schema8.type = types.length === 1 ? types[0] : types;
+  delete schema9.anyOf;
+  schema9.type = types.length === 1 ? types[0] : types;
 }
 var FOLDABLE_KEYS = /* @__PURE__ */ new Set(["type", "properties", "required", "additionalProperties"]);
 var UNION_KEYS = ["oneOf", "anyOf"];
@@ -258069,16 +258069,16 @@ function foldIntersection(json3) {
   delete json3.allOf;
   assignProps(json3, folded);
 }
-function finalize(ctx, schema8) {
-  const root3 = ctx.seen.get(schema8);
+function finalize(ctx, schema9) {
+  const root3 = ctx.seen.get(schema9);
   if (!root3)
     throw new Error("Unprocessed schema. This is a bug in Zod.");
   const flattenRef = (zodSchema) => {
     const seen = ctx.seen.get(zodSchema);
     if (seen.ref === null)
       return;
-    const schema9 = seen.def ?? seen.schema;
-    const _cached = { ...schema9 };
+    const schema10 = seen.def ?? seen.schema;
+    const _cached = { ...schema10 };
     const ref2 = seen.ref;
     seen.ref = null;
     if (ref2) {
@@ -258086,28 +258086,28 @@ function finalize(ctx, schema8) {
       const refSeen = ctx.seen.get(ref2);
       const refSchema = refSeen.schema;
       if (refSchema.$ref && (ctx.target === "draft-07" || ctx.target === "draft-04" || ctx.target === "openapi-3.0")) {
-        schema9.allOf = schema9.allOf ?? [];
-        schema9.allOf.push(refSchema);
+        schema10.allOf = schema10.allOf ?? [];
+        schema10.allOf.push(refSchema);
       } else {
-        assignProps(schema9, refSchema);
+        assignProps(schema10, refSchema);
       }
-      assignProps(schema9, _cached);
+      assignProps(schema10, _cached);
       const isParentRef = zodSchema._zod.parent === ref2;
       if (isParentRef) {
-        for (const key3 in schema9) {
+        for (const key3 in schema10) {
           if (key3 === "$ref" || key3 === "allOf")
             continue;
           if (!(key3 in _cached)) {
-            delete schema9[key3];
+            delete schema10[key3];
           }
         }
       }
       if (refSchema.$ref && refSeen.def) {
-        for (const key3 in schema9) {
+        for (const key3 in schema10) {
           if (key3 === "$ref" || key3 === "allOf")
             continue;
-          if (key3 in refSeen.def && JSON.stringify(schema9[key3]) === JSON.stringify(refSeen.def[key3])) {
-            delete schema9[key3];
+          if (key3 in refSeen.def && JSON.stringify(schema10[key3]) === JSON.stringify(refSeen.def[key3])) {
+            delete schema10[key3];
           }
         }
       }
@@ -258117,13 +258117,13 @@ function finalize(ctx, schema8) {
       flattenRef(parent2);
       const parentSeen = ctx.seen.get(parent2);
       if (parentSeen?.schema.$ref) {
-        schema9.$ref = parentSeen.schema.$ref;
+        schema10.$ref = parentSeen.schema.$ref;
         if (parentSeen.def) {
-          for (const key3 in schema9) {
+          for (const key3 in schema10) {
             if (key3 === "$ref" || key3 === "allOf")
               continue;
-            if (key3 in parentSeen.def && JSON.stringify(schema9[key3]) === JSON.stringify(parentSeen.def[key3])) {
-              delete schema9[key3];
+            if (key3 in parentSeen.def && JSON.stringify(schema10[key3]) === JSON.stringify(parentSeen.def[key3])) {
+              delete schema10[key3];
             }
           }
         }
@@ -258131,7 +258131,7 @@ function finalize(ctx, schema8) {
     }
     ctx.override({
       zodSchema,
-      jsonSchema: schema9,
+      jsonSchema: schema10,
       path: seen.path ?? []
     });
   };
@@ -258177,13 +258177,13 @@ function finalize(ctx, schema8) {
   } else {
   }
   if (ctx.external?.uri) {
-    const id10 = ctx.external.registry.get(schema8)?.id;
+    const id10 = ctx.external.registry.get(schema9)?.id;
     if (!id10)
       throw new Error("Schema is missing an `id` property");
     result.$id = ctx.external.uri(id10);
   }
   assignProps(result, root3.defId ? root3.schema : root3.def ?? root3.schema);
-  const rootMetaId = ctx.metadataRegistry.get(schema8)?.id;
+  const rootMetaId = ctx.metadataRegistry.get(schema9)?.id;
   if (rootMetaId !== void 0 && result.id === rootMetaId)
     delete result.id;
   const defs = ctx.external?.defs ?? {};
@@ -258213,10 +258213,10 @@ function finalize(ctx, schema8) {
     const finalized = JSON.parse(JSON.stringify(result));
     Object.defineProperty(finalized, "~standard", {
       value: {
-        ...schema8["~standard"],
+        ...schema9["~standard"],
         jsonSchema: {
-          input: createStandardJSONSchemaMethod(schema8, "input", ctx.processors),
-          output: createStandardJSONSchemaMethod(schema8, "output", ctx.processors)
+          input: createStandardJSONSchemaMethod(schema9, "input", ctx.processors),
+          output: createStandardJSONSchemaMethod(schema9, "output", ctx.processors)
         }
       },
       enumerable: false,
@@ -258280,18 +258280,18 @@ function isTransforming(_schema, _ctx) {
   }
   return false;
 }
-var createToJSONSchemaMethod = (schema8, processors = {}) => (params) => {
+var createToJSONSchemaMethod = (schema9, processors = {}) => (params) => {
   const ctx = initializeContext({ ...params, processors });
-  processSchema(schema8, ctx);
-  extractDefs(ctx, schema8);
-  return finalize(ctx, schema8);
+  processSchema(schema9, ctx);
+  extractDefs(ctx, schema9);
+  return finalize(ctx, schema9);
 };
-var createStandardJSONSchemaMethod = (schema8, io, processors = {}) => (params) => {
+var createStandardJSONSchemaMethod = (schema9, io, processors = {}) => (params) => {
   const { libraryOptions, target: target3 } = params ?? {};
   const ctx = initializeContext({ ...libraryOptions ?? {}, target: target3, io, processors });
-  processSchema(schema8, ctx);
-  extractDefs(ctx, schema8);
-  return finalize(ctx, schema8);
+  processSchema(schema9, ctx);
+  extractDefs(ctx, schema9);
+  return finalize(ctx, schema9);
 };
 
 // node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/json-schema-processors.js
@@ -258355,13 +258355,13 @@ var contributors = {
   },
   mime_type: (agg, def) => intersectMime(agg, def.mime)
 };
-function aggregateChecks(schema8) {
+function aggregateChecks(schema9) {
   const agg = {};
-  const def = schema8._zod.def;
-  const list6 = schema8._zod.traits.has("$ZodCheck") ? [schema8, ...def.checks ?? []] : def.checks ?? [];
+  const def = schema9._zod.def;
+  const list6 = schema9._zod.traits.has("$ZodCheck") ? [schema9, ...def.checks ?? []] : def.checks ?? [];
   for (const ch of list6)
     contributors[ch._zod.def.check]?.(agg, ch._zod.def);
-  const bag = schema8._zod.bag;
+  const bag = schema9._zod.bag;
   if (bag.minimum !== void 0)
     narrowMin(agg, "minimum", bag.minimum);
   if (bag.exclusiveMinimum !== void 0)
@@ -258396,10 +258396,10 @@ var exactPatterns = /* @__PURE__ */ new Map([
   [base64urlCharset, base64url]
 ]);
 var exactPattern = (p) => exactPatterns.get(p) ?? p;
-var stringProcessor = (schema8, ctx, _json, _params) => {
+var stringProcessor = (schema9, ctx, _json, _params) => {
   const json3 = _json;
   json3.type = "string";
-  const { minimum: minimum2, maximum, format, patterns, contentEncoding, laxFormat } = aggregateChecks(schema8);
+  const { minimum: minimum2, maximum, format, patterns, contentEncoding, laxFormat } = aggregateChecks(schema9);
   if (typeof minimum2 === "number")
     json3.minLength = minimum2;
   if (typeof maximum === "number")
@@ -258428,9 +258428,9 @@ var stringProcessor = (schema8, ctx, _json, _params) => {
     }
   }
 };
-var numberProcessor = (schema8, ctx, _json, params) => {
+var numberProcessor = (schema9, ctx, _json, params) => {
   const json3 = _json;
-  const { minimum: minimum2, maximum, multipleOf, exclusiveMaximum, exclusiveMinimum, isInt } = aggregateChecks(schema8);
+  const { minimum: minimum2, maximum, multipleOf, exclusiveMaximum, exclusiveMinimum, isInt } = aggregateChecks(schema9);
   json3.type = isInt ? "integer" : "number";
   const exMin = typeof exclusiveMinimum === "number" && exclusiveMinimum >= (minimum2 ?? Number.NEGATIVE_INFINITY);
   const exMax = typeof exclusiveMaximum === "number" && exclusiveMaximum <= (maximum ?? Number.POSITIVE_INFINITY);
@@ -258461,7 +258461,7 @@ var numberProcessor = (schema8, ctx, _json, params) => {
       if (Number.isFinite(divisor) && divisor !== 0)
         divisors.add(Math.abs(divisor));
       else
-        handleUnrepresentable(schema8, ctx, json3, params, `A multipleOf divisor of ${divisor} cannot be represented in JSON Schema`);
+        handleUnrepresentable(schema9, ctx, json3, params, `A multipleOf divisor of ${divisor} cannot be represented in JSON Schema`);
     }
     const [first2, ...rest] = divisors;
     if (first2 !== void 0)
@@ -258473,11 +258473,11 @@ var numberProcessor = (schema8, ctx, _json, params) => {
 var booleanProcessor = (_schema, _ctx, json3, _params) => {
   json3.type = "boolean";
 };
-var bigintProcessor = (schema8, ctx, json3, params) => {
-  handleUnrepresentable(schema8, ctx, json3, params, "BigInt cannot be represented in JSON Schema");
+var bigintProcessor = (schema9, ctx, json3, params) => {
+  handleUnrepresentable(schema9, ctx, json3, params, "BigInt cannot be represented in JSON Schema");
 };
-var symbolProcessor = (schema8, ctx, json3, params) => {
-  handleUnrepresentable(schema8, ctx, json3, params, "Symbols cannot be represented in JSON Schema");
+var symbolProcessor = (schema9, ctx, json3, params) => {
+  handleUnrepresentable(schema9, ctx, json3, params, "Symbols cannot be represented in JSON Schema");
 };
 var nullProcessor = (_schema, ctx, json3, _params) => {
   if (ctx.target === "openapi-3.0") {
@@ -258488,11 +258488,11 @@ var nullProcessor = (_schema, ctx, json3, _params) => {
     json3.type = "null";
   }
 };
-var undefinedProcessor = (schema8, ctx, json3, params) => {
-  handleUnrepresentable(schema8, ctx, json3, params, "Undefined cannot be represented in JSON Schema");
+var undefinedProcessor = (schema9, ctx, json3, params) => {
+  handleUnrepresentable(schema9, ctx, json3, params, "Undefined cannot be represented in JSON Schema");
 };
-var voidProcessor = (schema8, ctx, json3, params) => {
-  handleUnrepresentable(schema8, ctx, json3, params, "Void cannot be represented in JSON Schema");
+var voidProcessor = (schema9, ctx, json3, params) => {
+  handleUnrepresentable(schema9, ctx, json3, params, "Void cannot be represented in JSON Schema");
 };
 var neverProcessor = (_schema, _ctx, json3, _params) => {
   json3.not = {};
@@ -258501,11 +258501,11 @@ var anyProcessor = (_schema, _ctx, _json, _params) => {
 };
 var unknownProcessor = (_schema, _ctx, _json, _params) => {
 };
-var dateProcessor = (schema8, ctx, json3, params) => {
-  handleUnrepresentable(schema8, ctx, json3, params, "Date cannot be represented in JSON Schema");
+var dateProcessor = (schema9, ctx, json3, params) => {
+  handleUnrepresentable(schema9, ctx, json3, params, "Date cannot be represented in JSON Schema");
 };
-var enumProcessor = (schema8, _ctx, json3, _params) => {
-  const def = schema8._zod.def;
+var enumProcessor = (schema9, _ctx, json3, _params) => {
+  const def = schema9._zod.def;
   const values = getEnumValues(def.entries);
   if (values.length === 0) {
     json3.not = {};
@@ -258517,8 +258517,8 @@ var enumProcessor = (schema8, _ctx, json3, _params) => {
     json3.type = "string";
   json3.enum = values;
 };
-var literalProcessor = (schema8, ctx, json3, params) => {
-  const def = schema8._zod.def;
+var literalProcessor = (schema9, ctx, json3, params) => {
+  const def = schema9._zod.def;
   if (def.values.length === 0) {
     json3.not = {};
     return;
@@ -258526,10 +258526,10 @@ var literalProcessor = (schema8, ctx, json3, params) => {
   const vals = [];
   for (const val of def.values) {
     if (val === void 0) {
-      if (handleUnrepresentable(schema8, ctx, json3, params, "Literal `undefined` cannot be represented in JSON Schema"))
+      if (handleUnrepresentable(schema9, ctx, json3, params, "Literal `undefined` cannot be represented in JSON Schema"))
         return;
     } else if (typeof val === "bigint") {
-      if (handleUnrepresentable(schema8, ctx, json3, params, "BigInt literals cannot be represented in JSON Schema"))
+      if (handleUnrepresentable(schema9, ctx, json3, params, "BigInt literals cannot be represented in JSON Schema"))
         return;
       vals.push(Number(val));
     } else {
@@ -258557,23 +258557,23 @@ var literalProcessor = (schema8, ctx, json3, params) => {
     json3.enum = vals;
   }
 };
-var nanProcessor = (schema8, ctx, json3, params) => {
-  handleUnrepresentable(schema8, ctx, json3, params, "NaN cannot be represented in JSON Schema");
+var nanProcessor = (schema9, ctx, json3, params) => {
+  handleUnrepresentable(schema9, ctx, json3, params, "NaN cannot be represented in JSON Schema");
 };
-var templateLiteralProcessor = (schema8, _ctx, json3, _params) => {
+var templateLiteralProcessor = (schema9, _ctx, json3, _params) => {
   const _json = json3;
-  const pattern2 = schema8._zod.pattern;
+  const pattern2 = schema9._zod.pattern;
   if (!pattern2)
     throw new Error("Pattern not found in template literal");
   _json.type = "string";
   _json.pattern = pattern2.source;
 };
-var fileProcessor = (schema8, _ctx, json3, _params) => {
+var fileProcessor = (schema9, _ctx, json3, _params) => {
   const _json = json3;
   _json.type = "string";
   _json.format = "binary";
   _json.contentEncoding = "binary";
-  const { minimum: minimum2, maximum, mime } = aggregateChecks(schema8);
+  const { minimum: minimum2, maximum, mime } = aggregateChecks(schema9);
   if (minimum2 !== void 0)
     _json.minLength = minimum2;
   if (maximum !== void 0)
@@ -258590,25 +258590,25 @@ var fileProcessor = (schema8, _ctx, json3, _params) => {
 var successProcessor = (_schema, _ctx, json3, _params) => {
   json3.type = "boolean";
 };
-var customProcessor = (schema8, ctx, json3, params) => {
-  handleUnrepresentable(schema8, ctx, json3, params, "Custom types cannot be represented in JSON Schema");
+var customProcessor = (schema9, ctx, json3, params) => {
+  handleUnrepresentable(schema9, ctx, json3, params, "Custom types cannot be represented in JSON Schema");
 };
-var functionProcessor = (schema8, ctx, json3, params) => {
-  handleUnrepresentable(schema8, ctx, json3, params, "Function types cannot be represented in JSON Schema");
+var functionProcessor = (schema9, ctx, json3, params) => {
+  handleUnrepresentable(schema9, ctx, json3, params, "Function types cannot be represented in JSON Schema");
 };
-var transformProcessor = (schema8, ctx, json3, params) => {
-  handleUnrepresentable(schema8, ctx, json3, params, "Transforms cannot be represented in JSON Schema");
+var transformProcessor = (schema9, ctx, json3, params) => {
+  handleUnrepresentable(schema9, ctx, json3, params, "Transforms cannot be represented in JSON Schema");
 };
-var mapProcessor = (schema8, ctx, json3, params) => {
-  handleUnrepresentable(schema8, ctx, json3, params, "Map cannot be represented in JSON Schema");
+var mapProcessor = (schema9, ctx, json3, params) => {
+  handleUnrepresentable(schema9, ctx, json3, params, "Map cannot be represented in JSON Schema");
 };
-var setProcessor = (schema8, ctx, json3, params) => {
-  handleUnrepresentable(schema8, ctx, json3, params, "Set cannot be represented in JSON Schema");
+var setProcessor = (schema9, ctx, json3, params) => {
+  handleUnrepresentable(schema9, ctx, json3, params, "Set cannot be represented in JSON Schema");
 };
-var arrayProcessor = (schema8, ctx, _json, params) => {
+var arrayProcessor = (schema9, ctx, _json, params) => {
   const json3 = _json;
-  const def = schema8._zod.def;
-  const { minimum: minimum2, maximum } = aggregateChecks(schema8);
+  const def = schema9._zod.def;
+  const { minimum: minimum2, maximum } = aggregateChecks(schema9);
   if (typeof minimum2 === "number")
     json3.minItems = minimum2;
   if (typeof maximum === "number")
@@ -258619,22 +258619,22 @@ var arrayProcessor = (schema8, ctx, _json, params) => {
     path: [...params.path, "items"]
   });
 };
-function inputOptin(schema8) {
-  const def = schema8._zod.def;
+function inputOptin(schema9) {
+  const def = schema9._zod.def;
   if (def.type === "pipe" && def.in._zod.traits.has("$ZodTransform")) {
     return inputOptin(def.out);
   }
   if (def.type === "catch") {
     return inputOptin(def.innerType);
   }
-  return schema8._zod.optin;
+  return schema9._zod.optin;
 }
-var objectProcessor = (schema8, ctx, _json, params) => {
+var objectProcessor = (schema9, ctx, _json, params) => {
   const json3 = _json;
-  const def = schema8._zod.def;
+  const def = schema9._zod.def;
   const shape5 = def.shape;
   const symbolKeys = Object.getOwnPropertySymbols(shape5);
-  if (symbolKeys.length && handleUnrepresentable(schema8, ctx, json3, params, "Symbol keys cannot be represented in JSON Schema")) {
+  if (symbolKeys.length && handleUnrepresentable(schema9, ctx, json3, params, "Symbol keys cannot be represented in JSON Schema")) {
     return;
   }
   json3.type = "object";
@@ -258667,8 +258667,8 @@ var objectProcessor = (schema8, ctx, _json, params) => {
     });
   }
 };
-var unionProcessor = (schema8, ctx, json3, params) => {
-  const def = schema8._zod.def;
+var unionProcessor = (schema9, ctx, json3, params) => {
+  const def = schema9._zod.def;
   const isExclusive = def.inclusive === false;
   const options = def.options.map((x, i) => processSchema(x, ctx, {
     ...params,
@@ -258680,8 +258680,8 @@ var unionProcessor = (schema8, ctx, json3, params) => {
     json3.anyOf = options;
   }
 };
-var intersectionProcessor = (schema8, ctx, json3, params) => {
-  const def = schema8._zod.def;
+var intersectionProcessor = (schema9, ctx, json3, params) => {
+  const def = schema9._zod.def;
   const a = processSchema(def.left, ctx, {
     ...params,
     path: [...params.path, "allOf", 0]
@@ -258698,9 +258698,9 @@ var intersectionProcessor = (schema8, ctx, json3, params) => {
   json3.allOf = allOf;
   ctx.intersections.push(allOf);
 };
-var tupleProcessor = (schema8, ctx, _json, params) => {
+var tupleProcessor = (schema9, ctx, _json, params) => {
   const json3 = _json;
-  const def = schema8._zod.def;
+  const def = schema9._zod.def;
   json3.type = "array";
   const prefixPath = ctx.target === "draft-2020-12" ? "prefixItems" : "items";
   const restPath = ctx.target === "draft-2020-12" ? "items" : ctx.target === "openapi-3.0" ? "items" : "additionalItems";
@@ -258756,7 +258756,7 @@ var tupleProcessor = (schema8, ctx, _json, params) => {
     if (isClosed)
       json3.maxItems = maxItems;
   }
-  const { minimum: minimum2, maximum } = aggregateChecks(schema8);
+  const { minimum: minimum2, maximum } = aggregateChecks(schema9);
   if (typeof minimum2 === "number")
     json3.minItems = minimum2;
   if (typeof maximum === "number")
@@ -258825,9 +258825,9 @@ function rewriteKeyNames(ctx) {
     }
   }
 }
-var recordProcessor = (schema8, ctx, _json, params) => {
+var recordProcessor = (schema9, ctx, _json, params) => {
   const json3 = _json;
-  const def = schema8._zod.def;
+  const def = schema9._zod.def;
   json3.type = "object";
   const keyType = def.keyType;
   const patterns = aggregateChecks(keyType).patterns;
@@ -258852,7 +258852,7 @@ var recordProcessor = (schema8, ctx, _json, params) => {
         pendingRecords.set(ctx, pending4);
         ctx.deferred.push(() => rewriteKeyNames(ctx));
       }
-      pending4.push(schema8);
+      pending4.push(schema9);
     }
     json3.additionalProperties = processSchema(def.valueType, ctx, {
       ...params,
@@ -258868,10 +258868,10 @@ var recordProcessor = (schema8, ctx, _json, params) => {
     }
   }
 };
-var nullableProcessor = (schema8, ctx, json3, params) => {
-  const def = schema8._zod.def;
+var nullableProcessor = (schema9, ctx, json3, params) => {
+  const def = schema9._zod.def;
   const inner = processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema8);
+  const seen = ctx.seen.get(schema9);
   if (ctx.target === "openapi-3.0") {
     seen.ref = def.innerType;
     json3.nullable = true;
@@ -258879,14 +258879,14 @@ var nullableProcessor = (schema8, ctx, json3, params) => {
     json3.anyOf = [inner, { type: "null" }];
   }
 };
-var nonoptionalProcessor = (schema8, ctx, _json, params) => {
-  const def = schema8._zod.def;
+var nonoptionalProcessor = (schema9, ctx, _json, params) => {
+  const def = schema9._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema8);
+  const seen = ctx.seen.get(schema9);
   seen.ref = def.innerType;
 };
 var UNREPRESENTABLE_DEFAULT = /* @__PURE__ */ Symbol();
-function serializeDefaultValue(value, schema8, ctx, json3, params) {
+function serializeDefaultValue(value, schema9, ctx, json3, params) {
   let unrepresentable = false;
   const serialized = JSON.stringify(value, (_, val) => {
     if (typeof val !== "bigint")
@@ -258896,74 +258896,74 @@ function serializeDefaultValue(value, schema8, ctx, json3, params) {
   });
   if (!unrepresentable)
     return JSON.parse(serialized);
-  handleUnrepresentable(schema8, ctx, json3, params, "BigInt defaults cannot be represented in JSON Schema");
+  handleUnrepresentable(schema9, ctx, json3, params, "BigInt defaults cannot be represented in JSON Schema");
   return UNREPRESENTABLE_DEFAULT;
 }
-var defaultProcessor = (schema8, ctx, json3, params) => {
-  const def = schema8._zod.def;
+var defaultProcessor = (schema9, ctx, json3, params) => {
+  const def = schema9._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema8);
+  const seen = ctx.seen.get(schema9);
   seen.ref = def.innerType;
-  const value = serializeDefaultValue(def.defaultValue, schema8, ctx, json3, params);
+  const value = serializeDefaultValue(def.defaultValue, schema9, ctx, json3, params);
   if (value !== UNREPRESENTABLE_DEFAULT)
     json3.default = value;
 };
-var prefaultProcessor = (schema8, ctx, json3, params) => {
-  const def = schema8._zod.def;
+var prefaultProcessor = (schema9, ctx, json3, params) => {
+  const def = schema9._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema8);
+  const seen = ctx.seen.get(schema9);
   seen.ref = def.innerType;
   if (ctx.io !== "input")
     return;
-  const value = serializeDefaultValue(def.defaultValue, schema8, ctx, json3, params);
+  const value = serializeDefaultValue(def.defaultValue, schema9, ctx, json3, params);
   if (value !== UNREPRESENTABLE_DEFAULT)
     json3._prefault = value;
 };
-var catchProcessor = (schema8, ctx, json3, params) => {
-  const def = schema8._zod.def;
+var catchProcessor = (schema9, ctx, json3, params) => {
+  const def = schema9._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema8);
+  const seen = ctx.seen.get(schema9);
   seen.ref = def.innerType;
   let catchValue;
   try {
     catchValue = def.catchValue(void 0);
   } catch {
-    handleUnrepresentable(schema8, ctx, json3, params, "Dynamic catch values are not supported in JSON Schema");
+    handleUnrepresentable(schema9, ctx, json3, params, "Dynamic catch values are not supported in JSON Schema");
     return;
   }
   json3.default = catchValue;
 };
-var pipeProcessor = (schema8, ctx, _json, params) => {
-  const def = schema8._zod.def;
+var pipeProcessor = (schema9, ctx, _json, params) => {
+  const def = schema9._zod.def;
   const inIsTransform = def.in._zod.traits.has("$ZodTransform");
   const innerType = ctx.io === "input" ? inIsTransform ? def.out : def.in : def.out;
   processSchema(innerType, ctx, params);
-  const seen = ctx.seen.get(schema8);
+  const seen = ctx.seen.get(schema9);
   seen.ref = innerType;
 };
-var readonlyProcessor = (schema8, ctx, json3, params) => {
-  const def = schema8._zod.def;
+var readonlyProcessor = (schema9, ctx, json3, params) => {
+  const def = schema9._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema8);
+  const seen = ctx.seen.get(schema9);
   seen.ref = def.innerType;
   json3.readOnly = true;
 };
-var promiseProcessor = (schema8, ctx, _json, params) => {
-  const def = schema8._zod.def;
+var promiseProcessor = (schema9, ctx, _json, params) => {
+  const def = schema9._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema8);
+  const seen = ctx.seen.get(schema9);
   seen.ref = def.innerType;
 };
-var optionalProcessor = (schema8, ctx, _json, params) => {
-  const def = schema8._zod.def;
+var optionalProcessor = (schema9, ctx, _json, params) => {
+  const def = schema9._zod.def;
   processSchema(def.innerType, ctx, params);
-  const seen = ctx.seen.get(schema8);
+  const seen = ctx.seen.get(schema9);
   seen.ref = def.innerType;
 };
-var lazyProcessor = (schema8, ctx, _json, params) => {
-  const innerType = schema8._zod.innerType;
+var lazyProcessor = (schema9, ctx, _json, params) => {
+  const innerType = schema9._zod.innerType;
   processSchema(innerType, ctx, params);
-  const seen = ctx.seen.get(schema8);
+  const seen = ctx.seen.get(schema9);
   seen.ref = innerType;
 };
 var allProcessors = {
@@ -259013,8 +259013,8 @@ function toJSONSchema(input4, params) {
     const ctx2 = initializeContext({ ...params, processors: allProcessors });
     const defs = {};
     for (const entry4 of registry5._idmap.entries()) {
-      const [_, schema8] = entry4;
-      processSchema(schema8, ctx2);
+      const [_, schema9] = entry4;
+      processSchema(schema9, ctx2);
     }
     const schemas = {};
     const external = {
@@ -259024,9 +259024,9 @@ function toJSONSchema(input4, params) {
     };
     ctx2.external = external;
     for (const entry4 of registry5._idmap.entries()) {
-      const [key3, schema8] = entry4;
-      extractDefs(ctx2, schema8);
-      assignProp(schemas, key3, finalize(ctx2, schema8));
+      const [key3, schema9] = entry4;
+      extractDefs(ctx2, schema9);
+      assignProp(schemas, key3, finalize(ctx2, schema9));
     }
     if (Object.keys(defs).length > 0) {
       const defsSegment = ctx2.target === "draft-2020-12" ? "$defs" : "definitions";
@@ -260096,11 +260096,11 @@ function json(params) {
   });
   return jsonSchema;
 }
-function preprocess(fn, schema8) {
+function preprocess(fn, schema9) {
   return new ZodPreprocess({
     type: "pipe",
     in: transform(fn),
-    out: schema8
+    out: schema9
   });
 }
 
@@ -263991,9 +263991,9 @@ var ZodArray2 = class _ZodArray extends ZodType2 {
     return this.min(1, message2);
   }
 };
-ZodArray2.create = (schema8, params) => {
+ZodArray2.create = (schema9, params) => {
   return new ZodArray2({
-    type: schema8,
+    type: schema9,
     minLength: null,
     maxLength: null,
     exactLength: null,
@@ -264001,30 +264001,30 @@ ZodArray2.create = (schema8, params) => {
     ...processCreateParams(params)
   });
 };
-function deepPartialify(schema8) {
-  if (schema8 instanceof ZodObject2) {
+function deepPartialify(schema9) {
+  if (schema9 instanceof ZodObject2) {
     const newShape = {};
-    for (const key3 in schema8.shape) {
-      const fieldSchema = schema8.shape[key3];
+    for (const key3 in schema9.shape) {
+      const fieldSchema = schema9.shape[key3];
       newShape[key3] = ZodOptional2.create(deepPartialify(fieldSchema));
     }
     return new ZodObject2({
-      ...schema8._def,
+      ...schema9._def,
       shape: () => newShape
     });
-  } else if (schema8 instanceof ZodArray2) {
+  } else if (schema9 instanceof ZodArray2) {
     return new ZodArray2({
-      ...schema8._def,
-      type: deepPartialify(schema8.element)
+      ...schema9._def,
+      type: deepPartialify(schema9.element)
     });
-  } else if (schema8 instanceof ZodOptional2) {
-    return ZodOptional2.create(deepPartialify(schema8.unwrap()));
-  } else if (schema8 instanceof ZodNullable2) {
-    return ZodNullable2.create(deepPartialify(schema8.unwrap()));
-  } else if (schema8 instanceof ZodTuple2) {
-    return ZodTuple2.create(schema8.items.map((item) => deepPartialify(item)));
+  } else if (schema9 instanceof ZodOptional2) {
+    return ZodOptional2.create(deepPartialify(schema9.unwrap()));
+  } else if (schema9 instanceof ZodNullable2) {
+    return ZodNullable2.create(deepPartialify(schema9.unwrap()));
+  } else if (schema9 instanceof ZodTuple2) {
+    return ZodTuple2.create(schema9.items.map((item) => deepPartialify(item)));
   } else {
-    return schema8;
+    return schema9;
   }
 }
 var ZodObject2 = class _ZodObject extends ZodType2 {
@@ -264240,8 +264240,8 @@ var ZodObject2 = class _ZodObject extends ZodType2 {
   //   }) as any;
   //   return merged;
   // }
-  setKey(key3, schema8) {
-    return this.augment({ [key3]: schema8 });
+  setKey(key3, schema9) {
+    return this.augment({ [key3]: schema9 });
   }
   // merge<Incoming extends AnyZodObject>(
   //   merging: Incoming
@@ -264691,10 +264691,10 @@ var ZodTuple2 = class _ZodTuple extends ZodType2 {
       status.dirty();
     }
     const items = [...ctx.data].map((item, itemIndex) => {
-      const schema8 = this._def.items[itemIndex] || this._def.rest;
-      if (!schema8)
+      const schema9 = this._def.items[itemIndex] || this._def.rest;
+      if (!schema9)
         return null;
-      return schema8._parse(new ParseInputLazyPath(ctx, item, ctx.path, itemIndex));
+      return schema9._parse(new ParseInputLazyPath(ctx, item, ctx.path, itemIndex));
     }).filter((x) => !!x);
     if (ctx.common.async) {
       return Promise.all(items).then((results) => {
@@ -265208,9 +265208,9 @@ var ZodPromise = class extends ZodType2 {
     }));
   }
 };
-ZodPromise.create = (schema8, params) => {
+ZodPromise.create = (schema9, params) => {
   return new ZodPromise({
-    type: schema8,
+    type: schema9,
     typeName: ZodFirstPartyTypeKind.ZodPromise,
     ...processCreateParams(params)
   });
@@ -265338,17 +265338,17 @@ var ZodEffects = class extends ZodType2 {
     util.assertNever(effect);
   }
 };
-ZodEffects.create = (schema8, effect, params) => {
+ZodEffects.create = (schema9, effect, params) => {
   return new ZodEffects({
-    schema: schema8,
+    schema: schema9,
     typeName: ZodFirstPartyTypeKind.ZodEffects,
     effect,
     ...processCreateParams(params)
   });
 };
-ZodEffects.createWithPreprocess = (preprocess2, schema8, params) => {
+ZodEffects.createWithPreprocess = (preprocess2, schema9, params) => {
   return new ZodEffects({
-    schema: schema8,
+    schema: schema9,
     effect: { type: "preprocess", transform: preprocess2 },
     typeName: ZodFirstPartyTypeKind.ZodEffects,
     ...processCreateParams(params)
@@ -265727,8 +265727,8 @@ function object2(shape5, params) {
 
 // node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/zod-compat.js
 function isZ4Schema(s) {
-  const schema8 = s;
-  return !!schema8._zod;
+  const schema9 = s;
+  return !!schema9._zod;
 }
 function objectFromShape(shape5) {
   const values = Object.values(shape5);
@@ -265742,33 +265742,33 @@ function objectFromShape(shape5) {
     return objectType(shape5);
   throw new Error("Mixed Zod versions detected in object shape.");
 }
-function safeParse3(schema8, data) {
-  if (isZ4Schema(schema8)) {
-    const result2 = safeParse(schema8, data);
+function safeParse3(schema9, data) {
+  if (isZ4Schema(schema9)) {
+    const result2 = safeParse(schema9, data);
     return result2;
   }
-  const v3Schema = schema8;
+  const v3Schema = schema9;
   const result = v3Schema.safeParse(data);
   return result;
 }
-async function safeParseAsync3(schema8, data) {
-  if (isZ4Schema(schema8)) {
-    const result2 = await safeParseAsync(schema8, data);
+async function safeParseAsync3(schema9, data) {
+  if (isZ4Schema(schema9)) {
+    const result2 = await safeParseAsync(schema9, data);
     return result2;
   }
-  const v3Schema = schema8;
+  const v3Schema = schema9;
   const result = await v3Schema.safeParseAsync(data);
   return result;
 }
-function getObjectShape(schema8) {
-  if (!schema8)
+function getObjectShape(schema9) {
+  if (!schema9)
     return void 0;
   let rawShape2;
-  if (isZ4Schema(schema8)) {
-    const v4Schema = schema8;
+  if (isZ4Schema(schema9)) {
+    const v4Schema = schema9;
     rawShape2 = v4Schema._zod?.def?.shape;
   } else {
-    const v3Schema = schema8;
+    const v3Schema = schema9;
     rawShape2 = v3Schema.shape;
   }
   if (!rawShape2)
@@ -265782,29 +265782,29 @@ function getObjectShape(schema8) {
   }
   return rawShape2;
 }
-function normalizeObjectSchema(schema8) {
-  if (!schema8)
+function normalizeObjectSchema(schema9) {
+  if (!schema9)
     return void 0;
-  if (typeof schema8 === "object") {
-    const asV3 = schema8;
-    const asV4 = schema8;
+  if (typeof schema9 === "object") {
+    const asV3 = schema9;
+    const asV4 = schema9;
     if (!asV3._def && !asV4._zod) {
-      const values = Object.values(schema8);
+      const values = Object.values(schema9);
       if (values.length > 0 && values.every((v) => typeof v === "object" && v !== null && (v._def !== void 0 || v._zod !== void 0 || typeof v.parse === "function"))) {
-        return objectFromShape(schema8);
+        return objectFromShape(schema9);
       }
     }
   }
-  if (isZ4Schema(schema8)) {
-    const v4Schema = schema8;
+  if (isZ4Schema(schema9)) {
+    const v4Schema = schema9;
     const def = v4Schema._zod?.def;
     if (def && (def.type === "object" || def.shape !== void 0)) {
-      return schema8;
+      return schema9;
     }
   } else {
-    const v3Schema = schema8;
+    const v3Schema = schema9;
     if (v3Schema.shape !== void 0) {
-      return schema8;
+      return schema9;
     }
   }
   return void 0;
@@ -265844,23 +265844,23 @@ function getParseErrorMessage(error2) {
   }
   return String(error2);
 }
-function getSchemaDescription(schema8) {
-  return schema8.description;
+function getSchemaDescription(schema9) {
+  return schema9.description;
 }
-function isSchemaOptional(schema8) {
-  if (isZ4Schema(schema8)) {
-    const v4Schema = schema8;
+function isSchemaOptional(schema9) {
+  if (isZ4Schema(schema9)) {
+    const v4Schema = schema9;
     return v4Schema._zod?.def?.type === "optional";
   }
-  const v3Schema = schema8;
-  if (typeof schema8.isOptional === "function") {
-    return schema8.isOptional();
+  const v3Schema = schema9;
+  if (typeof schema9.isOptional === "function") {
+    return schema9.isOptional();
   }
   return v3Schema._def?.typeName === "ZodOptional";
 }
-function getLiteralValue(schema8) {
-  if (isZ4Schema(schema8)) {
-    const v4Schema = schema8;
+function getLiteralValue(schema9) {
+  if (isZ4Schema(schema9)) {
+    const v4Schema = schema9;
     const def2 = v4Schema._zod?.def;
     if (def2) {
       if (def2.value !== void 0)
@@ -265870,7 +265870,7 @@ function getLiteralValue(schema8) {
       }
     }
   }
-  const v3Schema = schema8;
+  const v3Schema = schema9;
   const def = v3Schema._def;
   if (def) {
     if (def.value !== void 0)
@@ -265879,7 +265879,7 @@ function getLiteralValue(schema8) {
       return def.values[0];
     }
   }
-  const directValue = schema8.value;
+  const directValue = schema9.value;
   if (directValue !== void 0)
     return directValue;
   return void 0;
@@ -266173,16 +266173,16 @@ function parseIntersectionDef(def, refs) {
   ].filter((x) => !!x);
   let unevaluatedProperties = refs.target === "jsonSchema2019-09" ? { unevaluatedProperties: false } : void 0;
   const mergedAllOf = [];
-  allOf.forEach((schema8) => {
-    if (isJsonSchema7AllOfType(schema8)) {
-      mergedAllOf.push(...schema8.allOf);
-      if (schema8.unevaluatedProperties === void 0) {
+  allOf.forEach((schema9) => {
+    if (isJsonSchema7AllOfType(schema9)) {
+      mergedAllOf.push(...schema9.allOf);
+      if (schema9.unevaluatedProperties === void 0) {
         unevaluatedProperties = void 0;
       }
     } else {
-      let nestedSchema = schema8;
-      if ("additionalProperties" in schema8 && schema8.additionalProperties === false) {
-        const { additionalProperties, ...rest } = schema8;
+      let nestedSchema = schema9;
+      if ("additionalProperties" in schema9 && schema9.additionalProperties === false) {
+        const { additionalProperties, ...rest } = schema9;
         nestedSchema = rest;
       } else {
         unevaluatedProperties = void 0;
@@ -266409,60 +266409,60 @@ function escapeNonAlphaNumeric(source) {
   }
   return result;
 }
-function addFormat(schema8, value, message2, refs) {
-  if (schema8.format || schema8.anyOf?.some((x) => x.format)) {
-    if (!schema8.anyOf) {
-      schema8.anyOf = [];
+function addFormat(schema9, value, message2, refs) {
+  if (schema9.format || schema9.anyOf?.some((x) => x.format)) {
+    if (!schema9.anyOf) {
+      schema9.anyOf = [];
     }
-    if (schema8.format) {
-      schema8.anyOf.push({
-        format: schema8.format,
-        ...schema8.errorMessage && refs.errorMessages && {
-          errorMessage: { format: schema8.errorMessage.format }
+    if (schema9.format) {
+      schema9.anyOf.push({
+        format: schema9.format,
+        ...schema9.errorMessage && refs.errorMessages && {
+          errorMessage: { format: schema9.errorMessage.format }
         }
       });
-      delete schema8.format;
-      if (schema8.errorMessage) {
-        delete schema8.errorMessage.format;
-        if (Object.keys(schema8.errorMessage).length === 0) {
-          delete schema8.errorMessage;
+      delete schema9.format;
+      if (schema9.errorMessage) {
+        delete schema9.errorMessage.format;
+        if (Object.keys(schema9.errorMessage).length === 0) {
+          delete schema9.errorMessage;
         }
       }
     }
-    schema8.anyOf.push({
+    schema9.anyOf.push({
       format: value,
       ...message2 && refs.errorMessages && { errorMessage: { format: message2 } }
     });
   } else {
-    setResponseValueAndErrors(schema8, "format", value, message2, refs);
+    setResponseValueAndErrors(schema9, "format", value, message2, refs);
   }
 }
-function addPattern2(schema8, regex, message2, refs) {
-  if (schema8.pattern || schema8.allOf?.some((x) => x.pattern)) {
-    if (!schema8.allOf) {
-      schema8.allOf = [];
+function addPattern2(schema9, regex, message2, refs) {
+  if (schema9.pattern || schema9.allOf?.some((x) => x.pattern)) {
+    if (!schema9.allOf) {
+      schema9.allOf = [];
     }
-    if (schema8.pattern) {
-      schema8.allOf.push({
-        pattern: schema8.pattern,
-        ...schema8.errorMessage && refs.errorMessages && {
-          errorMessage: { pattern: schema8.errorMessage.pattern }
+    if (schema9.pattern) {
+      schema9.allOf.push({
+        pattern: schema9.pattern,
+        ...schema9.errorMessage && refs.errorMessages && {
+          errorMessage: { pattern: schema9.errorMessage.pattern }
         }
       });
-      delete schema8.pattern;
-      if (schema8.errorMessage) {
-        delete schema8.errorMessage.pattern;
-        if (Object.keys(schema8.errorMessage).length === 0) {
-          delete schema8.errorMessage;
+      delete schema9.pattern;
+      if (schema9.errorMessage) {
+        delete schema9.errorMessage.pattern;
+        if (Object.keys(schema9.errorMessage).length === 0) {
+          delete schema9.errorMessage;
         }
       }
     }
-    schema8.allOf.push({
+    schema9.allOf.push({
       pattern: stringifyRegExpWithFlags(regex, refs),
       ...message2 && refs.errorMessages && { errorMessage: { pattern: message2 } }
     });
   } else {
-    setResponseValueAndErrors(schema8, "pattern", stringifyRegExpWithFlags(regex, refs), message2, refs);
+    setResponseValueAndErrors(schema9, "pattern", stringifyRegExpWithFlags(regex, refs), message2, refs);
   }
 }
 function stringifyRegExpWithFlags(regex, refs) {
@@ -266560,7 +266560,7 @@ function parseRecordDef(def, refs) {
       additionalProperties: refs.rejectedAdditionalProperties
     };
   }
-  const schema8 = {
+  const schema9 = {
     type: "object",
     additionalProperties: parseDef(def.valueType._def, {
       ...refs,
@@ -266568,17 +266568,17 @@ function parseRecordDef(def, refs) {
     }) ?? refs.allowedAdditionalProperties
   };
   if (refs.target === "openApi3") {
-    return schema8;
+    return schema9;
   }
   if (def.keyType?._def.typeName === ZodFirstPartyTypeKind.ZodString && def.keyType._def.checks?.length) {
     const { type: type4, ...keyType } = parseStringDef(def.keyType._def, refs);
     return {
-      ...schema8,
+      ...schema9,
       propertyNames: keyType
     };
   } else if (def.keyType?._def.typeName === ZodFirstPartyTypeKind.ZodEnum) {
     return {
-      ...schema8,
+      ...schema9,
       propertyNames: {
         enum: def.keyType._def.values
       }
@@ -266586,11 +266586,11 @@ function parseRecordDef(def, refs) {
   } else if (def.keyType?._def.typeName === ZodFirstPartyTypeKind.ZodBranded && def.keyType._def.type._def.typeName === ZodFirstPartyTypeKind.ZodString && def.keyType._def.type._def.checks?.length) {
     const { type: type4, ...keyType } = parseBrandedDef(def.keyType._def, refs);
     return {
-      ...schema8,
+      ...schema9,
       propertyNames: keyType
     };
   }
-  return schema8;
+  return schema9;
 }
 
 // node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/map.js
@@ -266863,9 +266863,9 @@ function decideAdditionalProperties(def, refs) {
       return refs.removeAdditionalStrategy === "strict" ? refs.allowedAdditionalProperties : refs.rejectedAdditionalProperties;
   }
 }
-function safeIsOptional(schema8) {
+function safeIsOptional(schema9) {
   try {
-    return schema8.isOptional();
+    return schema9.isOptional();
   } catch {
     return true;
   }
@@ -266921,18 +266921,18 @@ function parseSetDef(def, refs) {
     ...refs,
     currentPath: [...refs.currentPath, "items"]
   });
-  const schema8 = {
+  const schema9 = {
     type: "array",
     uniqueItems: true,
     items
   };
   if (def.minSize) {
-    setResponseValueAndErrors(schema8, "minItems", def.minSize.value, def.minSize.message, refs);
+    setResponseValueAndErrors(schema9, "minItems", def.minSize.value, def.minSize.message, refs);
   }
   if (def.maxSize) {
-    setResponseValueAndErrors(schema8, "maxItems", def.maxSize.value, def.maxSize.message, refs);
+    setResponseValueAndErrors(schema9, "maxItems", def.maxSize.value, def.maxSize.message, refs);
   }
-  return schema8;
+  return schema9;
 }
 
 // node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
@@ -267113,17 +267113,17 @@ var addMeta = (def, refs, jsonSchema) => {
 };
 
 // node_modules/.pnpm/zod-to-json-schema@3.25.2_zod@4.6.7/node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
-var zodToJsonSchema = (schema8, options) => {
+var zodToJsonSchema = (schema9, options) => {
   const refs = getRefs(options);
-  let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name13, schema9]) => ({
+  let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name13, schema10]) => ({
     ...acc,
-    [name13]: parseDef(schema9._def, {
+    [name13]: parseDef(schema10._def, {
       ...refs,
       currentPath: [...refs.basePath, refs.definitionPath, name13]
     }, true) ?? parseAnyDef(refs)
   }), {}) : void 0;
   const name12 = typeof options === "string" ? options : options?.nameStrategy === "title" ? void 0 : options?.name;
-  const main2 = parseDef(schema8._def, name12 === void 0 ? refs : {
+  const main2 = parseDef(schema9._def, name12 === void 0 ? refs : {
     ...refs,
     currentPath: [...refs.basePath, refs.definitionPath, name12]
   }, false) ?? parseAnyDef(refs);
@@ -267184,20 +267184,20 @@ function mapMiniTarget(t2) {
     return "draft-2020-12";
   return "draft-7";
 }
-function toJsonSchemaCompat(schema8, opts) {
-  if (isZ4Schema(schema8)) {
-    return toJSONSchema(schema8, {
+function toJsonSchemaCompat(schema9, opts) {
+  if (isZ4Schema(schema9)) {
+    return toJSONSchema(schema9, {
       target: mapMiniTarget(opts?.target),
       io: opts?.pipeStrategy ?? "input"
     });
   }
-  return zodToJsonSchema(schema8, {
+  return zodToJsonSchema(schema9, {
     strictUnions: opts?.strictUnions ?? true,
     pipeStrategy: opts?.pipeStrategy ?? "input"
   });
 }
-function getMethodLiteral(schema8) {
-  const shape5 = getObjectShape(schema8);
+function getMethodLiteral(schema9) {
+  const shape5 = getObjectShape(schema9);
   const methodSchema = shape5?.method;
   if (!methodSchema) {
     throw new Error("Schema is missing a method literal");
@@ -267208,8 +267208,8 @@ function getMethodLiteral(schema8) {
   }
   return value;
 }
-function parseWithCompat(schema8, data) {
-  const result = safeParse3(schema8, data);
+function parseWithCompat(schema9, data) {
+  const result = safeParse3(schema9, data);
   if (!result.success) {
     throw result.error;
   }
@@ -268240,8 +268240,8 @@ var AjvJsonSchemaValidator = class {
    * @param schema - Standard JSON Schema object
    * @returns A validator function that validates input data
    */
-  getValidator(schema8) {
-    const ajvValidator = "$id" in schema8 && typeof schema8.$id === "string" ? this._ajv.getSchema(schema8.$id) ?? this._ajv.compile(schema8) : this._ajv.compile(schema8);
+  getValidator(schema9) {
+    const ajvValidator = "$id" in schema9 && typeof schema9.$id === "string" ? this._ajv.getSchema(schema9.$id) ?? this._ajv.compile(schema9) : this._ajv.compile(schema9);
     return (input4) => {
       const valid6 = ajvValidator(input4);
       if (valid6) {
@@ -268403,8 +268403,8 @@ var ExperimentalServerTasks = class {
    */
   elicitInputStream(params, options) {
     const clientCapabilities = this._server.getClientCapabilities();
-    const mode = params.mode ?? "form";
-    switch (mode) {
+    const mode2 = params.mode ?? "form";
+    switch (mode2) {
       case "url": {
         if (!clientCapabilities?.elicitation?.url) {
           throw new Error("Client does not support url elicitation.");
@@ -268418,7 +268418,7 @@ var ExperimentalServerTasks = class {
         break;
       }
     }
-    const normalizedParams = mode === "form" && params.mode === void 0 ? { ...params, mode: "form" } : params;
+    const normalizedParams = mode2 === "form" && params.mode === void 0 ? { ...params, mode: "form" } : params;
     return this.requestStream({
       method: "elicitation/create",
       params: normalizedParams
@@ -268792,8 +268792,8 @@ var Server = class extends Protocol {
    * @returns The result of the elicitation request.
    */
   async elicitInput(params, options) {
-    const mode = params.mode ?? "form";
-    switch (mode) {
+    const mode2 = params.mode ?? "form";
+    switch (mode2) {
       case "url": {
         if (!this._clientCapabilities?.elicitation?.url) {
           throw new Error("Client does not support url elicitation.");
@@ -268882,11 +268882,11 @@ var Server = class extends Protocol {
 
 // node_modules/.pnpm/@modelcontextprotocol+sdk@1.32.2_supports-color@7.2.0_zod@4.6.7/node_modules/@modelcontextprotocol/sdk/dist/esm/server/completable.js
 var COMPLETABLE_SYMBOL = /* @__PURE__ */ Symbol.for("mcp.completable");
-function isCompletable(schema8) {
-  return !!schema8 && typeof schema8 === "object" && COMPLETABLE_SYMBOL in schema8;
+function isCompletable(schema9) {
+  return !!schema9 && typeof schema9 === "object" && COMPLETABLE_SYMBOL in schema9;
 }
-function getCompleter(schema8) {
-  const meta3 = schema8[COMPLETABLE_SYMBOL];
+function getCompleter(schema9) {
+  const meta3 = schema9[COMPLETABLE_SYMBOL];
   return meta3?.complete;
 }
 var McpZodTypeKind;
@@ -269754,20 +269754,20 @@ function isZodRawShapeCompat(obj) {
   }
   return Object.values(obj).some(isZodTypeLike);
 }
-function getZodSchemaObject(schema8) {
-  if (!schema8) {
+function getZodSchemaObject(schema9) {
+  if (!schema9) {
     return void 0;
   }
-  if (isZodRawShapeCompat(schema8)) {
-    return objectFromShape(schema8);
+  if (isZodRawShapeCompat(schema9)) {
+    return objectFromShape(schema9);
   }
-  if (!isZodSchemaInstance(schema8)) {
+  if (!isZodSchemaInstance(schema9)) {
     throw new Error("inputSchema must be a Zod schema or raw shape, received an unrecognized object");
   }
-  return schema8;
+  return schema9;
 }
-function promptArgumentsFromSchema(schema8) {
-  const shape5 = getObjectShape(schema8);
+function promptArgumentsFromSchema(schema9) {
+  const shape5 = getObjectShape(schema9);
   if (!shape5)
     return [];
   return Object.entries(shape5).map(([name12, field4]) => {
@@ -269780,8 +269780,8 @@ function promptArgumentsFromSchema(schema8) {
     };
   });
 }
-function getMethodValue(schema8) {
-  const shape5 = getObjectShape(schema8);
+function getMethodValue(schema9) {
+  const shape5 = getObjectShape(schema9);
   const methodSchema = shape5?.method;
   if (!methodSchema) {
     throw new Error("Schema is missing a method literal");
@@ -270720,9 +270720,9 @@ function constraint(kind4, name12, field4) {
 function definition(name12, field4) {
   return identifier(name12) + " " + sqlTypes[field4.type] + (field4.primary ? " PRIMARY KEY DEFAULT gen_random_uuid()" : field4.required ? " NOT NULL" : "");
 }
-function effectiveSchema(schema8) {
+function effectiveSchema(schema9) {
   return Object.fromEntries(
-    Object.entries(schema8).map(([name12, fields5]) => {
+    Object.entries(schema9).map(([name12, fields5]) => {
       const id10 = fields5["id"];
       return [name12, id10?.primary ? { ...fields5, id: { ...id10, required: true } } : fields5];
     })
@@ -272397,15 +272397,15 @@ var Tree = class _Tree {
   the tree. Mode can be used to [control](#common.IterMode) which
   nodes the cursor visits.
   */
-  cursor(mode = 0) {
-    return new TreeCursor(this.topNode, mode);
+  cursor(mode2 = 0) {
+    return new TreeCursor(this.topNode, mode2);
   }
   /**
   Get a [tree cursor](#common.TreeCursor) pointing into this tree
   at the given position and side (see
   [`moveTo`](#common.TreeCursor.moveTo).
   */
-  cursorAt(pos, side3 = 0, mode = 0) {
+  cursorAt(pos, side3 = 0, mode2 = 0) {
     let scope2 = CachedNode.get(this) || this.topNode;
     let cursor = new TreeCursor(scope2);
     cursor.moveTo(pos, side3);
@@ -272466,8 +272466,8 @@ var Tree = class _Tree {
   */
   iterate(spec) {
     let { enter, leave, from = 0, to = this.length } = spec;
-    let mode = spec.mode || 0, anon = (mode & IterMode.IncludeAnonymous) > 0;
-    for (let c = this.cursor(mode | IterMode.IncludeAnonymous); ; ) {
+    let mode2 = spec.mode || 0, anon = (mode2 & IterMode.IncludeAnonymous) > 0;
+    for (let c = this.cursor(mode2 | IterMode.IncludeAnonymous); ; ) {
       let entered = false;
       if (c.from <= to && c.to >= from && (!anon && c.type.isAnonymous || enter(c) !== false)) {
         if (c.firstChild())
@@ -272646,22 +272646,22 @@ function resolveNode(node4, pos, side3, overlays) {
       return node4;
     node4 = parent2;
   }
-  let mode = overlays ? 0 : IterMode.IgnoreOverlays;
+  let mode2 = overlays ? 0 : IterMode.IgnoreOverlays;
   if (overlays)
     for (let scan = node4, parent2 = scan.parent; parent2; scan = parent2, parent2 = scan.parent) {
-      if (scan instanceof TreeNode && scan.index < 0 && ((_a3 = parent2.enter(pos, side3, mode)) === null || _a3 === void 0 ? void 0 : _a3.from) != scan.from)
+      if (scan instanceof TreeNode && scan.index < 0 && ((_a3 = parent2.enter(pos, side3, mode2)) === null || _a3 === void 0 ? void 0 : _a3.from) != scan.from)
         node4 = parent2;
     }
   for (; ; ) {
-    let inner = node4.enter(pos, side3, mode);
+    let inner = node4.enter(pos, side3, mode2);
     if (!inner)
       return node4;
     node4 = inner;
   }
 }
 var BaseNode = class {
-  cursor(mode = 0) {
-    return new TreeCursor(this, mode);
+  cursor(mode2 = 0) {
+    return new TreeCursor(this, mode2);
   }
   getChild(type4, before = null, after = null) {
     let r = getChildren(this, type4, before, after);
@@ -272718,27 +272718,27 @@ var TreeNode = class _TreeNode extends BaseNode {
   get to() {
     return this.from + this._tree.length;
   }
-  nextChild(i, dir2, pos, side3, mode = 0) {
+  nextChild(i, dir2, pos, side3, mode2 = 0) {
     for (let parent2 = this; ; ) {
       for (let { children: children3, positions: positions4 } = parent2._tree, e = dir2 > 0 ? children3.length : -1; i != e; i += dir2) {
         let next = children3[i], start = positions4[i] + parent2.from, mounted;
-        if (!(mode & IterMode.EnterBracketed && next instanceof Tree && (mounted = MountedTree.get(next)) && !mounted.overlay && mounted.bracketed && pos >= start && pos <= start + next.length) && !checkSide(side3, pos, start, start + next.length))
+        if (!(mode2 & IterMode.EnterBracketed && next instanceof Tree && (mounted = MountedTree.get(next)) && !mounted.overlay && mounted.bracketed && pos >= start && pos <= start + next.length) && !checkSide(side3, pos, start, start + next.length))
           continue;
         if (next instanceof TreeBuffer) {
-          if (mode & IterMode.ExcludeBuffers)
+          if (mode2 & IterMode.ExcludeBuffers)
             continue;
           let index = next.findChild(0, next.buffer.length, dir2, pos - start, side3);
           if (index > -1)
             return new BufferNode(new BufferContext(parent2, next, i, start), null, index);
-        } else if (mode & IterMode.IncludeAnonymous || (!next.type.isAnonymous || hasChild(next))) {
+        } else if (mode2 & IterMode.IncludeAnonymous || (!next.type.isAnonymous || hasChild(next))) {
           let mounted2;
-          if (!(mode & IterMode.IgnoreMounts) && (mounted2 = MountedTree.get(next)) && !mounted2.overlay)
+          if (!(mode2 & IterMode.IgnoreMounts) && (mounted2 = MountedTree.get(next)) && !mounted2.overlay)
             return new _TreeNode(mounted2.tree, start, i, parent2);
           let inner = new _TreeNode(next, start, i, parent2);
-          return mode & IterMode.IncludeAnonymous || !inner.type.isAnonymous ? inner : inner.nextChild(dir2 < 0 ? next.children.length - 1 : 0, dir2, pos, side3, mode);
+          return mode2 & IterMode.IncludeAnonymous || !inner.type.isAnonymous ? inner : inner.nextChild(dir2 < 0 ? next.children.length - 1 : 0, dir2, pos, side3, mode2);
         }
       }
-      if (mode & IterMode.IncludeAnonymous || !parent2.type.isAnonymous)
+      if (mode2 & IterMode.IncludeAnonymous || !parent2.type.isAnonymous)
         return null;
       if (parent2.index >= 0)
         i = parent2.index + dir2;
@@ -272788,16 +272788,16 @@ var TreeNode = class _TreeNode extends BaseNode {
   prop(prop) {
     return this._tree.prop(prop);
   }
-  enter(pos, side3, mode = 0) {
+  enter(pos, side3, mode2 = 0) {
     let mounted;
-    if (!(mode & IterMode.IgnoreOverlays) && (mounted = MountedTree.get(this._tree)) && mounted.overlay) {
-      let rPos = pos - this.from, enterBracketed = mode & IterMode.EnterBracketed && mounted.bracketed;
+    if (!(mode2 & IterMode.IgnoreOverlays) && (mounted = MountedTree.get(this._tree)) && mounted.overlay) {
+      let rPos = pos - this.from, enterBracketed = mode2 & IterMode.EnterBracketed && mounted.bracketed;
       for (let { from, to } of mounted.overlay) {
         if ((side3 > 0 || enterBracketed ? from <= rPos : from < rPos) && (side3 < 0 || enterBracketed ? to >= rPos : to > rPos))
           return new _TreeNode(mounted.tree, mounted.overlay[0].from + this.from, -1, this);
       }
     }
-    return this.nextChild(0, 1, pos, side3, mode);
+    return this.nextChild(0, 1, pos, side3, mode2);
   }
   nextSignificantParent() {
     let val = this;
@@ -272935,8 +272935,8 @@ var BufferNode = class _BufferNode extends BaseNode {
   prop(prop) {
     return this.type.prop(prop);
   }
-  enter(pos, side3, mode = 0) {
-    if (mode & IterMode.ExcludeBuffers)
+  enter(pos, side3, mode2 = 0) {
+    if (mode2 & IterMode.ExcludeBuffers)
       return null;
     let { buffer } = this.context;
     let index = buffer.findChild(this.index + 4, buffer.buffer[this.index + 3], side3 > 0 ? 1 : -1, pos - this.context.start, side3);
@@ -273051,12 +273051,12 @@ var TreeCursor = class {
   /**
   @internal
   */
-  constructor(node4, mode = 0) {
+  constructor(node4, mode2 = 0) {
     this.buffer = null;
     this.stack = [];
     this.index = 0;
     this.bufferNode = null;
-    this.mode = mode & ~IterMode.EnterBracketed;
+    this.mode = mode2 & ~IterMode.EnterBracketed;
     if (node4 instanceof TreeNode) {
       this.yieldNode(node4);
     } else {
@@ -273169,10 +273169,10 @@ var TreeCursor = class {
   [mounted](#common.NodeProp^mounted) trees unless `overlays` is
   set to false.
   */
-  enter(pos, side3, mode = this.mode) {
+  enter(pos, side3, mode2 = this.mode) {
     if (!this.buffer)
-      return this.yield(this._tree.enter(pos, side3, mode));
-    return mode & IterMode.ExcludeBuffers ? false : this.enterChild(1, pos, side3);
+      return this.yield(this._tree.enter(pos, side3, mode2));
+    return mode2 & IterMode.ExcludeBuffers ? false : this.enterChild(1, pos, side3);
   }
   /**
   Move to the node's parent node, if this isn't the top node.
@@ -275586,10 +275586,10 @@ function styleTags(spec) {
       tags3 = [tags3];
     for (let part of prop.split(" "))
       if (part) {
-        let pieces = [], mode = 2, rest = part;
+        let pieces = [], mode2 = 2, rest = part;
         for (let pos = 0; ; ) {
           if (rest == "..." && pos > 0 && pos + 3 == part.length) {
-            mode = 1;
+            mode2 = 1;
             break;
           }
           let m = /^"(?:[^"\\]|\\.)*?"|[^\/!]+/.exec(rest);
@@ -275601,7 +275601,7 @@ function styleTags(spec) {
             break;
           let next = part[pos++];
           if (pos == part.length && next == "!") {
-            mode = 0;
+            mode2 = 0;
             break;
           }
           if (next != "/")
@@ -275611,7 +275611,7 @@ function styleTags(spec) {
         let last = pieces.length - 1, inner = pieces[last];
         if (!inner)
           throw new RangeError("Invalid path: " + part);
-        let rule = new Rule(tags3, mode, last > 0 ? pieces.slice(0, last) : null);
+        let rule = new Rule(tags3, mode2, last > 0 ? pieces.slice(0, last) : null);
         byName[inner] = rule.sort(byName[inner]);
       }
   }
@@ -275641,9 +275641,9 @@ var ruleNodeProp = new NodeProp({
   }
 });
 var Rule = class {
-  constructor(tags3, mode, context, next) {
+  constructor(tags3, mode2, context, next) {
     this.tags = tags3;
-    this.mode = mode;
+    this.mode = mode2;
     this.context = context;
     this.next = next;
   }
@@ -278240,13 +278240,13 @@ var hosts = {
   rust: ["Axum + Tokio", "Custom router", "Direct dispatch"],
   go: ["net/http", "Custom net/http router", "Direct dispatch"]
 };
-function supported(target3, mode, adapter) {
-  const standalone = mode === "architecture-only";
+function supported(target3, mode2, adapter) {
+  const standalone = mode2 === "architecture-only";
   const web = !standalone && (target3 === "python" ? !["none", "custom"].includes(adapter) : adapter === "starter" || adapter === "custom" && target3 !== "rust");
   const admin = web && (target3 === "python" || target3 === "typescript" || adapter === "starter");
   return {
     target: target3,
-    mode,
+    mode: mode2,
     adapter,
     host: standalone ? "Project owned" : hosts[target3][forTarget(target3).indexOf(adapter)],
     database: standalone ? ["none"] : target3 === "typescript" ? ["pglite", "postgres", "sqlite"] : target3 === "python" ? ["sqlite", "postgres"] : ["postgres", "sqlite"],
@@ -278257,7 +278257,7 @@ function supported(target3, mode, adapter) {
 }
 var workspaceProfiles = targets3.flatMap(
   (target3) => modes.flatMap(
-    (mode) => forTarget(target3).filter((a) => mode !== "architecture-only" || a === "none").map((adapter) => supported(target3, mode, adapter))
+    (mode2) => forTarget(target3).filter((a) => mode2 !== "architecture-only" || a === "none").map((adapter) => supported(target3, mode2, adapter))
   )
 );
 function select(input4, choices, label3) {
@@ -278276,8 +278276,8 @@ function workspaceChoice(value, saved2 = false) {
     );
   const take = (key3, fallback) => data[key3] === void 0 ? fallback : data[key3];
   const target3 = select(take("target", "typescript"), targets3, "--target");
-  const mode = select(take("mode", "managed"), modes, "--mode");
-  const architecture = mode === "architecture-only";
+  const mode2 = select(take("mode", "managed"), modes, "--mode");
+  const architecture = mode2 === "architecture-only";
   const adapter = select(
     take("adapter", architecture ? "none" : "starter"),
     forTarget(target3),
@@ -278285,11 +278285,11 @@ function workspaceChoice(value, saved2 = false) {
   );
   if (architecture && adapter !== "none")
     throw new Error("Architecture-only projects supply their own server. Choose --adapter none.");
-  const p = supported(target3, mode, adapter);
+  const p = supported(target3, mode2, adapter);
   const database = select(
     take("database", p.database[0]),
     p.database,
-    "--database with " + target3 + " " + mode
+    "--database with " + target3 + " " + mode2
   );
   const apps = take("apps", []);
   if (!Array.isArray(apps) || apps.length > 127 || apps.some(
@@ -278304,7 +278304,7 @@ function workspaceChoice(value, saved2 = false) {
   const auth = select(
     take("auth", admin ? "builtin" : p.auth[0]),
     p.auth,
-    "--auth with " + target3 + " " + mode + " " + adapter
+    "--auth with " + target3 + " " + mode2 + " " + adapter
   );
   if (auth === "builtin" && !admin && target3 !== "python")
     throw new Error("Include admin in --apps to use built-in admin access.");
@@ -278313,7 +278313,7 @@ function workspaceChoice(value, saved2 = false) {
   return {
     version: 1,
     target: target3,
-    mode,
+    mode: mode2,
     adapter,
     database,
     auth,
@@ -278870,7 +278870,7 @@ var WORKSPACE_VERSION = 1;
 var MAX_WORKSPACE_BYTES = 256 * 1024;
 var MAX_WORKSPACE_PROJECTS = 128;
 var MAX_WORKSPACE_SHARED_PACKAGES = 128;
-var SRIJIKA_PACKAGE_VERSION = "0.31.1";
+var SRIJIKA_PACKAGE_VERSION = "0.32.0";
 var lockfiles = Object.freeze({
   pnpm: "pnpm-lock.yaml",
   npm: "package-lock.json",
@@ -279247,17 +279247,17 @@ import { posix as posix11 } from "node:path";
 function object5(value) {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
-async function readTypeScriptOptions(fs, mode = "backend") {
+async function readTypeScriptOptions(fs, mode2 = "backend") {
   let file4 = "tsconfig.json";
   if (!await fs.isRegularFile(file4)) {
-    if (mode !== "architecture" || !await fs.isRegularFile("jsconfig.json")) return {};
+    if (mode2 !== "architecture" || !await fs.isRegularFile("jsconfig.json")) return {};
     file4 = "jsconfig.json";
   }
   const { source } = await fs.readText(file4, 256 * 1024);
   const parsed = import_typescript17.default.parseConfigFileTextToJson(file4, source);
   const config7 = parsed.config;
   if (parsed.error || !object5(config7)) throw new Error("Expected a JSONC object in " + file4 + ".");
-  if (mode === "architecture" && Object.hasOwn(config7, "extends"))
+  if (mode2 === "architecture" && Object.hasOwn(config7, "extends"))
     throw new Error(
       "Inherited settings via extends are unsupported. Declare aliases directly in " + file4 + "."
     );
@@ -279591,7 +279591,7 @@ var identifier4 = Type.String({ pattern: "^[a-z][a-z0-9_]{0,62}$" });
 var name5 = Type.String({ pattern: "^[a-z][a-z0-9-]*$" });
 var gateway = Type.String({ pattern: "^[a-z][a-z0-9_-]{0,62}$" });
 var binding = Type.String({ pattern: "^[a-z][a-z0-9_]{0,62}\\.[a-z][a-z0-9-]*$" });
-var names2 = (schema8) => Type.Array(schema8, { uniqueItems: true });
+var names2 = (schema9) => Type.Array(schema9, { uniqueItems: true });
 var flags2 = Type.Optional(Type.Boolean());
 var input = {
   type: Type.Union([
@@ -289280,15 +289280,15 @@ function pythonImports(input4) {
   function dynamic(node4) {
     const callee = node4.firstChild, list6 = node4.getChild("ArgList");
     if (!callee || !list6) return;
-    const mode = loaders.get(loader(callee));
-    if (!mode) return;
+    const mode2 = loaders.get(loader(callee));
+    if (!mode2) return;
     const args = children2(list6).slice(1, -1);
     if (args.at(-1)?.name === ",") args.pop();
     const first2 = args[0];
     const specifier = first2?.name === "String" ? plainString(input4.text(first2)) : void 0;
     const relative22 = specifier?.startsWith(".");
-    const current = mode === "module" && args[1]?.name === "," && (args.length === 3 || args.length === 5 && name12(args[2]) === "package" && args[3]?.name === "AssignOp") && name12(args.at(-1)) === "__package__";
-    const literal6 = mode !== "path" && specifier && moduleName(specifier) && (relative22 ? current : args.length === 1);
+    const current = mode2 === "module" && args[1]?.name === "," && (args.length === 3 || args.length === 5 && name12(args[2]) === "package" && args[3]?.name === "AssignOp") && name12(args.at(-1)) === "__package__";
+    const literal6 = mode2 !== "path" && specifier && moduleName(specifier) && (relative22 ? current : args.length === 1);
     refs.push({
       specifier: literal6 ? specifier : null,
       location: input4.locate(callee),
@@ -292617,18 +292617,18 @@ var uuidDefault = [
 function columnDefinition(key3, field4) {
   const column = identifier(key3);
   const type4 = field4.type === "integer" || field4.type === "boolean" ? "INTEGER" : "TEXT";
-  let definition12 = column + " " + type4;
-  if (field4.primary) definition12 += " PRIMARY KEY NOT NULL DEFAULT (lower(" + uuidDefault + "))";
-  else if (field4.required) definition12 += " NOT NULL";
-  if (field4.unique) definition12 += " UNIQUE";
+  let definition13 = column + " " + type4;
+  if (field4.primary) definition13 += " PRIMARY KEY NOT NULL DEFAULT (lower(" + uuidDefault + "))";
+  else if (field4.required) definition13 += " NOT NULL";
+  if (field4.unique) definition13 += " UNIQUE";
   if (field4.type === "integer")
-    definition12 += " CHECK (" + column + " BETWEEN -2147483648 AND 2147483647)";
-  if (field4.type === "boolean") definition12 += " CHECK (" + column + " IN (0, 1))";
+    definition13 += " CHECK (" + column + " BETWEEN -2147483648 AND 2147483647)";
+  if (field4.type === "boolean") definition13 += " CHECK (" + column + " IN (0, 1))";
   if (field4.references) {
     const [target3, targetKey] = field4.references.split(".");
-    definition12 += " REFERENCES " + sqliteTable(target3) + " (" + identifier(targetKey) + ")";
+    definition13 += " REFERENCES " + sqliteTable(target3) + " (" + identifier(targetKey) + ")";
   }
-  return definition12;
+  return definition13;
 }
 function createTable(name12, fields5) {
   return "CREATE TABLE " + name12 + " (" + Object.entries(fields5).map(([key3, field4]) => columnDefinition(key3, field4)).join(", ") + ") STRICT";
@@ -292724,8 +292724,8 @@ async function readExternalBaseline(fs) {
   checkSchemas(schemas);
   const selections = parsePostgresMapping({
     version: 1,
-    resources: input4.resources.map(({ schema: schema8, table: table3, resource: resource4, fields: fields5 }) => ({
-      schema: schema8,
+    resources: input4.resources.map(({ schema: schema9, table: table3, resource: resource4, fields: fields5 }) => ({
+      schema: schema9,
       table: table3,
       resource: resource4,
       fields: Object.fromEntries(fields5.map((f) => [f.name, f.column])),
@@ -292753,13 +292753,13 @@ async function readMigrations(root3) {
     const dir2 = "migrations/srijika/" + e.name;
     const { source: json3 } = await fs.readText(dir2 + "/schema.json", 2 * 1024 * 1024);
     const { source: sql2 } = await fs.readText(dir2 + "/up.sql", 2 * 1024 * 1024);
-    const schema8 = JSON.parse(json3);
+    const schema9 = JSON.parse(json3);
     const checksum = createHash6("sha256").update(json3).update("\0").update(sql2).digest("hex");
     const sqlitePath = dir2 + "/sqlite.sql";
     const sqlite = await fs.isRegularFile(sqlitePath) ? (await fs.readText(sqlitePath, 2 * 1024 * 1024)).source : void 0;
     migrations.push({
       id: e.name,
-      schema: schema8,
+      schema: schema9,
       sql: sql2,
       checksum,
       ...sqlite !== void 0 && {
@@ -292782,7 +292782,7 @@ async function planBackendMigration(root3, options = {}) {
   const fs = await SrijikaProjectFileSystem.open(root3);
   if (options.dryRun) return prepareMigration(fs, options);
   const path7 = fs.resolve(".srijika-migration-plan.lock");
-  const lock2 = await open5(path7, "wx", 384).catch((error2) => {
+  const lock = await open5(path7, "wx", 384).catch((error2) => {
     if (error2 instanceof Error && "code" in error2 && error2.code === "EEXIST")
       throw new Error(
         "Migration planner is locked. Check .srijika-migration-plan.lock before retrying."
@@ -292790,23 +292790,23 @@ async function planBackendMigration(root3, options = {}) {
     throw error2;
   });
   try {
-    await lock2.writeFile(String(process.pid) + "\n");
+    await lock.writeFile(String(process.pid) + "\n");
     return await prepareMigration(fs, options);
   } finally {
-    const owner6 = await lock2.stat();
-    await lock2.close();
+    const owner6 = await lock.stat();
+    await lock.close();
     const live = await fs.inspectRegularFile(path7);
     if (owner6.ino === live.ino && owner6.dev === live.dev) await unlink3(path7);
   }
 }
-async function migrationPreview(fs, schema8, options = {}) {
+async function migrationPreview(fs, schema9, options = {}) {
   const migrations = await readMigrations(fs.root);
   const previous = migrations.at(-1)?.schema ?? {};
-  await assertExternalOwners(fs, [...Object.keys(previous), ...Object.keys(schema8)]);
-  const { sql: sql2, warnings } = planDatabase(previous, schema8, options.rename);
+  await assertExternalOwners(fs, [...Object.keys(previous), ...Object.keys(schema9)]);
+  const { sql: sql2, warnings } = planDatabase(previous, schema9, options.rename);
   const sqlite = await databaseDriver(fs.root) === "sqlite";
   if (sqlite) requireSqliteHistory(migrations);
-  const sqliteStatements = sqlite ? planSqlite(previous, schema8, options.rename) : [];
+  const sqliteStatements = sqlite ? planSqlite(previous, schema9, options.rename) : [];
   const id10 = String(migrations.length + 1).padStart(6, "0");
   const script6 = serializeSql(sql2);
   const statements = sqlite ? sqliteStatements : sql2;
@@ -292818,8 +292818,8 @@ async function migrationPreview(fs, schema8, options = {}) {
   return { migrations, statements, summary: summary2, script: script6, sqlite, id: id10 };
 }
 async function prepareMigration(fs, options) {
-  const schema8 = await compiledSchema(fs.root, options.target);
-  const { summary: summary2, script: script6, sqlite, id: id10 } = await migrationPreview(fs, schema8, options);
+  const schema9 = await compiledSchema(fs.root, options.target);
+  const { summary: summary2, script: script6, sqlite, id: id10 } = await migrationPreview(fs, schema9, options);
   if (summary2.id && !options.dryRun) {
     for (const dir2 of ["migrations", "migrations/srijika"]) {
       try {
@@ -292834,7 +292834,7 @@ async function prepareMigration(fs, options) {
     try {
       await writeFile2(join2(tmp, "up.sql"), script6, { flag: "wx" });
       if (sqlite) await writeFile2(join2(tmp, "sqlite.sql"), summary2.sql, { flag: "wx" });
-      await writeFile2(join2(tmp, "schema.json"), JSON.stringify(schema8, null, 2) + "\n", {
+      await writeFile2(join2(tmp, "schema.json"), JSON.stringify(schema9, null, 2) + "\n", {
         flag: "wx"
       });
       await rename3(tmp, join2(parent2, id10));
@@ -292879,9 +292879,9 @@ async function moduleMigration(directory4, target3, files4, prefix, resources3, 
     throw new Error(
       "Resolve backend diagnostics before installing modules: " + result.diagnostics[0]?.message
     );
-  const schema8 = databaseSchema(createBackendIR(result.model, gateways));
+  const schema9 = databaseSchema(createBackendIR(result.model, gateways));
   const fs = await SrijikaProjectFileSystem.open(directory4);
-  const { migrations, statements, summary: summary2 } = await migrationPreview(fs, schema8);
+  const { migrations, statements, summary: summary2 } = await migrationPreview(fs, schema9);
   const command = target3 === "typescript" ? "srijika backend setup ." : "srijika backend migrate plan . --target " + target3 + " --dry-run";
   return {
     history: migrations.map((m) => [m.id, m.checksum, m.sqlite?.checksum]),
@@ -293140,12 +293140,12 @@ function resourceFiles(item) {
     source: resource2(id10, fields5)
   }));
 }
-function checkOwnership(data, target3, prefix, dashboards, mode = "inspect", definitions = catalog2) {
+function checkOwnership(data, target3, prefix, dashboards, mode2 = "inspect", definitions = catalog2) {
   const paths = /* @__PURE__ */ new Set();
   const base2 = prefix + "src/shared/modules/";
   const track = (path7, source, optional2 = false) => {
-    if ((optional2 || mode === "install") && !Object.hasOwn(data.files, path7)) return;
-    if (!Object.hasOwn(data.files, path7) || mode === "inspect" && source !== void 0 && data.files[path7] !== digest4(source))
+    if ((optional2 || mode2 === "install") && !Object.hasOwn(data.files, path7)) return;
+    if (!Object.hasOwn(data.files, path7) || mode2 === "inspect" && source !== void 0 && data.files[path7] !== digest4(source))
       throw new Error("Missing or stale module lock entry for " + path7 + ".");
     paths.add(path7);
   };
@@ -293253,8 +293253,8 @@ async function moduleTarget(root3, options) {
 async function planInstall(root3, name12, options, catalog3, upgrade = false) {
   const { fs, app: app2, prefix, ui, api, selection: selection9, dashboards } = await moduleTarget(root3, options);
   const language = selection9?.target ?? "typescript";
-  const lock2 = prefix + "srijika.modules.json";
-  const current = await readCurrent(fs, lock2);
+  const lock = prefix + "srijika.modules.json";
+  const current = await readCurrent(fs, lock);
   const installed2 = state(current);
   const requested = typeof name12 === "string" ? [name12] : name12;
   if (!requested.length) throw new Error("Choose at least one module.");
@@ -293265,7 +293265,7 @@ async function planInstall(root3, name12, options, catalog3, upgrade = false) {
     throw new Error("Module lock target does not match the selected backend.");
   if (current !== void 0) checkOwnership(installed2, language, prefix, dashboards, "install");
   const bindings2 = language === "typescript" ? void 0 : await nativeBindings(api, language, modules2);
-  const identity = language === "typescript" ? void 0 : await identityRuntime(fs, language);
+  const identity2 = language === "typescript" ? void 0 : await identityRuntime(fs, language);
   const files4 = [];
   const resources3 = [];
   const data = { ...installed2, modules: {}, files: { ...installed2.files } };
@@ -293371,7 +293371,7 @@ async function planInstall(root3, name12, options, catalog3, upgrade = false) {
   files4.push(
     await describeFile(
       fs,
-      lock2,
+      lock,
       JSON.stringify(data, null, 2) + "\n",
       current === void 0 ? void 0 : digest4(current)
     )
@@ -293399,7 +293399,7 @@ async function planInstall(root3, name12, options, catalog3, upgrade = false) {
         history3,
         selection9,
         bindings2,
-        identity,
+        identity2,
         ejectedEntries
       ])
     )
@@ -297674,9 +297674,9 @@ function pythonConnections(graph, units, plan2, resources3, gateways) {
     const unit = units.get(entry4.file);
     const id10 = unit?.symbols.get(entry4.symbol);
     if (!unit || !id10) return;
-    const definition12 = unit.definitions.find((d) => d.name === entry4.symbol);
-    graph.edge(key3, id10, "Resolves named Python implementation", definition12.location);
-    return { id: id10, definition: definition12 };
+    const definition13 = unit.definitions.find((d) => d.name === entry4.symbol);
+    graph.edge(key3, id10, "Resolves named Python implementation", definition13.location);
+    return { id: id10, definition: definition13 };
   }
   binding4("provider/authenticate", registration2?.providers["authenticate"]);
   for (const resource4 of resources3) {
@@ -299768,9 +299768,9 @@ var BackendAnalysisIndex = class {
   }
 };
 var indexes2 = /* @__PURE__ */ new Map();
-function projectAnalysis(root3, mode) {
-  if (mode === "clear") indexes2.delete(root3);
-  if (mode !== "memory") return;
+function projectAnalysis(root3, mode2) {
+  if (mode2 === "clear") indexes2.delete(root3);
+  if (mode2 !== "memory") return;
   const index = indexes2.get(root3) ?? new BackendAnalysisIndex();
   indexes2.delete(root3);
   indexes2.set(root3, index);
@@ -299783,9 +299783,9 @@ function record6(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
 }
 async function moduleImpact(fs, prefix, model, part, hashes) {
-  const lock2 = prefix + "srijika.modules.json";
-  if (!await fs.isRegularFile(lock2)) return;
-  const at2 = await jsonLocations(fs, lock2, hashes, 1024 * 1024);
+  const lock = prefix + "srijika.modules.json";
+  if (!await fs.isRegularFile(lock)) return;
+  const at2 = await jsonLocations(fs, lock, hashes, 1024 * 1024);
   const modules2 = record6(record6(JSON.parse(at2.source))["modules"]);
   const active4 = catalog2.filter((m) => Object.hasOwn(modules2, m.name));
   const files4 = part.nodes.filter((n) => n.id.startsWith("file/"));
@@ -300220,23 +300220,23 @@ async function policyScope(root3, roots2) {
 var maxUnits = 9e4;
 async function openImpactCache(root3, options, start) {
   const project2 = digest(root3);
-  const mode = options.cache ?? "memory";
-  if (!["memory", "disk", "off", "clear"].includes(mode))
+  const mode2 = options.cache ?? "memory";
+  if (!["memory", "disk", "off", "clear"].includes(mode2))
     throw new Error("Invalid graph cache mode.");
   let disk;
   let persistence = "disabled";
-  if (mode === "clear") {
+  if (mode2 === "clear") {
     memory2.delete(project2);
     await clearSessions(project2);
     try {
-      const lock2 = await reserveSummaries(project2);
-      if (!lock2) throw new Error("Project cache is in use.");
+      const lock = await reserveSummaries(project2);
+      if (!lock) throw new Error("Project cache is in use.");
       try {
         await cacheFile(project2, true);
         await privateCacheFile("delta-" + project2, true);
         persistence = "cleared";
       } finally {
-        await lock2.release();
+        await lock.release();
       }
     } catch (error2) {
       if (!(error2 instanceof Error && "code" in error2 && error2.code === "ENOENT")) {
@@ -300247,7 +300247,7 @@ async function openImpactCache(root3, options, start) {
   }
   let sharing;
   let scope2 = "";
-  const entry4 = mode === "memory" ? reserveEntry(project2) : void 0;
+  const entry4 = mode2 === "memory" ? reserveEntry(project2) : void 0;
   let previous = entry4?.records;
   let graph;
   const next = /* @__PURE__ */ new Map();
@@ -300255,33 +300255,33 @@ async function openImpactCache(root3, options, start) {
   return {
     async analyze(roots2, run) {
       if (entry4) scope2 = await policyScope(root3, roots2);
-      if (mode !== "disk") return run();
+      if (mode2 !== "disk") return run();
       const begin = performance.now();
       let unavailable3 = false;
-      const lock2 = await reserveSummaries(project2).catch(() => {
+      const lock = await reserveSummaries(project2).catch(() => {
         unavailable3 = true;
         return void 0;
       });
       sharing = {
-        state: lock2?.state ?? (unavailable3 ? "unavailable" : "busy"),
+        state: lock?.state ?? (unavailable3 ? "unavailable" : "busy"),
         waitMs: Math.round(performance.now() - begin),
         bytes: 0
       };
       persistence = "unavailable";
-      if (!lock2) return run();
+      if (!lock) return run();
       try {
         scope2 = await policyScope(root3, roots2);
         disk = await cacheFile(project2, false).catch(() => void 0);
         if (!disk) sharing.state = "unavailable";
         previous = disk?.records;
         await run();
-        if (disk && await lock2.held()) {
+        if (disk && await lock.held()) {
           persistence = await disk.save(next).catch(() => "unavailable");
           sharing.bytes = Buffer.byteLength(JSON.stringify([...next]));
         }
         if (persistence === "unavailable") sharing.state = "unavailable";
       } finally {
-        await lock2.release();
+        await lock.release();
       }
     },
     read(file4, fingerprint5, text7, parse9) {
@@ -300293,7 +300293,7 @@ async function openImpactCache(root3, options, start) {
         parsed++;
         summary2 = parse9();
       }
-      if (mode === "memory" || disk) {
+      if (mode2 === "memory" || disk) {
         const record10 = pack(summary2, text7);
         if (record10) {
           units += 1 + record10[0].length + record10[1].length;
@@ -300314,7 +300314,7 @@ async function openImpactCache(root3, options, start) {
         entry4.graph = graph?.snapshot();
       }
       options.onStats?.({
-        mode,
+        mode: mode2,
         parsed,
         reused,
         persistence,
@@ -300430,8 +300430,8 @@ async function loadBackendImpact(start, index = new BackendImpactIndex(), target
   const prefix = api ? api.root + "/" : "";
   const root3 = api ? join6(fs.root, api.root) : fs.root;
   const language = target3 ?? ws?.choice?.target ?? "typescript";
-  const mode = options.proposed ? "off" : options.cache ?? "memory";
-  const analysisIndex = projectAnalysis(fs.root, mode);
+  const mode2 = options.proposed ? "off" : options.cache ?? "memory";
+  const analysisIndex = projectAnalysis(fs.root, mode2);
   const snapshot4 = options.proposed ? void 0 : /* @__PURE__ */ new Map();
   const [{ result: compiled, analysis, rules }, listed] = await Promise.all([
     inspectBackendProject(root3, language, options.proposed, analysisIndex, snapshot4),
@@ -300510,9 +300510,9 @@ async function loadBackendImpact(start, index = new BackendImpactIndex(), target
   for (const migration of await readMigrations(root3)) {
     hashes.push(migration.checksum);
     if (migration.sqlite) hashes.push(migration.sqlite.checksum);
-    const schema8 = prefix + "migrations/srijika/" + migration.id + "/schema.json";
-    const loc = sourceAt(schema8);
-    const column = await jsonLocations(fs, schema8, hashes, 2 * 1024 * 1024);
+    const schema9 = prefix + "migrations/srijika/" + migration.id + "/schema.json";
+    const loc = sourceAt(schema9);
+    const column = await jsonLocations(fs, schema9, hashes, 2 * 1024 * 1024);
     const id10 = "migration/" + migration.id;
     part.nodes.push({ id: id10, kind: "migration", label: migration.id, location: loc });
     for (const r of model.resources) {
@@ -300636,10 +300636,10 @@ async function backendScope(root3, requested) {
     throw new ScopeError("Check the service workspace and its API.");
   const apiRoot = api ? fs.resolve(api.root) : fs.root;
   const choice = entry4?.choice ?? await savedChoice(fs);
-  const { target: target3, mode } = choice ?? await selection(await SrijikaProjectFileSystem.open(apiRoot), requested);
+  const { target: target3, mode: mode2 } = choice ?? await selection(await SrijikaProjectFileSystem.open(apiRoot), requested);
   if (requested && requested !== target3)
     throw new ScopeError("Target does not match the selected project.");
-  return { target: target3, mode, apiRoot, prefix: api ? api.root + "/" : "", standalone: !workspace2 };
+  return { target: target3, mode: mode2, apiRoot, prefix: api ? api.root + "/" : "", standalone: !workspace2 };
 }
 var sensitive = /(?:^|\/)(?:\.env(?:\.[^/]*)?|\.git|\.ssh|\.npmrc|\.netrc|credentials(?:\.[^/]*)?|[^/]+\.(?:key|pem|pfx))(?:$|\/)|(?:bearer|basic)\s+\S+|(?:password|token|secret|api[_-]?key|authorization)\s*[:=]\s*\S+|[a-z]+:\/\/|[\r\n\0]/iu;
 function validSelection(value) {
@@ -302169,9 +302169,11 @@ async function profile(fs) {
 var entry3 = "public/src/main.js";
 var ownerPath2 = /^public\/src\/(features|shared)\/[a-z][a-z0-9-]*(?:\/slots\/[a-z][a-z0-9-]*(?:\/parts\/[a-z][a-z0-9-]*)?)?\/[a-z][a-z0-9.-]*\.m?js$/;
 var ownerTest = /^tests\/owners\/([a-z][a-z0-9-]*)\/[a-z][a-z0-9.-]*\.test\.m?js$/;
+var projectTest = /^tests\/[a-z][a-z0-9.-]*\.test\.m?js$/;
 var script3 = /\.(?:[mc]?[jt]sx?)$/i;
 function imports(path7, source, issues, resolve23, call) {
   const file4 = import_typescript34.default.createSourceFile(path7, source, import_typescript34.default.ScriptTarget.Latest, true, import_typescript34.default.ScriptKind.JS);
+  const test = ownerTest.test(path7) || projectTest.test(path7);
   const deps = [];
   function visit(node4) {
     call(file4, node4);
@@ -302180,7 +302182,7 @@ function imports(path7, source, issues, resolve23, call) {
       const line = file4.getLineAndCharacterOfPosition(spec.getStart(file4)).line + 1;
       if (!import_typescript34.default.isStringLiteralLike(spec) || spec.text.includes("\\")) {
         issues.push({ file: path7, line, message: "Use a literal ES module specifier." });
-      } else {
+      } else if (!test || spec.text !== "node:test" && spec.text !== "node:assert/strict") {
         const target3 = resolve23(spec.text, path7);
         if (target3) deps.push({ target: target3, line });
         else
@@ -302262,7 +302264,7 @@ function validate3(files4, config7, options = {}) {
         line: 29,
         message: "Split this file into owned modules. Found " + lines + " lines, maximum 28."
       });
-    if (file4 !== entry3 && file4 !== "tools/vendor.mjs" && !(config7.bundled && file4 === "tools/build.mjs") && !ownerPath2.test(file4) && !ownerTest.test(file4) && !/^tests\/[a-z][a-z0-9.-]*\.test\.m?js$/.test(file4))
+    if (file4 !== entry3 && file4 !== "tools/vendor.mjs" && !(config7.bundled && file4 === "tools/build.mjs") && !ownerPath2.test(file4) && !ownerTest.test(file4) && !projectTest.test(file4))
       diagnostics.push({
         file: file4,
         line: 1,
@@ -303318,8 +303320,8 @@ function checked(goal, result) {
     (criterion, index) => matches3.some((pair2) => pair2.criterion === criterion && pair2.proof === goal.evidence[index]) ? [index + 1] : []
   );
   if (!positions4.length) return null;
-  const { revision: revision5, tree, checks, mode } = report;
-  return { revision: revision5, tree, checks, mode, positions: positions4 };
+  const { revision: revision5, tree, checks, mode: mode2 } = report;
+  return { revision: revision5, tree, checks, mode: mode2, positions: positions4 };
 }
 function resources(scope2, snapshot4) {
   if (!snapshot4 || snapshot4.task !== scope2.task || snapshot4.revision !== scope2.revision)
@@ -303607,14 +303609,14 @@ async function open6(root3) {
   const goals = graphFor(base2.changes);
   return { fs, goals, revision: revision5, policy, base: base2, project: project2 };
 }
-async function permitted2(store, id10, host, mode) {
+async function permitted2(store, id10, host, mode2) {
   const scope2 = { root: store.fs.root, task: id10, revision: store.revision };
-  if (host.permitted && !await host.permitted(scope2, mode)) return false;
+  if (host.permitted && !await host.permitted(scope2, mode2)) return false;
   if (!host.boundary) return true;
   const decision3 = await host.boundary.check({
     scope: scope2,
-    capability: mode,
-    action: "goals." + mode,
+    capability: mode2,
+    action: "goals." + mode2,
     paths: ["."]
   });
   return decision3.allowed;
@@ -303749,15 +303751,15 @@ function parse7(body2) {
   }
   return [];
 }
-async function compareChecks(fs, mode, scope2, current) {
+async function compareChecks(fs, mode2, scope2, current) {
   const changed = /* @__PURE__ */ new Set();
   const empty = (storage3) => ({
     changed,
     history: { storage: storage3, lastVerified: null, priorMatches: null }
   });
-  if (mode === "off") return empty("off");
+  if (mode2 === "off") return empty("off");
   const key3 = "report-" + digest(fs.root);
-  if (mode === "clear") {
+  if (mode2 === "clear") {
     try {
       await privateCacheFile(key3, true);
     } catch (error2) {
@@ -304892,8 +304894,8 @@ async function inspectBackendSetup(root3) {
     checksum: m.sqlite && driver === "sqlite" ? m.sqlite.checksum : m.checksum,
     sql: driver === "sqlite" ? m.sqlite?.sql : m.sql
   }));
-  const schema8 = databaseSchema(model);
-  const inputs = { driver, migrations, schema: schema8, ...proposal };
+  const schema9 = databaseSchema(model);
+  const inputs = { driver, migrations, schema: schema9, ...proposal };
   const planId = createHash15("sha256").update(JSON.stringify(inputs)).digest("hex");
   return { ...inputs, planId, next: "srijika backend setup --apply " + planId };
 }
@@ -306104,7 +306106,7 @@ async function applyBackendEdit(root3, change, planId, scope2) {
   if (p.meta.planId !== planId)
     throw new Error("Stale change plan. Review the current declaration.");
   const lockPath = join10(p.fs.root, ".srijika-backend-edit.lock");
-  const lock2 = await open9(lockPath, "wx", 384);
+  const lock = await open9(lockPath, "wx", 384);
   try {
     const entry4 = await editWorkspace(root3, scope2);
     if (entry4.graph.revision !== p.meta.revision || relative17(entry4.apiRoot, p.fs.root) !== "")
@@ -306130,7 +306132,7 @@ async function applyBackendEdit(root3, change, planId, scope2) {
     }
     return { target: p.meta.target, file: p.meta.file, changed: p.proposed !== p.original, planId };
   } finally {
-    await lock2.close();
+    await lock.close();
     await unlink5(lockPath);
   }
 }
@@ -306920,8 +306922,8 @@ async function featureBoundary(scope2, feature, files4, contents2, blockers2) {
     if (edge3.kind === "unresolved")
       blockers2.add("Review missing, excluded or unsupported asset imports.");
   }
-  const lock2 = await readCurrent(fs, prefix + "srijika.modules.json");
-  const tracked = Object.keys(state(lock2).files);
+  const lock = await readCurrent(fs, prefix + "srijika.modules.json");
+  const tracked = Object.keys(state(lock).files);
   if (tracked.some(
     (path7) => path7.toLowerCase().startsWith((feature + "/").toLowerCase()) || (prefix + path7).toLowerCase().startsWith((feature + "/").toLowerCase())
   ))
@@ -307297,8 +307299,8 @@ async function inspect2(root3, path7, options) {
     blockers2.push("Install resource declarations in a managed backend.");
   if (!unchanged && await present(fs, feature))
     blockers2.push("The destination feature already exists.");
-  const lock2 = await readCurrent(fs, prefix + "srijika.modules.json");
-  const tracked = Object.keys(state(lock2).files);
+  const lock = await readCurrent(fs, prefix + "srijika.modules.json");
+  const tracked = Object.keys(state(lock).files);
   if (tracked.some(
     (p) => [p, prefix + p].some((file4) => file4.toLowerCase().startsWith((feature + "/").toLowerCase()))
   ))
@@ -307331,7 +307333,7 @@ async function inspect2(root3, path7, options) {
       prior.map((item) => item.integrity),
       preview4?.history,
       policy.revision,
-      lock2
+      lock
     ])
   );
   return { fs, prefix, writes, plan: { ...plan2, ...planId && { planId } } };
@@ -307345,15 +307347,15 @@ async function readInstallation(root3, options = {}, definitions = catalog2) {
   const host = await moduleTarget(root3, options);
   const { fs, app: app2, prefix } = host;
   const target3 = host.selection?.target ?? "typescript";
-  const lock2 = prefix + "srijika.modules.json";
-  const current = await readCurrent(fs, lock2);
+  const lock = prefix + "srijika.modules.json";
+  const current = await readCurrent(fs, lock);
   const data = state(current);
   if (current !== void 0 && (data.target ?? "typescript") !== target3)
     throw new Error("Module lock target does not match the selected backend.");
   const modules2 = inventory4(data, target3, definitions);
   if (current !== void 0) {
     checkOwnership(data, target3, prefix, host.dashboards, "inspect", definitions);
-    if ((await fs.inspectRegularFile(lock2)).nlink !== 1)
+    if ((await fs.inspectRegularFile(lock)).nlink !== 1)
       throw new Error("Module lock must not be hard-linked.");
   }
   const hashes = {};
@@ -307377,7 +307379,7 @@ async function readInstallation(root3, options = {}, definitions = catalog2) {
     retained: [...data.retained ?? []],
     ...target3 !== "typescript" && { lifecycle: nativeLifecycle[target3] }
   };
-  return { ...host, data, lock: lock2, current, report, hashes };
+  return { ...host, data, lock, current, report, hashes };
 }
 
 // packages/developer-engine/src/backend/modules/lifecycle/native-references.ts
@@ -307510,7 +307512,7 @@ async function nativeDeparture(snapshot4, target3, name12, action, exclusive2) {
     const items = orderModules(Object.keys(data.modules), catalog2);
     const bindings2 = await nativeBindings(api, target3, items);
     if (bindings2.initialize) throw new Error("Restore the built-in identity declarations.");
-    const [identity, migrations, driver, manifest6, ejected] = await Promise.all([
+    const [identity2, migrations, driver, manifest6, ejected] = await Promise.all([
       identityRuntime(fs, target3),
       readMigrations(api),
       databaseDriver(api),
@@ -307585,7 +307587,7 @@ async function nativeDeparture(snapshot4, target3, name12, action, exclusive2) {
       JSON.stringify([
         bindings2,
         before.host,
-        identity,
+        identity2,
         migrations.map((m) => [m.id, m.checksum, m.sqlite?.checksum]),
         driver,
         manifest6 && digest4(manifest6),
@@ -307704,7 +307706,7 @@ async function localReferences(fs, name12, registry5, owned) {
 async function assess(root3, name12, action, options) {
   if (action !== "remove" && action !== "eject") throw new Error("Choose remove or eject.");
   const snapshot4 = await readInstallation(root3, options);
-  const { fs, app: app2, prefix, report, data, hashes, lock: lock2 } = snapshot4;
+  const { fs, app: app2, prefix, report, data, hashes, lock } = snapshot4;
   const item = catalog2.find((m) => m.name === name12);
   const entry4 = report.modules.find((m) => m.name === name12);
   if (!item || !entry4) throw new Error("Module is not installed. Check module status.");
@@ -307774,7 +307776,7 @@ async function assess(root3, name12, action, options) {
     resources: resources3,
     localEdits: report.files.filter((file4) => file4.status === "edited").map((file4) => file4.path),
     registration: registration2,
-    lock: lock2,
+    lock,
     blockers: blockers2,
     notes: [
       "Keep resource declarations, database records and migration history. Review any schema changes separately.",
@@ -307801,7 +307803,7 @@ async function review(root3, name12, action, options) {
     action,
     options
   );
-  const { fs, current, data, lock: lock2, hashes, selection: selection9 } = snapshot4;
+  const { fs, current, data, lock, hashes, selection: selection9 } = snapshot4;
   if (impact.blockers.length || current === void 0)
     throw new Error("Blocked module plan. " + impact.blockers.join(" "));
   const next = {
@@ -307839,7 +307841,7 @@ async function review(root3, name12, action, options) {
     }
   }
   changes.push({
-    path: lock2,
+    path: lock,
     source: JSON.stringify(next, null, 2) + "\n",
     current: digest4(current),
     status: "update",
@@ -307873,7 +307875,7 @@ function transition(data, name12, action) {
   return next;
 }
 async function review2(root3, name12, action, options) {
-  const { fs, app: app2, prefix, data, lock: lock2, current, selection: selection9, report, hashes } = await readInstallation(root3, options);
+  const { fs, app: app2, prefix, data, lock, current, selection: selection9, report, hashes } = await readInstallation(root3, options);
   if (report.target !== "typescript" && !nativeLifecycle[report.target][action])
     throw new Error(
       "Cannot " + action + " a " + report.target + " module: the host owns native operation dispatch. Activation applies to managed TypeScript routes."
@@ -307903,7 +307905,7 @@ async function review2(root3, name12, action, options) {
   const files4 = changed ? [
     { path: index, current: digest4(before), source: after, status: "update", edited: false },
     {
-      path: lock2,
+      path: lock,
       current: digest4(current),
       source: JSON.stringify(next, null, 2) + "\n",
       status: "update",
@@ -308596,10 +308598,10 @@ async function storage(root3, create2, preference = false) {
   return { fs, file: file4 };
 }
 async function withWriter(path7, write, label3 = "Usage history") {
-  const lock2 = path7 + ".lock";
+  const lock = path7 + ".lock";
   for (let attempt = 0; ; attempt++) {
     try {
-      await mkdir9(lock2, { mode: 448 });
+      await mkdir9(lock, { mode: 448 });
       break;
     } catch (error2) {
       if (!(error2 instanceof Error && "code" in error2)) throw error2;
@@ -308617,14 +308619,14 @@ async function withWriter(path7, write, label3 = "Usage history") {
   try {
     return await write();
   } finally {
-    await rmdir3(lock2);
+    await rmdir3(lock);
   }
 }
 async function assertIdle(fs, file4) {
-  const lock2 = await fs.inspectDirectory(file4 + ".lock").catch((error2) => {
+  const lock = await fs.inspectDirectory(file4 + ".lock").catch((error2) => {
     if (!(error2 instanceof Error && "code" in error2 && error2.code === "ENOENT")) throw error2;
   });
-  if (lock2) throw new Error("Usage history is busy. Retry.");
+  if (lock) throw new Error("Usage history is busy. Retry.");
 }
 async function readUsage(root3, clear = false) {
   const store = await storage(root3, false);
@@ -310124,12 +310126,12 @@ var ExtensionExecutionError = class extends Error {
 };
 var failure3 = (reason) => new ExtensionExecutionError(reason);
 var log = [];
-function previewExtension(manifest6, module, mode) {
-  if (!(module instanceof Uint8Array) || module.byteLength === 0 || module.byteLength > 1024 * 1024 || !["trusted-js", "wasm"].includes(mode))
+function previewExtension(manifest6, module, mode2) {
+  if (!(module instanceof Uint8Array) || module.byteLength === 0 || module.byteLength > 1024 * 1024 || !["trusted-js", "wasm"].includes(mode2))
     throw failure3("invalid");
   const provider = parseExtensionManifest(manifest6);
-  const digest9 = createHash19("sha256").update(JSON.stringify(["provider-v1", mode, provider])).update(module).digest("hex");
-  return { manifest: provider, mode, bytes: module.byteLength, digest: digest9, access: "request-only" };
+  const digest9 = createHash19("sha256").update(JSON.stringify(["provider-v1", mode2, provider])).update(module).digest("hex");
+  return { manifest: provider, mode: mode2, bytes: module.byteLength, digest: digest9, access: "request-only" };
 }
 var bootstrap = String.raw`
 if(process.cwd()!=='/' || !process.permission ||
@@ -311984,7 +311986,7 @@ var pin3 = Type.Object(
   { path: Type.String({ maxLength: 512 }), digest: Type.String({ pattern: "^[a-f0-9]{64}$" }) },
   exact
 );
-var lock = Type.Object(
+var packLock = Type.Object(
   {
     version: Type.Literal(1),
     active: Type.Boolean(),
@@ -312129,6 +312131,87 @@ init_project_filesystem();
 import { hostname, homedir as homedir6 } from "node:os";
 init_project_filesystem();
 var machine = digest4(hostname());
+
+// packages/developer-engine/src/guard/memory.ts
+init_project_filesystem();
+init_source_batches();
+
+// packages/developer-engine/src/guard/memory-revision.ts
+init_project_filesystem();
+init_source_batches();
+var ignoredDirectories = /* @__PURE__ */ new Set([
+  ...SRIJIKA_IGNORED_PROJECT_DIRECTORIES,
+  ".cache",
+  ".nuxt",
+  ".output",
+  ".pnpm-store",
+  ".pytest_cache",
+  ".srijika-guard-v1",
+  ".svelte-kit",
+  ".venv",
+  ".vite",
+  "__pycache__",
+  "playwright-report",
+  "release-bundles",
+  "test-results"
+]);
+var privateDirectories = /* @__PURE__ */ new Set([".aws", ".gnupg", ".ssh"]);
+var ignoredSymlinkNames = /* @__PURE__ */ new Set([...ignoredDirectories, ...privateDirectories]);
+var maximumFileBytes = 16 * 1024 * 1024;
+var maximumTotalBytes = 512 * 1024 * 1024;
+
+// packages/developer-engine/src/guard/policy.ts
+init_esm();
+init_project_filesystem();
+
+// packages/developer-engine/src/guard/packs.ts
+init_esm();
+init_project_filesystem();
+var closed13 = { additionalProperties: false };
+var sha2 = Type.String({ pattern: "^[a-f0-9]{64}$" });
+var identity = { name: Type.String(), version: Type.String() };
+var requirement3 = Type.Union([Type.Literal("architecture"), Type.Literal("tests")]);
+var definition12 = Type.Object(
+  {
+    schemaVersion: Type.Literal(1),
+    pack: Type.Object(identity, closed13),
+    modules: Type.Array(
+      Type.Object(
+        {
+          ...identity,
+          digest: sha2,
+          checks: Type.Array(requirement3, { minItems: 1, maxItems: 2, uniqueItems: true })
+        },
+        closed13
+      ),
+      { minItems: 1, maxItems: 128 }
+    )
+  },
+  closed13
+);
+
+// packages/developer-engine/src/guard/policy.ts
+var mode = Type.Union([
+  Type.Literal("off"),
+  Type.Literal("observe"),
+  Type.Literal("balanced"),
+  Type.Literal("strict")
+]);
+var schema8 = Type.Object(
+  {
+    version: Type.Literal(1),
+    mode,
+    packs: Type.Optional(
+      Type.Array(Type.Object({ path: Type.String({ maxLength: 512 }), sha256: sha2 }, closed13), {
+        maxItems: 16
+      })
+    )
+  },
+  closed13
+);
+
+// packages/developer-engine/src/guard/wiring.ts
+init_project_filesystem();
 
 // packages/mcp-server/src/backend-inspection.ts
 var InspectionError = class extends Error {
@@ -312874,7 +312957,7 @@ function checkPath3(path7) {
     throw new Error("Choose a saved source inside the API app.");
 }
 async function backendChecks(fs, backend, selected, policyFailure = false) {
-  const { apiRoot, target: target3, mode, prefix } = backend;
+  const { apiRoot, target: target3, mode: mode2, prefix } = backend;
   if (selected) {
     if (!selected.startsWith(prefix)) throw new Error("Choose a file inside the API app.");
     const path7 = selected.slice(prefix.length);
@@ -312886,8 +312969,8 @@ async function backendChecks(fs, backend, selected, policyFailure = false) {
     await fs.inspectRegularFile(selected);
   }
   const checks = [];
-  if (mode !== "architecture-only") checks.push(inspectBackend(apiRoot, target3));
-  if (mode === "architecture-only" || target3 !== "typescript")
+  if (mode2 !== "architecture-only") checks.push(inspectBackend(apiRoot, target3));
+  if (mode2 === "architecture-only" || target3 !== "typescript")
     checks.push(inspectBackendArchitecture(apiRoot, target3));
   const reports = await Promise.allSettled(checks);
   const blocked = reports.some((r) => r.status === "rejected");
@@ -313051,13 +313134,13 @@ async function scopedChecks(scope2, request3) {
 }
 async function preview3(scope2, request3) {
   const { ui, kind: kind4, expectedPlanId } = request3;
-  const { apiRoot: root3, target: target3, mode } = await selectBackend(scope2, request3);
-  if (mode === "architecture-only") throw new Error("Previews require a managed or hybrid API.");
+  const { apiRoot: root3, target: target3, mode: mode2 } = await selectBackend(scope2, request3);
+  if (mode2 === "architecture-only") throw new Error("Previews require a managed or hybrid API.");
   function verify(planId) {
     if (expectedPlanId && planId !== expectedPlanId)
       throw new Error("Stale plan. Request a fresh preview before review.");
   }
-  const info = { version: 1, kind: kind4, target: target3, mode, app: "api", documentation };
+  const info = { version: 1, kind: kind4, target: target3, mode: mode2, app: "api", documentation };
   if (kind4 === "module") {
     if (!request3.module) throw new Error("Select a module for the preview.");
     if (ui && target3 !== "typescript")
@@ -315375,7 +315458,7 @@ async function progress(root3, query, options) {
     query,
     scope2 ? {
       ...host,
-      permitted: async (target3, mode) => target3.task === scope2.task && target3.revision === scope2.revision && (await host?.permitted?.(target3, mode) ?? true)
+      permitted: async (target3, mode2) => target3.task === scope2.task && target3.revision === scope2.revision && (await host?.permitted?.(target3, mode2) ?? true)
     } : host
   );
   return authorize ? authorize({ root: root3, capability: "goals.progress" }, read) : read();
@@ -315980,7 +316063,7 @@ function registerMigrationTools(server3, reactMigration) {
               sourcePath,
               targetPaths,
               kind: kind4,
-              mode,
+              mode: mode2,
               ownerId,
               role,
               rationale,
@@ -315992,7 +316075,7 @@ function registerMigrationTools(server3, reactMigration) {
               sourcePath,
               targetPaths,
               kind: kind4,
-              mode,
+              mode: mode2,
               ownerId,
               role,
               rationale,

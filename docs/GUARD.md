@@ -2,7 +2,13 @@
 
 Guard helps a team check saved changes and require up-to-date results before accepting a build. It reads the same project markers, [architecture rules](PRODUCT-POLICY-CHECKS.md), dependency graph and [edit claims](EDIT-CLAIMS.md) as the rest of Studio. It runs locally. It needs no account, model provider or background service.
 
-This guide covers the [0.32.0 milestone](https://github.com/bestmaa/srijika-studio/milestone/17). To try the source checkout before publication, run `pnpm install --frozen-lockfile` and `pnpm --filter @srijika/cli build` in Studio. Substitute `node /absolute/path/to/packages/cli/dist/cli.mjs` for `srijika` below. A wired build needs that same CLI on PATH.
+## Install or upgrade
+
+Use Node.js 22.23.4 or newer. From a trusted project, try `npx --yes @srijika/cli@0.32.0 guard policy --json`. An unconfigured project reports `mode: "off"` and keeps its existing scripts. The [release notes](https://github.com/bestmaa/srijika-studio/releases/tag/v0.32.0) describe the changes.
+
+The examples below assume `srijika` is on your PATH. For a local installation, run `npm install --save-dev --save-exact @srijika/cli@0.32.0` and use `npx srijika` in place of `srijika`. Confirm `npx srijika --version` before checking a build. Use the same version in your build environment.
+
+To try Guard on an existing project, start with `srijika guard init --mode observe`, then run `srijika guard check --json`. Review the diagnostics before changing the mode in `srijika.guard.json`. Run a new plan and verification after changing the policy.
 
 ## Try it on a new project
 

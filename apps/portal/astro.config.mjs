@@ -46,6 +46,7 @@ export default defineConfig({
             { label: 'Documentation', slug: 'docs' },
             { label: 'Product status', slug: 'docs/product-status' },
             { label: 'Plan, build, and verify a product', slug: 'docs/product-workflow' },
+            { label: 'Check a build with Guard', slug: 'reference/guard' },
             { label: 'Upgrade a workspace', slug: 'docs/workspace-upgrade' },
             { label: 'Getting started', slug: 'docs/getting-started' },
             { label: 'Studio bridge and MCP', slug: 'docs/studio-bridge' },

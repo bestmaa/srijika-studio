@@ -4,7 +4,7 @@ Use **Srijika: Inspect Performance** to review a saved trace in one trusted loca
 
 ## Set up the command
 
-1. Pair Srijika Language Support 0.31.1 with a trusted installation of CLI 0.31.1. In VS Code **User Settings**, set `srijika.performanceCli` to the absolute path of its executable or JavaScript entry point, such as `/opt/srijika/dist/cli.mjs`. On Windows, choose `cli.mjs` instead of a shell wrapper. JavaScript entry points use the editor host's Node runtime.
+1. Pair Srijika Language Support 0.32.0 with a trusted installation of CLI 0.32.0. In VS Code **User Settings**, set `srijika.performanceCli` to the absolute path of its executable or JavaScript entry point, such as `/opt/srijika/dist/cli.mjs`. On Windows, choose `cli.mjs` instead of a shell wrapper. JavaScript entry points use the editor host's Node runtime.
 2. Open a local folder you trust. Save `srijika.trace.json` at its root. If you have a performance budget, save it beside the trace as `srijika.performance.json`.
 3. Open the Command Palette and run **Srijika: Inspect Performance**. In a multi-root window, choose a folder. Only that folder's saved inputs are inspected.
 

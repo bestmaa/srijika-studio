@@ -4,7 +4,7 @@ Choose a destination, inspect the proposed work and authorize the exact plan. Th
 
 ## Start a game
 
-Install `@srijika/cli@0.31.1`. Save this file as `game.json` outside the new directory.
+Install `@srijika/cli@0.32.0`. Save this file as `game.json` outside the new directory.
 
 ```json
 {

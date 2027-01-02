@@ -2,6 +2,11 @@
 
 All notable changes to Srijika Language Support are documented here.
 
+## 0.32.0
+
+- Pair the extension with CLI 0.32.0. Use [Srijika Guard](https://srijika.com/reference/guard/) in the integrated terminal to review changed files, approve test plans and check a build.
+- Existing editor commands, settings and project build scripts remain unchanged.
+
 ## 0.31.1
 
 - Keep the extension aligned with CLI 0.31.1 and its faster generated admin sign-in. Editor commands and settings are unchanged.
