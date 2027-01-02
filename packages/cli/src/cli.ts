@@ -118,6 +118,7 @@ import { runPerformance } from './performance/index.js';
 import { runAffectedTests } from './affected-tests.js';
 import { runSummary } from './summary.js';
 import { runWorkflow } from './workflow.js';
+import { guardHelp, runGuard } from './guard.js';
 import { runWork, workHelp } from './product-work.js';
 import { runPack, packHelp } from './product-pack.js';
 import { runGame } from './browser/game.js';
@@ -226,6 +227,7 @@ Usage:
 ${moduleHelp}
 ${packHelp}
 ${workHelp}
+${guardHelp}
   srijika features --list [--json]
   srijika features restaurant|<recipe>|<module> [module...] [--project <dir>] [--app api] [--ui <app>] [--dry-run | --plan-id <id>] [--json]
   srijika wasm snapshot [directory] [--json]
@@ -2012,6 +2014,8 @@ export async function runSrijikaCli(args = process.argv.slice(2)): Promise<numbe
       return runVerificationPlan(parsed);
     case 'performance':
       return runPerformance(parsed);
+    case 'guard':
+      return runGuard(parsed);
     case 'affected-tests':
       return runAffectedTests(parsed);
     case 'summary':

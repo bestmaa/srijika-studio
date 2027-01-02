@@ -1,5 +1,17 @@
 # Roadmap and deliberate limits
 
+## 0.32.0 · Srijika Guard
+
+The [milestone](https://github.com/bestmaa/srijika-studio/milestone/17) covers an opt-in local workflow. Each step includes tests and documentation. Publication is a separate decision.
+
+1. [Policy and pack trust](https://github.com/bestmaa/srijika-studio/issues/560) — accept only declarative requirements, approved digests and exact installed pins.
+2. [Project memory](https://github.com/bestmaa/srijika-studio/issues/561) — isolate local decisions and invalidate evidence on relevant changes.
+3. [Edit feedback](https://github.com/bestmaa/srijika-studio/issues/562) — share bounded diagnostics and honor existing edit claims.
+4. [Reviewed tests](https://github.com/bestmaa/srijika-studio/issues/563) — select affected tests and separate planning from execution.
+5. [Completion](https://github.com/bestmaa/srijika-studio/issues/564) — evaluate the current revision against full required evidence.
+6. [Build integration](https://github.com/bestmaa/srijika-studio/issues/565) — preview a guarded package build and verify the proposed revision in CI.
+7. [Integration rehearsal](https://github.com/bestmaa/srijika-studio/issues/566) — exercise a generated product and the portable policy exchange. See [Guard](GUARD.md).
+
 ## What changed in 0.31.0
 
 The [combined roadmap](https://github.com/bestmaa/srijika-studio/issues/553) grouped the work into six milestones. The first five mark development phases. Install 0.31.1 to use them together.

@@ -259,6 +259,25 @@ export async function withProductWriteClaim<T>(
   }
 }
 
+/** Match against the same private ledger as acquisition, including linked worktrees. */
+export async function guardClaimConflicts(root: string, paths: readonly string[], owner?: string) {
+  if (owner !== undefined && !name(owner)) throw new Error('Choose a valid local claim owner.');
+  return transaction(root, async (project, claims) => {
+    const targets: Scope[] = [];
+    for (const path of paths) targets.push(await claimScope(project, path, false));
+    const prefix = project.prefix.slice(0, -1).normalize('NFC').toLowerCase();
+    const within = (scope: Scope) =>
+      !prefix || overlap(scope, { path: prefix, generated: false, targets: [{ file: prefix }] });
+    return claims.filter(
+      (c) =>
+        (c.owner !== owner || c.checkout !== project.checkout) &&
+        (targets.length === 0
+          ? c.mode === 'write' && within(c.scope)
+          : targets.some((scope) => overlap(c.scope, scope))),
+    ).length;
+  });
+}
+
 export async function listClaims(root: string) {
   return transaction(root, async (p, claims) => {
     const { revision, goals } = await goalSnapshot(p.fs.root);

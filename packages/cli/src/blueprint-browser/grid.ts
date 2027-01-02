@@ -141,27 +141,30 @@ export function play(levels, draw) {
   return controls({ begin, step });
 }`;
 
-const test = `import { start, advance, status } from '../../../public/src/features/trail/session.js';
+const test = `import test from 'node:test';
+import { start, advance, status } from '../../../public/src/features/trail/session.js';
 import { available } from '../../../public/src/features/trail/completion.js';
-const level = {
-  id: 'sunrise', width: 4, height: 2, start: 0, goal: 3, walls: [6], next: 'hill',
-  lights: [5, 1], objective: 'collect-in-order', legacyIds: ['dawn'],
-  entities: [
-    { id: 'sun', kind: 'key', cell: 4 }, { id: 'lock', kind: 'door', key: 'sun', cell: 2 },
-    { id: 'water', kind: 'hazard', cell: 7 }
-  ]
-};
-const state = start(level);
-for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowRight']) advance(state, key);
-if (state.moves !== 1 || state.lights.length !== 2) throw new Error('Door or order failed.');
-for (const key of ['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowUp']) advance(state, key);
-if (state.lights.length || !state.keys.includes('sun')) throw new Error('Missing light or key.');
-for (const key of ['ArrowRight', 'ArrowDown', 'ArrowRight', 'ArrowDown']) advance(state, key);
-if (!state.won || state.moves !== 7 || status(state) !== 'Trail complete!') throw new Error('Exit failed.');
-if (start(level).lights.length !== 2) throw new Error('Restart lost a light.');
-const hill = { id: 'hill', requires: ['sunrise'], next: null };
-const saved = available([level, hill], new Set(['dawn']));
-if (!saved.unlocked.includes('hill')) throw new Error('Rename lost progress.');`;
+test('completes the trail and restores progress after a rename', () => {
+  const level = {
+    id: 'sunrise', width: 4, height: 2, start: 0, goal: 3, walls: [6], next: 'hill',
+    lights: [5, 1], objective: 'collect-in-order', legacyIds: ['dawn'],
+    entities: [
+      { id: 'sun', kind: 'key', cell: 4 }, { id: 'lock', kind: 'door', key: 'sun', cell: 2 },
+      { id: 'water', kind: 'hazard', cell: 7 }
+    ]
+  };
+  const state = start(level);
+  for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowRight']) advance(state, key);
+  if (state.moves !== 1 || state.lights.length !== 2) throw new Error('Door or order failed.');
+  for (const key of ['ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowUp']) advance(state, key);
+  if (state.lights.length || !state.keys.includes('sun')) throw new Error('Missing light or key.');
+  for (const key of ['ArrowRight', 'ArrowDown', 'ArrowRight', 'ArrowDown']) advance(state, key);
+  if (!state.won || state.moves !== 7 || status(state) !== 'Trail complete!') throw new Error('Exit failed.');
+  if (start(level).lights.length !== 2) throw new Error('Restart lost a light.');
+  const hill = { id: 'hill', requires: ['sunrise'], next: null };
+  const saved = available([level, hill], new Set(['dawn']));
+  if (!saved.unlocked.includes('hill')) throw new Error('Rename lost progress.');
+});`;
 
 export function grid(files: Record<string, string>, name: string, withPhaser: boolean) {
   const manifest = readGameManifest(files['public/levels.json']!);

@@ -2,6 +2,8 @@
 
 # Srijika CLI
 
+See [Srijika Guard](https://github.com/bestmaa/srijika-studio/blob/main/docs/GUARD.md) for the 0.32.0 source workflow, including live checks, approved test plans, module policies and strict completion.
+
 The Srijika CLI is the fast, scriptable adapter for the same Feature → Slot → Part contract used by Studio and the VS Code extension.
 
 [Code-first guide](https://srijika.com/docs/code-first-plan/) · [Database setup](https://srijika.com/docs/backend-setup/) · [Typed clients](https://srijika.com/docs/typed-consumers/) · [Modules](https://srijika.com/docs/modules/) · [Change context](https://srijika.com/docs/context/) · [Browser projects](https://srijika.com/docs/browser-games/)
